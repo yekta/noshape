@@ -1152,6 +1152,16 @@ impl Ctx<'_> {
         self.intervals_on(f, path, (t0, t1), ends, closed, None)
     }
 
+    /// Whether face `f`'s boundary nearest `q` is off face `g` by more than the grey band there.
+    fn boundary_off(&self, f: usize, q: DVec3, g: usize) -> bool {
+        let near = self.faces[f].edges.iter().map(|&(e, _)| {
+            let s = self.edge_seg(e);
+            let (u, d) = self.seg_param(&s, q);
+            (d, self.seg_at(&s, u))
+        });
+        near.min_by(|x, y| x.0.total_cmp(&y.0)).is_some_and(|(_, pe)| free::surface_distance(&self.faces[g], pe) > GREY * self.tol)
+    }
+
     /// The same, `on_free` the curve on a free-form face `path` lies on (projected there).
     fn intervals_on(&self, f: usize, path: &Path, (t0, t1): (f64, f64), ends: [End; 2], closed: bool, on_free: Option<&(usize, Arc<NurbsCurve>)>) -> R<Vec<Ival>> {
         // (OCCT's section of a free-form face: within its curve's own accuracy of where the faces meet (a sharp knurl
@@ -1344,7 +1354,9 @@ impl Ctx<'_> {
                         }
                     }
                     let t = 0.5 * (lo + hi);
-                    if apart(a.0, t) > margin && apart(t, b.0) > margin && d(t) <= GREY * tol {
+                    // (Not an edge off the other face there by more than the band (a knurl groove's corner edge 0.75 um
+                    // outside the cylinder, the flank's section with the cylinder along it 0.83 um away).)
+                    if apart(a.0, t) > margin && apart(t, b.0) > margin && d(t) <= GREY * tol && !other.is_some_and(|g| self.boundary_off(f, path.at(t), g)) {
                         return Err(Decline("a section touching a face's boundary"));
                     }
                 }
