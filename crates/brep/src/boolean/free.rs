@@ -240,45 +240,31 @@ pub(super) fn ray_hits(ns: &FreeSurface, patches: &Patches, uv: [f64; 4], p: DVe
         }
         // (The middle's steps gone off the face (a long helical flank's eighth, the crossing at its corner): again
         // from the middle of each cell of its grid the ray passes ahead, seen along the ray (the cell's box grown by a
-        // tenth of its size), the steps kept near the patch; a cell whose middle finds nothing there, the ray within its
-        // corners' box, in quarters, three times (a crossing in the corner of a flank's cell, at the knurl's end).)
+        // tenth of its size), the steps kept near the patch; a cell whose middle finds nothing, the ray within its
+        // corners' box, again from the corner nearest the ray (a crossing in a flank's cell's corner, at the knurl's
+        // end).)
         let (ax, bx) = r.any_orthonormal_pair();
         let seen = |q: DVec3| DVec3::new((q - p).dot(ax), (q - p).dot(bx), (q - p).dot(r));
-        'cells: for k in 0..16 {
+        for k in 0..16 {
             let (i, j) = (k % 4, k / 4);
             let c = [pa.pts[j * 5 + i], pa.pts[j * 5 + i + 1], pa.pts[j * 5 + i + 5], pa.pts[j * 5 + i + 6]].map(seen);
-            let mut cell = Some(([i as f64 / 4.0, (i + 1) as f64 / 4.0, j as f64 / 4.0, (j + 1) as f64 / 4.0], c, 0));
-            let mut quarters: Vec<([f64; 4], [DVec3; 4], u32)> = Vec::new();
-            while let Some(([f0, f1, g0, g1], c, depth)) = cell.take().or_else(|| quarters.pop()) {
-                let (lo, hi) = c.iter().fold((DVec3::INFINITY, DVec3::NEG_INFINITY), |(lo, hi), &x| (lo.min(x), hi.max(x)));
-                let grow = 0.1 * (hi - lo).max_element();
-                if lo.x - grow > 0.0 || lo.y - grow > 0.0 || hi.x + grow < 0.0 || hi.y + grow < 0.0 || hi.z + grow < 0.0 {
-                    continue;
+            let (lo, hi) = c.iter().fold((DVec3::INFINITY, DVec3::NEG_INFINITY), |(lo, hi), &x| (lo.min(x), hi.max(x)));
+            let grow = 0.1 * (hi - lo).max_element();
+            if lo.x - grow > 0.0 || lo.y - grow > 0.0 || hi.x + grow < 0.0 || hi.y + grow < 0.0 || hi.z + grow < 0.0 {
+                continue;
+            }
+            let (f0, g0) = (i as f64 / 4.0, j as f64 / 4.0);
+            let mut h = newton(at(f0 + 0.125, g0 + 0.125), true);
+            let through = lo.x <= 0.0 && lo.y <= 0.0 && hi.x >= 0.0 && hi.y >= 0.0 && hi.z >= 0.0;
+            if h.is_none() && through {
+                let (n, _) = c.iter().enumerate().map(|(n, x)| (n, x.truncate().length())).fold((0, f64::INFINITY), |a, b| if b.1 < a.1 { b } else { a });
+                h = newton(at(f0 + 0.25 * (n % 2) as f64, g0 + 0.25 * (n / 2) as f64), true);
+            }
+            if let Some(h) = h {
+                add(h);
+                if inside(h.0) {
+                    break;
                 }
-                let (fm, gm) = (0.5 * (f0 + f1), 0.5 * (g0 + g1));
-                let h = newton(at(fm, gm), true);
-                if let Some(h) = h {
-                    add(h);
-                    if inside(h.0) {
-                        break 'cells;
-                    }
-                }
-                let through = lo.x <= 0.0 && lo.y <= 0.0 && hi.x >= 0.0 && hi.y >= 0.0 && hi.z >= 0.0;
-                if depth == 3 || !through || h.is_some_and(|h| {
-                    let (a, b) = (at(f0, g0), at(f1, g1));
-                    h.0.x >= a.x && h.0.x <= b.x && h.0.y >= a.y && h.0.y <= b.y
-                }) {
-                    continue;
-                }
-                let q = |fu: f64, fv: f64| {
-                    let uv = at(fu, fv);
-                    seen(ns.at(uv.x, uv.y))
-                };
-                let (b, l, m, rr, t) = (q(fm, g0), q(f0, gm), q(fm, gm), q(f1, gm), q(fm, g1));
-                quarters.push(([f0, fm, g0, gm], [c[0], b, l, m], depth + 1));
-                quarters.push(([fm, f1, g0, gm], [b, c[1], m, rr], depth + 1));
-                quarters.push(([f0, fm, gm, g1], [l, m, c[2], t], depth + 1));
-                quarters.push(([fm, f1, gm, g1], [m, rr, t, c[3]], depth + 1));
             }
         }
     }
