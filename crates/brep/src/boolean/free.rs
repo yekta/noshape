@@ -244,44 +244,42 @@ pub(super) fn ray_hits(ns: &FreeSurface, patches: &Patches, uv: [f64; 4], p: DVe
         // corners' box, in quarters, three times (a crossing in the corner of a flank's cell, at the knurl's end).)
         let (ax, bx) = r.any_orthonormal_pair();
         let seen = |q: DVec3| DVec3::new((q - p).dot(ax), (q - p).dot(bx), (q - p).dot(r));
-        let mut cells: Vec<([f64; 4], [DVec3; 4], u32)> = (0..16)
-            .rev()
-            .map(|k| {
-                let (i, j) = (k % 4, k / 4);
-                let c = [pa.pts[j * 5 + i], pa.pts[j * 5 + i + 1], pa.pts[j * 5 + i + 5], pa.pts[j * 5 + i + 6]].map(seen);
-                ([i as f64 / 4.0, (i + 1) as f64 / 4.0, j as f64 / 4.0, (j + 1) as f64 / 4.0], c, 0)
-            })
-            .collect();
-        while let Some(([f0, f1, g0, g1], c, depth)) = cells.pop() {
-            let (lo, hi) = c.iter().fold((DVec3::INFINITY, DVec3::NEG_INFINITY), |(lo, hi), &x| (lo.min(x), hi.max(x)));
-            let grow = 0.1 * (hi - lo).max_element();
-            if lo.x - grow > 0.0 || lo.y - grow > 0.0 || hi.x + grow < 0.0 || hi.y + grow < 0.0 || hi.z + grow < 0.0 {
-                continue;
-            }
-            let (fm, gm) = (0.5 * (f0 + f1), 0.5 * (g0 + g1));
-            let h = newton(at(fm, gm), true);
-            if let Some(h) = h {
-                add(h);
-                if inside(h.0) {
-                    break;
+        'cells: for k in 0..16 {
+            let (i, j) = (k % 4, k / 4);
+            let c = [pa.pts[j * 5 + i], pa.pts[j * 5 + i + 1], pa.pts[j * 5 + i + 5], pa.pts[j * 5 + i + 6]].map(seen);
+            let mut cell = Some(([i as f64 / 4.0, (i + 1) as f64 / 4.0, j as f64 / 4.0, (j + 1) as f64 / 4.0], c, 0));
+            let mut quarters: Vec<([f64; 4], [DVec3; 4], u32)> = Vec::new();
+            while let Some(([f0, f1, g0, g1], c, depth)) = cell.take().or_else(|| quarters.pop()) {
+                let (lo, hi) = c.iter().fold((DVec3::INFINITY, DVec3::NEG_INFINITY), |(lo, hi), &x| (lo.min(x), hi.max(x)));
+                let grow = 0.1 * (hi - lo).max_element();
+                if lo.x - grow > 0.0 || lo.y - grow > 0.0 || hi.x + grow < 0.0 || hi.y + grow < 0.0 || hi.z + grow < 0.0 {
+                    continue;
                 }
+                let (fm, gm) = (0.5 * (f0 + f1), 0.5 * (g0 + g1));
+                let h = newton(at(fm, gm), true);
+                if let Some(h) = h {
+                    add(h);
+                    if inside(h.0) {
+                        break 'cells;
+                    }
+                }
+                let through = lo.x <= 0.0 && lo.y <= 0.0 && hi.x >= 0.0 && hi.y >= 0.0 && hi.z >= 0.0;
+                if depth == 3 || !through || h.is_some_and(|h| {
+                    let (a, b) = (at(f0, g0), at(f1, g1));
+                    h.0.x >= a.x && h.0.x <= b.x && h.0.y >= a.y && h.0.y <= b.y
+                }) {
+                    continue;
+                }
+                let q = |fu: f64, fv: f64| {
+                    let uv = at(fu, fv);
+                    seen(ns.at(uv.x, uv.y))
+                };
+                let (b, l, m, rr, t) = (q(fm, g0), q(f0, gm), q(fm, gm), q(f1, gm), q(fm, g1));
+                quarters.push(([f0, fm, g0, gm], [c[0], b, l, m], depth + 1));
+                quarters.push(([fm, f1, g0, gm], [b, c[1], m, rr], depth + 1));
+                quarters.push(([f0, fm, gm, g1], [l, m, c[2], t], depth + 1));
+                quarters.push(([fm, f1, gm, g1], [m, rr, t, c[3]], depth + 1));
             }
-            let through = lo.x <= 0.0 && lo.y <= 0.0 && hi.x >= 0.0 && hi.y >= 0.0 && hi.z >= 0.0;
-            if depth == 3 || !through || h.is_some_and(|h| {
-                let (a, b) = (at(f0, g0), at(f1, g1));
-                h.0.x >= a.x && h.0.x <= b.x && h.0.y >= a.y && h.0.y <= b.y
-            }) {
-                continue;
-            }
-            let q = |fu: f64, fv: f64| {
-                let uv = at(fu, fv);
-                seen(ns.at(uv.x, uv.y))
-            };
-            let (b, l, m, rr, t) = (q(fm, g0), q(f0, gm), q(fm, gm), q(f1, gm), q(fm, g1));
-            cells.push(([f0, fm, g0, gm], [c[0], b, l, m], depth + 1));
-            cells.push(([fm, f1, g0, gm], [b, c[1], m, rr], depth + 1));
-            cells.push(([f0, fm, gm, g1], [l, m, c[2], t], depth + 1));
-            cells.push(([fm, f1, gm, g1], [m, rr, t, c[3]], depth + 1));
         }
     }
     out
