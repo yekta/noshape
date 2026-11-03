@@ -111,6 +111,39 @@ Repro: ~/agents/fuzz/dump3005/shell-10 / -11 (NOSHAPE_DUMP_OPS dumps; core_scrat
   custom_features::knurl_feature_b94_tooth_and_helix_angles, KNURL_SIZE / KNURL_PITCH / KNURL_ANGLES).
 - Squash only with `git reset --soft $(git merge-base HEAD origin/main)` after a fresh fetch; check `git show --stat`.
 
+## CP30 knurls OCCT can't do (11-03 18:20 UTC): landed d55587a0, then three more steps (branch in bool-c)
+- d55587a0 (the two families below) landed 16:20; its sweep (ray.tsv vs foot.tsv): 313 -> 329 of 345, none lost.
+- The corpus replays aren't exact: kernel::bool_corpus writes BRepTools text (15 digits), so a replay sees inputs a
+  rounding off; on a knurl that flips results (Ø10 x 71 CP30 80/30: the replay took it, the model declined it). For
+  these, debug in the model test itself (`rb.sh ... env NOSHAPE_BOOL_FALLBACK=0 KNURL_SIZE=.. cargo test --release -p
+  noshape-model --test all custom_features::knurl_feature_b94_tooth_and_helix_angles -- --ignored --nocapture`, 30-60
+  s) with bool-a's debug: NOSHAPE_X_RAY=x,y,z;.. (rays from that point: hits, BRUTE (Newton from 4200 starts on each
+  free-form face)), NOSHAPE_X_TURN=x,y,z (a piece's state turned from the first period), NOSHAPE_X_SOLID=a,b (a
+  solid's faces and edges), NOSHAPE_X_ALLP=x0,x1,y0,y1,z0,z1 (pieces with their point in the box), NOSHAPE_X_LSEG=
+  arg,index,box (a face's 2D curves there), NOSHAPE_X_IV=a,b / NOSHAPE_X_IVF=arg,index,x,y,z (a section's intervals),
+  NOSHAPE_X_DIR (two curves leaving a point one way), NOSHAPE_X_NOSYM, NOCLEAN / UNCLEAR prints under NOSHAPE_X_NM.
+- OCCT runs out of its 16 GB on every remaining CP30 case (Ø10 x 71 80/30 223 s then fails; Ø100 x 25, Ø63 x 33):
+  the user gets an error there today, so each one taken is pure gain; live asked for their values (REQUESTS.md
+  17:20).
+- Steps in bool-c (gated: corpora unchanged 0 differ, Shell's recordings the same, v4tests, qa's matrices; sweep
+  dirs.tsv running): (1) free::ray_hits: a cell whose middle finds nothing, the ray within its corners' box, in
+  quarters three times (Ø10 x 71 CP30 80/30: a ray from a 0.2 mm triangle at the knurl's end crosses a groove's
+  flank 0.0019 rad from its end at a cell's corner; now taken, 5167.836 mm³, 17947 faces, 47 s); (2) a sliver whose
+  point is on another solid's face takes its neighbour's states across a section with that face only, not with
+  another tool's (Ø100 x 25 CP30: tool 186's 0.4 um strips beside the cylinder took a neighbour inside the cylinder
+  across a 1 um section with another groove: 170 -> 34 open edges); (3) rays the other way (-r) after the four
+  (Ø63 x 33 CP30: a point 3 um below the end, every ray up passing a groove's corner there: "no clean ray" gone).
+  abrun: (1) first cost +3 % on corpus5's < 50-face cases; checking the version without a Vec per patch.
+- Left: the seam. Ø63 x 33 / Ø100 x 25 CP30 45/30: mirrored grooves cross exactly on the cylinder's seam (angle
+  180), every tool's corner edge is 0.749 um outside the cylinder; the cylinder's section with flank 96:0 below the
+  seam is OCCT's curve with accuracy 1.44 um running 1.32 um from that edge, so intervals_on drops it as along the
+  boundary (dist <= the curve's accuracy) and the cylinder lacks it (a tooth top joined to a groove's floor).
+  bool-seam-wip (bool-c branch, not landed) keeps it when that edge is off the other face, and takes a face vertex
+  in the accuracy band only when it is on the other face; Ø63 x 33 then fails at "two edges leave a vertex in one
+  direction": on tool 117's flank the kept section and the corner edge leave one vertex (the section's end at the
+  seam, the edge split there 1.2 um away) the same way, 1.3 um apart. Next: don't split the corner edge at a
+  section's end that is off it by more than the tolerance, or give the strip between them its own vertex.
+
 ## Two more knurl families: a section OCCT misses beside its own, a ray Newton loses (11-03 16:30 UTC)
 - Ø25 x 71 CP12 45/30 (k25-71-12, 148 open edges): two mirrored grooves' flanks meet in a 32 um curve at the
   cylinder's end (from the bottom edges' crossing to the ridges') that OCCT's section misses beside the long one it
