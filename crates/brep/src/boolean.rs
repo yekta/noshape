@@ -2948,11 +2948,16 @@ impl Ctx<'_> {
 
     /// Where 3D point `p` (not on any of solid `s`'s faces) is against solid `s`, by a ray's crossings.
     fn ray_state(&self, p: DVec3, s: usize) -> R<State> {
-        const DIRS: [DVec3; 4] = [
+        // (Then the other way (a point 3 um below a knurl's end, every ray up passing a groove's corner there).)
+        const DIRS: [DVec3; 8] = [
             DVec3::new(0.5773502691896258, 0.5773502691896258, 0.5773502691896258),
             DVec3::new(0.2672612419124244, 0.5345224838248488, 0.8017837257372732),
             DVec3::new(-0.8017837257372732, 0.2672612419124244, 0.5345224838248488),
             DVec3::new(0.5345224838248488, -0.8017837257372732, 0.2672612419124244),
+            DVec3::new(-0.5773502691896258, -0.5773502691896258, -0.5773502691896258),
+            DVec3::new(-0.2672612419124244, -0.5345224838248488, -0.8017837257372732),
+            DVec3::new(0.8017837257372732, -0.2672612419124244, -0.5345224838248488),
+            DVec3::new(-0.5345224838248488, 0.8017837257372732, -0.2672612419124244),
         ];
         let tol = self.tol;
         let sol = &self.solids[s];
