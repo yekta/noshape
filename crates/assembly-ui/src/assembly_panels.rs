@@ -385,9 +385,11 @@ pub struct ConfigSession {
     pub focus: FocusHandle,
     pub _subs: Vec<Subscription>,
     /// Tab stops (live: Configuration, List input 1, d, ?, then the navbar;
-    /// Generate isn't one): the list selects by input id, the ? help link.
-    pub select_focus: HashMap<String, FocusHandle>,
+    /// Generate isn't one): the list selects by input id (underlined, live workflows-1123 06 s22), the ? help link.
+    pub selects: HashMap<String, Entity<crate::os_select::OsSelect>>,
     pub help_focus: FocusHandle,
+    /// The studio row's caret closed: its inputs and parts hidden.
+    pub collapsed: bool,
 }
 
 /// The Replace instance dialog (live assembly/833–836): the instances to
@@ -1226,11 +1228,16 @@ impl AssemblyView {
             }));
         // Live 1723: the pattern / mirror / replicate row's menu.
         let view = cx.entity();
-        row.os_context_menu(move |menu, window, cx| {
-            let entries = view.read(cx).pattern_menu(id, cx);
-            fill_menu(menu, entries, view.clone(), window, cx)
-        })
-        .into_any_element()
+        let name = pat.name.clone();
+        // A ui script's "mate:<name>" target, as the mate features' rows (qa UIS-MATE-PATTERN-ROW).
+        crate::ui_script::wrap(
+            row.os_context_menu(move |menu, window, cx| {
+                let entries = view.read(cx).pattern_menu(id, cx);
+                fill_menu(menu, entries, view.clone(), window, cx)
+            })
+            .into_any_element(),
+            move || format!("mate:{name}"),
+        )
     }
 
     // ------------------------------------------------------------ patterns
@@ -1814,9 +1821,14 @@ impl AssemblyView {
             };
         // ✓ on once the dialog was changed, still red (live 63; the recorder's `ok`); an incomplete one says why.
         let ok_on = valid || (s.touched && !mirror_pending(s));
+        // Tab from Instance count (`checkbox_focus` ""): the flip's 2 px `#1651b0` underline (live workflows-1123 05 s18,
+        // as the Part Studio's `.os-param-icon-button:focus`).
+        let flip_focused = self.ui.checkbox_focus == Some("");
         let toggle = |id: &'static str, icon: &'static str, on: bool, cx: &mut Context<Self>, f: fn(&mut Self)| {
             div()
                 .id(id)
+                .debug_selector(move || id.to_string())
+                .relative()
                 .flex_none()
                 .size(px(26.))
                 .flex()
@@ -1824,6 +1836,7 @@ impl AssemblyView {
                 .justify_center()
                 .cursor_pointer()
                 .when(on, |d| d.bg(pal.panel_active))
+                .when(flip_focused && id == "pat-opp", |d| d.child(div().debug_selector(|| "pat-opp-focus".into()).absolute().left_0().right_0().bottom_0().h(px(2.)).bg(rgb(0x1651b0))))
                 // Live (dom/dialog-asm-*-pattern-*): 20 x 19 flip svgs in a 26 px cell.
                 .child(crate::assets::icon(icon, 19., cx))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -3333,10 +3346,27 @@ impl AssemblyView {
                 texts.push((inp.id.clone(), cx.new(|cx| InputState::new(window, cx).default_value(cur))));
             }
         }
-        let select_focus: HashMap<String, FocusHandle> = inputs.iter().filter(|i| matches!(i.kind, ConfigInputKind::List { .. })).map(|i| (i.id.clone(), cx.focus_handle().tab_stop(true))).collect();
+        let mut subs = Vec::new();
+        let mut selects = HashMap::new();
+        for inp in inputs.iter().filter(|i| matches!(i.kind, ConfigInputKind::List { .. })) {
+            let sel = cx.new(|cx| {
+                let mut s = crate::os_select::OsSelect::new(SharedString::from(format!("cfg-{}", inp.id)));
+                s.focus_handle(cx);
+                s
+            });
+            let id = inp.id.clone();
+            subs.push(cx.subscribe(&sel, move |this: &mut Self, _, ev: &crate::os_select::OsSelectEvent, cx| {
+                let crate::os_select::OsSelectEvent::Picked(oid) = ev;
+                if let Some(s) = &mut this.config_panel {
+                    s.values.0.insert(id.clone(), oid.to_string());
+                    s.generate = true;
+                }
+                cx.notify();
+            }));
+            selects.insert(inp.id.clone(), sel);
+        }
         // Live: a value is committed with the workspace unit ("25" → "25 mm")
         // when the field loses focus or on Enter, and makes Generate active.
-        let mut subs = Vec::new();
         for (id, st) in &texts {
             let id = id.clone();
             subs.push(cx.subscribe_in(st, window, move |this: &mut Self, _, ev: &InputEvent, window, cx| match ev {
@@ -3350,7 +3380,7 @@ impl AssemblyView {
                 InputEvent::Focus => {}
             }));
         }
-        self.config_panel = Some(ConfigSession { instance: top, inputs, values, texts, generate: false, focus: cx.focus_handle(), _subs: subs, select_focus, help_focus: cx.focus_handle().tab_stop(true) });
+        self.config_panel = Some(ConfigSession { instance: top, inputs, values, texts, generate: false, focus: cx.focus_handle(), _subs: subs, selects, help_focus: cx.focus_handle().tab_stop(true), collapsed: false });
         cx.notify();
     }
 
@@ -3457,12 +3487,11 @@ impl AssemblyView {
         // Read before `insert_config_button` borrows the view mutably.
         let focus = s.focus.clone();
         let help_focus = s.help_focus.clone();
-        let select_focus = s.select_focus.clone();
+        let selects = s.selects.clone();
         let name = self.assembly(cx).and_then(|a| a.instance(s.instance).map(|i| i.name.clone())).unwrap_or_default();
         let mut body = v_flex().pt(px(3.)).pb(px(4.));
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = noshape_model::configuration::Configuration { inputs: inputs.clone(), configured: Vec::new() }.visibility(&s.values);
-        let view = cx.entity();
         for (inp, vis) in inputs.iter().zip(&shown) {
             if !vis.visible {
                 continue;
@@ -3471,20 +3500,9 @@ impl AssemblyView {
             match &inp.kind {
                 ConfigInputKind::List { options, .. } => {
                     let cur = effective.0.get(&inp.id).cloned().unwrap_or_default();
-                    let opts: Vec<_> = options.iter().filter(|o| vis.options.contains(&o.id)).cloned().collect();
-                    let at = opts.iter().position(|o| o.id == cur).unwrap_or(0);
-                    let (v, ids) = (view.clone(), opts.iter().map(|o| o.id.clone()).collect::<Vec<_>>());
-                    let focus = select_focus.get(&inp.id).cloned().unwrap_or_else(|| cx.focus_handle());
-                    let select = os::user_select_field_focusable(SharedString::from(format!("cfg-{}", inp.id)), opts.iter().map(|o| o.name.clone()).collect(), at, &focus, move |i, _, cx| {
-                        let (id, oid) = (id.clone(), ids.get(i).cloned().unwrap_or_default());
-                        v.update(cx, |this, cx| {
-                            if let Some(s) = &mut this.config_panel {
-                                s.values.0.insert(id, oid);
-                                s.generate = true;
-                            }
-                            cx.notify();
-                        })
-                    });
+                    let items: Vec<(SharedString, SharedString)> = options.iter().filter(|o| vis.options.contains(&o.id)).map(|o| (SharedString::from(o.id.clone()), SharedString::from(o.name.clone()))).collect();
+                    let Some(select) = selects.get(&inp.id).cloned() else { continue };
+                    select.update(cx, |s, _| s.set_items(items, cur));
                     body = body.child(h_flex().h(px(30.)).px(px(5.)).gap(px(6.)).child(div().flex_none().text_size(px(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(div().flex_1().min_w_0().child(select)));
                 }
                 ConfigInputKind::Checkbox { .. } => {
@@ -3516,6 +3534,10 @@ impl AssemblyView {
         });
         let entry = studio.and_then(|t| self.catalog.studios.iter().find(|c| c.tab == t).cloned());
         let generate_on = s.generate;
+        let collapsed = s.collapsed;
+        // Live shows Generate (greyed until an input changes) with a value or checkbox input; list inputs alone apply
+        // at once and show none (live workflows-1123 06 s22-23, behaviours "Change configuration…").
+        let has_generate = s.inputs.iter().any(|i| !matches!(i.kind, noshape_model::configuration::ConfigInputKind::List { .. }));
         let thumb_row = |id: SharedString, indent: f32, icon: &'static str, thumb: Option<Arc<RenderImage>>, label: String, faded: bool, cx: &App| {
             h_flex()
                 .id(id)
@@ -3545,16 +3567,41 @@ impl AssemblyView {
         );
         if let Some(e) = &entry {
             let cfg_button = self.insert_config_button(e.tab, cx);
+            // Live: the studio row's ▾ caret folds its inputs and parts.
+            let caret = div()
+                .id("cfg-studio-caret")
+                .debug_selector(|| "cfg-studio-caret".into())
+                .absolute()
+                .left(px(4.))
+                .top_0()
+                .w(px(14.))
+                .h(px(40.))
+                .flex()
+                .items_center()
+                .cursor_pointer()
+                .child(crate::ui::glyph(if collapsed { "ui-chevron-right" } else { "ui-chevron-down" }, 10., pal.text))
+                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    if let Some(s) = &mut this.config_panel {
+                        s.collapsed = !s.collapsed;
+                    }
+                    cx.notify();
+                }));
             list = list.child(
-                thumb_row("cfg-studio".into(), 14., "part-studio", self.insert_thumb(e.tab, None), e.name.clone(), true, cx)
-                    .children(cfg_button)
-                    .child(div().w(px(4.))),
+                div().relative().child(
+                    thumb_row("cfg-studio".into(), 14., "part-studio", self.insert_thumb(e.tab, None), e.name.clone(), true, cx)
+                        .children(cfg_button)
+                        .child(div().w(px(4.))),
+                ).child(caret),
             );
         }
-        list = list.child(div().pl(px(40.)).pr(px(8.)).child(body)).child(
+        if collapsed {
+            body = v_flex();
+        }
+        list = list.child(div().pl(px(40.)).pr(px(8.)).child(body)).when(has_generate && !collapsed, |list| list.child(
             div().pl(px(48.)).py(px(4.)).child(
                 div()
                     .id("cfg-generate")
+                    .debug_selector(|| "cfg-generate".into())
                     // Live: a white button.
                     .bg(gpui_kit::rgb(0xffffff))
                     .w(px(80.))
@@ -3576,8 +3623,8 @@ impl AssemblyView {
                         cx.notify();
                     })),
             ),
-        );
-        if let Some(e) = &entry {
+        ));
+        if let Some(e) = entry.as_ref().filter(|_| !collapsed) {
             for (k, part) in e.parts.iter().enumerate() {
                 list = list.child(thumb_row(SharedString::from(format!("cfg-part-{k}")), 40., if part.3 { "surface-body" } else { "part" }, self.insert_thumb(e.tab, Some(&part.0)), part.1.clone(), true, cx));
             }

@@ -543,6 +543,8 @@ pub struct AsmUi {
     /// (List, Checkbox, Configuration variable: show only those) and whether
     /// the toast is a green success one ("Inputs copied.").
     pub cfg_filter: Option<Entity<InputState>>,
+    /// The filter box's bounds: its "Supported filters" help centres under them.
+    pub cfg_filter_anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>>,
     pub cfg_filter_sub: Option<Subscription>,
     /// A side panel's button or row holds the keyboard as a web page's would (live: the Named positions footer's Add
     /// once positions exist, a right-clicked row); any other click or a menu item clears it.
@@ -574,6 +576,8 @@ pub struct AsmUi {
     /// Insert dialog: configuration list selects per (Part Studio, input).
     pub insert_cfg_selects: HashMap<(TabId, String), Entity<crate::os_select::OsSelect>>,
     pub insert_cfg_subs: Vec<Subscription>,
+    /// The Insert row whose configuration split button the pointer is on: the row shows no hover (live workflows-1123 07 s19).
+    pub insert_cfg_hover: Option<TabId>,
     /// The "Folder name" dialog of Add selection to folder….
     pub folder_name: Option<FolderNameDialog>,
     /// Zebra stripes: the open dialog, and the accepted settings shown after.
@@ -4830,6 +4834,14 @@ impl AssemblyView {
         let probe = caret.clone();
         Some(
             h_flex()
+                .id(SharedString::from(format!("inscfg-{studio}")))
+                .on_hover(cx.listener(move |this, on: &bool, _, cx| {
+                    let now = on.then_some(studio);
+                    if this.ui.insert_cfg_hover != now && (*on || this.ui.insert_cfg_hover == Some(studio)) {
+                        this.ui.insert_cfg_hover = now;
+                        cx.notify();
+                    }
+                }))
                 .flex_none()
                 .mr(px(6.))
                 .h(px(30.))
@@ -4954,7 +4966,11 @@ impl AssemblyView {
                     let sel = match self.ui.insert_cfg_selects.get(&key) {
                         Some(s) => s.clone(),
                         None => {
-                            let s = cx.new(|_| crate::os_select::OsSelect::new(SharedString::from(format!("inscfg-{studio}-{}", inp.id))));
+                            let s = cx.new(|_| {
+                                let mut s = crate::os_select::OsSelect::new(SharedString::from(format!("inscfg-{studio}-{}", inp.id)));
+                                s.set_hover_fill(false);
+                                s
+                            });
                             let id2 = id.clone();
                             let sub = cx.subscribe(&s, move |this: &mut Self, _, ev: &crate::os_select::OsSelectEvent, cx| {
                                 let crate::os_select::OsSelectEvent::Picked(oid) = ev;

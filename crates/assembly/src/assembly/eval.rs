@@ -227,6 +227,9 @@ pub struct SolveOptions {
     /// the Mate feature is accepted" (help: Mates). Other mates and
     /// relations are not enforced and report ok.
     pub only_mate: Option<MateId>,
+    /// `only_mate` is a new mate (not one reopened): a connector mate's preview moves its part even where it will
+    /// over-define, and marks no mate (live errors-1123 mates, CREATING vs COMMITTED).
+    pub new_mate: bool,
     /// Skip the degrees-of-freedom analysis (each step of a drag): `dof` and
     /// `instance_dof` stay empty, and the caller keeps the previous ones
     /// until the drag is committed and re-evaluated.
@@ -302,6 +305,8 @@ pub struct Prepared {
     relations: Vec<PreparedRelation>,
     /// Mates that could not be resolved, with messages.
     pub failed_mates: Vec<(MateId, String)>,
+    /// Failed mates whose connectors resolved: (id, body a, frame on a, body b, frame on b), for their glyphs.
+    failed_frames: Vec<(MateId, usize, Frame, usize, Frame)>,
     pub inactive_mates: HashSet<MateId>,
     /// Suppressed instances (and copies of a suppressed pattern or seed).
     pub inactive_instances: HashSet<InstanceId>,
@@ -872,7 +877,10 @@ impl Prepared {
             let mut all: Vec<SolverBody> = bodies.iter().enumerate().map(|(i, b)| SolverBody { pose: b.pose, fixed: self.fixed[i] }).collect();
             let full = solver::solve(&mut all, &mates, &all_rels, &[]);
             let moved = |b: usize| bodies[b].pose.origin.distance(poses0[b].origin) > 1e-12 || bodies[b].pose.rotation.angle_between(poses0[b].rotation) > 1e-12;
-            if full.held_back.iter().any(|&b| moved(b)) {
+            let new_connector_mate = opts.new_mate && self.mates.iter().any(|(id, _, m)| only_mate == Some(*id) && m.geom.is_none());
+            // (Or one its preview alone can't hold: a planes Tangent that would turn the part over, qa ERR-MATE-OVERDEF-BOTH.)
+            let own_failed = self.mates.iter().position(|(id, _, _)| only_mate == Some(*id)).and_then(|i| active_ix.get(i).copied().flatten()).is_some_and(|k| !r.mate_ok.get(k).copied().unwrap_or(true));
+            if !new_connector_mate && (own_failed || full.held_back.iter().any(|&b| moved(b))) {
                 // A mate that overdefines the assembly moves nothing, in its dialog too: it and the mates it fights
                 // red (live errors-1123 mates, qa ERR-MATE-SOLVE-MOVES).
                 for (b, p) in bodies.iter_mut().zip(&poses0) {
@@ -923,6 +931,9 @@ impl Prepared {
                 Some(mm) => mm.values(i, m, &poses),
                 None => solver::mate_values(&poses, m),
             });
+        }
+        for (id, a, a_local, b, b_local) in &self.failed_frames {
+            out.mate_frames.insert(*id, (poses[*a].mul(a_local), poses[*b].mul(b_local)));
         }
         if let (Some(g), Some(mm)) = (guard.as_mut(), memo) {
             **g = mm;
@@ -3371,25 +3382,25 @@ impl AssemblyEvaluator {
                     solver::pair_width_connectors(&mut sm);
                 }
             }
-            if sm.a == sm.b && m.mate_type != MateType::Width {
+            let failed = if sm.a == sm.b && m.mate_type != MateType::Width {
                 // Onshape's texts: one instance, or members of one group.
-                let text = if m.a.instance == m.b.instance { "Mate connectors are on same instance." } else { "Mate cannot be added between member of same group." };
+                Some(if m.a.instance == m.b.instance { "Mate connectors are on same instance." } else { "Mate cannot be added between member of same group." })
+            } else if cone_out_of_range(m, &units) {
+                // Live errors-1123 mates (Ball, cone −10°): a cone angle outside 0–180°.
+                Some("Error regenerating.")
+            } else if limits_crossed(m, &units) {
+                // Live (E11, errors-1123 mates: committed, no "A parameter value is not valid."): a minimum limit above its maximum.
+                Some("Minimum mate limit should be smaller than maximum limit.")
+            } else if sm.a != sm.b && prepared.fixed[sm.a] && prepared.fixed[sm.b] && m.connectors().all(|c| c.instance != InstanceId::ORIGIN) {
+                // Live (E3): a mate between two fixed instances fails.
+                Some("Mate is between fixed instances.")
+            } else {
+                None
+            };
+            if let Some(text) = failed {
                 prepared.failed_mates.push((m.id, text.into()));
-                continue;
-            }
-            // Live errors-1123 mates (Ball, cone −10°): a cone angle outside 0–180°.
-            if cone_out_of_range(m, &units) {
-                prepared.failed_mates.push((m.id, "Error regenerating.".into()));
-                continue;
-            }
-            // Live (E11, errors-1123 mates: committed, no "A parameter value is not valid."): a minimum limit above its maximum.
-            if limits_crossed(m, &units) {
-                prepared.failed_mates.push((m.id, "Minimum mate limit should be smaller than maximum limit.".into()));
-                continue;
-            }
-            // Live (E3): a mate between two fixed instances fails.
-            if sm.a != sm.b && prepared.fixed[sm.a] && prepared.fixed[sm.b] && m.connectors().all(|c| c.instance != InstanceId::ORIGIN) {
-                prepared.failed_mates.push((m.id, "Mate is between fixed instances.".into()));
+                // Its connectors still place its glyph (live errors-1123 mates: a hovered error row's glyph red).
+                prepared.failed_frames.push((m.id, sm.a, sm.a_local, sm.b, sm.b_local));
                 continue;
             }
             fill_solver_mate(m, &mut sm, &units);

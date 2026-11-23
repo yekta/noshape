@@ -3,6 +3,7 @@
 //! document-thumbnail look, cached per Part Studio content hash.
 
 use super::*;
+use std::hash::{Hash, Hasher};
 use noshape_model::drawing::views::{SourceKey, source_hash};
 
 /// (Part Studio, part or None for the whole studio).
@@ -12,7 +13,7 @@ type ThumbKey = (TabId, Option<BodyId>);
 pub struct InsertThumbs {
     /// (Part Studio, part or None for the whole studio) -> picture.
     pub images: HashMap<ThumbKey, Arc<RenderImage>>,
-    /// Content hash each studio's pictures were made for.
+    /// Content and chosen configuration hash each studio's pictures were made for.
     pub made_for: HashMap<TabId, u64>,
     pub busy: bool,
     /// Other documents' Part Studios (external key, part) -> picture, and
@@ -33,12 +34,19 @@ impl AssemblyView {
             return;
         }
         let doc = self.doc.read(cx).session.doc.clone();
-        let todo: Vec<(TabId, u64)> = self
+        // Live workflows-1123 07 s19-21: the pictures follow the configuration chosen in the dialog.
+        let todo: Vec<(TabId, u64, ConfigValues)> = self
             .catalog
             .studios
             .iter()
-            .filter_map(|s| source_hash(&doc, &SourceKey::studio(s.tab)).map(|h| (s.tab, h)))
-            .filter(|(t, h)| self.ui.thumbs.made_for.get(t) != Some(h))
+            .filter_map(|s| {
+                let values = self.ui.insert_config.get(&s.tab).cloned().unwrap_or_default();
+                let h = source_hash(&doc, &SourceKey::studio(s.tab))?;
+                let mut hasher = std::collections::hash_map::DefaultHasher::new();
+                (h, &values).hash(&mut hasher);
+                Some((s.tab, hasher.finish(), values))
+            })
+            .filter(|(t, h, _)| self.ui.thumbs.made_for.get(t) != Some(h))
             .collect();
         if todo.is_empty() {
             return;
@@ -49,8 +57,8 @@ impl AssemblyView {
             let made = cx
                 .background_spawn(async move {
                     let mut out: Vec<(ThumbKey, Arc<RenderImage>)> = Vec::new();
-                    for (tab, _) in &todo {
-                        let Some(result) = evaluator.lock().studio(&doc, *tab, &ConfigValues::default()) else { continue };
+                    for (tab, _, values) in &todo {
+                        let Some(result) = evaluator.lock().studio(&doc, *tab, values) else { continue };
                         let display = &result.display;
                         let parts: Vec<Option<BodyId>> = std::iter::once(None).chain(display.bodies.iter().filter(|b| matches!(b.kind, BodyKind::Solid | BodyKind::Surface) && !b.hidden).map(|b| Some(b.id.clone()))).collect();
                         for part in parts {
@@ -100,7 +108,7 @@ impl AssemblyView {
             let _ = this.update(cx, |this: &mut Self, cx| {
                 let (todo, out) = made;
                 this.ui.thumbs.busy = false;
-                for (tab, h) in todo {
+                for (tab, h, _) in todo {
                     this.ui.thumbs.images.retain(|(t, _), _| *t != tab);
                     this.ui.thumbs.made_for.insert(tab, h);
                 }

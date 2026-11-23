@@ -2185,14 +2185,21 @@ fn a_mate_rows_flyout_shows_the_type_alone_until_a_parameter_is_set(cx: &mut Tes
         let (a, b) = (face_connector(v, "Part 1 <1>", true, cx), face_connector(v, "Part 2 <1>", false, cx));
         // A Fastened lists its two checkboxes at their defaults (live2 errors-1118 tips).
         let f = Mate::new(MateId(901), "Fastened 1".into(), MateType::Fastened, a.clone(), b.clone());
-        assert_eq!(v.mate_flyout(&f).1, vec![FlyRow::Text("Fastened".into()), FlyRow::Check("Offset".into(), false)]);
+        assert_eq!(v.mate_flyout(&f, false).1, vec![FlyRow::Text("Fastened".into()), FlyRow::Check("Offset".into(), false)]);
         let mut m = Mate::new(MateId(900), "Revolute 1".into(), MateType::Revolute, a, b);
-        let (head, rows) = v.mate_flyout(&m);
+        let (head, rows) = v.mate_flyout(&m, false);
         assert!(head.starts_with("Revolute 1"), "{head}");
         assert_eq!(rows, vec![FlyRow::Text("Revolute".into())], "defaults: the type alone");
         m.limits = vec![("rz".into(), Limits { min: None, max: None })];
-        let (_, rows) = v.mate_flyout(&m);
+        let (_, rows) = v.mate_flyout(&m, false);
         assert_eq!(rows, vec![FlyRow::Text("Revolute".into()), FlyRow::Check("Offset".into(), false), FlyRow::Check("Limits".into(), true), FlyRow::Text("No minimum".into()), FlyRow::Text("No maximum".into())], "Limits ticked: every parameter");
+        // Live errors-1123: a mate in error lists every parameter at its defaults; a Tangent its propagation.
+        m.limits.clear();
+        assert_eq!(v.mate_flyout(&m, true).1, vec![FlyRow::Text("Revolute".into()), FlyRow::Check("Offset".into(), false), FlyRow::Check("Limits".into(), false)], "in error: every parameter");
+        let mut t = Mate::new(MateId(902), "Tangent 1".into(), MateType::Tangent, face_connector(v, "Part 1 <1>", true, cx), face_connector(v, "Part 2 <1>", false, cx));
+        assert_eq!(v.mate_flyout(&t, false).1, vec![FlyRow::Check("Tangent propagation".into(), true)]);
+        t.tangent_propagation = false;
+        assert_eq!(v.mate_flyout(&t, true).1, vec![FlyRow::Check("Tangent propagation".into(), false)]);
     });
 }
 
@@ -3972,4 +3979,190 @@ fn a_picked_pattern_direction_previews_at_once(cx: &mut TestAppContext) {
         })
     })
     .unwrap();
+}
+
+/// Live "DOF display": "Has degrees of freedom" marks top-level part instances only; no subassembly row shows it,
+/// even with no mates (qa IMP-ASM-ROW-ICON: an imported tree's subassembly rows had it, cutting their names).
+#[gpui::test]
+fn only_a_free_parts_row_has_the_degrees_of_freedom_icon(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::assembly_hooks::register_for_tests();
+    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-dof-icon-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("asm.noshape");
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+    }
+    {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+        let regions: Vec<Value> = d["regions"].as_array().unwrap().iter().map(|r| r["id"].clone()).collect();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": regions, "depth": "10 mm", "operationType": "NEW" } }));
+        call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Sub", "source": "Part Studio 1", "part": "Part 1" }));
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Sub" }));
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+    }
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let sub = instance(v, "Sub <1>", cx);
+        assert!(v.result.node(&[sub]).and_then(|n| n.dof).is_some_and(|d| d > 0), "Sub <1> is free");
+        let part = instance(v, "Part 1 <1>", cx);
+        assert!(v.result.node(&[part]).and_then(|n| n.dof).is_some_and(|d| d > 0), "Part 1 <1> is free");
+    });
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    assert!(vcx.debug_bounds("dof Part 1 <1>").is_some(), "the free part's icon");
+    assert!(vcx.debug_bounds("dof Sub <1>").is_none(), "none on the subassembly");
+}
+
+/// Live workflows-1123 06 s19, 07 s21: the first insert into an empty assembly is fitted to the whole graphics area,
+/// the Insert dialog over it (qa ASM-INSERT-FIRST-FIT-BESIDE-DIALOG: ours fitted it right of the dialog).
+#[gpui::test]
+fn the_first_insert_is_fitted_to_the_whole_graphics_area(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::assembly_hooks::register_for_tests();
+    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-first-fit-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("asm.noshape");
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+    }
+    {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+        let regions: Vec<Value> = d["regions"].as_array().unwrap().iter().map(|r| r["id"].clone()).collect();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": regions, "depth": "10 mm", "operationType": "NEW" } }));
+    }
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.toggle_insert(w, cx);
+            let studio = v.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").unwrap().id;
+            v.insert_part(studio, None, cx).unwrap();
+        })
+    })
+    .unwrap();
+    for _ in 0..50 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        draw(cx, window);
+        if cx.update(|cx| view.read(cx).fitted_once) {
+            break;
+        }
+    }
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert!(v.fitted_once && v.insert_open, "fitted, the dialog open");
+        let vp = v.viewport.read(cx);
+        assert!(vp.fit_bounds.is_some() && vp.fit_inset_left == 0.0, "the whole area: inset {}", vp.fit_inset_left);
+    });
+}
+
+/// Live workflows-1123 04 s9 / 05 s18 (qa FEEL-TAB-TO-FLIP-FOCUS): Tab from Instance count puts the keyboard on the
+/// flip beside it, drawn with its 2 px `#1651b0` underline.
+#[gpui::test]
+fn tab_from_instance_count_underlines_the_flip(cx: &mut TestAppContext) {
+    let path = pattern_document(cx, "pattern-tab-flip");
+    cx.update(super::bind_keys);
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.open_pattern(super::PatternDialogKind::Linear, w, cx);
+            let st = v.pattern.as_ref().unwrap().count.read(cx).state().clone();
+            st.update(cx, |s, cx| s.focus(w, cx));
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("pat-opp-focus").is_none(), "no mark before Tab");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("tab");
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).ui.checkbox_focus), Some(""), "the keyboard on the flip");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let (flip, mark) = (vcx.debug_bounds("pat-opp").expect("the flip"), vcx.debug_bounds("pat-opp-focus").expect("its underline"));
+    assert!(mark.size.height == px(2.) && mark.bottom() == flip.bottom() && mark.size.width == flip.size.width, "{flip:?} {mark:?}");
+}
+
+/// Live workflows-1123 06 s22-23 (qa ASM-CHANGE-CONFIG-PANEL-LOOK): Change configuration of a part whose Part Studio has
+/// one list input: its studio row has the ▾ caret (folding the inputs and parts), the list is the underlined select,
+/// and there is no Generate (live shows it, greyed, only with a value or checkbox input).
+#[gpui::test]
+fn change_configuration_of_a_list_input_has_a_caret_and_no_generate(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::assembly_hooks::register_for_tests();
+    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-change-cfg-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("asm.noshape");
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+    }
+    {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+        let regions: Vec<Value> = d["regions"].as_array().unwrap().iter().map(|r| r["id"].clone()).collect();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": regions, "depth": "10 mm", "operationType": "NEW" } }));
+        call(&mut ctx, "config_add_input", json!({ "kind": "list", "name": "Configuration" }));
+        call(&mut ctx, "config_add_option", json!({ "input": "Configuration", "name": "Large" }));
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+    }
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let part = instance(v, "Part 1 <1>", cx);
+            v.open_config(part, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    assert!(vcx.debug_bounds("cfg-studio-caret").is_some(), "the ▾ caret");
+    assert!(vcx.debug_bounds("cfg-generate").is_none(), "no Generate");
+    assert_eq!(cx.update(|cx| view.read(cx).config_panel.as_ref().unwrap().selects.len()), 1, "one underlined select");
+    let caret = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("cfg-studio-caret").unwrap();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(caret.center(), gpui_kit::Modifiers::default());
+    draw(cx, window);
+    assert!(cx.update(|cx| view.read(cx).config_panel.as_ref().unwrap().collapsed), "folded");
+}
+
+/// Live errors-1123 mates (qa ERR-MATE-OVERDEF-BOTH): a Tangent being created from Part 2's top face to Part 1's top
+/// face, against Revolute 1 that seats Part 2 on that face, turns Revolute 1 red already while the dialog is open.
+#[gpui::test]
+fn a_planes_tangent_being_created_against_a_revolute_turns_the_revolute_red(cx: &mut TestAppContext) {
+    let path = pattern_document(cx, "tan-overdef");
+    {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+        let face = |ctx: &mut Ctx, i: &str, z: i32| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+        let (a, b) = (face(&mut ctx, "Part 2 <1>", -1), face(&mut ctx, "Part 1 <1>", 1));
+        call(&mut ctx, "assembly_mate", json!({ "type": "revolute", "a": { "instance": "Part 2 <1>", "entity": a }, "b": { "instance": "Part 1 <1>", "entity": b } }));
+    }
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let revolute_ok = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let id = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == "Revolute 1").unwrap().id;
+        v.result.mates.iter().find(|m| m.id == id).map(|m| (m.ok, m.message.clone()))
+    });
+    assert_eq!(revolute_ok(cx), Some((true, None)), "Revolute 1 OK before");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Tangent, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", true, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+        });
+    })
+    .unwrap();
+    for _ in 0..20 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+    }
+    assert!(cx.update(|cx| view.read(cx).mate.is_some()), "the dialog still open");
+    assert_eq!(revolute_ok(cx), Some((false, Some("Mate overdefines the assembly.".into()))), "Revolute 1 red while the Tangent is created");
 }

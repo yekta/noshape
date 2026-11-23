@@ -900,6 +900,8 @@ fn relation_measured_from_stored_reference() {
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
     let m11 = res.mates.iter().find(|m| m.id == MateId(11)).unwrap();
     assert!(!m11.ok && m11.message.as_deref() == Some("Mate is between fixed instances."), "{m11:?}");
+    // Its glyph still has a place (live errors-1123 mates: hovering its row draws it red; qa ERR-MATE-HOVER-GLYPH).
+    assert!(m11.frame_a.is_some() && m11.frame_b.is_some(), "{m11:?}");
     // Live E11: minimum limit 30 deg above the maximum 10 deg.
     asm.instance_mut(InstanceId(3)).unwrap().fixed = false;
     asm.mates[1].limits = vec![("rz".into(), Limits { min: Some(ExprValue::new("30 deg")), max: Some(ExprValue::new("10 deg")) })];
@@ -7089,7 +7091,7 @@ fn redundant_mates_are_fine_until_they_disagree() {
 
 /// Live errors-1123 mates (qa ERR-MATE-SOLVE-MOVES / ERR-MATE-OVERDEF-BOTH): a pin on Revolute 1 in a plate's hole,
 /// then a second mate from the pin's mid axis to the plate's side face: nothing moves, created (the dialog's one-mate
-/// preview) or solved, and both mates read "Mate overdefines the assembly.".
+/// preview) or solved, and both mates read "Mate overdefines the assembly."; while it is being created, no error.
 #[test]
 fn an_overdefining_mate_moves_nothing_and_both_mates_are_red() {
     let f = doc_with(vec![plate_with_hole(), pin_studio()]);
@@ -7126,6 +7128,45 @@ fn an_overdefining_mate_moves_nothing_and_both_mates_are_red() {
             assert!((DVec3::from(p.translation) - before).length() < 1e-9 && DQuat::from_array(p.rotation).angle_between(turned) < 1e-9, "{t:?} {what}: the pin moved to {p:?}");
             let status: Vec<_> = res.mates.iter().map(|s| (s.ok, s.message.as_deref())).collect();
             assert_eq!(status, vec![(false, Some("Mate overdefines the assembly.")); 2], "{t:?} {what}");
+        }
+        // Being created (qa ERR-MATE-CREATING-REV-RED; live mates.md CREATING vs COMMITTED): no error, Revolute 1 kept OK.
+        let creating = SolveOptions { only_mate: Some(MateId(11)), new_mate: true, hold_values: eval::new_mate_holds(&a.mates[1], &units), ..Default::default() };
+        let res = ev.evaluate(&f.doc, &a, &creating, None);
+        let status: Vec<_> = res.mates.iter().map(|s| (s.ok, s.message.as_deref())).collect();
+        assert_eq!(status, vec![(true, None); 2], "{t:?} created");
+    }
+}
+
+/// Live errors-1123 mates (Tangent, two planes, qa ERR-MATE-OVERDEF-BOTH): a pin on Revolute 1 in a plate's hole, then a
+/// Tangent from the pin's top face to the plate's top face: both mates red, already while it is being created.
+#[test]
+fn a_planes_tangent_against_a_revolute_turns_both_red_while_created() {
+    let f = doc_with(vec![plate_with_hole(), pin_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (plate, rp) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let (pin, rq) = body_of(&mut ev, &f.doc, f.studios[1]);
+    let ent = |i: u64, r: Reference| MateConnectorRef::on(InstanceId(i), vec![], r);
+    let mut asm = Assembly {
+        instances: vec![
+            part_instance(1, "Plate <1>", f.studios[0], plate, DVec3::ZERO, true),
+            part_instance(2, "Pin <1>", f.studios[1], pin, DVec3::new(0.05, 0.04, 0.02), false),
+        ],
+        mates: vec![mate(10, MateType::Revolute, conn(1, cylinder_face(&rp), Inference::MidAxis), conn(2, cylinder_face(&rq), Inference::MidAxis))],
+        ..Default::default()
+    };
+    let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+    asm.instances[1].placement = res.solved.placement(InstanceId(2)).unwrap();
+    // As the dialog picks them: implicit connectors on the faces.
+    let implicit = |r: Reference| Reference::Implicit { on: Box::new(r), inference: Inference::Centroid };
+    asm.mates.push(mate(11, MateType::Tangent, ent(2, implicit(face_with(&rq, "CapEnd"))), ent(1, implicit(face_with(&rp, "CapEnd")))));
+    // The plate fixed, or both free with one held where it is (the dialog's `new_mate_stays`).
+    for (fixed, hold) in [(true, None), (false, Some(InstanceId(2))), (false, Some(InstanceId(1)))] {
+        asm.instances[0].fixed = fixed;
+        let creating = SolveOptions { only_mate: Some(MateId(11)), new_mate: true, hold: hold.into_iter().collect(), ..Default::default() };
+        for (what, opts) in [("solved", SolveOptions::default()), ("created", creating)] {
+            let res = ev.evaluate(&f.doc, &asm, &opts, None);
+            let status: Vec<_> = res.mates.iter().map(|s| (s.ok, s.message.as_deref())).collect();
+            assert_eq!(status, vec![(false, Some("Mate overdefines the assembly.")); 2], "{what}, plate fixed {fixed}, held {hold:?}");
         }
     }
 }

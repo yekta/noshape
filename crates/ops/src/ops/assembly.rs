@@ -865,7 +865,8 @@ fn mate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     };
     // (Two parts of one flexible subassembly instance may mate at this level, live asm-tvc-mount's Fastened 3; in a rigid
     // one they are one body and the evaluation says so.)
-    if ca.instance == cb.instance && ca.path == cb.path && ca.instance != InstanceId::ORIGIN && mate_type != MateType::Width {
+    // (A Tangent on one instance is taken, as live over REST and the dialog: it evaluates to "Mate is invalid.".)
+    if ca.instance == cb.instance && ca.path == cb.path && ca.instance != InstanceId::ORIGIN && !matches!(mate_type, MateType::Width | MateType::Tangent) {
         return Err(OpError::param("b", "Mate connectors are on same instance."));
     }
     let id = editing.unwrap_or_else(|| MateId(asm.next_id()));

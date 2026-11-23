@@ -131,6 +131,9 @@ pub struct MateDialog {
     pub status: Option<String>,
     /// Why the mate is inactive (an instance suppressed): the black title's tooltip.
     pub inactive: Option<String>,
+    /// An existing mate reopened (not one being created): "Mate is not consistent." pales its ✓ (live errors-1123
+    /// mates: green while creating, pale when reopened).
+    pub reopened: bool,
     /// Slots on an instance whose part is gone, with the instance's name
     /// (live E15: red chips; Tangent's read "Missing entity of <instance>").
     pub lost: HashMap<usize, String>,
@@ -231,6 +234,12 @@ impl MateDialog {
 
     /// `units` and `variables` (the assembly's): the offset fields evaluate
     /// with them (Onshape's number field, `quantity_field`).
+    /// Live errors-1123 mates: ✓ pale on a mate that can't solve (connectors lost, between fixed instances, bad limits,
+    /// inactive), green on one that only fights other mates ("not consistent" only while being created).
+    pub(crate) fn unsolvable(&self, cx: &App) -> bool {
+        self.inactive.is_some() || self.cone_out_of_range(cx).is_some() || self.status.as_deref().is_some_and(|m| m != "Mate overdefines the assembly." && (self.reopened || m != "Mate is not consistent."))
+    }
+
     pub fn new(mate: Mate, is_new: bool, labeler: ConnectorLabeler, units: noshape_units::UnitPrefs, variables: std::collections::BTreeMap<String, noshape_units::Quantity>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         // Live (qa5 MT5, dom/qa5-asm-036): "0 mm", "No minimum" are the
         // fields' values in regular text (their placeholder is empty).
@@ -338,6 +347,7 @@ impl MateDialog {
             unresolved: Vec::new(),
             dimmed: Vec::new(),
             inactive: None,
+            reopened: !is_new,
             units,
             variables,
             focus: cx.focus_handle(),
@@ -691,6 +701,15 @@ impl MateDialog {
 
     /// ✓ and Enter take the mate: both connectors set and no minimum limit above its maximum (live2 errors-1119 a5: ✓
     /// disabled while they cross).
+    /// A filled field's chip text. A Tangent's entity reads as itself ("Face of Part 1 <1>", live errors-1123), an
+    /// ops-built implicit one too (qa OPS-TANGENT-MATE).
+    fn chip_label(&self, c: &MateConnectorRef) -> String {
+        match &c.reference {
+            noshape_model::reference::Reference::Implicit { on, .. } if self.mate_type == MateType::Tangent => (self.labeler)(&MateConnectorRef { reference: (**on).clone(), ..c.clone() }),
+            _ => (self.labeler)(c),
+        }
+    }
+
     pub fn can_accept(&self, cx: &App) -> bool {
         self.to_mate(cx).is_some() && self.crossed_limits(cx).is_empty() && self.cone_out_of_range(cx).is_none()
     }
@@ -896,7 +915,7 @@ impl MateDialog {
             let text: SharedString = match lost {
                 Some(inst) if self.mate_type == MateType::Tangent => format!("Missing entity of {inst}").into(),
                 _ if unresolved => "Mate connector".into(),
-                _ => (self.labeler)(c).into(),
+                _ => self.chip_label(c).into(),
             };
             let text_del = text.clone();
             // Live (qa5 MT3): "Mate connector of Part 1 <3> (Click to edit)".
@@ -1138,9 +1157,7 @@ impl Render for MateDialog {
         let regen_error = self.regen_error(cx);
         let invalid = self.to_mate(cx).is_none();
         let crossed = !self.crossed_limits(cx).is_empty();
-        // Live errors-1123 mates: ✓ pale on a mate that can't solve (connectors lost, between fixed instances, bad
-        // limits, inactive), green on one that only fights other mates.
-        let unsolvable = self.inactive.is_some() || self.cone_out_of_range(cx).is_some() || self.status.as_deref().is_some_and(|m| !matches!(m, "Mate overdefines the assembly." | "Mate is not consistent."));
+        let unsolvable = self.unsolvable(cx);
         // (A Tangent with one entity keeps it green, live errors-1123 mates.)
         let one_tangent = t == MateType::Tangent && (self.a.is_some() || self.b.is_some());
         let pale = (invalid && !self.touched && !one_tangent) || crossed || unsolvable;
@@ -1200,6 +1217,8 @@ impl Render for MateDialog {
                             .text_size(px(13.))
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(if regen_error.is_some() { pal.text_invalid } else { pal.text })
+                            // Inactive: grey italic (live errors-1123 suppressed: rgb(153,153,153), slanted).
+                            .when(regen_error.is_none() && self.inactive_tip().is_some(), |d| d.text_color(gpui_kit::rgb(0x999999)).italic())
                             .truncate()
                             .child(crate::ui::user_text(self.name.clone()))
                             // Live: the title's tooltip is the name, the regeneration error, or why it is inactive
@@ -1434,6 +1453,10 @@ mod advance_tests {
     }
 
     fn dialog(cx: &mut TestAppContext, t: MateType) -> gpui_kit::Entity<MateDialog> {
+        dialog_of(cx, t, true)
+    }
+
+    fn dialog_of(cx: &mut TestAppContext, t: MateType, is_new: bool) -> gpui_kit::Entity<MateDialog> {
         cx.update(gpui_kit::init);
         let mate = Mate::new(MateId(1), format!("{} 1", t.name()), t, connector(1), connector(2));
         let mut dialog = None;
@@ -1441,7 +1464,7 @@ mod advance_tests {
             let bounds = Bounds { origin: Point::default(), size: size(px(800.), px(600.)) };
             gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
                 let labeler: ConnectorLabeler = std::sync::Arc::new(|c: &MateConnectorRef| format!("{:?}", c.instance));
-                let d = cx.new(|cx| MateDialog::new(mate, true, labeler, noshape_units::UnitPrefs::default(), Default::default(), window, cx));
+                let d = cx.new(|cx| MateDialog::new(mate, is_new, labeler, noshape_units::UnitPrefs::default(), Default::default(), window, cx));
                 dialog = Some(d.clone());
                 d
             })
@@ -1459,6 +1482,35 @@ mod advance_tests {
             let d = d.read(cx);
             (d.active, d.a.as_ref().map(|c| c.instance.0), d.b.as_ref().map(|c| c.instance.0))
         })
+    }
+
+    /// Live errors-1123 mates (qa OPS-TANGENT-MATE): a Tangent's implicit pick (as the ops make it) is labelled by its
+    /// entity ("Face of …"); a connector mate's stays a mate connector.
+    #[gpui::test]
+    fn a_tangents_implicit_pick_is_labelled_by_its_entity(cx: &mut TestAppContext) {
+        let implicit = MateConnectorRef { reference: Reference::Implicit { on: Box::new(Reference::Plane(DatumPlane::Top)), inference: noshape_model::reference::Inference::Centroid }, ..connector(1) };
+        for (t, implicit_label) in [(MateType::Tangent, false), (MateType::Fastened, true)] {
+            let d = dialog(cx, t);
+            let labelled_implicit = cx.update(|cx| {
+                d.update(cx, |d, _| d.labeler = std::sync::Arc::new(|c: &MateConnectorRef| if matches!(c.reference, Reference::Implicit { .. }) { "implicit".into() } else { "entity".into() }));
+                d.read(cx).chip_label(&implicit)
+            });
+            assert_eq!(labelled_implicit == "implicit", implicit_label, "{t:?}: {labelled_implicit}");
+        }
+    }
+
+    /// Live errors-1123 mates (Tangent cylinder ↔ plane against a Revolute): "Mate is not consistent." keeps ✓ green while
+    /// the mate is created and pales it when reopened; "overdefines" stays green either way.
+    #[gpui::test]
+    fn a_not_consistent_mate_pales_its_check_only_when_reopened(cx: &mut TestAppContext) {
+        for (is_new, msg, pale) in [(true, "Mate is not consistent.", false), (false, "Mate is not consistent.", true), (false, "Mate overdefines the assembly.", false), (true, "Mate is between fixed instances.", true)] {
+            let d = dialog_of(cx, MateType::Tangent, is_new);
+            let got = cx.update(|cx| {
+                d.update(cx, |d, _| d.status = Some(msg.into()));
+                d.read(cx).unsolvable(cx)
+            });
+            assert_eq!(got, pale, "new {is_new}: {msg}");
+        }
     }
 
     /// Auto-advance in mates (live behaviours "psui (2026-10-31, PRIORITY) selection-field auto-advance", request

@@ -668,8 +668,8 @@ fn a_relation_dialogs_mates_light_their_parts(cx: &mut TestAppContext) {
     assert!(lit(cx).is_empty(), "the field emptied: nothing lit");
 }
 
-/// Interaction-feel "Mate row hover": a hovered mate row lights both its parts and shows its glyph in the frame it
-/// arrives; off the row both go (the flyout's rows: `a_mate_rows_flyout_shows_the_type_alone_until_a_parameter_is_set`).
+/// Interaction-feel "Mate row hover": a hovered mate row outlines both its parts (no tint: live behaviours
+/// q2-hover-mate) and shows its glyph in the frame it arrives; off the row both go (the flyout's rows: `a_mate_rows_flyout_shows_the_type_alone_until_a_parameter_is_set`).
 #[gpui::test]
 fn a_hovered_mate_row_lights_both_parts_and_its_glyph(cx: &mut TestAppContext) {
     let (window, view) = mated_blocks(cx, "mate-row-hover");
@@ -683,7 +683,9 @@ fn a_hovered_mate_row_lights_both_parts_and_its_glyph(cx: &mut TestAppContext) {
         let v = view.read(cx);
         let (scene, built) = (v.viewport.read(cx).scene(), v.built.as_ref().unwrap());
         let a = v.assembly(cx).unwrap();
-        let mut names: Vec<String> = a.instances.iter().filter(|i| built.picks.faces_of(i.id).iter().any(|f| scene.states[*f as usize] & noshape_render::state::ACCENT != 0)).map(|i| i.name.clone()).collect();
+        let flagged = |i: noshape_model::assembly::InstanceId, flag: u32| built.picks.faces_of(i).iter().any(|f| scene.states[*f as usize] & flag != 0);
+        assert!(!a.instances.iter().any(|i| flagged(i.id, noshape_render::state::ACCENT)), "no part tinted");
+        let mut names: Vec<String> = a.instances.iter().filter(|i| flagged(i.id, noshape_render::state::OUTLINE)).map(|i| i.name.clone()).collect();
         names.sort();
         (names, v.ui.overlay_mates.contains(&id))
     });
@@ -904,11 +906,7 @@ fn a_mate_dialogs_dots_are_white_and_the_first_pick_outlines_its_instance(cx: &m
     wait_until(cx, window, &view, |v, _| v.hover.is_some());
     settle(cx, window, &view);
     // Live workflows-1122 08 s06: with the pointer still on it the picked face shows plain, its part outlined.
-    let state = cx.update(|cx| {
-        let v = view.read(cx);
-        format!("hover {:?}, click {:?}, infer {:?}", v.hover.as_ref().map(|t| (&t.path, &t.reference)), v.manip_click.map(|(at, _)| at), v.infer.as_ref().map(|i| &i.0))
-    });
-    assert_eq!(picked_faces(cx, &view), 0, "the pick under the pointer unfilled ({state})");
+    assert_eq!(picked_faces(cx, &view), 0, "the pick under the pointer unfilled");
     assert!(part_banded(cx, &view, "Part 1 <1>"), "its part outlined");
     move_to(cx, window, &view, on_top + DVec2::new(400.0, 200.0));
     settle(cx, window, &view);
@@ -1620,6 +1618,15 @@ fn a_failed_mate_between_fixed_parts_is_marked(cx: &mut TestAppContext) {
         assert!(vcx.debug_bounds(format!("fixed {name}").leak()).is_some(), "{name}'s fixed icon");
         assert!(vcx.debug_bounds(format!("fixed-warning {name}").leak()).is_some(), "{name}'s ⚠");
     }
+    // Its row hovered: its glyph shows (red: in error), as live errors-1123 mates (qa ERR-MATE-HOVER-GLYPH).
+    let at = vcx.debug_bounds("mate-row Fastened 1").expect("Fastened 1's row").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+    draw(cx, window);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let id = v.result.mates[0].id;
+        assert!(v.ui.overlay_mates.contains(&id), "the hovered error mate's glyph");
+    });
 }
 
 /// Interaction-feel "Graphics → list (2)": a part hovered in the graphics area lights nothing in the instance list

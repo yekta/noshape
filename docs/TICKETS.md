@@ -265,6 +265,21 @@ and opt-mirror-pattern-ops rerun after a script error (results to follow).
   in-drag server reply is 0.03-0.13 s), but it is a numeric move, not the app's drag. It moved 2 / 0 / 1 / 1 instances where
   live's drag moved 132 / 8 / 12 / 8, and the infento handlebar didn't move at all. The app's drag path needs its own
   measurement.
+- [ ] P1 **SPEED-ASM-OPEN-SCISSOR (blend, core, bool)**: asm-scissor-lift's ~30 s cold open (SPEED-ASM-OPEN; live 8.3-10.7 s)
+  is a serial chain of Derived studios: Studio 57725f's Derived 1 <- Studio 0da59a (Plate, USBC, HC05: all Derived)
+  <- Plate's Studio 2d82a0 (its Derived 1 <- Studio 9cbb0e). The assembly only waits on it, so the time is in two
+  studios' features (green b6d50d9d CLI feature_list regen_ms, vibex7, 2026-11-23 06:2x; profile:
+  big_assembly_perf::suite_assembly_open_profile, asm handoff):
+  - Studio 2d82a0, 17.4 s of its own (33.1 s with its Derived): fillet 6.1 s / 40, moveFace 4.4 s / 9, chamfer 3.6 s / 9,
+    extrude 0.95 s / 39, hole 0.79 s / 11, mirror 0.68 s / 14, draft 0.42 s / 3, booleanBodies 0.17 s / 3. Top: Move face 5
+    2431 ms, Fillet 26 1509, Chamfer 7 1193, Chamfer 3 919, Move face 6 684, Chamfer 6 631 (Error), Fillet 23 592, Fillet 25
+    529 (Error), Fillet 37 509 (Error), Move face 1 437 (Error), Move face 3 411.
+  - Studio 9cbb0e, 15.4 s: fillet 6.5 s / 27, moveFace 3.4 s / 8, chamfer 1.9 s / 11, deleteFace 1.1 s / 2, mirror 0.75 s / 10,
+    booleanBodies 0.69 s / 5, extrude 0.67 s / 42. Top: Fillet 23 2365 (Error), Move face 4 1241, Delete face 2 1139, Move
+    face 1 1024, Fillet 22 1016, Fillet 18 777 (Error), Chamfer 6 750 (Error), Move face 2 617 (Error), Boolean 3 451.
+  Owners: fillets and chamfers -> blend; move face and delete face -> core; any Boolean share inside them -> bool. The
+  failing fillets/chamfers (Error) still cost their time. The document: vibex7 ~/agents/core-keep/sc/scissor.noshape (private:
+  work on a mode-600 copy).
 - [x] fixed (asm 11-22 04:2x: the op holds the moved instances at their targets and solves the rest round them, as the triad, then commits the solve; e2e a_moved_instance_brings_its_mated_followers) P2 **ASM-TRANSFORM-FOLLOWERS (asm, confirmed by asm 11-21 03:3x)**: assembly_transform only stores the placement and
   re-solves from it. It does not hold the target the way the app's triad move does (SolveOptions.targets), so mated followers
   don't come along. +2 mm in x moved 2 instances of asm-scissor-lift (live's drag: 132) and none of asm-infento-subs (live: 8).

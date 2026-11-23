@@ -429,3 +429,26 @@ fn a_tangent_mate_lays_a_pin_on_the_face_unless_flipped() {
         let _ = std::fs::remove_file(&path);
     }
 }
+
+/// Live errors-1123 mates (REST: pin side + pin top face, qa OPS-TANGENT-MATE): a Tangent with both faces on one
+/// instance is taken and reads "Mate is invalid."; a Fastened on one instance is still refused.
+#[test]
+fn a_tangent_on_one_instance_is_taken_and_reads_invalid() {
+    let dir = std::env::temp_dir().join(format!("noshape-tangent-one-instance-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("t.noshape");
+    let _ = std::fs::remove_file(&path);
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    studio(&mut ctx, "Part Studio 1", json!({ "tool": "circle", "points": [[0, 0], [5, 0]] }), "40 mm");
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    let faces = call(&mut ctx, "assembly_entities", json!({ "instance": "Part 1 <1>", "kind": "faces", "surface": "cylinder" }));
+    let cyl = faces["faces"][0]["id"].as_str().unwrap().to_string();
+    let top = face(&mut ctx, "Part 1 <1>", [0.0, 0.0, 1.0]);
+    let refused = registry::run(&mut ctx, registry::by_tool_name("assembly_mate").unwrap(), &json!({ "type": "fastened", "a": { "instance": "Part 1 <1>", "entity": cyl }, "b": { "instance": "Part 1 <1>", "entity": top } }));
+    assert!(refused.is_err(), "a Fastened on one instance refused");
+    call(&mut ctx, "assembly_mate", json!({ "type": "tangent", "a": { "instance": "Part 1 <1>", "entity": cyl }, "b": { "instance": "Part 1 <1>", "entity": top } }));
+    let list = call(&mut ctx, "assembly_list", json!({}));
+    assert_eq!((&list["mates"][0]["ok"], &list["mates"][0]["message"]), (&json!(false), &json!("Mate is invalid.")), "{}", list["mates"][0]);
+    let _ = std::fs::remove_file(&path);
+}

@@ -39,7 +39,111 @@ pub struct CfgEdit {
 
 type CfgCommit = Rc<dyn Fn(&mut AssemblyView, String, &mut Context<AssemblyView>)>;
 
+/// An assembly's filter commands (live asm/config-filter-help-1123: the Part Studio's without `:part` and
+/// `:excludedfromproperties`).
+const ASM_FILTER_COMMANDS: [(&str, &str, &str); 4] = [
+    (":name", "name", "Filter inputs by name"),
+    (":featurescriptid", "featurescriptId", "Filter inputs by Featurescript ID"),
+    (":featurename", "featureName", "Filter inputs if they affect features/instances with a given name"),
+    (":hasvisibilitycondition", "true/false", "Filter inputs by whether they have a visibility condition or not"),
+];
+
+/// The help's closing paragraphs, each with its bold query (live: "Mirror 1" where the Part Studio says "Extrude 1").
+const ASM_FILTER_EXAMPLES: [(&str, &str, &str); 3] = [
+    ("For example, ", ":featurename mirror 1", " will filter to display configuration inputs that affect Mirror 1. It will also display inputs that affect Mirror 10, Mirror 11, Mirror 12, etc."),
+    ("Use quotation marks to match the filter query exactly: e.g., ", ":featurename \"mirror 1\"", " will only display inputs affecting Mirror 1."),
+    ("Filters can be combined. ", ":featurename \"mirror 1\" :hasvisibilitycondition true", " will only display inputs that affect Mirror 1 and have a visibility condition set."),
+];
+
+/// The filter box's "Supported filters" help (commands bold, their arguments italic).
+fn asm_filter_help() -> AnyElement {
+    let bold = || HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() };
+    let italic = || HighlightStyle { font_style: Some(FontStyle::Italic), ..Default::default() };
+    let items = ASM_FILTER_COMMANDS.iter().map(|(cmd, arg, text)| {
+        let line = format!("{cmd} {arg}: {text}");
+        let (b, i) = (0..cmd.len(), cmd.len() + 1..cmd.len() + 1 + arg.len());
+        h_flex().items_start().child(div().w(px(20.)).flex_none().flex().justify_center().child("•")).child(div().flex_1().min_w_0().child(StyledText::new(line).with_highlights([(b, bold()), (i, italic())])))
+    });
+    let examples = ASM_FILTER_EXAMPLES.iter().map(|(before, cmd, after)| {
+        let b = before.len()..before.len() + cmd.len();
+        div().child(StyledText::new(format!("{before}{cmd}{after}")).with_highlights([(b, bold())]))
+    });
+    v_flex().child(div().child("Supported filters")).child(v_flex().mb(px(14.)).children(items)).children(examples).into_any_element()
+}
+
+/// The help's words (the parity recorder reads them).
+fn asm_filter_help_text() -> String {
+    let items = ASM_FILTER_COMMANDS.iter().map(|(cmd, arg, text)| format!("{cmd} {arg}: {text}"));
+    let examples = ASM_FILTER_EXAMPLES.iter().map(|(a, b, c)| format!("{a}{b}{c}"));
+    std::iter::once("Supported filters".to_string()).chain(items).chain(examples).collect::<Vec<_>>().join(" ")
+}
+
+/// A filter query's terms: plain words are one name term; each `:command` takes the words up to the next command
+/// (a quoted value as one).
+fn filter_terms(query: &str) -> Vec<(String, String)> {
+    let mut terms: Vec<(String, String)> = Vec::new();
+    let mut plain = String::new();
+    let (mut quoted, mut word) = (false, String::new());
+    let mut words = Vec::new();
+    for ch in query.chars() {
+        if ch == '"' {
+            quoted = !quoted;
+            word.push(ch);
+        } else if ch.is_whitespace() && !quoted {
+            if !word.is_empty() {
+                words.push(std::mem::take(&mut word));
+            }
+        } else {
+            word.push(ch);
+        }
+    }
+    if !word.is_empty() {
+        words.push(word);
+    }
+    for w in words {
+        match w.strip_prefix(':') {
+            Some(cmd) => terms.push((cmd.to_lowercase(), String::new())),
+            None => match terms.last_mut() {
+                Some((_, v)) => {
+                    if !v.is_empty() {
+                        v.push(' ');
+                    }
+                    v.push_str(&w);
+                }
+                None => {
+                    if !plain.is_empty() {
+                        plain.push(' ');
+                    }
+                    plain.push_str(&w);
+                }
+            },
+        }
+    }
+    if !plain.is_empty() {
+        terms.insert(0, ("name".into(), plain));
+    }
+    terms
+}
+
 impl AssemblyView {
+    /// Whether a configuration input passes the Filter inputs box: plain text matches its name; each command its own
+    /// key (`:featurename` the instances, mates, patterns and connectors it configures), all of them together; an
+    /// unquoted value matches by containing, a quoted one exactly.
+    fn asm_input_passes(&self, cfg: &acfg::AsmConfiguration, input: &ConfigInput, query: &str, cx: &App) -> bool {
+        filter_terms(query).iter().all(|(cmd, value)| {
+            let exact = value.len() >= 2 && value.starts_with('"') && value.ends_with('"');
+            let value = value.trim_matches('"').to_lowercase();
+            let has = |s: &str| value.is_empty() || if exact { s.to_lowercase() == value } else { s.to_lowercase().contains(&value) };
+            match cmd.as_str() {
+                "name" => has(&input.name),
+                "featurescriptid" => has(&input.id),
+                "featurename" => cfg.configured.iter().filter(|c| c.input == input.id).any(|c| has(&self.cfg_column_names(c.target, &c.param, cx).0)),
+                "hasvisibilitycondition" => input.visible_when.is_some() == !matches!(value.as_str(), "false" | "no" | "0"),
+                _ => false,
+            }
+        })
+    }
+
     pub(super) fn asm_configuration(&self, cx: &App) -> acfg::AsmConfiguration {
         self.assembly(cx).map(|a| a.configuration.clone()).unwrap_or_default()
     }
@@ -1063,14 +1167,41 @@ impl AssemblyView {
                             .rounded(px(2.))
                             .flex()
                             .items_center()
-                            .child(crate::ui::input_with_placeholder(f, "Filter inputs", cx).appearance(false).small().text_size(px(13.)).pl(px(6.))),
+                            .child(crate::ui::input_with_placeholder(f, "Filter inputs", cx).appearance(false).small().text_size(px(13.)).pl(px(6.)))
+                            .child(canvas({
+                                let a = self.ui.cfg_filter_anchor.clone();
+                                move |b, _, _| a.set(b)
+                            }, |_, _, _, _| {}).absolute().top(px(-1.)).left(px(-1.)).right(px(-1.)).bottom(px(-1.)))
+                            // Live (asm/config-filter-help-1123): "Filter inputs" beside it, at ~2 s the supported
+                            // filters 3 px under it.
+                            .id("acfg-filter-box")
+                            .tooltip(crate::ui::help_tooltip("Filter inputs", asm_filter_help_text(), asm_filter_help, self.ui.cfg_filter_anchor.clone())),
                     ))
                     .into_any_element(),
                 None => div().flex_1().into_any_element(),
             };
             let kinds = [("cfg-filter-list", "list"), ("cfg-filter-checkbox", "checkbox"), ("cfg-filter-variable", "configuration variable")];
             // (44 px with a 30 px box, as the Part Studio's: live workflow 24 s20.)
-            let mut row = h_flex().h(px(44.)).gap(px(6.)).px(px(4.)).child(crate::ui::glyph("filter", 16., pal.text)).child(filter_el);
+            // The funnel ("Filter configuration inputs") lists the filter commands; one puts its prefix in the box.
+            let funnel = div().id("acfg-filter-commands").cursor_pointer().child(crate::ui::glyph("filter", 16., pal.text)).tooltip(crate::ui::tooltip("Filter configuration inputs"));
+            let funnel = match self.ui.cfg_filter.clone() {
+                Some(filter) => funnel
+                    .os_dropdown_menu("acfg-filter-menu", false, move |mut menu, _, _| {
+                        for (cmd, _, text) in ASM_FILTER_COMMANDS {
+                            let f = filter.clone();
+                            menu = menu.item(crate::os_menu::OsMenuItem::new(format!("{cmd} – {text}")).on_click(move |_, w, cx| {
+                                f.update(cx, |s, cx| {
+                                    s.set_value(format!("{cmd} "), w, cx);
+                                    s.focus(w, cx);
+                                })
+                            }));
+                        }
+                        menu
+                    })
+                    .into_any_element(),
+                None => funnel.into_any_element(),
+            };
+            let mut row = h_flex().h(px(44.)).gap(px(6.)).px(px(4.)).child(funnel).child(filter_el);
             for (k, (icon, what)) in kinds.into_iter().enumerate() {
                 let only = self.ui.cfg_only_kinds[k];
                 row = row.child(
@@ -1135,7 +1266,7 @@ impl AssemblyView {
                     ConfigInputKind::Checkbox { .. } => 1,
                     _ => 2,
                 };
-                if (only.iter().any(|o| *o) && !only[kind_ix]) || (!query.is_empty() && !input.name.to_lowercase().contains(&query)) {
+                if (only.iter().any(|o| *o) && !only[kind_ix]) || !self.asm_input_passes(&cfg, &input, &query, cx) {
                     continue;
                 }
                 shown += 1;
@@ -1277,5 +1408,21 @@ impl AssemblyView {
             );
         }
         Some(col.into_any_element())
+    }
+}
+
+#[cfg(test)]
+mod filter_tests {
+    use super::filter_terms;
+
+    /// Live asm/config-filter-help-1123: plain words filter by name; commands combine, a quoted value is one term.
+    #[test]
+    fn a_filter_query_splits_into_its_commands() {
+        let t = |q: &str| filter_terms(q).into_iter().map(|(c, v)| format!("{c}={v}")).collect::<Vec<_>>();
+        assert_eq!(t("size"), ["name=size"]);
+        assert_eq!(t(":featurename mirror 1"), ["featurename=mirror 1"]);
+        assert_eq!(t(":featurename \"mirror 1\" :hasvisibilitycondition true"), ["featurename=\"mirror 1\"", "hasvisibilitycondition=true"]);
+        assert_eq!(t(":hasvisibilitycondition"), ["hasvisibilitycondition="]);
+        assert!(t("  ").is_empty());
     }
 }

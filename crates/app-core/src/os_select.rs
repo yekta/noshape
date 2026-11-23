@@ -82,6 +82,8 @@ pub struct OsSelect {
     missing: Option<SharedString>,
     /// Field height (with its underline).
     height: f32,
+    /// The closed field's `#def1fb` hover (off in the Insert dialog's configuration inputs, live workflows-1123 07 s20).
+    hover_fill: bool,
     /// The search input while open.
     search: Option<Entity<InputState>>,
     query: String,
@@ -111,7 +113,7 @@ impl OsSelect {
     }
 
     pub fn new(id: impl Into<SharedString>) -> Self {
-        Self { id: id.into(), items: Vec::new(), pictures: Default::default(), translated: false, current: SharedString::default(), missing: None, height: FIELD_H, search: None, query: String::new(), highlight: 0, return_focus: None, focus: None, bounds: Default::default(), list_bounds: Default::default(), list_overflow: Default::default(), scroll: ScrollHandle::new(), _subs: Vec::new() }
+        Self { id: id.into(), items: Vec::new(), pictures: Default::default(), translated: false, current: SharedString::default(), missing: None, height: FIELD_H, hover_fill: true, search: None, query: String::new(), highlight: 0, return_focus: None, focus: None, bounds: Default::default(), list_bounds: Default::default(), list_overflow: Default::default(), scroll: ScrollHandle::new(), _subs: Vec::new() }
     }
 
     /// A shorter field (Hole's lookup rows are 22 px).
@@ -120,6 +122,10 @@ impl OsSelect {
     }
 
     /// Pictures shown in the list's rows, by item id.
+    pub fn set_hover_fill(&mut self, on: bool) {
+        self.hover_fill = on;
+    }
+
     pub fn set_pictures(&mut self, pictures: std::collections::HashMap<SharedString, std::sync::Arc<RenderImage>>) {
         self.pictures = pictures;
     }
@@ -276,7 +282,7 @@ impl OsSelect {
             .border_b_1()
             .border_color(pal.border)
             // `#def1fb` hover (§4.5).
-            .hover(|d| d.bg(pal.row_hover))
+            .when(self.hover_fill, |d| d.hover(|d| d.bg(pal.row_hover)))
             .cursor_pointer()
             .child(div().flex_1().min_w_0().text_size(px(14.)).text_color(if missing.is_some() { pal.error } else { pal.text }).when(missing.is_some(), |d| d.italic()).truncate().map(|d| if self.translated { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
             // Live: the 8x4 bootstrap caret, 6 px from the end.

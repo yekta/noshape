@@ -949,6 +949,7 @@ impl AssemblyView {
             // mated to the moving one stay where they are.
             if !s.solve_all {
                 opts.only_mate = Some(m.id);
+                opts.new_mate = s.editing.is_none();
             }
             // A new mate brings its connectors together (free values zero;
             // live qa5 A4: Slider flip turns the block over onto the plate).
@@ -1158,10 +1159,9 @@ impl AssemblyView {
         }
         if !self.fitted_once && let Some(bounds) = self.result.bounds() {
             self.fitted_once = true;
-            // The panel over the view's left: the 300 px Insert dialog
-            // (qa5 1.4: the first insert was fitted under it), else a 220 px
-            // feature dialog.
-            let inset = if self.insert_open { 300.0 + 2.0 * 12.0 } else if self.ui.left_open { 220.0 + 2.0 * 12.0 } else { 0.0 };
+            // Live (workflows-1123 06 s19, 07 s21): the first insert is fitted to the whole graphics area, under the
+            // Insert dialog; a 220 px feature dialog's area is left out.
+            let inset = if !self.insert_open && self.ui.left_open { 220.0 + 2.0 * 12.0 } else { 0.0 };
             self.viewport.update(cx, |vp, cx| {
                 (vp.fit_bounds, vp.fit_inset_left) = (Some(bounds), inset);
                 vp.camera.set_view(StandardView::Trimetric);
@@ -1483,7 +1483,11 @@ impl AssemblyView {
         // A relation dialog's mates as shown ones: their instances lit, their triads (live wf25 step 28, Gear 1).
         let relation_mates = self.relation.as_ref().map(|r| [r.a, r.b]).unwrap_or_default();
         for mid in [shown_mate, self.list_hover_mate].into_iter().chain(relation_mates).flatten() {
-            if selected_mate.as_ref().is_none_or(|m| m.id != mid) {
+            // A hovered mate row outlines both parts in hover orange, no tint (live behaviours q2-hover-mate, errors-1123
+            // mates).
+            if self.list_hover_mate == Some(mid) && shown_mate != Some(mid) {
+                h.hover_tops.extend(self.mate_instances(mid, cx));
+            } else if selected_mate.as_ref().is_none_or(|m| m.id != mid) {
                 h.accent_tops.extend(self.mate_instances(mid, cx));
             }
             if let Some(ms) = self.result.mates.iter().find(|m| m.id == mid) {
@@ -1897,7 +1901,7 @@ impl AssemblyView {
         let (count, snapping, fixed_drag) = (self.selected.len(), self.snap_drag.as_ref().is_some_and(|s| s.target.is_some()), self.ui.fixed_drag.is_some());
         // Zoom to fit: the visible instances (the scene's bounds lag a new
         // insert: qa5 A1 cropped the first part), clear of the dialog.
-        let (fit_bounds, fit_inset) = (self.result.bounds(), if self.ui.left_open { 220.0 + 2.0 * 12.0 } else { 0.0 });
+        let (fit_bounds, fit_inset) = (self.result.bounds(), if !self.insert_open && self.ui.left_open { 220.0 + 2.0 * 12.0 } else { 0.0 });
         let camera_geometry: Vec<std::sync::Arc<dyn noshape_render::camera_geometry::CameraGeometry>> = marks.into_iter().chain(connector_glyphs).chain(first_pick).chain(mate_glyphs).chain(screen_triads).chain(ground).collect();
         #[cfg(test)]
         {
@@ -4695,7 +4699,8 @@ impl AssemblyView {
         // Pinned (live 2464): the pinned icon, "Pinned versioned part from other document", no newer badge.
         let pinned = is_top && self.assembly(cx).is_some_and(|a| a.pinned_references.contains(&top));
         let newer_badge = update.is_some() && versioned == Some(false) && !pinned;
-        let dof = if is_top { node.and_then(|n| n.dof) } else { None };
+        // Live (behaviours "DOF display"): no subassembly row ever shows "Has degrees of freedom" (qa IMP-ASM-ROW-ICON).
+        let dof = if is_top && kind != NodeKind::Assembly { node.and_then(|n| n.dof) } else { None };
         // An open Group dialog's instances are highlighted (live 1681).
         // (A pattern's other field active: its pick's instance, not the Instances (asm-linear-pattern-commit); none for a
         // Mirror plane, a mate connector (live 64).)
@@ -4810,7 +4815,10 @@ impl AssemblyView {
             .when(dyn_suppressed && is_top, |d| d.child(svg().path(icon_path("function")).size(px(14.)).flex_none().text_color(pal.text_faint)))
             // Live (extras-1118 and every capture): "Has degrees of freedom", no count.
             .when_some(dof.filter(|d| *d > 0 && !fixed && !dyn_suppressed), |d, _| {
-                d.child(div().id(SharedString::from(format!("dof-{}", top.0))).flex_none().child(crate::assets::icon(&icon_path("list-free"), 20., cx)).tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new("Has degrees of freedom").build(w, cx)))
+                d.child(div().id(SharedString::from(format!("dof-{}", top.0))).debug_selector({
+                    let s = format!("dof {name}");
+                    move || s
+                }).flex_none().child(crate::assets::icon(&icon_path("list-free"), 20., cx)).tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new("Has degrees of freedom").build(w, cx)))
             })
             // In-context arrows (Assembly contexts of its Part Studio).
             .when(is_top, |d| d.children(self.context_icons(top, cx)))
@@ -5414,15 +5422,20 @@ impl AssemblyView {
     /// A mate's flyout (live2 asm-feel (1)): its tooltip's head, then its parameters read-only, only the type while they
     /// are all at their defaults (Revolute: "Revolute"; with Limits ticked: the type, Offset, Limits, each limit or "No
     /// minimum" / "No maximum"; Simulation is left out).
-    fn mate_flyout(&self, m: &Mate) -> (String, Vec<crate::assembly_flyout::FlyRow>) {
+    fn mate_flyout(&self, m: &Mate, failed: bool) -> (String, Vec<crate::assembly_flyout::FlyRow>) {
         use crate::assembly_flyout::FlyRow;
         let head = self.mate_tooltip(m).lines().next().unwrap_or_default().to_string();
         let t = m.mate_type;
+        // A Tangent's one parameter (live errors-1123: "Tangent propagation", every case).
+        if t == MateType::Tangent {
+            return (head, vec![FlyRow::Check("Tangent propagation".into(), m.tangent_propagation)]);
+        }
         let mut rows = vec![FlyRow::Text(t.name().to_string())];
         let set = |e: &Option<ExprValue>| e.as_ref().is_some_and(|e| !e.text.trim().is_empty());
         let offset = set(&m.offset_x) || set(&m.offset_y) || set(&m.offset_z) || set(&m.rotation);
-        // (A Fastened lists its two at their defaults too: live errors-1118 tips, 10-24 "Fastened 1 (Hidden)".)
-        if !(offset || !m.limits.is_empty() || t == MateType::Fastened) {
+        // (A Fastened lists its two at their defaults too: live errors-1118 tips, 10-24 "Fastened 1 (Hidden)"; a mate
+        // in error lists every parameter: live errors-1123.)
+        if !(failed || offset || !m.limits.is_empty() || t == MateType::Fastened) {
             return (head, rows);
         }
         let (ox, oy, oz, orot) = noshape_model::assembly::eval::offset_axes(t);
@@ -5457,7 +5470,7 @@ impl AssemblyView {
         // Live (asm-root-menu-expand-all): the children read "Mate connector".
         let implicit: Vec<(String, MateConnectorRef)> = m.connectors().filter(|c| c.connector.is_none() && !c.is_origin()).map(|c| ("Mate connector".to_string(), c.clone())).collect();
         Some(self.feature_row(
-            FeatureRow { id: m.id, icon: mate_icon(m.mate_type), name: m.name.clone(), ok, inactive, suppressed: m.suppressed, message: st.and_then(|s| s.message.clone()), has_limits: !m.limits.is_empty(), hidden: Some(hidden), tooltip: Some(self.mate_tooltip(m)), flyout: Some(self.mate_flyout(m)), implicit },
+            FeatureRow { id: m.id, icon: mate_icon(m.mate_type), name: m.name.clone(), ok, inactive, suppressed: m.suppressed, message: st.and_then(|s| s.message.clone()), has_limits: !m.limits.is_empty(), hidden: Some(hidden), tooltip: Some(self.mate_tooltip(m)), flyout: Some(self.mate_flyout(m, !ok || inactive)), implicit },
             cx,
         ))
     }
@@ -5830,7 +5843,9 @@ impl AssemblyView {
         // is open.
         let new_mate = self.mate.as_ref().filter(|m| m.editing.is_none()).map(|m| m.dialog.read(cx)).filter(|d| !asm.mates.iter().any(|m| m.id == d.id)).map(|d| (d.id, d.mate_type, d.name.clone(), d.a.is_some() && d.b.is_some() && !d.same_instance(), d.a.is_some() || d.b.is_some(), d.same_instance(), d.regen_error(cx).is_some()));
         if let Some((id, mate_type, name, complete, _, same, red)) = new_mate.clone() {
-            let message = if same { Some(crate::assembly_mate_dialog::SAME_INSTANCE.to_string()) } else { (!complete).then(|| "Mate cannot resolve mate connectors.".to_string()) };
+            // (Live errors-1123 mates, "Messages by cause": one connector / one Tangent entity.)
+            let incomplete = if mate_type == MateType::Tangent { "Tangent mate needs two entities." } else { "Mate needs two mate connectors." };
+            let message = if same { Some(crate::assembly_mate_dialog::SAME_INSTANCE.to_string()) } else { (!complete).then(|| incomplete.to_string()) };
             // Live errors-1123 mates: red with its "!" while its title is (bad limits while creating).
             let row = self.feature_row(FeatureRow { id, icon: mate_icon(mate_type), name, ok: complete && !red, inactive: false, suppressed: false, message, has_limits: false, hidden: None, tooltip: None, flyout: None, implicit: vec![] }, cx);
             mate_rows.push(div().bg(pal.accent_soft).child(row).into_any_element());
@@ -6184,8 +6199,11 @@ impl AssemblyView {
         let (source, tab) = (self.ui.insert_source, self.ui.insert_tab);
         // Tree rows: expander, 70x40 thumbnail cell, name (13.33 px light).
         self.request_insert_thumbs(cx);
+        // The pointer on a row's configuration split button: that row shows no hover (live workflows-1123 07 s19).
+        let quiet: Vec<String> = self.ui.insert_cfg_hover.map(|t| vec![format!("ins-ps-{t}"), format!("ins-asm-{t}")]).unwrap_or_default();
         let item_row = |id: SharedString, indent: f32, expander: Option<AnyElement>, icon: &'static str, thumb: Option<Arc<RenderImage>>, name: String, cx: &App| {
             let row_name = name.clone();
+            let lit = !quiet.iter().any(|q| q.as_str() == id.as_ref());
             let selector = format!("ins-row {name}");
             h_flex()
                 .id(id)
@@ -6195,7 +6213,7 @@ impl AssemblyView {
                 .h(px(40.))
                 .pl(px(4. + indent))
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.row_hover))
+                .when(lit, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .child(div().w(px(14.)).h_full().flex_none().flex().items_center().children(expander))
                 .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                     Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
@@ -7029,7 +7047,7 @@ impl AssemblyView {
         }
         if self.ui.left_open != any_left {
             self.ui.left_open = any_left;
-            let inset = if any_left { 220.0 + 2.0 * 12.0 } else { 0.0 };
+            let inset = if any_left && !self.insert_open { 220.0 + 2.0 * 12.0 } else { 0.0 };
             self.viewport.update(cx, |vp, _| vp.fit_inset_left = inset);
         }
         if any_left {
