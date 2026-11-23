@@ -5,16 +5,19 @@ scenarios, the assembly parity suite (`parity_assemblies`) and the parity transl
 the assembly corpora's studios. History (everything before 11-18 21:25): docs/handoff/archive/asm.md. Rulings:
 docs/DECISIONS.md (speed counts only ≥100 ms and ≥2× on a whole user action, 9e5b481d4).
 
-## Now (2026-11-23 08:23 UTC) — RESUME HERE FIRST
-- asm-tip QUEUED as d7991ecb (2 commits, lead: stacked behind d9aef48b from asm-redfix; one result for both). When
+## Now (2026-11-23 08:25 UTC) — RESUME HERE FIRST
+- asm-tip QUEUED as d7991ecb (2 commits; lead: stacked behind d9aef48b from asm-redfix, one result for both). When
   landed: remove the asm-redfix worktree, send qa the sha + tickets ("In asm-tip" below + ERR-MATE-CREATING-REV-RED,
   ERR-MATE-HOVER-GLYPH, OVERDEF-BOTH, OPS-TANGENT-MATE, FEEL-ASM-MOVE-RING-RIMS). If it fails: fix forward, land again.
-- asm-tip = one squashed commit (msg /root/asm-scratch/msg19.txt) incl. OPS-TANGENT-MATE (ops takes a Tangent on one
-  instance -> "Mate is invalid."; Tangent chips name the face; cs26 green: ops clippy, mate 29).
-- FEEL-ASM-MOVE-RING-RIMS (2nd commit on asm-tip; cs28 green: assembly-ui 198, scene, render): the hovered centre ring 20 px, #648abd, see-through
-  inside 0.6, 1 device px rims #3d6a9b outside / #4b73a4 inside (shaders.wgsl SOFT_CORE branch, asm_scene.rs
-  CENTER_HOVER); hover-matrix blue_ring updated (cs27 green on GPU: 24). cs28 = full assembly-ui + scene + render.
-- Not done: TANGENT-WORDS one entity while creating (✓ enabled in live; needs a capture of what ✓ then does).
+- On asm-tip after d7991ecb, not queued (land with the next change): handoff commit + a TICKETS commit (stale open
+  copies of qa-verified asm rows dropped; ISOLATE-SHOW-INTERNAL-GEOMETRY closed on qa 11-22 18:3x; rows fixed in
+  d7991ecb marked "(fixed asm, queued d7991ecb ...)").
+- Lead 08:2x list: FEEL-ASM-SELECT-SAME-CONFIG-TRIAD, ASM-PATTERN-PREVIEW-LATE, PATTERN-SECOND-DIRECTION-EMPTY,
+  INSERT-OK-KEEPS-SELECTION, ASM-FIXES-NOT-IN-FLOW all qa-VERIFIED (the open rows were union-merge copies);
+  INSERT-LAST-VIEWED-TOAST's PARTLY rest and ERR-MATE-CREATING-REV-RED are in d7991ecb.
+- Open asm rows left: ERR-MATE-TANGENT-WORDS one entity creating (✓ live enabled; capture requested in
+  live/REQUESTS.md "asm 11-23 08:12"), INSERT-GRAPH-RESIDUALS (P3), ASM-MENU-WRAP-REVERSED (waiting on the lead),
+  OP-MASS-FACE-SECTION (lead to route), SPEED-ASM-OPEN (routed to blend/core/bool, SPEED-ASM-OPEN-SCISSOR).
 
 ## P0 ERR-MATE-HOVER-GLYPH (owner moved to asm, TICKETS 4b8a57d47; 2026-11-23 07:0x UTC)
 - Cause: a mate failing before the solve (between fixed instances, crossed limits, cone, same instance) had no
