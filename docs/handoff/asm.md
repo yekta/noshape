@@ -5,12 +5,10 @@ scenarios, the assembly parity suite (`parity_assemblies`) and the parity transl
 the assembly corpora's studios. History (everything before 11-18 21:25): docs/handoff/archive/asm.md. Rulings:
 docs/DECISIONS.md (speed counts only ≥100 ms and ≥2× on a whole user action, 9e5b481d4).
 
-## Now (2026-11-23 08:03 UTC) — RESUME HERE FIRST
-- d9aef48b QUEUED (#3) from worktree asm-redfix = fae07fc9 (ops ui_parity scratch dirs) + f101f8455 (cylinder outline
-  test), re-queued after an unrelated failure 07:46. `land.sh --status` in asm-redfix. When landed: land asm-tip
-  (rebase, diff --stat, cherry, touch -c, land.sh), remove the asm-redfix worktree, send qa the sha + tickets
-  (list in "In asm-tip" below + ERR-MATE-CREATING-REV-RED, ERR-MATE-HOVER-GLYPH, OVERDEF-BOTH, OPS-TANGENT-MATE,
-  FEEL-ASM-MOVE-RING-RIMS).
+## Now (2026-11-23 08:23 UTC) — RESUME HERE FIRST
+- asm-tip QUEUED as d7991ecb (2 commits, lead: stacked behind d9aef48b from asm-redfix; one result for both). When
+  landed: remove the asm-redfix worktree, send qa the sha + tickets ("In asm-tip" below + ERR-MATE-CREATING-REV-RED,
+  ERR-MATE-HOVER-GLYPH, OVERDEF-BOTH, OPS-TANGENT-MATE, FEEL-ASM-MOVE-RING-RIMS). If it fails: fix forward, land again.
 - asm-tip = one squashed commit (msg /root/asm-scratch/msg19.txt) incl. OPS-TANGENT-MATE (ops takes a Tangent on one
   instance -> "Mate is invalid."; Tangent chips name the face; cs26 green: ops clippy, mate 29).
 - FEEL-ASM-MOVE-RING-RIMS (2nd commit on asm-tip; cs28 green: assembly-ui 198, scene, render): the hovered centre ring 20 px, #648abd, see-through
