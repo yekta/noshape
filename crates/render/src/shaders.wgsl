@@ -1400,13 +1400,21 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
         let k = select(0.3, 0.1, (i.style & 256u) != 0u) * clamp(rest - d + 0.5, 0.0, 1.0);
         rgb = srgb_to_linear(mix(linear_to_srgb(rgb), linear_to_srgb(i.base), k));
     }
-    // Style bit 512: a stroked ring, see-through inside 0.66 of the radius, its middle mixed 88 % toward white (bit
-    // 1024: 28 %) between rims of the colour (the move manipulator's centre, live hover-matrix-1121 as2).
-    if ((i.style & 512u) != 0u) {
+    // Style bit 512: a stroked ring, see-through inside 0.66 of the radius, its middle mixed 88 % toward white
+    // between rims of the colour (the move manipulator's centre, live hover-matrix-1121 as2). Bit 1024 (hovered, live
+    // hm7 as-edge-selhover): see-through inside 0.6, the colour between a #3d6a9b outer and a #4b73a4 inner rim.
+    if ((i.style & 512u) != 0u && (i.style & 1024u) != 0u) {
+        let inner = 0.6 * i.rpx;
+        cov = cov * clamp(d - inner + 0.5, 0.0, 1.0);
+        let outer_rim = clamp(d - (i.rpx - g.viewport.z) + 0.5, 0.0, 1.0);
+        let inner_rim = clamp(inner + g.viewport.z - d + 0.5, 0.0, 1.0);
+        rgb = mix(rgb, srgb_to_linear(vec3<f32>(0.239, 0.416, 0.608)), outer_rim);
+        rgb = mix(rgb, srgb_to_linear(vec3<f32>(0.294, 0.451, 0.643)), inner_rim);
+    } else if ((i.style & 512u) != 0u) {
         let inner = 0.66 * i.rpx;
         cov = cov * clamp(d - inner + 0.5, 0.0, 1.0);
         let core = clamp(1.0 - abs(d - 0.5 * (inner + i.rpx)) / (0.75 * g.viewport.z), 0.0, 1.0);
-        rgb = mix(rgb, vec3<f32>(1.0), select(0.88, 0.28, (i.style & 1024u) != 0u) * core);
+        rgb = mix(rgb, vec3<f32>(1.0), 0.88 * core);
     }
     // Style bit 16: a ring only, see-through inside (live midpoint markers:
     // a 9 px ring with a 1.75 px stroke, inner radius 0.6).

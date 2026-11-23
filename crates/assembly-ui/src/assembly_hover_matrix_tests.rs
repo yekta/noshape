@@ -205,11 +205,13 @@ fn white_ring(crop: &[[u8; 3]]) -> bool {
     between(crop, 6.0, 8.0).any(|c| close(c, 0xf5f5f6, 16)) && !between(crop, 0.0, 4.0).any(|c| close(c, 0xf5f5f6, 30) || close(c, 0x6087bd, 12))
 }
 
-/// The centre hovered: the same ring blue (#6087bd..#85a3d0), its middle still showing the pick.
+/// The centre hovered (live hm7 as-edge-selhover, qa FEEL-ASM-MOVE-RING-RIMS): a 20 px ring (r6-10), #648abd between
+/// dark rims (#3d6a9b outside), its middle still showing the pick.
 fn blue_ring(crop: &[[u8; 3]]) -> bool {
-    between(crop, 6.0, 8.0).any(|c| close(c, 0x85a3d0, 24))
-        && !between(crop, 5.5, 9.0).any(|c| close(c, 0x3e94ff, 30) || close(c, 0xf5f5f6, 16))
-        && !between(crop, 0.0, 4.0).any(|c| close(c, 0xf5f5f6, 30) || close(c, 0x6087bd, 12))
+    between(crop, 7.0, 9.0).any(|c| close(c, 0x648abd, 16))
+        && between(crop, 9.0, 10.0).any(|c| close(c, 0x3d6a9b, 16))
+        && !between(crop, 5.5, 10.0).any(|c| close(c, 0x3e94ff, 30) || close(c, 0xf5f5f6, 16))
+        && !between(crop, 0.0, 4.0).any(|c| close(c, 0xf5f5f6, 30) || close(c, 0x648abd, 12))
 }
 
 macro_rules! cells {

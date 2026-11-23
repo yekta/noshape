@@ -1156,3 +1156,17 @@ Where everything stood:
 - live 02:2x: Insert Flat patterns row DONE (live/asm/insert-flat-patterns-1123/): absent without sheet metal; ours matches.
 - psui told (02:0x): ERR-MATE-HOVER-GLYPH and ERR-LIST-TOOLTIP-CHROME are theirs (row hover highlight, mate_flyout).
 
+## Derived open speed (2026-11-23 06:18 UTC)
+- SPEED-ASM-OPEN-SCISSOR row (TICKETS) sent to blend/core/bool. Lead: "profile infento-subs; if a dependency-ordered
+  parallel prewarm saves >=2x there, build it".
+- cs18 done (log /root/asm-scratch/cs18.log; vibex7 ~/tmp/asm/noshape deleted). infento profile: 14 studio uses,
+  66 s one after another; Studio 1dc32b alone 46.6 s (349 features: Extrude 51 5.3 s, Draft 1 5.0, Extrude 42 4.5,
+  Boolean 2 3.9, Circular pattern 3 3.2, Fillet 3 2.7 Error), then 2c9baa 8.5, 74d3d6 6.8, f0eedd 2.8, rest <0.3.
+  Critical path >= 46.6 s -> parallel prewarm saves at most 1.4x: below the 2x bar, NOT built. Same for scissor
+  (30.5 s = its critical path). The cost is one studio's kernel features.
+- CLI `assembly list` cold open WALL (CPU ~120%: the CLI path does not prewarm in parallel): scissor 105/98 s =
+  its serial profile 104 s (cs14; 57725f 51.7 s incl. its Derived chain), infento 77/76 s ~ 66 s serial + load.
+  App with today's prewarm ~ others in parallel + Derived studios after; waves would bring scissor to ~52 s (1.3x),
+  infento to ~47 s (<=1.4x). Below 2x both.
+- If parallel is ever wanted: prewarm skips needs_sources studios; DocStudios needs per-call ancestor chains + per-tab locks.
+

@@ -5,18 +5,18 @@ scenarios, the assembly parity suite (`parity_assemblies`) and the parity transl
 the assembly corpora's studios. History (everything before 11-18 21:25): docs/handoff/archive/asm.md. Rulings:
 docs/DECISIONS.md (speed counts only ≥100 ms and ≥2× on a whole user action, 9e5b481d4).
 
-## Now (2026-11-23 07:57 UTC) — RESUME HERE FIRST
-- d9aef48b QUEUED (#4 at 07:52) from worktree asm-redfix = fae07fc9 (ops ui_parity scratch dirs) + f101f8455 (cylinder
-  outline test), re-queued after fae07fc9 FAILED 07:46 on an unrelated part-studio-ui sm feel test (main green 50f815cfa).
-  Watcher task bj2tsnzgy may be gone after compaction: `land.sh --status` in asm-redfix. When landed: land asm-tip
+## Now (2026-11-23 08:03 UTC) — RESUME HERE FIRST
+- d9aef48b QUEUED (#3) from worktree asm-redfix = fae07fc9 (ops ui_parity scratch dirs) + f101f8455 (cylinder outline
+  test), re-queued after an unrelated failure 07:46. `land.sh --status` in asm-redfix. When landed: land asm-tip
   (rebase, diff --stat, cherry, touch -c, land.sh), remove the asm-redfix worktree, send qa the sha + tickets
-  (list in "In asm-tip" below + ERR-MATE-CREATING-REV-RED, ERR-MATE-HOVER-GLYPH, OVERDEF-BOTH, OPS-TANGENT-MATE).
-- asm-tip HEAD (2518ee5c2+) = squashed WIP incl. the three P0 fixes (all green). UNCOMMITTED on top (OPS-TANGENT-MATE):
-  ops/assembly.rs: Tangent on one instance not refused; mate_flip.rs test a_tangent_on_one_instance_is_taken_and_reads_invalid
-  FAILED in cs24 (a `call` panicked, text cut) -> cs25 (bg, vibex7 slot, /root/asm-scratch/cs25.log) prints the panic and runs
-  clippy assembly-ui + mate_dialog tests (new chip_label + a_tangents_implicit_pick_is_labelled_by_its_entity). Fix the
-  test (likely `face` helper / first insert fixed / message key), rerun, amend into asm-tip with
-  /root/asm-scratch/msg19.txt (+ "a Tangent on one instance taken, its chips read Face of").
+  (list in "In asm-tip" below + ERR-MATE-CREATING-REV-RED, ERR-MATE-HOVER-GLYPH, OVERDEF-BOTH, OPS-TANGENT-MATE,
+  FEEL-ASM-MOVE-RING-RIMS).
+- asm-tip = one squashed commit (msg /root/asm-scratch/msg19.txt) incl. OPS-TANGENT-MATE (ops takes a Tangent on one
+  instance -> "Mate is invalid."; Tangent chips name the face; cs26 green: ops clippy, mate 29).
+- FEEL-ASM-MOVE-RING-RIMS (2nd commit on asm-tip; cs28 green: assembly-ui 198, scene, render): the hovered centre ring 20 px, #648abd, see-through
+  inside 0.6, 1 device px rims #3d6a9b outside / #4b73a4 inside (shaders.wgsl SOFT_CORE branch, asm_scene.rs
+  CENTER_HOVER); hover-matrix blue_ring updated (cs27 green on GPU: 24). cs28 = full assembly-ui + scene + render.
+- Not done: TANGENT-WORDS one entity while creating (✓ enabled in live; needs a capture of what ✓ then does).
 
 ## P0 ERR-MATE-HOVER-GLYPH (owner moved to asm, TICKETS 4b8a57d47; 2026-11-23 07:0x UTC)
 - Cause: a mate failing before the solve (between fixed instances, crossed limits, cone, same instance) had no
@@ -42,9 +42,7 @@ docs/DECISIONS.md (speed counts only ≥100 ms and ≥2× on a whole user action
   (it would turn Part 2 over), so nothing moved and the every-mate switch never fired. Fix: the switch also fires when
   the previewed mate fails alone (`own_failed`). Eval test a_planes_tangent_against_a_revolute_turns_both_red_while_created.
   cs23 green (clippy, assembly 177, assembly-ui 197, ops mate 28); in asm-tip.
-- Still PARTLY from qa:
-  TANGENT-WORDS (reopened "not consistent" ✓ green vs pale; one entity creating: ✓ disabled vs live enabled; ops-built
-  chips "Mate connector of" vs "Missing entity of"); P2 OPS-TANGENT-MATE; P1 FEEL-ASM-MOVE-RING-RIMS.
+- Still PARTLY from qa: TANGENT-WORDS one entity creating (✓ disabled vs live enabled).
 
 ## Main red 45dc53023 (2026-11-23 05:26 UTC)
 - fae07fc9 FAILED 07:46 on an unrelated part-studio-ui sm feel test (main green 50f815cfa); both fixes re-queued together as d9aef48b (07:5x).
@@ -56,19 +54,6 @@ docs/DECISIONS.md (speed counts only ≥100 ms and ≥2× on a whole user action
   Squashed as asm-tip HEAD (clippy, assembly-ui 196/196, app-core 119/119 on vibex7, cs17); lands after f101f8455.
 - SPEED-ASM-OPEN: scissor 104 s serial, the Derived chain 57725f <- 0da59a <- 2d82a0 <- 9cbb0e is kernel feature time
   (TICKETS SPEED-ASM-OPEN-SCISSOR, blend/core/bool).
-## Derived open speed (2026-11-23 06:18 UTC)
-- SPEED-ASM-OPEN-SCISSOR row (TICKETS) sent to blend/core/bool. Lead: "profile infento-subs; if a dependency-ordered
-  parallel prewarm saves >=2x there, build it".
-- cs18 done (log /root/asm-scratch/cs18.log; vibex7 ~/tmp/asm/noshape deleted). infento profile: 14 studio uses,
-  66 s one after another; Studio 1dc32b alone 46.6 s (349 features: Extrude 51 5.3 s, Draft 1 5.0, Extrude 42 4.5,
-  Boolean 2 3.9, Circular pattern 3 3.2, Fillet 3 2.7 Error), then 2c9baa 8.5, 74d3d6 6.8, f0eedd 2.8, rest <0.3.
-  Critical path >= 46.6 s -> parallel prewarm saves at most 1.4x: below the 2x bar, NOT built. Same for scissor
-  (30.5 s = its critical path). The cost is one studio's kernel features.
-- CLI `assembly list` cold open WALL (CPU ~120%: the CLI path does not prewarm in parallel): scissor 105/98 s =
-  its serial profile 104 s (cs14; 57725f 51.7 s incl. its Derived chain), infento 77/76 s ~ 66 s serial + load.
-  App with today's prewarm ~ others in parallel + Derived studios after; waves would bring scissor to ~52 s (1.3x),
-  infento to ~47 s (<=1.4x). Below 2x both.
-- If parallel is ever wanted: prewarm skips needs_sources studios; DocStudios needs per-call ancestor chains + per-tab locks.
 
 ## In asm-tip, not landed (since dff49b59; tickets for qa with the land sha)
 - UIS-MATE-PATTERN-ROW, IMP-ASM-ROW-ICON, INSERT-LAST-VIEWED-TOAST (s19/s20, no test), INSERT-FIRST-FIT-BESIDE-DIALOG
