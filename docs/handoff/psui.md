@@ -55,8 +55,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
   the face in view → its opposite (view_cube.rs act). ps118 unit + clippy green (Mac), ps119 11/11 takes 89/89 (vibe2).
 - Batch 13 view: right-drag takes wait on live's held retakes (REQUESTS "psui 11-28 16:4x"); all else matches.
 - LANDING 11adcc6f22 + 907fbf0c53 + eb34f843b0 (TICKETS: main's stale open EXTRUDE-CHIP-FACES-OF-SKETCH copy dropped) + this handoff (17:5x).
-- NEXT: /root/psui-scratch/resp/ps121.sh on vibe2 (15 PS keyboard takes of batch 13: esc-ps-*, space-ps-*,
-  space-clears-selection, ps-*); qa's uipdep13 output on vibex8 is pruned. Diff, fix, land.
+- QUEUED 6bf5b43c (17:5x): the view cube fixes, the matrix cells, the handoff.
+- ps121 (batch 13 Part Studio keys, vibe2): 13/15, 137/146. Esc keeps a PS selection, Space clears it, Delete,
+  Mod+A, Shift+E, undo/redo all match. Left: SKETCH-START-ON-AXIS-EXTRA-VERTICAL (skasm, ps-undo-redo-keys s5-7) and
+  PS-ORIGIN-ROW-REPORTS-VERTEX (psui P3, esc-ps-face-and-row: the Origin row is live's FEATURE; report-only).
+- NEXT: PS-REGION-FIELD-PICKED-TINT once live's crops land (REQUESTS 17:3x); right-drag takes once retaken (16:4x);
+  else the open psui rows in TICKETS (P2 first).
 - Live still to answer: asm-mate-connector-realign retake.
 - Open rows waiting on live: Apply export rules (05:3x/06:0x), Realign retake (09:3x), SKETCH-DIM-CIRCLE-RIM-TOP
   (11-27 20:4x), SECTION-VIEW-EDGE-PIXEL-SIDE. PICK-FACE-OVER-NEAR-EDGE needs renderer depth, P3.
