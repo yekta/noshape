@@ -36,15 +36,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## STATE 11-28 13:1x (start here)
-- NOW (lead P0 11-28): Part Studio hover × state × context matrix (as skasm's docs/parity/sketch-hover-matrix.md).
-  Draft scored 40 =, 34 ?, 0 ✗, 40 L of 114 (reported to the lead); cells + counter in /root/psui-scratch/ps-matrix/cells.py
-  (13 kinds × 9 states). Live: live/psui/hover-matrix-1121 batches 1-5; behaviours EDGE-HIGHLIGHT-LOOK (~20508), part
-  hover (~21550), isolate/transparent (19205, 22170), seam none (15274). Ours: hover_matrix_tests.rs cells,
-  offscreen.rs (part_faces_are_lit_like_onshape, a_hovered_part_is_outlined_on_its_silhouette,
-  a_hovered_or_selected_faces_silhouette_is_lit), bspline_pick_tests (picks only, T2). L cells asked: REQUESTS
-  "psui 11-28 13:1x" (spline-fillet-asm batch). Next: a GPU cell per ? in hover_matrix_tests (rest looks; curved / B-spline
-  faces, arc / spline / silhouette edges by live's general rules; plane hover; part sel+hover, field-hovered), run on the
-  Mac, fix ✗s, write docs/parity/part-studio-hover-matrix.md (format of skasm's), commit, land after 78597aed.
+- NOW (lead P0 11-28): Part Studio hover matrix (draft 40 =, 34 ?, 0 ✗, 40 L of 114; cells.py in
+  /root/psui-scratch/ps-matrix). The 34 "?" cells are written in hover_matrix_tests.rs (end: round_studio = block +
+  cylinder r10 at (70,15) + spline block x110..141; `round` cells! arm, round_alike!, part/region field tests, b3 rest
+  cells; cell_in split into `drive`). Mac ps98: 29 pass, 5 FAIL = ✗ candidates to check (a test's fault or ours):
+  face_curved_rest (seam point CYL_SEAM: dark line or not steel?), face_curved_hovered_other_selected (alike < 0.97),
+  part_selected_hovered, plane_selected_hovered (share of #fdd385), silhouette_rest (line_near). Rerun one test with
+  NOSHAPE_HOVER_MATRIX_DUMP to read numbers (never Read PNGs). ps98's clippy grep showed only kernel warnings: rerun
+  clippy filtered to our crates. Then docs/parity/part-studio-hover-matrix.md (skasm's format; live sources:
+  hover-matrix-1121 index batches 1/3/5; L cells in REQUESTS "psui 11-28 13:1x") and land.
+- qa ASM-INSERT-PENDING-INSTANCE-LISTED (P2, mine: the reader): done locally in assembly_ui_state.rs (pending filter
+  dropped, the ✕ bubble read as "Assembly insertion has been cancelled. Restore × Close"); test
+  cancelling_an_insertion_offers_restore extended, green on the Mac (ps98). Tick in TICKETS when landing; the 11-09 REST
+  take asm-standard-content-edit-instance s1-4 may now differ (ask qa for a retake).
+- NEXT after landing: qa "13:5x" feature-list rows, FL-NEW-FOLDER-SELECTS-FOLDER first, then FL-SUPPRESS-CLEARS-SELECTION,
+  FL-SKETCH-SHOWN-WHEN-UNCONSUMED, FL-DBLCLICK-INACTIVE-FEATURE-OPENS-NOTHING, FL-RENAME-EMPTY-ADDS-UNDO,
+  EXTRUDE-CHIP-FACES-OF-SKETCH.
 - QUEUED 78597aed (12:3x; lead reports, never poll): Ctrl+click beside an open menu reopens it there
   (`used_curve_under_cursor`); used spline menu without Insert spline points; line + spline "Intersection angle"; Variable
   tables (hook variable_table_state); Extrude… from a sketch with only curves selected = Surface with those curves
