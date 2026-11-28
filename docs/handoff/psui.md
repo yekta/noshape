@@ -59,8 +59,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - ps121 (batch 13 Part Studio keys, vibe2): 13/15, 137/146. Esc keeps a PS selection, Space clears it, Delete,
   Mod+A, Shift+E, undo/redo all match. Left: SKETCH-START-ON-AXIS-EXTRA-VERTICAL (skasm, ps-undo-redo-keys s5-7) and
   PS-ORIGIN-ROW-REPORTS-VERTEX (psui P3, esc-ps-face-and-row: the Origin row is live's FEATURE; report-only).
-- NEXT: PS-REGION-FIELD-PICKED-TINT once live's crops land (REQUESTS 17:3x); right-drag takes once retaken (16:4x);
-  else the open psui rows in TICKETS (P2 first).
+- QUEUED 1f32cb58 (17:5x, carries 6bf5b43c): cube fixes, matrix cells, batch 13 PS key rows. Lead reports; never poll.
+- Open P2 FL rows, ps122 (13 fl-* takes, vibe2, first run 8/13): FIXED on the current build, to tick in TICKETS:
+  FL-SKETCH-SHOWN-WHEN-UNCONSUMED, FL-DBLCLICK-INACTIVE-FEATURE-OPENS-NOTHING, FL-SUPPRESS-CLEARS-SELECTION (s4-5 0),
+  FL-NEW-FOLDER-SELECTS-FOLDER (fl-folder-menu, fl-delete-folder-menu, -make-named, -undo-redo match).
+- UNCOMMITTED (rerun RUNNING: ps122 bg task buloqb8mm, log /root/psui-scratch/resp/ps122.log; compare with
+  /root/psui-scratch/cmp.py <take> <steps> <keys> after `ssh vibe2 cat ~/tmp/psui/ps122/a/<take>.json >
+  /root/psui-scratch/resp/<take>.ours.json`):
+  1. mod.rs selection_feature_menu: a sketch counts by type_id "sketch" as well as display.sketches (a suppressed one
+     isn't displayed), suppressed features (`inactive`) get no appearance item (live fl-suppress-two-selected s9:
+     Add selection to folder…, Hide other sketches, Hide all sketches, Section view…, Unsuppress, Dynamic suppression,
+     Clear selection, Delete).
+  2. ui_script.rs: a folder row's state is "suppressed" when folder_suppressed (fl-folder-suppress-folder s10).
+  3. mod.rs render_folder_row: the chevron is marked `expander:<folder name>`; app ui_script.rs control_name knows
+     "expander" (fl-folder-collapse-expand, fl-folder-rollback-into-folder failed "not a geometry target").
+  Then: Mac clippy -p noshape-part-studio-ui -p noshape --all-targets + `cargo test -p noshape-part-studio-ui --lib
+  list_feel` (menu tests), tick the 4 rows, commit "psui: feature list: …", handoff last, land.
+- fl-folder-drag-feature-in: live's drop onto the collapsed folder row didn't change anything, ours puts Sketch 3 in
+  (behaviours 14515 says in). No code; asked live (REQUESTS "psui 11-28 18:1x").
+- Then the remaining open psui P2s: VS-PS-VARIABLE-TABLE-EMPTY, EXPORT-N-PARTS-DIALOG, SKETCH-DIM-CIRCLE-RIM-TOP
+  (waits on live), PS-REGION-FIELD-PICKED-TINT (waits on live 17:3x); right-drag takes when retaken (16:4x).
 - Live still to answer: asm-mate-connector-realign retake.
 - Open rows waiting on live: Apply export rules (05:3x/06:0x), Realign retake (09:3x), SKETCH-DIM-CIRCLE-RIM-TOP
   (11-27 20:4x), SECTION-VIEW-EDGE-PIXEL-SIDE. PICK-FACE-OVER-NEAR-EDGE needs renderer depth, P3.
