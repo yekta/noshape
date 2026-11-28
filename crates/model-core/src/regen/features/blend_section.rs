@@ -794,6 +794,8 @@ struct RunOnTool {
     generated: Name,
     run_on: Vec<(Shape, DVec3, DVec3)>,
     len: f64,
+    /// The edge's middle.
+    mid: DVec3,
 }
 
 /// Convex rounds' tools run on past their edges' free ends, cut back at each end by the faces the run-on meets there,
@@ -844,6 +846,19 @@ fn closed_run_on(shape: &Shape, ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f
             None => Ok(s.centroid()?),
         }
     };
+    // (The round's middle by its edge's middle: a short edge's tool with a long run-on has its box's middle in the
+    // run-on, past the face that cuts it off on macOS and Windows (c2-surf-workshop-knifehandle's Fillet 2: 0.33 mm
+    // edges run on 1.1 mm over the tip).)
+    let middle = |t: &RunOnTool| -> FResult<DVec3> {
+        let far = inner(&t.tool)?;
+        for f in [0.05, 0.02, 0.1, 0.3] {
+            let p = t.mid + (far - t.mid) * f;
+            if t.tool.classify_point(p, tol)? == k::PointClass::Inside {
+                return Ok(p);
+            }
+        }
+        Ok(far)
+    };
     let neighbours = |f: usize| -> Vec<usize> {
         let mut n: Vec<usize> = ef.iter().filter(|fs| fs.contains(&(f as u32))).flat_map(|fs| fs.iter().map(|&g| g as usize)).filter(|&g| g != f).collect();
         n.sort_unstable();
@@ -863,7 +878,7 @@ fn closed_run_on(shape: &Shape, ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f
     let mut corners: Vec<(usize, Shape, DVec3, DVec3, Vec<usize>)> = Vec::new();
     let mut on_free_form = false;
     for (ti, t) in tools.iter().enumerate() {
-        let seed = inner(&t.tool)?;
+        let seed = middle(t)?;
         if t.tool.classify_point(seed, tol)? != k::PointClass::Inside {
             return Err(fail("a run-on round's tool with its centroid outside it"));
         }
@@ -1993,7 +2008,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             }
             let generated = Arc::new(TopoName::face(feature, Role::Generated(body.edges[c.index].clone())));
             rims_running.push(ei);
-            running.push(RunOnTool { tool: tool.shape.clone(), names: tool.names.faces.clone(), supports, generated, run_on, len: c.length });
+            running.push(RunOnTool { tool: tool.shape.clone(), names: tool.names.faces.clone(), supports, generated, run_on, len: c.length, mid: c.shape.edge_info().and_then(|i| c.shape.point_at(0.5 * (i.first_param + i.last_param)))? });
         }
         let n_running = running.len();
         if !running.is_empty() {
@@ -3008,12 +3023,13 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             let (mut more, mut more_starts) = (Vec::new(), Vec::new());
             let mut stride = 0.5 * r;
             for step in 0..24 {
-                // (A ball that no longer fits on a free-form face carried on: shorter steps toward where it vanishes, then
-                // the run-on stops there.)
+                // (A ball that no longer fits on a free-form face carried on: shorter steps toward where it vanishes, down
+                // to a sixteenth of the radius, then the run-on stops there: a ball nearer that point lands its section
+                // elsewhere on each platform, c2-surf-workshop-knifehandle's Fillet 2.)
                 let ball = loop {
                     let q = last + dir * stride;
                     let ball = rolling_ball(q, dir, &sup, r, q).and_then(|(centre, touch)| Ok((centre, ball_section(centre, touch, &sup, r, kind)?)));
-                    if ball.is_ok() || extends || stride < r / 16.0 {
+                    if ball.is_ok() || extends || stride <= r / 16.0 {
                         break ball;
                     }
                     stride /= 2.0;
