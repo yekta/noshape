@@ -3,6 +3,36 @@
 Updated 2026-11-28 19:58 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
+## NOW (11-28 20:4x UTC, compaction): tb13.sh green (scene 285, 3 new ps-ui, asm state 3-case, clippy). tb13b.sh RUNNING on
+the Mac -> /root/tmp/skasm/tb13b.log (ps-ui filters `sketch undo`, full asm-ui lib incl. new
+a_placed_copy_of_an_inserted_part_is_listed_at_ok; ends TB13BDONE). Earlier full ps-ui lib 790/0 (pre-today's edits).
+If green: commit all (code + matrix doc + handoff), touch -c, land.sh > /root/tmp/skasm/land10.log, report lead <=5 lines.
+Also uncommitted: Insert listing rule (assembly_ui_state.rs: a pending copy of a part already in the assembly is listed
+at ✓, ps125 insert-config-large-ok / insert-place-twice-ok s3).
+Next: spline-edge orientation repro test (eval.rs ~1962: tangent only sampled at first/mid/last param; ours puts the
+block's face normal on world +Z, live +X; ps125 spline-fastened-block-to-spline-edge-ok, to-fillet-edge,
+slider-block-to-spline-edge, revolute-pin-to-fillet-arc; psui's ours JSONs on vibe2 ~/tmp/psui/ps125/a/).
+## (20:1x) land10 = batch 12 cells + extra VERTICAL + these (all uncommitted, one land after tb13.sh on the Mac):
+- Mate P1 (ps125, 18 takes "step 3 live 0 / ours -50"): it is the SECOND pick. Live's REST shows a new mate's preview
+  only when both picked instances are free (import-step r2/r4 takes); onto a fixed one never (70 of 72 live takes).
+  assembly_ui_state.rs `hidden` now also when a picked instance is fixed; test a_new_sliders_preview_reads_in_the_state
+  (3 cases). Baseline replay /root/tmp/skasm/repmate.log (2/12).
+- Batch 13 (rep13.log 16/23; ours in /root/tmp/skasm/rep13/): undo ends the sketch tool (mod.rs draft_undo; live
+  undo-in-line-tool s7, mirror-undo-midway s21); Tangent on a line's end picks the line, constraint picks count in the
+  selection, an empty click drops them (scene tool_down, ui_script.rs); tests undo_in_a_line_chain_ends_the_tool,
+  tangent_on_a_line_end_picks_the_line, a_dimensioned_line_clicked_is_selected_and_deleted (the last is a probe of
+  sketch-delete-key-dimensioned s16: ours' click on the line after its dimension selects nothing; cause unknown).
+- Open batch 13: esc-sketch-click-empty s21 + sketch-key-l-twice s11-12: live's readout for a sketch selection with
+  model items is the MODEL measure (Point XYZ of Origin, Min dist, Parallel dist line+Front); ours only sketch readout
+  (ui_script ui_sketch_measure / sketch.rs 4885). sketch-shift-mod-click s22: Ctrl+click in a sketch -> live menu,
+  selection kept; ours cleared (sketch.rs 1640: GPU hover lag?). sketch-key-a s6: 3-pt arc through (10,6) centre y
+  live -4.91 / ours -6.05 (low).
+- qa 20:2x rows (a2fdcfefdb): SKETCH-FIXED-LINE-DIMENSION-MIDPOINT P2, SKETCH-SPLINE-EXTRA-HORIZONTAL P2,
+  SKETCH-LINE-CHAIN-INFERENCE-AT-ORIGIN P3, ASM-FASTEN-SPLINE-FACE-ORIENTATION (fastened-top-to-spline-face-ok s17-18
+  transform[0] live 0 / ours 1; s11 name order).
+- ps125 others mine: Insert 3rd instance (asm-insert-config-large-ok / insert-place-twice-ok s3 instances 2 vs 3),
+  spline-fastened-* s5 orientation (to-spline-edge, to-fillet-edge transform[0] live 1 / ours 0).
+
 ## FIRST (11-28 19:10 UTC, lead P0): batch 12 hover cells -> land10 (+ the extra VERTICAL fix)
 - UNCOMMITTED (all for land10): scene builder.rs (construction Over black; LineSegment::USED on used curves; text glyph
   curves no CORE; Highlighting.hovered_too marked HOVER), render scene.rs (USED = 16384) + shaders.wgsl (USED band edge
