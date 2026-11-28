@@ -3,15 +3,25 @@
 Updated 2026-11-28 16:3x UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
-## FIRST (11-28 17:4x UTC, lead P0): settle the sketch hover matrix's 40 L cells from live batch 12 (REQUESTS "skasm 11-28 09:2x" answer; /root/live2-scratch/l24/b12/ana/*.json samples). UNCOMMITTED: scene builder.rs (construction Over stays black) + sketch_mode.rs (a click/Shift+click on a second dimension replaces the selection; test a_second_dimension_clicked_replaces_the_first) + hover_matrix_tests.rs b12_* GPU cells (spline/text/construction/used/face/region/over; b12_studio builds docs through ops) + glyph test note. Run: /root/skasm-scratch/bin/tb12.sh on the Mac -> /root/tmp/skasm/tb12.log. Then fix every failing cell, mark docs/parity/sketch-hover-matrix.md, land10. After: batch 13 sketch takes (Esc chains, tool keys; Esc doesn't clear a sketch selection in live). Live findings not yet coded: a hovered/selected dimension lights its dimensioned line gold (#cca06d / #c89860 band), check ours.
-- tb12 run 1 (18:0x, /root/tmp/skasm/tb12.log): scene tests ok; ps-ui 51/65 pass, 14 fail:
-  - construction (sel+hover, multi, face): seek(0x0000d0) finds nothing: construction alpha 200 blends the blue; seek a blue-ish pixel (b > r + 80) instead. TEST fix.
-  - text_on_a_face: sketch_text corner takes 2 items: pass [x, y] sketch coords on the face too (check where they land). TEST fix.
-  - text hovered/selected/sel+hovered/multi: strokes STAY BLUE (crop unchanged): REAL GAP, text doesn't light on hover/selection in the 3D frame (live #fcc484 / #fca808). Find where text strokes are drawn (scene sketch_mode) and give them the hover/selected colour.
-  - used selected/sel+hovered/multi: ours opaque #ffa90a band, core #c68409; live lighter #ffc559, core #d18c0b (used hover passes). REAL: used curve's selected band ~65% (as its hover?) — check how used hover is drawn and match.
-  - arc/circle on a face hovered: band present (#f9c282) but no #c79b95 core: the line stays blue over the band on a face (on Top it blends). REAL-ish: band/line depth order on a face sketch; live core #cb9f95 on face.
-  - line on a face: 94 px of face 12-20 px off changed under hover (limit 40): check what lights (face hover? band edge?) — live: face doesn't light.
-- Next after land10: psui's SKETCH-START-ON-AXIS-EXTRA-VERTICAL (P2: a line started at (0,30) on Top gets an extra Vertical), then batch 13 sketch keys.
+## FIRST (11-28 19:0x UTC, lead P0): batch 12 hover cells -> land10
+- UNCOMMITTED (all for land10): scene builder.rs (construction Over black; hidden occluded copy carries pick ids +
+  unlit_only; LineSegment::USED on used curves; text glyph curves no CORE; Highlighting.hovered_too marked HOVER),
+  render scene.rs (USED = 16384) + shaders.wgsl (USED band edge 32 % to white; unlit_only hidden copy drops hovered too),
+  scene sketch_mode.rs (2nd dimension click replaces, test a_second_dimension_clicked_replaces_the_first), ps-ui
+  sketch.rs (text_glyphs: a selected text selects its strokes; hovered_text_glyphs -> mod.rs hovered_too; over-constraining
+  dimension on a #d46c74 box + test an_over_constraining_dimension_is_red_on_lives_box), hover_matrix_tests.rs (b12_*
+  cells, seek_by, text aimed at the H crossbar, face ring ignores the curve), glyph test note, docs/parity/sketch-hover-
+  matrix.md (86 =, 2 ?, 0 L: written assuming run 4 passes).
+- Runs (Mac, /root/skasm-scratch/bin/tb12.sh): run 3 62/66 (used fixed); left text hovered/on_a_face (test hovered the
+  box line; strokes got ACCENT) + arc/circle on a face (hidden occluded copy over the hover band). Run 4 (fixes for
+  both) RUNNING -> /root/tmp/skasm/tb12d.log. If green (cells + scene + render + clippy): commit, TICKETS dup check,
+  touch -c, land.sh > /root/tmp/skasm/land10.log, report to lead (<=5 lines). If arc/circle still fail: half the band
+  fails depth on the face (rows above the curve show the face): look at in_front_of_faces for lit sketch copies.
+- SKETCH-START-ON-AXIS-EXTRA-VERTICAL (psui TICKETS P2): probe (ps-ui, default camera, Line clicks (0,30),(30,30) on
+  Top) gave ours VERTICAL(start, origin) + HORIZONTAL(line), no coincidents; live COINCIDENT, COINCIDENT, end (29.8875,
+  30). Next: find what live's two coincidents bind (Right plane edge-on?) and drop VerticalWith(origin) when the start
+  is on that axis. Probe removed from the tree.
+- Then batch 13 sketch keys (Esc chains, tool keys; Esc doesn't clear a sketch selection in live).
 ## FIRST (11-28 15:5x UTC): QUEUED 0b1191aa (land7: USE-MID + ui-parity free spline derivatives + used-line menu test fix; ps-ui lib 698/0 Mac) and 12e62dfa (land8: new Slider/Revolute preview in the state, Fastened/edit keeps MateSession.opened_at; asm-ui lib 244/0 Mac). Replay part 2 on vibex8 (~/tmp/skasm/rep2.log). Report to lead on land: also the 15 sketch-used-* now stop at step 28 (Tangent vs Horizontal hinges on the click pixel: SKETCH-CLICK-ONE-PIXEL, lead's call). Waiting on live: slider orientation (REQUESTS 13:3x), loft (15:1x).
 ## NOW (16:3x): land9 = sketch pattern empty click (one entity commits, 2+ keep the tool, live pattern-click-1128), clockwise tangent arc stored clockwise + exported from its start (tangent-arc-from-line-start s10), a slot's own curve clicked again commits (slot-on-spline s12). Replay part 2 (fixed comparator): 10/18, 348/623; open: used-* step 28 TANGENT vs HORIZONTAL (lead 16:4x: recorder artefact, not a product gap; live retakes the sketch-used set clicking (0,39) unambiguously; no code change), mistake-asm-spline-mate-same-part s7 tooltip (live's reads '(Hidden) Fastened Offset Simulation connection' after the error: likely its reader). Probe patch now /root/skasm-scratch/skloft2.patch (SKLOFT sections/rows/len + SKLOFT_V=p).
 ## LOFT (11-28 16:1x): cf-surface-pattern Loft 1: live (live/skasm/loft-1128) = ours in sections (centripetal knots), u pairing (by each profile's parameter) and natural cubic columns; ONLY the middle section's v differs: live 0.496872, ours (mean chord) 0.500333 -> 20482.36 vs evArea 20480.0518 (live.jsonl's 20480.53 is mass props). Pole-centroid spacing (SKLOFT_V=p) gives 0.496759 / 20479.985: close, not exact. A/B (bin/loftab.sh, Mac, 21 loft models, 17:4x): pole centroid REJECTED: worse on c2-hunting-knife 51->49, c2-loft-guide-curves-wave-washer 7->6, c2-loft-paths-guides 29->16, c2-surf-workshop-knifehandle 30->9 (surf-workshop-loft 11->12 only); cf-surface-pattern's first difference stays feature 36. Probe reverted (patch kept at /root/skasm-scratch/skloft2.patch). Loft v rule still open, P3: no single-rule fit found.
