@@ -36,9 +36,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## STATE 11-28 16:2x (start here)
-- QUEUED a6ff91f6 (land.sh 15:1x, 18 commits; lead reports, never poll): hover ✗ fix + matrix doc, qa FL rows (folder
-  selected alone with ANY name), ASM-INSERT-PENDING-INSTANCE-LISTED, runner fixes. qa armed a rerun for it.
-- LANDING (land.sh 16:2x) on top: cc77e1b09f hover passes through a Make-transparent part (rehover; live transp-* 0 px)
+- a6ff91f6 and 52c939a5 FAILED on rebase conflicts in assembly-ui/assembly_ui_state.rs (skasm 71f421587e). Rebased
+  16:2x keeping both: skasm's `hidden` placements (edited / Fastened mate shows opened_at) and no Insert-pending filter
+  (ASM-INSERT-PENDING-INSTANCE-LISTED); two stale TICKETS row copies dropped. Landed once again, all 23 commits:
+  hover ✗ fix + matrix doc, qa FL rows (folder selected alone with ANY name), runner fixes, and cc77e1b09f hover passes through a Make-transparent part (rehover; live transp-* 0 px)
   + hover matrix settled vs live hover-matrix-1128: 100 =, 5 ?, 1 ✗ (Plane vertex red, PLANE-PICKED-VERTEX-RED core),
   8 L of 114 (docs/parity/part-studio-hover-matrix.md). All cells green on the Mac (ps112 195/195, ps113 14+2, ps115).
   daca1762e3 runner `wheel` step (ticks = -dy/120 per notch; our zoom law already gives ×0.841 / ×1.189 for 3).
