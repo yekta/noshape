@@ -143,6 +143,7 @@
 #include <BRep_TEdge.hxx>
 #include <BRep_TVertex.hxx>
 #include <Geom_Ellipse.hxx>
+#include <Geom_Hyperbola.hxx>
 #include <GeomAPI_ProjectPointOnCurve.hxx>
 #include <BRep_Builder.hxx>
 #include <TColStd_PackedMapOfInteger.hxx>
@@ -5952,6 +5953,19 @@ bool one_ellipse(const TopoDS_Edge& a, const TopoDS_Edge& b)
          x.Axis().Direction().IsParallel(y.Axis().Direction(), 1e-9) && x.XAxis().Direction().IsParallel(y.XAxis().Direction(), 1e-9);
 }
 
+// Edges `a` and `b` arcs of one hyperbola (a cut's section of a cone by a plane along its axis, split where the cut's
+// tool faces met: c2-genesis-trunk-hanger's Rib 1 on a snap's boss; live's is one edge).
+bool one_hyperbola(const TopoDS_Edge& a, const TopoDS_Edge& b)
+{
+  BRepAdaptor_Curve ca(a), cb(b);
+  if (ca.GetType() != GeomAbs_Hyperbola || cb.GetType() != GeomAbs_Hyperbola)
+    return false;
+  const gp_Hypr x = ca.Hyperbola(), y = cb.Hyperbola();
+  const double  tol = std::max({BRep_Tool::Tolerance(a), BRep_Tool::Tolerance(b), Precision::Confusion()});
+  return x.Location().Distance(y.Location()) <= tol && std::abs(x.MajorRadius() - y.MajorRadius()) <= tol && std::abs(x.MinorRadius() - y.MinorRadius()) <= tol &&
+         x.XAxis().Direction().IsEqual(y.XAxis().Direction(), 1e-9) && x.YAxis().Direction().IsParallel(y.YAxis().Direction(), 1e-9);
+}
+
 // Two B-spline edges meeting smoothly at `v` (OCCT's pieces of one intersection curve, split where it turns: a hole's
 // rim through a tube's wall in three, HOLE-RIM-PIECES; Parasolid's is one closed edge).
 bool smooth_pieces(const TopoDS_Edge& a, const TopoDS_Edge& b, const TopoDS_Vertex& v)
@@ -5976,7 +5990,7 @@ bool loop_joint_candidates(const TopoDS_Shape& s)
     for (int i = 1; i <= ve.Extent(); ++i)
       if (ve(i).Extent() == 2
           && (one_circle(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last())) ||
-              (!legacy_topology() && (one_ellipse(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last())) || smooth_pieces(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last()), TopoDS::Vertex(ve.FindKey(i)))))))
+              (!legacy_topology() && (one_ellipse(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last())) || one_hyperbola(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last())) || smooth_pieces(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last()), TopoDS::Vertex(ve.FindKey(i)))))))
         return true;
   }
   for (TopExp_Explorer fx(s, TopAbs_FACE); fx.More(); fx.Next())
@@ -6045,7 +6059,7 @@ TopoDS_Shape join_loop_pieces(const TopoDS_Shape& s, HHist& hist, bool refit = f
     if (BRep_Tool::IsClosed(a, TopoDS::Face(fa->First())) || BRep_Tool::IsClosed(a, TopoDS::Face(fa->Last())) || BRep_Tool::IsClosed(b, TopoDS::Face(fa->First())) || BRep_Tool::IsClosed(b, TopoDS::Face(fa->Last())))
       continue;
     // Only where a seam split the loop (at u = 0, a whole period, of a periodic face's surface, OCCT's seams' place),
-    // two arcs of one circle or ellipse meet alone, or two B-spline pieces meet smoothly.
+    // two arcs of one circle, ellipse or hyperbola meet alone, or two B-spline pieces meet smoothly.
     bool at_seam = false;
     for (const TopoDS_Shape& fx : {fa->First(), fa->Last()})
     {
@@ -6056,7 +6070,7 @@ TopoDS_Shape join_loop_pieces(const TopoDS_Shape& s, HHist& hist, bool refit = f
       const gp_Pnt2d uv = BRep_Tool::Parameters(TopoDS::Vertex(ve.FindKey(i)), f);
       at_seam = at_seam || std::abs(std::remainder(uv.X(), g->UPeriod())) < 1e-7;
     }
-    if (at_seam || one_circle(a, b) || (!legacy_topology() && (one_ellipse(a, b) || smooth_pieces(a, b, TopoDS::Vertex(ve.FindKey(i))))))
+    if (at_seam || one_circle(a, b) || (!legacy_topology() && (one_ellipse(a, b) || one_hyperbola(a, b) || smooth_pieces(a, b, TopoDS::Vertex(ve.FindKey(i))))))
       joints.push_back(i);
   }
   if (joints.empty())
@@ -6253,6 +6267,28 @@ TopoDS_Shape join_loop_pieces(const TopoDS_Shape& s, HHist& hist, bool refit = f
         }
       }
     }
+    // `cc` from `a` to `b` on both faces (projected, as many periods on as the pieces'), within `hair` of it there.
+    const auto onto_faces = [&](const occ::handle<Geom_Curve>& cc, double a, double b, double hair, occ::handle<Geom2d_Curve> (&pc)[2]) {
+      for (int k = 0; k < 2; ++k)
+      {
+        const occ::handle<Geom_Surface> g = BRep_Tool::Surface(F[k]);
+        pc[k]                            = GeomProjLib::Curve2d(new Geom_TrimmedCurve(cc, a, b), a, b, g);
+        if (pc[k].IsNull())
+          return false;
+        const gp_Pnt2d want = c2[k]->Value(c2[k]->FirstParameter()), got = pc[k]->Value(a);
+        const double   du   = g->IsUPeriodic() ? std::round((want.X() - got.X()) / g->UPeriod()) * g->UPeriod() : 0;
+        const double   dv   = g->IsVPeriodic() ? std::round((want.Y() - got.Y()) / g->VPeriod()) * g->VPeriod() : 0;
+        if (du != 0 || dv != 0)
+          pc[k]->Translate(gp_Vec2d(du, dv));
+        for (int m = 0; m <= 8; ++m)
+        {
+          const double t = a + (b - a) * m / 8;
+          if (g->Value(pc[k]->Value(t).X(), pc[k]->Value(t).Y()).Distance(cc->Value(t)) > hair)
+            return false;
+        }
+      }
+      return true;
+    };
     // Arcs of one ellipse: one ellipse, its curves on the faces projected, its tolerance what they need (a full round's
     // halves a hair apart, merged on one's cylinder: isaac-ball 3c5c58's Fillet 1, the other half's arc ~1e-6 m off it).
     bool   fit       = refit;
@@ -6287,30 +6323,54 @@ TopoDS_Shape join_loop_pieces(const TopoDS_Shape& s, HHist& hist, bool refit = f
         // (Within 1e-4 of its length: a hair, not another curve.)
         const double              hair = 1e-4 * el.MajorRadius() * 2 * M_PI + tol;
         occ::handle<Geom2d_Curve> pc[2];
-        for (int k = 0; k < 2 && one; ++k)
-        {
-          const occ::handle<Geom_Surface> g = BRep_Tool::Surface(F[k]);
-          pc[k]                            = GeomProjLib::Curve2d(new Geom_TrimmedCurve(ce, a, b), a, b, g);
-          one                              = !pc[k].IsNull();
-          if (!one)
-            break;
-          const gp_Pnt2d want = c2[k]->Value(c2[k]->FirstParameter()), got = pc[k]->Value(a);
-          const double   du   = g->IsUPeriodic() ? std::round((want.X() - got.X()) / g->UPeriod()) * g->UPeriod() : 0;
-          const double   dv   = g->IsVPeriodic() ? std::round((want.Y() - got.Y()) / g->VPeriod()) * g->VPeriod() : 0;
-          if (du != 0 || dv != 0)
-            pc[k]->Translate(gp_Vec2d(du, dv));
-          for (int m = 0; m <= 8 && one; ++m)
-          {
-            const double t = a + (b - a) * m / 8;
-            one            = g->Value(pc[k]->Value(t).X(), pc[k]->Value(t).Y()).Distance(ce->Value(t)) <= hair;
-          }
-        }
-        if (one)
+        if (onto_faces(ce, a, b, hair, pc))
         {
           curve = ce;
           on[0] = pc[0];
           on[1] = pc[1];
           p0    = a;
+          p1        = b;
+          fit       = true;
+          fit_limit = hair;
+        }
+      }
+    }
+    // Arcs of one hyperbola: one hyperbola, as the ellipse's.
+    if (!legacy_topology() && curve == c3)
+    {
+      bool   one = BRepAdaptor_Curve(chain[0]).GetType() == GeomAbs_Hyperbola;
+      double len = 0;
+      for (size_t k = 0; k < chain.size() && one; ++k)
+      {
+        one = one_hyperbola(chain[0], chain[k]);
+        len += GCPnts_AbscissaPoint::Length(BRepAdaptor_Curve(chain[k]));
+      }
+      if (one)
+      {
+        gp_Hypr           h = BRepAdaptor_Curve(chain[0]).Hyperbola();
+        BRepAdaptor_Curve c0(TopoDS::Edge(chain.front().Oriented(TopAbs_FORWARD)));
+        gp_Pnt            q;
+        gp_Vec            d;
+        const bool        fwd = chain.front().Orientation() != TopAbs_REVERSED;
+        c0.D1(fwd ? c0.FirstParameter() : c0.LastParameter(), q, d);
+        if (!fwd)
+          d.Reverse();
+        const gp_Pnt Pv = BRep_Tool::Pnt(vs), Pl = BRep_Tool::Pnt(vl);
+        gp_Pnt       hq;
+        gp_Vec       hd;
+        ElCLib::D1(ElCLib::Parameter(h, Pv), h, hq, hd);
+        if (hd.Dot(d) < 0)
+          h = gp_Hypr(gp_Ax2(h.Location(), h.Axis().Direction().Reversed(), h.XAxis().Direction()), h.MajorRadius(), h.MinorRadius());
+        const double                  a = ElCLib::Parameter(h, Pv), b = ElCLib::Parameter(h, Pl);
+        const occ::handle<Geom_Curve> ch   = new Geom_Hyperbola(h);
+        const double                  hair = 1e-4 * len + tol;
+        occ::handle<Geom2d_Curve>     pc[2];
+        if (b > a && onto_faces(ch, a, b, hair, pc))
+        {
+          curve     = ch;
+          on[0]     = pc[0];
+          on[1]     = pc[1];
+          p0        = a;
           p1        = b;
           fit       = true;
           fit_limit = hair;

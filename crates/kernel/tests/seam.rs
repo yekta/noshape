@@ -45,6 +45,26 @@ fn a_section_across_a_tori_seam_is_one_edge() {
     }
 }
 
+/// A slab cut by a frustum's two halves at once: its side plane's section of the cone, a hyperbola, ends at the halves'
+/// joint in two pieces (c2-genesis-trunk-hanger's Rib 1, cut by all its parts: a snap's boss and the part inside it).
+/// Parasolid's is one edge: each side of the slab a box's 6 faces, 12 edges, 8 vertices.
+#[test]
+fn a_hyperbolas_pieces_between_the_same_faces_are_one_edge() {
+    let at = |deg: f64| DVec3::new(deg.to_radians().cos(), deg.to_radians().sin(), 0.0);
+    let half = |deg: f64| make_cone(&Plane::new(DVec3::ZERO, DVec3::Z, at(deg)), 10.0, 2.0, 10.0, PI).unwrap();
+    let halves = [half(3.0_f64.atan2(6.0).to_degrees()), half(3.0_f64.atan2(6.0).to_degrees() + 180.0)];
+    let slab = make_box_corners(DVec3::new(-20.0, 3.0, 0.0), DVec3::new(20.0, 5.0, 6.0)).unwrap();
+    for rust in [true, false] {
+        set_rust_boolean(Some(rust));
+        let cut = boolean(BooleanOp::Cut, std::slice::from_ref(&slab), &halves, &BooleanOptions::default()).unwrap().shape;
+        set_rust_boolean(None);
+        let r = unify_same_domain(&cut).unwrap().shape;
+        assert!(r.is_valid());
+        assert!((r.volume().unwrap() - cut.volume().unwrap()).abs() < 1e-9 * cut.volume().unwrap());
+        assert_eq!(counts(&r), (12, 24, 16), "rust {rust}");
+    }
+}
+
 /// bushing2-0-joshua's Extrude 4: a tube (Ø75 / Ø50 along y) with notches at one end and two windows through its
 /// wall. Each cylinder's seam splits its notched end's arc (live has no seam: 18 faces, 40 edges, 24 vertices). The
 /// bore's seam moves to a notch corner though a window lies nearer its end circle (a hole's loop isn't the loop round
