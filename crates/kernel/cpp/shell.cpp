@@ -12068,7 +12068,15 @@ OpOut op_draft_parting_curve(const OcShape& solid_in, const OcShapeList& faces_i
       in.Perform();
       if (!ip.IsDone() || !in.IsDone())
         fail_op("draft: ruling end curve failed");
-      occ::handle<Geom_Curve> far_curve(ip.Curve()), start(in.Curve());  // direct-init: older GCC (CI) rejects the converting copy-init
+      // The knots they don't need removed (each curve within 1e-7 m of itself at every parameter): 128 samples left 129,
+      // and c2-parting-line-draft-parting-line's Split 3 intersected each drafted face in ~48 pieces (0.8 s -> 0.3 s).
+      const auto fewer_knots = [](const occ::handle<Geom_BSplineCurve>& cv) -> occ::handle<Geom_Curve> {
+        const occ::handle<Geom_BSplineCurve> bs = occ::down_cast<Geom_BSplineCurve>(cv->Copy());
+        for (int i = bs->NbKnots() - 1; i >= 2; --i)
+          bs->RemoveKnot(i, 0, Precision::Confusion());
+        return occ::handle<Geom_Curve>(bs);
+      };
+      occ::handle<Geom_Curve> far_curve(fewer_knots(ip.Curve())), start(fewer_knots(in.Curve()));  // direct-init: older GCC (CI) rejects the converting copy-init
       TopoDS_Edge e0 = BRepBuilderAPI_MakeEdge(start, lo, hi).Edge();
       TopoDS_Edge e1 = BRepBuilderAPI_MakeEdge(far_curve, lo, hi).Edge();
       TopoDS_Face rf = BRepFill::Face(e0, e1);
