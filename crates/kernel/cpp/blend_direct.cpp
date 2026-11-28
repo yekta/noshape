@@ -1480,7 +1480,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       }
       // A curve on a face whose parameter doesn't follow the line's (a plane's circle on a cylinder running the other
       // way round, its seam on the face's edge): projected again, by its points' feet, each from the last (GeomProjLib's
-      // starts on the seam at 2 pi and stays there: 3.5 mm off in three_rounds_at_a_box_corner_meet_in_a_sphere).
+      // starts on the seam at 2 pi and stays there: 3.5 mm off in three_rounds_at_a_box_corner_meet_in_a_sphere). Not a
+      // projection's own error (cf-snap-hook's Fillet 6: 1e-6 of the round's size off, its reprojection 320 ms of 430).
       for (occ::handle<Geom2d_Curve>* c2 : {&la, &lb})
       {
         const occ::handle<Geom_Surface> sf  = BRep_Tool::Surface(c2 == &la ? a : bface);
@@ -1489,7 +1490,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         {
           const double   t  = c3->FirstParameter() + w * (c3->LastParameter() - c3->FirstParameter());
           const gp_Pnt2d uv = (*c2)->Value(t);
-          off               = off || sf->Value(uv.X(), uv.Y()).Distance(c3->Value(t)) > 1e-6 * size;
+          off               = off || sf->Value(uv.X(), uv.Y()).Distance(c3->Value(t)) > 1e-3 * size;
         }
         if (!off)
           continue;
