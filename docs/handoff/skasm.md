@@ -1,27 +1,32 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-11-28 16:3x UTC. Read docs/DECISIONS.md
+Updated 2026-11-28 19:58 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
-## FIRST (11-28 19:0x UTC, lead P0): batch 12 hover cells -> land10
-- UNCOMMITTED (all for land10): scene builder.rs (construction Over black; hidden occluded copy carries pick ids +
-  unlit_only; LineSegment::USED on used curves; text glyph curves no CORE; Highlighting.hovered_too marked HOVER),
-  render scene.rs (USED = 16384) + shaders.wgsl (USED band edge 32 % to white; unlit_only hidden copy drops hovered too),
-  scene sketch_mode.rs (2nd dimension click replaces, test a_second_dimension_clicked_replaces_the_first), ps-ui
-  sketch.rs (text_glyphs: a selected text selects its strokes; hovered_text_glyphs -> mod.rs hovered_too; over-constraining
-  dimension on a #d46c74 box + test an_over_constraining_dimension_is_red_on_lives_box), hover_matrix_tests.rs (b12_*
-  cells, seek_by, text aimed at the H crossbar, face ring ignores the curve), glyph test note, docs/parity/sketch-hover-
-  matrix.md (86 =, 2 ?, 0 L: written assuming run 4 passes).
-- Runs (Mac, /root/skasm-scratch/bin/tb12.sh): run 3 62/66 (used fixed); left text hovered/on_a_face (test hovered the
-  box line; strokes got ACCENT) + arc/circle on a face (hidden occluded copy over the hover band). Run 4 (fixes for
-  both) RUNNING -> /root/tmp/skasm/tb12d.log. If green (cells + scene + render + clippy): commit, TICKETS dup check,
-  touch -c, land.sh > /root/tmp/skasm/land10.log, report to lead (<=5 lines). If arc/circle still fail: half the band
-  fails depth on the face (rows above the curve show the face): look at in_front_of_faces for lit sketch copies.
-- SKETCH-START-ON-AXIS-EXTRA-VERTICAL (psui TICKETS P2): probe (ps-ui, default camera, Line clicks (0,30),(30,30) on
-  Top) gave ours VERTICAL(start, origin) + HORIZONTAL(line), no coincidents; live COINCIDENT, COINCIDENT, end (29.8875,
-  30). Next: find what live's two coincidents bind (Right plane edge-on?) and drop VerticalWith(origin) when the start
-  is on that axis. Probe removed from the tree.
-- Then batch 13 sketch keys (Esc chains, tool keys; Esc doesn't clear a sketch selection in live).
+## FIRST (11-28 19:10 UTC, lead P0): batch 12 hover cells -> land10 (+ the extra VERTICAL fix)
+- UNCOMMITTED (all for land10): scene builder.rs (construction Over black; LineSegment::USED on used curves; text glyph
+  curves no CORE; Highlighting.hovered_too marked HOVER), render scene.rs (USED = 16384) + shaders.wgsl (USED band edge
+  32 % to white), scene sketch_mode.rs (2nd dimension click replaces; SketchEditor.model_vertices), ps-ui sketch.rs
+  (text_glyphs; hovered_text_glyphs -> mod.rs hovered_too; over-constraining dimension on #d46c74 + test;
+  plane_vertex_snap + model_plane_vertices), hover_matrix_tests.rs (b12_* cells; face cells' geometry moved so no target
+  is within 8 mm of a point), sketch_ui_tests.rs (a_model_vertex_on_the_sketch_plane_snaps_unhovered), glyph test note,
+  docs/parity/sketch-hover-matrix.md (86 =, 2 ?, 0 L).
+- Run 5 (Mac): all 66 b12 cells pass, scene/render/clippy clean (the run-3 hidden-copy change reverted: arc/circle
+  failed only because the pointer lit a nearby end/centre dot). tfull.sh (Mac, 19:3x) -> /root/tmp/skasm/tfull.log:
+  vertex test 1/1, scene ok, ps-ui full lib RUNNING then clippy. If green: commit (code + matrix doc + handoff), TICKETS
+  dup check, touch -c, land.sh > /root/tmp/skasm/land10.log, report to lead (<=5 lines).
+- NEXT P1 (lead 11-28 19:2x): psui ps125 asm replay, 18 takes: after a mate dialog's FIRST pick our state reads the
+  instance moved (step 3), live unmoved until both picks. to_mate() needs both connectors, so it isn't the preview
+  mate: likely schedule_eval re-solves the whole assembly on the first pick (assembly_view.rs 2646 MateDialogEvent::
+  Changed -> schedule_eval). ui-state: assembly_ui_state.rs ~294 `hidden` (opened_at used for edits/Fastened): either
+  skip the re-solve until connectors_complete() or read opened_at until then. Takes: psui's TICKETS rows. Also mine
+  from that run: Fastened-to-spline/fillet orientation, Insert's 3rd instance.
+- SKETCH-START-ON-AXIS-EXTRA-VERTICAL: the take's start is "block" (40x30x10 on Top): (0,30) is the box's far bottom
+  corner, hidden in the iso view, so ours took the on-plane edge + VerticalWith(origin). Fix: on-plane model vertices
+  snap unhovered (plane_vertex_snap, after other sketches' points, before the hovered snap). Live elsewhere
+  (sketch-delete-key-two) does give HORIZONTAL + VERTICAL(origin) for a free start at x=0: keep that.
+- Batch 13 sketch takes (22 + ps-undo-redo-keys) replaying on vibex8 -> /root/tmp/skasm/rep13.log (uipr.sh). Live:
+  Esc keeps a sketch selection (ours already, feel test); a tool key clears it; a click on the Front plane adds it.
 ## FIRST (11-28 15:5x UTC): QUEUED 0b1191aa (land7: USE-MID + ui-parity free spline derivatives + used-line menu test fix; ps-ui lib 698/0 Mac) and 12e62dfa (land8: new Slider/Revolute preview in the state, Fastened/edit keeps MateSession.opened_at; asm-ui lib 244/0 Mac). Replay part 2 on vibex8 (~/tmp/skasm/rep2.log). Report to lead on land: also the 15 sketch-used-* now stop at step 28 (Tangent vs Horizontal hinges on the click pixel: SKETCH-CLICK-ONE-PIXEL, lead's call). Waiting on live: slider orientation (REQUESTS 13:3x), loft (15:1x).
 ## NOW (16:3x): land9 = sketch pattern empty click (one entity commits, 2+ keep the tool, live pattern-click-1128), clockwise tangent arc stored clockwise + exported from its start (tangent-arc-from-line-start s10), a slot's own curve clicked again commits (slot-on-spline s12). Replay part 2 (fixed comparator): 10/18, 348/623; open: used-* step 28 TANGENT vs HORIZONTAL (lead 16:4x: recorder artefact, not a product gap; live retakes the sketch-used set clicking (0,39) unambiguously; no code change), mistake-asm-spline-mate-same-part s7 tooltip (live's reads '(Hidden) Fastened Offset Simulation connection' after the error: likely its reader). Probe patch now /root/skasm-scratch/skloft2.patch (SKLOFT sections/rows/len + SKLOFT_V=p).
 ## LOFT (11-28 16:1x): cf-surface-pattern Loft 1: live (live/skasm/loft-1128) = ours in sections (centripetal knots), u pairing (by each profile's parameter) and natural cubic columns; ONLY the middle section's v differs: live 0.496872, ours (mean chord) 0.500333 -> 20482.36 vs evArea 20480.0518 (live.jsonl's 20480.53 is mass props). Pole-centroid spacing (SKLOFT_V=p) gives 0.496759 / 20479.985: close, not exact. A/B (bin/loftab.sh, Mac, 21 loft models, 17:4x): pole centroid REJECTED: worse on c2-hunting-knife 51->49, c2-loft-guide-curves-wave-washer 7->6, c2-loft-paths-guides 29->16, c2-surf-workshop-knifehandle 30->9 (surf-workshop-loft 11->12 only); cf-surface-pattern's first difference stays feature 36. Probe reverted (patch kept at /root/skasm-scratch/skloft2.patch). Loft v rule still open, P3: no single-rule fit found.
