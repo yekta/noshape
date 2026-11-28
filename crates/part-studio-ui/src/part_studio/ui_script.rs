@@ -337,7 +337,7 @@ impl PartStudioView {
                             let header = |c: &noshape_model::configuration::ConfiguredParam| {
                                 let feature = studio.feature(c.feature);
                                 let param = feature.and_then(|f| f.feature_type()).and_then(|t| t.param(&c.param)).map(|p| p.column_label().to_string());
-                                let param = param.unwrap_or_else(|| if c.param == noshape_model::configuration::SUPPRESSED_PARAM { "Suppressed".into() } else { c.param.clone() });
+                                let param = param.unwrap_or_else(|| if c.param == noshape_model::configuration::SUPPRESSED_PARAM { "Unsuppressed".into() } else { c.param.clone() });
                                 format!("{} › {param}", feature.map(|f| f.name.clone()).unwrap_or_else(|| "Deleted feature".into()))
                             };
                             let cell = |ci: usize, c: &noshape_model::configuration::ConfiguredParam, row: &str| {
@@ -348,7 +348,7 @@ impl PartStudioView {
                                     return json!(t);
                                 }
                                 match c.values.get(row) {
-                                    Some(noshape_model::ParamValue::Bool(b)) => json!(b),
+                                    Some(noshape_model::ParamValue::Bool(b)) => json!(*b != (c.param == noshape_model::configuration::SUPPRESSED_PARAM)),
                                     Some(noshape_model::ParamValue::Expr(e)) => json!(e.text),
                                     Some(noshape_model::ParamValue::Text(t) | noshape_model::ParamValue::Enum(t)) => json!(t),
                                     _ => Value::Null,

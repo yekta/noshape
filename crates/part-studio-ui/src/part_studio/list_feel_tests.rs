@@ -574,6 +574,27 @@ fn rows() -> Vec<Row> {
             let rows = l.menu(cx);
             expect((rows.iter().any(|r| r == "Unconfigure suppression"), rows.iter().any(|r| r == "Configure suppression")), (false, true), &format!("Extrude 2's rows {rows:?}"))
         } },
+        Row { id: "configuration / a suppression column reads Unsuppressed", live: "Configure suppression on Extrude 2 in a list configuration: column \"Extrude 2 › Unsuppressed\", its box ticked while the feature is on (config-suppression-list s5-8)", gap: false, check: |l, cx| {
+            let column = |l: &List, cx: &mut TestAppContext| {
+                let s = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)).unwrap();
+                let c = &s["variables"]["configuration"][0];
+                (c["columns"].clone(), c["values"].clone())
+            };
+            l.view.update(cx, |v, cx| {
+                let fid = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 2").map(|f| f.id)).expect("Extrude 2");
+                v.edit_config("configure", cx, |ps| {
+                    let input = noshape_ops::config::add_input(ps, "List");
+                    noshape_ops::config::configure_parameter(ps, fid, noshape_model::configuration::SUPPRESSED_PARAM, &input);
+                });
+                // (The state reads the configuration while its panel is open.)
+                v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations);
+            });
+            draw(cx, l.window);
+            expect(column(l, cx), (serde_json::json!(["Extrude 2 › Unsuppressed"]), serde_json::json!([[true]])), "configured")?;
+            l.view.update(cx, |v, cx| v.edit_config("edit", cx, |ps| noshape_ops::config::set_configured_value(ps, 0, "Default", noshape_model::ParamValue::Bool(true))));
+            draw(cx, l.window);
+            expect(column(l, cx), (serde_json::json!(["Extrude 2 › Unsuppressed"]), serde_json::json!([[false]])), "suppressed in Default")
+        } },
         Row { id: "menu / rolled back under Sketch 1", live: "Sketch 1 › Roll to here: Sketch 1 keeps its full menu (no Section view…), Hide | Hide other sketches | Hide all sketches and Roll to end in place of Roll to here; every row below the bar: Rename | Add selection to folder… | Section view… (a sketch: Hide other sketches | Hide all sketches) | Suppress | Dynamic suppression | (Un)configure suppression | Roll to here | Roll to end | Delete (live rollback-menus 11-21; Add comment: cloud)", gap: false, check: |l, cx| {
             l.view.update(cx, |v, cx| {
                 let fid = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 2").map(|f| f.id)).expect("Extrude 2");

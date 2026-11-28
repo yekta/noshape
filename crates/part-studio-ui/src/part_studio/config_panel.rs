@@ -1716,7 +1716,7 @@ impl PartStudioView {
                         // Input propagation: the source input's name ("Size").
                         return self.derived_input_name(c.feature, id, cx);
                     }
-                    studio.feature(c.feature).and_then(|f| f.feature_type()).and_then(|t| t.param(&c.param)).map(|p| p.column_label().to_string()).unwrap_or_else(|| if c.param == noshape_model::configuration::SUPPRESSED_PARAM { "Suppressed".into() } else { "?".into() })
+                    studio.feature(c.feature).and_then(|f| f.feature_type()).and_then(|t| t.param(&c.param)).map(|p| p.column_label().to_string()).unwrap_or_else(|| if c.param == noshape_model::configuration::SUPPRESSED_PARAM { "Unsuppressed".into() } else { "?".into() })
                 };
                 // The runner's column names (README config_cell): a parameter's label, a suppression's feature.
                 let col_names: Vec<String> = columns
@@ -2154,11 +2154,13 @@ impl PartStudioView {
                 .into_any_element();
         }
         if let Some(ParamValue::Bool(b)) = val {
+            // A suppression column is live's "Unsuppressed": ticked while the feature is on (config-suppression-list).
+            let shown = b != (c.param == noshape_model::configuration::SUPPRESSED_PARAM);
             return div()
                 .flex_1()
                 .flex()
                 .justify_center()
-                .child(crate::ui::os_checkbox(SharedString::from(format!("cpv-{ci}-{key}")), "", b).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(crate::ui::os_checkbox(SharedString::from(format!("cpv-{ci}-{key}")), "", shown).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let kk = kk.clone();
                     this.edit_config(noshape_ops::config::EDIT_CONFIGURED_VALUE, cx, |ps| noshape_ops::config::set_configured_value(ps, ci, &kk, ParamValue::Bool(!b)));
                 })))
