@@ -1960,7 +1960,7 @@ impl PartStudioView {
                 Reference::SketchEntity { sketch, entity } if *sketch == f => data.text_of_entity(noshape_sketch::EntityId(*entity)),
                 _ => None,
             })
-            .map(|t| noshape_sketch::text::glyph_id_base(t))
+            .map(noshape_sketch::text::glyph_id_base)
             .collect();
         texts.sort_unstable();
         texts.dedup();
