@@ -7157,7 +7157,11 @@ static bool cheaply_valid(const TopoDS_Shape& out, bool parallel);
 namespace
 {
 thread_local bool t_target_checked = false;
+// Whether this thread's last Boolean of ours checked its whole result (rust_last_checked).
+thread_local bool t_full_checked = false;
 }
+
+bool rust_last_checked() { return t_full_checked; }
 
 // Whether `s`'s shells, and its solids with them, check clean (BRepCheck_Shell's and BRepCheck_Solid's: closed, oriented,
 // the faces joined), its faces taken as they are.
@@ -7692,6 +7696,7 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
                                occ::handle<BRepTools_History>& hist, double fuzzy, bool touching_only, bool scaled_inputs,
                                bool or_plain)
 {
+  t_full_checked = false;
   if (slab_too_tolerant(args))
     return decline("a Shell slab of 50 um tolerance or more");
   // A stale regeneration's Boolean stops (as OCCT's does through its progress indicator).
@@ -8148,6 +8153,7 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
     if (!valid_after_raise(out, flagged, was, t_built.f.size() > 32))
       return decline("an invalid result");
   }
+  t_full_checked = full_check;
   stop();
   if (noshape_should_break() != 0)
     return decline(nullptr);

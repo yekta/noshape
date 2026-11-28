@@ -237,6 +237,8 @@ struct RustLenient
   RustLenient& operator=(const RustLenient&) = delete;
 };
 std::string rust_last_decline();
+// Whether this thread's last Boolean of ours that took its arguments checked its whole result valid.
+bool rust_last_checked();
 // A B-spline, Bezier, extruded or revolved surface of face `f` that is a plane (within 1e-7) as that plane, its
 // normal the same way (an imported box's faces; a revolution only where `f` has no seam), else `s`.
 occ::handle<Geom_Surface> as_plane(const occ::handle<Geom_Surface>& s, const TopoDS_Face& f);

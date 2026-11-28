@@ -4262,6 +4262,9 @@ bool changed_faces_valid(const TopoDS_Shape& s0, const TopoDS_Shape& s)
 
 // Whether this thread's unify is op_unify_precise's (merge_cylinder_groups' volume check by the segmented integrals).
 thread_local bool t_precise_cylinder_merge = false;
+// Whether this thread's unify is of a shape known valid (OcShape::myCheckedValid): a merge's result checked where it
+// changed it.
+thread_local bool t_unify_input_valid = false;
 
 // Faces on one cylinder whose frames differ (seams apart, either hand: a hole through a boss in a mirrored plate,
 // the plate's two half walls and the boss's), or any such faces with `any_frame` (after USD: those it left apart),
@@ -5141,13 +5144,16 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
   return s;
 }
 
-TopoDS_Shape merge_cylinder_groups(const TopoDS_Shape& s0, HHist& hist, bool any_frame)
+// `base`, when given: the shape the result's unchanged faces are faces of (the copy the merges were made on, or `s0`).
+TopoDS_Shape merge_cylinder_groups(const TopoDS_Shape& s0, HHist& hist, bool any_frame, TopoDS_Shape* base = nullptr)
 {
   // (The part checked once, at the end, not after each group's merge: c2-hunting-knife's Mirror 1, its 15 hole and wall
   // halves, 15 checks of the whole knife. Where the end isn't valid, again with each merge checked.)
   HHist              h;
   TopoDS_Shape       copied;
   const TopoDS_Shape fast = merge_cylinder_groups_with(s0, h, any_frame, false, &copied);
+  if (base != nullptr)
+    *base = s0;
   if (fast.IsSame(s0))
     return s0;
   if (changed_faces_valid(copied, fast))
@@ -5156,9 +5162,14 @@ TopoDS_Shape merge_cylinder_groups(const TopoDS_Shape& s0, HHist& hist, bool any
       hist = h;
     else
       hist->Merge(h);
+    if (base != nullptr)
+      *base = copied;
     return fast;
   }
-  return merge_cylinder_groups_with(s0, hist, any_frame, true);
+  const TopoDS_Shape one_by_one = merge_cylinder_groups_with(s0, hist, any_frame, true, &copied);
+  if (base != nullptr && !one_by_one.IsSame(s0))
+    *base = copied;
+  return one_by_one;
 }
 
 // Adjacent faces on two surfaces of linear extrusion that are one surface: one's (u, v) the other's (u, k v + c), k
@@ -6863,10 +6874,11 @@ TopoDS_Shape unify_faces_in(const TopoDS_Shape& s0, HHist& hist, const UnifyScop
       // (Its own history, merged only where its result is kept: valid, as USD's edges after it can leave it invalid
       // (a Shell's common with hyperbola edges, 14218a58: OCCT's result 42 faces valid, ours then 41 invalid).)
       TopoDS_Shape s4 = s3;
+      TopoDS_Shape base;
       HHist        h4;
       try
       {
-        s4 = merge_cylinder_groups(s3, h4, true);
+        s4 = merge_cylinder_groups(s3, h4, true, &base);
       }
       catch (const Standard_Failure&)
       {
@@ -6880,7 +6892,9 @@ TopoDS_Shape unify_faces_in(const TopoDS_Shape& s0, HHist& hist, const UnifyScop
       u.Build();
       carry_kept_marks(s4, u);
       fail_if_cancelled();
-      if (!valid_whole(u.Shape()))
+      // (On a valid input, its changed faces and its shells checked: the whole part's check was 144 ms of
+      // c2-gamma-imported's unify.)
+      if (!(t_unify_input_valid ? changed_faces_valid(base, u.Shape()) : valid_whole(u.Shape())))
         return s3;
       if (hist.IsNull())
         hist = new BRepTools_History();
@@ -11576,6 +11590,7 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
         std::unique_ptr<KernelTimer> lap = std::make_unique<KernelTimer>("boolean.rust.result");
         OpOut r = make_result(concat(args.items, tools.items), out, h.get(), &rs);
         lap.reset();
+        r.shape->myCheckedValid = !one_by_one && !reach_in && rust_last_checked();
         if (opts.unify && scope)
           r.shape->myUnifyClean = clean;
         // (A whole unify that left it as it was: op_unify's would too (cf-surface-pattern's Surface Pattern 3: its
@@ -14687,6 +14702,11 @@ OpOut op_unify(const OcShape& s)
   TopoDS_Shape res;
   try
   {
+    struct InputValid
+    {
+      explicit InputValid(bool v) { t_unify_input_valid = v; }
+      ~InputValid() { t_unify_input_valid = false; }
+    } const input_valid(s.myCheckedValid);
     res = unify_keeping_inputs(s.shape, hist, sc, &clean, s.myInputVertices.get());
   }
   catch (const Standard_Failure& f)
