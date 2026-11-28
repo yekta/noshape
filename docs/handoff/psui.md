@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-28 21:4x UTC (P0 fixes queued; matrix probe parked). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-28 22:3x UTC (562fa48a still queued; origin/ghost/pick looks local). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,30 +35,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 21:4x (start here)
-- LEAD ORDER (22:0x): after 562fa48a lands (carries 941a39d5) check main CI Windows; then ASM-ORIGIN selection (P1);
-  then ASM-HIDDEN-ROW-SELECTED-GHOST and ASM-PICK-LOOKS-1128 with pixel tests first.
-- Landing (queued 21:4x, with 4578d9e50e's matrix work): both lead P0s fixed forward, Mac ps133 green (clippy render /
-  app-core / part-studio-ui; render --lib 17/17; app-core view_cube; part-studio-ui sketch_clicks_toggle + ::list:: + config 30/30).
-  1. Cube hover map (6bf5b43c FAILED at overlay.rs): a far face's frame takes a corner's pointer only past the corner's
-     drawn disc (CORNER_DISC 0.24), in a gap along an inner edge, never from the near corner (all three faces facing).
-     84 % of live's map, batch 13's outline clicks kept. Python copy of cube_hit: /root/psui-scratch/cube/sim.py (scores rules).
-  2. Windows CI sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live lost its first plain click (Ctrl menu assert
-     passed): the test waits until line A is the sketch hover. After the land, check main CI Windows
-     (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed).
-  3. CONFIG-SUPPRESSION-COLUMN-UNSUPPRESSED fixed and ticked (column "Unsuppressed", ticked = on).
-- Assembly hover matrix: live's 1128 cells scored (bd9b7a9e50, not landed yet): 82 =, 14 ✗, 2 L; the ✗ list is in
-  docs/parity/assembly-hover-matrix.md, rows ASM-ORIGIN-VIEWPORT-HOVER-SELECT (P1), ASM-HIDDEN-ROW-SELECTED-GHOST,
-  ASM-PICK-LOOKS-1128 (P2). Probe output: /root/psui-scratch/resp/ps134.log. The probe test live_1128_cells_probe stays
-  UNCOMMITTED in assembly_hover_matrix_tests.rs (print-only; turn its cells into assertions as each ✗ is fixed, or drop it).
-- Landing with it: origin hovered in the view lights a 14 px disc (scene AsmHover.origin_disc: row 18 px, view 14 px;
-  test origin_hovered_in_the_view_lights_a_disc, Mac ps137 green). The probe (live_1128_cells_probe + Matrix::look) is
-  parked in /root/psui-scratch/resp/probe_hover_matrix_tests.rs (the worktree's copy has it too).
-- NEXT ASM-ORIGIN selection (none exists: no state for the origin selected, from the view or its row "asm-origin-row"):
-  ui.origin_selected; a free click on OverlayPick::Origin (assembly_view ~3752, beside click_mate_overlay) and the row
-  click select it (others cleared; Shift toggles); clear_selection clears it; look: its triad (h.origin_triad) with a
-  14 px #f0a618 disc (live s6c, = when hovered s6d); picked in a Mate connectors field #efbc1b disc + triad (s6f;
-  ours red axes only). Report in ui_state's selection as live ("Origin"; check a take's state first).
+## STATE 11-28 22:4x (start here)
+- 562fa48a (queued ~21:5x, 24 commits since origin/main incl. the P0 fixes, view cube fa57c80da0, FL fixes 41d8fa3996)
+  had NOT landed at 22:33. Once it has: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view
+  <id> --log-failed): sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's
+  (3372070404). Then land the local commits below (don't queue them before 562fa48a lands).
+- Local, not queued (Mac green: assembly-ui 255/255, render 17+68, part-studio-ui origin/list 25):
+  7d312757ca origin selection (ui.origin_selected; click in the view = select_origin(false), row click replaces, Shift
+  toggles; scene OriginLook Hovered/Selected #ffac12/Picked #ffc417; ui_state FEATURE "Origin"), hidden ghost
+  (asm_scene::ghost_hidden, flat #ffdfa5 + #ffc04c edges), picked edge/corner (shader: PICKED|SELECTED not hovered =
+  #ffc20e, keep_selected skips PICKED; corner disc #fbc116; ui.pick_on keeps the hovered edge as the shown pick when the
+  inference snaps to its end). 1821b14c37 a selected mate's faces as picks (s4a); PS origin selection item FEATURE
+  (FL-ORIGIN-ROW-SELECTION-KIND: tick it after the rebase, the row is only on main).
+- Also local: 4th commit "a context menu closed by a click outside or by an item gives the keyboard back" (menus.rs
+  close_context_menu_in + ui.menu_focus stored at open; the 6 menu subscriptions use subscribe_in; the sketch click test
+  has live sketch-shift-mod-click s23-28's rows) = qa SKETCH-CTRL-CLICK-CONTEXT-MENU (ours lost the keyboard after the
+  menu; the take's Shift+click hit our menu only in the test's geometry). Mac ps150 green; full part-studio-ui ps151 running.
+- Hover matrix 92 of 98 (docs/parity/assembly-hover-matrix.md). Left ✗: origin field hovered, glyph sel+hover (s4c),
+  fixed field hovered (s7e2), sub during a drag (s1f vs FEEL-ASM-DRAG-LIT): asked live, REQUESTS "psui 11-28 22:3x".
+- qa rows: VIEW-CUBE-OUTLINE-TURNS-TO-HIDDEN-FACE and VIEW-CUBE-FACE-TWICE-OPPOSITE fixed in fa57c80da0, FL-FOLDER-SUPPRESS-STATE /
+  UIP-FOLDER-EXPANDER-TARGET / FL-SUPPRESSED-MULTI-MENU in 41d8fa3996 (both queued): tell qa to rerun after the land.
+  FL-DROP-ON-FOLDER-ROW waits on live (REQUESTS 18:1x). MEASURE-SKETCH-READOUT-WITH-PLANE (P3) open.
 - SKETCH-USED-RELATED-ROW-HIGHLIGHT (P2): the ticket's "[20,-6,10] used edge" is really the Dimension tool's 2nd pick
   of a model FACE (live sel FACE JHC; Extrude 1 related). Ours: related_features (behaviors.rs ~1474) lights the
   sketch for dim picks but not a picked model face's feature: check what ours picks there, then add it.
