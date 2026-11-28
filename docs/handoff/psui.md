@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-28 15:4x UTC (a6ff91f6 queued; matrix L cells in the worktree). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-28 18:4x UTC (1f32cb58 queued, be98743283 landing). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,50 +35,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 17:5x (start here)
-- a6ff91f6 and 52c939a5 FAILED on rebase conflicts in assembly-ui/assembly_ui_state.rs (skasm 71f421587e). Rebased
-  16:2x keeping both: skasm's `hidden` placements (edited / Fastened mate shows opened_at) and no Insert-pending filter
-  (ASM-INSERT-PENDING-INSTANCE-LISTED); two stale TICKETS row copies dropped. Landed once again, all 23 commits:
-  hover ✗ fix + matrix doc, qa FL rows (folder selected alone with ANY name), runner fixes, and cc77e1b09f hover passes through a Make-transparent part (rehover; live transp-* 0 px)
-  + hover matrix settled vs live hover-matrix-1128: 100 =, 5 ?, 1 ✗ (Plane vertex red, PLANE-PICKED-VERTEX-RED core),
-  8 L of 114 (docs/parity/part-studio-hover-matrix.md). All cells green on the Mac (ps112 195/195, ps113 14+2, ps115).
-  daca1762e3 runner `wheel` step (ticks = -dy/120 per notch; our zoom law already gives ×0.841 / ×1.189 for 3).
-  EXTRUDE-CHIP-FACES-OF-SKETCH ticked (live's retake a5043d22c6).
-- 125f3a0b (queued 16:3x): Mac-side check ps117 green (assembly-ui 244/244, ran on vibex7: mac unreachable); lead told.
-- Hover matrix now 103 =, 1 ?, 2 ✗, 8 L (907fbf0c53): part_row_hovered_other_selected and rolled_spline_face_and_edge
-  (round_studio_then adds a trailing rolled-back sketch) green on the Mac. New ✗ PS-REGION-FIELD-PICKED-TINT (P2, psui):
-  region picked in Extrude's field from Bottom: ours #91acbd → #a5a791 (warm selected tint drawn over the face; see
-  behaviors.rs "Any other feature's picked face under its preview takes a warm tint"), live #93aec0 → #758289. Test
-  parked in /root/psui-scratch/region_field_picked_from_bottom.rs; REQUESTS "psui 11-28 17:3x" asks live for a picked
-  region's crops in iso / Top / Bottom, New and Add. `?` left: origin in Plane's field (block corner on our origin).
-- View cube (11adcc6f22): gap along a near edge → the hidden face behind (cube_hit: corner reach yields to a far frame);
-  the face in view → its opposite (view_cube.rs act). ps118 unit + clippy green (Mac), ps119 11/11 takes 89/89 (vibe2).
-- Batch 13 view: right-drag takes wait on live's held retakes (REQUESTS "psui 11-28 16:4x"); all else matches.
-- LANDING 11adcc6f22 + 907fbf0c53 + eb34f843b0 (TICKETS: main's stale open EXTRUDE-CHIP-FACES-OF-SKETCH copy dropped) + this handoff (17:5x).
-- QUEUED 6bf5b43c (17:5x): the view cube fixes, the matrix cells, the handoff.
-- ps121 (batch 13 Part Studio keys, vibe2): 13/15, 137/146. Esc keeps a PS selection, Space clears it, Delete,
-  Mod+A, Shift+E, undo/redo all match. Left: SKETCH-START-ON-AXIS-EXTRA-VERTICAL (skasm, ps-undo-redo-keys s5-7) and
-  PS-ORIGIN-ROW-REPORTS-VERTEX (psui P3, esc-ps-face-and-row: the Origin row is live's FEATURE; report-only).
-- QUEUED 1f32cb58 (17:5x, carries 6bf5b43c): cube fixes, matrix cells, batch 13 PS key rows. Lead reports; never poll.
-- Open P2 FL rows, ps122 (13 fl-* takes, vibe2, first run 8/13): FIXED on the current build, to tick in TICKETS:
-  FL-SKETCH-SHOWN-WHEN-UNCONSUMED, FL-DBLCLICK-INACTIVE-FEATURE-OPENS-NOTHING, FL-SUPPRESS-CLEARS-SELECTION (s4-5 0),
-  FL-NEW-FOLDER-SELECTS-FOLDER (fl-folder-menu, fl-delete-folder-menu, -make-named, -undo-redo match).
-- UNCOMMITTED (rerun RUNNING: ps122 bg task buloqb8mm, log /root/psui-scratch/resp/ps122.log; compare with
-  /root/psui-scratch/cmp.py <take> <steps> <keys> after `ssh vibe2 cat ~/tmp/psui/ps122/a/<take>.json >
-  /root/psui-scratch/resp/<take>.ours.json`):
-  1. mod.rs selection_feature_menu: a sketch counts by type_id "sketch" as well as display.sketches (a suppressed one
-     isn't displayed), suppressed features (`inactive`) get no appearance item (live fl-suppress-two-selected s9:
-     Add selection to folder…, Hide other sketches, Hide all sketches, Section view…, Unsuppress, Dynamic suppression,
-     Clear selection, Delete).
-  2. ui_script.rs: a folder row's state is "suppressed" when folder_suppressed (fl-folder-suppress-folder s10).
-  3. mod.rs render_folder_row: the chevron is marked `expander:<folder name>`; app ui_script.rs control_name knows
-     "expander" (fl-folder-collapse-expand, fl-folder-rollback-into-folder failed "not a geometry target").
-  Then: Mac clippy -p noshape-part-studio-ui -p noshape --all-targets + `cargo test -p noshape-part-studio-ui --lib
-  list_feel` (menu tests), tick the 4 rows, commit "psui: feature list: …", handoff last, land.
-- fl-folder-drag-feature-in: live's drop onto the collapsed folder row didn't change anything, ours puts Sketch 3 in
-  (behaviours 14515 says in). No code; asked live (REQUESTS "psui 11-28 18:1x").
-- Then the remaining open psui P2s: VS-PS-VARIABLE-TABLE-EMPTY, EXPORT-N-PARTS-DIALOG, SKETCH-DIM-CIRCLE-RIM-TOP
-  (waits on live), PS-REGION-FIELD-PICKED-TINT (waits on live 17:3x); right-drag takes when retaken (16:4x).
+## STATE 11-28 18:4x (start here)
+- QUEUED 1f32cb58 (17:5x, carries 6bf5b43c): view cube fixes (11adcc6f22), hover matrix cells (907fbf0c53: 103 =,
+  1 ?, 2 ✗, 8 L), batch 13 PS key rows. Lead reports lands; never poll.
+- LANDING be98743283 (18:4x): feature list, from the ps122 fl-* replay (vibe2, 11/13 takes, 154/159): a suppressed
+  sketch counts as a sketch in the multi-select menu and suppressed features get no appearance item
+  (fl-suppress-two-selected s9); a suppressed folder's row reports "suppressed"; the folder chevron is the runner's
+  `expander:<name>` target; a right-click on a folder leaves the selection as it is (live fl-folder-suppress-folder
+  s13; list row "folders / a right-click keeps the selection"). Mac: clippy clean, `--lib ::list::` 8/8 (the module
+  is `list`, not list_feel). TICKETS: EXPORT-N-PARTS-DIALOG ticked (ebc64b9f11, ps82); stale open copies of
+  VS-PS-VARIABLE-TABLE-EMPTY and FL-{NEW-FOLDER-SELECTS-FOLDER,SUPPRESS-CLEARS-SELECTION,SKETCH-SHOWN-WHEN-UNCONSUMED,
+  DBLCLICK-INACTIVE-FEATURE-OPENS-NOTHING} dropped.
+- fl-folder-drag-feature-in: live's drop onto the collapsed folder row changed nothing, ours puts Sketch 3 in
+  (behaviours 14515 says in). No code; asked live (REQUESTS "psui 11-28 18:1x"). Compare a take with
+  /root/psui-scratch/cmp.py <take> <steps> <keys> (from the worktree) after
+  `ssh vibe2 'cat ~/tmp/psui/ps122/a/<take>.json' > /root/psui-scratch/resp/<take>.ours.json` (quote the ~).
+- PS-REGION-FIELD-PICKED-TINT (P2 ✗, next once live answers REQUESTS "psui 11-28 17:3x"): region picked in Extrude's
+  field from Bottom: ours #91acbd → #a5a791 (warm selected tint over the face; behaviors.rs "Any other feature's
+  picked face under its preview takes a warm tint"), live #93aec0 → #758289. Test parked in
+  /root/psui-scratch/region_field_picked_from_bottom.rs. Matrix `?` left: origin in Plane's field.
+- Batch 13: right-drag takes wait on live's retakes (REQUESTS "psui 11-28 16:4x"). SKETCH-START-ON-AXIS-EXTRA-VERTICAL
+  (skasm) and PS-ORIGIN-ROW-REPORTS-VERTEX (psui P3, report-only) filed.
+- Open psui P2s left: PS-REGION-FIELD-PICKED-TINT and SKETCH-DIM-CIRCLE-RIM-TOP, both waiting on live.
 - Live still to answer: asm-mate-connector-realign retake.
 - Open rows waiting on live: Apply export rules (05:3x/06:0x), Realign retake (09:3x), SKETCH-DIM-CIRCLE-RIM-TOP
   (11-27 20:4x), SECTION-VIEW-EDGE-PIXEL-SIDE. PICK-FACE-OVER-NEAR-EDGE needs renderer depth, P3.
