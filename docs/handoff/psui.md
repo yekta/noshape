@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-28 15:1x UTC (matrix ✗ fix + qa FL rows queued to land). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-28 15:4x UTC (a6ff91f6 queued; matrix L cells in the worktree). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,22 +35,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 15:1x (start here)
-- QUEUED (land.sh 11-28 15:1x; lead reports, never poll): 16 commits from ce0009694a to the list-matrix fix. Content:
-  hover ✗ fix (renderer params.z bit 2 hidden_only; shader drops HOVER for selected_only+hidden_only lines); hover
-  matrix GPU cells + docs/parity/part-studio-hover-matrix.md (73 =, 0 ?, 0 ✗, 41 L of 114); qa FL rows: new folder
-  selected alone (ANY name: live folder-default-1128), Suppress/Unsuppress clear selection, inactive rows' double-click
-  opens nothing, emptied rename = undo step, ops `studio::reorder` + sync_sketch_visibility (suppressed or reordered
-  used sketch shows); ASM-INSERT-PENDING-INSTANCE-LISTED; the runner INSERT_FIXED, sketch_point plane, assembly camera.
-  Mac green: ps102 (hover 175, render), ps105 (ops studio::, e2e a_fillet_moved_above_its_extrude, list_), ps107 (matrix).
-  List row "folders / a selected folder's menu starts with the sketch hide items" retired (live 11-28 supersedes
-  list-1119 p6; interaction-feel.md row annotated).
-- After the land: ask qa (roster id) to retake asm-standard-content-edit-instance; report to the lead ≤5 lines.
-- NEXT 1: fill the matrix's L cells from live/psui/hover-matrix-1128 (index.md, takes/ana14.txt). Notes in
-  /root/psui-scratch/next-items.md: *-mid-* takes are edge midpoints (use the off-mid retakes); region from Bottom; Make
-  transparent… = mode dialog (unticked: hover misses Part 1, clicks select the Front plane behind; ticked: as opaque);
-  rolled back / editing Fillet 1: Part 1 not dimmed; field pick = selected; part-sel-hover-1128: hovering a selected
-  part changes nothing (tint #f2b648 kept), its Parts row hover only the row, Part 1's row lights Part 1 (#ffc685).
+## STATE 11-28 15:4x (start here)
+- QUEUED a6ff91f6 (land.sh 15:1x, 18 commits; lead reports, never poll): hover ✗ fix + matrix doc, qa FL rows (folder
+  selected alone with ANY name), ASM-INSERT-PENDING-INSTANCE-LISTED, runner fixes. qa asked to retake
+  asm-standard-content-edit-instance + fl-* once green. No lead report yet (report on land/fail).
+- UNCOMMITTED (mine, keep; commit as "psui: …" once ps112 + ps113 green):
+  - behaviors.rs rehover: hover passes through Make-transparent/Isolate see-through parts as a click does (guarded:
+    only when alt_held or ui.isolate is Some). Live hover-matrix-1128 transp-*: 0 px lit unticked.
+  - hover_matrix_tests.rs (end of file): round_field_cell(_lit), field_hovered! (5: curved/spline face, arc, spline
+    edge via "fillet"; vertex via "cPlane"), field_picked! (4; Plane vertex left out), round_rolled_cell + rolled_alike!
+    (9, bar after Extrude 2 = set_rollback(Some(4))), transparent_cell (all 3 parts) + transparent_hover_passes_through /
+    transparent_selectable_hover_lights over [FACE, EDGE, VERTEX, CYL, ARC, SPLINE_FACE], part_selected_hovered (NEW,
+    untested). ps111: field hovered 5/5, rolled 9/9, transparent 2/2 (3 targets), picked failed only on my colour
+    tolerance (fixed: hover colour counted within 10 px of the target vs the selected crop's).
+  - TICKETS: PLANE-PICKED-VERTEX-RED (core) new row (Plane with a lone vertex fails; regen/mod.rs 35dceca062 fallback
+    reddens faulty-param inputs; live keeps amber). ASM-INSERT-EMPTY-PLACEMENT annotated: live places by Parasolid's
+    loose box (54.257/20.292), OCCT's loose box differs (52.625, y ±2.9): no change, P3.
+- RUNNING ps112 on the Mac (bg; /root/psui-scratch/resp/ps112.log): clippy + hover_matrix:: (all, ~25 min) + Alt /
+  make_transparent / isolate / transparency tests. Then ps113: touch -c diff files, rerun `hover_matrix::transparent_`
+  and `hover_matrix::part_selected_hovered` (edited after ps112 synced).
+- Then update docs/parity/part-studio-hover-matrix.md: rolled back = for face planar/curved, edge line/arc, vertex
+  (spline kinds L: Extrude 3 is what's rolled back); field hovered = curved, spline face, arc, spline edge, vertex;
+  field picked = curved, spline face, arc, spline edge, ✗ vertex (PLANE-PICKED-VERTEX-RED); transparent = face
+  planar/curved/spline, edge line/arc, vertex; part sel+hover = if green; recorded-but-untested -> "?" (silhouette
+  field, origin/MC field, region field from Bottom, planar face field picked). Recount the score; land.
+- EXTRUDE-CHIP-FACES-OF-SKETCH: live retook the 5 takes ("Face of Sketch N"), queued b84c7c4349: tick once on main.
+- Live still to answer: asm-mate-connector-realign retake.
 - NEXT 2: live batch 13 (510ce73fc3) view takes: runner `wheel` step (dy ±120, times; 3 notches = ×0.841 / ×1.189 about
   the pointer), view-cube corner/outline/arrow/roll px cells, right-drag rotate rates, middle / Ctrl+right pan, 3 px
   right-drag = menu, cube current face -> opposite, n twice = back, Esc keeps a PS selection (Space clears), Delete on a
