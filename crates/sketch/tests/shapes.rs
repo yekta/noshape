@@ -138,6 +138,11 @@ fn arcs_and_circles() {
         }
         _ => panic!(),
     }
+    assert!(!sk.entity(t.curves[0]).unwrap().clockwise, "counter-clockwise from the line's end");
+    // From the line's start, curving up: swept clockwise, stored so (live sketch-tangent-arc-from-line-start s10).
+    let (s, _) = sk.endpoints(l).unwrap();
+    let back = sk.tangent_arc(s, v(-1.0, 1.0)).unwrap();
+    assert!(sk.entity(back.curves[0]).unwrap().clockwise);
     let cp = sk.center_point_arc(v(0.0, 0.0), v(1.0, 0.0), v(0.0, 1.0), false);
     match sk.curve(cp).unwrap() {
         Curve2::Arc { start_angle, end_angle, .. } => assert!((end_angle - start_angle - 1.5 * PI).abs() < 1e-9),

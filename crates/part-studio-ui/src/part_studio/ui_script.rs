@@ -1031,6 +1031,8 @@ fn sketch_geometry(sk: &noshape_sketch::Sketch, owned: &std::collections::HashSe
                     }
                     points.iter().filter_map(at).collect()
                 }
+                // A clockwise arc from where it was drawn (live's start point; sketch-tangent-arc-from-line-start s10).
+                Geometry::Arc { center, start, end } if e.clockwise => [center, end, start].into_iter().filter_map(at).collect(),
                 _ => e.point_refs().iter().filter_map(at).collect(),
             };
             g["points"] = json!(points);

@@ -3100,6 +3100,8 @@ impl SketchEditor {
                     [only] if is_point(&data.sketch, h) => *only,
                     _ => h,
                 });
+                // A click on the pending slot's own curve only commits it (live sketch-slot-on-spline s12: nothing selected after).
+                let hovered = hovered.filter(|h| !(self.slot_pending() && self.selection.contains(h)));
                 let ids: Vec<EntityId> = if self.selection.is_empty() || self.slot_pending() { hovered.into_iter().collect() } else { std::mem::take(&mut self.selection) };
                 self.make_slots(data, &ids)
             }
@@ -3209,9 +3211,10 @@ impl SketchEditor {
                             self.selection.push(e);
                         }
                     }
-                    // A linear pattern of a selection with a line in it keeps the tool, nothing made (live
-                    // sketch-linear-pattern-two-entities, rq-1128: a circle alone commits, a circle and a line don't).
-                    None if self.tool == Tool::LinearPattern && self.selection.iter().any(|e| data.sketch.kind(*e) == Some(EntityKind::Line)) => {}
+                    // A pattern of two or more entities keeps the tool, nothing made; one entity commits (live
+                    // pattern-click-1128: a line or a circle alone commits; two circles, an arc and a circle, a circle
+                    // and a line stay, Linear and Circular alike).
+                    None if matches!(self.tool, Tool::LinearPattern | Tool::CircularPattern) && self.selection.len() > 1 => {}
                     // Clicking white space accepts the pattern / transform (Onshape); a pattern's tool ends there
                     // (live sketch-linear-pattern-click-commit, sketch-circular-pattern-click-commit: tool none).
                     None if !self.selection.is_empty() => {
@@ -11040,6 +11043,18 @@ mod tests {
         assert!((area - expect).abs() < 1e-8, "{area} vs {expect}");
     }
 
+    /// Live sketch-slot-on-spline s12: a second click on the picked curve commits its slot, nothing left selected and
+    /// no new preview.
+    #[test]
+    fn a_slots_curve_clicked_again_commits_it() {
+        let (mut ed, mut d) = editor(Tool::Slot);
+        let line = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        click(&mut ed, &mut d, v(0.02, 0.0));
+        assert!(ed.slot_pending() && ed.selection == vec![line]);
+        click(&mut ed, &mut d, v(0.025, 0.0));
+        assert_eq!((ed.slot_pending(), ed.selection.len(), count(&d, EntityKind::Arc)), (false, 0, 2), "committed, the caps made");
+    }
+
     /// Live (sketch-linear-pattern-click-commit, sketch-circular-pattern-click-commit): a click in white space accepts
     /// the pattern and ends the tool, nothing left selected.
     #[test]
@@ -11072,20 +11087,28 @@ mod tests {
         }
     }
 
-    /// Live sketch-linear-pattern-two-entities s17, rq-1128 linear pattern (a)/(b): an empty-space click commits a
-    /// circle's linear pattern, but with a line selected too the tool stays and nothing is made.
+    /// Live pattern-click-1128: an empty-space click commits a pattern of one entity (a line or a circle alone); with
+    /// two or more selected (two circles, a circle and a line) the tool stays and nothing is made, Linear and Circular.
     #[test]
-    fn a_linear_pattern_with_a_line_selected_ignores_an_empty_click() {
-        for with_line in [false, true] {
-            let (mut ed, mut d) = editor(Tool::LinearPattern);
-            ed.selection.push(d.sketch.add_circle(v(0.0, 0.0), 0.005));
-            if with_line {
-                ed.selection.push(d.sketch.add_line(v(-0.005, -0.01), v(0.005, -0.01)));
+    fn a_pattern_of_two_entities_ignores_an_empty_click() {
+        for tool in [Tool::LinearPattern, Tool::CircularPattern] {
+            for (name, two) in [("line", false), ("circle", false), ("two circles", true), ("circle + line", true)] {
+                let (mut ed, mut d) = editor(tool);
+                ed.selection.push(match name {
+                    "line" => d.sketch.add_line(v(-0.005, -0.01), v(0.005, -0.01)),
+                    _ => d.sketch.add_circle(v(0.0, 0.0), 0.005),
+                });
+                match name {
+                    "two circles" => ed.selection.push(d.sketch.add_circle(v(0.02, 0.0), 0.003)),
+                    "circle + line" => ed.selection.push(d.sketch.add_line(v(-0.005, -0.01), v(0.005, -0.01))),
+                    _ => {}
+                }
+                let before = d.sketch.entities().count();
+                click(&mut ed, &mut d, v(0.06, -0.04));
+                let made = d.sketch.entities().count() > before;
+                let want = if two { (false, tool, 2) } else { (true, Tool::Select, 0) };
+                assert_eq!((made, ed.tool, ed.selection.len()), want, "{tool:?}, {name}");
             }
-            let before = d.sketch.entities().count();
-            click(&mut ed, &mut d, v(0.06, -0.04));
-            let made = d.sketch.entities().count() > before;
-            assert_eq!((made, ed.tool, ed.selection.len()), if with_line { (false, Tool::LinearPattern, 2) } else { (true, Tool::Select, 0) }, "with a line: {with_line}");
         }
     }
 

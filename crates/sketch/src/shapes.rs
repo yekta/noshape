@@ -303,6 +303,8 @@ impl Sketch {
         let cp = self.add_point(c);
         let ep = self.add_point(end);
         let arc = if sdist > 0.0 { self.add_arc_between(cp, from, ep)? } else { self.add_arc_between(cp, ep, from)? };
+        // Swept clockwise, it is stored so, from its start (live sketch-tangent-arc-from-line-start s10).
+        self.set_clockwise(arc, sdist < 0.0);
         let mut out = ShapeIds { points: vec![cp, ep], curves: vec![arc], ..Default::default() };
         self.c(&mut out, ConstraintKind::Tangent { a: owner, b: arc });
         Ok(out)
