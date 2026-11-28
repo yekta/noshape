@@ -177,7 +177,7 @@ impl PartStudioView {
             let item = |label: &str, f: MenuAction| {
                 let v = v.clone();
                 OsMenuItem::new(label.to_string()).on_click(move |_, window, cx| v.update(cx, |this, cx| {
-                    this.close_context_menu(cx);
+                    this.close_context_menu_in(window, cx);
                     f(this, window, cx)
                 }))
             };
@@ -905,8 +905,10 @@ impl PartStudioView {
             }
             m
         });
-        let sub = cx.subscribe(&menu, |this: &mut Self, _, _: &DismissEvent, cx| this.close_context_menu(cx));
-        menu.update(cx, |m, cx| window.focus(&m.focus_handle(cx), cx));
+        let sub = cx.subscribe_in(&menu, window, |this: &mut Self, _, _: &DismissEvent, window, cx| this.close_context_menu_in(window, cx));
+        let focus = menu.read(cx).focus_handle(cx);
+        window.focus(&focus, cx);
+        self.ui.menu_focus = Some(focus);
         self.context_menu = Some((position, menu, sub));
         // The canvas shows the arrow while the menu is open (live cursors.md row 54, CURSOR-COUNT-UNDER-MENU).
         self.viewport.update(cx, |vp, _| vp.menu_open = true);
@@ -915,6 +917,16 @@ impl PartStudioView {
         self.ui.menu_target = target_ref_for_highlight;
         self.refresh_scene(false, cx);
         cx.notify();
+    }
+
+    /// The context menu closed (dismissed, or an item chosen): the keyboard comes back to the studio unless it is
+    /// elsewhere already, so Space and shortcuts still work after (live sketch-shift-mod-click s26-28).
+    pub(super) fn close_context_menu_in(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let held = window.focused(cx).is_none() || self.ui.menu_focus.take().is_some_and(|f| f.contains_focused(window, cx));
+        self.close_context_menu(cx);
+        if held {
+            window.focus(&self.focus, cx);
+        }
     }
 
     pub(super) fn close_context_menu(&mut self, cx: &mut Context<Self>) {

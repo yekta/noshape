@@ -6417,7 +6417,7 @@ impl PartStudioView {
             let item = |label: &str, f: SketchMenuAction| {
                 let v = v.clone();
                 crate::os_menu::OsMenuItem::new(label.to_string()).on_click(move |_, window, cx| v.update(cx, |this, cx| {
-                    this.close_context_menu(cx);
+                    this.close_context_menu_in(window, cx);
                     take_added(this);
                     f(this, window, cx)
                 }))
@@ -6772,8 +6772,10 @@ impl PartStudioView {
             }
             m
         });
-        let sub = cx.subscribe(&menu, |this: &mut Self, _, _: &DismissEvent, cx| this.close_context_menu(cx));
-        menu.update(cx, |m, cx| window.focus(&m.focus_handle(cx), cx));
+        let sub = cx.subscribe_in(&menu, window, |this: &mut Self, _, _: &DismissEvent, window, cx| this.close_context_menu_in(window, cx));
+        let focus = menu.read(cx).focus_handle(cx);
+        window.focus(&focus, cx);
+        self.ui.menu_focus = Some(focus);
         self.context_menu = Some((position, menu, sub));
         // The right-clicked model edge or face stays lit while the menu is open (live workflow 05 step 4).
         self.ui.menu_target = lit_plane.or(lit_model);

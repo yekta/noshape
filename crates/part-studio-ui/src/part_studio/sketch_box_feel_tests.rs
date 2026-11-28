@@ -172,9 +172,25 @@ fn sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live(cx: &mut TestAppContext)
     keys(cx, window, &["escape"]);
     draw(cx, window);
     row("Escape with two selected", selected(cx, &view).0, sorted(vec![a.0, b.0]));
+    // Live sketch-shift-mod-click s23-28: Ctrl+click on a selected line keeps both and opens the menu; a Shift+click
+    // while the menu is open only closes it.
+    row("Ctrl+click A with both selected", press(cx, on_a, ctrl), sorted(vec![a.0, b.0]));
+    let menu_on_selected = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|m| m.0));
+    // (On B clear of the menu, which opens right of and below the pointer, as live's B lay above it.)
+    let menu_at = menu_on_selected.unwrap_or_default();
+    let clear = (1..10).map(|k| b.1 + (b.2 - b.1) * (f64::from(k) / 10.0)).find(|p| {
+        let w = pointer.window_point(cx, *p);
+        w.x < menu_at.x - px(6.) || w.y < menu_at.y - px(6.)
+    });
+    let b_at = clear.unwrap_or(on_b);
+    row("Shift+click B over the menu", press(cx, b_at, shift), sorted(vec![a.0, b.0]));
+    let menu_after = cx.update(|cx| view.read(cx).context_menu.is_some());
     keys(cx, window, &["space"]);
     draw(cx, window);
     row("Space", selected(cx, &view).0, vec![]);
+    if menu_on_selected.is_none() || menu_after {
+        wrong.push(format!("Ctrl+click on a selected line: menu at {menu_on_selected:?}; still open after the Shift+click at {b_at:?}: {menu_after}"));
+    }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 

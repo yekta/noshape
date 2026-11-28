@@ -738,6 +738,8 @@ pub struct UiState {
     pub fresh_folder: Option<u32>,
     /// Entity whose graphics-area context menu is open (kept highlighted).
     pub menu_target: Option<Reference>,
+    /// The open context menu's focus (its items run while the menu updates, so it is not read from the menu then).
+    pub menu_focus: Option<FocusHandle>,
     /// Feature whose list context menu is open: its row and geometry stay
     /// highlighted (live menus/rmb-ps-featurelist-fillet.png).
     pub list_menu: Option<FeatureId>,
@@ -1137,6 +1139,7 @@ impl UiState {
             rollback_folder_top: None,
             row_sketches: Default::default(),
             menu_target: None,
+            menu_focus: None,
             list_menu: None,
             menu_left: None,
             part_menu: None,

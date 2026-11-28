@@ -121,8 +121,10 @@ impl PartStudioView {
                     }
                 }))
             });
-            let sub = cx.subscribe(&menu, |this: &mut Self, _, _: &DismissEvent, cx| this.close_context_menu(cx));
-            menu.update(cx, |m, cx| window.focus(&m.focus_handle(cx), cx));
+            let sub = cx.subscribe_in(&menu, window, |this: &mut Self, _, _: &DismissEvent, window, cx| this.close_context_menu_in(window, cx));
+            let focus = menu.read(cx).focus_handle(cx);
+            window.focus(&focus, cx);
+            self.ui.menu_focus = Some(focus);
             self.context_menu = Some((position, menu, sub));
             cx.notify();
             return;
@@ -211,8 +213,10 @@ impl PartStudioView {
             .separator()
             .item(item(format!("Delete {model_name}"), Box::new(move |this, _, cx| this.delete_features(vec![model], cx))).icon_name("menu-delete"))
         });
-        let sub = cx.subscribe(&menu, |this: &mut Self, _, _: &DismissEvent, cx| this.close_context_menu(cx));
-        menu.update(cx, |m, cx| window.focus(&m.focus_handle(cx), cx));
+        let sub = cx.subscribe_in(&menu, window, |this: &mut Self, _, _: &DismissEvent, window, cx| this.close_context_menu_in(window, cx));
+        let focus = menu.read(cx).focus_handle(cx);
+        window.focus(&focus, cx);
+        self.ui.menu_focus = Some(focus);
         self.context_menu = Some((position, menu, sub));
         cx.notify();
     }
@@ -304,8 +308,10 @@ impl PartStudioView {
             };
             m.item(item("Zoom to fit", |f, _, cx| f.zoom_to_fit(cx))).item(item("Zoom to selection", |f, _, cx| f.zoom_to_selection(cx))).item(item("Align view with vertical axis", |f, b, cx| f.align_bend_vertical(b, cx)))
         });
-        let sub = cx.subscribe(&menu, |this: &mut Self, _, _: &DismissEvent, cx| this.close_context_menu(cx));
-        menu.update(cx, |m, cx| window.focus(&m.focus_handle(cx), cx));
+        let sub = cx.subscribe_in(&menu, window, |this: &mut Self, _, _: &DismissEvent, window, cx| this.close_context_menu_in(window, cx));
+        let focus = menu.read(cx).focus_handle(cx);
+        window.focus(&focus, cx);
+        self.ui.menu_focus = Some(focus);
         self.context_menu = Some((position, menu, sub));
         cx.notify();
     }
@@ -677,8 +683,10 @@ impl PartStudioView {
                 })
             }))
         });
-        let sub = cx.subscribe(&menu, |this: &mut Self, _, _: &DismissEvent, cx| this.close_context_menu(cx));
-        menu.update(cx, |m, cx| window.focus(&m.focus_handle(cx), cx));
+        let sub = cx.subscribe_in(&menu, window, |this: &mut Self, _, _: &DismissEvent, window, cx| this.close_context_menu_in(window, cx));
+        let focus = menu.read(cx).focus_handle(cx);
+        window.focus(&focus, cx);
+        self.ui.menu_focus = Some(focus);
         self.context_menu = Some((position, menu, sub));
         cx.notify();
     }
