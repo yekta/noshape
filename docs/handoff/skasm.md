@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-11-28 21:27 UTC. Read docs/DECISIONS.md
+Updated 2026-11-28 22:05 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW (11-28 21:50 UTC): QUEUED 7d6cb6bc = land10 + batch 14 (df37fbbf) + qa P3 LINE-CHAIN-INFERENCE-AT-ORIGIN
@@ -10,10 +10,10 @@ in_line_with_a_point_takes_both, scene a_line_along_an_arcs_tangent_above_the_or
 ps-ui line 129/0, clippy. sketch-delete-key-dimensioned s16 (live selects the line, ours nothing): headless ps-ui
 a_dimensioned_line_clicked_after_the_tool_is_selected PASSES -> replay-only; check with uipdbg next.
 Replay rep15 (22 asm mate takes, /root/skasm-scratch/rep15.txt) queued in vibex8's slot -> /root/tmp/skasm/rep15.log.
-## (22:00) IN WORKTREE (uncommitted): model readout in a sketch
+## (22:05) QUEUED 3136ccc6 (carries 7d6cb6bc + df37fbbf): model readout in a sketch
 menus.rs sketch_model_readout(): in a sketch with no sketch pick and a model selection (Origin, plane) the model
 readout runs (selection_readout gate, render_evaluation_tools, mod.rs click path, ui_script measure). Test
-model_picks_in_a_sketch_read_as_outside_it (Point / Min dist 0). tb21.sh (measure readout tests + clippy) -> land.
+model_picks_in_a_sketch_read_as_outside_it (Point / Min dist 0); measure+readout 26/0, clippy.
 Mixed sketch entity + plane ("Parallel dist", esc-sketch-click-empty s21) NOT done: needs the open sketch's curves.
 qa 22:2x rows (TICKETS "qa 11-28 22:2x"):
 - UNDO-IN-LINE-TOOL-LEAVES-TOOL: land10 has draft_undo ending the tool: likely fixed by 7d6cb6bc, verify on replay.
