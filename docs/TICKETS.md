@@ -561,6 +561,18 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   circle's vertices 46 deg round from ours), ours one, as OCCT. Held as a Parasolid artifact (lead 11-28): open only if a
   user-visible difference turns up there.
 
+- [ ] P3 **BOOL-SURFACE-PATTERN-GRAZING-SLIVERS (bool)** (cf-surface-pattern #36 Surface Pattern 3, a custom
+  feature: 85 spheres cut into the thickened loft): ours 129/386/259 faces/edges/vertices, live 131/387/258. The 85-sphere cut
+  matches OCCT (129 faces). The difference is where spheres graze the sheet: live has 4 sliver faces of 0.001-0.004 mm² with no match in
+  ours, at (89.4, 41.5, 6.0), (90.0, 42.7, 5.8), (41.5, 44.2, 4.9) and (61.85, -39.1, 21.76) mm, and ours has 2 of 0.0007 mm² at
+  (51.5, -50.8, 27.1) and (65.4, 43.1, 4.9). Sliver faces at a grazing contact follow the slightest change in the geometry, which
+  already differs at the loft (row below). Held (lead 11-28).
+- [ ] P2 **LOFT-WIRE-3-PROFILES-SHAPE (skasm)** (cf-surface-pattern Loft 1: a surface loft through 3 wire profiles, default end
+  conditions): our loft face is 20482.36 mm², live's ~20480 (tessellated: 20480.53 on the sheet, 20479.11 as the solid's face). After
+  Thicken 1 (0.25 in, an exact offset), Part 1 is 126856.43 mm³ in ours, 126831.66 in live (+0.02 %). After Split 1 it is
+  126855.93 vs 126832.18 mm³ and the area 44012.93 vs 44007.49 mm² (live's exact mass properties). The counts match, so parity
+  doesn't flag it; the sliver faces in the row above follow from it. bool 11-28 (lead: skasm did the loft section pairing).
+
 ## bool, 2026-11-22 (c2-gamma-imported's Boolean 1; lead 06:2x: per-pair tolerances P1, staged, after the in-flight stack)
 - [x] Fixed (asm 11-22 16:3x: the Origin row hovered draws an 18 px light orange disc under the origin ring, the ring in the hover's orange). P0 **FEEL-ASM-ORIGIN-ROW-HOVER (asm)** (qa 11-22 15:5x, green 049f4e313, cell hl-a03): hovering the instance list's Origin row lights the origin glyph in live (an orange disc ~#F6C58A over the point, live hover-list-1122 a03_f-vp; a01 shows it black); ours keeps it black (our glyph also reads as a broken ring, live a ring with a centre dot). tickets/asm-origin-row-hover-049f.png (live a03, live a01, ours a03). The feel doc's "Origin row hovered: nothing lit" contradicts live's own picture.
 - [x] Fixed (asm 11-22 16:3x: the eye a 20 px icon, ~15 px wide as live's). P0 **FEEL-ASM-ROW-EYE-ICON (asm)** (qa 11-22 15:5x, green 049f4e313, cell hl-a01): a hovered instance row's eye icon is ~8 px wide in ours, live's a bold ~20 px eye (row #DEF1FB, tooltip match); tickets/asm-row-eye-049f.png (live top, x3).
