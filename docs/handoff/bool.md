@@ -101,7 +101,7 @@ Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 
   to the corpus "live" file (capture = live's parity recording, lead agreed). Then land from bool-ell
   (diff --stat, touch -c, NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh) and land bool-uv's docs commits
   (498166623e, 51c73f9c77, 2c845a8263; drop cd6d8c4e/afc079ae/6867b836 if main has them).
-- ROW (a) RIB FACES (11-28 13:20; vertex (4) group parked P3 by lead: ADD ITS TICKETS.md P3 ROW once cd6d8c4e lands,
+- ROW (a) RIB FACES (11-28 13:20; vertex (4) parked P3: TICKETS BOOL-GAMMA-2UM-ROUND-SNAP filed 11-28 16:10;
   numbers above). Live KIGH/KIKH (rib sides, planes y -29.5329/-35.5329, 8 edges) 243.6363 vs ours 243.658901 (centroid
   z +0.0057). OURS IS EXACT: the rib's inner arc (r 12.125, centre (-251.6942, 282.8664)) lies wholly inside the sheet's
   r 12 arc (centre (-251.8192, 282.9914)), so the face is the rib's 244.306060 less the 0.647159 crescent
