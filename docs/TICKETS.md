@@ -5,6 +5,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 11-28 17:3x: the 16:45 cut HOLD, cf-snap-hook 1.3x slower than 0.4.74
+
+- [ ] P0 **SNAP-HOOK-FILLET6-SLOWER (core)** (cut verdict 16:45 HOLD; alternating 5-run A/B on vibex7 (load 16-18), 0.4.74 vs green 054e02a55, qa-scratch/speed/snaphook-ab-1128.txt): corpus cf-snap-hook regen_ms medians 1380 -> 1620 ms (x1.25, wall 1.86 -> 2.32 s); Fillet 6 152 -> 493 ms (x3.2), the rest within noise. Fast in compat up to 807a9ee5 (11-28 01:50, in 0.4.74), slow from 5dc8c21f (05:06) on; the window's engine commits: 1d0bf5a61f (core, blend_direct.cpp + blend_section.rs: rounds meeting at a box corner, a round's loft stops at its junction balls), 7318becb76 (sketch region holes), f717eee428 (bool boolean.rs), 572c7b239a (sketch UI). The fillet points at 1d0bf5a61f (its parent not built).
+
 ## live 11-27 18:5x: the depth batch 7 start spline-fillet-asm
 
 - [ ] P3 **PLANE-PICKED-VERTEX-RED (core)** (psui 11-28; live hover-matrix-1128 plane-vertex, plane-origin): Plane's dialog with only a vertex (or the Origin) picked fails "Offset plane requires a plane, circle, ellipse, or arc to offset from."; live draws the picked vertex amber (#ffa90a 28 px + #e4aa38 10), ours red #bd3039. Cause: regen/mod.rs's fallback (35dceca062) reddens every input of a parameter the error names when the feature blames none itself; Onshape's std reddens only the entities a regenError passes (cPlane names "entities" without entities; Flange passes its joint edge). Fix suggestion: Flange (and any feature live shows red inputs for) sets `error_refs` itself, the fallback goes. Check: a GPU cell like hover_matrix `field_*_picked` with "cPlane" and VERTEX (left out of field_picked! for now).
