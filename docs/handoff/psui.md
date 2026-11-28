@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-28 11:4x UTC (qa's sketch-used rows). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-28 13:5x UTC (qa's sketch-used rows). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,16 +35,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 13:1x (start here)
-- NOW (lead P0 11-28): Part Studio hover matrix (draft 40 =, 34 ?, 0 ✗, 40 L of 114; cells.py in
-  /root/psui-scratch/ps-matrix). The 34 "?" cells are written in hover_matrix_tests.rs (end: round_studio = block +
-  cylinder r10 at (70,15) + spline block x110..141; `round` cells! arm, round_alike!, part/region field tests, b3 rest
-  cells; cell_in split into `drive`). Mac ps98: 29 pass, 5 FAIL = ✗ candidates to check (a test's fault or ours):
-  face_curved_rest (seam point CYL_SEAM: dark line or not steel?), face_curved_hovered_other_selected (alike < 0.97),
-  part_selected_hovered, plane_selected_hovered (share of #fdd385), silhouette_rest (line_near). Rerun one test with
-  NOSHAPE_HOVER_MATRIX_DUMP to read numbers (never Read PNGs). ps98's clippy grep showed only kernel warnings: rerun
-  clippy filtered to our crates. Then docs/parity/part-studio-hover-matrix.md (skasm's format; live sources:
-  hover-matrix-1121 index batches 1/3/5; L cells in REQUESTS "psui 11-28 13:1x") and land.
+## STATE 11-28 13:5x (start here)
+- UNCOMMITTED in the worktree (keep; not WIP-committed): (1) hover_matrix_tests.rs test fixes + debug dumps, (2) the
+  FL-NEW-FOLDER-SELECTS-FOLDER fix in mod.rs/ui_script.rs. Not yet compiled/tested.
+- NOW: matrix's 5 Mac failures diagnosed (ps99-101 logs, dumps in /root/psui-scratch/dump99, dump100):
+  - TEST FAULTS, fixed (uncommitted): the cylinder is Part 2 = grey #a5a5a5 of live's colour rotation (PART_COLORS[1]),
+    not steel: face_curved_rest now `plain_within(3 px)` (no seam drawn: the line 4 px off is the silhouette);
+    silhouette_rest now `silhouette_near` (24 darker than the shading; ours #636363+#7b7c7d = live's 1 px over two
+    pixels, perf silhouettes #394a55+#8a8a8a); plane_selected_hovered counted the fill #fdd385 as #ffc685 (tol 24):
+    now share(#ffc685, tol 6) < 0.002 (our fill fdd385/fbd284 = live's).
+  - part_selected_hovered DELETED: live never captured a selected part hovered from its row → L cell, add to REQUESTS
+    (ours draws the hover outline band d8a965/f5be80 next to the selected outline; live p14 only says a selected *row*
+    hovered changes nothing).
+  - REAL ✗ face_curved_hovered_other_selected: with any selection, builder.rs ~1832 adds `selected_only().hidden_only()`
+    copies of part edges (live sel-see-through-1122) and the line shader's lit test (shaders.wgsl ~1070:
+    `lit_line = st & select(SELECTED|QUERY|HOVER, SELECTED, on_top)`) lets HOVER through, so the hovered cylinder's
+    bottom-circle back half shows through the part. Fix in progress: a free bit params.z bit 2 = hidden_only (renderer.rs
+    ~3278 params array), and in the shader drop HOVER from the mask when that bit is set (hovered closed edges keep their
+    hidden half via builder.rs `hidden_hover`, live mc-reach-1122 R5). Check params.z use in shaders first.
+  - REMOVE before commit: the NOSHAPE_HOVER_MATRIX_FRAMES dump + scene eprintln in round_cell; keep the dump "-like"/
+    per-crop dumps (harmless).
+  - Then: rerun hover_matrix:: + filtered clippy on the Mac (ps99.sh pattern), render crate tests too (shader change),
+    write docs/parity/part-studio-hover-matrix.md (now 1 ✗ fixed, part sel+hover L), land.
+- FL-NEW-FOLDER-SELECTS-FOLDER (uncommitted): live takes split exactly by name typed: all 9 11-28 takes that type a name
+  select the folder alone (selection 1, kind null); all 6 older default-name takes (≤11-19) keep the features selected +
+  folder related. commit_folder_prompt now selects the folder alone when the typed name != "New folder"; ui_script lists
+  a selected folder as one selection item. TODO: a list_feel_tests Row (type "Block" in the popover → folder selected, its
+  menu Rename first, Delete removes folder+features); REQUESTS row asking live for a default-name Enter today (to tell a
+  name rule from an Onshape change). Delete's path is delete_folder (removes the tree) once the folder menu shows.
 - qa ASM-INSERT-PENDING-INSTANCE-LISTED (P2, mine: the reader): done locally in assembly_ui_state.rs (pending filter
   dropped, the ✕ bubble read as "Assembly insertion has been cancelled. Restore × Close"); test
   cancelling_an_insertion_offers_restore extended, green on the Mac (ps98). Tick in TICKETS when landing; the 11-09 REST
