@@ -629,6 +629,8 @@ pub mod view_cube {
     /// How far from its centre a corner takes the pointer, in half edges (its disc is 0.24; live chrome-gaps 11-16:
     /// the knobs' hover regions 35–60 cells of 3 px, ours 41–42 at 0.37).
     const CORNER_HIT: f64 = 0.37;
+    /// A corner's drawn disc radius, in half edges.
+    const CORNER_DISC: f64 = 0.24;
 
     pub fn cube_shapes(rotation: DQuat) -> Vec<CubeShape> {
         let inv = rotation.inverse();
@@ -662,7 +664,7 @@ pub mod view_cube {
             let poly = (0..36)
                 .map(|k| {
                     let t = k as f64 / 36.0 * std::f64::consts::TAU;
-                    (inv * (center + (u * t.cos() + v * t.sin()) * (0.24 * h))).truncate()
+                    (inv * (center + (u * t.cos() + v * t.sin()) * (CORNER_DISC * h))).truncate()
                 })
                 .collect();
             corners.push(CubeShape { cell, poly, frame: false });
@@ -678,10 +680,13 @@ pub mod view_cube {
         let shapes = cube_shapes(rotation);
         let inv = rotation.inverse();
         let top = shapes.iter().rev().find(|s| point_in_poly(p, &s.poly));
-        // (Not in the gap between two near faces, where a hidden face's frame shows: live batch 13 view-cube-left-outline,
-        // -lower-outline, 9 px from a corner along an edge, turn to that hidden face.)
-        let corner = shapes.iter().filter(|s| s.cell.0.iter().all(|c| *c != 0)).find(|s| (inv * (s.cell.dir() * (0.8 * HALF_EDGE))).truncate().distance(p) <= CORNER_HIT * HALF_EDGE);
-        if let Some(c) = corner.filter(|_| !top.is_some_and(|t| t.frame)) {
+        let corner = shapes.iter().filter(|s| s.cell.0.iter().all(|c| *c != 0)).map(|s| (s, (inv * (s.cell.dir() * (0.8 * HALF_EDGE))).truncate().distance(p))).find(|(_, d)| *d <= CORNER_HIT * HALF_EDGE);
+        // (Not past its drawn disc in the gap along an edge between two near faces, where a hidden face's frame shows:
+        // live batch 13 view-cube-left-outline, -lower-outline turn to that hidden face. The near corner, whose three
+        // faces all face the viewer, and the silhouette keep the corner: live chrome-gaps' hover map.)
+        let near_corner = |c: CubeCell| (0..3).all(|j| (inv * (DVec3::AXES[j] * f64::from(c.0[j]))).z > 1e-6);
+        let in_gap = |c: CubeCell, d: f64| top.is_some_and(|t| t.frame) && d > CORNER_DISC * HALF_EDGE && !near_corner(c) && nearest_edge_is_inner(inv, p);
+        if let Some((c, _)) = corner.filter(|(c, d)| !in_gap(c.cell, *d)) {
             return Some(c.cell);
         }
         if let Some(s) = top {
@@ -689,6 +694,35 @@ pub mod view_cube {
         }
         // Live picks with a reach (chrome-gaps' hover map): just outside the silhouette, the nearest piece.
         shapes.iter().map(|s| (s.cell, poly_distance(p, &s.poly))).filter(|x| x.1 <= SILHOUETTE_REACH_PX).min_by(|a, b| a.1.total_cmp(&b.1)).map(|x| x.0)
+    }
+
+    /// Whether the cube edge nearest `p` on screen lies between two near faces (not on the silhouette).
+    fn nearest_edge_is_inner(inv: DQuat, p: DVec2) -> bool {
+        let at = |c: DVec3| (inv * (c * HALF_EDGE)).truncate();
+        let near = |n: DVec3| (inv * n).z > 1e-6;
+        let mut best = (f64::MAX, false);
+        for i in 0..8 {
+            let a = DVec3::new(if i & 1 == 0 { -1.0 } else { 1.0 }, if i & 2 == 0 { -1.0 } else { 1.0 }, if i & 4 == 0 { -1.0 } else { 1.0 });
+            for k in 0..3 {
+                if a[k] > 0.0 {
+                    continue;
+                }
+                let mut b = a;
+                b[k] = 1.0;
+                let (s0, s1) = (at(a), at(b));
+                let t = ((p - s0).dot(s1 - s0) / (s1 - s0).length_squared().max(1e-12)).clamp(0.0, 1.0);
+                let d = p.distance(s0 + (s1 - s0) * t);
+                let inner = (0..3).filter(|j| *j != k).all(|j| {
+                    let mut n = DVec3::ZERO;
+                    n[j] = a[j];
+                    near(n)
+                });
+                if d < best.0 {
+                    best = (d, inner);
+                }
+            }
+        }
+        best.1
     }
 
     /// How far outside the cube's outline a point still picks its nearest piece (live chrome-gaps 11-16: the bands

@@ -143,6 +143,14 @@ fn sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live(cx: &mut TestAppContext)
     let (on_a, on_b) = ((a.1 + a.2) * 0.5, (b.1 + b.2) * 0.5);
     let shift = Modifiers { shift: true, ..Default::default() };
     let ctrl = Modifiers { control: true, ..Default::default() };
+    // (Windows CI's software GPU may still be drawing the new rectangle's pick: line A under the pointer first, else
+    // the first click lands on nothing and every row after it reads one click behind.)
+    let t = std::time::Instant::now();
+    pointer.move_to(cx, &view, on_a);
+    while cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover.map(|e| e.0)) != Some(a.0) && t.elapsed() < std::time::Duration::from_secs(60) {
+        pointer.move_to(cx, &view, on_a + DVec2::new(0.0, 12.0));
+        pointer.move_to(cx, &view, on_a);
+    }
     let mut wrong = Vec::new();
     let mut row = |what: &str, got: Vec<u32>, want: Vec<u32>| {
         if got != want {
