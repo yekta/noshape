@@ -1516,6 +1516,27 @@ impl Sketch {
         Some(SolveOptions { light: vec![curve, start], still: vec![end], allow_collapse: true, ..Default::default() })
     }
 
+    /// A line its own Fix pins (the line, not its ends), held by nothing else but its Horizontal or Vertical: its new
+    /// length grows it about its midpoint (live sketch-hover-over-a s18: 19.98 -> 30 mm, both ends 5 mm out).
+    fn fixed_line_for_edit(&mut self, cid: ConstraintId) -> bool {
+        let Some(ConstraintKind::Length { curve, value }) = self.constraint(cid).map(|c| c.kind.clone()) else { return false };
+        let Some((start, end)) = self.endpoints(curve).filter(|_| self.kind(curve) == Some(EntityKind::Line)) else { return false };
+        let mine = [curve, start, end];
+        let own = |k: &ConstraintKind| matches!(k, ConstraintKind::Fix { entity } | ConstraintKind::Horizontal { a: entity, b: None } | ConstraintKind::Vertical { a: entity, b: None } if *entity == curve);
+        let touching: Vec<ConstraintKind> = self.constraints().filter(|k| k.id != cid && k.kind.entities().iter().any(|e| mine.contains(e))).map(|k| k.kind.clone()).collect();
+        if !touching.iter().any(|k| matches!(k, ConstraintKind::Fix { .. })) || !touching.iter().all(own) {
+            return false;
+        }
+        if self.entities().any(|x| x.id != curve && x.point_refs().iter().any(|p| *p == start || *p == end)) {
+            return false;
+        }
+        let (Some(a), Some(b)) = (self.point(start), self.point(end)) else { return false };
+        let Some(d) = (b - a).try_normalize() else { return false };
+        let m = (a + b) * 0.5;
+        // (The ends stay on the pinned line, so the Fix's anchor holds.)
+        self.set_point(start, m - d * value * 0.5).is_ok() && self.set_point(end, m + d * value * 0.5).is_ok()
+    }
+
     /// A sketch's first dimension, a length or distance, scales the whole sketch uniformly onto its value, about the
     /// centre of its geometry's box, or about the one Origin point it's fixed to (live 2022: two free lines, the first
     /// dimensioned 18.543 -> 15 mm, both ×0.8089 about their box's centre; 1785: a corner rectangle's width 40 -> 50
@@ -1525,6 +1546,9 @@ impl Sketch {
     pub fn scale_for_edit(&mut self, cid: ConstraintId) -> bool {
         let Some(c) = self.constraint(cid).filter(|c| c.driving).cloned() else { return false };
         let (ConstraintKind::Length { value, .. } | ConstraintKind::Distance { value, .. }) = c.kind else { return false };
+        if self.fixed_line_for_edit(cid) {
+            return true;
+        }
         // An offset's distance is no first dimension (live psb 10-24 j (c): the free source moves, nothing scales).
         if let ConstraintKind::Distance { a, b, .. } = c.kind
             && self.constraints().any(|o| matches!(o.kind, ConstraintKind::OffsetPair { source, copy, .. } if (source, copy) == (a, b) || (source, copy) == (b, a)))

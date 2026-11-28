@@ -2604,6 +2604,26 @@ fn torus_face_inferences_lie_on_the_axis() {
     assert!(pts.iter().all(|p| p.frame.z().cross(DVec3::Z).length() < 1e-9 && p.frame.origin.truncate().length() < 1e-9), "{:#?}", pts.iter().map(|p| (p.frame.origin, p.frame.z())).collect::<Vec<_>>());
 }
 
+/// Live slider-fillet-1128 (REST matedCS): a fillet's mid-axis connector takes X from the world X across its axis, and
+/// along x the axis × y (fast-r4-front-x: Z -x, X -z), as the axis of an extruded cylinder does.
+#[test]
+fn a_fillet_along_x_takes_its_x_across_the_axis() {
+    let filleted = with_feature(block_studio(), "fillet", |f, r| {
+        f.params.set("entities", ParamValue::Query(edges_with(r, "CapEnd")));
+        f.params.set("radius", ParamValue::Expr(ExprValue::new("2 mm")));
+    });
+    let f = doc_with(vec![filleted]);
+    let mut ev = AssemblyEvaluator::new();
+    let (block, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    for (along, want) in [(DVec3::X, None), (DVec3::Y, Some(DVec3::X))] {
+        let face = face_of_kind(&r, |s| matches!(s, noshape_kernel::Surface::Cylinder { axis, .. } if axis.normalize().dot(along).abs() > 1.0 - 1e-9));
+        let on = Reference::Implicit { on: Box::new(face), inference: Inference::MidAxis };
+        let c = super::eval::resolve_connector_in(&r.context, Some(&block), &on, &UnitPrefs::default()).expect("the fillet's connector");
+        let want = want.unwrap_or_else(|| c.z().cross(DVec3::Y));
+        assert!(c.z().dot(along).abs() > 1.0 - 1e-9 && c.x().dot(want) > 1.0 - 1e-9, "along {along}: z {:?} x {:?}", c.z(), c.x());
+    }
+}
+
 /// Live probe-mcq (11-27): on a fit spline's extruded side (a B-spline face) the connector snaps to its edges' ends and
 /// midpoints, Z along the edge (a corner is its straight side's point, POINT), never the face's centroid.
 #[test]
@@ -2650,6 +2670,14 @@ fn spline_face_inferences_are_its_edges_points() {
     let end = ends.iter().find(|p| p.frame.origin.distance(DVec3::new(0.04, 0.03, 0.0)) < 1e-7).unwrap_or_else(|| panic!("{:#?}", show()));
     assert!(end.frame.z().dot(DVec3::new(-0.768, 0.64, 0.0)).abs() > 0.99, "{:#?}", show());
     assert!(end.frame.x().dot(DVec3::Z) > 1.0 - 1e-6, "{:#?}", show());
+    // Live asm-spline-fastened-block-to-spline-edge-ok: a point along it (its tip (52, 15, 0)) takes Z along the
+    // tangent, +y, and X away from its bend, +x, not the binormal.
+    let tip = Reference::Implicit { on: Box::new(bottom.clone()), inference: Inference::Midpoint };
+    for align in [None, Some(&bottom)] {
+        let f = super::eval::resolve_connector_aligned(&r.context, Some(&part), &tip, align, &UnitPrefs::default()).expect("the tip's connector");
+        assert!((f.origin - DVec3::new(0.052, 0.015, 0.0)).length() < 2e-4, "{:?}", f.origin * 1e3);
+        assert!(f.z().dot(DVec3::Y).abs() > 1.0 - 1e-6 && f.x().dot(DVec3::X) > 1.0 - 1e-6, "align {}: z {:?} x {:?}", align.is_some(), f.z(), f.x());
+    }
 }
 
 #[test]

@@ -51,7 +51,9 @@ pub fn implicit_connector(ev: &EvalCtx, on: &Reference, inference: Inference) ->
                         Inference::BottomAxis => t - half,
                         _ => t,
                     };
-                    Some(mk(origin + axis * along, axis))
+                    // Along x, X is the axis × y (live slider-fillet-1128: a fillet along -x takes X -z; along y or z, +x).
+                    let across = (axis.normalize().x.abs() > 1.0 - 1e-9).then(|| axis.cross(DVec3::Y));
+                    Some(mkx(origin + axis * along, axis, across))
                 }
                 None => {
                     let c = face.centroid().ok()?;
@@ -79,12 +81,12 @@ pub fn implicit_connector(ev: &EvalCtx, on: &Reference, inference: Inference) ->
                     let um = (info.first_param + info.last_param) * 0.5;
                     let mid = e.point_at(um).ok()?;
                     let t = e.tangent_at(um).ok().unwrap_or(DVec3::X);
-                    let binormal = |u: f64| edge_binormal(&e, &info, u);
+                    let x_at = |u: f64| edge_x(&e, &info, u);
                     let at = |u: f64| e.tangent_at(u).ok().unwrap_or(t);
                     match inference {
-                        Inference::Vertex => Some(mkx(info.start, at(info.first_param), binormal(info.first_param))),
-                        Inference::VertexEnd => Some(mkx(info.end, -at(info.last_param), binormal(info.last_param))),
-                        _ => Some(mkx(mid, t, binormal(um))),
+                        Inference::Vertex => Some(mkx(info.start, at(info.first_param), x_at(info.first_param))),
+                        Inference::VertexEnd => Some(mkx(info.end, -at(info.last_param), x_at(info.last_param))),
+                        _ => Some(mkx(mid, t, x_at(um))),
                     }
                 }
             }
@@ -185,14 +187,36 @@ fn rim_z(ev: &EvalCtx, bi: usize, ei: usize, at: DVec3) -> Option<DVec3> {
     Some(if swept { -axis.normalize() } else { axis.normalize() })
 }
 
-/// A curved edge's binormal at parameter `u` (the way the edge runs), its plane's normal where it doesn't bend there:
-/// the X of a connector on its points (live asm-import-step-fastened-top-to-spline-face: a natural spline's end X +z,
-/// its sketch's normal). None on a line, which keeps the world X.
-pub fn edge_binormal(e: &k::Shape, info: &k::EdgeInfo, u: f64) -> Option<DVec3> {
-    let bends = |u: f64| {
+/// The X of a connector on a curved edge's point at parameter `u`: away from the centre of curvature (live
+/// asm-spline-fastened-block-to-spline-edge-ok and -fillet-edge-ok: +x at the spline's tip, whichever way the edge runs),
+/// the binormal (its plane's normal) where it doesn't bend there (fastened-top-to-spline-face: a natural spline's end +z).
+/// None on a line, which keeps the world X.
+pub fn edge_x(e: &k::Shape, info: &k::EdgeInfo, u: f64) -> Option<DVec3> {
+    let bend = |u: f64| {
         let [_, d1, d2, _] = e.derivatives_at(u).ok()?;
-        let (b, sign) = (d1.cross(d2), d1.dot(e.tangent_at(u).ok()?).signum());
-        (b.length() > 1e-6 * d1.length().powi(3)).then_some(b * sign)
+        (d1.cross(d2).length() > 1e-6 * d1.length().powi(3)).then_some((d1, d2))
     };
-    bends(u).or_else(|| [0.5, 0.25, 0.75].iter().find_map(|f| bends(info.first_param + f * (info.last_param - info.first_param))))
+    if let Some((d1, d2)) = bend(u) {
+        return Some(d1 * (d1.dot(d2) / d1.length_squared()) - d2);
+    }
+    [0.5, 0.25, 0.75].iter().find_map(|f| {
+        let u = info.first_param + f * (info.last_param - info.first_param);
+        let (d1, d2) = bend(u)?;
+        Some(d1.cross(d2) * d1.dot(e.tangent_at(u).ok()?).signum())
+    })
+}
+
+/// The parameter of the edge's point nearest to `p`.
+pub fn nearest_param(e: &k::Shape, info: &k::EdgeInfo, p: DVec3) -> f64 {
+    let d = |u: f64| e.point_at(u).map(|q| q.distance_squared(p)).unwrap_or(f64::MAX);
+    let (a, b) = (info.first_param, info.last_param);
+    let n = 64;
+    let step = (b - a) / n as f64;
+    let i = (0..=n).min_by(|i, j| d(a + *i as f64 * step).total_cmp(&d(a + *j as f64 * step))).unwrap_or(0);
+    let (mut lo, mut hi) = ((a + (i as f64 - 1.0) * step).max(a), (a + (i as f64 + 1.0) * step).min(b));
+    for _ in 0..60 {
+        let (m1, m2) = (lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0);
+        if d(m1) < d(m2) { hi = m2 } else { lo = m1 }
+    }
+    (lo + hi) * 0.5
 }

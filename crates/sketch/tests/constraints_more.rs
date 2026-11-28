@@ -599,3 +599,19 @@ fn pierce_with_a_free_curve_slides_it_onto_the_pierce_point() {
     let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!("line") };
     assert!((a - v(18.4, -2.2)).length() < 1e-9 && (b - a - v(12.0, 4.0)).length() < 1e-9, "{a} {b}");
 }
+
+/// Live sketch-hover-over-a s18: Fix pins a line, not its ends; its length set to 30 grows it about its midpoint.
+#[test]
+fn a_fixed_lines_new_length_keeps_its_midpoint() {
+    let mut sk = Sketch::new();
+    let l = sk.add_line(v(0.04, -0.02), v(0.06, -0.02));
+    sk.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Fix { entity: l }).unwrap();
+    let len = sk.add_constraint(ConstraintKind::Length { curve: l, value: 0.03 }).unwrap();
+    assert!(sk.scale_for_edit(len));
+    let opts = sk.dimension_edit_options(len);
+    assert!(sk.solve_with(&opts).is_solved());
+    let (a, b) = sk.endpoints(l).unwrap();
+    let (a, b) = (sk.point(a).unwrap(), sk.point(b).unwrap());
+    assert!((a - v(0.035, -0.02)).length() < 1e-9 && (b - v(0.065, -0.02)).length() < 1e-9, "{a} {b}");
+}

@@ -1959,14 +1959,9 @@ pub fn resolve_connector_aligned(ctx: &Arc<Context>, body: Option<&BodyId>, refe
                 return Some(connector_frame(frame.origin, if e.orientation() == noshape_kernel::Orientation::Reversed { -d } else { d }));
             }
             // Tangent at the edge parameter nearest to the connector origin.
-            let ts = [i.first_param, (i.first_param + i.last_param) * 0.5, i.last_param];
-            let t = ts.iter().copied().min_by(|a, b| {
-                let da = e.point_at(*a).map(|p| p.distance(frame.origin)).unwrap_or(f64::MAX);
-                let db = e.point_at(*b).map(|p| p.distance(frame.origin)).unwrap_or(f64::MAX);
-                da.total_cmp(&db)
-            })?;
+            let t = crate::regen::implicit::nearest_param(&e, &i, frame.origin);
             let z = e.tangent_at(t).ok()?;
-            if let Some(x) = crate::regen::implicit::edge_binormal(&e, &i, t) {
+            if let Some(x) = crate::regen::implicit::edge_x(&e, &i, t) {
                 return Some(Frame::from_axes(frame.origin, z, x));
             }
             z
