@@ -4829,13 +4829,7 @@ impl AssemblyView {
             NodeKind::Assembly => "sub-assembly",
         };
         let warning = if is_top && !fixed_warn { self.instance_warning(top, cx) } else { None }.map(|w| SharedString::from(format!("{name} has warning: {w}")));
-        let color = if suppressed || hidden {
-            pal.text_faint
-        } else if error.is_some() {
-            pal.error
-        } else {
-            pal.text
-        };
+        let color = instance_row_color(suppressed, hidden, error.is_some());
         let p2 = path.clone();
         let p3 = path.clone();
         let row = h_flex()
@@ -8332,6 +8326,19 @@ pub fn suppressed_text(d: Div, suppressed: bool) -> Div {
     d.when(suppressed, |d| d.italic().line_through())
 }
 
+/// An instance row's text: a hidden or suppressed one #333 at half opacity (#999), a failing one red, a fixed one as any
+/// other (live asm-everyday-1125 "Row look").
+fn instance_row_color(suppressed: bool, hidden: bool, failing: bool) -> Rgba {
+    let pal = p();
+    if suppressed || hidden {
+        pal.text_faint
+    } else if failing {
+        pal.error
+    } else {
+        pal.text
+    }
+}
+
 #[cfg(test)]
 mod suppressed_text_tests {
     use super::*;
@@ -8341,6 +8348,15 @@ mod suppressed_text_tests {
         assert_eq!(feature_row_color(false, false, true), gpui_kit::rgb(0xc48b94));
         assert_eq!(feature_row_color(false, false, false), p().text_invalid);
         assert_eq!(feature_row_color(false, true, true), p().text_faint);
+    }
+
+    /// Live asm-everyday-1125 "Row look": a fixed instance's row text unchanged rgb(51,51,51); a hidden or suppressed
+    /// one rgb(51,51,51) at opacity 0.5 on white.
+    #[::core::prelude::v1::test]
+    fn instance_rows_fixed_plain_hidden_and_suppressed_faded() {
+        assert_eq!(instance_row_color(false, false, false), gpui_kit::rgb(0x333333), "fixed (or plain)");
+        assert_eq!(instance_row_color(false, true, false), gpui_kit::rgb(0x999999), "hidden");
+        assert_eq!(instance_row_color(true, false, false), gpui_kit::rgb(0x999999), "suppressed");
     }
 
     #[::core::prelude::v1::test]

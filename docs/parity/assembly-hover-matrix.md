@@ -8,34 +8,36 @@ apply. The Part Studio's kinds: docs/parity/part-studio-hover-matrix.md.
 |---|---|---|---|---|---|---|---|---|
 | instance, part | = | = | = | = | = | = | = | = |
 | instance, subassembly | L | = | L | L | L | L | L | L |
-| face, planar | = | = | = | = | = | ? | = | = |
-| face, curved / B-spline | = | ? | = | L | = | = | L | = |
+| face, planar | = | = | = | = | = | = | = | = |
+| face, curved / B-spline | = | = | = | L | = | = | L | = |
 | edge, line | = | = | = | = | = | L | = | = |
-| edge, arc / spline | = | ? | L | L | L | = | L | = |
+| edge, arc / spline | = | = | L | L | L | = | L | = |
 | vertex | = | = | = | = | = | L | = | = |
 | mate, list row | = | = | L | L | L | = | L | – |
 | mate, glyph | = | = | = | L | L | – | – | = |
-| mate connector | = | = | = | = | = | L | ? | L |
+| mate connector | = | = | = | = | = | L | = | L |
 | origin | L | = | L | L | L | L | L | – |
-| fixed instance | ? | L | L | L | L | L | L | = |
+| fixed instance | = | L | L | L | L | L | L | = |
 | hidden instance | = | = | L | – | – | – | – | – |
-| suppressed instance | ? | = | L | – | – | – | – | – |
+| suppressed instance | = | = | L | – | – | – | – | – |
 
-Score (11-28 19:1x UTC): 55 =, 6 ?, 0 ✗, 37 L, 14 – of 112. "multi" is hovered with another entity selected; "field" is a
-mate dialog's Mate connectors field (a relation dialog's Mates field for a mate); "selected" for an instance is its row
-clicked; a hidden or suppressed instance has only its row. Off the matrix, one ✗: a B-spline face's context menu in an
-assembly offers Section view… and View normal to, live neither (asm-rmb-spline-face s0-1).
+Score (11-28 20:2x UTC): 61 =, 0 ?, 0 ✗, 37 L, 14 – of 112 (19:1x: 55 =, 6 ?). "multi" is hovered with another entity
+selected; "field" is a mate dialog's Mate connectors field (a relation dialog's Mates field for a mate); "selected" for an
+instance is its row clicked; a hidden or suppressed instance has only its row. Off the matrix, one ✗ fixed: a B-spline
+face's context menu in an assembly offered Section view… and View normal to, live neither (asm-rmb-spline-face s0-1);
+now View normal to only on a planar face and Section view… on a planar or cylinder face, as the Part Studio's.
 
-The `?` cells (live recorded, a GPU cell test to write):
-- face, planar, field picked: after pick 1 the face's centre #bf9f2f (the connector at 20 %), after pick 2 Part 1's top
-  amber #e5b826 (asm-hover-combined-1126 (2)); ours checks the pick's state (SELECTED | PICKED), not its colours.
-- face, curved / B-spline and edge, arc / spline, hovered: each face and edge preselects alone (batch 7: spline face,
-  spline fillet face, cylinder, spline edge, tangent edge; 7b: blend face, R4 fillet, tangent edge). The takes match but
-  record no preselection; ours has no test of the distinct hovers.
-- mate connector, field hovered: the connector lights (white → #f0f090) and its part's outline lights (#d0b070 / #f0d090)
-  (asm-hover-combined-1126 (3)); ours tests the glyph lit and no inference, not the outline.
-- fixed instance, plain: the row text unchanged (rgb(51,51,51), opacity 1); suppressed, plain: line-through, italic,
-  opacity 0.5 (asm-everyday-1125 "Row look"); ours untested.
+The former `?` cells' tests (assembly_hover_matrix_tests unless named):
+- face, planar, field picked: face_picked_in_a_mate_field (after pick 1 the face's centre #bf9f2f, after pick 2 Part 1's
+  top amber #e5b826; asm-hover-combined-1126 (2)).
+- face, curved / B-spline and edge, arc / spline, hovered: curved_and_spline_entities_hover_alone (batch 7's spline
+  face, Fillet 1's cylinder, Fillet 2's B-spline face, the spline's bottom edge, Fillet 2's tangent edge: each its own
+  pick, the face's boundary or the edge's band #ffc685).
+- mate connector, field hovered: mate_connector_hovered_in_a_mate_field (the connector #ffe79f / #f0f090, its part's
+  outline tan; asm-hover-combined-1126 (3)).
+- fixed instance, plain and suppressed, plain: assembly_view suppressed_text_tests
+  instance_rows_fixed_plain_hidden_and_suppressed_faded (#333 plain, #999 = #333 at 0.5 hidden or suppressed) and
+  suppressed_rows_are_italic_and_struck_through (asm-everyday-1125 "Row look").
 
 ## Live sources
 - hover-matrix-1121 batch 4 (as/, as2/): one instance, vertex / edge / midpoint / face / mate connector × hovered /
@@ -55,7 +57,8 @@ The `?` cells (live recorded, a GPU cell test to write):
 ## Our tests
 - GPU cells (assembly-ui assembly_hover_matrix_tests): the batch 4 `cells!` (vertex, edge, mid, face, mc × hovered,
   selected, selected_hovered, hovered_other_selected), edge_band_over_triad, hovered_centre_ring_over_band,
-  entity_selected_instance_outlined, fastened_vertex_hovered, combined_hover_mate_connector_in_a_mate_dialog.
+  entity_selected_instance_outlined, fastened_vertex_hovered, combined_hover_mate_connector_in_a_mate_dialog, curved_and_spline_entities_hover_alone,
+  face_picked_in_a_mate_field, mate_connector_hovered_in_a_mate_field.
 - GPU feel (assembly_feel_tests): combined_hover_on_a_selected_instance, a_mate_dialogs_dots_are_white_and_the_first_pick_
   outlines_its_instance, a_re_hovered_second_pick_shows_plain, a_dragged_part_shows_no_hover_until_released,
   a_dragged_fixed_part_shows_the_ground_glyph_where_the_drag_started, a_part_inside_a_subassembly_hovers_and_is_taken_alone,

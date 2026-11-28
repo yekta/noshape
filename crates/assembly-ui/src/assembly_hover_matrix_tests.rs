@@ -25,18 +25,39 @@ struct Matrix {
 
 /// Live's camera: orthographic, looking along (-0.433, 0.75, -0.5), 0.0506 mm per px.
 fn live_camera(height_px: f64) -> noshape_render::Camera {
+    take_camera([20., 15., 10.], 0.0506, height_px)
+}
+
+/// A take's camera (live's iso direction): its target (mm) and mm per px.
+fn take_camera(target_mm: [f64; 3], mm_per_px: f64, height_px: f64) -> noshape_render::Camera {
     let mut cam = noshape_render::Camera::default();
     let forward = DVec3::new(-0.433, 0.75, -0.5).normalize();
     let up = (DVec3::Z - forward * DVec3::Z.dot(forward)).normalize();
     cam.rotation = noshape_render::Camera::look_rotation(forward, up);
-    cam.target = DVec3::new(0.02, 0.015, 0.01);
+    cam.target = DVec3::from(target_mm) * 1e-3;
     cam.projection = noshape_render::Projection::Orthographic;
-    cam.distance = 0.0506e-3 * height_px / (2.0 * (cam.fov_y * 0.5).tan());
+    cam.distance = mm_per_px * 1e-3 * height_px / (2.0 * (cam.fov_y * 0.5).tan());
     cam
+}
+
+/// A ui-parity start by name (tests/ui-parity/starts.json).
+fn named_start(name: &str) -> serde_json::Value {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
+    starts[name].clone()
 }
 
 /// qa's hm-asm start (the block, Sketch 2, Mate connector 1 on its corner, the part in the assembly) in a test window.
 fn matrix(cx: &mut TestAppContext, name: &str) -> Matrix {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
+        { "type": "mateConnector", "name": "Mate connector 1", "params": { "originQuery": ["vertex through [40, 30, 20]"] } }
+    ], "assembly": { "instances": [{ "part": "Part 1" }] } });
+    matrix_of(cx, name, &start, live_camera)
+}
+
+/// A start in a test window, seen through `camera` (given the viewport's height in px).
+fn matrix_of(cx: &mut TestAppContext, name: &str, start: &serde_json::Value, camera: impl Fn(f64) -> noshape_render::Camera) -> Matrix {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
     let dir = std::env::temp_dir().join(format!("noshape-asm-matrix-{name}-{}", std::process::id()));
@@ -45,12 +66,7 @@ fn matrix(cx: &mut TestAppContext, name: &str) -> Matrix {
     for ext in ["", "-wal", "-shm"] {
         let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
     }
-    let start = serde_json::json!({ "units": "mm", "features": [
-        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
-        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
-        { "type": "mateConnector", "name": "Mate connector 1", "params": { "originQuery": ["vertex through [40, 30, 20]"] } }
-    ], "assembly": { "instances": [{ "part": "Part 1" }] } });
-    noshape_ops::ui_parity::build_start(&mut noshape_ops::Ctx::new(), &path, &start).unwrap();
+    noshape_ops::ui_parity::build_start(&mut noshape_ops::Ctx::new(), &path, start).unwrap();
     let session = crate::session::Session::open(&path).unwrap();
     let tab = session.doc.tabs.iter().find(|t| t.name.ends_with(" asm")).expect("the start's assembly").id;
     let gpu = Gpu::headless_rendering().unwrap();
@@ -69,11 +85,12 @@ fn matrix(cx: &mut TestAppContext, name: &str) -> Matrix {
     });
     cx.update_window(window, |_, w, _| w.set_scale_factor(1.0)).unwrap();
     draw(cx, window);
-    wait_until(cx, window, &view, |v, _| v.built.is_some() && v.result.occurrences.len() == 1);
+    let instances = start["assembly"]["instances"].as_array().map_or(1, |a| a.len());
+    wait_until(cx, window, &view, |v, _| v.built.is_some() && v.result.occurrences.len() == instances);
     cx.update_window(window, |_, _, cx| {
         view.update(cx, |v, cx| {
             v.viewport.update(cx, |vp, cx| {
-                vp.camera = live_camera(vp.size().y);
+                vp.camera = camera(vp.size().y);
                 vp.request_frame(cx);
             });
             v.refresh_scene(false, cx);
@@ -109,8 +126,21 @@ impl Matrix {
         settle(cx, self.window, &self.view);
     }
 
-    /// The frame as drawn now (the scene and its screen-size glyphs), 80 × 80 px centred on `at` (row-major RGB).
+    /// The frame as drawn now, 80 × 80 px centred on `at` (row-major RGB).
     fn crop(&self, cx: &mut TestAppContext, at: DVec2) -> Vec<[u8; 3]> {
+        let (w, h, f) = self.frame(cx);
+        let (x0, y0) = (at.x as i32 - 40, at.y as i32 - 40);
+        let mut out = Vec::with_capacity(6400);
+        for y in y0..y0 + 80 {
+            for x in x0..x0 + 80 {
+                out.push(f[(y.clamp(0, h - 1) * w + x.clamp(0, w - 1)) as usize]);
+            }
+        }
+        out
+    }
+
+    /// The whole frame as drawn now (the scene and its screen-size glyphs): width, height and its row-major RGB.
+    fn frame(&self, cx: &mut TestAppContext) -> (i32, i32, Vec<[u8; 3]>) {
         frames(cx, self.window, &self.view);
         let (scene, camera, style, size, geometry) = cx.update(|cx| {
             let v = self.view.read(cx);
@@ -125,16 +155,7 @@ impl Matrix {
         let up = r.uploader();
         scene.instances.extend(geometry.iter().flat_map(|g| g.build(&view, &up)));
         let f = r.render(noshape_render::RenderParams { scene: &scene, camera: &camera, width: w, height: h, device_pixel_ratio: 1.0, style: &style, pick: false }).expect("a frame");
-        let (x0, y0) = (at.x as i32 - 40, at.y as i32 - 40);
-        let mut out = Vec::with_capacity(6400);
-        for y in y0..y0 + 80 {
-            for x in x0..x0 + 80 {
-                let (cx_, cy_) = (x.clamp(0, f.width as i32 - 1), y.clamp(0, f.height as i32 - 1));
-                let i = ((cy_ * f.width as i32 + cx_) * 4) as usize;
-                out.push([f.bgra[i + 2], f.bgra[i + 1], f.bgra[i]]);
-            }
-        }
-        out
+        (f.width as i32, f.height as i32, f.bgra.as_chunks::<4>().0.iter().map(|p| [p[2], p[1], p[0]]).collect())
     }
 }
 
@@ -406,4 +427,103 @@ fn combined_hover_mate_connector_in_a_mate_dialog(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| m.view.read(cx).hover_overlay.is_some() && m.view.read(cx).infer.is_none()), "the connector's glyph lit, no inference");
     m.hover(cx, corner);
     assert!(cx.update(|cx| m.view.read(cx).infer.is_some()), "a plain corner infers");
+}
+
+/// Live depth batch 7 (asm-hover-spline-face, -fillet-face, -spline-fillet-face, -spline-edge, -spline-fillet-edge, each
+/// matched by ps125): in an assembly the spline face, Fillet 1's cylinder, Fillet 2's B-spline face, the spline's bottom
+/// edge and Fillet 2's tangent edge each preselect alone, the face's boundary (in the frame) or the edge's 5 px band (by the pointer) lit #ffc685.
+#[gpui::test]
+fn curved_and_spline_entities_hover_alone(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    // Live's view (0.074902 mm/px) zoomed out, so Fillet 1 at x 0 fits the test's smaller viewport.
+    let m = matrix_of(cx, "spline-hovers", &named_start("spline-fillet-asm"), |h| take_camera([41.001, 28.927, 7.882], 0.15, h));
+    let targets: [(&str, [f64; 3], PickKind); 5] = [
+        ("spline face", [52., 15., 10.], PickKind::Face),
+        ("Fillet 1's cylinder", [2., 0.536, 10.], PickKind::Face),
+        ("Fillet 2's face", [51.414, 15., 19.414], PickKind::Face),
+        ("the spline's bottom edge", [52., 15., 0.], PickKind::Edge),
+        ("Fillet 2's tangent edge", [52., 15., 18.], PickKind::Edge),
+    ];
+    let mut seen = Vec::new();
+    for (what, at, kind) in targets {
+        let p = m.screen(cx, at);
+        m.park(cx);
+        m.hover(cx, p);
+        let hovered = cx.update(|cx| m.view.read(cx).hover.as_ref().map(|h| (h.kind, h.occ, h.reference.clone())));
+        let Some((k, occ, r)) = hovered else {
+            let size = cx.update(|cx| m.view.read(cx).viewport.read(cx).size());
+            panic!("{what}: nothing hovered at {p:?} in a {size:?} viewport")
+        };
+        assert!(k == kind && occ == 0, "{what}: {k:?} of occurrence {occ} hovered");
+        assert!(!seen.contains(&r), "{what}: {r:?} hovered already, by another target");
+        // A face's boundary lies outside the crop: count the whole frame's.
+        let (lit, place) = if kind == PickKind::Face {
+            (m.frame(cx).2.iter().filter(|q| close(**q, 0xffc685, 24)).count(), "frame")
+        } else {
+            let c = m.crop(cx, p);
+            dump(&format!("spline-{}", seen.len()), &c);
+            (c.iter().filter(|q| close(**q, 0xffc685, 24)).count(), "crop")
+        };
+        let others = if kind == PickKind::Face { [0xffc20e, 0xffc368, 0xf0d090].map(|rgb| m.frame(cx).2.iter().filter(|q| close(**q, rgb, 16)).count()) } else { [0; 3] };
+        assert!(lit >= 20, "{what}: {lit} px of #ffc685 in the {place} (#ffc20e / #ffc368 / #f0d090 in the frame: {others:?})");
+        seen.push(r);
+    }
+}
+
+/// Live asm-hover-combined-1126 (2): Fastened, the first pick on a face: its centre dark amber #bf9f2f with the pointer
+/// away; the second pick on Part 1's top: that face filled amber #e5b826 beside the moved part.
+#[gpui::test]
+fn face_picked_in_a_mate_field(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_of(cx, "face-picked", &named_start("two-blocks"), |h| take_camera([36.83, 25.49, 6.34], 0.064755, h));
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
+    settle(cx, m.window, &m.view);
+    let first = m.screen(cx, [70., 10., 10.]);
+    m.hover(cx, first);
+    let w = at_window(cx, &m.view, first);
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_click(w, Modifiers::default());
+    settle(cx, m.window, &m.view);
+    m.park(cx);
+    let c = m.crop(cx, first);
+    dump("face-picked-1", &c);
+    let centre = mean(between(&c, 0.0, 3.0));
+    assert!(close(centre, 0xbf9f2f, 24), "the first pick's centre {centre:?}, live #bf9f2f");
+    let second = m.screen(cx, [20., 20., 20.]);
+    m.hover(cx, second);
+    let w = at_window(cx, &m.view, second);
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_click(w, Modifiers::default());
+    settle(cx, m.window, &m.view);
+    m.park(cx);
+    let beside = m.screen(cx, [4., 4., 20.]);
+    let c = m.crop(cx, beside);
+    dump("face-picked-2", &c);
+    let fill = mean(between(&c, 0.0, 3.0));
+    assert!(close(fill, 0xe5b826, 24), "Part 1's top beside the moved part {fill:?}, live #e5b826");
+}
+
+/// Live asm-hover-combined-1126 (3): Fastened open, Mate connector 1 hovered: its part's outline lights (#d0b070 /
+/// #f0d090 as the connector's owner edges, ours' #dab46b..#e9c177 tan), as the plain hover's (mc_hovered).
+#[gpui::test]
+fn mate_connector_hovered_in_a_mate_field(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix(cx, "mc-field-hovered");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
+    settle(cx, m.window, &m.view);
+    let p = m.screen(cx, MC);
+    m.park(cx);
+    m.hover(cx, p);
+    let c = m.crop(cx, p);
+    dump("mc_field_hovered", &c);
+    let tan = between(&c, 0.0, 40.0).filter(|q| close(*q, 0xe2ba70, 24) || close(*q, 0xf0d090, 16)).count();
+    assert!(shows(&c, 0xffe79f, 14.0) || shows(&c, 0xf0f090, 14.0), "the connector lit");
+    assert!(tan >= 10, "{tan} px of its part's lit outline");
+}
+
+fn mean(px: impl Iterator<Item = [u8; 3]>) -> [u8; 3] {
+    let (mut sum, mut n) = ([0u32; 3], 0u32);
+    for c in px {
+        (0..3).for_each(|i| sum[i] += c[i] as u32);
+        n += 1;
+    }
+    sum.map(|v| (v / n.max(1)) as u8)
 }

@@ -74,10 +74,18 @@ pub const SOURCE: &str = include_str!("fasteners.fs");
 /// Whether a picked entity is a planar face (the Insert closest / furthest
 /// buttons want planar faces with holes in them).
 pub fn planar_face(ctx: &Arc<crate::regen::context::Context>, body: Option<&BodyId>, on: &crate::reference::Reference) -> bool {
-    use noshape_kernel::{ShapeType, Surface};
+    face_surface_is(ctx, body, on, |s| matches!(s, noshape_kernel::Surface::Plane(_)))
+}
+
+/// Whether a picked entity is a cylinder's face (an assembly face's menu offers Section view… on it, as the Part Studio's).
+pub fn cylinder_face(ctx: &Arc<crate::regen::context::Context>, body: Option<&BodyId>, on: &crate::reference::Reference) -> bool {
+    face_surface_is(ctx, body, on, |s| matches!(s, noshape_kernel::Surface::Cylinder { .. }))
+}
+
+fn face_surface_is(ctx: &crate::regen::context::Context, body: Option<&BodyId>, on: &crate::reference::Reference, is: impl Fn(&noshape_kernel::Surface) -> bool) -> bool {
     let crate::reference::Reference::Face(n) = on else { return false };
     ctx.bodies.iter().filter(|b| body.is_none_or(|id| &b.id == id)).any(|b| {
-        b.find_faces(n).first().is_some_and(|&fi| matches!(b.shape.sub_shape(ShapeType::Face, fi).ok().and_then(|f| f.face_surface().ok()), Some(Surface::Plane(_))))
+        b.find_faces(n).first().is_some_and(|&fi| b.shape.sub_shape(noshape_kernel::ShapeType::Face, fi).ok().and_then(|f| f.face_surface().ok()).is_some_and(|s| is(&s)))
     })
 }
 

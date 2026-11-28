@@ -1341,7 +1341,9 @@ impl AssemblyView {
             let tg = targets.clone();
             m.push(item("Make transparent…", move |t, _, cx| t.isolate_cmd(true, tg.clone(), cx)));
         }
-        if graphics && !off_part {
+        // Not on a curved face other than a cylinder's, as the Part Studio's (live asm-rmb-spline-face: none on the spline face).
+        let curved = pick.as_ref().is_some_and(|t| t.kind == PickKind::Face && self.face_is(t, noshape_model::assembly::standard::planar_face) == Some(false));
+        if graphics && !off_part && !(curved && pick.as_ref().and_then(|t| self.face_is(t, noshape_model::assembly::standard::cylinder_face)) != Some(true)) {
             m.push(icon_item("Section view…", "section-view-3d", |t, w, cx| t.toggle_section(w, cx)));
         }
         let tg = targets.clone();
@@ -1570,7 +1572,8 @@ impl AssemblyView {
             m.push(item("Zoom to selection", move |t, _, cx| t.zoom_to_instances(tg.clone(), cx)));
             // A face under the pointer, on a ring too (live asm-triad-rotate-90-undo); on an axis, else the selected face
             // under the triad.
-            let normal = self.hovered_face_normal(cx).or_else(|| (on_triad && !on_ring).then(|| self.selected_face_normal(cx)).flatten());
+            // A planar face only (live asm-rmb-spline-face).
+            let normal = if curved { None } else { self.hovered_face_normal(cx).or_else(|| (on_triad && !on_ring).then(|| self.selected_face_normal(cx)).flatten()) };
             if let Some((forward, up)) = normal {
                 m.push(item("View normal to", move |t, _, cx| t.viewport.update(cx, |vp, cx| vp.animate_to_direction(forward, up, cx))));
             }
@@ -1818,6 +1821,12 @@ impl AssemblyView {
         let f = noshape_model::assembly::eval::resolve_connector_in(&o.context, Some(&o.body), &at, &self.units(cx))?;
         let n = noshape_model::assembly::eval::matrix_frame(&o.transform).mul(&f).z();
         Some((-n, noshape_scene::camera_ops::face_normal_up(n)))
+    }
+
+    /// `test` (`standard::planar_face`, `cylinder_face`) of a picked face in its occurrence's Part Studio.
+    fn face_is(&self, t: &AsmPickTarget, test: fn(&std::sync::Arc<noshape_model::regen::context::Context>, Option<&noshape_model::BodyId>, &Reference) -> bool) -> Option<bool> {
+        let o = self.result.occurrences.get(t.occ)?;
+        Some(test(&o.context, Some(&o.body), &t.reference))
     }
 
     fn hovered_face_normal(&self, cx: &App) -> Option<(DVec3, DVec3)> {
