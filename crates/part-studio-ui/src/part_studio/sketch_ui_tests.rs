@@ -1959,6 +1959,25 @@ fn a_dimension_placed_under_a_line_in_iso_opens_its_box(cx: &mut TestAppContext)
     assert_eq!((dims, text.as_deref()), (1, Some("80 mm")), "placed, its box open with the width");
 }
 
+/// Live sketch-key-l-twice s11-12: in a sketch the Origin picked alone reads "Point" with its axes; with the Front
+/// plane, "Min dist" 0.
+#[gpui::test]
+fn model_picks_in_a_sketch_read_as_outside_it(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-model-readout", Tool::Select);
+    let names = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        cx.run_until_parked();
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).ui.measure_readout.iter().map(|r| format!("{} {}", r["name"].as_str().unwrap_or(""), r["value"].as_str().unwrap_or(""))).collect::<Vec<_>>())
+    };
+    cx.update(|cx| view.update(cx, |v, cx| { v.selection = vec![Reference::Origin]; cx.notify(); }));
+    let r = names(cx);
+    assert_eq!(r.first().map(String::as_str), Some("Point "), "{r:?}");
+    cx.update(|cx| view.update(cx, |v, cx| { v.selection = vec![Reference::Origin, Reference::Plane(DatumPlane::Front)]; cx.notify(); }));
+    let r = names(cx);
+    assert_eq!(r.first().map(String::as_str), Some("Min dist 0.000"), "{r:?}");
+}
+
 /// Live sketch-delete-key-dimensioned s16: a line dimensioned (Enter, Esc, Esc), then clicked at its middle, is selected.
 #[gpui::test]
 fn a_dimensioned_line_clicked_after_the_tool_is_selected(cx: &mut TestAppContext) {
@@ -1974,8 +1993,12 @@ fn a_dimensioned_line_clicked_after_the_tool_is_selected(cx: &mut TestAppContext
     keys(cx, window, &["enter", "escape", "escape"]);
     let mid = at(cx, 0.015, 0.0);
     click(cx, window, &view, mid);
-    let (tool, sel) = cx.update(|cx| { let v = view.read(cx); let s = v.sketch.as_ref().unwrap(); (s.tool, s.selection.len()) });
-    assert_eq!((tool, sel), (Tool::Select, 1), "the line selected");
+    let got = cx.update(|cx| {
+        let v = view.read(cx);
+        let (s, data) = (v.sketch.as_ref().unwrap(), v.sketch_data(cx).unwrap());
+        (s.tool, s.selection.iter().map(|e| data.sketch.entity(*e).map(|e| e.kind())).collect::<Vec<_>>(), s.selected_constraints.len())
+    });
+    assert_eq!(got, (Tool::Select, vec![Some(noshape_sketch::EntityKind::Line)], 0), "the line selected, not its dimension");
 }
 
 /// Live (ui-parity sketch-dimension-variable, qa SKETCH-DIM-PLACE-CLICK-SELECTS): on Top a rectangle's bottom line lies

@@ -2899,7 +2899,7 @@ impl PartStudioView {
                     crate::part_studio_hooks::compare_select(&self.doc, made, cx);
                 }
                 // The readout's measurement starts with the click, not at the next frame (`ui_busy` then waits for it).
-                if self.edit.is_none() && !self.selection.is_empty() {
+                if (self.edit.is_none() || self.sketch_model_readout()) && !self.selection.is_empty() {
                     let _ = self.selection_readout(cx);
                 }
                 cx.notify();

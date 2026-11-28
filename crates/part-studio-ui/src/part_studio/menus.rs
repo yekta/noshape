@@ -1261,6 +1261,12 @@ impl PartStudioView {
         Some(self.display.connectors.iter().find(|c| &c.reference == r)?.origin)
     }
 
+    /// In a sketch with only model entities selected (the Origin, a plane), their readout as outside it (live
+    /// sketch-key-l-twice s11-12: the Origin reads "Point" X Y Z, with the Front plane "Min dist").
+    pub(super) fn sketch_model_readout(&self) -> bool {
+        self.sketch.as_ref().is_some_and(|ed| ed.selection.is_empty()) && !self.selection.is_empty()
+    }
+
     /// Interference detection's dialog is open (it hides the bottom-right readout; the other analysis tools don't).
     pub(super) fn interference_open(&self) -> bool {
         self.ui.analysis_tool.as_ref().is_some_and(|t| matches!(t.kind, super::analysis_tools::ToolKind::Interference))
@@ -1274,7 +1280,7 @@ impl PartStudioView {
         // None while a feature dialog or Interference detection's is open (live ui-parity dialog-enter-commits-new,
         // edge-rclick-fillet, analysis-interference: measure null); the other analysis tools keep it (live
         // analysis-connection, -zebra, -reflection, -deviation: Area 1120 mm²).
-        if self.edit.is_some() || self.interference_open() {
+        if (self.edit.is_some() && !self.sketch_model_readout()) || self.interference_open() {
             self.ui.measure_last_line = None;
             return None;
         }
@@ -1477,7 +1483,7 @@ impl PartStudioView {
         // Live (ui-mass/07): Mass properties keeps the readout for its reference field's connector, else none while
         // it is open (measure-mass-1118); a pinned Measure panel replaces it.
         let mass_ref = mass_on && self.ui.mass_ref_active;
-        let readout = if !measure_on && self.edit.is_none() && (mass_ref || (!mass_on && !self.selection.is_empty())) {
+        let readout = if !measure_on && (self.edit.is_none() || self.sketch_model_readout()) && (mass_ref || (!mass_on && !self.selection.is_empty())) {
             self.selection_readout(cx)
         } else {
             // (The state's readout goes with it: a dialog's OK clears the selection, live's measure is then null.) The
