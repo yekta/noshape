@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-28 22:3x UTC (562fa48a still queued; origin/ghost/pick looks local). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-28 23:2x UTC (rebased after 562fa48a's conflict; all landing). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,22 +35,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 22:4x (start here)
-- 562fa48a (queued ~21:5x, 24 commits since origin/main incl. the P0 fixes, view cube fa57c80da0, FL fixes 41d8fa3996)
-  had NOT landed at 22:33. Once it has: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view
-  <id> --log-failed): sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's
-  (3372070404). Then land the local commits below (don't queue them before 562fa48a lands).
-- Local, not queued (Mac green: assembly-ui 255/255, render 17+68, part-studio-ui origin/list 25):
-  7d312757ca origin selection (ui.origin_selected; click in the view = select_origin(false), row click replaces, Shift
-  toggles; scene OriginLook Hovered/Selected #ffac12/Picked #ffc417; ui_state FEATURE "Origin"), hidden ghost
-  (asm_scene::ghost_hidden, flat #ffdfa5 + #ffc04c edges), picked edge/corner (shader: PICKED|SELECTED not hovered =
-  #ffc20e, keep_selected skips PICKED; corner disc #fbc116; ui.pick_on keeps the hovered edge as the shown pick when the
-  inference snaps to its end). 1821b14c37 a selected mate's faces as picks (s4a); PS origin selection item FEATURE
-  (FL-ORIGIN-ROW-SELECTION-KIND: tick it after the rebase, the row is only on main).
-- Also local: 4th commit "a context menu closed by a click outside or by an item gives the keyboard back" (menus.rs
-  close_context_menu_in + ui.menu_focus stored at open; the 6 menu subscriptions use subscribe_in; the sketch click test
-  has live sketch-shift-mod-click s23-28's rows) = qa SKETCH-CTRL-CLICK-CONTEXT-MENU (ours lost the keyboard after the
-  menu; the take's Shift+click hit our menu only in the test's geometry). Mac ps150 green; full part-studio-ui ps151 running.
+## STATE 11-28 23:2x (start here)
+- 562fa48a and 941a39d5 FAILED in the queue at 22:00 (rebase conflict with skasm 7d6cb6bc in part-studio-ui
+  hover_matrix_tests.rs; both sides appended tests at the end: kept both). Rebased on origin/main 23:2x and re-landed
+  everything at once (29 commits: P0 fixes, cube, FL fixes, Unsuppressed, matrix, origin hover + selection, hidden ghost,
+  pick looks, selected mate as picks, PS origin FEATURE item, menu keyboard focus). Mac before the rebase: assembly-ui
+  255/255, part-studio-ui 762/762, render 17+68.
+- After it lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
+  sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
+  the 7 rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows).
+- Origin selection: ui.origin_selected, select_origin(replace), scene OriginLook (Hovered/Selected #ffac12/Picked
+  #ffc417); hidden ghost asm_scene::ghost_hidden; picked edge/corner via shader PICKED|SELECTED (#ffc20e) and
+  ui.pick_on (the hovered edge shown when the inference snaps to its end); menus.rs close_context_menu_in + ui.menu_focus.
 - Hover matrix 92 of 98 (docs/parity/assembly-hover-matrix.md). Left ✗: origin field hovered, glyph sel+hover (s4c),
   fixed field hovered (s7e2), sub during a drag (s1f vs FEEL-ASM-DRAG-LIT): asked live, REQUESTS "psui 11-28 22:3x".
 - qa rows: VIEW-CUBE-OUTLINE-TURNS-TO-HIDDEN-FACE and VIEW-CUBE-FACE-TWICE-OPPOSITE fixed in fa57c80da0, FL-FOLDER-SUPPRESS-STATE /
