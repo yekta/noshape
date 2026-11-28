@@ -16,12 +16,12 @@ apply. The Part Studio's kinds: docs/parity/part-studio-hover-matrix.md.
 | mate, list row | = | = | ✗ | = | = | = | = | – |
 | mate, glyph | = | = | = | ✗ | = | – | – | = |
 | mate connector | = | = | = | = | = | ✗ | = | = |
-| origin | = | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | – |
+| origin | = | = | ✗ | ✗ | ✗ | ✗ | ✗ | – |
 | fixed instance | = | = | = | = | = | = | ✗ | = |
 | hidden instance | = | = | ✗ | – | – | – | – | – |
 | suppressed instance | = | = | = | – | – | – | – | – |
 
-Score (11-28 21:4x UTC): 82 =, 0 ?, 14 ✗, 2 L, 14 – of 112 (20:2x: 61 =, 37 L; live asm-hover-matrix-1128 scored by
+Score (11-28 21:5x UTC): 83 =, 0 ?, 13 ✗, 2 L, 14 – of 112 (20:2x: 61 =, 37 L; live asm-hover-matrix-1128 scored by
 the probe hover_matrix_tests live_1128_cells_probe, psui ps134). "multi" is hovered with another entity
 selected; "field" is a mate dialog's Mate connectors field (a relation dialog's Mates field for a mate); "selected" for an
 instance is its row clicked; a hidden or suppressed instance has only its row. Off the matrix, one ✗ fixed: a B-spline
@@ -41,8 +41,8 @@ The former `?` cells' tests (assembly_hover_matrix_tests unless named):
   suppressed_rows_are_italic_and_struck_through (asm-everyday-1125 "Row look").
 
 The ✗ cells (live asm-hover-matrix-1128 vs ours, Sub moved +60 mm in y as live's start):
-- origin (6): in the viewport ours lights the origin only while a field picks (assembly_view refresh_overlay: `picking ||
-  ps_in_context`) and a click doesn't select it. Live: hovered a 14 px disc #efbf85 (s6a, also with Part 2 selected, s6e);
+- origin (5): a click in the view doesn't select it (hovered: fixed 21:5x, origin_hovered_in_the_view_lights_a_disc). Live:
+  hovered a 14 px disc #efbf85 (s6a, also with Part 2 selected, s6e);
   clicked, selected #f0a618 with its triad (s6c; = when hovered, s6d); picked in Fastened "Mate connector of Origin",
   #efbc1b + its triad (s6f; ours red axes only, lit only under the hover).
 - hidden instance selected (s8a): its row clicked draws the part as a pale selected ghost (commonest #f8d8a0); ours nothing.

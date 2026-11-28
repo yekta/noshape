@@ -45,13 +45,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
      passed): the test waits until line A is the sketch hover. After the land, check main CI Windows
      (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed).
   3. CONFIG-SUPPRESSION-COLUMN-UNSUPPRESSED fixed and ticked (column "Unsuppressed", ticked = on).
-- Assembly hover matrix (4578d9e50e, landing): 61 =, 0 ?, 0 ✗, 37 L. Live answered the L batch:
-  live/psui/asm-hover-matrix-1128/index.md (35 of 37; 2 spline cells n/a). NEXT: run the probe
-  hover_matrix_tests::live_1128_cells_probe (parked: cp /root/psui-scratch/resp/probe_hover_matrix_tests.rs over assembly_hover_matrix_tests.rs; live_1128 start with Sub
-  via ops, matrix_at, Matrix::look; /root/psui-scratch/resp/ps131.sh prints `CELL …` lines), compare each with live's
-  index (s1a…s8b), score the L cells in docs/parity/assembly-hover-matrix.md, turn the probe into assertions, fix ✗s.
-  Note live's s7e2 (a picked fixed part loses its fill under the hover; Sub keeps it) and s8a (hidden part selected
-  from its row: pale #ffdfa5 ghost; suppressed: nothing).
+- Assembly hover matrix: live's 1128 cells scored (bd9b7a9e50, not landed yet): 82 =, 14 ✗, 2 L; the ✗ list is in
+  docs/parity/assembly-hover-matrix.md, rows ASM-ORIGIN-VIEWPORT-HOVER-SELECT (P1), ASM-HIDDEN-ROW-SELECTED-GHOST,
+  ASM-PICK-LOOKS-1128 (P2). Probe output: /root/psui-scratch/resp/ps134.log. The probe test live_1128_cells_probe stays
+  UNCOMMITTED in assembly_hover_matrix_tests.rs (print-only; turn its cells into assertions as each ✗ is fixed, or drop it).
+- Landing with it: origin hovered in the view lights a 14 px disc (scene AsmHover.origin_disc: row 18 px, view 14 px;
+  test origin_hovered_in_the_view_lights_a_disc, Mac ps137 green). The probe (live_1128_cells_probe + Matrix::look) is
+  parked in /root/psui-scratch/resp/probe_hover_matrix_tests.rs (the worktree's copy has it too).
+- NEXT ASM-ORIGIN selection (none exists: no state for the origin selected, from the view or its row "asm-origin-row"):
+  ui.origin_selected; a free click on OverlayPick::Origin (assembly_view ~3752, beside click_mate_overlay) and the row
+  click select it (others cleared; Shift toggles); clear_selection clears it; look: its triad (h.origin_triad) with a
+  14 px #f0a618 disc (live s6c, = when hovered s6d); picked in a Mate connectors field #efbc1b disc + triad (s6f;
+  ours red axes only). Report in ui_state's selection as live ("Origin"; check a take's state first).
 - SKETCH-USED-RELATED-ROW-HIGHLIGHT (P2): the ticket's "[20,-6,10] used edge" is really the Dimension tool's 2nd pick
   of a model FACE (live sel FACE JHC; Extrude 1 related). Ours: related_features (behaviors.rs ~1474) lights the
   sketch for dim picks but not a picked model face's feature: check what ours picks there, then add it.
