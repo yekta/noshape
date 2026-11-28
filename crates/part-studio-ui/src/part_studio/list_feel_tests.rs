@@ -1740,6 +1740,16 @@ fn the_feature_list_matrix_matches_live(cx: &mut TestAppContext) {
     assert!(moved.is_empty(), "rows whose status moved (update interaction-feel.md and the row's gap): {moved:?}");
 }
 
+/// The origin selected outside a sketch reads as the Origin feature (live esc-ps-face-and-row s2: FEATURE, no owner;
+/// qa FL-ORIGIN-ROW-SELECTION-KIND), not a vertex.
+#[gpui::test]
+fn the_selected_origin_reads_as_its_feature(cx: &mut TestAppContext) {
+    let l = studio(cx, "origin-kind", 1.0);
+    cx.update(|cx| l.view.update(cx, |v, _| v.selection = vec![noshape_model::reference::Reference::Origin]));
+    let s = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(s["selection"]["items"], serde_json::json!([{ "kind": "FEATURE", "owner": null }]));
+}
+
 /// live2 fl-autoscroll-1118: the drop slot is picked only by a move, so a list scrolling under a still pointer (the
 /// autoscroll) carries the insertion line away with its rows and a release without moving drops at that line, not at
 /// the row now under the pointer. Sketch 2 dragged to the top half of Sketch 10, the list (60 sketches) scrolled 5

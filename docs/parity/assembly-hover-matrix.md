@@ -13,7 +13,7 @@ apply. The Part Studio's kinds: docs/parity/part-studio-hover-matrix.md.
 | edge, line | = | = | = | = | = | = | = | = |
 | edge, arc / spline | = | = | = | = | = | = | = | = |
 | vertex | = | = | = | = | = | = | = | = |
-| mate, list row | = | = | ✗ | = | = | = | = | – |
+| mate, list row | = | = | = | = | = | = | = | – |
 | mate, glyph | = | = | = | ✗ | = | – | – | = |
 | mate connector | = | = | = | = | = | = | = | = |
 | origin | = | = | = | = | = | = | ✗ | – |
@@ -21,7 +21,7 @@ apply. The Part Studio's kinds: docs/parity/part-studio-hover-matrix.md.
 | hidden instance | = | = | = | – | – | – | – | – |
 | suppressed instance | = | = | = | – | – | – | – | – |
 
-Score (11-28 22:2x UTC): 91 =, 0 ?, 5 ✗, 2 L, 14 – of 112 (21:5x: 83 =, 13 ✗; 20:2x: 61 =, 37 L; live
+Score (11-28 22:3x UTC): 92 =, 0 ?, 4 ✗, 2 L, 14 – of 112 (21:5x: 83 =, 13 ✗; 20:2x: 61 =, 37 L; live
 asm-hover-matrix-1128 scored by the probe hover_matrix_tests live_1128_cells_probe, psui ps134). "multi" is hovered with another entity
 selected; "field" is a mate dialog's Mate connectors field (a relation dialog's Mates field for a mate); "selected" for an
 instance is its row clicked; a hidden or suppressed instance has only its row. Off the matrix, one ✗ fixed: a B-spline
@@ -42,12 +42,9 @@ The former `?` cells' tests (assembly_hover_matrix_tests unless named):
 
 The ✗ cells (live asm-hover-matrix-1128 vs ours, Sub moved +60 mm in y as live's start):
 - origin, field hovered: live has no cell for it in s6 (to recheck against a capture).
-- mate row selected (s4a): both mated parts fill #e0b820 / #d8a820; ours #e5a322 (colour; confirm with a pixel test).
-- glyph selected + hovered (s4c): the glyph lights (181 warm #e0cb8a); ours no warm change.
-- fixed instance field hovered (s7e2): live's picked fixed part loses its fill under the hover (Sub's keeps it, s1e2); ours
-  keeps it. Odd: recheck with live before changing.
-- subassembly during a drag (s1f): after the release ours hovers what's under the pointer (Mate connector 1's vertex,
-  78 px); live shows no hover look at the end.
+- glyph selected + hovered (s4c), fixed instance field hovered (s7e2), subassembly during a drag (s1f): rechecks asked of
+  live (REQUESTS psui 22:3x): s4c reads as the translucent square behind the glyph losing its light rim, not the glyph
+  lit; s1f's "no hover after the release" contradicts FEEL-ASM-DRAG-LIT (lit again after the release).
 - L left: subassembly plain (not in live's set), curved face field hovered.
 
 ## Live sources

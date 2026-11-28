@@ -1502,6 +1502,7 @@ impl AssemblyView {
         // the picks' yellow and the moving part unfilled, its edges through the other (live feel cov-1120 A2; a selected
         // mate's faces amber, live 2220).
         let shown_mate = dialog_mate.as_ref().map(|m| m.id).or(self.selected_mate);
+        let in_dialog = dialog_mate.is_some();
         let selected_mate = dialog_mate.or_else(|| self.selected_mate.and_then(|id| self.assembly(cx).and_then(|a| a.mate(id).cloned())));
         if let Some(m) = &selected_mate {
             for c in m.connectors() {
@@ -1520,7 +1521,10 @@ impl AssemblyView {
                             h.picked_parts.push(path.clone());
                             h.picked_entities.push((path, e));
                         }
-                        None => h.selected_entities.push((path, e)),
+                        None if in_dialog => h.selected_entities.push((path, e)),
+                        // A mate selected (its row or glyph): its faces as a mate dialog's picks, #e5b826 inside a
+                        // #ffc20e line (live asm-hover-matrix-1128 s4a: (229,184,38), (255,194,14)).
+                        None => h.picked_entities.push((path, e)),
                     }
                 }
             }

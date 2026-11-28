@@ -677,6 +677,25 @@ fn picks_in_a_mate_field_look_as_live(cx: &mut TestAppContext) {
     assert!(report.is_empty(), "{report:#?}");
 }
 
+/// Fastened 1 selected: its mated faces filled as a mate dialog's picks (live asm-hover-matrix-1128 s4a: Part 1's top
+/// (229,184,38), its boundary #ffc20e), not the selected amber.
+#[gpui::test]
+fn a_selected_mates_faces_fill_as_picks(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = live_1128(cx, "mate-selected");
+    cx.update(|cx| m.view.update(cx, |v, cx| {
+        v.selected_mate = v.assembly(cx).and_then(|a| a.mates.iter().find(|x| x.name == "Fastened 1").map(|x| x.id));
+        v.refresh_scene(false, cx);
+    }));
+    settle(cx, m.window, &m.view);
+    m.park(cx);
+    let p = m.screen(cx, [36., 27., 10.]);
+    let c = m.crop(cx, p);
+    dump("mate-selected", &c);
+    let fill = mean(between(&c, 0.0, 3.0));
+    assert!(close(fill, 0xe5b826, 12), "Part 1's top {fill:?}, live (229,184,38)");
+}
+
 fn mean(px: impl Iterator<Item = [u8; 3]>) -> [u8; 3] {
     let (mut sum, mut n) = ([0u32; 3], 0u32);
     for c in px {

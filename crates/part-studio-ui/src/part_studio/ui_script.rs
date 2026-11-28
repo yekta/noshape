@@ -161,6 +161,9 @@ impl PartStudioView {
                 // An inferred point (an edge's midpoint) reads as a POINT of its entity (live's reader since 11-04 00:34).
                 match r {
                     Reference::Implicit { .. } => json!({ "kind": "POINT", "owner": owner, "of": kind }),
+                    // Outside a sketch the origin is the Origin feature (live esc-ps-face-and-row s2: FEATURE, no owner,
+                    // id "Origin"); a sketch's origin point stays a VERTEX of "Origin" (sketch-hover-over-c).
+                    Reference::Origin if self.sketch.is_none() => json!({ "kind": "FEATURE", "owner": Value::Null }),
                     _ => json!({ "kind": kind, "owner": if own { Value::Null } else { owner.into() } }),
                 }
             })
