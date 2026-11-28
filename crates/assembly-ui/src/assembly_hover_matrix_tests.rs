@@ -67,7 +67,13 @@ fn matrix_of(cx: &mut TestAppContext, name: &str, start: &serde_json::Value, cam
         let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
     }
     noshape_ops::ui_parity::build_start(&mut noshape_ops::Ctx::new(), &path, start).unwrap();
-    let session = crate::session::Session::open(&path).unwrap();
+    matrix_at(cx, &path, start, camera)
+}
+
+/// The start built at `path` in a test window, seen through `camera`, once it has the start's instance count of
+/// occurrences.
+fn matrix_at(cx: &mut TestAppContext, path: &std::path::Path, start: &serde_json::Value, camera: impl Fn(f64) -> noshape_render::Camera) -> Matrix {
+    let session = crate::session::Session::open(path).unwrap();
     let tab = session.doc.tabs.iter().find(|t| t.name.ends_with(" asm")).expect("the start's assembly").id;
     let gpu = Gpu::headless_rendering().unwrap();
     let (window, view) = cx.update(|cx| {
@@ -519,6 +525,22 @@ fn mate_connector_hovered_in_a_mate_field(cx: &mut TestAppContext) {
     assert!(tan >= 10, "{tan} px of its part's lit outline");
 }
 
+/// The origin hovered in the view, no dialog open: a 14 px light orange disc under its ring (live asm-hover-matrix-1128
+/// s6a: 153 warm px, median #efbf85), none at rest.
+#[gpui::test]
+fn origin_hovered_in_the_view_lights_a_disc(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = live_1128(cx, "origin-hovered");
+    let p = m.screen(cx, [0., 0., 0.]);
+    // (Warm as live counted it: its disc with the ring over it.)
+    let disc = |c: &[[u8; 3]]| between(c, 0.0, 10.0).filter(|q| q[0] > 140 && i32::from(q[0]) - i32::from(q[2]) > 60).count();
+    m.park(cx);
+    let rest = disc(&m.crop(cx, p));
+    m.hover(cx, p);
+    let lit = disc(&m.crop(cx, p));
+    assert!(rest == 0 && (90..=220).contains(&lit), "disc px at rest {rest}, hovered {lit} (live 0, 153)");
+}
+
 fn mean(px: impl Iterator<Item = [u8; 3]>) -> [u8; 3] {
     let (mut sum, mut n) = ([0u32; 3], 0u32);
     for c in px {
@@ -527,3 +549,44 @@ fn mean(px: impl Iterator<Item = [u8; 3]>) -> [u8; 3] {
     }
     sum.map(|v| (v / n.max(1)) as u8)
 }
+
+/// live/psui/asm-hover-matrix-1128's start: Part 1 40 × 30 × 10, Part 2 a Ø16 × 20 cylinder at (70, 15), Part 3
+/// 20 × 20 × 5 at (−30, 15), Mate connector 1 on Part 1's corner (40, 30, 10); the assembly: the three, Sub <1> (Part 3
+/// and Part 2) moved +60 mm in y, Fastened 1 from Part 3's top to Part 1's.
+fn live_1128(cx: &mut TestAppContext, name: &str) -> Matrix {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[70, 15], [78, 15]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 3", "plane": "Top", "shapes": [{ "corner_rectangle": [[-40, 5], [-20, 25]] }] },
+        { "type": "extrude", "name": "Extrude 3", "params": { "entities": ["Sketch 3 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+        { "type": "mateConnector", "name": "Mate connector 1", "params": { "originQuery": ["vertex through [40, 30, 10]"] } }
+    ], "assembly": { "instances": [{ "part": "Part 1" }, { "part": "Part 2" }, { "part": "Part 3" }],
+        "mates": [{ "type": "Fastened", "name": "Fastened 1", "a": { "instance": "Part 3 <1>", "face": [-30, 15, 5] }, "b": { "instance": "Part 1 <1>", "face": [20, 15, 10] } }] } });
+    cx.update(gpui_kit::init);
+    crate::assembly_hooks::register_for_tests();
+    let dir = std::env::temp_dir().join(format!("noshape-asm-matrix-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("hm.noshape");
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+    }
+    let mut ctx = noshape_ops::Ctx::new();
+    noshape_ops::ui_parity::build_start(&mut ctx, &path, &start).unwrap();
+    let asm = crate::session::Session::open(&path).unwrap().doc.tabs.iter().find(|t| t.name.ends_with(" asm")).unwrap().name.clone();
+    let call = |ctx: &mut noshape_ops::Ctx, tool: &str, args: serde_json::Value| {
+        let op = noshape_ops::registry::by_tool_name(tool).unwrap_or_else(|| panic!("no tool {tool}"));
+        noshape_ops::registry::run(ctx, op, &args).unwrap_or_else(|e| panic!("{tool}: {e:?}"))
+    };
+    call(&mut ctx, "tab_create", serde_json::json!({ "kind": "assembly", "name": "Sub" }));
+    call(&mut ctx, "assembly_insert", serde_json::json!({ "tab": "Sub", "source": "Part Studio 1", "part": "Part 3" }));
+    call(&mut ctx, "assembly_insert", serde_json::json!({ "tab": "Sub", "source": "Part Studio 1", "part": "Part 2" }));
+    call(&mut ctx, "assembly_insert", serde_json::json!({ "tab": asm, "source": "Sub" }));
+    call(&mut ctx, "assembly_transform", serde_json::json!({ "tab": asm, "instance": "Sub <1>", "translation": [0, 60, 0] }));
+    drop(ctx);
+    let mut opened = start.clone();
+    opened["assembly"]["instances"] = serde_json::json!([1, 2, 3, 4, 5]);
+    matrix_at(cx, &path, &opened, |h| take_camera([20., 40., 5.], 0.11, h))
+}
+

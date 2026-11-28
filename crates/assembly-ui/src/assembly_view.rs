@@ -1607,7 +1607,9 @@ impl AssemblyView {
         // Assembly origin and assembly mate connectors (pickable).
         h.origin = (!self.ui.origin_hidden || picking).then_some((size * 0.8, (picking || self.ui.ps_in_context.is_some()) && hovered_overlay == Some(OverlayPick::Origin)));
         h.origin_triad = self.origin_as_triad(cx);
-        h.origin_row_hover = self.ui.origin_row_hover;
+        // (Hovered in the view outside a pick: live asm-hover-matrix-1128 s6a, a 14 px disc #efbf85.)
+        let viewport_hover = !picking && self.ui.ps_in_context.is_none() && hovered_overlay == Some(OverlayPick::Origin);
+        h.origin_disc = if self.ui.origin_row_hover { Some(18.0) } else { viewport_hover.then_some(14.0) };
         let mut overlay_connectors = Vec::new();
         if let Some(asm) = self.assembly(cx) {
             let editing_mc = self.mc.as_ref().map(|m| m.id);
