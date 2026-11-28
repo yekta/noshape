@@ -1,0 +1,89 @@
+{
+ "name": "drag16-sk-glyph-horizontal",
+ "about": "a horizontal line (10,10)-(40,10), Show constraints ticked (live-only steps; unticked after): its Horizontal glyph (found by scanning) dragged 60 px up, then the glyph hovered. Live-only steps dropped: live ticked Show constraints for the glyph (its lanes keep it unticked; ours shows them by default) and found the glyph by scanning; the drag is a px drag.",
+ "area": "drag",
+ "source": "live batch 16 (lead 11-28 21:2x: drags as makers feel them)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     10
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "glyph-rest"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1361,
+     543
+    ]
+   },
+   "to": {
+    "px": [
+     1361,
+     483
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "glyph-dragged"
+  }
+ ]
+}
