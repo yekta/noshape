@@ -36,6 +36,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## STATE 11-28 13:1x (start here)
+- NOW (lead P0 11-28): Part Studio hover × state × context matrix (as skasm's docs/parity/sketch-hover-matrix.md).
+  Draft scored 40 =, 34 ?, 0 ✗, 40 L of 114 (reported to the lead); cells + counter in /root/psui-scratch/ps-matrix/cells.py
+  (13 kinds × 9 states). Live: live/psui/hover-matrix-1121 batches 1-5; behaviours EDGE-HIGHLIGHT-LOOK (~20508), part
+  hover (~21550), isolate/transparent (19205, 22170), seam none (15274). Ours: hover_matrix_tests.rs cells,
+  offscreen.rs (part_faces_are_lit_like_onshape, a_hovered_part_is_outlined_on_its_silhouette,
+  a_hovered_or_selected_faces_silhouette_is_lit), bspline_pick_tests (picks only, T2). L cells asked: REQUESTS
+  "psui 11-28 13:1x" (spline-fillet-asm batch). Next: a GPU cell per ? in hover_matrix_tests (rest looks; curved / B-spline
+  faces, arc / spline / silhouette edges by live's general rules; plane hover; part sel+hover, field-hovered), run on the
+  Mac, fix ✗s, write docs/parity/part-studio-hover-matrix.md (format of skasm's), commit, land after 78597aed.
 - QUEUED 78597aed (12:3x; lead reports, never poll): Ctrl+click beside an open menu reopens it there
   (`used_curve_under_cursor`); used spline menu without Insert spline points; line + spline "Intersection angle"; Variable
   tables (hook variable_table_state); Extrude… from a sketch with only curves selected = Surface with those curves
