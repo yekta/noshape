@@ -4,7 +4,7 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
-Updated 11-28 05:05 UTC. Hosts by load (DECISIONS 11-19): read
+Updated 11-28 19:55 UTC. Hosts by load (DECISIONS 11-19): read
 `ssh <h> cut -d" " -f1 /proc/loadavg` on vibex7 / vibex8 / vibe2 / vibex6 (crate tests only there); the Mac is back
 (lead 21:36: headless, ~/noshape-host only, 2 slots): builds + probes there (NOSHAPE_RB_HOST=mac from worktree
 bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates through ~/bin/slot, one per host, as systemd-run units
@@ -89,23 +89,20 @@ Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 
 - MODELS LIST (lead 11-28; qa report copy /root/bool-scratch/qa1128/report.json): (1) genesis below; (2) fan-blade #48
   HELD P3 (TICKETS BOOL-FAN-OFFSET-SLIVER-EDGES, commit 51c73f9c77 in bool-uv); (3) cf-surface-pattern #36 HELD P3
   (BOOL-SURFACE-PATTERN-GRAZING-SLIVERS) + P2 LOFT-WIRE-3-PROFILES-SHAPE for skasm (2c845a8263 in bool-uv; lead tells skasm).
-  Nothing else in the 11-28 run is mine (gamma/wire-clip in hand). NEXT DOCUMENT: re-run genesis after it lands (its next
-  difference past #20), via /root/bool-scratch/gen-rec.sh pattern.
-- GENESIS (state 11-28 18:50 UTC): 47/73 locally with the four fixes below (main alone: 20/73). Next gap at Split 2 is fixed;
-  genesis past it RUNNING on vibex7 (bool-rib with TEMPORARY cherry-picks of the 3 others: `git reset --hard 7c210b803e`
-  after; script /root/bool-scratch/gen3.sh -> gen4.out, saves ~/tmp/bool/gs3, builds noshape-cli there for queries).
-  (1) ELLIPSE 07a32abf: gate clean, QUEUED (land.sh, 11-28 ~17:15), not on main at 18:12.
-  (2) RIB 1 b4dd5043 QUEUED 18:0x (commit 7c210b803e, worktree bool-rib): rib() cuts each rib against all its parts at once
-      (std rib.fs); T1 features_a::a_rib_stops_at_every_selected_part, e2e same name, Mac model-core 137 + rib 15 ok,
-      A/B rib-wrap 18/18, parting-line 17/17, lora 46/46 unchanged, Rib no slower. Core told; tell core when it lands.
-  (3) HYPERBOLA 2ec68de800 (worktree bool-uv, branch bool-hyp): join_loop_pieces joins two arcs of one hyperbola between the
-      same faces (one_hyperbola, analytic rebuild, shared onto_faces with the ellipse branch). Genesis Rib 1 Part 23 -> 16/39/26
-      as live. T1 seam::a_hyperbolas_pieces_between_the_same_faces_are_one_edge (12/25/17 without). Mac kernel 621 ok, GCC 13
-      ok. GATE + KNURLS RUNNING: unit bool-chain-hyp (/root/bool-scratch/chain-hyp.sh; chain-seq.out, bool-hat-scratch/
-      chain-2ec68de800.out, kn-2ec68de800.out). Clean -> land from bool-uv (NOSHAPE_LAND_QUEUE_HOST=vibe2 land.sh).
-  (4) SPLIT 2 660d180a QUEUED 18:4x (commit 750eedb38c, worktree bool-ell branch bool-split): split by a plane / mate
-      connector merges the cut with the part's coplanar face (was face tools only). T1 features_b::a_split_by_a_plane_through_
-      its_own_face_leaves_the_box_whole (fails without); A/B 19 Split docs (abs-run.out) unchanged. Core told.
+  Nothing else in the 11-28 run is mine (gamma/wire-clip in hand). NEXT DOCUMENT: none open besides genesis (11-28 19:5x:
+  the rest of the 11-28 failures are blend / core / skasm rows); decision asked of the lead.
+- GENESIS (state 11-28 19:55 UTC): 51/73 locally with the four fixes (main alone: 20/73). ELLIPSE LANDED 1ca69e7fa9.
+  RIB 1 b4dd5043 QUEUED (7c210b803e; tell core when it lands). SPLIT 2 660d180a QUEUED (750eedb38c; core told).
+  HYPERBOLA JOIN QUEUED b65a329f 19:5x (2ec68de800, bool-uv branch bool-hyp; gate clean: replay 3->3, suite 138=138,
+  shells 6=6, crates pass; knurls 0 on vibex7).
+  NEXT GAP #51 Move face 4 (ROTATE 40 deg, oppositeDirection, axis RFCN = Split 4's face-split edge (-22.0404,
+  13.75..18.75, 24.584) mm): live's edge runs +y, ours -y (section(target, tool) = face normal x tool normal), so ours
+  rotates the wrong way (volume 10619 vs 10015). Swapping to section(tool, target) (split.rs split_faces) makes #51 match
+  but breaks #52 Move face 5 (its axis RFCF, the mirror-image hook's edge at x +22.04, is +y in live too): no fixed order
+  fits; the tool's frame or a canonical sense decides. ASKED LIVE: REQUESTS.md BOOL-SPLIT-EDGE-SENSE (19:03, P2,
+  -> live/bool/split-edge-1128/). NO FIX until it answers. Rerun: cherry-pick a2393698cd 2ec68de800 750eedb38c onto
+  bool-rib (TEMPORARY; `git reset --hard 7c210b803e` after), NOSHAPE_RB_HOST=vibex7 rb.sh bash -c "$(cat
+  /root/bool-scratch/gen5.sh)" (saves vibex7 ~/tmp/bool/gs3; CLI queries /root/bool-scratch/q-mf4.sh).
 - ROW (a) RIB FACES (11-28 13:20; vertex (4) parked P3: TICKETS BOOL-GAMMA-2UM-ROUND-SNAP filed 11-28 16:10;
   numbers above). Live KIGH/KIKH (rib sides, planes y -29.5329/-35.5329, 8 edges) 243.6363 vs ours 243.658901 (centroid
   z +0.0057). OURS IS EXACT: the rib's inner arc (r 12.125, centre (-251.6942, 282.8664)) lies wholly inside the sheet's
