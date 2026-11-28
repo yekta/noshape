@@ -35,27 +35,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 19:3x (start here)
-- QUEUED 56c830c8 (18:4x, carries 1f32cb58): feature list fixes (be98743283), cube fixes, hover matrix cells, tickets.
-  Lead reports lands; never poll.
-- NOW (lead P0 19:0x): the Assembly hover × state × context matrix, docs/parity/assembly-hover-matrix.md (UNCOMMITTED):
-  14 kinds × 8 states, 55 =, 6 ?, 0 ✗, 37 L, 14 – (reported to the lead). ps125 = the 70 depth batch 4/7/7b takes on
-  vibe2 (~/tmp/psui/ps125/a): 38/70, every hover/selection take matches; mate-solving rows filed for skasm in TICKETS
-  (ASM-MATE-FIRST-PICK-MOVES, ASM-FASTENED-EDGE-ORIENTATION, ASM-INSERT-TWO-CLICKS-ONE-INSTANCE) + UIP-ASM-INSTANCE-ORDER
-  (psui P3 run.py: compare instances as a set). L cells asked: REQUESTS "psui 11-28 19:1x" (one batch, 8 groups).
-- UNCOMMITTED, Mac run ps126 (bg, log /root/psui-scratch/resp/ps126.log: clippy noshape-assembly + assembly-ui,
-  `--lib -- hover_matrix_tests:: suppressed_text_tests::`):
-  1. ✗ fix: an assembly face menu offers Section view… only on a planar or cylinder face and View normal to only on a
-     planar face (assembly_behaviors.rs `curved`, `face_is`; assembly standard::cylinder_face beside planar_face via
-     face_surface_is). Live asm-rmb-spline-face (spline face: neither), asm-face-menu* (planar: both).
-  2. The ? cells: hover_matrix_tests `matrix_of(start, camera)` + `named_start` + `take_camera`; new GPU cells
-     curved_and_spline_entities_hover_alone (spline-fillet-asm, 5 targets distinct, #ffc685 lit),
-     face_picked_in_a_mate_field (two-blocks: pick 1 centre #bf9f2f, pick 2 Part 1 top #e5b826 at (4,4,20)),
-     mate_connector_hovered_in_a_mate_field (part outline tan/#f0d090); assembly_view.rs instance_row_color + test
-     instance_rows_fixed_plain_hidden_and_suppressed_faded (#333 / #999).
-  Then: if a cell fails, its message has ours' numbers (fix or check live); then replay asm-rmb-spline-face +
-  asm-face-menu* on vibe2 (ps125-style script), set the ? cells to = in the doc, commit "psui: assembly hover matrix: …",
-  handoff last, land. Then the L cells when live answers 19:1x.
+## STATE 11-28 20:4x (start here)
+- QUEUED 56c830c8 (18:4x, carries 1f32cb58): feature list fixes, cube fixes, hover matrix cells, tickets. Lead reports
+  lands; never poll.
+- LANDING (20:4x): 4578d9e50e assembly hover matrix: the 6 ? cells tested (61 =, 0 ?, 0 ✗, 37 L, 14 – of 112,
+  docs/parity/assembly-hover-matrix.md) and the B-spline face menu fix (View normal to on planar faces only, Section
+  view… on planar or cylinder faces; assembly standard::cylinder_face). Mac ps126/ps129 clippy + hover_matrix_tests
+  28/28 + suppressed_text_tests; vibe2 ps127 asm-rmb-spline-face + asm-face-menu* + asm-section-view-* 9/9, 37/37.
+  With 802c6c9a5c (matrix scored, skasm mate-solving rows ASM-MATE-FIRST-PICK-MOVES, ASM-FASTENED-EDGE-ORIENTATION,
+  ASM-INSERT-TWO-CLICKS-ONE-INSTANCE; UIP-ASM-INSTANCE-ORDER psui P3 run.py).
+- The 37 L cells: asked live in one batch, REQUESTS "psui 11-28 19:1x" (files to live/psui/asm-hover-matrix-1128/).
+  When answered: score them (a GPU cell per new = in assembly_hover_matrix_tests; matrix_of(start, take_camera)).
+- New rows from qa (20:2x, 20:4x), after the matrix: P2 SKETCH-USED-RELATED-ROW-HIGHLIGHT (a used edge clicked in
+  Sketch 2 marks Extrude 1's row related in live), P2 CONFIG-SUPPRESSION-COLUMN-UNSUPPRESSED (live column "Extrude 2 ›
+  Unsuppressed", boxes checked = unsuppressed; ours "Suppressed", inverted), P3 SKETCH-TEXT-GEOMETRY-STATE,
+  CONFIG-SWITCH-UNDO-STEP, SECTION-VIEW-PROMPT-TOAST, SKETCH-STATE-UNDER-CREATE-VARIABLE. qa replays a6ff91f6 (fl-* +
+  asm-standard-content-edit-instance) on d50fa66e7.
 - Live batch 15 (speed of maker actions, behaviours "Depth batch 15", live/speed-1128): later, compare ours (face hover
   150-190 ms first, Extrude/Fillet pick→preview, ✓ commit, rollback, tab open) with part-studio-ui latency_tests; a
   ≥100 ms and ≥2× gap is a P0.
