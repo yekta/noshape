@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-28 19:3x UTC (56c830c8 queued; Assembly hover matrix in the worktree). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-28 21:4x UTC (P0 fixes queued; matrix probe parked). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,25 +35,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 21:2x (start here)
-- P0s from the lead (21:1x), fixed forward in one land with the matrix work (6bf5b43c FAILED: render
-  overlay::cube_hover_map::the_cube_hover_map_matches_live; 1f32cb58/40b16463 superseded):
-  1. Cube: 004b8f066d's "frame on top skips the corner" also hit the silhouette frames (live's hover map: corners there).
-     Now only when the nearest cube edge is an inner one (between two near faces): overlay.rs nearest_edge_is_inner.
-  2. Windows CI: sketch_box_feel_tests sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live lost its FIRST plain click
-     (click A: [], every row one behind; the Ctrl+click menu assert passed). The test now waits until line A is the
-     sketch hover before clicking (Windows' software GPU slow to draw the new rectangle's pick). Check main CI
-     (gh run list --workflow ci.yml --branch main) after it lands; if Windows still fails, read the rows.
-  ps130 (20:4x): the new list Row read Null (the configuration state needs its panel open): fixed in the test
-  (right_panel = Configurations), recheck in ps132.
-  Mac run ps132 (/root/psui-scratch/resp/ps132.sh: clippy render/app-core/part-studio-ui, render --lib, app-core
-  view_cube, part-studio-ui sketch_clicks_toggle + ::list:: + config). Then land by ~02:30 UTC (the 05:00 cut), report to the lead.
-- In the same land: CONFIG-SUPPRESSION-COLUMN-UNSUPPRESSED fix (config_panel.rs cell shown = !stored for
-  SUPPRESSED_PARAM, label "Unsuppressed"; ui_script.rs header + values; list_feel_tests Row "configuration / a
-  suppression column reads Unsuppressed"); tick the TICKETS row after it passes (ps130/ps132).
-- Assembly hover matrix (4578d9e50e, in this land): 61 =, 0 ?, 0 ✗, 37 L. Live answered the L batch:
+## STATE 11-28 21:4x (start here)
+- Landing (queued 21:4x, with 4578d9e50e's matrix work): both lead P0s fixed forward, Mac ps133 green (clippy render /
+  app-core / part-studio-ui; render --lib 17/17; app-core view_cube; part-studio-ui sketch_clicks_toggle + ::list:: + config 30/30).
+  1. Cube hover map (6bf5b43c FAILED at overlay.rs): a far face's frame takes a corner's pointer only past the corner's
+     drawn disc (CORNER_DISC 0.24), in a gap along an inner edge, never from the near corner (all three faces facing).
+     84 % of live's map, batch 13's outline clicks kept. Python copy of cube_hit: /root/psui-scratch/cube/sim.py (scores rules).
+  2. Windows CI sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live lost its first plain click (Ctrl menu assert
+     passed): the test waits until line A is the sketch hover. After the land, check main CI Windows
+     (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed).
+  3. CONFIG-SUPPRESSION-COLUMN-UNSUPPRESSED fixed and ticked (column "Unsuppressed", ticked = on).
+- Assembly hover matrix (4578d9e50e, landing): 61 =, 0 ?, 0 ✗, 37 L. Live answered the L batch:
   live/psui/asm-hover-matrix-1128/index.md (35 of 37; 2 spline cells n/a). NEXT: run the probe
-  hover_matrix_tests::live_1128_cells_probe (UNCOMMITTED in assembly_hover_matrix_tests.rs: live_1128 start with Sub
+  hover_matrix_tests::live_1128_cells_probe (parked: cp /root/psui-scratch/resp/probe_hover_matrix_tests.rs over assembly_hover_matrix_tests.rs; live_1128 start with Sub
   via ops, matrix_at, Matrix::look; /root/psui-scratch/resp/ps131.sh prints `CELL …` lines), compare each with live's
   index (s1a…s8b), score the L cells in docs/parity/assembly-hover-matrix.md, turn the probe into assertions, fix ✗s.
   Note live's s7e2 (a picked fixed part loses its fill under the hover; Sub keeps it) and s8a (hidden part selected
