@@ -43,15 +43,18 @@ fn hide_used_sketches(ps: &mut PartStudio, feature: &Feature, before: &[FeatureI
 }
 
 /// Live ("psb (10-25 l)" sketch visibility): a consumed sketch is hidden
-/// while at least one unsuppressed feature above the rollback bar uses it,
-/// shown again when the last one is suppressed, deleted or rolled back
-/// (rollback-menus 11-21: the bar under Sketch 1 shows it); a sketch shown
-/// or hidden by hand keeps that state.
+/// while at least one unsuppressed feature after it and above the rollback bar
+/// uses it, shown again when the last one is suppressed, deleted, rolled back
+/// (rollback-menus 11-21: the bar under Sketch 1 shows it) or moved above it,
+/// and while the sketch itself is suppressed (live fl-suppress-used-sketch s2,
+/// fl-mistake-reorder-extrude-above-its-sketch s0); a sketch shown or hidden
+/// by hand keeps that state.
 pub fn sync_sketch_visibility(ps: &mut PartStudio) {
     ps.auto_hidden.retain(|id| ps.features.iter().any(|f| f.id == *id));
     let end = ps.rollback_index();
     for sid in ps.auto_hidden.clone() {
-        let consumed = ps.features[..end].iter().any(|f| !f.suppressed && f.id != sid && noshape_model::interaction::used_sketches(&ps.features, f).contains(&sid));
+        let Some(at) = ps.index_of(sid) else { continue };
+        let consumed = !ps.features[at].suppressed && ps.features[at + 1..end.max(at + 1)].iter().any(|f| !f.suppressed && noshape_model::interaction::used_sketches(&ps.features, f).contains(&sid));
         if let Some(sk) = ps.feature_mut(sid) {
             sk.hidden = consumed;
         }
@@ -137,6 +140,12 @@ pub fn rename_folder(ps: &mut PartStudio, folder: u32, name: &str) {
     if let Some(f) = ps.folder_mut(folder) {
         f.name = name.to_string();
     }
+}
+
+/// Put the features in `order` (a list drag's or the agent API's move); a sketch whose consumer moved above it shows.
+pub fn reorder(ps: &mut PartStudio, order: &[FeatureId]) {
+    noshape_model::interaction::apply_order(ps, order);
+    sync_sketch_visibility(ps);
 }
 
 pub const ROLLBACK_DESCRIPTION: &str = "Move rollback bar";
@@ -800,6 +809,16 @@ mod sketch_visibility_tests {
         assert!(!hidden(&ps), "(e1) consumers rolled back: shown");
         set_rollback(&mut ps, None);
         assert!(hidden(&ps), "(e2) rolled to the end: hidden");
+        // Live fl-suppress-used-sketch s2, s7: the sketch itself suppressed shows (its consumers fail), unsuppressed hides.
+        set_suppressed(&mut ps, &[sid], true);
+        assert!(!hidden(&ps), "(f1) the sketch suppressed: shown");
+        set_suppressed(&mut ps, &[sid], false);
+        assert!(hidden(&ps), "(f2) unsuppressed: hidden");
+        // Live fl-mistake-reorder-extrude-above-its-sketch s0: its consumers moved above it, it shows.
+        reorder(&mut ps, &[id1, id2, sid]);
+        assert!(!hidden(&ps), "(g1) consumers above it: shown");
+        reorder(&mut ps, &[sid, id1, id2]);
+        assert!(hidden(&ps), "(g2) back below: hidden");
         // (c) shown by hand: sticky.
         let t = VisibilityTargets { features: vec![sid], ..Default::default() };
         set_visibility(&mut ps, &t, false);

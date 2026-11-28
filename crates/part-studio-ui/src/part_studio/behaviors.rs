@@ -4555,7 +4555,7 @@ impl PartStudioView {
         let desc = noshape_ops::studio::move_description(studio, &moving);
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| {
-                interaction::apply_order(ps, &order);
+                noshape_ops::studio::reorder(ps, &order);
                 for id in &moving {
                     if let Some(f) = ps.feature_mut(*id) {
                         f.folder = Some(folder);
@@ -4584,7 +4584,7 @@ impl PartStudioView {
         let desc = noshape_ops::studio::move_description(studio, &moving);
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| {
-                interaction::apply_order(ps, &order);
+                noshape_ops::studio::reorder(ps, &order);
                 for id in &moving {
                     if let Some(f) = ps.feature_mut(*id) {
                         f.folder = parent;
@@ -4613,7 +4613,7 @@ impl PartStudioView {
                         f.folder = folder;
                     }
                 }
-                interaction::apply_order(ps, &order);
+                noshape_ops::studio::reorder(ps, &order);
             });
         });
     }
@@ -4632,7 +4632,7 @@ impl PartStudioView {
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| {
                 if let Some(order) = &order {
-                    interaction::apply_order(ps, order);
+                    noshape_ops::studio::reorder(ps, order);
                 }
                 if let Some(f) = ps.folder_mut(folder) {
                     f.parent = parent;

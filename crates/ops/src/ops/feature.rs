@@ -912,7 +912,7 @@ fn reorder(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let order = interaction::reordered(&ps.features, &moving, to).ok_or_else(|| OpError::param("to", "nothing to move there"))?;
     let desc = crate::studio::move_description(ps, &moving);
     edit_studio(od, tab, &desc, |ps| {
-        interaction::apply_order(ps, &order);
+        crate::studio::reorder(ps, &order);
         Ok(())
     })?;
     Ok(json!({ "regeneration": regen_report(od, tab)? }).into())

@@ -458,6 +458,13 @@ fn rows() -> Vec<Row> {
             let after = (cx.update(|cx| l.view.read(cx).renaming.is_some()), l.order(cx)[1].clone());
             expect((input, after), (Some(("Extrude 1".to_string(), 9)), (false, "Extrude 1".to_string())), "input (value, selected bytes), after typing and Escape")
         } },
+        Row { id: "rename / an emptied name is an undo step", live: "Rename, the box cleared, Enter: still Extrude 1, Undo now on (live fl-mistake-rename-empty s6)", gap: false, check: |l, cx| {
+            let can_undo = |cx: &mut TestAppContext| cx.update(|cx| l.view.read(cx).doc.read(cx).can_undo());
+            let before = can_undo(cx);
+            rename(l, cx, "Extrude 1");
+            l.keys(cx, "backspace enter");
+            expect((before, l.order(cx)[1].clone(), can_undo(cx)), (false, "Extrude 1".to_string(), true), "(Undo before, the name after, Undo after)")
+        } },
         Row { id: "rename / the input's box", live: "square, 1 px #1651B0, 24 px tall, to the list's right edge (featurelist-feel D1: x 62-239, 178 x 24)", gap: false, check: |l, cx| {
             rename(l, cx, "Extrude 1");
             let (b, row) = (l.bounds(cx, "rename-box").ok_or("no rename box")?, l.bounds(cx, "feature:Extrude 1").ok_or("no row")?);
@@ -1392,6 +1399,75 @@ fn rows() -> Vec<Row> {
             let selected: Vec<String> = l.menu(cx).into_iter().take(3).collect();
             l.keys(cx, "escape");
             expect((unselected, selected), (names(&["Section view…"]), names(&["Hide other sketches", "Hide all sketches", "Section view…"])), "(the unselected folder's first row, the selected folder's first three)")
+        } },
+        Row { id: "menu / Suppress and Unsuppress clear the selection", live: "Sketch 3 + Extrude 3 selected, right-click › Suppress: nothing selected; selected again, › Unsuppress: nothing selected (live fl-suppress-two-selected s4, s11; a selected folder's Suppress too: fl-folder-suppress-folder s10)", gap: false, check: |l, cx| {
+            let mut after = Vec::new();
+            for item in ["menu:Suppress", "menu:Unsuppress"] {
+                l.click(cx, "feature:Sketch 3", NONE);
+                l.click(cx, "feature:Extrude 3", SHIFT);
+                l.right_click(cx, "feature:Extrude 3");
+                let at = l.bounds(cx, item).ok_or("no Suppress / Unsuppress in the menu")?.center();
+                l.press(cx, at, MouseButton::Left, NONE, 1);
+                after.push(l.selected(cx));
+            }
+            expect(after, vec![Vec::<String>::new(), Vec::new()], "selected after Suppress, after Unsuppress")
+        } },
+        Row { id: "double-click / a suppressed or rolled-back feature opens nothing", live: "Extrude 3 suppressed, double-clicked: no dialog, Extrude 3 selected, still after Escape; rolled back to Extrude 1, Extrude 2 double-clicked: no dialog, Extrude 2 selected (live fl-suppress-then-edit-suppressed s5-7, fl-rollback-dblclick-rolled-back-feature s3)", gap: false, check: |l, cx| {
+            let menu_click = |cx: &mut TestAppContext, row: &str, item: &str| -> Result<(), String> {
+                l.right_click(cx, row);
+                let at = l.bounds(cx, item).ok_or(format!("no {item} on {row}"))?.center();
+                l.press(cx, at, MouseButton::Left, NONE, 1);
+                Ok(())
+            };
+            menu_click(cx, "feature:Extrude 3", "menu:Suppress")?;
+            l.double_click(cx, "feature:Extrude 3");
+            let suppressed = (l.editing(cx), l.selected(cx));
+            l.keys(cx, "escape");
+            let escaped = l.selected(cx);
+            menu_click(cx, "feature:Extrude 1", "menu:Roll to here")?;
+            l.double_click(cx, "feature:Extrude 2");
+            let rolled = (l.editing(cx), l.selected(cx));
+            expect(
+                (suppressed, escaped, rolled),
+                ((None, names(&["Extrude 3"])), names(&["Extrude 3"]), (None, names(&["Extrude 2"]))),
+                "(suppressed: dialog, selected), after Escape, (rolled back: dialog, selected)",
+            )
+        } },
+        Row { id: "menu / a suppressed used sketch shows", live: "Sketch 2 › Suppress: Extrude 2 fails, Sketch 2 no longer hidden; its menu Rename | Add selection to folder… | Hide other sketches | Hide all sketches | Section view… | Unsuppress | Dynamic suppression | Roll to here | Delete; Unsuppress hides it again (live fl-suppress-used-sketch s2-9; Add comment: cloud)", gap: false, check: |l, cx| {
+            let hidden = |cx: &mut TestAppContext| cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 2").map(|f| f.hidden)));
+            let item = |cx: &mut TestAppContext, label: &str| -> Result<(), String> {
+                l.right_click(cx, "feature:Sketch 2");
+                let at = l.bounds(cx, label).ok_or(format!("no {label}"))?.center();
+                l.press(cx, at, MouseButton::Left, NONE, 1);
+                Ok(())
+            };
+            let before = hidden(cx);
+            item(cx, "menu:Suppress")?;
+            let suppressed = hidden(cx);
+            l.right_click(cx, "feature:Sketch 2");
+            let menu = l.menu(cx);
+            l.keys(cx, "escape");
+            item(cx, "menu:Unsuppress")?;
+            expect(
+                (before, suppressed, menu, hidden(cx)),
+                (Some(true), Some(false), names(&["Rename", "Add selection to folder…", "Hide other sketches", "Hide all sketches", "Section view…", "Unsuppress", "Dynamic suppression", "Roll to here", "Delete"]), Some(true)),
+                "(hidden before, suppressed, its menu, unsuppressed)",
+            )
+        } },
+        Row { id: "folders / a typed name selects the folder", live: "Sketch 1 + Extrude 1, New folder, \"Block\" typed, Enter: the folder row alone selected (one selection item, no kind); its menu starts with Rename; Delete removes the folder and its features (live fl-folder-menu 11-28 s6, the other 11-28 takes typing a name; the default name keeps the features selected: older takes)", gap: false, check: |l, cx| {
+            l.click(cx, "feature:Sketch 1", NONE);
+            l.click(cx, "feature:Extrude 1", SHIFT);
+            l.new_folder(cx, false);
+            gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("Block");
+            l.keys(cx, "enter");
+            let folder = cx.update(|cx| l.view.read(cx).ui.selected_folder.is_some());
+            let selected = (folder, l.selected(cx));
+            l.right_click(cx, "folder:Block");
+            let first: Vec<String> = l.menu(cx).into_iter().take(1).collect();
+            let at = l.bounds(cx, "menu:Delete").ok_or("no Delete in the folder's menu")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            let left = l.order(cx).into_iter().filter(|f| f == "Sketch 1" || f == "Extrude 1").count();
+            expect((selected, first, l.folders(cx).len(), left), ((true, Vec::new()), names(&["Rename"]), 0, 0), "((folder selected, features selected), menu's first row, folders, Sketch 1 + Extrude 1 left)")
         } },
         Row { id: "folders / selected features and a part", live: "the features only (Extrude 1 + Part 2: Extrude 1), collapsed", gap: false, check: |l, cx| {
             l.click(cx, "feature:Extrude 1", NONE);

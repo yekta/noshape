@@ -164,6 +164,8 @@ impl PartStudioView {
                 }
             })
             .chain(self.selected_features.iter().filter(|f| picked.is_none() && !self.selection.contains(&Reference::Feature(**f))).map(|f| json!({ "kind": "FEATURE", "owner": feature_name(*f) })))
+            // A selected folder row is one item with no kind or owner (live fl-folder-menu s6).
+            .chain(self.ui.selected_folder.filter(|_| picked.is_none()).map(|f| json!({ "kind": null, "owner": null, "id": format!("folder-{f}"), "name": null })))
             .collect();
         // The edited row is drawn selected (live marks it selected and editing).
         let (rows, rollback_after) = match self.studio(cx) {

@@ -3578,11 +3578,18 @@ impl PartStudioView {
         self.selected_features.clear();
     }
 
+    /// Suppress or unsuppress, clearing the selection (live fl-suppress-two-selected s4, s11; fl-folder-suppress-folder s10).
     pub(super) fn set_suppressed(&mut self, ids: Vec<FeatureId>, suppressed: bool, cx: &mut Context<Self>) {
         let desc = self.studio(cx).map(|s| noshape_ops::studio::suppress_description(s, &ids, suppressed)).unwrap_or_default();
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| noshape_ops::studio::set_suppressed(ps, &ids, suppressed));
         });
+        self.selection.clear();
+        self.selected_features.clear();
+        self.ui.selected_folder = None;
+        self.ui.fresh_folder = None;
+        self.refresh_scene(false, cx);
+        cx.notify();
     }
 
     /// Feature-list autoscroll while a row or the rollback bar is dragged
@@ -5643,10 +5650,19 @@ impl PartStudioView {
         });
         // Live (ui 10-25 b (1)): no row shows selected, the new folder's row related-highlighted until the next
         // click; the features stay selected inside the collapsed folder (live 1844: their part drawn selected). An
-        // empty folder holds nothing selected: no highlight (live feature-list-new-folder-empty).
+        // empty folder holds nothing selected: no highlight (live feature-list-new-folder-empty). A name typed over
+        // "New folder" selects the folder alone instead (live fl-folder-menu s6 and the other 11-28 folder takes).
         let empty = matches!(&target, FolderTarget::Features(ids) if ids.is_empty());
+        let named = matches!(&target, FolderTarget::Features(_)) && !matches!(name.trim(), "" | noshape_ops::studio::NEW_FOLDER_NAME);
         self.ui.selected_folder = None;
         self.ui.fresh_folder = made.flatten().filter(|_| !empty);
+        if let Some(id) = self.ui.fresh_folder.filter(|_| named) {
+            self.ui.fresh_folder = None;
+            self.ui.selected_folder = Some(id);
+            self.selection.clear();
+            self.selected_features.clear();
+            self.refresh_scene(false, cx);
+        }
         let fh = self.focus.clone();
         window.focus(&fh, cx);
         cx.notify();
@@ -6428,6 +6444,7 @@ impl PartStudioView {
         // Suppressed directly, or by a configuration / expression (the
         // regenerated state says so).
         let suppressed = f.suppressed || (!rolled_back && status == FeatureStatus::Suppressed);
+        let inactive = rolled_back || suppressed;
         // Hidden features (a sketch consumed by a feature) read gray too (live part-studio/92),
         // unless they fail: a failing hidden sketch is red (qa5 P1-7, behaviours 6432 / 6491).
         let failing = matches!(status, FeatureStatus::Error | FeatureStatus::Warning);
@@ -6797,8 +6814,12 @@ impl PartStudioView {
                 let press = crate::viewport::platform_last_press();
                 let again = this.ui.row_last_click.is_some_and(|(r, t, p)| r == id && behaviors::row_clicked_again(now.saturating_duration_since(t), press, p));
                 this.ui.row_last_click = (!again).then_some((id, now, press.0));
+                // A rolled-back or suppressed feature opens nothing: the first click's selection stays (live
+                // fl-rollback-dblclick-rolled-back-feature s3, fl-suppress-then-edit-suppressed s5).
                 if ev.click_count() >= 2 || again {
-                    this.edit_feature(id, window, cx);
+                    if !inactive {
+                        this.edit_feature(id, window, cx);
+                    }
                     return;
                 }
                 // A Plane feature's row feeds the section view dialog and an
@@ -7140,6 +7161,12 @@ impl PartStudioView {
                     if other_sketches {
                         m = hide_sketches(m);
                     }
+                } else if sketch_feature && !hidden {
+                    // A suppressed sketch shows (live fl-suppress-used-sketch s5): Hide other / all sketches, Section view….
+                    if other_sketches {
+                        m = hide_sketches(m);
+                    }
+                    m = m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through_all(&[Reference::Sketch(id)], w, cx))).icon_name("menu-section-view"));
                 }
                 m = dynamic(m.separator().item(suppress), window, cx);
                 if rolled_back {

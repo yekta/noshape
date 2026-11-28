@@ -357,9 +357,18 @@ impl PartStudioView {
                 let v = st.read(cx).value().to_string();
                 this.renaming = None;
                 // Live (qa4 r5 s8 (5)): an empty name goes back to the
-                // feature's default name ("Fillet 2"); unchanged, nothing.
+                // feature's default name ("Fillet 2"), an undo step even when that was its name (live
+                // fl-mistake-rename-empty s6); unchanged, nothing.
                 let old = this.studio(cx).and_then(|s| s.feature(id)).map(|f| f.name.clone()).unwrap_or_default();
-                if v.trim() != old {
+                if v.trim().is_empty() {
+                    this.doc.update(cx, |doc, cx| {
+                        doc.edit_tab_step(this.tab, &noshape_ops::studio::rename_description(&v), cx, |c| {
+                            if let noshape_model::document::TabContent::PartStudio(ps) = c {
+                                noshape_ops::studio::rename_feature(ps, id, &v);
+                            }
+                        });
+                    });
+                } else if v.trim() != old {
                     this.doc.update(cx, |doc, cx| {
                         doc.edit_studio(this.tab, &noshape_ops::studio::rename_description(&v), cx, |ps| noshape_ops::studio::rename_feature(ps, id, &v));
                     });
