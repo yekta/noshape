@@ -1,23 +1,23 @@
 {
  "scenario": "dialog-number-rclick-menu",
- "recorded": "2026-11-19T22:27:34.715Z",
+ "recorded": "2026-11-28T21:03:38.983Z",
  "app": {
   "name": "live",
-  "version": "web runtime 303901ce5388bd1d8370",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   1079
+   992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-18.1"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-28.12"
  },
  "live": {
-  "document": "a1e7207bcd206771836609af",
-  "workspace": "6d6324b30f07aa9904363635",
-  "element": "b01f3711842d914474fba639",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "3b7baa3ba2042d7d9c3cc0d8",
   "start": "block",
-  "startElement": "fec75b9b8f06f7e2fe8fa56f",
-  "runner": "live2 .nstate-uip-1.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -87,9 +87,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 419.494,
+   "width_mm": 460.686,
    "height_mm": 243.974,
-   "mmPerPixel": 0.250744,
+   "mmPerPixel": 0.275365,
    "orthographic": true
   },
   "measure": null
@@ -108,12 +108,16 @@
     }
    },
    "ok": true,
+   "ti": 25519,
+   "tmove": 25573,
+   "moves": 1,
    "hover": [
     "JHK"
    ],
+   "tdown": 26872,
    "at": [
-    1181,
-    522
+    1173,
+    482
    ],
    "state": {
     "focus": {
@@ -189,9 +193,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": {
@@ -205,7 +209,8 @@
      "panel": null
     }
    },
-   "t": 30987
+   "t": 28836,
+   "te": 28836
   },
   {
    "step": 2,
@@ -214,16 +219,18 @@
     "key": "shift+e"
    },
    "ok": true,
+   "ti": 28836,
    "pointer": {
     "at": [
-     1181,
-     521
+     1172,
+     482
     ],
     "hover": [
      "JHK"
     ],
     "element": "canvas#canvas"
    },
+   "tdown": 28843,
    "state": {
     "focus": {
      "kind": "field",
@@ -534,14 +541,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 35792
+   "t": 31475,
+   "te": 31475
   },
   {
    "step": 3,
@@ -552,6 +560,10 @@
     }
    },
    "ok": true,
+   "ti": 31475,
+   "tmove": 31531,
+   "moves": 1,
+   "tdown": 31924,
    "at": [
     359,
     257
@@ -872,14 +884,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 38946
+   "t": 33836,
+   "te": 33836
   },
   {
    "step": 4,
@@ -888,6 +901,7 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 33836,
    "pointer": {
     "at": [
      358,
@@ -896,6 +910,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
+   "tdown": 33842,
    "state": {
     "focus": {
      "kind": "none"
@@ -964,14 +979,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 42392
+   "t": 37270,
+   "te": 37270
   },
   {
    "step": 5,
@@ -980,6 +996,7 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 37270,
    "pointer": {
     "at": [
      358,
@@ -988,6 +1005,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
+   "tdown": 37276,
    "state": {
     "focus": {
      "kind": "none"
@@ -1056,14 +1074,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 45691
+   "t": 40720,
+   "te": 40720
   }
- ]
+ ],
+ "t0_epoch_ms": 1795899798808
 }
