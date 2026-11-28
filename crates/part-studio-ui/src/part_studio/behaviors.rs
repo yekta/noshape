@@ -3380,13 +3380,15 @@ impl PartStudioView {
         Arc::new(d)
     }
 
-    /// What the hover shows for [`UiState::hover_raw`]: through see-through parts
-    /// while Alt is down, then only what the active field takes. True when
-    /// the highlight changed.
+    /// What the hover shows for [`UiState::hover_raw`]: through see-through parts as a click takes them (Alt, or
+    /// Make transparent without Select transparent geometry: live hover-matrix-1128 transp-*, 0 px lit), then only
+    /// what the active field takes. True when the highlight changed.
     pub(super) fn rehover(&mut self, cx: &App) -> bool {
         let raw = self.ui.hover_raw.clone();
         let t = match (raw, self.ui.pointer) {
-            (Some(t), Some(p)) if self.ui.alt_held && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex) => self.pick_through_transparent(t, p, true, cx),
+            (Some(t), Some(p)) if (self.ui.alt_held || self.ui.isolate.is_some()) && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex) => {
+                self.pick_through_transparent(t, p, self.ui.alt_held, cx)
+            }
             (t, _) => t,
         };
         // Multiple's dragged ball snaps to any face or edge, whatever the active field takes (live ball-1119).

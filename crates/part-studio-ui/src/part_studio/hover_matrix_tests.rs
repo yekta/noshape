@@ -745,13 +745,22 @@ cells! {
 /// A batch 3 cell (live b3/): the matrix with Mate connector 1, Fillet 1 open at live's 1.3 mm when `dialog`, `target` in
 /// `state` (the other selection: the right face, in the Fillet field the top front edge); the matrix and its crop.
 fn b3_cell(cx: &mut TestAppContext, dialog: bool, target: [f64; 3], state: State) -> (Matrix, Vec<[u8; 3]>) {
+    b3_cell_in(cx, dialog.then_some("fillet"), target, state)
+}
+
+/// [`b3_cell`] with `feature`'s dialog open (Fillet at 1.3 mm).
+fn b3_cell_in(cx: &mut TestAppContext, feature: Option<&str>, target: [f64; 3], state: State) -> (Matrix, Vec<[u8; 3]>) {
+    let dialog = feature.is_some();
     let m = matrix_studio_with(cx, "hover-matrix-b3-cell", true);
     wait_until(cx, m.window, |cx| !m.view.read(cx).display.connectors.is_empty());
-    if dialog {
-        cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    if let Some(feature) = feature {
+        cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature(feature, w, cx))).unwrap();
         draw(cx, m.window);
-        let d = cx.update(|cx| m.view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Fillet dialog");
-        cx.update_window(m.window, |_, w, cx| d.update(cx, |d, cx| d.set_expr_text("radius", "1.3 mm", w, cx))).unwrap();
+        let d = cx.update(|cx| m.view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the dialog");
+        if feature == "fillet" {
+            cx.update_window(m.window, |_, w, cx| d.update(cx, |d, cx| d.set_expr_text("radius", "1.3 mm", w, cx))).unwrap();
+        }
+        m.pointer.frames(cx, &m.view);
         m.park(cx);
     }
     let p = m.exact(cx, target);
@@ -3572,6 +3581,7 @@ round_alike! {
     face_curved_hovered_other_selected: CYL, State::HoveredOtherSelected, State::Hovered;
     face_spline_selected_hovered: SPLINE_FACE, State::SelectedHovered, State::Selected;
     face_spline_hovered_other_selected: SPLINE_FACE, State::HoveredOtherSelected, State::Hovered;
+    silhouette_hovered_other_selected: CYL_SILHOUETTE, State::HoveredOtherSelected, State::Hovered;
 }
 
 // The origin and Mate connector 1 at rest (live b3/ps-origin-hover_b, ps-mc-hover_b): nothing lit.
@@ -3623,4 +3633,209 @@ fn region_field_hovered(cx: &mut TestAppContext) {
     let c = m.crop(cx, p);
     dump("cell-region_field_hovered", &c);
     assert!(count(&c, 0xffc685) >= 120 && shows(&c, 0x999a9b, 1.5) && !shows(&c, 0xffa90a, 20.0), "{} #ffc685, centre {:?}", count(&c, 0xffc685), near_centre(&c, 1.5).collect::<Vec<_>>());
+}
+
+/// A round kind's cell with `feature`'s dialog open, its first field active.
+fn round_field_cell(cx: &mut TestAppContext, feature: &str, target: [f64; 3], state: State) -> Vec<[u8; 3]> {
+    round_field_cell_lit(cx, feature, target, state).0
+}
+
+/// [`round_field_cell`] and what is lit after: (hover, selection, the dialog's picks).
+fn round_field_cell_lit(cx: &mut TestAppContext, feature: &str, target: [f64; 3], state: State) -> (Vec<[u8; 3]>, String) {
+    let m = round_studio(cx);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature(feature, w, cx))).unwrap();
+    draw(cx, m.window);
+    m.pointer.frames(cx, &m.view);
+    m.park(cx);
+    let c = drive(cx, &m, target, state, [40., 15., 10.]);
+    let lit = cx.update(|cx| {
+        let v = m.view.read(cx);
+        format!("hover {:?}, selection {:?}, picks {:?}", v.hover, v.selection, v.edit.as_ref().map(|e| format!("{:?}", e.dialog.read(cx).feature.params)))
+    });
+    (c, lit)
+}
+
+// In a dialog's field the looks are the plain ones (live hover-matrix-1128 §2, Fillet's Entities and Plane's field):
+// hovered as without a dialog.
+macro_rules! field_hovered {
+    ($($name:ident: $feature:expr, $target:expr;)*) => {$(
+        #[gpui::test]
+        fn $name(cx: &mut TestAppContext) {
+            let Some(_gpu) = gpu_pointer() else { return };
+            let (a, b) = (round_field_cell(cx, $feature, $target, State::Hovered), round_cell(cx, $target, State::Hovered));
+            dump(concat!("cell-", stringify!($name)), &a);
+            dump(concat!("cell-", stringify!($name), "-like"), &b);
+            let same = alike(&a, &b);
+            assert!(same >= 0.97, "{same} of the crop alike");
+        }
+    )*};
+}
+
+field_hovered! {
+    field_face_curved_hovered: "fillet", CYL;
+    field_face_spline_hovered: "fillet", SPLINE_FACE;
+    field_edge_arc_hovered: "fillet", ARC;
+    field_edge_spline_hovered: "fillet", SPLINE_EDGE;
+    field_vertex_hovered: "cPlane", VERTEX;
+    field_silhouette_hovered: "fillet", CYL_SILHOUETTE;
+}
+
+// Picked = selected (live hover-matrix-1128 §2: cylinder 295 -> 295 px, B-spline face 337 -> 315, off-mid spline edge
+// band 148 -> #ffa90a 118, vertex disc 31 -> 28): the selected amber where the selection's is, no more of the hover
+// colour round the target than the selected look has (Fillet's preview reshapes the crop's other pixels). Plane's
+// vertex is left out: an erroring Plane reddens it (core's faulty-parameter blame; live keeps it amber, TICKETS
+// PLANE-PICKED-VERTEX-RED).
+macro_rules! field_picked {
+    ($($name:ident: $feature:expr, $target:expr;)*) => {$(
+        #[gpui::test]
+        fn $name(cx: &mut TestAppContext) {
+            let Some(_gpu) = gpu_pointer() else { return };
+            let ((a, what), b) = (round_field_cell_lit(cx, $feature, $target, State::Selected), round_cell(cx, $target, State::Selected));
+            dump(concat!("cell-", stringify!($name)), &a);
+            dump(concat!("cell-", stringify!($name), "-like"), &b);
+            let lit = |c: &[[u8; 3]]| count(c, 0xffa90a);
+            let warm = |c: &[[u8; 3]]| near_centre(c, 10.0).filter(|p| close(*p, 0xffc685, 24)).count();
+            assert!(lit(&a) as f64 >= 0.6 * lit(&b) as f64 && lit(&b) > 0 && warm(&a) <= warm(&b) + 5, "picked #ffa90a {}, selected {}, #ffc685-ish within 10 px (the selected fill's tint too) picked {} selected {}; centre picked {:?} selected {:?}; {what}", lit(&a), lit(&b), warm(&a), warm(&b), near_centre(&a, 2.0).collect::<Vec<_>>(), near_centre(&b, 2.0).collect::<Vec<_>>());
+        }
+    )*};
+}
+
+field_picked! {
+    field_face_curved_picked: "fillet", CYL;
+    field_face_spline_picked: "fillet", SPLINE_FACE;
+    field_edge_arc_picked: "fillet", ARC;
+    field_edge_spline_picked: "fillet", SPLINE_EDGE;
+    field_silhouette_picked: "fillet", CYL_SILHOUETTE;
+    field_face_planar_picked: "fillet", FACE;
+}
+
+// Plane's field (live hover-matrix-1128 §2): the origin hovered as without a dialog; Mate connector 1 lit in its own
+// yellows (#e3cb83 / #e0ea84 hovered, #eacd6c / #e1ec86 picked), never the #ffc685 / #ffa90a of other entities.
+#[gpui::test]
+fn field_origin_hovered(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, c) = b3_cell_in(cx, Some("cPlane"), ORIGIN, State::Hovered);
+    dump("cell-field_origin_hovered", &c);
+    let (x, z) = (screen_dir(cx, &m, ORIGIN, [5., 0., 0.]), screen_dir(cx, &m, ORIGIN, [0., 0., 5.]));
+    assert!(runs_along(&c, x, 0xffc685) && !runs_along(&c, z, 0xffc685));
+}
+
+#[gpui::test]
+fn field_connector_hovered(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (_m, c) = b3_cell_in(cx, Some("cPlane"), CONNECTOR, State::Hovered);
+    dump("cell-field_connector_hovered", &c);
+    assert!(shows(&c, 0xf4df99, 16.0) && shows(&c, 0xe1ec87, 30.0) && crisp_navy(&c) == 0, "{} crisp navy px", crisp_navy(&c));
+}
+
+#[gpui::test]
+fn field_connector_picked(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, c) = b3_cell_in(cx, Some("cPlane"), CONNECTOR, State::Selected);
+    dump("cell-field_connector_picked", &c);
+    let picks = cx.update(|cx| m.view.read(cx).edit.as_ref().map(|e| format!("{:?}", e.dialog.read(cx).feature.params)));
+    let n = |rgb: u32| near_centre(&c, 20.0).filter(|p| close(*p, rgb, 12)).count();
+    assert!(n(0xe1ec86) >= 20 && n(0xffc685) == 0 && n(0xffa90a) == 0, "#e1ec86 {}, #ffc685 {}, #ffa90a {}, picks {picks:?}", n(0xe1ec86), n(0xffc685), n(0xffa90a));
+}
+
+/// A round kind's cell with the rollback bar after Extrude 2 (Extrude 3 rolled back).
+fn round_rolled_cell(cx: &mut TestAppContext, target: [f64; 3], state: State) -> Vec<[u8; 3]> {
+    let m = round_studio(cx);
+    cx.update(|cx| m.view.update(cx, |v, cx| v.set_rollback(Some(4), cx)));
+    wait_until(cx, m.window, |cx| m.view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count() == 2);
+    m.pointer.frames(cx, &m.view);
+    drive(cx, &m, target, state, [40., 15., 10.])
+}
+
+// Rolled back (live hover-matrix-1128 §4, the bar above Fillet 2): the parts above the bar drawn as usual, not dimmed,
+// and their hover and selected looks as at the end of the list.
+macro_rules! rolled_alike {
+    ($($name:ident: $target:expr, $state:expr;)*) => {$(
+        #[gpui::test]
+        fn $name(cx: &mut TestAppContext) {
+            let Some(_gpu) = gpu_pointer() else { return };
+            let (a, b) = (round_rolled_cell(cx, $target, $state), round_cell(cx, $target, $state));
+            dump(concat!("cell-", stringify!($name)), &a);
+            dump(concat!("cell-", stringify!($name), "-like"), &b);
+            let same = alike(&a, &b);
+            assert!(same >= 0.97, "{same} of the crop alike");
+        }
+    )*};
+}
+
+rolled_alike! {
+    rolled_face_planar_rest: FACE, State::Rest;
+    rolled_face_planar_hovered: FACE, State::Hovered;
+    rolled_face_planar_selected: FACE, State::Selected;
+    rolled_face_curved_hovered: CYL, State::Hovered;
+    rolled_face_curved_selected: CYL, State::Selected;
+    rolled_edge_line_hovered: EDGE, State::Hovered;
+    rolled_edge_arc_hovered: ARC, State::Hovered;
+    rolled_edge_arc_selected: ARC, State::Selected;
+    rolled_vertex_hovered: VERTEX, State::Hovered;
+}
+
+/// The three parts made transparent (Make transparent…), `select` its Select transparent geometry box, then `target`
+/// hovered.
+fn transparent_cell(cx: &mut TestAppContext, select: bool, target: [f64; 3]) -> (Vec<[u8; 3]>, String) {
+    let m = round_studio(cx);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| {
+        v.selection = v.display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).map(|b| Reference::Body(b.id.clone())).collect();
+        v.isolate(crate::part_studio::behaviors::IsolateMode::Transparent, w, cx);
+        if let Some(iso) = v.ui.isolate.as_mut() {
+            iso.select_transparent = select;
+        }
+        v.refresh_scene(false, cx);
+    })).unwrap();
+    m.pointer.frames(cx, &m.view);
+    m.park(cx);
+    let c = drive(cx, &m, target, State::Hovered, [40., 15., 10.]);
+    let hover = cx.update(|cx| format!("{:?}", m.view.read(cx).hover));
+    (c, hover)
+}
+
+// Make transparent… (live hover-matrix-1128 §3): with Select transparent geometry unticked hover passes through the
+// part (0 px change on its top, edge, vertex); ticked, its entities light as on an opaque part (top boundary 400 px).
+#[gpui::test]
+fn transparent_hover_passes_through(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    for target in [FACE, EDGE, VERTEX, CYL, ARC, SPLINE_FACE] {
+        let (c, hover) = transparent_cell(cx, false, target);
+        dump("cell-transparent_hovered", &c);
+        assert!(count(&c, 0xffc685) <= 5, "{target:?}: {} #ffc685, hover {hover}", count(&c, 0xffc685));
+    }
+}
+
+#[gpui::test]
+fn transparent_selectable_hover_lights(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    for target in [FACE, EDGE, VERTEX, CYL, ARC, SPLINE_FACE] {
+        let (a, b) = (transparent_cell(cx, true, target).0, round_cell(cx, target, State::Hovered));
+        dump("cell-transparent_selectable_hovered", &a);
+        let lit = |c: &[[u8; 3]]| count(c, 0xffc685);
+        assert!(lit(&b) > 0 && lit(&a) as f64 >= 0.6 * lit(&b) as f64, "{target:?}: transparent {} #ffc685, opaque {}", lit(&a), lit(&b));
+    }
+}
+
+/// A selected part hovered changes nothing (live part-sel-hover-1128: 0 px on its top face, its tint kept).
+#[gpui::test]
+fn part_selected_hovered(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = round_studio(cx);
+    cx.update(|cx| m.view.update(cx, |v, cx| {
+        let block = v.display.bodies.iter().find(|b| b.name == "Part 1").expect("the block").id.clone();
+        v.selection = vec![Reference::Body(block)];
+        v.refresh_scene(false, cx);
+    }));
+    m.pointer.frames(cx, &m.view);
+    m.park(cx);
+    let p = m.screen(cx, FACE);
+    let selected = m.crop(cx, p);
+    let at = m.exact(cx, FACE);
+    approach(cx, &m, at);
+    let hovered = m.crop(cx, p);
+    dump("cell-part_selected_hovered", &hovered);
+    dump("cell-part_selected_hovered-like", &selected);
+    let same = alike(&hovered, &selected);
+    assert!(same >= 0.99 && count(&hovered, 0xffc685) <= count(&selected, 0xffc685) + 3, "{same} of the crop alike");
 }

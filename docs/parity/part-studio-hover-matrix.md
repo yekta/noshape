@@ -6,25 +6,31 @@ live/REQUESTS.md); `–` doesn't apply. The sketch kinds are skasm's: docs/parit
 
 | kind | plain | hover | selected | sel+hover | multi | field picked | field hovered | hidden/transparent | rolled back |
 |---|---|---|---|---|---|---|---|---|---|
-| face, planar | = | = | = | = | = | L | = | = | L |
-| face, curved | = | = | = | = | = | L | L | L | L |
-| face, B-spline | = | = | = | = | = | L | L | L | L |
-| edge, line | = | = | = | = | = | = | = | L | L |
-| edge, arc/circle | = | = | = | = | = | L | L | L | L |
-| edge, spline | = | = | = | = | = | L | L | L | L |
-| edge, silhouette | = | = | = | = | L | L | L | L | L |
-| vertex | = | = | = | = | = | L | = | L | L |
-| part | = | = | = | L | L | = | = | = | L |
+| face, planar | = | = | = | = | = | = | = | = | = |
+| face, curved | = | = | = | = | = | = | = | = | = |
+| face, B-spline | = | = | = | = | = | = | = | = | ? |
+| edge, line | = | = | = | = | = | = | = | = | = |
+| edge, arc/circle | = | = | = | = | = | = | = | = | = |
+| edge, spline | = | = | = | = | = | = | = | L | ? |
+| edge, silhouette | = | = | = | = | = | = | = | L | L |
+| vertex | = | = | = | = | = | ✗ | = | = | = |
+| part | = | = | = | = | ? | = | = | = | = |
 | plane | = | = | = | = | = | = | L | = | L |
-| origin | = | = | = | = | = | L | L | – | L |
-| mate connector | = | = | = | = | = | L | L | – | L |
-| sketch region | = | = | = | = | = | L | = | – | L |
+| origin | = | = | = | = | = | ? | = | – | L |
+| mate connector | = | = | = | = | = | = | = | – | L |
+| sketch region | = | = | = | = | = | ? | = | – | L |
 
-Score (11-28 14:xx UTC): 73 =, 0 ?, 0 ✗, 41 L of 114. "multi" is hovered with another entity selected (live's
-`-hovered-other-selected`). One ✗ found and fixed on 11-28: with anything selected, a hovered cylinder's hidden
-bottom-circle half showed through the part (the selected-edge see-through pass let hovered lines through; live shows only
-selected edges through the part, a hovered closed edge's own hidden half aside). The part's sel+hover cell was never
-captured (REQUESTS "psui 11-28 14:0x"); the other L cells are asked in REQUESTS "psui 11-28 13:1x".
+Score (11-28 16:10 UTC): 100 =, 5 ?, 1 ✗, 8 L of 114. "multi" is hovered with another entity selected (live's
+`-hovered-other-selected`). Fixed on 11-28: with anything selected, a hovered cylinder's hidden bottom-circle half showed
+through the part (live shows only selected edges through the part); hover over a part made transparent (Make
+transparent…, Select transparent geometry unticked) lit it (live: hover passes through it, 0 px). The ✗: a vertex
+picked in Plane's field draws red while the Plane errors, live amber (core's faulty-parameter blame, TICKETS
+PLANE-PICKED-VERTEX-RED). `?`: live recorded, ours untested: a rolled-back B-spline face / spline edge (live: the sharp
+top edge at its midpoint only; rolled back nothing dims), a part hovered from its Parts row with another part selected
+(live part-sel-hover-1128: it lights ~1300 px #ffc685, the selected part's tint stays), a region picked in Extrude's
+field from Bottom (live: crop mean #768289), the origin picked in Plane's field (live #f7a40c; our studios put a
+block corner on the origin, which takes the click, where live's start has it filleted). `L` left: hidden/transparent spline edge and silhouette, rolled-back
+silhouette, plane, origin, connector, region; a plane in a field.
 
 ## Live sources
 - live/psui/hover-matrix-1121/index.md batches 1, 3 and 5 (ps/*: face, edge, vertex, part, plane, origin, mate connector,
@@ -35,6 +41,10 @@ captured (REQUESTS "psui 11-28 14:0x"); the other L cells are asked in REQUESTS 
 - behaviours "perf silhouettes": a cylinder's silhouette at rest is a 1 px #343434 line over two pixels.
 - live/psui/sel-see-through-1122: a selected edge or a selected face's boundary shows through the part.
 - live/psui/hover-matrix-recheck-1123; interaction-feel.md (reach, priority, band middles).
+- live/psui/hover-matrix-1128/index.md (+ takes/ana14.txt): B-spline face, cylinder, pin, off-mid spline edge and arc,
+  silhouette, vertex, plane, origin × hovered / selected / sel+hovered / other selected; Fillet's and Plane's fields;
+  Make transparent… unticked and ticked; rolled back and editing Fillet 1. part-sel-hover-1128: a selected part hovered
+  changes nothing.
 
 ## Our tests
 - GPU cells (part-studio-ui hover_matrix_tests): the crop matrix `part_studio_hover_matrix_crops`, the `cells!`
@@ -42,5 +52,8 @@ captured (REQUESTS "psui 11-28 14:0x"); the other L cells are asked in REQUESTS 
   edge_{arc,spline}_{rest,hovered,selected,selected_hovered,hovered_other_selected}, silhouette_{rest,hovered,selected,
   selected_hovered}, plane_{rest,hovered,hovered_other_selected,selected_hovered}), the `round_alike!` pairs
   (face_{curved,spline}_{selected_hovered,hovered_other_selected}), b3_origin_rest, b3_connector_rest, part_field_hovered,
-  region_field_hovered, a_hidden_selected_faces_outline_shows_through_the_part, and the combined_hover_* tests.
+  region_field_hovered, a_hidden_selected_faces_outline_shows_through_the_part, the combined_hover_* tests; 11-28:
+  silhouette_hovered_other_selected, `field_hovered!` / `field_picked!` (Fillet's and Plane's fields), field_origin_*,
+  field_connector_*, `rolled_alike!`, transparent_hover_passes_through, transparent_selectable_hover_lights,
+  part_selected_hovered.
 - Crops dump with NOSHAPE_HOVER_MATRIX_DUMP=<dir> (`cell-<name>.ppm`, a round_alike pair's comparison `-like`).
