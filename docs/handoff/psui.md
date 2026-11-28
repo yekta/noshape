@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-28 14:1x UTC (matrix ✗ fix + qa FL rows in the worktree). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-28 15:1x UTC (matrix ✗ fix + qa FL rows queued to land). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,61 +35,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 14:1x (start here)
-- RUNNING: ps102 on the Mac (bg; log /root/psui-scratch/resp/ps102.log, clippy part-studio-ui/assembly-ui/render CLEAN;
-  then hover_matrix::, the_feature_list_matrix_matches_live, render tests). NEXT run ps103.sh (ops clippy + studio:: lib
-  + e2e a_fillet_moved_above_its_extrude + list matrix + list_): touch -c the diff files first (edits made during ps102).
-- UNCOMMITTED in the worktree (all mine, keep):
-  - hover ✗ fix: renderer.rs params.z bit 2 = hidden_only; shaders.wgsl line_vertex drops HOVER from the lit mask for
-    selected_only+hidden_only lines (only builder.rs ~1839's selected-edge see-through copies). Frame-dump debug REMOVED.
-  - hover_matrix_tests.rs test fixes (plain_within, silhouette_near, plane share tol 6; part_selected_hovered deleted = L).
-  - FL-NEW-FOLDER-SELECTS-FOLDER: mod.rs commit_folder_prompt (typed name != "New folder" selects the folder alone),
-    ui_script folder selection item; list row "folders / a typed name selects the folder".
-  - FL-SUPPRESS-CLEARS-SELECTION: mod.rs set_suppressed clears selection/features/folder (live: every Suppress/Unsuppress
-    take ends at 0); row "menu / Suppress and Unsuppress clear the selection".
-  - FL-DBLCLICK-INACTIVE-FEATURE-OPENS-NOTHING: render_feature_row `inactive = rolled_back || suppressed`, double-click
-    skips edit_feature; row "double-click / a suppressed or rolled-back feature opens nothing" (also checks Escape keeps it).
-  - FL-RENAME-EMPTY-ADDS-UNDO: view_tools.rs start_rename: empty name -> doc.edit_tab_step (an undo step); row
-    "rename / an emptied name is an undo step".
-  - FL-SKETCH-SHOWN-WHEN-UNCONSUMED: ops studio.rs sync_sketch_visibility counts only consumers AFTER the sketch and not
-    when the sketch is suppressed; new `studio::reorder` (apply_order + sync) used by ops feature.rs reorder and the 4
-    behaviors.rs moves; ops test (f1-g2) added; suppressed shown sketch's menu gets Hide other/all sketches + Section view…
-    (mod.rs short menu); row "menu / a suppressed used sketch shows".
-  - EXTRUDE-CHIP-FACES-OF-SKETCH: NOT ours: live's spline-parts start has query-string region queries (starts.body.js:59;
-    fixregion.js re-pointed older starts to ids = "Face of"). REQUESTS "psui 11-28 14:1x" asks live to re-point + retake.
-    Mark the TICKETS row so (no code).
-- Parity doc drafted: /root/psui-scratch/ps-matrix/part-studio-hover-matrix.md (73 =, 0 ?, 0 ✗, 41 L of 114 if ps102 is
-  green) -> copy to docs/parity/ once green.
-- REQUESTS added: "psui 11-28 14:0x" part sel+hover; "14:0x" default-name folder Enter; "14:1x" spline-parts start.
-- Then: commit (psui: …), `git rebase origin/main` (branch base predates the qa rows), tick in TICKETS: FL-NEW-FOLDER-
-  SELECTS-FOLDER, FL-SUPPRESS-CLEARS-SELECTION, FL-DBLCLICK-INACTIVE-FEATURE-OPENS-NOTHING, FL-RENAME-EMPTY-ADDS-UNDO,
-  FL-SKETCH-SHOWN-WHEN-UNCONSUMED, ASM-INSERT-PENDING-INSTANCE-LISTED; EXTRUDE-CHIP note; grep dup counts; land (ops
-  touched: queue runs ops tests). Ask qa to retake asm-standard-content-edit-instance. Report ≤5 lines.
-- qa ASM-INSERT-PENDING-INSTANCE-LISTED (P2, mine: the reader): done locally in assembly_ui_state.rs (pending filter
-  dropped, the ✕ bubble read as "Assembly insertion has been cancelled. Restore × Close"); test
-  cancelling_an_insertion_offers_restore extended, green on the Mac (ps98). Tick in TICKETS when landing; the 11-09 REST
-  take asm-standard-content-edit-instance s1-4 may now differ (ask qa for a retake).
-- NEXT after landing: qa "13:5x" feature-list rows, FL-NEW-FOLDER-SELECTS-FOLDER first, then FL-SUPPRESS-CLEARS-SELECTION,
-  FL-SKETCH-SHOWN-WHEN-UNCONSUMED, FL-DBLCLICK-INACTIVE-FEATURE-OPENS-NOTHING, FL-RENAME-EMPTY-ADDS-UNDO,
-  EXTRUDE-CHIP-FACES-OF-SKETCH.
-- QUEUED 78597aed (12:3x; lead reports, never poll): Ctrl+click beside an open menu reopens it there
-  (`used_curve_under_cursor`); used spline menu without Insert spline points; line + spline "Intersection angle"; Variable
-  tables (hook variable_table_state); Extrude… from a sketch with only curves selected = Surface with those curves
-  (`selected_sketch_curves`); the renamed Variable's "Update all references" box (`update_references_shown`).
-- NOT LANDED (local, land after 78597aed's result; tree clean): 08eee01650 runner INSERT_FIXED (no search box);
-  ddf238b940 + 2ad19851fd tickets; 9268b12898 ui-parity: a `sketch_point` after ✓ uses the closed sketch's plane
-  (`ui.last_sketch_frame`, set in leave_sketch; ctrl-multiselect s87) + the assembly reports `camera` (shared
-  `Viewport::ui_camera_state`, app-core; Mac ps95 clippy + assembly-ui ui_ tests green, ps94 green); df66fa9907 tickets
-  (ASM-INSERT-EMPTY-PLACEMENT narrowed, SKETCH-USED-CURVES-NOT-SELECTABLE ticked, 2 duplicate ASM-DIALOG-FOCUS rows dropped).
-- ps93/ps96 replays: var-rename-used-variable match (23); ctrl-multiselect 31/90: s85-87 match; the rest is skasm's
-  SKETCH-USE-ARC-AS-MIDPOINT-POINT (s62 arc Used as a point) and the free-click spline's end derivatives at s13
-  (17.83 vs 18.12: points within 2 px, derivatives not covered by click_placed_points).
-- ASM-INSERT-EMPTY-PLACEMENT (P3): both sides click (1560, 960) (ps97 app log). config-large: same local anchor within
-  0.2 mm, rest = live's lane graphics 1292 px wide. spline-part: identical cameras, live's anchor ~1.1 mm further +x than
-  our tight mesh box centre (a loose B-spline box?). Asked REQUESTS "psui 11-28 13:0x" (evBox3d tight/not).
-- All other open rows wait on live: Apply export rules (05:3x/06:0x), Realign retake (09:3x), SKETCH-DIM-CIRCLE-RIM-TOP
-  (11-27 20:4x), SECTION-VIEW-EDGE-PIXEL-SIDE (live's rule), box (13:0x). PICK-FACE-OVER-NEAR-EDGE: a pixel-neighbourhood
-  filter can't tell the 1.3 px biased tip from a real edge; needs depth (renderer), P3.
+## STATE 11-28 15:1x (start here)
+- QUEUED (land.sh 11-28 15:1x; lead reports, never poll): 16 commits from ce0009694a to the list-matrix fix. Content:
+  hover ✗ fix (renderer params.z bit 2 hidden_only; shader drops HOVER for selected_only+hidden_only lines); hover
+  matrix GPU cells + docs/parity/part-studio-hover-matrix.md (73 =, 0 ?, 0 ✗, 41 L of 114); qa FL rows: new folder
+  selected alone (ANY name: live folder-default-1128), Suppress/Unsuppress clear selection, inactive rows' double-click
+  opens nothing, emptied rename = undo step, ops `studio::reorder` + sync_sketch_visibility (suppressed or reordered
+  used sketch shows); ASM-INSERT-PENDING-INSTANCE-LISTED; the runner INSERT_FIXED, sketch_point plane, assembly camera.
+  Mac green: ps102 (hover 175, render), ps105 (ops studio::, e2e a_fillet_moved_above_its_extrude, list_), ps107 (matrix).
+  List row "folders / a selected folder's menu starts with the sketch hide items" retired (live 11-28 supersedes
+  list-1119 p6; interaction-feel.md row annotated).
+- After the land: ask qa (roster id) to retake asm-standard-content-edit-instance; report to the lead ≤5 lines.
+- NEXT 1: fill the matrix's L cells from live/psui/hover-matrix-1128 (index.md, takes/ana14.txt). Notes in
+  /root/psui-scratch/next-items.md: *-mid-* takes are edge midpoints (use the off-mid retakes); region from Bottom; Make
+  transparent… = mode dialog (unticked: hover misses Part 1, clicks select the Front plane behind; ticked: as opaque);
+  rolled back / editing Fillet 1: Part 1 not dimmed; field pick = selected; part-sel-hover-1128: hovering a selected
+  part changes nothing (tint #f2b648 kept), its Parts row hover only the row, Part 1's row lights Part 1 (#ffc685).
+- NEXT 2: live batch 13 (510ce73fc3) view takes: runner `wheel` step (dy ±120, times; 3 notches = ×0.841 / ×1.189 about
+  the pointer), view-cube corner/outline/arrow/roll px cells, right-drag rotate rates, middle / Ctrl+right pan, 3 px
+  right-drag = menu, cube current face -> opposite, n twice = back, Esc keeps a PS selection (Space clears), Delete on a
+  face deletes its feature. Details in next-items.md.
+- EXTRUDE-CHIP-FACES-OF-SKETCH: live start artefact (annotated in TICKETS); live re-points spline-parts + 5 retakes.
+- ASM-INSERT-EMPTY-PLACEMENT (P3): live's anchor ~1.1 mm +x on spline-part (loose B-spline box?), REQUESTS 13:0x.
+- Open rows waiting on live: Apply export rules (05:3x/06:0x), Realign retake (09:3x), SKETCH-DIM-CIRCLE-RIM-TOP
+  (11-27 20:4x), SECTION-VIEW-EDGE-PIXEL-SIDE. PICK-FACE-OVER-NEAR-EDGE needs renderer depth, P3.
 - Section view (fd74228711): dialog fields are ui-script `field:` targets; a Parts list row goes into Items when
   active (selected till ✓), ignored with Section planes active; T1 a_part_row_goes_into_the_section_dialogs_items_field.
   ps78: section-view-exclude-part, -include-tab-part 7/8 (s2 hint: live 09:2x: a pick within ~0.6 s keeps it; a take race); SECTION-VIEW-NEXT-FIELD ticked.
