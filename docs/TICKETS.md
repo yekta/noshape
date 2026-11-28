@@ -5,6 +5,24 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 11-28 22:2x: depth batch 13 (keyboard and view, live 510ce73fc3, 71 takes, green dcb1b9ffb)
+
+suites/uipdep13-1128 (steps.txt): 52/71, 838/918 states. Not filed: sketch-key-a s7-11 (the 3-point arc's third click lands
+0.6 mm apart, the 2 px ruling 91aa2f2139); the right-drags (live turns 57-69 deg for the same 100 px across its takes, ours
+62-64; 200 px live 114, ours 128 = 0.64 deg/px, inside live's 0.57-0.69); the 5 view-wheel-* "match" only because our runner
+has no `wheel` step yet (not counted as verified).
+
+- [ ] P2 **VIEW-CUBE-OUTLINE-TURNS-TO-HIDDEN-FACE (psui)** (view-cube-left-outline s6-9, view-cube-lower-outline s6-9: a click on the isometric cube's outline at live's pixel (1805, 150) / (1830, 195)): live turns to the hidden face next to that outline (camera direction [1, 0, 0] / [0, 0, 1], 116-120 deg); ours turns 60-76 deg as an arrow or corner would ([0.75, 0.433, -0.5] / [-0.433, 0.75, 0.5]).
+- [ ] P2 **VIEW-CUBE-FACE-TWICE-OPPOSITE (psui)** (view-cube-same-face-twice s3-6): the cube's Top clicked when the view is already Top turns live to the opposite face (Bottom, direction [0, 0, 1]); ours stays on Top ([0, 0, -1]).
+- [ ] P2 **SKETCH-CTRL-CLICK-CONTEXT-MENU (psui)** (sketch-shift-mod-click s23-28): in a sketch with two lines selected, Ctrl+click on one opens the context menu in live (15 rows from "Confirm Sketch 1" to "Delete 2 sketch entities"), both stay selected; ours opens no menu and drops the whole selection (0, then 1 after the next Shift+click; live 2).
+- [ ] P3 **MEASURE-SKETCH-READOUT-WITH-PLANE (psui)** (sketch-key-l-twice s12-17, esc-sketch-click-empty s22-24): in a sketch, the origin point selected alone reads "Point" X/Y/Z 0.000 in live, ours no readout; origin + the sketch plane (the empty click adds it) reads "Min dist 0.000", ours none; a line + the sketch plane reads "Parallel dist 0.000", ours "Length 30.227" (the plane ignored).
+- [ ] P3 **FL-ORIGIN-ROW-SELECTION-KIND (psui)** (esc-ps-face-and-row s2-7): a face, then Shift+click on Extrude 1's row selects the same 7 items in both, but live's Origin item is the feature (kind FEATURE, "Origin") and ours' the origin point (VERTEX owned by Origin).
+- [ ] P2 **SKETCH-UNDO-IN-LINE-TOOL-LEAVES-TOOL (skasm)** (sketch-undo-in-line-tool s8-14): two chained lines, then mod+Z with the Line tool on: both undo the last line, live also leaves the tool (tool null), ours stays in Line.
+- [ ] P2 **SKETCH-CLICK-DIMENSIONED-LINE (skasm)** (sketch-delete-key-dimensioned s17-21): a 30 mm line with a dimension placed below it (15, -8), Esc Esc, a click on the line's middle (15, 0): live selects the line and Delete removes it with its dimension; ours selects nothing and Delete removes only the dimension (the line stays, COINCIDENT + HORIZONTAL). Maybe the same pick as SKETCH-FIXED-LINE-DIMENSION-MIDPOINT.
+- [ ] P3 **SKETCH-LINE-ABOVE-ORIGIN-VERTICAL (skasm)** (ps-undo-redo-keys s6-8): l, a line from (0, 30) to (30, 30): live COINCIDENT x2; ours adds VERTICAL (3 constraints). Kin of SKETCH-LINE-CHAIN-INFERENCE-AT-ORIGIN.
+- [ ] P3 **SKETCH-TANGENT-ARC-START-SELECTS-LINE (skasm)** (sketch-key-t-after-line s10): after a line, t and a click at its end: live has the line selected while the arc starts; ours selects nothing (they agree again at the next click).
+- [ ] P3 **DRW-VIEW-CLICK-PICKS-EDGE (lead, drawings)** (esc-drawing-view s3): a click on the Front view: live selects an edge of the view (kind EDGE, owner Front), ours the view itself (VIEW). Check first that both click the same pixel of the view.
+
 ## qa 11-28 20:2x: reruns of batches 8-10 (27 takes, green f132d1864), psui's fixes (27 takes, dcb1b9ffb), batch 12 (16 takes, dcb1b9ffb)
 
 suites/uipre8910b-1128, uipps785-1128, uipdep12-1128 (steps*.txt). Batches 8-10: 7/27; psui's: 19 sketch-used match but for the 2 px click
