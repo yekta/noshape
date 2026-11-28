@@ -35,17 +35,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 20:4x (start here)
-- QUEUED 56c830c8 (18:4x, carries 1f32cb58): feature list fixes, cube fixes, hover matrix cells, tickets. Lead reports
-  lands; never poll.
-- LANDING (20:4x): 4578d9e50e assembly hover matrix: the 6 ? cells tested (61 =, 0 ?, 0 ✗, 37 L, 14 – of 112,
-  docs/parity/assembly-hover-matrix.md) and the B-spline face menu fix (View normal to on planar faces only, Section
-  view… on planar or cylinder faces; assembly standard::cylinder_face). Mac ps126/ps129 clippy + hover_matrix_tests
-  28/28 + suppressed_text_tests; vibe2 ps127 asm-rmb-spline-face + asm-face-menu* + asm-section-view-* 9/9, 37/37.
-  With 802c6c9a5c (matrix scored, skasm mate-solving rows ASM-MATE-FIRST-PICK-MOVES, ASM-FASTENED-EDGE-ORIENTATION,
-  ASM-INSERT-TWO-CLICKS-ONE-INSTANCE; UIP-ASM-INSTANCE-ORDER psui P3 run.py).
-- The 37 L cells: asked live in one batch, REQUESTS "psui 11-28 19:1x" (files to live/psui/asm-hover-matrix-1128/).
-  When answered: score them (a GPU cell per new = in assembly_hover_matrix_tests; matrix_of(start, take_camera)).
+## STATE 11-28 21:2x (start here)
+- P0s from the lead (21:1x), fixed forward in one land with the matrix work (6bf5b43c FAILED: render
+  overlay::cube_hover_map::the_cube_hover_map_matches_live; 1f32cb58/40b16463 superseded):
+  1. Cube: 004b8f066d's "frame on top skips the corner" also hit the silhouette frames (live's hover map: corners there).
+     Now only when the nearest cube edge is an inner one (between two near faces): overlay.rs nearest_edge_is_inner.
+  2. Windows CI: sketch_box_feel_tests sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live lost its FIRST plain click
+     (click A: [], every row one behind; the Ctrl+click menu assert passed). The test now waits until line A is the
+     sketch hover before clicking (Windows' software GPU slow to draw the new rectangle's pick). Check main CI
+     (gh run list --workflow ci.yml --branch main) after it lands; if Windows still fails, read the rows.
+  ps130 (20:4x): the new list Row read Null (the configuration state needs its panel open): fixed in the test
+  (right_panel = Configurations), recheck in ps132.
+  Mac run ps132 (/root/psui-scratch/resp/ps132.sh: clippy render/app-core/part-studio-ui, render --lib, app-core
+  view_cube, part-studio-ui sketch_clicks_toggle + ::list:: + config). Then land by ~02:30 UTC (the 05:00 cut), report to the lead.
+- In the same land: CONFIG-SUPPRESSION-COLUMN-UNSUPPRESSED fix (config_panel.rs cell shown = !stored for
+  SUPPRESSED_PARAM, label "Unsuppressed"; ui_script.rs header + values; list_feel_tests Row "configuration / a
+  suppression column reads Unsuppressed"); tick the TICKETS row after it passes (ps130/ps132).
+- Assembly hover matrix (4578d9e50e, in this land): 61 =, 0 ?, 0 ✗, 37 L. Live answered the L batch:
+  live/psui/asm-hover-matrix-1128/index.md (35 of 37; 2 spline cells n/a). NEXT: run the probe
+  hover_matrix_tests::live_1128_cells_probe (UNCOMMITTED in assembly_hover_matrix_tests.rs: live_1128 start with Sub
+  via ops, matrix_at, Matrix::look; /root/psui-scratch/resp/ps131.sh prints `CELL …` lines), compare each with live's
+  index (s1a…s8b), score the L cells in docs/parity/assembly-hover-matrix.md, turn the probe into assertions, fix ✗s.
+  Note live's s7e2 (a picked fixed part loses its fill under the hover; Sub keeps it) and s8a (hidden part selected
+  from its row: pale #ffdfa5 ghost; suppressed: nothing).
+- SKETCH-USED-RELATED-ROW-HIGHLIGHT (P2): the ticket's "[20,-6,10] used edge" is really the Dimension tool's 2nd pick
+  of a model FACE (live sel FACE JHC; Extrude 1 related). Ours: related_features (behaviors.rs ~1474) lights the
+  sketch for dim picks but not a picked model face's feature: check what ours picks there, then add it.
 - New rows from qa (20:2x, 20:4x), after the matrix: P2 SKETCH-USED-RELATED-ROW-HIGHLIGHT (a used edge clicked in
   Sketch 2 marks Extrude 1's row related in live), P2 CONFIG-SUPPRESSION-COLUMN-UNSUPPRESSED (live column "Extrude 2 ›
   Unsuppressed", boxes checked = unsuppressed; ours "Suppressed", inverted), P3 SKETCH-TEXT-GEOMETRY-STATE,
