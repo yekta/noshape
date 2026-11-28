@@ -35,24 +35,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 12:5x (start here)
-- 3ff853aa LANDED (main 3a9f10842e..4bd4ec52d9). QUEUED now (12:3x, rebased on main): Ctrl+click beside an open menu
-  reopens it there (os_menu dismisses and lets the press through; the sketch menu and a Ctrl+press take the used curve
-  under the cursor via `used_curve_under_cursor`); used spline menu without Insert spline points; line + spline
-  "Intersection angle"; ui-parity Variable table tables (hook variable_table_state); Extrude… from a sketch with only
-  curves selected = Surface with those curves (`selected_sketch_curves`, start_feature; live ctrl-multiselect s85);
-  ui-parity reports the renamed Variable's "Update all references" box (`update_references_shown`). Five qa rows ticked.
-  Mac ps91 (614 sketch ui tests) + ps92 green. Lead reports; never poll.
-- ps90 replay: ctrl-multiselect s83-84 match; s82 rows differ only because ours used an arc at s62 where live used a
-  point (sketch geometry); s85 fixed after ps90 (not replayed yet: next replay batch). vs-ps-variable-table-after-edit
-  step 1: live's "Where used" panel is stale live state: told qa/live (12:3x).
-- NOT LANDED (local, after 78597aed): 08eee01650 runner: INSERT_FIXED without the search box (live's runner types the
-  studio name there) -> ASM-INSERT-PANEL-PART-LIST + ASM-INSERT-DIALOG-LIST ticked (re-scored ps90 / qa uipfix4-1127);
-  ddf238b940 + 2ad19851fd: new P3 ASM-INSERT-EMPTY-PLACEMENT (anchor = box centre on the plane through the origin on both
-  sides; the cameras differ; next: report the assembly camera, checking a full asm batch's effect first).
-- RUNNING ps93 (vibe2 replay: ctrl-multiselect s85, var-rename-used-variable s16-18, the three asm-insert takes);
-  /root/psui-scratch/resp/ps93.log, JSONs vibe2:tmp/psui/ps93/a.
-- Then: Apply export rules (waits REQUESTS 05:3x), Realign retake (REQUESTS 09:3x), PICK-FACE-OVER-NEAR-EDGE (P3).
+## STATE 11-28 13:1x (start here)
+- QUEUED 78597aed (12:3x; lead reports, never poll): Ctrl+click beside an open menu reopens it there
+  (`used_curve_under_cursor`); used spline menu without Insert spline points; line + spline "Intersection angle"; Variable
+  tables (hook variable_table_state); Extrude… from a sketch with only curves selected = Surface with those curves
+  (`selected_sketch_curves`); the renamed Variable's "Update all references" box (`update_references_shown`).
+- NOT LANDED (local, land after 78597aed's result; tree clean): 08eee01650 runner INSERT_FIXED (no search box);
+  ddf238b940 + 2ad19851fd tickets; 9268b12898 ui-parity: a `sketch_point` after ✓ uses the closed sketch's plane
+  (`ui.last_sketch_frame`, set in leave_sketch; ctrl-multiselect s87) + the assembly reports `camera` (shared
+  `Viewport::ui_camera_state`, app-core; Mac ps95 clippy + assembly-ui ui_ tests green, ps94 green); df66fa9907 tickets
+  (ASM-INSERT-EMPTY-PLACEMENT narrowed, SKETCH-USED-CURVES-NOT-SELECTABLE ticked, 2 duplicate ASM-DIALOG-FOCUS rows dropped).
+- ps93/ps96 replays: var-rename-used-variable match (23); ctrl-multiselect 31/90: s85-87 match; the rest is skasm's
+  SKETCH-USE-ARC-AS-MIDPOINT-POINT (s62 arc Used as a point) and the free-click spline's end derivatives at s13
+  (17.83 vs 18.12: points within 2 px, derivatives not covered by click_placed_points).
+- ASM-INSERT-EMPTY-PLACEMENT (P3): both sides click (1560, 960) (ps97 app log). config-large: same local anchor within
+  0.2 mm, rest = live's lane graphics 1292 px wide. spline-part: identical cameras, live's anchor ~1.1 mm further +x than
+  our tight mesh box centre (a loose B-spline box?). Asked REQUESTS "psui 11-28 13:0x" (evBox3d tight/not).
+- All other open rows wait on live: Apply export rules (05:3x/06:0x), Realign retake (09:3x), SKETCH-DIM-CIRCLE-RIM-TOP
+  (11-27 20:4x), SECTION-VIEW-EDGE-PIXEL-SIDE (live's rule), box (13:0x). PICK-FACE-OVER-NEAR-EDGE: a pixel-neighbourhood
+  filter can't tell the 1.3 px biased tip from a real edge; needs depth (renderer), P3.
 - Section view (fd74228711): dialog fields are ui-script `field:` targets; a Parts list row goes into Items when
   active (selected till ✓), ignored with Section planes active; T1 a_part_row_goes_into_the_section_dialogs_items_field.
   ps78: section-view-exclude-part, -include-tab-part 7/8 (s2 hint: live 09:2x: a pick within ~0.6 s keeps it; a take race); SECTION-VIEW-NEXT-FIELD ticked.
