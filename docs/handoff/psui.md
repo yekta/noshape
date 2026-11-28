@@ -54,7 +54,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - View cube (11adcc6f22): gap along a near edge → the hidden face behind (cube_hit: corner reach yields to a far frame);
   the face in view → its opposite (view_cube.rs act). ps118 unit + clippy green (Mac), ps119 11/11 takes 89/89 (vibe2).
 - Batch 13 view: right-drag takes wait on live's held retakes (REQUESTS "psui 11-28 16:4x"); all else matches.
-- LANDING 11adcc6f22 + 907fbf0c53 + this handoff (17:5x).
+- LANDING 11adcc6f22 + 907fbf0c53 + eb34f843b0 (TICKETS: main's stale open EXTRUDE-CHIP-FACES-OF-SKETCH copy dropped) + this handoff (17:5x).
 - NEXT: /root/psui-scratch/resp/ps121.sh on vibe2 (15 PS keyboard takes of batch 13: esc-ps-*, space-ps-*,
   space-clears-selection, ps-*); qa's uipdep13 output on vibex8 is pruned. Diff, fix, land.
 - Live still to answer: asm-mate-connector-realign retake.
