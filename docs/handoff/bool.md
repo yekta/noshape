@@ -86,6 +86,18 @@ Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 
   snap past the inputs' 1e-7; ours keeps both lines and a 2.5 um step. Asked lead "decision needed: chase a 2.5 um
   snap?" (proposed: park). Probes (never commit): bool-fb brep_replay.rs probe_case_topo (PROBE_SWAP, PROBE_RAW),
   probe_case_args; case copies Mac ~/noshape-host/bool-keep/gam-rec, vibex7 ~/tmp/bool/gam-rec (700).
+- MODELS LIST (lead 11-28 13:5x, qa report vibex8 ~/tmp/qa/report.json 12:02, copy /root/bool-scratch/qa1128/report.json):
+  fix from the top, each with a gate: (1) c2-genesis-trunk-hanger #20 snap-holes (20/73), (2) c2-fan-blade-sweep #48
+  Boolean 2 (56/139/84 vs live 56/143/88), (3) cf-surface-pattern #36 (129/386/259 vs 131/387/258; check it's a merge).
+- GENESIS (1) IN FLIGHT, worktree bool-ell (branch bool-ell off b5d792e8b4, UNCOMMITTED): snap ends are planes 6.3e-4 rad
+  off square on 0.2 mm rounds; live ELLIPSE, OCCT circle (IntAna_QuadQuadGeo: circle while sin < Tol/r, Tol 2e-7); ours
+  declined ("an ellipse unlike OCCT's sections", case 4adec551d505cd00, cut 1 obj 13 tools) -> OCCT. Fix in
+  rust_boolean.cpp ellipse_edge: OCCT circle of our centre + minor radius -> our Geom_Ellipse, EllEdge.own -> pcurves
+  projected (ellipse_pcurve). T1 brep_replay::brep_a_thin_rod_cut_nearly_square_ends_in_an_ellipse (not yet run).
+  Mac replay of genesis's 311 cases (rec Mac ~/noshape-host/bool-keep/gen-rec/rec, vibex7 ~/tmp/bool/gen/rec, binary Mac
+  kt-ell): 4adec taken, 0 differ from OCCT except 9876f8be757a99bf (unified 178 vs 179 edges) which is the same on the
+  old binary (not ours). Lead agreed: live's parity recording = the gate-exception capture. NEXT: T1 (fails without the
+  fix?), Mac kernel+brep tests, GCC 13, gate (vibex8/7), knurls, land; then (2) fan-blade.
 - ROW (a) RIB FACES (11-28 13:20; vertex (4) group parked P3 by lead: ADD ITS TICKETS.md P3 ROW once cd6d8c4e lands,
   numbers above). Live KIGH/KIKH (rib sides, planes y -29.5329/-35.5329, 8 edges) 243.6363 vs ours 243.658901 (centroid
   z +0.0057). OURS IS EXACT: the rib's inner arc (r 12.125, centre (-251.6942, 282.8664)) lies wholly inside the sheet's
