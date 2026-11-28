@@ -86,18 +86,14 @@ Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 
   snap past the inputs' 1e-7; ours keeps both lines and a 2.5 um step. Asked lead "decision needed: chase a 2.5 um
   snap?" (proposed: park). Probes (never commit): bool-fb brep_replay.rs probe_case_topo (PROBE_SWAP, PROBE_RAW),
   probe_case_args; case copies Mac ~/noshape-host/bool-keep/gam-rec, vibex7 ~/tmp/bool/gam-rec (700).
-- ROW (a) RIB FACES (11-28 13:4x; vertex (4) group parked P3 by lead: ADD ITS TICKETS.md P3 ROW once cd6d8c4e lands,
-  numbers above). Remaining unmatched (score: /root/bool-scratch/gamma-score.py on gamma-topo-before.txt): live KIGH/KIKH
-  planes y -29.5329/-35.5329 (rib sides, x -265.02..-230.69, z 120.27..296.19, 8 edges) 243.6363 vs ours 243.6589
-  (+0.0226 mm2 each, ours' centroid z +0.0057). Input: tool arg 12 (1.2 mm rib) face 244.306060: outer arc r 13.325 and
-  inner arc r 12.125, both centred (x -251.6942, z 282.8664), inner arc (-263.8192,282.8664)->(-251.6942,294.9914). Tool
-  arg 3 (1.2 mm sheet, y -206.53..-26.53) bend: outer cylinder r 12 centred (x -251.8192, z 282.9914) (plate x -263.82..
-  -262.62, flange z 293.79..294.99), i.e. not concentric with the rib's arc: they cross. Ours' result face takes arg 3's
-  r 12 arc as its inner edge (area 243.65890 = exact for that outline). NEXT: compute the exact area of arg 12's face
-  minus arg 3's solid (who is right: live 0.670 mm2 removed vs ours 0.647); if live, find where ours' trim misses the
-  sliver between the two arcs (likely a crossing of the two arcs near the ends). Probe: bool-fb brep_replay.rs
-  probe_case_args PROBE_EDGES (uncommitted), Mac script /root/bool-scratch/mac-args.sh (binary Mac
-  ~/noshape-host/bool-keep/kt-probe), vibex7 ~/tmp/bool/kt-gv3 (older, no PROBE_EDGES).
+- ROW (a) RIB FACES (11-28 13:20; vertex (4) group parked P3 by lead: ADD ITS TICKETS.md P3 ROW once cd6d8c4e lands,
+  numbers above). Live KIGH/KIKH (rib sides, planes y -29.5329/-35.5329, 8 edges) 243.6363 vs ours 243.658901 (centroid
+  z +0.0057). OURS IS EXACT: the rib's inner arc (r 12.125, centre (-251.6942, 282.8664)) lies wholly inside the sheet's
+  r 12 arc (centre (-251.8192, 282.9914)), so the face is the rib's 244.306060 less the 0.647159 crescent
+  (/root/bool-scratch/rib-area.py); ours' 8 edges = that outline. Live's 0.0226 extra (= a 1.2 um strip along the bend)
+  is unexplained with the same edge count: capture requested (REQUESTS.md "BOOL-GAMMA-RIB", P3, -> rib-edges.json);
+  NO FIX until it answers. Probe: bool-fb brep_replay.rs probe_case_args PROBE_EDGES (uncommitted), Mac
+  ~/noshape-host/bool-keep/kt-probe (script /root/bool-scratch/mac-args.sh).
 - MAC (DECISIONS 11-28): kernel + brep crate tests once on the Mac (NOSHAPE_RB_HOST=mac, one 6-job slot shared with skasm)
   before land.sh. Main c2650a9a12 on the Mac: surfacing::a_g2_fill_of_a_hole_in_a_sphere_follows_the_sphere fails (5.836 %
   off; not ours), the rest pass. Worktree bool-main (detached at main) for Mac main checks.
