@@ -8,29 +8,28 @@ live/REQUESTS.md); `–` doesn't apply. The sketch kinds are skasm's: docs/parit
 |---|---|---|---|---|---|---|---|---|---|
 | face, planar | = | = | = | = | = | = | = | = | = |
 | face, curved | = | = | = | = | = | = | = | = | = |
-| face, B-spline | = | = | = | = | = | = | = | = | ? |
+| face, B-spline | = | = | = | = | = | = | = | = | = |
 | edge, line | = | = | = | = | = | = | = | = | = |
 | edge, arc/circle | = | = | = | = | = | = | = | = | = |
-| edge, spline | = | = | = | = | = | = | = | L | ? |
+| edge, spline | = | = | = | = | = | = | = | L | = |
 | edge, silhouette | = | = | = | = | = | = | = | L | L |
 | vertex | = | = | = | = | = | ✗ | = | = | = |
-| part | = | = | = | = | ? | = | = | = | = |
+| part | = | = | = | = | = | = | = | = | = |
 | plane | = | = | = | = | = | = | L | = | L |
 | origin | = | = | = | = | = | ? | = | – | L |
 | mate connector | = | = | = | = | = | = | = | – | L |
-| sketch region | = | = | = | = | = | ? | = | – | L |
+| sketch region | = | = | = | = | = | ✗ | = | – | L |
 
-Score (11-28 16:10 UTC): 100 =, 5 ?, 1 ✗, 8 L of 114. "multi" is hovered with another entity selected (live's
+Score (11-28 17:37 UTC): 103 =, 1 ?, 2 ✗, 8 L of 114. "multi" is hovered with another entity selected (live's
 `-hovered-other-selected`). Fixed on 11-28: with anything selected, a hovered cylinder's hidden bottom-circle half showed
 through the part (live shows only selected edges through the part); hover over a part made transparent (Make
-transparent…, Select transparent geometry unticked) lit it (live: hover passes through it, 0 px). The ✗: a vertex
+transparent…, Select transparent geometry unticked) lit it (live: hover passes through it, 0 px). The ✗s: a vertex
 picked in Plane's field draws red while the Plane errors, live amber (core's faulty-parameter blame, TICKETS
-PLANE-PICKED-VERTEX-RED). `?`: live recorded, ours untested: a rolled-back B-spline face / spline edge (live: the sharp
-top edge at its midpoint only; rolled back nothing dims), a part hovered from its Parts row with another part selected
-(live part-sel-hover-1128: it lights ~1300 px #ffc685, the selected part's tint stays), a region picked in Extrude's
-field from Bottom (live: crop mean #768289), the origin picked in Plane's field (live #f7a40c; our studios put a
-block corner on the origin, which takes the click, where live's start has it filleted). `L` left: hidden/transparent spline edge and silhouette, rolled-back
-silhouette, plane, origin, connector, region; a plane in a field.
+PLANE-PICKED-VERTEX-RED); a region picked in Extrude's field, seen from Bottom on Part 1's bottom, takes our warm
+selected tint (crop mean #91acbd → #a5a791) where live darkens it to a flat grey (#93aec0 → #758289; TICKETS
+PS-REGION-FIELD-PICKED-TINT). `?`: the origin picked in Plane's field (live #f7a40c; our studios put a block corner on
+the origin, which takes the click, where live's start has it filleted). `L` left: hidden/transparent spline edge and
+silhouette, rolled-back silhouette, plane, origin, connector, region; a plane in a field.
 
 ## Live sources
 - live/psui/hover-matrix-1121/index.md batches 1, 3 and 5 (ps/*: face, edge, vertex, part, plane, origin, mate connector,
@@ -54,6 +53,6 @@ silhouette, plane, origin, connector, region; a plane in a field.
   (face_{curved,spline}_{selected_hovered,hovered_other_selected}), b3_origin_rest, b3_connector_rest, part_field_hovered,
   region_field_hovered, a_hidden_selected_faces_outline_shows_through_the_part, the combined_hover_* tests; 11-28:
   silhouette_hovered_other_selected, `field_hovered!` / `field_picked!` (Fillet's and Plane's fields), field_origin_*,
-  field_connector_*, `rolled_alike!`, transparent_hover_passes_through, transparent_selectable_hover_lights,
+  field_connector_*, `rolled_alike!`, rolled_spline_face_and_edge, part_row_hovered_other_selected, transparent_hover_passes_through, transparent_selectable_hover_lights,
   part_selected_hovered.
 - Crops dump with NOSHAPE_HOVER_MATRIX_DUMP=<dir> (`cell-<name>.ppm`, a round_alike pair's comparison `-like`).

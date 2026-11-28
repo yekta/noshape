@@ -3403,7 +3403,12 @@ fn sk_a_lines_menu_hides_other_sketches(cx: &mut TestAppContext) {
 /// The round kinds' start: live's matrix block, a cylinder r 10 at (70, 15) and a block closed by a fit spline through
 /// (130, 0), (140, 8), (141, 22), (130, 30), all 20 mm high, the camera on the cylinder.
 fn round_studio(cx: &mut TestAppContext) -> Matrix {
-    let start = serde_json::json!({ "units": "mm", "features": [
+    round_studio_then(cx, None)
+}
+
+/// The round studio with `then` after its three parts (a feature to roll back with the parts still above the bar).
+fn round_studio_then(cx: &mut TestAppContext, then: Option<serde_json::Value>) -> Matrix {
+    let mut start = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
         { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
         { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[70, 15], [80, 15]] }] },
@@ -3413,6 +3418,9 @@ fn round_studio(cx: &mut TestAppContext) -> Matrix {
         ] },
         { "type": "extrude", "name": "Extrude 3", "params": { "entities": ["Sketch 3 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } }
     ] });
+    if let Some(f) = then {
+        start["features"].as_array_mut().expect("features").push(f);
+    }
     let m = matrix_studio_from(cx, "hover-matrix-round", start);
     wait_until(cx, m.window, |cx| m.view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count() == 3);
     cx.update(|cx| {
@@ -3756,6 +3764,15 @@ fn round_rolled_cell(cx: &mut TestAppContext, target: [f64; 3], state: State) ->
     drive(cx, &m, target, state, [40., 15., 10.])
 }
 
+/// A round kind's cell with a sketch after Extrude 3 rolled back (the spline part above the bar).
+fn round_rolled_spline_cell(cx: &mut TestAppContext, target: [f64; 3], state: State) -> Vec<[u8; 3]> {
+    let sketch = serde_json::json!({ "type": "newSketch", "name": "Sketch 4", "plane": "Top", "shapes": [{ "circle": [[-40, -40], [-35, -40]] }] });
+    let m = round_studio_then(cx, Some(sketch));
+    cx.update(|cx| m.view.update(cx, |v, cx| v.set_rollback(Some(6), cx)));
+    m.pointer.frames(cx, &m.view);
+    drive(cx, &m, target, state, [40., 15., 10.])
+}
+
 // Rolled back (live hover-matrix-1128 §4, the bar above Fillet 2): the parts above the bar drawn as usual, not dimmed,
 // and their hover and selected looks as at the end of the list.
 macro_rules! rolled_alike {
@@ -3782,6 +3799,18 @@ rolled_alike! {
     rolled_edge_arc_hovered: ARC, State::Hovered;
     rolled_edge_arc_selected: ARC, State::Selected;
     rolled_vertex_hovered: VERTEX, State::Hovered;
+}
+
+// The spline part above the bar (live hover-matrix-1128 §4: rolled back nothing dims): as at the end of the list.
+#[gpui::test]
+fn rolled_spline_face_and_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let mut got = Vec::new();
+    for (name, target, state) in [("face hovered", SPLINE_FACE, State::Hovered), ("face selected", SPLINE_FACE, State::Selected), ("edge hovered", SPLINE_EDGE, State::Hovered), ("edge selected", SPLINE_EDGE, State::Selected)] {
+        let (a, b) = (round_rolled_spline_cell(cx, target, state), round_cell(cx, target, state));
+        got.push((name, alike(&a, &b)));
+    }
+    assert!(got.iter().all(|(_, same)| *same >= 0.97), "crop alike: {got:?}");
 }
 
 /// The three parts made transparent (Make transparent…), `select` its Select transparent geometry box, then `target`
@@ -4195,4 +4224,30 @@ b12_cells! {
     sk_used_selected_hovered: b12_used, false, B12::SelectedHovered => |c| { band_cell(B12::SelectedHovered, &c, 0x101112, USED.0, USED.1); }
     sk_used_multi: b12_used, false, B12::Multi => |c| { band_cell(B12::Multi, &c, 0x101112, USED.0, USED.1); }
     sk_used_over_defined: b12_used_over, false, B12::Rest => |c| { band_cell(B12::Rest, &c, 0x101112, USED.0, USED.1); assert!(!shows(&c.0, 0xcd0000, 3.0)); }
+}
+
+// Live part-sel-hover-1128 (c): with Part 2 selected, Part 1's Parts row hovered lights Part 1 in the viewport (~1300 px
+// of #ffc685 round it) while its faces keep their fill and Part 2 keeps its selected tint.
+#[gpui::test]
+fn part_row_hovered_other_selected(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = round_studio(cx);
+    let part = |cx: &mut TestAppContext, name: &str| cx.update(|cx| m.view.read(cx).display.bodies.iter().find(|b| b.name == name).map(|b| Reference::Body(b.id.clone())).expect(name));
+    let (block, cylinder) = (part(cx, "Part 1"), part(cx, "Part 2"));
+    m.view.update(cx, |v, cx| {
+        v.selection = vec![cylinder];
+        v.refresh_scene(false, cx);
+    });
+    m.park(cx);
+    let (top, face) = (m.screen(cx, [75., 15., 20.]), m.screen(cx, FACE));
+    let (tinted, fill) = (m.crop(cx, top), m.crop(cx, face));
+    let before = m.frame(cx).2;
+    m.view.update(cx, |v, cx| {
+        v.hover = Some(block);
+        v.refresh_scene(false, cx);
+    });
+    let after = m.frame(cx).2;
+    let lit = count(&after, 0xffc685) - count(&before, 0xffc685).min(count(&after, 0xffc685));
+    let (tint, face_fill) = (alike(&m.crop(cx, top), &tinted), alike(&near_centre(&m.crop(cx, face), 10.).collect::<Vec<_>>(), &near_centre(&fill, 10.).collect::<Vec<_>>()));
+    assert!(lit >= 300 && tint >= 0.99 && face_fill >= 0.99, "lit {lit} px, Part 2's tint {tint} alike, Part 1's fill {face_fill} alike");
 }
