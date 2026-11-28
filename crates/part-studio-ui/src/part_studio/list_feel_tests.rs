@@ -1387,19 +1387,6 @@ fn rows() -> Vec<Row> {
             let after = cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.folders.first().and_then(|fd| fd.after).and_then(|a| s.feature(a)).map(|f| f.name.clone())));
             expect((l.folders(cx), after), (vec![("New folder".to_string(), Vec::new(), true)], Some("Extrude 3".to_string())), "(folders (name, features, collapsed), listed after)")
         } },
-        Row { id: "folders / a selected folder's menu starts with the sketch hide items", live: "a new folder over Sketch 1 + Extrude 1: right-clicked unselected, Section view… first (ui-parity folder-rclick-menu); selected, Hide other sketches, Hide all sketches, then Section view… (live list-1119 p6)", gap: false, check: |l, cx| {
-            l.click(cx, "feature:Sketch 1", NONE);
-            l.click(cx, "feature:Extrude 1", SHIFT);
-            l.new_folder(cx, true);
-            l.right_click(cx, "folder:New folder");
-            let unselected: Vec<String> = l.menu(cx).into_iter().take(1).collect();
-            l.keys(cx, "escape");
-            l.click(cx, "folder:New folder", NONE);
-            l.right_click(cx, "folder:New folder");
-            let selected: Vec<String> = l.menu(cx).into_iter().take(3).collect();
-            l.keys(cx, "escape");
-            expect((unselected, selected), (names(&["Section view…"]), names(&["Hide other sketches", "Hide all sketches", "Section view…"])), "(the unselected folder's first row, the selected folder's first three)")
-        } },
         Row { id: "menu / Suppress and Unsuppress clear the selection", live: "Sketch 3 + Extrude 3 selected, right-click › Suppress: nothing selected; selected again, › Unsuppress: nothing selected (live fl-suppress-two-selected s4, s11; a selected folder's Suppress too: fl-folder-suppress-folder s10)", gap: false, check: |l, cx| {
             let mut after = Vec::new();
             for item in ["menu:Suppress", "menu:Unsuppress"] {
@@ -1415,7 +1402,7 @@ fn rows() -> Vec<Row> {
         Row { id: "double-click / a suppressed or rolled-back feature opens nothing", live: "Extrude 3 suppressed, double-clicked: no dialog, Extrude 3 selected, still after Escape; rolled back to Extrude 1, Extrude 2 double-clicked: no dialog, Extrude 2 selected (live fl-suppress-then-edit-suppressed s5-7, fl-rollback-dblclick-rolled-back-feature s3)", gap: false, check: |l, cx| {
             let menu_click = |cx: &mut TestAppContext, row: &str, item: &str| -> Result<(), String> {
                 l.right_click(cx, row);
-                let at = l.bounds(cx, item).ok_or(format!("no {item} on {row}"))?.center();
+                let at = l.bounds(cx, item).ok_or_else(|| format!("no {item} on {row}: {:?}", l.menu(cx)))?.center();
                 l.press(cx, at, MouseButton::Left, NONE, 1);
                 Ok(())
             };
@@ -1424,6 +1411,8 @@ fn rows() -> Vec<Row> {
             let suppressed = (l.editing(cx), l.selected(cx));
             l.keys(cx, "escape");
             let escaped = l.selected(cx);
+            // A right-click adds its row to the selection: Space first, as the rollback take starts from nothing.
+            l.keys(cx, "space");
             menu_click(cx, "feature:Extrude 1", "menu:Roll to here")?;
             l.double_click(cx, "feature:Extrude 2");
             let rolled = (l.editing(cx), l.selected(cx));
@@ -1469,12 +1458,16 @@ fn rows() -> Vec<Row> {
             let left = l.order(cx).into_iter().filter(|f| f == "Sketch 1" || f == "Extrude 1").count();
             expect((selected, first, l.folders(cx).len(), left), ((true, Vec::new()), names(&["Rename"]), 0, 0), "((folder selected, features selected), menu's first row, folders, Sketch 1 + Extrude 1 left)")
         } },
-        Row { id: "folders / the default name selects the folder too", live: "Sketch 1 + Extrude 1, New folder, Enter on the default name: the folder row alone selected, as with a typed name (live folder-default-1128)", gap: false, check: |l, cx| {
+        Row { id: "folders / the default name selects the folder too", live: "Sketch 1 + Extrude 1, New folder, Enter on the default name: the folder row alone selected, as with a typed name, its menu the folder's own (Rename first; live folder-default-1128, superseding list-1119 p6's features kept selected and their menu)", gap: false, check: |l, cx| {
             l.click(cx, "feature:Sketch 1", NONE);
             l.click(cx, "feature:Extrude 1", SHIFT);
             l.new_folder(cx, true);
             let folder = cx.update(|cx| l.view.read(cx).ui.selected_folder.is_some());
-            expect((folder, l.selected(cx)), (true, Vec::new()), "(folder selected, features selected)")
+            let selected = (folder, l.selected(cx));
+            l.right_click(cx, "folder:New folder");
+            let first: Vec<String> = l.menu(cx).into_iter().take(1).collect();
+            l.keys(cx, "escape");
+            expect((selected, first), ((true, Vec::new()), names(&["Rename"])), "((folder selected, features selected), menu's first row)")
         } },
         Row { id: "folders / selected features and a part", live: "the features only (Extrude 1 + Part 2: Extrude 1), collapsed", gap: false, check: |l, cx| {
             l.click(cx, "feature:Extrude 1", NONE);
