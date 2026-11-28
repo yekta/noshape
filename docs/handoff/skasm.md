@@ -3,7 +3,14 @@
 Updated 2026-11-28 21:27 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
-## NOW (11-28 21:27 UTC): QUEUED df37fbbf = land10 + batch 14 (reported to lead)
+## NOW (11-28 21:50 UTC): QUEUED 7d6cb6bc = land10 + batch 14 (df37fbbf) + qa P3 LINE-CHAIN-INFERENCE-AT-ORIGIN
+P3: inference.rs: a line along an arc's end tangent, in line with a woken point/origin, gets a priority-1 TANGENT +
+alignment (nearer of it and HORIZONTAL+alignment wins; not the anchor itself). Tests: inference a_line_along_an_arcs_tangent_
+in_line_with_a_point_takes_both, scene a_line_along_an_arcs_tangent_above_the_origin_stays_tangent. Mac: sketch, scene 287/0,
+ps-ui line 129/0, clippy. sketch-delete-key-dimensioned s16 (live selects the line, ours nothing): headless ps-ui
+a_dimensioned_line_clicked_after_the_tool_is_selected PASSES -> replay-only; check with uipdbg next.
+Replay rep15 (22 asm mate takes, /root/skasm-scratch/rep15.txt) queued in vibex8's slot -> /root/tmp/skasm/rep15.log.
+## (earlier) land10 + batch 14
 land10: batch 12 hover cells, extra VERTICAL, mate preview rule (editing / Fastened / onto a fixed instance -> hidden
 until OK; Slider/Revolute move at the 2nd pick = live slider-fillet-1128 timing), Insert copy listing, batch 13 fixes.
 batch 14: implicit.rs edge_x (curved edge point X away from the centre of curvature, binormal where straight) +
