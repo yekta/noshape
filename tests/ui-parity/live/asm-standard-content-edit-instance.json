@@ -1,19 +1,23 @@
 {
  "scenario": "asm-standard-content-edit-instance",
- "recorded": "2026-11-09T19:41:18.374Z",
+ "recorded": "2026-11-28T22:51:41.942Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-08.5 0a4d2573 + live2 2026-11-09.1"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-28.13"
  },
  "live": {
-  "document": "5337f675c06cff98a9e89387",
-  "workspace": "43a8565f5c2f4c8c1459dc4f",
-  "element": "15f2672e9a9e02524c4a326d",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "d0e95ed6957b59aaf5d601e9",
   "start": "two-blocks",
-  "startElement": "fbd9c2146a18cf5cba6d5b3a",
-  "runner": "live2 .nstate-uip-3.json"
+  "startElement": "30e13e13ac6a0443bcc154be",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -134,7 +138,34 @@
    ],
    "mates": []
   },
-  "drawing": null
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    36.83,
+    25.49,
+    6.34
+   ],
+   "eye_mm": [
+    63.812,
+    -21.243,
+    37.495
+   ],
+   "width_mm": 93.746,
+   "height_mm": 64.287,
+   "mmPerPixel": 0.072559,
+   "orthographic": true
+  },
+  "measure": null
  },
  "steps": [
   {
@@ -146,8 +177,12 @@
     }
    },
    "ok": true,
+   "ti": 27160,
+   "tmove": 27212,
+   "moves": 1,
+   "tdown": 27524,
    "at": [
-    190,
+    571,
     58
    ],
    "state": {
@@ -161,7 +196,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity live2-3b",
+      "noshape ui parity lane4-1115",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -180,14 +215,21 @@
       "live2 2233 case r6",
       "live2 2233 case r10",
       "live2 2233 case r50",
+      "Part Studio 1",
+      "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
+      "start block Copy 2",
       "start block-broken",
-      "start block-fillet",
-      "start config-blocks",
-      "start empty Copy 1",
-      "start empty Copy 2"
+      "start block-fillet"
+     ],
+     "fields": [
+      {
+       "label": "Name: A \u2192 Z",
+       "kind": "input",
+       "value": ""
+      }
      ]
     },
     "dialogs": [],
@@ -195,7 +237,8 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity live2-3b / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Sketch audit 1969 / start block / start block Copy 1 / start block-broken / start",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
+      "inserted": 0,
       "inputs": [
        {
         "placeholder": "Search Part Studios",
@@ -316,9 +359,37 @@
      ],
      "mates": []
     },
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 93.746,
+     "height_mm": 64.287,
+     "mmPerPixel": 0.072559,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 40458
+   "t": 30183,
+   "te": 30183
   },
   {
    "step": 2,
@@ -329,8 +400,12 @@
     }
    },
    "ok": true,
+   "ti": 30183,
+   "tmove": 30230,
+   "moves": 1,
+   "tdown": 30552,
    "at": [
-    496,
+    877,
     135
    ],
    "state": {
@@ -350,16 +425,76 @@
       "Class",
       "Component",
       "Size",
-      "Head slot",
-      "[x] Head slot",
       "Length",
       "Thread length",
       "Material",
       "Finish",
       "Part number",
       "Description",
-      "Countersunk Bolt #10-24 x 0.25 Stainless Steel ",
+      "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel ",
       "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Bolts & screws"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex head bolts & screws"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex head bolt grade A & B ISO 4014"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Length",
+       "kind": "select",
+       "value": "100"
+      },
+      {
+       "label": "Thread length",
+       "kind": "select",
+       "value": "100"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel "
+      }
      ]
     },
     "dialogs": [],
@@ -367,19 +502,15 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM® / SAE / Category / Bolts & screws / Keys / Nuts / Pins & studs / Retaining rings / Washers / Class / Countersunk bolts / Hex bolts / Lag screws / Machine screws / Miniature screws / Round head bolts / Set screws (hex socket) / Set screws (slotted) / Set screws (square head) / Socket head screws ",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Cross recess head screws / Hex head bolts & screws / Self-tapping screws / Set screws (hex socket) / Set screws (slotted) / Slotted head screws / Socket head screws / Component / Hex bolt structural short grade C ISO 7",
       "inputs": [
-       {
-        "placeholder": null,
-        "value": true
-       },
        {
         "placeholder": null,
         "value": ""
        },
        {
         "placeholder": null,
-        "value": "Countersunk Bolt #10-24 x 0.25 Stainless Steel "
+        "value": "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel "
        }
       ]
      }
@@ -496,9 +627,37 @@
      ],
      "mates": []
     },
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 93.746,
+     "height_mm": 64.287,
+     "mmPerPixel": 0.072559,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 45305
+   "t": 33121,
+   "te": 33122
   },
   {
    "step": 3,
@@ -509,8 +668,12 @@
     }
    },
    "ok": true,
+   "ti": 33122,
+   "tmove": 33168,
+   "moves": 1,
+   "tdown": 33498,
    "at": [
-    355,
+    736,
     581
    ],
    "state": {
@@ -530,16 +693,76 @@
       "Class",
       "Component",
       "Size",
-      "Head slot",
-      "[x] Head slot",
       "Length",
       "Thread length",
       "Material",
       "Finish",
       "Part number",
       "Description",
-      "Countersunk Bolt #10-24 x 0.25 Stainless Steel ",
+      "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel ",
       "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Bolts & screws"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex head bolts & screws"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex head bolt grade A & B ISO 4014"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Length",
+       "kind": "select",
+       "value": "100"
+      },
+      {
+       "label": "Thread length",
+       "kind": "select",
+       "value": "100"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel "
+      }
      ]
     },
     "dialogs": [],
@@ -547,19 +770,15 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM® / SAE / Category / Bolts & screws / Keys / Nuts / Pins & studs / Retaining rings / Washers / Class / Countersunk bolts / Hex bolts / Lag screws / Machine screws / Miniature screws / Round head bolts / Set screws (hex socket) / Set screws (slotted) / Set screws (square head) / Socket head screws ",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Cross recess head screws / Hex head bolts & screws / Self-tapping screws / Set screws (hex socket) / Set screws (slotted) / Slotted head screws / Socket head screws / Component / Hex bolt structural short grade C ISO 7",
       "inputs": [
-       {
-        "placeholder": null,
-        "value": true
-       },
        {
         "placeholder": null,
         "value": ""
        },
        {
         "placeholder": null,
-        "value": "Countersunk Bolt #10-24 x 0.25 Stainless Steel "
+        "value": "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel "
        }
       ]
      }
@@ -571,7 +790,7 @@
       {
        "kind": "INSTANCE",
        "owner": null,
-       "id": "M0zgDhi/gWIcxevXt"
+       "id": "M6GiF0J4bNsC65/pf"
       }
      ]
     },
@@ -614,7 +833,7 @@
        "cls": "is-instance"
       },
       {
-       "name": "Countersunk Bolt #10-24 x 0.25 <1>",
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
        "state": "ok",
        "selected": true,
        "editing": false,
@@ -644,6 +863,28 @@
     "sketch": null,
     "assembly": {
      "instances": [
+      {
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
       {
        "name": "Part 2 <1>",
        "fixed": false,
@@ -691,9 +932,37 @@
      ],
      "mates": []
     },
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      70.718,
+      -33.205,
+      45.47
+     ],
+     "width_mm": 93.746,
+     "height_mm": 64.287,
+     "mmPerPixel": 0.072559,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 53095
+   "t": 36199,
+   "te": 36199
   },
   {
    "step": 4,
@@ -704,6 +973,10 @@
     }
    },
    "ok": true,
+   "ti": 36199,
+   "tmove": 36238,
+   "moves": 1,
+   "tdown": 36771,
    "at": [
     1560,
     960
@@ -725,16 +998,76 @@
       "Class",
       "Component",
       "Size",
-      "Head slot",
-      "[x] Head slot",
       "Length",
       "Thread length",
       "Material",
       "Finish",
       "Part number",
       "Description",
-      "Countersunk Bolt #10-24 x 0.25 Stainless Steel ",
+      "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel ",
       "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Bolts & screws"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex head bolts & screws"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex head bolt grade A & B ISO 4014"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Length",
+       "kind": "select",
+       "value": "100"
+      },
+      {
+       "label": "Thread length",
+       "kind": "select",
+       "value": "100"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel "
+      }
      ]
     },
     "dialogs": [],
@@ -742,19 +1075,15 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM® / SAE / Category / Bolts & screws / Keys / Nuts / Pins & studs / Retaining rings / Washers / Class / Countersunk bolts / Hex bolts / Lag screws / Machine screws / Miniature screws / Round head bolts / Set screws (hex socket) / Set screws (slotted) / Set screws (square head) / Socket head screws ",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Cross recess head screws / Hex head bolts & screws / Self-tapping screws / Set screws (hex socket) / Set screws (slotted) / Slotted head screws / Socket head screws / Component / Hex bolt structural short grade C ISO 7",
       "inputs": [
-       {
-        "placeholder": null,
-        "value": true
-       },
        {
         "placeholder": null,
         "value": ""
        },
        {
         "placeholder": null,
-        "value": "Countersunk Bolt #10-24 x 0.25 Stainless Steel "
+        "value": "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel "
        }
       ]
      }
@@ -803,7 +1132,7 @@
        "cls": "is-instance"
       },
       {
-       "name": "Countersunk Bolt #10-24 x 0.25 <1>",
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -833,6 +1162,28 @@
     "sketch": null,
     "assembly": {
      "instances": [
+      {
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        62.864222,
+        0,
+        1,
+        0,
+        22.046836,
+        0,
+        0,
+        1,
+        -21.371756,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
       {
        "name": "Part 2 <1>",
        "fixed": false,
@@ -880,9 +1231,37 @@
      ],
      "mates": []
     },
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      70.324,
+      -32.523,
+      45.016
+     ],
+     "width_mm": 93.746,
+     "height_mm": 64.287,
+     "mmPerPixel": 0.072559,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 62015
+   "t": 38813,
+   "te": 38813
   },
   {
    "step": 5,
@@ -893,8 +1272,12 @@
     }
    },
    "ok": true,
+   "ti": 38813,
+   "tmove": 38877,
+   "moves": 1,
+   "tdown": 39170,
    "at": [
-    504,
+    885,
     93
    ],
    "state": {
@@ -948,7 +1331,7 @@
        "cls": "is-instance"
       },
       {
-       "name": "Countersunk Bolt #10-24 x 0.25 <1>",
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -979,21 +1362,21 @@
     "assembly": {
      "instances": [
       {
-       "name": "Countersunk Bolt #10-24 x 0.25 <1>",
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
        "fixed": false,
        "transform": [
         1,
         0,
         0,
-        70.747398,
+        62.864222,
         0,
         1,
         0,
-        28.585119,
+        22.046836,
         0,
         0,
         1,
-        -13.102658,
+        -21.371756,
         0,
         0,
         0,
@@ -1047,21 +1430,53 @@
      ],
      "mates": []
     },
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      70.324,
+      -32.523,
+      45.016
+     ],
+     "width_mm": 93.746,
+     "height_mm": 64.287,
+     "mmPerPixel": 0.072559,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 67088
+   "t": 41206,
+   "te": 41206
   },
   {
    "step": 6,
    "do": {
     "do": "rclick",
     "on": {
-     "instance": "Countersunk"
+     "instance": "Hex head bolt"
     }
    },
    "ok": true,
+   "ti": 41206,
+   "tmove": 41548,
+   "moves": 1,
+   "tdown": 41851,
    "at": [
-    90,
+    471,
     261
    ],
    "state": {
@@ -1074,28 +1489,28 @@
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Properties…",
-      "Instance properties…",
+      "Properties\u2026",
+      "Instance properties\u2026",
       "Hide",
       "Hide other instances",
       "Hide all instances",
       "Show center of mass",
-      "Isolate…",
-      "Make transparent…",
+      "Isolate\u2026",
+      "Make transparent\u2026",
       "Suppress",
       "Dynamic suppression",
       "Fix",
       "Use best available tessellation",
-      "Replace instances…",
-      "Edit standard content instance…",
+      "Replace instances\u2026",
+      "Edit standard content instance\u2026",
       "Select instances with same configuration",
       "Select instances with same part and same configuration",
-      "Copy Countersunk Bolt #10-24 x 0.25 <1>",
+      "Copy Hex head bolt grade A & B M12x1.75 x 100 <1>",
       "Move to new subassembly",
-      "Export…",
+      "Export\u2026",
       "Add comment",
       "Zoom to selection",
-      "Add selection to folder…",
+      "Add selection to folder\u2026",
       "Expand",
       "Collapse",
       "Create empty subassembly",
@@ -1147,7 +1562,7 @@
        "cls": "is-instance"
       },
       {
-       "name": "Countersunk Bolt #10-24 x 0.25 <1>",
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1178,21 +1593,21 @@
     "assembly": {
      "instances": [
       {
-       "name": "Countersunk Bolt #10-24 x 0.25 <1>",
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
        "fixed": false,
        "transform": [
         1,
         0,
         0,
-        70.747398,
+        62.864222,
         0,
         1,
         0,
-        28.585119,
+        22.046836,
         0,
         0,
         1,
-        -13.102658,
+        -21.371756,
         0,
         0,
         0,
@@ -1246,21 +1661,53 @@
      ],
      "mates": []
     },
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      70.324,
+      -32.523,
+      45.016
+     ],
+     "width_mm": 93.746,
+     "height_mm": 64.287,
+     "mmPerPixel": 0.072559,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 72705
+   "t": 44060,
+   "te": 44061
   },
   {
    "step": 7,
    "do": {
     "do": "click",
     "on": {
-     "menu": "Edit standard content instance…"
+     "menu": "Edit standard content instance\u2026"
     }
    },
    "ok": true,
+   "ti": 44061,
+   "tmove": 44139,
+   "moves": 2,
+   "tdown": 45259,
    "at": [
-    225,
+    606,
     573
    ],
    "state": {
@@ -1276,16 +1723,71 @@
       "Class",
       "Component",
       "Size",
-      "Head slot",
-      "[x] Head slot",
       "Length",
       "Thread length",
       "Material",
       "Finish",
       "Part number",
       "Description",
-      "Countersunk Bolt #10-24 x 0.25 Stainless Steel ",
+      "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel ",
       "Update"
+     ],
+     "fields": [
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Bolts & screws"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex head bolts & screws"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex head bolt grade A & B ISO 4014"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Length",
+       "kind": "select",
+       "value": "100"
+      },
+      {
+       "label": "Thread length",
+       "kind": "select",
+       "value": "100"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel "
+      }
      ]
     },
     "dialogs": [],
@@ -1293,19 +1795,15 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Edit standard content",
-      "text": "Edit standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM® / SAE / Category / Bolts & screws / Keys / Nuts / Pins & studs / Retaining rings / Washers / Class / Countersunk bolts / Hex bolts / Lag screws / Machine screws / Miniature screws / Round head bolts / Set screws (hex socket) / Set screws (slotted) / Set screws (square head) / Socket head screws / Square head bolts / T-head bolts / Tapping screws / Component / Countersunk bolt / Countersunk square neck bolt / Size / #10-24 / #1",
+      "text": "Edit standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Cross recess head screws / Hex head bolts & screws / Self-tapping screws / Set screws (hex socket) / Set screws (slotted) / Slotted head screws / Socket head screws / Component / Hex bolt structural short grade C ISO 7412 / Hex flange bolt small ISO 4162 / Hex head bolt grade A & B ISO 4014 / Hex head bolt grade A & B fine pitch ISO 8765 / Hex head b",
       "inputs": [
-       {
-        "placeholder": null,
-        "value": true
-       },
        {
         "placeholder": null,
         "value": ""
        },
        {
         "placeholder": null,
-        "value": "Countersunk Bolt #10-24 x 0.25 Stainless Steel "
+        "value": "Hex head bolt grade A & B M12x1.75 x 100 Stainless Steel "
        }
       ]
      }
@@ -1354,7 +1852,7 @@
        "cls": "is-instance"
       },
       {
-       "name": "Countersunk Bolt #10-24 x 0.25 <1>",
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1385,21 +1883,21 @@
     "assembly": {
      "instances": [
       {
-       "name": "Countersunk Bolt #10-24 x 0.25 <1>",
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
        "fixed": false,
        "transform": [
         1,
         0,
         0,
-        70.747398,
+        62.864222,
         0,
         1,
         0,
-        28.585119,
+        22.046836,
         0,
         0,
         1,
-        -13.102658,
+        -21.371756,
         0,
         0,
         0,
@@ -1453,9 +1951,37 @@
      ],
      "mates": []
     },
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      70.324,
+      -32.523,
+      45.016
+     ],
+     "width_mm": 93.746,
+     "height_mm": 64.287,
+     "mmPerPixel": 0.072559,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 76656
+   "t": 47818,
+   "te": 47818
   },
   {
    "step": 8,
@@ -1464,14 +1990,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 47818,
    "pointer": {
     "at": [
-     225,
+     606,
      573
     ],
     "hover": [],
     "element": "div.ns-tree-root"
    },
+   "tdown": 47824,
    "state": {
     "focus": {
      "kind": "none"
@@ -1523,7 +2051,7 @@
        "cls": "is-instance"
       },
       {
-       "name": "Countersunk Bolt #10-24 x 0.25 <1>",
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1554,21 +2082,21 @@
     "assembly": {
      "instances": [
       {
-       "name": "Countersunk Bolt #10-24 x 0.25 <1>",
+       "name": "Hex head bolt grade A & B M12x1.75 x 100 <1>",
        "fixed": false,
        "transform": [
         1,
         0,
         0,
-        70.747398,
+        62.864222,
         0,
         1,
         0,
-        28.585119,
+        22.046836,
         0,
         0,
         1,
-        -13.102658,
+        -21.371756,
         0,
         0,
         0,
@@ -1622,9 +2150,38 @@
      ],
      "mates": []
     },
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      70.324,
+      -32.523,
+      45.016
+     ],
+     "width_mm": 93.746,
+     "height_mm": 64.287,
+     "mmPerPixel": 0.072559,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 80739
+   "t": 51335,
+   "te": 51335
   }
- ]
+ ],
+ "t0_epoch_ms": 1795906280613
 }

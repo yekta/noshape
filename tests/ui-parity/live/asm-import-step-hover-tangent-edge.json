@@ -1,6 +1,6 @@
 {
  "scenario": "asm-import-step-hover-tangent-edge",
- "recorded": "2026-11-27T23:55:58.773Z",
+ "recorded": "2026-11-28T22:28:28.965Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,15 +9,15 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-27.7"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-28.13"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "8b866b515c5097fb3f74ffbf",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "619970d49e13e63e6f681759",
   "start": "spline-fillet-asm",
-  "startElement": "4cc7f5c4bb654fbe3d052189",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "31d0399087613ead5fb4e013",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -101,7 +101,7 @@
   "assembly": {
    "instances": [
     {
-     "name": "Part 3 <1>",
+     "name": "Part 2 <1>",
      "fixed": false,
      "transform": [
       1,
@@ -123,7 +123,7 @@
      ]
     },
     {
-     "name": "Part 2 <1>",
+     "name": "Part 3 <1>",
      "fixed": false,
      "transform": [
       1,
@@ -191,9 +191,9 @@
     -24.463,
     43.476
    ],
-   "width_mm": 125.311,
-   "height_mm": 66.363,
-   "mmPerPixel": 0.074902,
+   "width_mm": 104.939,
+   "height_mm": 71.963,
+   "mmPerPixel": 0.081222,
    "orthographic": true
   },
   "measure": null
@@ -208,12 +208,12 @@
     }
    },
    "ok": true,
-   "ti": 27430,
-   "tmove": 27484,
+   "ti": 26380,
+   "tmove": 26436,
    "moves": 1,
-   "tdown": 27769,
+   "tdown": 26720,
    "at": [
-    57,
+    438,
     977
    ],
    "state": {
@@ -406,15 +406,15 @@
       -24.463,
       43.476
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 30151,
-   "te": 30152
+   "t": 28825,
+   "te": 28825
   },
   {
    "step": 2,
@@ -425,12 +425,12 @@
     }
    },
    "ok": true,
-   "ti": 30152,
-   "tmove": 30201,
+   "ti": 28825,
+   "tmove": 28878,
    "moves": 2,
-   "tdown": 31258,
+   "tdown": 29928,
    "at": [
-    144,
+    525,
     943
    ],
    "state": {
@@ -605,15 +605,15 @@
       -24.463,
       43.476
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 33653,
-   "te": 33653
+   "t": 31820,
+   "te": 31820
   },
   {
    "step": 3,
@@ -624,7 +624,7 @@
     ]
    },
    "ok": true,
-   "ti": 33653,
+   "ti": 31820,
    "via": "file chooser answered",
    "state": {
     "focus": {
@@ -829,15 +829,15 @@
       -24.463,
       43.476
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 38460,
-   "te": 38460
+   "t": 36196,
+   "te": 36196
   },
   {
    "step": 4,
@@ -848,10 +848,10 @@
     }
    },
    "ok": true,
-   "ti": 38460,
-   "tmove": 38490,
+   "ti": 36196,
+   "tmove": 36228,
    "moves": 1,
-   "tdown": 38792,
+   "tdown": 36520,
    "at": [
     1039,
     515
@@ -1028,15 +1028,15 @@
       -24.463,
       43.476
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 41584,
-   "te": 41584
+   "t": 38944,
+   "te": 38944
   },
   {
    "step": 5,
@@ -1044,7 +1044,7 @@
     "do": "wait"
    },
    "ok": true,
-   "ti": 41584,
+   "ti": 38944,
    "state": {
     "focus": {
      "kind": "none"
@@ -1217,15 +1217,15 @@
       -24.463,
       43.476
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 52218,
-   "te": 52218
+   "t": 52456,
+   "te": 52456
   },
   {
    "step": 6,
@@ -1236,12 +1236,12 @@
     }
    },
    "ok": true,
-   "ti": 52218,
-   "tmove": 52247,
+   "ti": 52456,
+   "tmove": 52480,
    "moves": 1,
-   "tdown": 52536,
+   "tdown": 52772,
    "at": [
-    190,
+    571,
     58
    ],
    "state": {
@@ -1255,7 +1255,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane2-1127",
+      "noshape ui parity lane4-1115",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -1275,11 +1275,11 @@
       "live2 2233 case r10",
       "live2 2233 case r50",
       "Part Studio 1",
-      "Part Studio 1 Copy 1",
       "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
+      "start block Copy 2",
       "start block-broken",
       "start block-fillet"
      ],
@@ -1296,7 +1296,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / q flat ops / Sketch audit 1969 / start b",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
       "inserted": 0,
       "inputs": [
        {
@@ -1471,15 +1471,15 @@
       -24.463,
       43.476
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 56302,
-   "te": 56302
+   "t": 55139,
+   "te": 55139
   },
   {
    "step": 7,
@@ -1489,7 +1489,7 @@
     "ms": 4000
    },
    "ok": true,
-   "ti": 56302,
+   "ti": 55139,
    "state": {
     "focus": {
      "kind": "none"
@@ -1501,7 +1501,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane2-1127",
+      "noshape ui parity lane4-1115",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -1521,11 +1521,11 @@
       "live2 2233 case r10",
       "live2 2233 case r50",
       "Part Studio 1",
-      "Part Studio 1 Copy 1",
       "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
+      "start block Copy 2",
       "start block-broken",
       "start block-fillet"
      ],
@@ -1542,7 +1542,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / q flat ops / Sketch audit 1969 / start b",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
       "inserted": 0,
       "inputs": [
        {
@@ -1717,15 +1717,15 @@
       -24.463,
       43.476
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 208882,
-   "te": 208882
+   "t": 207731,
+   "te": 207731
   },
   {
    "step": 8,
@@ -1736,13 +1736,13 @@
     }
    },
    "ok": true,
-   "ti": 208882,
-   "tmove": 208957,
+   "ti": 207731,
+   "tmove": 207825,
    "moves": 1,
-   "tdown": 209472,
+   "tdown": 208296,
    "at": [
-    386,
-    595
+    767,
+    554
    ],
    "state": {
     "focus": {
@@ -1755,7 +1755,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane2-1127",
+      "noshape ui parity lane4-1115",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -1775,11 +1775,11 @@
       "live2 2233 case r10",
       "live2 2233 case r50",
       "Part Studio 1",
-      "Part Studio 1 Copy 1",
       "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
+      "start block Copy 2",
       "start block-broken",
       "start block-fillet"
      ],
@@ -1796,7 +1796,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / q flat ops / Sketch audit 1969 / start b",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
       "inserted": 1,
       "inputs": [
        {
@@ -1813,7 +1813,7 @@
       {
        "kind": "INSTANCE",
        "owner": null,
-       "id": "MYHHakaqARlBf5zMG"
+       "id": "MEeN3OPtSWz0pNta3"
       }
      ]
     },
@@ -1895,6 +1895,28 @@
     "sketch": null,
     "assembly": {
      "instances": [
+      {
+       "name": "Blend block <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
       {
        "name": "Part 3 <1>",
        "fixed": false,
@@ -1986,15 +2008,15 @@
       -24.464,
       43.476
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 212032,
-   "te": 212032
+   "t": 210246,
+   "te": 210246
   },
   {
    "step": 9,
@@ -2005,10 +2027,10 @@
     }
    },
    "ok": true,
-   "ti": 212032,
-   "tmove": 212066,
+   "ti": 210246,
+   "tmove": 210274,
    "moves": 1,
-   "tdown": 212419,
+   "tdown": 210598,
    "at": [
     1560,
     960
@@ -2024,7 +2046,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane2-1127",
+      "noshape ui parity lane4-1115",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -2044,11 +2066,11 @@
       "live2 2233 case r10",
       "live2 2233 case r50",
       "Part Studio 1",
-      "Part Studio 1 Copy 1",
       "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
+      "start block Copy 2",
       "start block-broken",
       "start block-fillet"
      ],
@@ -2065,7 +2087,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / q flat ops / Sketch audit 1969 / start b",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
       "inserted": 1,
       "inputs": [
        {
@@ -2159,6 +2181,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Blend block <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        50.163728,
+        0,
+        1,
+        0,
+        15.036818,
+        0,
+        0,
+        1,
+        -28.208712,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 3 <1>",
        "fixed": false,
        "transform": [
@@ -2245,19 +2289,19 @@
       7.882
      ],
      "eye_mm": [
-      74.526,
-      -29.14,
-      46.593
+      71.467,
+      -23.841,
+      43.061
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 214949,
-   "te": 214949
+   "t": 212538,
+   "te": 212538
   },
   {
    "step": 10,
@@ -2266,7 +2310,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 214949,
+   "ti": 212538,
    "state": {
     "focus": {
      "kind": "none"
@@ -2278,7 +2322,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane2-1127",
+      "noshape ui parity lane4-1115",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -2298,11 +2342,11 @@
       "live2 2233 case r10",
       "live2 2233 case r50",
       "Part Studio 1",
-      "Part Studio 1 Copy 1",
       "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
+      "start block Copy 2",
       "start block-broken",
       "start block-fillet"
      ],
@@ -2319,7 +2363,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / q flat ops / Sketch audit 1969 / start b",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
       "inserted": 1,
       "inputs": [
        {
@@ -2413,6 +2457,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Blend block <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        50.163728,
+        0,
+        1,
+        0,
+        15.036818,
+        0,
+        0,
+        1,
+        -28.208712,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 3 <1>",
        "fixed": false,
        "transform": [
@@ -2499,19 +2565,19 @@
       7.882
      ],
      "eye_mm": [
-      74.526,
-      -29.14,
-      46.593
+      71.467,
+      -23.841,
+      43.061
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 368717,
-   "te": 368717
+   "t": 364675,
+   "te": 364675
   },
   {
    "step": 11,
@@ -2522,12 +2588,12 @@
     }
    },
    "ok": true,
-   "ti": 368717,
-   "tmove": 368890,
+   "ti": 364675,
+   "tmove": 364717,
    "moves": 1,
-   "tdown": 369219,
+   "tdown": 365015,
    "at": [
-    504,
+    885,
     92
    ],
    "state": {
@@ -2621,6 +2687,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Blend block <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        50.163728,
+        0,
+        1,
+        0,
+        15.036818,
+        0,
+        0,
+        1,
+        -28.208712,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 3 <1>",
        "fixed": false,
        "transform": [
@@ -2636,28 +2724,6 @@
         0,
         1,
         0,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
-       "name": "Blend block <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        60.251651,
-        0,
-        1,
-        0,
-        22.473939,
-        0,
-        0,
-        1,
-        -25.789429,
         0,
         0,
         0,
@@ -2729,19 +2795,19 @@
       7.882
      ],
      "eye_mm": [
-      74.526,
-      -29.14,
-      46.593
+      71.467,
+      -23.841,
+      43.061
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 372073,
-   "te": 372073
+   "t": 366983,
+   "te": 366983
   },
   {
    "step": 12,
@@ -2750,7 +2816,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 372073,
+   "ti": 366983,
    "state": {
     "focus": {
      "kind": "none"
@@ -2842,6 +2908,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Blend block <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        50.163728,
+        0,
+        1,
+        0,
+        15.036818,
+        0,
+        0,
+        1,
+        -28.208712,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 3 <1>",
        "fixed": false,
        "transform": [
@@ -2857,28 +2945,6 @@
         0,
         1,
         0,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
-       "name": "Blend block <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        60.251651,
-        0,
-        1,
-        0,
-        22.473939,
-        0,
-        0,
-        1,
-        -25.789429,
         0,
         0,
         0,
@@ -2950,19 +3016,19 @@
       7.882
      ],
      "eye_mm": [
-      74.526,
-      -29.14,
-      46.593
+      71.467,
+      -23.841,
+      43.061
      ],
-     "width_mm": 125.311,
-     "height_mm": 66.363,
-     "mmPerPixel": 0.074902,
+     "width_mm": 104.939,
+     "height_mm": 71.963,
+     "mmPerPixel": 0.081222,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 524474,
-   "te": 524474
+   "t": 519387,
+   "te": 519387
   },
   {
    "step": 13,
@@ -2971,16 +3037,16 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 524474,
+   "ti": 519387,
    "pointer": {
     "at": [
-     504,
+     885,
      92
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 524482,
+   "tdown": 519394,
    "state": {
     "focus": {
      "kind": "none"
@@ -3072,6 +3138,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Blend block <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        50.163728,
+        0,
+        1,
+        0,
+        15.036818,
+        0,
+        0,
+        1,
+        -28.208712,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 3 <1>",
        "fixed": false,
        "transform": [
@@ -3087,28 +3175,6 @@
         0,
         1,
         0,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
-       "name": "Blend block <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        60.251651,
-        0,
-        1,
-        0,
-        22.473939,
-        0,
-        0,
-        1,
-        -25.789429,
         0,
         0,
         0,
@@ -3175,24 +3241,24 @@
       0.866025
      ],
      "target_mm": [
-      47.958,
-      25.756,
-      -2.899
+      44.121,
+      23.664,
+      -2.714
      ],
      "eye_mm": [
-      81.482,
-      -32.311,
-      35.812
+      74.587,
+      -29.104,
+      32.465
      ],
-     "width_mm": 174.675,
-     "height_mm": 92.506,
-     "mmPerPixel": 0.104408,
+     "width_mm": 134.242,
+     "height_mm": 92.057,
+     "mmPerPixel": 0.103902,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 527052,
-   "te": 527052
+   "t": 521304,
+   "te": 521304
   },
   {
    "step": 14,
@@ -3202,7 +3268,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 527052,
+   "ti": 521304,
    "state": {
     "focus": {
      "kind": "none"
@@ -3294,6 +3360,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Blend block <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        50.163728,
+        0,
+        1,
+        0,
+        15.036818,
+        0,
+        0,
+        1,
+        -28.208712,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 3 <1>",
        "fixed": false,
        "transform": [
@@ -3309,28 +3397,6 @@
         0,
         1,
         0,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
-       "name": "Blend block <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        60.251651,
-        0,
-        1,
-        0,
-        22.473939,
-        0,
-        0,
-        1,
-        -25.789429,
         0,
         0,
         0,
@@ -3397,24 +3463,24 @@
       0.866025
      ],
      "target_mm": [
-      47.958,
-      25.756,
-      -2.899
+      44.121,
+      23.664,
+      -2.714
      ],
      "eye_mm": [
-      81.482,
-      -32.311,
-      35.812
+      74.587,
+      -29.104,
+      32.465
      ],
-     "width_mm": 174.675,
-     "height_mm": 92.506,
-     "mmPerPixel": 0.104408,
+     "width_mm": 134.242,
+     "height_mm": 92.057,
+     "mmPerPixel": 0.103902,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 680011,
-   "te": 680011
+   "t": 673640,
+   "te": 673640
   },
   {
    "step": 15,
@@ -3431,15 +3497,15 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 680011,
-   "tmove": 680579,
+   "ti": 673640,
+   "tmove": 673732,
    "moves": 1,
    "hover": [
     "KFJB"
    ],
    "at": [
-    1354,
-    699
+    1468,
+    729
    ],
    "state": {
     "focus": {
@@ -3532,6 +3598,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Blend block <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        50.163728,
+        0,
+        1,
+        0,
+        15.036818,
+        0,
+        0,
+        1,
+        -28.208712,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 3 <1>",
        "fixed": false,
        "transform": [
@@ -3547,28 +3635,6 @@
         0,
         1,
         0,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
-       "name": "Blend block <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        60.251651,
-        0,
-        1,
-        0,
-        22.473939,
-        0,
-        0,
-        1,
-        -25.789429,
         0,
         0,
         0,
@@ -3635,25 +3701,25 @@
       0.866025
      ],
      "target_mm": [
-      47.958,
-      25.756,
-      -2.899
+      44.121,
+      23.664,
+      -2.714
      ],
      "eye_mm": [
-      81.482,
-      -32.311,
-      35.812
+      74.587,
+      -29.104,
+      32.465
      ],
-     "width_mm": 174.675,
-     "height_mm": 92.506,
-     "mmPerPixel": 0.104408,
+     "width_mm": 134.242,
+     "height_mm": 92.057,
+     "mmPerPixel": 0.103902,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 685605,
-   "te": 685605
+   "t": 677999,
+   "te": 677999
   }
  ],
- "t0_epoch_ms": 1795823737199
+ "t0_epoch_ms": 1795904888314
 }
