@@ -3,15 +3,22 @@
 Updated 2026-11-28 19:58 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
-## NOW (11-28 20:4x UTC, compaction): tb13.sh green (scene 285, 3 new ps-ui, asm state 3-case, clippy). tb13b.sh RUNNING on
-the Mac -> /root/tmp/skasm/tb13b.log (ps-ui filters `sketch undo`, full asm-ui lib incl. new
-a_placed_copy_of_an_inserted_part_is_listed_at_ok; ends TB13BDONE). Earlier full ps-ui lib 790/0 (pre-today's edits).
-If green: commit all (code + matrix doc + handoff), touch -c, land.sh > /root/tmp/skasm/land10.log, report lead <=5 lines.
-Also uncommitted: Insert listing rule (assembly_ui_state.rs: a pending copy of a part already in the assembly is listed
-at ✓, ps125 insert-config-large-ok / insert-place-twice-ok s3).
-Next: spline-edge orientation repro test (eval.rs ~1962: tangent only sampled at first/mid/last param; ours puts the
-block's face normal on world +Z, live +X; ps125 spline-fastened-block-to-spline-edge-ok, to-fillet-edge,
-slider-block-to-spline-edge, revolute-pin-to-fillet-arc; psui's ours JSONs on vibe2 ~/tmp/psui/ps125/a/).
+## NOW (11-28 20:52 UTC): tb13b.sh (ps-ui `sketch undo` ~45 min, then asm-ui lib) RUNNING on the Mac -> /root/tmp/skasm/tb13b.log
+(TB13BDONE). Green -> commit land10 files (NOT implicit.rs / assembly eval.rs / assembly tests.rs / sketch solver.rs /
+constraints_more.rs / sketch_mode.rs spline bits: those are batch 14, tested by /root/skasm-scratch/bin/tb14.sh) -> land.sh
+-> report. Simpler: if tb14 is also green by then, land all together.
+Batch 14 (uncommitted, tb14.sh after tb13b; only one rb.sh at a time):
+- implicit.rs edge_x (was edge_binormal): a curved edge's point X = away from the centre of curvature, the binormal only
+  where it doesn't bend (live spline-edge-ok/-fillet-edge-ok X +x at (52,15); natural end +z); nearest_param() for the
+  align=Edge path (assembly eval.rs, was first/mid/last). Test lines in spline_face_inferences_are_its_edges_points.
+- implicit.rs cylinder axis connector along x: X = axis x Y (live slider-fillet-1128: Z -x X -z; y/z axes keep +x).
+  Test a_fillet_along_x_takes_its_x_across_the_axis. Live's answer: live/skasm/slider-fillet-1128/summary.json.
+- sketch solver.rs fixed_line_for_edit (in scale_for_edit): a Fix-pinned line's new length grows about its midpoint
+  (qa SKETCH-FIXED-LINE-DIMENSION-MIDPOINT). Test constraints_more a_fixed_lines_new_length_keeps_its_midpoint.
+- sketch_mode.rs: spline H/V to the previous point only for the 2nd point; infer() anchor None from the 3rd spline
+  click (qa SKETCH-SPLINE-EXTRA-HORIZONTAL). Test a_splines_interior_points_clicked_level_take_no_horizontal.
+Then: qa P3 SKETCH-LINE-CHAIN-INFERENCE-AT-ORIGIN; replay the 18 ps125 mate takes + the 4 spline/fillet edge takes.
+Live timing (live 20:3x): a Fastened never moves before OK, a Slider moves at the 2nd pick (ours: same + fixed rule).
 ## (20:1x) land10 = batch 12 cells + extra VERTICAL + these (all uncommitted, one land after tb13.sh on the Mac):
 - Mate P1 (ps125, 18 takes "step 3 live 0 / ours -50"): it is the SECOND pick. Live's REST shows a new mate's preview
   only when both picked instances are free (import-step r2/r4 takes); onto a fixed one never (70 of 72 live takes).
