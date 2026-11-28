@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-28 18:4x UTC (1f32cb58 queued, be98743283 landing). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-28 19:3x UTC (56c830c8 queued; Assembly hover matrix in the worktree). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,17 +35,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 18:4x (start here)
-- QUEUED 1f32cb58 (17:5x, carries 6bf5b43c): view cube fixes (11adcc6f22), hover matrix cells (907fbf0c53: 103 =,
-  1 ?, 2 ✗, 8 L), batch 13 PS key rows. Lead reports lands; never poll.
-- LANDING be98743283 (18:4x): feature list, from the ps122 fl-* replay (vibe2, 11/13 takes, 154/159): a suppressed
-  sketch counts as a sketch in the multi-select menu and suppressed features get no appearance item
-  (fl-suppress-two-selected s9); a suppressed folder's row reports "suppressed"; the folder chevron is the runner's
-  `expander:<name>` target; a right-click on a folder leaves the selection as it is (live fl-folder-suppress-folder
-  s13; list row "folders / a right-click keeps the selection"). Mac: clippy clean, `--lib ::list::` 8/8 (the module
-  is `list`, not list_feel). TICKETS: EXPORT-N-PARTS-DIALOG ticked (ebc64b9f11, ps82); stale open copies of
-  VS-PS-VARIABLE-TABLE-EMPTY and FL-{NEW-FOLDER-SELECTS-FOLDER,SUPPRESS-CLEARS-SELECTION,SKETCH-SHOWN-WHEN-UNCONSUMED,
-  DBLCLICK-INACTIVE-FEATURE-OPENS-NOTHING} dropped.
+## STATE 11-28 19:3x (start here)
+- QUEUED 56c830c8 (18:4x, carries 1f32cb58): feature list fixes (be98743283), cube fixes, hover matrix cells, tickets.
+  Lead reports lands; never poll.
+- NOW (lead P0 19:0x): the Assembly hover × state × context matrix, docs/parity/assembly-hover-matrix.md (UNCOMMITTED):
+  14 kinds × 8 states, 55 =, 6 ?, 0 ✗, 37 L, 14 – (reported to the lead). ps125 = the 70 depth batch 4/7/7b takes on
+  vibe2 (~/tmp/psui/ps125/a): 38/70, every hover/selection take matches; mate-solving rows filed for skasm in TICKETS
+  (ASM-MATE-FIRST-PICK-MOVES, ASM-FASTENED-EDGE-ORIENTATION, ASM-INSERT-TWO-CLICKS-ONE-INSTANCE) + UIP-ASM-INSTANCE-ORDER
+  (psui P3 run.py: compare instances as a set). L cells asked: REQUESTS "psui 11-28 19:1x" (one batch, 8 groups).
+- UNCOMMITTED, Mac run ps126 (bg, log /root/psui-scratch/resp/ps126.log: clippy noshape-assembly + assembly-ui,
+  `--lib -- hover_matrix_tests:: suppressed_text_tests::`):
+  1. ✗ fix: an assembly face menu offers Section view… only on a planar or cylinder face and View normal to only on a
+     planar face (assembly_behaviors.rs `curved`, `face_is`; assembly standard::cylinder_face beside planar_face via
+     face_surface_is). Live asm-rmb-spline-face (spline face: neither), asm-face-menu* (planar: both).
+  2. The ? cells: hover_matrix_tests `matrix_of(start, camera)` + `named_start` + `take_camera`; new GPU cells
+     curved_and_spline_entities_hover_alone (spline-fillet-asm, 5 targets distinct, #ffc685 lit),
+     face_picked_in_a_mate_field (two-blocks: pick 1 centre #bf9f2f, pick 2 Part 1 top #e5b826 at (4,4,20)),
+     mate_connector_hovered_in_a_mate_field (part outline tan/#f0d090); assembly_view.rs instance_row_color + test
+     instance_rows_fixed_plain_hidden_and_suppressed_faded (#333 / #999).
+  Then: if a cell fails, its message has ours' numbers (fix or check live); then replay asm-rmb-spline-face +
+  asm-face-menu* on vibe2 (ps125-style script), set the ? cells to = in the doc, commit "psui: assembly hover matrix: …",
+  handoff last, land. Then the L cells when live answers 19:1x.
+- Live batch 15 (speed of maker actions, behaviours "Depth batch 15", live/speed-1128): later, compare ours (face hover
+  150-190 ms first, Extrude/Fillet pick→preview, ✓ commit, rollback, tab open) with part-studio-ui latency_tests; a
+  ≥100 ms and ≥2× gap is a P0.
 - fl-folder-drag-feature-in: live's drop onto the collapsed folder row changed nothing, ours puts Sketch 3 in
   (behaviours 14515 says in). No code; asked live (REQUESTS "psui 11-28 18:1x"). Compare a take with
   /root/psui-scratch/cmp.py <take> <steps> <keys> (from the worktree) after
