@@ -388,6 +388,8 @@ impl AssemblyView {
         match self.ui.ps_in_context {
             Some(behaviors::PsOrigin::Origin) => items.push(json!({ "kind": "FEATURE", "owner": null, "id": "Origin" })),
             Some(behaviors::PsOrigin::Connector(_)) => items.push(json!({ "kind": "FEATURE", "owner": null })),
+            // The assembly origin selected: the same item (live asm-hover-matrix-1128 s6c: "Origin", no owner).
+            _ if self.ui.origin_selected => items.push(json!({ "kind": "FEATURE", "owner": null, "id": "Origin" })),
             _ => {}
         }
         // The Mate connector dialog's picked entities are selected, owned by their part (live asm-mate-connector-on-face:

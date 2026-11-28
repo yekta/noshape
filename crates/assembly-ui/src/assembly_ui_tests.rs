@@ -5414,6 +5414,29 @@ fn hovering_the_origin_row_lights_the_origin(cx: &mut TestAppContext) {
     assert_eq!((on, lit(cx)), (true, false), "the origin lit on the row, not off it");
 }
 
+/// Live asm-hover-matrix-1128 s6c / s6d (ASM-ORIGIN-VIEWPORT-HOVER-SELECT): the Origin row clicked selects the origin
+/// alone (the row selected, the selection "Origin", a FEATURE), Shift on it takes it out again.
+#[gpui::test]
+fn clicking_the_origin_row_selects_the_origin(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "origin-row-click");
+    draw(cx, window);
+    cx.update(|cx| view.update(cx, |v, cx| v.selected = vec![instance(v, "Part 1 <1>", cx)]));
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let row = vcx.debug_bounds("asm-origin-row").expect("the Origin row");
+    vcx.simulate_click(row.center(), gpui_kit::Modifiers::default());
+    draw(cx, window);
+    let (on, items, others) = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.ui.origin_selected, v.ui_state(cx)["selection"]["items"].clone(), v.selected.len())
+    });
+    assert!(on && others == 0, "the origin alone selected ({others} instances kept)");
+    assert_eq!(items, serde_json::json!([{ "kind": "FEATURE", "owner": null, "id": "Origin" }]));
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_click(row.center(), gpui_kit::Modifiers::shift());
+    draw(cx, window);
+    assert!(!cx.update(|cx| view.read(cx).ui.origin_selected), "Shift on the selected row takes it out");
+}
+
 /// Live asm/hinge-limits-1125: a Revolute turned 40° keeps its angle on a ✓ with nothing changed; any real edit puts it
 /// back to 0, clamped into its limits: 10/110 → 10° (the min), −120/110 → 0°; Undo brings 40° back.
 #[gpui::test]

@@ -641,9 +641,9 @@ pub struct Highlights {
     pub origin: Option<(f64, bool)>,
     /// The origin as a triad (picking it as a mate connector's origin); else the Part Studio's ring with a dot.
     pub origin_triad: bool,
-    /// The origin lit: its ring and dot over a light orange disc of this size, px (the Origin row hovered 18, live
-    /// picture a03; the origin hovered in the view 14, live asm-hover-matrix-1128 s6a).
-    pub origin_disc: Option<f32>,
+    /// The origin lit: its ring and dot over a disc of this size, px (the Origin row hovered 18, live picture a03; the
+    /// origin hovered in the view 14, live asm-hover-matrix-1128 s6a), and the look.
+    pub origin_disc: Option<(f32, OriginLook)>,
     /// Pickable mate connectors (the assembly's, then its parts' own): frame, size, look, opacity (the connector
     /// dialog's preview slider fades the edited one).
     pub connectors: Vec<(Frame, f64, crate::builder::ConnectorLook, f32)>,
@@ -800,27 +800,56 @@ pub struct OutlineMeshes(HashMap<usize, (Weak<MeshBuffers>, MeshHandle)>);
 /// A hidden instance whose list row is hovered: its silhouette outlined in the hover colour at its place, no fill, no
 /// pick (live asm-hover-combined-1126 (6)).
 pub fn outline_hidden(scene: &mut Scene, built: &AsmBuilt, result: &AssemblyResult, top: noshape_model::assembly::InstanceId, meshes: &mut OutlineMeshes, up: &Uploader) {
+    let id = hidden_outline_id(built);
+    let mut drawn = false;
+    for (o, mesh) in hidden_meshes(result, top, meshes, up) {
+        scene.instances.push(Instance::new(Drawable::Mesh(mesh)).with_transform(to_mat4(&o.transform)).pick_base(id - 1).unpickable());
+        drawn = true;
+    }
+    if drawn {
+        scene.set_state(id, state::HIDDEN | state::HOVER | state::OUTLINE);
+        scene.hover_outline = true;
+    }
+}
+
+/// A hidden instance selected (its row clicked): drawn again as a flat pale amber ghost with amber edges, no pick (live
+/// asm-hover-matrix-1128 s8a: fill #ffdfa5, edges #ffc04c).
+pub fn ghost_hidden(scene: &mut Scene, result: &AssemblyResult, top: noshape_model::assembly::InstanceId, meshes: &mut OutlineMeshes, up: &Uploader) {
+    let mut lines = LineData::default();
+    for (o, mesh) in hidden_meshes(result, top, meshes, up) {
+        let t = to_mat4(&o.transform);
+        scene.instances.push(Instance::new(Drawable::Mesh(mesh)).with_transform(t).with_color(theme::lin(0xffdfa5)).unlit().unpickable());
+        for e in &o.mesh.edges {
+            for w in e.windows(2) {
+                let [a, b] = [w[0], w[1]].map(|p| t.transform_point3(glam::Vec3::from(p)).into());
+                lines.segments.push(LineSegment { a, b, color: theme::rgb8(0xffc04c), pick_id: 0, width: 1.5, style: 0, dash_from: 0.0 });
+            }
+        }
+    }
+    if !lines.segments.is_empty() {
+        scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable());
+    }
+}
+
+/// A hidden instance's occurrences with their meshes uploaded once (under the one pick id 1); none unless all of
+/// `top` is hidden.
+fn hidden_meshes<'r>(result: &'r AssemblyResult, top: noshape_model::assembly::InstanceId, meshes: &mut OutlineMeshes, up: &Uploader) -> Vec<(&'r PartOccurrence, MeshHandle)> {
     let occs: Vec<&PartOccurrence> = result.occurrences.iter().filter(|o| o.top() == top).collect();
     if occs.is_empty() || !occs.iter().all(|o| o.hidden) {
-        return;
+        return Vec::new();
     }
     meshes.0.retain(|_, (w, _)| w.strong_count() > 0);
-    let id = hidden_outline_id(built);
-    for o in occs.into_iter().filter(|o| o.kind != BodyKind::Wire && !o.mesh.indices.is_empty()) {
-        let key = Arc::as_ptr(&o.mesh) as usize;
-        let mesh = match meshes.0.get(&key) {
-            Some((_, h)) => h.clone(),
-            None => {
+    occs.into_iter()
+        .filter(|o| o.kind != BodyKind::Wire && !o.mesh.indices.is_empty())
+        .map(|o| {
+            let key = Arc::as_ptr(&o.mesh) as usize;
+            let mesh = meshes.0.entry(key).or_insert_with(|| {
                 let m = &o.mesh;
-                let h = up.upload_mesh_parts(&m.positions, &m.normals, &vec![1; m.positions.len()], &m.indices);
-                meshes.0.insert(key, (Arc::downgrade(&o.mesh), h.clone()));
-                h
-            }
-        };
-        scene.instances.push(Instance::new(Drawable::Mesh(mesh)).with_transform(to_mat4(&o.transform)).pick_base(id - 1).unpickable());
-    }
-    scene.set_state(id, state::HIDDEN | state::HOVER | state::OUTLINE);
-    scene.hover_outline = true;
+                (Arc::downgrade(&o.mesh), up.upload_mesh_parts(&m.positions, &m.normals, &vec![1; m.positions.len()], &m.indices))
+            });
+            (o, mesh.1.clone())
+        })
+        .collect()
 }
 
 /// Pick id of an overlay item.
@@ -1158,6 +1187,30 @@ impl noshape_render::camera_geometry::CameraGeometry for GroundGlyph {
     }
 }
 
+/// How the assembly origin is lit (live asm-hover-matrix-1128 s6: the disc's pure colour; its ring and dot at 0.7 of
+/// it when selected or picked, centre #b2780c / #b2890e).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum OriginLook {
+    /// Light orange #f8c488 (s6a).
+    Hovered,
+    /// Orange #ffac12 (s6c; = when hovered, s6d).
+    Selected,
+    /// A mate dialog's pick, amber #ffc417 (s6f).
+    Picked,
+}
+
+impl OriginLook {
+    fn disc_ring(self) -> ([u8; 4], [u8; 4]) {
+        let [disc, ring, _] = theme::viewport::POINT_HOVER;
+        let (disc, ring) = match self {
+            OriginLook::Hovered => (disc, ring),
+            OriginLook::Selected => (0xffac12, 0xb2780c),
+            OriginLook::Picked => (0xffc417, 0xb2890e),
+        };
+        (theme::rgb8(disc), theme::rgb8(ring))
+    }
+}
+
 fn push_triad(lines: &mut LineData, f: &Frame, size: f64, width: f32, pick: u32, highlight: bool) {
     let o: [f32; 3] = f.origin.as_vec3().into();
     for (k, axis) in [f.x(), f.y(), f.z()].into_iter().enumerate() {
@@ -1214,6 +1267,8 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     let mut sel_pts = PointData::default();
     let sel = theme::lin(theme::viewport::SELECTION);
     let hov = theme::lin(theme::viewport::PREHIGHLIGHT);
+    // A mate dialog's picked corner (live asm-hover-matrix-1128 s3b: #fbc116).
+    let picked = theme::lin(0xfbc116);
     let mark = |path: &InstancePath, r: &Reference, flag: u32, scene: &mut Scene, pts: &mut PointData, sel_pts: &mut PointData| {
         for id in built.picks.ids_for(path, r) {
             scene.add_flag(id, flag);
@@ -1223,7 +1278,13 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
             {
                 let w = o.transform.transform_point3(a);
                 // As the Part Studio's (qa FEEL-ASM-VERTEX-LOOK).
-                let disc = crate::builder::vertex_disc(w.as_vec3().into(), lin_to_u8(if flag == state::HOVER { hov } else { sel }));
+                let disc = crate::builder::vertex_disc(w.as_vec3().into(), lin_to_u8(if flag == state::HOVER {
+                    hov
+                } else if flag & state::PICKED != 0 {
+                    picked
+                } else {
+                    sel
+                }));
                 // Under a mate field's corner mark: depth-tested, so the mark (nearer) covers its middle.
                 let under = flag == state::HOVER && h.hover_vertex_open;
                 let out = if flag & state::SELECTED != 0 { &mut *sel_pts } else { &mut *pts };
@@ -1415,16 +1476,20 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     let mut op = PointData::default();
     if let Some((size, hl)) = h.origin {
         let id = overlay_id(built, OverlayPick::Origin);
+        let lit = h.origin_disc.map(|(size, look)| (size, look.disc_ring()));
+        if let Some((size, (disc, _))) = lit {
+            op.points.push(PointSprite { position: [0.0; 3], color: disc, pick_id: id, size, style: LineSegment::ON_TOP, _pad: 0 });
+        }
         if h.origin_triad {
             push_triad(&mut ol, &Frame::default(), size, 1.5, id, hl);
             op.points.push(PointSprite { position: [0.0; 3], color: if hl { HANDLE_HL } else { DARK }, pick_id: id, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
         } else {
             // Live keys-1118: the assembly's origin is the Part Studio's 11 px ring with a centre dot (point style 4).
-            let [disc, ring, _] = theme::viewport::POINT_HOVER;
-            if let Some(size) = h.origin_disc {
-                op.points.push(PointSprite { position: [0.0; 3], color: theme::rgb8(disc), pick_id: id, size, style: LineSegment::ON_TOP, _pad: 0 });
-            }
-            let color = if hl { HANDLE_HL } else if h.origin_disc.is_some() { theme::rgb8(ring) } else { theme::rgb8(theme::pick(theme::viewport::ORIGIN, theme::viewport_dark::ORIGIN)) };
+            let color = match lit {
+                _ if hl => HANDLE_HL,
+                Some((_, (_, ring))) => ring,
+                None => theme::rgb8(theme::pick(theme::viewport::ORIGIN, theme::viewport_dark::ORIGIN)),
+            };
             op.points.push(PointSprite { position: [0.0; 3], color, pick_id: id, size: 11.0, style: 4 | LineSegment::ON_TOP, _pad: 0 });
         }
         scene.set_state(id, 0);

@@ -456,6 +456,11 @@ pub struct AsmUi {
     pub origin_hidden: bool,
     /// The Origin row under the pointer (the origin lit in the graphics).
     pub origin_row_hover: bool,
+    /// The assembly origin selected (its row or a click in the view; live asm-hover-matrix-1128 s6c).
+    pub origin_selected: bool,
+    /// A mate dialog's picks made on an edge at one of its ends: the edge, shown as the pick (live asm-hover-matrix-1128
+    /// s3a lights the edge, not its corner).
+    pub pick_on: Vec<(MateConnectorRef, Reference)>,
     /// Snap-insert: (source connector on the inserted instance, target), and
     /// which of the instance's explicit mate connectors is the source.
     pub place_snap: Option<(MateConnectorRef, MateConnectorRef)>,

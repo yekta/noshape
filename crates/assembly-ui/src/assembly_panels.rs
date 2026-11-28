@@ -1007,8 +1007,8 @@ impl AssemblyView {
             .text_size(px(crate::ui::ROW_TEXT))
             .text_color(pal.text)
             // Origin of new Part Studio's pick: the row selected (live in-context-*).
-            .when(origin_picked, |d| d.bg(pal.accent_soft))
-            .when(!origin_picked, |d| d.hover(|d| d.bg(pal.row_hover)))
+            .when(origin_picked || self.ui.origin_selected, |d| d.bg(pal.accent_soft))
+            .when(!origin_picked && !self.ui.origin_selected, |d| d.hover(|d| d.bg(pal.row_hover)))
             .child(crate::ui::tree_icon("origin", self.ui.origin_hidden, cx))
             .on_hover(cx.listener(|this, h: &bool, _, cx| {
                 if this.ui.origin_row_hover != *h {
@@ -1017,7 +1017,7 @@ impl AssemblyView {
                 }
             }))
             .child(div().flex_1().when(self.ui.origin_hidden, |d| d.text_color(pal.text_faint)).child(crate::ui::user_text("Origin")))
-            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+            .on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
                 if this.ui.ps_in_context.is_some() {
                     this.ui.ps_in_context = Some(behaviors::PsOrigin::Origin);
                     cx.notify();
@@ -1028,7 +1028,20 @@ impl AssemblyView {
                     this.deliver_connector(MateConnectorRef::origin(), window, cx);
                     this.refresh_scene(false, cx);
                     cx.notify();
+                    return;
                 }
+                if this.mate.is_some() || this.pick_mode(cx).is_some() {
+                    return;
+                }
+                // Selected as an instance row is (live asm-hover-matrix-1128 s6c/s6d: the row #b2ddf6, the origin lit).
+                let additive = e.modifiers().shift || e.modifiers().secondary();
+                if additive && this.ui.origin_selected {
+                    this.ui.origin_selected = false;
+                } else {
+                    this.select_origin(!additive);
+                }
+                this.refresh_scene(false, cx);
+                cx.notify();
             }))
             // Onshape's origin row menu: Create Part Studio in context…, Hide | Create empty subassembly.
             .os_context_menu({

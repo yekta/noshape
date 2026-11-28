@@ -10,19 +10,19 @@ apply. The Part Studio's kinds: docs/parity/part-studio-hover-matrix.md.
 | instance, subassembly | L | = | = | = | = | = | = | ✗ |
 | face, planar | = | = | = | = | = | = | = | = |
 | face, curved / B-spline | = | = | = | = | = | = | L | = |
-| edge, line | = | = | = | = | = | ✗ | = | = |
+| edge, line | = | = | = | = | = | = | = | = |
 | edge, arc / spline | = | = | = | = | = | = | = | = |
-| vertex | = | = | = | = | = | ✗ | = | = |
+| vertex | = | = | = | = | = | = | = | = |
 | mate, list row | = | = | ✗ | = | = | = | = | – |
 | mate, glyph | = | = | = | ✗ | = | – | – | = |
-| mate connector | = | = | = | = | = | ✗ | = | = |
-| origin | = | = | ✗ | ✗ | ✗ | ✗ | ✗ | – |
+| mate connector | = | = | = | = | = | = | = | = |
+| origin | = | = | = | = | = | = | ✗ | – |
 | fixed instance | = | = | = | = | = | = | ✗ | = |
-| hidden instance | = | = | ✗ | – | – | – | – | – |
+| hidden instance | = | = | = | – | – | – | – | – |
 | suppressed instance | = | = | = | – | – | – | – | – |
 
-Score (11-28 21:5x UTC): 83 =, 0 ?, 13 ✗, 2 L, 14 – of 112 (20:2x: 61 =, 37 L; live asm-hover-matrix-1128 scored by
-the probe hover_matrix_tests live_1128_cells_probe, psui ps134). "multi" is hovered with another entity
+Score (11-28 22:2x UTC): 91 =, 0 ?, 5 ✗, 2 L, 14 – of 112 (21:5x: 83 =, 13 ✗; 20:2x: 61 =, 37 L; live
+asm-hover-matrix-1128 scored by the probe hover_matrix_tests live_1128_cells_probe, psui ps134). "multi" is hovered with another entity
 selected; "field" is a mate dialog's Mate connectors field (a relation dialog's Mates field for a mate); "selected" for an
 instance is its row clicked; a hidden or suppressed instance has only its row. Off the matrix, one ✗ fixed: a B-spline
 face's context menu in an assembly offered Section view… and View normal to, live neither (asm-rmb-spline-face s0-1);
@@ -41,15 +41,9 @@ The former `?` cells' tests (assembly_hover_matrix_tests unless named):
   suppressed_rows_are_italic_and_struck_through (asm-everyday-1125 "Row look").
 
 The ✗ cells (live asm-hover-matrix-1128 vs ours, Sub moved +60 mm in y as live's start):
-- origin (5): a click in the view doesn't select it (hovered: fixed 21:5x, origin_hovered_in_the_view_lights_a_disc). Live:
-  hovered a 14 px disc #efbf85 (s6a, also with Part 2 selected, s6e);
-  clicked, selected #f0a618 with its triad (s6c; = when hovered, s6d); picked in Fastened "Mate connector of Origin",
-  #efbc1b + its triad (s6f; ours red axes only, lit only under the hover).
-- hidden instance selected (s8a): its row clicked draws the part as a pale selected ghost (commonest #f8d8a0); ours nothing.
+- origin, field hovered: live has no cell for it in s6 (to recheck against a capture).
 - mate row selected (s4a): both mated parts fill #e0b820 / #d8a820; ours #e5a322 (colour; confirm with a pixel test).
 - glyph selected + hovered (s4c): the glyph lights (181 warm #e0cb8a); ours no warm change.
-- picked in a Mate connectors field: an edge #ddb41c (s3a), a corner #e6b91f (s3b), Mate connector 1 #e1be7a (s3c), each
-  with its triad; ours the selected #ffa90a / #eca216 / #ffbb3e (colour; confirm with a pixel test).
 - fixed instance field hovered (s7e2): live's picked fixed part loses its fill under the hover (Sub's keeps it, s1e2); ours
   keeps it. Odd: recheck with live before changing.
 - subassembly during a drag (s1f): after the release ours hovers what's under the pointer (Mate connector 1's vertex,
@@ -83,4 +77,10 @@ The ✗ cells (live asm-hover-matrix-1128 vs ours, Sub moved +60 mm in y as live
   glyph, a_relation_dialogs_mates_light_their_parts, a_hidden_instances_hovered_row_outlines_it,
   combined_hover_through_faded_and_hidden_instances, show_mates_mode_shows_the_hovered_instances_mates; assembly_ui_tests
   hovering_the_origin_row_lights_the_origin.
+- Origin, hidden ghost and picks (22:2x, hover_matrix_tests): origin_hovered_in_the_view_lights_a_disc (s6a, s6e),
+  origin_clicked_in_the_view_is_selected (s6c: the disc #ffac12, centre #b2780c; s6d unchanged; an empty click clears),
+  origin_picked_in_a_mate_field (s6f: #ffc417), a_hidden_instance_selected_shows_as_a_ghost (s8a: flat #ffdfa5, edges
+  #ffc04c), picks_in_a_mate_field_look_as_live (s3a: the edge #ffc20e, the edge lit even when the pick snaps to its end;
+  s3b: the corner #fbc116; s3c: Mate connector 1 #efc77d); assembly_ui_tests clicking_the_origin_row_selects_the_origin
+  (the selection "Origin", a FEATURE; Shift takes it out).
 - Crops dump with NOSHAPE_HOVER_MATRIX_DUMP=<dir> (`as-<name>.ppm`).

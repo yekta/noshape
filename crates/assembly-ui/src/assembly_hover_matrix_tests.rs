@@ -132,6 +132,13 @@ impl Matrix {
         settle(cx, self.window, &self.view);
     }
 
+    /// A plain click at `p`, the pointer already there.
+    fn click_at(&self, cx: &mut TestAppContext, p: DVec2) {
+        let w = at_window(cx, &self.view, p);
+        gpui_kit::VisualTestContext::from_window(self.window, cx).simulate_click(w, Modifiers::default());
+        settle(cx, self.window, &self.view);
+    }
+
     /// The frame as drawn now, 80 × 80 px centred on `at` (row-major RGB).
     fn crop(&self, cx: &mut TestAppContext, at: DVec2) -> Vec<[u8; 3]> {
         let (w, h, f) = self.frame(cx);
@@ -526,7 +533,7 @@ fn mate_connector_hovered_in_a_mate_field(cx: &mut TestAppContext) {
 }
 
 /// The origin hovered in the view, no dialog open: a 14 px light orange disc under its ring (live asm-hover-matrix-1128
-/// s6a: 153 warm px, median #efbf85), none at rest.
+/// s6a: 153 warm px, median #efbf85), none at rest; the same with Part 1 selected (s6e: 157 warm px).
 #[gpui::test]
 fn origin_hovered_in_the_view_lights_a_disc(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -539,6 +546,135 @@ fn origin_hovered_in_the_view_lights_a_disc(cx: &mut TestAppContext) {
     m.hover(cx, p);
     let lit = disc(&m.crop(cx, p));
     assert!(rest == 0 && (90..=220).contains(&lit), "disc px at rest {rest}, hovered {lit} (live 0, 153)");
+    cx.update(|cx| m.view.update(cx, |v, cx| {
+        v.selected = v.assembly(cx).and_then(|a| a.instances.iter().find(|i| i.name == "Part 1 <1>").map(|i| vec![i.id])).unwrap_or_default();
+        v.refresh_scene(false, cx);
+    }));
+    // (Part 1's corner is the origin: its selected tint is warm too, so the px the hover changes, as live counted.)
+    m.park(cx);
+    let parked = m.crop(cx, p);
+    m.hover(cx, p);
+    let hovered = m.crop(cx, p);
+    let warm = |q: &[u8; 3]| q[0] > 140 && i32::from(q[0]) - i32::from(q[2]) > 60;
+    let other = between(&hovered, 0.0, 10.0).zip(between(&parked, 0.0, 10.0)).filter(|(h, r)| h != r && warm(h)).count();
+    assert!((90..=220).contains(&other), "hovered with Part 1 selected: {other} disc px changed (live 157)");
+}
+
+/// The origin clicked in the view, no dialog open: selected, a 14 px orange disc under its ring (live asm-hover-matrix-1128
+/// s6c: 163 warm px, the disc #ffac12, centre #b2780c); hovered again it stays as it is (s6d: 0 px); a click on empty
+/// space clears it.
+#[gpui::test]
+fn origin_clicked_in_the_view_is_selected(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = live_1128(cx, "origin-selected");
+    let p = m.screen(cx, [0., 0., 0.]);
+    let warm = |c: &[[u8; 3]]| between(c, 0.0, 10.0).filter(|q| q[0] > 140 && i32::from(q[0]) - i32::from(q[2]) > 60).count();
+    let orange = |c: &[[u8; 3]]| between(c, 0.0, 10.0).filter(|q| close(*q, 0xffac12, 16)).count();
+    m.park(cx);
+    m.hover(cx, p);
+    m.click_at(cx, p);
+    assert!(cx.update(|cx| m.view.read(cx).ui.origin_selected), "the click selects the origin");
+    m.park(cx);
+    let selected = m.crop(cx, p);
+    dump("origin-selected", &selected);
+    let (lit, pure) = (warm(&selected), orange(&selected));
+    assert!((90..=220).contains(&lit) && pure >= 40, "selected: {lit} warm px, {pure} of #ffac12 (live 163)");
+    m.hover(cx, p);
+    let again = m.crop(cx, p);
+    let moved = between(&selected, 0.0, 12.0).zip(between(&again, 0.0, 12.0)).filter(|(a, b)| a != b).count();
+    assert_eq!(moved, 0, "hovered again it is as selected (live s6d)");
+    m.click_at(cx, DVec2::new(30.0, 30.0));
+    m.park(cx);
+    let cleared = warm(&m.crop(cx, p));
+    assert!(!cx.update(|cx| m.view.read(cx).ui.origin_selected) && cleared == 0, "an empty click clears it ({cleared} warm px)");
+}
+
+/// Fastened open, the origin clicked: "Mate connector of Origin", its disc amber #ffc417 (live asm-hover-matrix-1128
+/// s6f: 161 warm px, median #efbc1b, centre #b2890e), the pointer parked away.
+#[gpui::test]
+fn origin_picked_in_a_mate_field(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = live_1128(cx, "origin-picked");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
+    settle(cx, m.window, &m.view);
+    let p = m.screen(cx, [0., 0., 0.]);
+    m.park(cx);
+    m.hover(cx, p);
+    m.click_at(cx, p);
+    let picked = cx.update(|cx| m.view.read(cx).mate.as_ref().is_some_and(|s| s.dialog.read(cx).connectors().iter().any(|c| c.is_origin())));
+    assert!(picked, "the click takes the origin");
+    m.park(cx);
+    let c = m.crop(cx, p);
+    dump("origin-picked", &c);
+    let amber = between(&c, 0.0, 10.0).filter(|q| close(*q, 0xffc417, 16)).count();
+    assert!(amber >= 40, "{amber} px of the picked disc #ffc417 (live 161 warm)");
+}
+
+/// Part 2 hidden, then selected (its row clicked): drawn again as a flat pale amber ghost (live asm-hover-matrix-1128
+/// s8a: the cylinder #ffdfa5 with #ffc04c edges; s8a0 hidden alone: gone).
+#[gpui::test]
+fn a_hidden_instance_selected_shows_as_a_ghost(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = live_1128(cx, "hidden-ghost");
+    let p2 = cx.update(|cx| {
+        let v = m.view.read(cx);
+        v.assembly(cx).and_then(|a| a.instances.iter().find(|i| i.name == "Part 2 <1>").map(|i| i.id)).expect("Part 2 <1>")
+    });
+    cx.update(|cx| m.view.update(cx, |v, cx| v.set_hidden(vec![p2], true, cx)));
+    settle(cx, m.window, &m.view);
+    m.park(cx);
+    let p = m.screen(cx, [70., 15., 20.]);
+    let ghost = |c: &[[u8; 3]]| between(c, 0.0, 30.0).filter(|q| close(*q, 0xffdfa5, 10)).count();
+    let hidden = ghost(&m.crop(cx, p));
+    cx.update(|cx| m.view.update(cx, |v, cx| {
+        v.selected = vec![p2];
+        v.refresh_scene(false, cx);
+    }));
+    settle(cx, m.window, &m.view);
+    let c = m.crop(cx, p);
+    dump("hidden-ghost", &c);
+    let shown = ghost(&c);
+    assert!(hidden == 0 && shown >= 2000, "#ffdfa5 px hidden {hidden}, selected {shown} (live 0, the whole top)");
+}
+
+/// Fastened open, one pick on Part 1, the pointer parked away (live asm-hover-matrix-1128 s3, the crops' pure colours):
+/// its top-front edge lit #ffc20e (s3a: 427 warm px, 52 of them pure), its corner #fbc116 (s3b: 102 warm), Mate
+/// connector 1 #efc77d (s3c: 208 warm, median #e1be7a).
+#[gpui::test]
+fn picks_in_a_mate_field_look_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let mut report = Vec::new();
+    for (name, at, rgb, least) in [("edge", [33., 0., 10.], 0xffc20e, 40), ("corner", [40., 0., 10.], 0xfbc116, 20), ("mc", [40., 30., 10.], 0xefc77d, 20)] {
+        let m = live_1128(cx, &format!("pick-look-{name}"));
+        cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
+        settle(cx, m.window, &m.view);
+        let p = m.screen(cx, at);
+        m.park(cx);
+        m.hover(cx, p);
+        m.click_at(cx, p);
+        let (picks, what) = cx.update(|cx| m.view.read(cx).mate.as_ref().map_or((0, String::new()), |s| {
+            let d = s.dialog.read(cx);
+            (d.connectors().len(), format!("{:?}", d.connectors().first().map(|c| &c.reference)))
+        }));
+        m.park(cx);
+        let c = m.crop(cx, p);
+        dump(&format!("pick-look-{name}"), &c);
+        let pure = between(&c, 0.0, 40.0).filter(|q| close(*q, rgb, 16)).count();
+        let mut warm: Vec<([u8; 3], usize)> = Vec::new();
+        for q in between(&c, 0.0, 40.0).filter(|q| q[0] > 140 && i32::from(q[0]) - i32::from(q[2]) > 60) {
+            let q = q.map(|v| v & 0xf0);
+            match warm.iter_mut().find(|(k, _)| *k == q) {
+                Some((_, n)) => *n += 1,
+                None => warm.push((q, 1)),
+            }
+        }
+        warm.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
+        warm.truncate(5);
+        if picks != 1 || pure < least {
+            report.push(format!("{name}: {picks} picks ({what}), {pure} px of #{rgb:06x} (want >= {least}); warm {warm:?}"));
+        }
+    }
+    assert!(report.is_empty(), "{report:#?}");
 }
 
 fn mean(px: impl Iterator<Item = [u8; 3]>) -> [u8; 3] {

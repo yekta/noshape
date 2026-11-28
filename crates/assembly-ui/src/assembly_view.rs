@@ -13,7 +13,7 @@
 
 use crate::actions::*;
 use crate::assembly_mate_dialog::{ConnectorLabeler, MateDialog, MateDialogEvent, mate_icon};
-use crate::assembly_scene::{self, AsmBuilt, AsmGpuCache, AsmPickTarget, AsmSceneOptions, Highlights, ManipHandle, OverlayPick, Triad};
+use crate::assembly_scene::{self, AsmBuilt, AsmGpuCache, AsmPickTarget, AsmSceneOptions, Highlights, ManipHandle, OriginLook, OverlayPick, Triad};
 use crate::assets::icon_path;
 use crate::os_menu::OsContextMenuExt as _;
 use crate::doc_model::{DocEvent, DocModel};
@@ -1609,7 +1609,17 @@ impl AssemblyView {
         h.origin_triad = self.origin_as_triad(cx);
         // (Hovered in the view outside a pick: live asm-hover-matrix-1128 s6a, a 14 px disc #efbf85.)
         let viewport_hover = !picking && self.ui.ps_in_context.is_none() && hovered_overlay == Some(OverlayPick::Origin);
-        h.origin_disc = if self.ui.origin_row_hover { Some(18.0) } else { viewport_hover.then_some(14.0) };
+        // Picked in a mate dialog or selected: its own disc, hovered or not (s6f, s6c / s6d).
+        let origin_picked = self.mate.as_ref().is_some_and(|s| s.dialog.read(cx).connectors().iter().any(|c| c.is_origin()));
+        h.origin_disc = if origin_picked {
+            Some((14.0, OriginLook::Picked))
+        } else if self.ui.origin_selected {
+            Some((14.0, OriginLook::Selected))
+        } else if self.ui.origin_row_hover {
+            Some((18.0, OriginLook::Hovered))
+        } else {
+            viewport_hover.then_some((14.0, OriginLook::Hovered))
+        };
         let mut overlay_connectors = Vec::new();
         if let Some(asm) = self.assembly(cx) {
             let editing_mc = self.mc.as_ref().map(|m| m.id);
@@ -1714,9 +1724,11 @@ impl AssemblyView {
             let d = s.dialog.read(cx);
             // The entity a connector sits on, with its instance path.
             let entity_of = |c: &MateConnectorRef| {
-                let e = match &c.reference {
-                    Reference::Implicit { on, .. } if matches!(**on, Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_)) => (**on).clone(),
-                    r @ (Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_)) => r.clone(),
+                let shown = self.ui.pick_on.iter().find(|(k, _)| k == c).map(|(_, e)| e.clone());
+                let e = match (&c.reference, shown) {
+                    (_, Some(e)) => e,
+                    (Reference::Implicit { on, .. }, None) if matches!(**on, Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_)) => (**on).clone(),
+                    (r @ (Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_)), None) => r.clone(),
                     _ => return None,
                 };
                 let mut path = vec![c.instance];
@@ -1937,6 +1949,9 @@ impl AssemblyView {
         let mut scene = assembly_scene::with_highlights(built, &self.result, &h, self.gpu.uploader());
         if let Some(top) = self.ui.list_hover {
             assembly_scene::outline_hidden(&mut scene, built, &self.result, top, &mut self.outline_meshes, self.gpu.uploader());
+        }
+        for &top in &self.selected {
+            assembly_scene::ghost_hidden(&mut scene, &self.result, top, &mut self.outline_meshes, self.gpu.uploader());
         }
         if let Some(slot) = self.ui.cap_hover.filter(|_| self.ui.section.is_some()).and_then(|k| scene.clip_hovered.get_mut(k)) {
             *slot = true;
@@ -2588,6 +2603,7 @@ impl AssemblyView {
 
     fn start_mate_inner(&mut self, t: MateType, window: &mut Window, cx: &mut Context<Self>) {
         self.close_mate(window, cx);
+        self.ui.pick_on.clear();
         self.insert_open = false;
         self.ui.mate_spent = None;
         let Some(asm) = self.assembly(cx) else { return };
@@ -3520,12 +3536,14 @@ impl AssemblyView {
                 } else {
                     self.selected_mate = id;
                     self.selected.clear();
+                    self.ui.origin_selected = false;
                 }
             }
             OverlayPick::Connector(i) => match self.overlay_connectors.get(i).cloned() {
                 Some(OverlayConnector::Assembly(id)) => {
                     self.selected_mate = Some(id);
                     self.selected.clear();
+                    self.ui.origin_selected = false;
                 }
                 // A part's connector: its entity, the move manipulator at its origin (live as2 mc-selected).
                 Some(OverlayConnector::Part((path, reference))) => {
@@ -3749,10 +3767,17 @@ impl AssemblyView {
                     }
                 } else if self.pick_mode(cx).is_some() {
                     if let Some(c) = self.chosen_connector(*pick, cx) {
+                        if let (Reference::Implicit { on, .. }, Some(((_, hovered @ Reference::Edge(_)), _, _))) = (&c.reference, &self.infer)
+                            && **on != *hovered
+                        {
+                            self.ui.pick_on.push((c.clone(), hovered.clone()));
+                        }
                         self.deliver_connector(c, window, cx);
                     }
                 } else if let Some(o @ (OverlayPick::Mate(_) | OverlayPick::Connector(_))) = self.overlay(*pick) {
                     self.click_mate_overlay(o, window, cx);
+                } else if self.overlay(*pick) == Some(OverlayPick::Origin) {
+                    self.select_origin(false);
                 } else {
                     let target = self.pick(*pick);
                     self.click_select(target, *position, modifiers.shift || modifiers.secondary(), cx);
@@ -4340,8 +4365,20 @@ impl AssemblyView {
         self.ui.manip_selected = None;
     }
 
+    /// The assembly origin selected beside the entities (as a face's click); `replace` (its row clicked plainly) clears
+    /// the rest first, `toggle` (its row with Shift or Ctrl) takes a selected origin out.
+    pub(crate) fn select_origin(&mut self, replace: bool) {
+        if replace {
+            self.clear_selection();
+        }
+        self.ui.root_selected = false;
+        self.selected_mate = None;
+        self.ui.origin_selected = true;
+    }
+
     /// Clear the instance and entity selection.
     pub(crate) fn clear_selection(&mut self) {
+        self.ui.origin_selected = false;
         self.selected.clear();
         self.ui.range_patterns.clear();
         self.selected_mate = None;
@@ -4377,6 +4414,7 @@ impl AssemblyView {
                     }
                 } else {
                     self.selected = vec![top];
+                    self.ui.origin_selected = false;
                 }
             }
             None if !additive => self.selected.clear(),

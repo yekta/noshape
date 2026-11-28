@@ -123,6 +123,9 @@ fn highlight_stroke(base: vec3<f32>, st: u32) -> vec3<f32> {
     if ((st & SELECTED) != 0u) { c = g.select.rgb; }
     if ((st & HOVER) != 0u) { c = g.hover.rgb; }
     if ((st & (PICKED | OUTLINE)) == (PICKED | OUTLINE)) { c = PICKED_OUTLINE; }
+    // A mate dialog's picked edge, as its face's boundary (live asm-hover-matrix-1128 s3a: #ffc20e; hovered again
+    // lighter, s3a2).
+    if ((st & (PICKED | SELECTED | HOVER)) == (PICKED | SELECTED)) { c = PICKED_OUTLINE; }
     if ((st & QUERY) != 0u) { c = QUERY_COLOR; }
     return c;
 }
@@ -1180,8 +1183,9 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     // its pixel (live2 hl-pixels-1118), 9D772F on a 1× edge's antialiased
     // pixel (and live assembly/04-insert-ghost's (156,117,47)).
     if ((st & (BODY | HOVER | SELECTED)) == BODY) { base = BODY_SELECTED * 0.216; }
-    // Hovering a selected part edge or face keeps the selection's look (live).
-    let keep_selected = (own_edge || face_band) && (st & SELECTED) != 0u;
+    // Hovering a selected part edge or face keeps the selection's look (live); a mate dialog's pick has its own
+    // (highlight_stroke).
+    let keep_selected = (own_edge || face_band) && (st & (SELECTED | PICKED)) == SELECTED;
     o.color = vec4(select(highlight_stroke(base, st), g.select.rgb, keep_selected), alpha);
     if ((st & (BODY | HOVER | OUTLINE | SELECTED)) == (BODY | HOVER | OUTLINE)) { o.color = vec4(BODY_HOVER_EDGE, alpha); }
     o.pick = pick;
