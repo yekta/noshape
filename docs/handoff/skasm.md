@@ -1,69 +1,19 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-11-28 19:58 UTC. Read docs/DECISIONS.md
+Updated 2026-11-28 21:27 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
-## NOW (11-28 20:52 UTC): tb13b.sh (ps-ui `sketch undo` ~45 min, then asm-ui lib) RUNNING on the Mac -> /root/tmp/skasm/tb13b.log
-(TB13BDONE). Green -> commit land10 files (NOT implicit.rs / assembly eval.rs / assembly tests.rs / sketch solver.rs /
-constraints_more.rs / sketch_mode.rs spline bits: those are batch 14, tested by /root/skasm-scratch/bin/tb14.sh) -> land.sh
--> report. Simpler: if tb14 is also green by then, land all together.
-Batch 14 (uncommitted, tb14.sh after tb13b; only one rb.sh at a time):
-- implicit.rs edge_x (was edge_binormal): a curved edge's point X = away from the centre of curvature, the binormal only
-  where it doesn't bend (live spline-edge-ok/-fillet-edge-ok X +x at (52,15); natural end +z); nearest_param() for the
-  align=Edge path (assembly eval.rs, was first/mid/last). Test lines in spline_face_inferences_are_its_edges_points.
-- implicit.rs cylinder axis connector along x: X = axis x Y (live slider-fillet-1128: Z -x X -z; y/z axes keep +x).
-  Test a_fillet_along_x_takes_its_x_across_the_axis. Live's answer: live/skasm/slider-fillet-1128/summary.json.
-- sketch solver.rs fixed_line_for_edit (in scale_for_edit): a Fix-pinned line's new length grows about its midpoint
-  (qa SKETCH-FIXED-LINE-DIMENSION-MIDPOINT). Test constraints_more a_fixed_lines_new_length_keeps_its_midpoint.
-- sketch_mode.rs: spline H/V to the previous point only for the 2nd point; infer() anchor None from the 3rd spline
-  click (qa SKETCH-SPLINE-EXTRA-HORIZONTAL). Test a_splines_interior_points_clicked_level_take_no_horizontal.
-Then: qa P3 SKETCH-LINE-CHAIN-INFERENCE-AT-ORIGIN; replay the 18 ps125 mate takes + the 4 spline/fillet edge takes.
-Live timing (live 20:3x): a Fastened never moves before OK, a Slider moves at the 2nd pick (ours: same + fixed rule).
-## (20:1x) land10 = batch 12 cells + extra VERTICAL + these (all uncommitted, one land after tb13.sh on the Mac):
-- Mate P1 (ps125, 18 takes "step 3 live 0 / ours -50"): it is the SECOND pick. Live's REST shows a new mate's preview
-  only when both picked instances are free (import-step r2/r4 takes); onto a fixed one never (70 of 72 live takes).
-  assembly_ui_state.rs `hidden` now also when a picked instance is fixed; test a_new_sliders_preview_reads_in_the_state
-  (3 cases). Baseline replay /root/tmp/skasm/repmate.log (2/12).
-- Batch 13 (rep13.log 16/23; ours in /root/tmp/skasm/rep13/): undo ends the sketch tool (mod.rs draft_undo; live
-  undo-in-line-tool s7, mirror-undo-midway s21); Tangent on a line's end picks the line, constraint picks count in the
-  selection, an empty click drops them (scene tool_down, ui_script.rs); tests undo_in_a_line_chain_ends_the_tool,
-  tangent_on_a_line_end_picks_the_line, a_dimensioned_line_clicked_is_selected_and_deleted (the last is a probe of
-  sketch-delete-key-dimensioned s16: ours' click on the line after its dimension selects nothing; cause unknown).
-- Open batch 13: esc-sketch-click-empty s21 + sketch-key-l-twice s11-12: live's readout for a sketch selection with
-  model items is the MODEL measure (Point XYZ of Origin, Min dist, Parallel dist line+Front); ours only sketch readout
-  (ui_script ui_sketch_measure / sketch.rs 4885). sketch-shift-mod-click s22: Ctrl+click in a sketch -> live menu,
-  selection kept; ours cleared (sketch.rs 1640: GPU hover lag?). sketch-key-a s6: 3-pt arc through (10,6) centre y
-  live -4.91 / ours -6.05 (low).
-- qa 20:2x rows (a2fdcfefdb): SKETCH-FIXED-LINE-DIMENSION-MIDPOINT P2, SKETCH-SPLINE-EXTRA-HORIZONTAL P2,
-  SKETCH-LINE-CHAIN-INFERENCE-AT-ORIGIN P3, ASM-FASTEN-SPLINE-FACE-ORIENTATION (fastened-top-to-spline-face-ok s17-18
-  transform[0] live 0 / ours 1; s11 name order).
-- ps125 others mine: Insert 3rd instance (asm-insert-config-large-ok / insert-place-twice-ok s3 instances 2 vs 3),
-  spline-fastened-* s5 orientation (to-spline-edge, to-fillet-edge transform[0] live 1 / ours 0).
-
-## FIRST (11-28 19:10 UTC, lead P0): batch 12 hover cells -> land10 (+ the extra VERTICAL fix)
-- UNCOMMITTED (all for land10): scene builder.rs (construction Over black; LineSegment::USED on used curves; text glyph
-  curves no CORE; Highlighting.hovered_too marked HOVER), render scene.rs (USED = 16384) + shaders.wgsl (USED band edge
-  32 % to white), scene sketch_mode.rs (2nd dimension click replaces; SketchEditor.model_vertices), ps-ui sketch.rs
-  (text_glyphs; hovered_text_glyphs -> mod.rs hovered_too; over-constraining dimension on #d46c74 + test;
-  plane_vertex_snap + model_plane_vertices), hover_matrix_tests.rs (b12_* cells; face cells' geometry moved so no target
-  is within 8 mm of a point), sketch_ui_tests.rs (a_model_vertex_on_the_sketch_plane_snaps_unhovered), glyph test note,
-  docs/parity/sketch-hover-matrix.md (86 =, 2 ?, 0 L).
-- Run 5 (Mac): all 66 b12 cells pass, scene/render/clippy clean (the run-3 hidden-copy change reverted: arc/circle
-  failed only because the pointer lit a nearby end/centre dot). tfull.sh (Mac, 19:3x) -> /root/tmp/skasm/tfull.log:
-  vertex test 1/1, scene ok, ps-ui full lib RUNNING then clippy. If green: commit (code + matrix doc + handoff), TICKETS
-  dup check, touch -c, land.sh > /root/tmp/skasm/land10.log, report to lead (<=5 lines).
-- NEXT P1 (lead 11-28 19:2x): psui ps125 asm replay, 18 takes: after a mate dialog's FIRST pick our state reads the
-  instance moved (step 3), live unmoved until both picks. to_mate() needs both connectors, so it isn't the preview
-  mate: likely schedule_eval re-solves the whole assembly on the first pick (assembly_view.rs 2646 MateDialogEvent::
-  Changed -> schedule_eval). ui-state: assembly_ui_state.rs ~294 `hidden` (opened_at used for edits/Fastened): either
-  skip the re-solve until connectors_complete() or read opened_at until then. Takes: psui's TICKETS rows. Also mine
-  from that run: Fastened-to-spline/fillet orientation, Insert's 3rd instance.
-- SKETCH-START-ON-AXIS-EXTRA-VERTICAL: the take's start is "block" (40x30x10 on Top): (0,30) is the box's far bottom
-  corner, hidden in the iso view, so ours took the on-plane edge + VerticalWith(origin). Fix: on-plane model vertices
-  snap unhovered (plane_vertex_snap, after other sketches' points, before the hovered snap). Live elsewhere
-  (sketch-delete-key-two) does give HORIZONTAL + VERTICAL(origin) for a free start at x=0: keep that.
-- Batch 13 sketch takes (22 + ps-undo-redo-keys) replaying on vibex8 -> /root/tmp/skasm/rep13.log (uipr.sh). Live:
-  Esc keeps a sketch selection (ours already, feel test); a tool key clears it; a click on the Front plane adds it.
+## NOW (11-28 21:27 UTC): QUEUED df37fbbf = land10 + batch 14 (reported to lead)
+land10: batch 12 hover cells, extra VERTICAL, mate preview rule (editing / Fastened / onto a fixed instance -> hidden
+until OK; Slider/Revolute move at the 2nd pick = live slider-fillet-1128 timing), Insert copy listing, batch 13 fixes.
+batch 14: implicit.rs edge_x (curved edge point X away from the centre of curvature, binormal where straight) +
+nearest_param (assembly eval.rs align=Edge); cylinder axis along x: X = axis x Y; sketch solver fixed_line_for_edit
+(Fix-pinned line's new length about its midpoint); spline H/V only for the 2nd point.
+Mac tests: ps-ui 732/0 (+spline 25/0), asm-ui 245/0, asm 181/0, sketch, scene 286/0, clippy. If it fails: fix forward.
+TICKETS: 4 rows marked "fixed, to verify by replay"; duplicate ASM-FASTEN row dropped.
+NEXT: qa P3 SKETCH-LINE-CHAIN-INFERENCE-AT-ORIGIN (live TANGENT x2 / HORIZONTAL x2, ours 1/3; sketch-used-select-equal-
+circle s28); replay the 18 ps125 mate takes + 4 spline/fillet-edge takes on vibex8 (slot); batch 13 leftovers (measure
+readout in a sketch, Ctrl+click menu, sketch-delete-key-dimensioned s16, key-a arc centre).
 ## FIRST (11-28 15:5x UTC): QUEUED 0b1191aa (land7: USE-MID + ui-parity free spline derivatives + used-line menu test fix; ps-ui lib 698/0 Mac) and 12e62dfa (land8: new Slider/Revolute preview in the state, Fastened/edit keeps MateSession.opened_at; asm-ui lib 244/0 Mac). Replay part 2 on vibex8 (~/tmp/skasm/rep2.log). Report to lead on land: also the 15 sketch-used-* now stop at step 28 (Tangent vs Horizontal hinges on the click pixel: SKETCH-CLICK-ONE-PIXEL, lead's call). Waiting on live: slider orientation (REQUESTS 13:3x), loft (15:1x).
 ## NOW (16:3x): land9 = sketch pattern empty click (one entity commits, 2+ keep the tool, live pattern-click-1128), clockwise tangent arc stored clockwise + exported from its start (tangent-arc-from-line-start s10), a slot's own curve clicked again commits (slot-on-spline s12). Replay part 2 (fixed comparator): 10/18, 348/623; open: used-* step 28 TANGENT vs HORIZONTAL (lead 16:4x: recorder artefact, not a product gap; live retakes the sketch-used set clicking (0,39) unambiguously; no code change), mistake-asm-spline-mate-same-part s7 tooltip (live's reads '(Hidden) Fastened Offset Simulation connection' after the error: likely its reader). Probe patch now /root/skasm-scratch/skloft2.patch (SKLOFT sections/rows/len + SKLOFT_V=p).
 ## LOFT (11-28 16:1x): cf-surface-pattern Loft 1: live (live/skasm/loft-1128) = ours in sections (centripetal knots), u pairing (by each profile's parameter) and natural cubic columns; ONLY the middle section's v differs: live 0.496872, ours (mean chord) 0.500333 -> 20482.36 vs evArea 20480.0518 (live.jsonl's 20480.53 is mass props). Pole-centroid spacing (SKLOFT_V=p) gives 0.496759 / 20479.985: close, not exact. A/B (bin/loftab.sh, Mac, 21 loft models, 17:4x): pole centroid REJECTED: worse on c2-hunting-knife 51->49, c2-loft-guide-curves-wave-washer 7->6, c2-loft-paths-guides 29->16, c2-surf-workshop-knifehandle 30->9 (surf-workshop-loft 11->12 only); cf-surface-pattern's first difference stays feature 36. Probe reverted (patch kept at /root/skasm-scratch/skloft2.patch). Loft v rule still open, P3: no single-rule fit found.
