@@ -551,6 +551,16 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   its handle under the pointer; live leaves its ring white until the pointer moves (a04), ours lit it blue at once.
   Test: assembly_feel_tests::a_face_clicks_triad_stays_unlit_until_the_pointer_moves.
 
+## bool, 2026-11-28 (qa's 11-28 models run: first differences in the Boolean)
+
+- [ ] P3 **BOOL-FAN-OFFSET-SLIVER-EDGES (bool)** (c2-fan-blade-sweep #48 Boolean 2: Subtract, keep tools, 6 tool faces
+  offset 0.2 mm): ours 56/139/84 faces/edges/vertices, live 56/143/88. All 56 faces match live (area, box), and our raw
+  cut matches OCCT's (66 faces, 174 edges, 106 vertices, the same faces). Live's 4 extra edges are 0.7 um long, at
+  (+-60.1, -69.21/-76.79, 14.27) and (+-54.1, -70.19/-75.81, 15.84) mm. They sit where the offset slot's two helical walls meet the hub's
+  R4 end circles. The meeting is near-tangent, so its place is ill-conditioned: live leaves two vertices 0.7 um apart (and its
+  circle's vertices 46 deg round from ours), ours one, as OCCT. Held as a Parasolid artifact (lead 11-28): open only if a
+  user-visible difference turns up there.
+
 ## bool, 2026-11-22 (c2-gamma-imported's Boolean 1; lead 06:2x: per-pair tolerances P1, staged, after the in-flight stack)
 - [x] Fixed (asm 11-22 16:3x: the Origin row hovered draws an 18 px light orange disc under the origin ring, the ring in the hover's orange). P0 **FEEL-ASM-ORIGIN-ROW-HOVER (asm)** (qa 11-22 15:5x, green 049f4e313, cell hl-a03): hovering the instance list's Origin row lights the origin glyph in live (an orange disc ~#F6C58A over the point, live hover-list-1122 a03_f-vp; a01 shows it black); ours keeps it black (our glyph also reads as a broken ring, live a ring with a centre dot). tickets/asm-origin-row-hover-049f.png (live a03, live a01, ours a03). The feel doc's "Origin row hovered: nothing lit" contradicts live's own picture.
 - [x] Fixed (asm 11-22 16:3x: the eye a 20 px icon, ~15 px wide as live's). P0 **FEEL-ASM-ROW-EYE-ICON (asm)** (qa 11-22 15:5x, green 049f4e313, cell hl-a01): a hovered instance row's eye icon is ~8 px wide in ours, live's a bold ~20 px eye (row #DEF1FB, tooltip match); tickets/asm-row-eye-049f.png (live top, x3).
