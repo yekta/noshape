@@ -35,7 +35,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 12:3x (start here)
+## STATE 11-28 12:5x (start here)
 - 3ff853aa LANDED (main 3a9f10842e..4bd4ec52d9). QUEUED now (12:3x, rebased on main): Ctrl+click beside an open menu
   reopens it there (os_menu dismisses and lets the press through; the sketch menu and a Ctrl+press take the used curve
   under the cursor via `used_curve_under_cursor`); used spline menu without Insert spline points; line + spline
@@ -46,7 +46,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - ps90 replay: ctrl-multiselect s83-84 match; s82 rows differ only because ours used an arc at s62 where live used a
   point (sketch geometry); s85 fixed after ps90 (not replayed yet: next replay batch). vs-ps-variable-table-after-edit
   step 1: live's "Where used" panel is stale live state: told qa/live (12:3x).
-- Open from qa's list: P3 ASM-INSERT-PANEL-PART-LIST (asm-insert-spline-part-ok s3-5; with ASM-INSERT-DIALOG-LIST).
+- NOT LANDED (local, after 78597aed): 08eee01650 runner: INSERT_FIXED without the search box (live's runner types the
+  studio name there) -> ASM-INSERT-PANEL-PART-LIST + ASM-INSERT-DIALOG-LIST ticked (re-scored ps90 / qa uipfix4-1127);
+  ddf238b940 + 2ad19851fd: new P3 ASM-INSERT-EMPTY-PLACEMENT (anchor = box centre on the plane through the origin on both
+  sides; the cameras differ; next: report the assembly camera, checking a full asm batch's effect first).
+- RUNNING ps93 (vibe2 replay: ctrl-multiselect s85, var-rename-used-variable s16-18, the three asm-insert takes);
+  /root/psui-scratch/resp/ps93.log, JSONs vibe2:tmp/psui/ps93/a.
 - Then: Apply export rules (waits REQUESTS 05:3x), Realign retake (REQUESTS 09:3x), PICK-FACE-OVER-NEAR-EDGE (P3).
 - Section view (fd74228711): dialog fields are ui-script `field:` targets; a Parts list row goes into Items when
   active (selected till ✓), ignored with Section planes active; T1 a_part_row_goes_into_the_section_dialogs_items_field.
