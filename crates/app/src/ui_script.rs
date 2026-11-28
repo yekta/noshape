@@ -951,6 +951,21 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         (Err(e), _) | (_, Err(e)) => Err(e),
                     }
                 }
+                // `times` wheel notches over the target: `dy` -120 a notch up (zooms in), 120 down (live batch 13).
+                "wheel" => match cx.update(|_, cx| locate(&target, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string())) {
+                    Ok(at) => {
+                        let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: at, pressed_button: None, modifiers: mods }), cx));
+                        pointer = Some(at);
+                        let ticks = -(step["dy"].as_f64().unwrap_or(120.0) / 120.0) as f32;
+                        for _ in 0..step["times"].as_u64().unwrap_or(1).clamp(1, 100) {
+                            sleep(cx, 50).await;
+                            let wheel = ScrollWheelEvent { position: at, delta: ScrollDelta::Lines(point(0., ticks)), modifiers: mods, wheel_ticks: Some(point(0., ticks)), ..Default::default() };
+                            let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::ScrollWheel(wheel), cx));
+                        }
+                        Ok(())
+                    }
+                    Err(e) => Err(e),
+                },
                 "type" => {
                     for ch in step["text"].as_str().unwrap_or("").chars() {
                         let key = if ch == ' ' { "Space".to_string() } else { ch.to_string() };
