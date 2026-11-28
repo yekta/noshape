@@ -1814,6 +1814,35 @@ fn a_split_by_its_own_top_face_leaves_the_box_whole() {
     assert!((parts[0].2 - 1000.0).abs() < 1e-3 && (parts[1].2 - 12000.0).abs() < 1e-3, "{parts:?}");
 }
 
+/// Split part by a plane through one of the part's own faces (c2-genesis-trunk-hanger's Split 2 by a mate connector):
+/// the cut and the face on the plane are one face, as by the face itself (live's pieces 6/12/8).
+#[test]
+fn a_split_by_a_plane_through_its_own_face_leaves_the_box_whole() {
+    let block = noshape_kernel::make_box_corners(DVec3::new(0.0, 0.0, 0.0), DVec3::new(0.04, 0.03, 0.01)).unwrap();
+    let boss = noshape_kernel::make_box_corners(DVec3::new(0.015, 0.01, 0.01), DVec3::new(0.025, 0.02, 0.02)).unwrap();
+    let fused = noshape_kernel::boolean(noshape_kernel::BooleanOp::Fuse, &[block], &[boss], &Default::default()).unwrap();
+    let part = noshape_kernel::unify_same_domain(&fused.shape).unwrap().shape;
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let pl = s.add("cPlane", |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+        p.set("offset", expr("10 mm"));
+    });
+    let id = s.ok().context.bodies[0].id.clone();
+    s.add("splitPart", move |p| {
+        p.set("targets", ParamValue::Query(vec![Reference::Body(id)]));
+        p.set("tool", ParamValue::Query(vec![Reference::FeaturePlane(pl)]));
+    });
+    let r = s.ok();
+    let mut parts: Vec<(usize, usize, f64)> = r.context.bodies.iter().map(|b| (b.shape.faces().len(), b.shape.edges().len(), b.shape.volume().unwrap() * 1e9)).collect();
+    parts.sort_by(|a, b| a.2.total_cmp(&b.2));
+    assert_eq!(parts.len(), 2, "{parts:?}");
+    assert_eq!((parts[0].0, parts[0].1), (6, 12), "the boss: {parts:?}");
+    assert_eq!((parts[1].0, parts[1].1), (6, 12), "the box: {parts:?}");
+    assert!((parts[0].2 - 1000.0).abs() < 1e-3 && (parts[1].2 - 12000.0).abs() < 1e-3, "{parts:?}");
+}
+
 /// Split part by a trimmed face that reaches only part way through the part (psui's ui-parity
 /// mistake-split-trim-to-face-partial): nothing splits, only a slit could be cut, so the feature fails as live's ("Tool
 /// entity cannot split the selected part/face."); a face that misses the part is live's info.

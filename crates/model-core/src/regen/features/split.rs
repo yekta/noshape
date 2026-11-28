@@ -310,9 +310,10 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
     // A whole cylinder's pieces: the faces left on one surface are one face, as Parasolid's (c2-rib-wrap's disc: its
     // lobe and the cut are one cylinder, 3 faces).
     let whole_cylinder = !ev.bool("useTrimmed") && matches!(tool_ref, Reference::Face(_)) && matches!(tool.shape.face_surface(), Ok(k::Surface::Cylinder { .. }));
-    // A face's plane through its own part: the cut and the face it came from one face, as Parasolid's (c2-body-draft-naming's
-    // Split 2 at Extrude 1's cap: live's box 6/12/8). Only faces on the plane merge (the boss's Split 1 imprint stays).
-    let face_plane = tool.plane.filter(|_| matches!(tool_ref, Reference::Face(_)));
+    // A plane through the part's own face (that face's, a plane's, a mate connector's): the cut and the face one face, as
+    // Parasolid's (c2-body-draft-naming's Split 2 at Extrude 1's cap, c2-genesis-trunk-hanger's Split 2 by a mate
+    // connector: live's boxes 6/12/8). Only faces on the plane merge (the boss's Split 1 imprint stays).
+    let face_plane = tool.plane;
     let on_plane = |f: &Shape, pl: &k::Plane| f.face_plane().ok().flatten().is_some_and(|q| q.normal.cross(pl.normal).length() < 1e-9 && (q.origin - pl.origin).dot(pl.normal).abs() < 1e-7);
     let both = ev.bool("keepBothSides");
     let front = ev.bool("keepFront");
