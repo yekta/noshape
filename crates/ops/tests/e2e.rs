@@ -12783,3 +12783,38 @@ fn a_remove_pattern_of_the_only_part_says_no_merge_scope() {
     assert_eq!((&p["feature_status"]["status"], &p["feature_status"]["message"]), (&json!("Error"), &json!("No merge scope selected.")), "{p}");
     assert_eq!(p["feature_status"]["faulty_params"], json!(["booleanScope"]), "{p}");
 }
+
+/// Rib cuts each rib against all its Parts at once, as std rib.fs (c2-genesis-trunk-hanger's Rib 1): a rib across an
+/// open box's pocket stops at an r 3 boss standing in it as a part of its own, two ribs either side of it.
+#[test]
+fn a_rib_stops_at_every_selected_part() {
+    let mut ctx = Ctx::new();
+    let path = scratch("rib-every-part.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[2, 2], [38, 18]] }));
+    let regions = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"].clone();
+    let region = |holes: u64| regions.as_array().unwrap().iter().find(|r| r["holes"].as_u64().unwrap_or(0) == holes).unwrap()["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region(1)], "depth": "10 mm", "operationType": "NEW" } }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region(0)], "depth": "2 mm", "operationType": "ADD", "defaultScope": true } }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[30, 10], [33, 10]] }));
+    let disc = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [disc], "depth": "10 mm", "operationType": "NEW" } }));
+    let parts = call(&mut ctx, "query_parts", json!({}));
+    let ids: Vec<String> = parts["parts"].as_array().unwrap().iter().map(|p| p["id"].as_str().unwrap().to_string()).collect();
+    assert_eq!(ids.len(), 2, "{parts}");
+    let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "at": [[1, 1, 10]] }))["faces"][0]["id"].as_str().unwrap().to_string();
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": top }))["sketch"].as_str().unwrap().to_string();
+    let line = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[2, 10], [38, 10]] }));
+    let line = line["created"].as_array().unwrap().iter().find(|e| e["type"] == "line").unwrap()["id"].as_str().unwrap().to_string();
+    let r = call(&mut ctx, "feature_add", json!({ "type": "rib", "params": { "profiles": [line], "parts": ids, "thickness": "2 mm", "ribExtrusionDirection": "NORMAL_TO_SKETCH_PLANE", "oppositeDirection": true, "mergeRibs": false } }));
+    assert_eq!(r["feature_status"]["status"], "Ok", "{r}");
+    let parts = call(&mut ctx, "query_parts", json!({}));
+    let mut ribs: Vec<f64> = parts["parts"].as_array().unwrap().iter().skip(2).map(|p| num(&p["volume"])).collect();
+    ribs.sort_by(f64::total_cmp);
+    // 8 mm × 2 mm by 36 mm across the pocket, less the boss's 8 mm × the r 3 circle's 2 mm wide strip, split at it.
+    let strip = 8.0 * 2.0 * (8f64.sqrt() + 9.0 * (1.0f64 / 3.0).asin());
+    assert!(ribs.len() == 2 && (ribs[0] - (128.0 - strip / 2.0)).abs() < 1e-3 && (ribs[1] - (448.0 - strip / 2.0)).abs() < 1e-3, "{parts}");
+}

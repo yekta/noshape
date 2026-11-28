@@ -3057,6 +3057,47 @@ fn crossing_ribs_merge_as_one() {
     assert!((v - (3392.0 + 576.0 + 256.0 - 32.0)).abs() < 1e-6, "{v}");
 }
 
+/// rib.fs cuts each rib against all the selected parts at once (c2-genesis-trunk-hanger's Rib 1): a rib across the open
+/// box's pocket, through an r 3 boss standing in it as a part of its own, stops at the boss on either side. Unmerged,
+/// two ribs of 448 and 128 mm³ less half the boss's share each (8 mm × the r 3 circle's 2 mm wide strip), not one
+/// 576 mm³ rib through the boss; merged, the box, the boss and both ribs are one part.
+#[test]
+fn a_rib_stops_at_every_selected_part() {
+    let strip = 8.0 * 2.0 * (8f64.sqrt() + 9.0 * (1.0f64 / 3.0).asin());
+    for merge in [false, true] {
+        let mut t = T::new();
+        let (_, x) = t.block(0.0, 0.0, 0.04, 0.02, "10 mm");
+        let top = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("10 mm"))]);
+        let ps = t.sketch(Reference::FeaturePlane(top), rect(0.002, 0.002, 0.038, 0.018));
+        let r = t.regions(ps)[0].clone();
+        let cut = t.extrude(r, "8 mm", "REMOVE");
+        t.set(cut, "oppositeDirection", b(true));
+        let floor = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("2 mm"))]);
+        let bs = t.sketch(Reference::FeaturePlane(floor), circle(DVec2::new(0.03, 0.01), 0.003));
+        let br = t.regions(bs)[0].clone();
+        let boss = t.extrude(br, "8 mm", "NEW");
+        let mut sk = noshape_sketch::Sketch::new();
+        let a = sk.add_line(DVec2::new(0.002, 0.01), DVec2::new(0.038, 0.01));
+        let s = t.sketch(Reference::FeaturePlane(top), sk);
+        let parts = q(vec![Reference::Body(BodyId { feature: x, index: 0 }), Reference::Body(BodyId { feature: boss, index: 0 })]);
+        t.add("rib", &[("profiles", q(vec![Reference::SketchEntity { sketch: s, entity: a.0 }])), ("parts", parts), ("thickness", e("2 mm")), ("ribExtrusionDirection", en("NORMAL_TO_SKETCH_PLANE")), ("oppositeDirection", b(true)), ("mergeRibs", b(merge))]);
+        let res = t.ok();
+        if merge {
+            let v = total_volume(&res.context) * 1e9;
+            let want = 3392.0 + 72.0 * std::f64::consts::PI + 576.0 - strip;
+            assert_eq!(res.context.bodies.len(), 1);
+            assert!((v - want).abs() < 1e-3, "{v} vs {want}");
+            continue;
+        }
+        let mut ribs: Vec<(f64, usize)> = res.context.bodies.iter().skip(2).map(|b| (b.shape.volume().unwrap() * 1e9, b.shape.faces().len())).collect();
+        ribs.sort_by(|p, q| p.0.total_cmp(&q.0));
+        assert_eq!(res.context.bodies.len(), 4);
+        for ((v, faces), want) in ribs.iter().zip([128.0 - strip / 2.0, 448.0 - strip / 2.0]) {
+            assert!((v - want).abs() < 1e-3 && *faces == 6, "{ribs:?}");
+        }
+    }
+}
+
 /// qa RIB-CLOSED-PROFILE-MSG: a closed profile parallel to the sketch plane
 /// fails with rib.fs's RIB_ONLY_OPEN_PROFILES, before anything else.
 #[test]

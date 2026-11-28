@@ -2053,104 +2053,147 @@ pub fn rib(ev: &mut EvalCtx) -> FResult<()> {
     }
     let merge = ev.bool("mergeRibs");
     let (opposite, extend) = (ev.bool("oppositeDirection"), ev.bool("extendProfilesUpToPart"));
-    let mut made = 0;
-    let mut last_err = None;
-    let mut new_ribs: Vec<NamedShape> = Vec::new();
-    for bi in parts.into_iter().rev() {
-        let body = ev.ctx.bodies[bi].clone();
-        // rib.fs: each rib its own body, cut against the part as it was, then all of them merged at once (one Boolean,
-        // V432_RIB_GROUP_BOOLEANS): crossing ribs each run through the others.
-        let mut ribs: Vec<Shape> = Vec::new();
-        let mut pieces: Vec<Shape> = Vec::new();
-        for w in &wires {
-            // Normal to the sketch plane, an open chain is one rib per edge as
-            // in rib.fs (each edge of the profiles query is a profile): a leg
-            // that only runs along the rim is dropped as excess, the others
-            // stay (live L24's L: only its vertical leg, 2 × 8 × 8).
-            if normal && w.edges().len() > 1 && !w.is_closed().unwrap_or(false) {
-                for e in w.edges() {
-                    pieces.push(k::make_wire(std::slice::from_ref(&e))?);
-                }
-            } else {
-                pieces.push(w.clone());
+    // rib.fs: each profile's rib its own body, cut against all the selected parts at once (one Boolean, each part a
+    // tool; c2-genesis-trunk-hanger's Rib 1 ends on the snaps' bosses beside the enclosure), then all of them merged
+    // at once (V432_RIB_GROUP_BOOLEANS): crossing ribs each run through the others.
+    let shapes: Vec<Shape> = parts.iter().map(|&i| ev.ctx.bodies[i].shape.clone()).collect();
+    let mut pieces: Vec<Shape> = Vec::new();
+    for w in &wires {
+        // Normal to the sketch plane, an open chain is one rib per edge as
+        // in rib.fs (each edge of the profiles query is a profile): a leg
+        // that only runs along the rim is dropped as excess, the others
+        // stay (live L24's L: only its vertical leg, 2 × 8 × 8).
+        if normal && w.edges().len() > 1 && !w.is_closed().unwrap_or(false) {
+            for e in w.edges() {
+                pieces.push(k::make_wire(std::slice::from_ref(&e))?);
             }
-        }
-        let one = |w: &Shape| {
-            if normal && w.edges().len() > 1 {
-                rib_normal(&body.shape, w, dir, t, draft)
-            } else if normal {
-                rib_sheet(&body.shape, w, dir, None, t, extend, draft)
-            } else {
-                rib_parallel(&body.shape, w, frame.normal, opposite, t, extend, draft)
-            }
-        };
-        // Each profile's rib on its own, in parallel (c2-parting-line-draft-parting-line's Rib 1: 24 profiles, each cut
-        // against the part), in the profiles' order.
-        let outs: Vec<FResult<Vec<Shape>>> = if pieces.len() >= 2 {
-            use rayon::prelude::*;
-            let (legacy, stop) = (k::kernel_legacy(), k::stop_state());
-            pieces.par_iter().map(|w| k::with_stop_state(stop, || k::with_kernel_legacy(legacy.clone(), || one(w)))).collect()
         } else {
-            pieces.iter().map(one).collect()
-        };
-        for res in outs {
-            match res {
-                Ok(r) => {
-                    ribs.extend(r);
-                    made += 1;
-                }
-                Err(e) => last_err = Some(e),
-            }
-        }
-        if ribs.is_empty() {
-            continue;
-        }
-        if merge {
-            let fused = k::boolean(k::BooleanOp::Fuse, std::slice::from_ref(&body.shape), &ribs, &k::BooleanOptions::default())?;
-            let mut trail = RibTrail::new(&body.shape);
-            trail.step(&fused.history);
-            let shape = fused.shape;
-            // The part with its ribs fused in is the merge: its history is the part's faces through the fuse, the rest
-            // new (as the fuse of the part with the merged shape gave, 3 s of OCCT a rib in
-            // c2-parting-line-draft-parting-line).
-            let res = k::OpResult { history: trail.history(&shape), shape: shape.clone() };
-            let empty = crate::naming::ShapeNames::default();
-            let names = ev.name_result(&[&body.shape_names(), &empty], &res.history, &res.shape, &BTreeMap::new(), None);
-            // Like Parasolid, the rib's faces on the part's surfaces are the
-            // part's (live "kern (10-23 23:00)" R1: 11 faces).
-            let un = k::unify_same_domain(&res.shape)?;
-            let (shape, names) = if crate::regen::eval::unify_merged(&res.shape, &un.shape) {
-                let before = crate::regen::eval::names_for(&res.shape, names);
-                let names = ev.name_result(&[&before], &un.history, &un.shape, &BTreeMap::new(), None);
-                (un.shape, names)
-            } else {
-                (res.shape, names)
-            };
-            ev.replace_body(bi, shape, names);
-        } else {
-            // The ribs alone, each its own part where they touch too (rib.fs: one body per profile, no Boolean;
-            // c2-genesis-trunk-hanger's Rib 2: five 6-face boxes). Each was cut against the part already; the cut's seams
-            // on its faces go (ours were 12/26/16).
-            for shape in ribs {
-                let shape = match k::unify_same_domain(&shape) {
-                    Ok(un) if crate::regen::eval::unify_merged(&shape, &un.shape) => un.shape,
-                    _ => shape,
-                };
-                let names = name_new(ev, &shape);
-                new_ribs.push(NamedShape::new(shape, names));
-            }
+            pieces.push(w.clone());
         }
     }
-    if made == 0 {
+    let one = |w: &Shape| {
+        if normal && w.edges().len() > 1 {
+            rib_normal(&shapes, w, dir, t, draft)
+        } else if normal {
+            rib_sheet(&shapes, w, dir, None, t, extend, draft)
+        } else {
+            rib_parallel(&shapes, w, frame.normal, opposite, t, extend, draft)
+        }
+    };
+    // Each profile's rib on its own, in parallel (c2-parting-line-draft-parting-line's Rib 1: 24 profiles), in the
+    // profiles' order.
+    let outs: Vec<FResult<Vec<Shape>>> = if pieces.len() >= 2 {
+        use rayon::prelude::*;
+        let (legacy, stop) = (k::kernel_legacy(), k::stop_state());
+        pieces.par_iter().map(|w| k::with_stop_state(stop, || k::with_kernel_legacy(legacy.clone(), || one(w)))).collect()
+    } else {
+        pieces.iter().map(one).collect()
+    };
+    let mut ribs: Vec<Shape> = Vec::new();
+    let mut last_err = None;
+    for res in outs {
+        match res {
+            Ok(r) => ribs.extend(r),
+            Err(e) => last_err = Some(e),
+        }
+    }
+    if ribs.is_empty() {
         // Onshape: RIB_PROFILE_FAILED when a profile failed, else RIB_NO_INTERSECTIONS.
         return Err(last_err.filter(|e| e.message != RIB_MISS).unwrap_or_else(|| fe(RIB_MISS)));
     }
-    if !new_ribs.is_empty() {
-        for (i, t) in new_ribs.into_iter().enumerate() {
-            for (j, p) in crate::regen::eval::split_solids(&t.shape, &t.names.faces, Some(ev.feature)).into_iter().enumerate() {
-                push_body(ev, BodyId { feature: ev.feature, index: (i * 64 + j) as u32 }, BodyKind::Solid, p.shape, p.names.faces);
-            }
+    if merge {
+        return merge_ribs(ev, &parts, &shapes, ribs);
+    }
+    // The ribs alone, each its own part where they touch too (rib.fs: one body per profile, no Boolean;
+    // c2-genesis-trunk-hanger's Rib 2: five 6-face boxes). Each was cut against the parts already; the cut's seams
+    // on its faces go (ours were 12/26/16).
+    for (i, shape) in ribs.into_iter().enumerate() {
+        let shape = match k::unify_same_domain(&shape) {
+            Ok(un) if crate::regen::eval::unify_merged(&shape, &un.shape) => un.shape,
+            _ => shape,
+        };
+        let names = name_new(ev, &shape);
+        for (j, p) in crate::regen::eval::split_solids(&shape, &names, Some(ev.feature)).into_iter().enumerate() {
+            push_body(ev, BodyId { feature: ev.feature, index: (i * 64 + j) as u32 }, BodyKind::Solid, p.shape, p.names.faces);
         }
+    }
+    Ok(())
+}
+
+/// rib.fs's merge (V432_RIB_GROUP_BOOLEANS, targetsAndToolsNeedGrouping): each rib fused into the parts it touches,
+/// parts one rib joins becoming one part (the first of them).
+fn merge_ribs(ev: &mut EvalCtx, parts: &[usize], shapes: &[Shape], ribs: Vec<Shape>) -> FResult<()> {
+    // One part takes every rib (no distances: c2-parting-line-draft-parting-line's 24 ribs against its part, 2.5 s).
+    let boxes: Vec<_> = if shapes.len() > 1 { shapes.iter().map(|s| s.bounding_box(false).ok()).collect() } else { Vec::new() };
+    let near = |r: &Shape, j: usize| {
+        let (Some(Some(b)), Ok(rb)) = (boxes.get(j), r.bounding_box(false)) else { return false };
+        let gap = 1e-6;
+        rb.min.cmple(b.max + gap).all() && rb.max.cmpge(b.min - gap).all() && k::distance(r, &shapes[j]).is_ok_and(|d| d.distance < gap)
+    };
+    let touches: Vec<Vec<usize>> = ribs.iter().map(|r| if shapes.len() == 1 { vec![0] } else { (0..shapes.len()).filter(|&j| near(r, j)).collect() }).collect();
+    let mut group: Vec<usize> = (0..shapes.len()).collect();
+    let root = |g: &[usize], mut i: usize| {
+        while g[i] != i {
+            i = g[i];
+        }
+        i
+    };
+    for t in &touches {
+        for w in t.windows(2) {
+            let (a, b) = (root(&group, w[0]), root(&group, w[1]));
+            group[a.max(b)] = a.min(b);
+        }
+    }
+    let mut leads: Vec<usize> = (0..shapes.len()).filter(|&j| root(&group, j) == j).collect();
+    // From the last part back, so a split part's new pieces don't move the parts still to come.
+    leads.sort_by_key(|&j| std::cmp::Reverse(parts[j]));
+    let mut gone = Vec::new();
+    for lead in leads {
+        let mine: Vec<Shape> = ribs.iter().zip(&touches).filter(|(_, t)| t.first().is_some_and(|&j| root(&group, j) == lead)).map(|(r, _)| r.clone()).collect();
+        if mine.is_empty() {
+            continue;
+        }
+        let bi = parts[lead];
+        let body = ev.ctx.bodies[bi].clone();
+        let others: Vec<usize> = (0..shapes.len()).filter(|&j| j != lead && root(&group, j) == lead).collect();
+        let empty = crate::naming::ShapeNames::default();
+        let (res, names) = if others.is_empty() {
+            let fused = k::boolean(k::BooleanOp::Fuse, std::slice::from_ref(&body.shape), &mine, &k::BooleanOptions::default())?;
+            let mut trail = RibTrail::new(&body.shape);
+            trail.step(&fused.history);
+            // The part with its ribs fused in is the merge: its history is the part's faces through the fuse, the rest
+            // new (as the fuse of the part with the merged shape gave, 3 s of OCCT a rib in
+            // c2-parting-line-draft-parting-line).
+            let res = k::OpResult { history: trail.history(&fused.shape), shape: fused.shape };
+            let names = ev.name_result(&[&body.shape_names(), &empty], &res.history, &res.shape, &BTreeMap::new(), None);
+            (res, names)
+        } else {
+            let others_bodies: Vec<_> = others.iter().map(|&j| ev.ctx.bodies[parts[j]].clone()).collect();
+            let tools: Vec<Shape> = others.iter().map(|&j| shapes[j].clone()).chain(mine.iter().cloned()).collect();
+            let res = k::boolean(k::BooleanOp::Fuse, std::slice::from_ref(&body.shape), &tools, &k::BooleanOptions::default())?;
+            let own: Vec<_> = std::iter::once(&body).chain(&others_bodies).map(|b| b.shape_names()).collect();
+            let args: Vec<&crate::naming::ShapeNames> = own.iter().chain(std::iter::repeat_n(&empty, mine.len())).collect();
+            let names = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);
+            gone.extend(others_bodies.iter().map(|b| b.id.clone()));
+            (res, names)
+        };
+        // Like Parasolid, the rib's faces on the part's surfaces are the
+        // part's (live "kern (10-23 23:00)" R1: 11 faces).
+        let un = k::unify_same_domain(&res.shape)?;
+        let (shape, names) = if crate::regen::eval::unify_merged(&res.shape, &un.shape) {
+            let before = crate::regen::eval::names_for(&res.shape, names);
+            let names = ev.name_result(&[&before], &un.history, &un.shape, &BTreeMap::new(), None);
+            (un.shape, names)
+        } else {
+            (res.shape, names)
+        };
+        ev.replace_body(bi, shape, names);
+    }
+    ev.ctx.bodies.retain(|b| !gone.contains(&b.id));
+    // A rib that touches no part stays a part of its own (rib.fs reports BOOLEAN_UNION_NO_OP and keeps it).
+    for (i, (r, _)) in ribs.iter().zip(&touches).enumerate().filter(|(_, (_, t))| t.is_empty()) {
+        let names = name_new(ev, r);
+        push_body(ev, BodyId { feature: ev.feature, index: (i * 64) as u32 }, BodyKind::Solid, r.clone(), names);
     }
     Ok(())
 }
@@ -2200,7 +2243,20 @@ impl RibTrail {
     }
 }
 
-fn rib_parallel(base: &Shape, wire: &Shape, normal: DVec3, opposite: bool, t: f64, extend: bool, draft: Option<(f64, bool)>) -> FResult<Vec<Shape>> {
+/// rib.fs measures and extends against all the selected parts at once: one part itself, several as a compound.
+fn rib_base(parts: &[Shape]) -> Shape {
+    match parts {
+        [one] => one.clone(),
+        _ => Shape::compound(parts),
+    }
+}
+
+/// rib.fs applyBoolean: the rib less all the selected parts in one Boolean (each part a tool).
+fn cut_by_parts(rib: &Shape, parts: &[Shape]) -> FResult<Shape> {
+    Ok(k::boolean(k::BooleanOp::Cut, std::slice::from_ref(rib), parts, &k::BooleanOptions::default())?.shape)
+}
+
+fn rib_parallel(parts: &[Shape], wire: &Shape, normal: DVec3, opposite: bool, t: f64, extend: bool, draft: Option<(f64, bool)>) -> FResult<Vec<Shape>> {
     let edges = wire.edges();
     let [e] = edges.as_slice() else { return err(RIB_FAILED) };
     let info = e.edge_info()?;
@@ -2209,7 +2265,7 @@ fn rib_parallel(base: &Shape, wire: &Shape, normal: DVec3, opposite: bool, t: f6
     if opposite {
         dir = -dir;
     }
-    rib_sheet(base, wire, dir, Some(normal), t, extend, draft)
+    rib_sheet(parts, wire, dir, Some(normal), t, extend, draft)
 }
 
 /// rib.fs's rib from one profile curve: the curve, extended at an end when
@@ -2218,7 +2274,8 @@ fn rib_parallel(base: &Shape, wire: &Shape, normal: DVec3, opposite: bool, t: f6
 /// sketch plane `plane` for a parallel rib, about the surface for a rib
 /// normal to the sketch); the part splits it, and the pieces that touch the
 /// profile but not the far end of the sweep or of an extension are the rib.
-fn rib_sheet(base: &Shape, wire: &Shape, dir: DVec3, plane: Option<DVec3>, t: f64, extend: bool, draft: Option<(f64, bool)>) -> FResult<Vec<Shape>> {
+fn rib_sheet(parts: &[Shape], wire: &Shape, dir: DVec3, plane: Option<DVec3>, t: f64, extend: bool, draft: Option<(f64, bool)>) -> FResult<Vec<Shape>> {
+    let base = &rib_base(parts);
     let edges = wire.edges();
     let [e] = edges.as_slice() else { return err(RIB_FAILED) };
     let info = e.edge_info()?;
@@ -2258,7 +2315,7 @@ fn rib_sheet(base: &Shape, wire: &Shape, dir: DVec3, plane: Option<DVec3>, t: f6
         });
     }
     let Some(slab) = slab else { return err(RIB_FAILED) };
-    let pieces = k::cut(&slab, base)?.shape.solids();
+    let pieces = cut_by_parts(&slab, parts)?.solids();
     // rib.fs applyBoolean: the part must split the sweep, else no intersection, even where ends on its faces run into
     // it (live "kern (10-23 23:00)" R3: a rib toward a cylinder lying on the plate; depth batch 3's
     // mistake-rib-flipped-misses: the bracket's rib turned away from its corner). Extended to the part by the option
@@ -2273,7 +2330,7 @@ fn rib_sheet(base: &Shape, wire: &Shape, dir: DVec3, plane: Option<DVec3>, t: f6
         return err(RIB_FAILED);
     }
     if let Some((angle, draft_opposite)) = draft {
-        rib = draft_rib(base, &rib, e, |s| rib_sides(s, e, dir, tol), p0, dir, angle, draft_opposite, tol)?;
+        rib = draft_rib(parts, &rib, e, |s| rib_sides(s, e, dir, tol), p0, dir, angle, draft_opposite, tol)?;
     }
     Ok(rib)
 }
@@ -2300,7 +2357,7 @@ fn rib_sides(piece: &Shape, profile: &Shape, dir: DVec3, tol: f64) -> Vec<Shape>
 /// +dir when opposite; then split by the part again, keeping what touches
 /// the profile (the draft can poke through the part elsewhere).
 #[allow(clippy::too_many_arguments)]
-fn draft_rib(base: &Shape, rib: &[Shape], profile: &Shape, caps: impl Fn(&Shape) -> Vec<Shape>, top: DVec3, dir: DVec3, angle: f64, opposite: bool, tol: f64) -> FResult<Vec<Shape>> {
+fn draft_rib(parts: &[Shape], rib: &[Shape], profile: &Shape, caps: impl Fn(&Shape) -> Vec<Shape>, top: DVec3, dir: DVec3, angle: f64, opposite: bool, tol: f64) -> FResult<Vec<Shape>> {
     let x = if dir.cross(DVec3::X).length() > 0.1 { DVec3::X } else { DVec3::Y };
     let neutral = k::Plane::new(top, dir, dir.cross(x).normalize());
     let pull = if opposite { dir } else { -dir };
@@ -2308,7 +2365,7 @@ fn draft_rib(base: &Shape, rib: &[Shape], profile: &Shape, caps: impl Fn(&Shape)
     for piece in rib {
         let faces = caps(piece);
         let drafted = if faces.is_empty() { piece.clone() } else { super::detail_a::draft_robust(piece, &faces, pull, &neutral, angle).map_err(|_| fe(RIB_FAILED))?.shape };
-        let cut = k::cut(&drafted, base)?.shape;
+        let cut = cut_by_parts(&drafted, parts)?;
         out.extend(cut.solids().into_iter().filter(|s| k::distance(s, profile).is_ok_and(|d| d.distance < tol)));
     }
     if out.is_empty() {
@@ -2319,7 +2376,8 @@ fn draft_rib(base: &Shape, rib: &[Shape], profile: &Shape, caps: impl Fn(&Shape)
 
 /// Rib normal to the sketch plane from a closed chain of curves: the profile
 /// thickened in-plane, extruded along `dir` up to the part, fused with it.
-fn rib_normal(base: &Shape, wire: &Shape, dir: DVec3, t: f64, draft: Option<(f64, bool)>) -> FResult<Vec<Shape>> {
+fn rib_normal(parts: &[Shape], wire: &Shape, dir: DVec3, t: f64, draft: Option<(f64, bool)>) -> FResult<Vec<Shape>> {
+    let base = &rib_base(parts);
     let outline = k::offset_wire_2d(wire, t * 0.5, k::JoinType::Arc, false).map_err(|_| fe(RIB_FAILED))?;
     let outline = outline.wires().into_iter().next().unwrap_or(outline);
     let face = k::make_face_from_wire(&outline, true).map_err(|_| fe(RIB_FAILED))?;
@@ -2332,7 +2390,7 @@ fn rib_normal(base: &Shape, wire: &Shape, dir: DVec3, t: f64, draft: Option<(f64
         let size = (outline.bounding_box(false)?.max - outline.bounding_box(false)?.min).length();
         let tol = 1e-7 * (1.0 + size);
         let top = wire.vertices().first().and_then(|v| v.vertex_point().ok()).unwrap_or_default();
-        ribs = draft_rib(base, &ribs, wire, |s| rib_sides(s, wire, dir, tol), top, dir, angle, opposite, tol)?;
+        ribs = draft_rib(parts, &ribs, wire, |s| rib_sides(s, wire, dir, tol), top, dir, angle, opposite, tol)?;
     }
     // (A rib that doesn't reach the part is no rib of it.)
     if !ribs.iter().all(|r| k::distance(r, base).is_ok_and(|d| d.distance < 1e-7 * (1.0 + t))) {
