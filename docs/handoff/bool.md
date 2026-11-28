@@ -91,16 +91,19 @@ Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 
   (BOOL-SURFACE-PATTERN-GRAZING-SLIVERS) + P2 LOFT-WIRE-3-PROFILES-SHAPE for skasm (2c845a8263 in bool-uv; lead tells skasm).
   Nothing else in the 11-28 run is mine (gamma/wire-clip in hand). NEXT DOCUMENT: re-run genesis after it lands (its next
   difference past #20), via /root/bool-scratch/gen-rec.sh pattern.
-- GENESIS (1) GATING (state 11-28 15:42 UTC): commit 5062cae615 in worktree bool-ell (branch bool-ell off b5d792e8b4):
-  rust_boolean.cpp ellipse_edge: where OCCT's section is a circle of our ellipse's centre + minor radius, our
-  Geom_Ellipse (EllEdge.own, pcurves projected); T1 brep_replay::brep_a_thin_rod_cut_nearly_square_ends_in_an_ellipse.
-  DONE: T1 passes and fails without the fix (Mac), Mac kernel crate tests 620 ok (/root/bool-scratch/mac-ell-k.out),
-  brep ok, GCC 13 clean, genesis Mac replay 308/311 taken (9876f8be predates it). GATE: unit bool-gate-5062cae615 on
-  vibex8, /root/bool-hat-scratch/chain-5062cae615.out ("built in 5385 s; running" at 15:23); knurls watcher unit
-  bool-kn-5062 -> /root/bool-scratch/kn7-5062.out (vibex7 ~/tmp/bool/kn7). If the gate flags 4adec551 vs OCCT: add it
-  to the corpus "live" file (capture = live's parity recording, lead agreed). Then land from bool-ell
-  (diff --stat, touch -c, NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh) and land bool-uv's docs commits
-  (498166623e, 51c73f9c77, 2c845a8263; drop cd6d8c4e/afc079ae/6867b836 if main has them).
+- GENESIS (1) ELLIPSE (11-28 17:10): gate 5062cae615 clean (replay +0 -0, differing 3 -> 3, suite features 2211 -> 2225,
+  speed 1.00x, shells 6 -> 6, crate tests pass, knurls 0 on vibex7). QUEUED 07a32abf (land.sh 17:1x). Genesis with it: 20 -> 34/73.
+- RIB 1 (lead 11-28: mine, core told to keep clear of rib() in solid_a.rs): worktree bool-rib, commit 7c210b803e on 054e02a554
+  (+ TEMPORARY cherry-pick a2393698cd of the ellipse fix on top for the A/B: DROP IT (git reset --hard 7c210b803e) before land).
+  rib() cuts each rib against ALL selected parts at once (rib_base / cut_by_parts, as std rib.fs applyBoolean), merge_ribs
+  groups parts a rib joins (one part: no distances, that cost 2.5 s in parting-line). T1 features_a::a_rib_stops_at_every_selected_part
+  (fails without the fix: 3 bodies), ops e2e e2e::a_rib_stops_at_every_selected_part: pass (vibex7). Mac (before the distance
+  fix): model-core 137 ok, model rib tests 15 ok + 3 rib T2s ok -> RERUN Mac model-core + `rib` after the amend.
+  A/B debug on vibex7 (/root/bool-scratch/rib-ab*.sh, outputs rib-ab-A.out / rib-ab-B2.out): rib-wrap 18/18, parting-line 17/17,
+  lora 46/46 both; times A vs B2: parting-line Rib 1 1066 -> 729 ms, Rib 2 859 -> 792, lora Ribs 325 -> 290 (no regression).
+  Genesis B2: 34/73, first difference still #34 Rib 1 but only "Part 23": 16/40/27 vs live 16/39/26 (faces match now; one
+  edge/vertex more) -> look at Part 23 next (saved copy pattern: NOSHAPE_PARITY_SAVE, /root/bool-scratch/gensave). Genesis Rib 1
+  2927 ms in debug (A had no comparable number: it stopped at #20). Then land bool-rib (drop the cherry-pick, rebase after 07a32abf lands).
 - ROW (a) RIB FACES (11-28 13:20; vertex (4) parked P3: TICKETS BOOL-GAMMA-2UM-ROUND-SNAP filed 11-28 16:10;
   numbers above). Live KIGH/KIKH (rib sides, planes y -29.5329/-35.5329, 8 edges) 243.6363 vs ours 243.658901 (centroid
   z +0.0057). OURS IS EXACT: the rib's inner arc (r 12.125, centre (-251.6942, 282.8664)) lies wholly inside the sheet's
