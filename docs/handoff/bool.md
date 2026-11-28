@@ -4,13 +4,31 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
-Updated 11-28 20:30 UTC. Hosts by load (DECISIONS 11-19): read
+Updated 11-28 23:20 UTC. Hosts by load (DECISIONS 11-19): read
 `ssh <h> cut -d" " -f1 /proc/loadavg` on vibex7 / vibex8 / vibe2 / vibex6 (crate tests only there); the Mac is back
 (lead 21:36: headless, ~/noshape-host only, 2 slots): builds + probes there (NOSHAPE_RB_HOST=mac from worktree
 bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates through ~/bin/slot, one per host, as systemd-run units
 (a background task dies at 2 h); land queue vibe2 (`NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`); private docs
 only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `systemctl stop <unit>`. Agent ids: only
 /root/lead-scratch/roster.md (read before messaging).
+
+## SPEED (lead 11-28 23:20: land fc5ac55ede, gate de85093cdd + 57037c6012, standoffs, then the drafted-face knot fit)
+- LANDING fc5ac55ede (gamma Boolean 2 fuse 1.2 -> 0.7 s; gate 23:16: replay +0 -0, differing 3 = 3, suite 138 = 138,
+  shells 6 = 6, crates pass, knurls 5/5 0; verdict CHECK only for knurls not run on vibex8).
+- NEXT GATE: branch bool-spd4 (worktree bool-spd3's other branch): de85093cdd (on our Boolean's checked result,
+  OcShape::myCheckedValid, the unify's second cylinder-group pass checks changed faces only: gamma unify 1.10 -> 0.96 s)
+  + 57037c6012 (parting-line draft's ruled rails RemoveKnot at 1e-7: Split 3 0.8 -> 0.2-0.3 s, Drafts 0.4 -> 0.2-0.3 s,
+  Shell 1 0.3 -> 0.12-0.23 s; doc 17/17 as live). Both: Mac kernel tests 621/0, GCC 13 ok. Rebase onto main first.
+- Then standoffs (Boolean 1-2 236-315 / live 27, Revolve 2 207/29; Mac release common 84 ms: brep curve2 eval 60 %).
+- Then DRAFT KNOT FIT (Draft is bool's: shell.cpp op_draft_parting_curve): the far rail still keeps 78 knots: its
+  ruling direction N x N' swings near the parting curve's inflection (interpolation error 290/52/26/13 um at
+  16/32/64/128 samples; not projection noise: the edge's pcurve gives the same). A fit with few knots (knots where
+  the rail bends, e.g. adaptive spans) would speed Draft, Shell 1 (BRepCheck + CheckerSI on offset faces, ~2/3 of its
+  107 ms Mac release) and Split 3 again. Shell case: vibex7 ~/tmp/bool/pl/shd (SHELL_CORPUS replay
+  shell::shell_corpus_probe); Mac sample ~/noshape-host/bool-keep/sample-shl.txt.
+- Gamma left (~1.6 s vs 327 ms): unify ~0.95 s spread (OCCT USD 340 ms for 4 merges, group rounds/copies, shells_valid);
+  inputs-based UnifyScope doesn't pay (7 of 24 inputs have merges, the fuse changes half of the rest); slit fill's OCCT
+  fuse 150 ms (ours declines "a piece's point on another solid's face": brep work). Notes /root/bool-scratch/speed-notes.md.
 
 ## qa v0.4.74 compat GO (11-28, TICKETS 78f2947df6): BOOL-FREEFORM-SECTIONS-SLOWER closed, BOOL-TURN-SPLIT-SLOWER P0 -> P2
 (standoffs 1.40 -> 1.23 s, nuts 0.62 -> 0.66, helical 0.31 -> 0.37). Watch rows: gamma-imported 2.98 -> 3.31 s (+11 %),
