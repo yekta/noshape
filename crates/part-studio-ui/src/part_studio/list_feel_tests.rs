@@ -1458,6 +1458,20 @@ fn rows() -> Vec<Row> {
             let left = l.order(cx).into_iter().filter(|f| f == "Sketch 1" || f == "Extrude 1").count();
             expect((selected, first, l.folders(cx).len(), left), ((true, Vec::new()), names(&["Rename"]), 0, 0), "((folder selected, features selected), menu's first row, folders, Sketch 1 + Extrude 1 left)")
         } },
+        Row { id: "folders / a right-click keeps the selection", live: "folder Block (Sketch 2, Extrude 2) suppressed from its menu (the selection cleared), then right-clicked: nothing selected, its menu offers Unsuppress (live fl-folder-suppress-folder 11-28 s13)", gap: false, check: |l, cx| {
+            l.click(cx, "feature:Sketch 1", NONE);
+            l.click(cx, "feature:Extrude 1", SHIFT);
+            l.new_folder(cx, true);
+            l.right_click(cx, "folder:New folder");
+            let at = l.bounds(cx, "menu:Suppress").ok_or("no Suppress in the folder's menu")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            let cleared = cx.update(|cx| l.view.read(cx).ui.selected_folder.is_none());
+            l.right_click(cx, "folder:New folder");
+            let unsuppress = l.menu(cx).iter().any(|m| m == "Unsuppress");
+            l.keys(cx, "escape");
+            let folder = cx.update(|cx| l.view.read(cx).ui.selected_folder.is_some());
+            expect((cleared, unsuppress, folder, l.selected(cx)), (true, true, false, Vec::new()), "(cleared by Suppress, Unsuppress offered, folder selected after the right-click, features selected)")
+        } },
         Row { id: "folders / the default name selects the folder too", live: "Sketch 1 + Extrude 1, New folder, Enter on the default name: the folder row alone selected, as with a typed name, its menu the folder's own (Rename first; live folder-default-1128, superseding list-1119 p6's features kept selected and their menu)", gap: false, check: |l, cx| {
             l.click(cx, "feature:Sketch 1", NONE);
             l.click(cx, "feature:Extrude 1", SHIFT);

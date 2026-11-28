@@ -211,8 +211,9 @@ impl PartStudioView {
                             };
                             rows.push(json!({ "name": name, "state": state, "selected": true, "editing": true, "related": editing.is_some_and(|f| related.contains(&f)), "hidden": false }));
                         }
-                        // A new folder's row is related-highlighted until the next click (live ui 10-25 b (1)).
-                        super::ListItem::Folder(_, fd) => rows.push(json!({ "name": format!("{} ({})", fd.name, s.folder_count(fd.id)), "state": "ok", "selected": self.ui.selected_folder == Some(fd.id), "editing": false, "related": self.ui.fresh_folder == Some(fd.id), "hidden": false })),
+                        // A new folder's row is related-highlighted until the next click (live ui 10-25 b (1)); a suppressed
+                        // folder's row reads suppressed (live fl-folder-suppress-folder s10).
+                        super::ListItem::Folder(_, fd) => rows.push(json!({ "name": format!("{} ({})", fd.name, s.folder_count(fd.id)), "state": if self.folder_suppressed(fd.id, cx) { "suppressed" } else { "ok" }, "selected": self.ui.selected_folder == Some(fd.id), "editing": false, "related": self.ui.fresh_folder == Some(fd.id), "hidden": false })),
                         // Rows a filter leaves out show as one "..." row (live ui-parity feature-filter).
                         super::ListItem::Ellipsis => rows.push(json!({ "name": "...", "state": "ok", "selected": false, "editing": false, "related": false, "hidden": false })),
                         // At the top the bar sits under Default geometry (live).

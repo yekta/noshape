@@ -5861,9 +5861,14 @@ impl PartStudioView {
             let manual = f.as_ref().is_some_and(|f| f.suppressed);
             (manual, manual || status == Some(FeatureStatus::Suppressed), f.as_ref().is_some_and(|f| f.suppression_expr.is_some()), this.sketch_swatch(clicked, cx))
         };
-        let (sketches, others): (Vec<FeatureId>, Vec<FeatureId>) = {
+        // A suppressed sketch is a sketch too (live fl-suppress-two-selected s9: its hide items and Section view…), and
+        // suppressed features take no appearance item.
+        let (sketches, others, inactive): (Vec<FeatureId>, Vec<FeatureId>, Vec<FeatureId>) = {
             let this = view.read(cx);
-            targets.iter().copied().partition(|f| this.display.sketches.iter().any(|s| s.feature == *f))
+            let studio = this.studio(cx);
+            let (sketches, others) = targets.iter().copied().partition(|f| this.display.sketches.iter().any(|s| s.feature == *f) || studio.and_then(|s| s.feature(*f)).is_some_and(|x| x.type_id == "sketch"));
+            let inactive = targets.iter().copied().filter(|f| studio.and_then(|s| s.feature(*f)).is_some_and(|x| x.suppressed) || this.display.feature_state(*f).is_some_and(|s| s.status == FeatureStatus::Suppressed)).collect();
+            (sketches, others, inactive)
         };
         // (A folder's row counts as selected when the folder is: live list-1119 p6, a selected new folder's menu starts
         // with the hide items; ui-parity folder-rclick-menu's folder wasn't selected and had none.)
@@ -5958,6 +5963,7 @@ impl PartStudioView {
         m = m.separator();
         // "Edit sketch appearance…" / "Edit appearance of 2 sketches…", "Add appearance to feature…" / "Add appearance
         // to 2 features…".
+        let (sketches, others): (Vec<FeatureId>, Vec<FeatureId>) = (sketches.iter().copied().filter(|f| !inactive.contains(f)).collect(), others.iter().copied().filter(|f| !inactive.contains(f)).collect());
         match sketches.as_slice() {
             [] => {}
             [one] => {
@@ -6018,6 +6024,7 @@ impl PartStudioView {
                     .id(SharedString::from(format!("folder-chev-{id}")))
                     .flex_none()
                     .child(crate::ui::caret(!collapsed))
+                    .map(|d| crate::ui_script::mark(d, || format!("expander:{}", fd.name)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         cx.stop_propagation();
                         this.toggle_folder(id, cx);
@@ -6101,9 +6108,9 @@ impl PartStudioView {
                 let clicked = ids[0];
                 return Self::selection_feature_menu(&view, clicked, ids, Some(id), menu, window, cx);
             }
-            // Live 1714: a folder row already selected offers Clear selection.
+            // Live 1714: a folder row already selected offers Clear selection. A right-click leaves the selection
+            // as it is (live fl-folder-suppress-folder s13).
             let was_selected = view.read(cx).ui.selected_folder == Some(id);
-            view.update(cx, |this, cx| this.select_folder(id, cx));
             let item = |label: &str, f: ViewAction| {
                 let v = view.clone();
                 crate::os_menu::OsMenuItem::new(label.to_string()).on_click(move |_, w, cx| v.update(cx, |this, cx| f(this, w, cx)))
