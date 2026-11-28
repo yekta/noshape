@@ -677,11 +677,14 @@ pub mod view_cube {
     pub fn cube_hit(rotation: DQuat, p: DVec2) -> Option<CubeCell> {
         let shapes = cube_shapes(rotation);
         let inv = rotation.inverse();
+        let top = shapes.iter().rev().find(|s| point_in_poly(p, &s.poly));
+        // (Not in the gap between two near faces, where a hidden face's frame shows: live batch 13 view-cube-left-outline,
+        // -lower-outline, 9 px from a corner along an edge, turn to that hidden face.)
         let corner = shapes.iter().filter(|s| s.cell.0.iter().all(|c| *c != 0)).find(|s| (inv * (s.cell.dir() * (0.8 * HALF_EDGE))).truncate().distance(p) <= CORNER_HIT * HALF_EDGE);
-        if let Some(c) = corner {
+        if let Some(c) = corner.filter(|_| !top.is_some_and(|t| t.frame)) {
             return Some(c.cell);
         }
-        if let Some(s) = shapes.iter().rev().find(|s| point_in_poly(p, &s.poly)) {
+        if let Some(s) = top {
             return Some(s.cell);
         }
         // Live picks with a reach (chrome-gaps' hover map): just outside the silhouette, the nearest piece.

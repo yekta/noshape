@@ -120,7 +120,10 @@ pub fn view_cube<V: 'static>(menu: AnyElement, hooks: CubeHooks<V>, viewport: DV
     // A cell's action, on a click (a press that hardly moved).
     let act = move |this: &mut V, cell: CubeCell, modifiers: Modifiers, cx: &mut Context<V>| {
         let Some(arrow) = Arrow::of(cell) else {
-            (hooks.click)(this, cell, cx);
+            // The face already in view turns to the opposite one (live batch 13 view-cube-same-face-twice).
+            let face = cell.0.iter().filter(|c| **c != 0).count() == 1;
+            let shown = face && (hooks.rotation)(this, cx).angle_between(cell.rotation()) < 1e-3;
+            (hooks.click)(this, if shown { CubeCell(cell.0.map(|c| -c)) } else { cell }, cx);
             return;
         };
         // Onshape: click 15°, Shift+click 90°, Ctrl+click 5°.
@@ -298,6 +301,11 @@ mod tests {
         ] {
             assert_eq!(look(corner), (DVec3::from(dir), DVec3::from(up)), "corner {corner:?}");
         }
+        // In the gap along a near edge, 8-9 px from a corner, the hidden face whose frame shows there (live batch 13:
+        // the left and lower outlines turn to Left and Bottom), not the corner.
+        assert_eq!(cube_hit(rot, DVec2::new(-25.0, 15.0)), Some(CubeCell([-1, 0, 0])));
+        assert_eq!(cube_hit(rot, DVec2::new(0.0, -30.0)), Some(CubeCell([0, 0, -1])));
+        assert_eq!(cube_hit(rot, DVec2::new(20.0, 15.0)), Some(CubeCell([0, 1, 0])));
         // The roll arcs sit around the cube, which stays inside them.
         assert!((HALF_EDGE - 29.5).abs() < 1e-9);
     }
