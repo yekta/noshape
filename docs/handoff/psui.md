@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-28 13:5x UTC (qa's sketch-used rows). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-28 14:1x UTC (matrix ✗ fix + qa FL rows in the worktree). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,34 +35,36 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 13:5x (start here)
-- UNCOMMITTED in the worktree (keep; not WIP-committed): (1) hover_matrix_tests.rs test fixes + debug dumps, (2) the
-  FL-NEW-FOLDER-SELECTS-FOLDER fix in mod.rs/ui_script.rs. Not yet compiled/tested.
-- NOW: matrix's 5 Mac failures diagnosed (ps99-101 logs, dumps in /root/psui-scratch/dump99, dump100):
-  - TEST FAULTS, fixed (uncommitted): the cylinder is Part 2 = grey #a5a5a5 of live's colour rotation (PART_COLORS[1]),
-    not steel: face_curved_rest now `plain_within(3 px)` (no seam drawn: the line 4 px off is the silhouette);
-    silhouette_rest now `silhouette_near` (24 darker than the shading; ours #636363+#7b7c7d = live's 1 px over two
-    pixels, perf silhouettes #394a55+#8a8a8a); plane_selected_hovered counted the fill #fdd385 as #ffc685 (tol 24):
-    now share(#ffc685, tol 6) < 0.002 (our fill fdd385/fbd284 = live's).
-  - part_selected_hovered DELETED: live never captured a selected part hovered from its row → L cell, add to REQUESTS
-    (ours draws the hover outline band d8a965/f5be80 next to the selected outline; live p14 only says a selected *row*
-    hovered changes nothing).
-  - REAL ✗ face_curved_hovered_other_selected: with any selection, builder.rs ~1832 adds `selected_only().hidden_only()`
-    copies of part edges (live sel-see-through-1122) and the line shader's lit test (shaders.wgsl ~1070:
-    `lit_line = st & select(SELECTED|QUERY|HOVER, SELECTED, on_top)`) lets HOVER through, so the hovered cylinder's
-    bottom-circle back half shows through the part. Fix in progress: a free bit params.z bit 2 = hidden_only (renderer.rs
-    ~3278 params array), and in the shader drop HOVER from the mask when that bit is set (hovered closed edges keep their
-    hidden half via builder.rs `hidden_hover`, live mc-reach-1122 R5). Check params.z use in shaders first.
-  - REMOVE before commit: the NOSHAPE_HOVER_MATRIX_FRAMES dump + scene eprintln in round_cell; keep the dump "-like"/
-    per-crop dumps (harmless).
-  - Then: rerun hover_matrix:: + filtered clippy on the Mac (ps99.sh pattern), render crate tests too (shader change),
-    write docs/parity/part-studio-hover-matrix.md (now 1 ✗ fixed, part sel+hover L), land.
-- FL-NEW-FOLDER-SELECTS-FOLDER (uncommitted): live takes split exactly by name typed: all 9 11-28 takes that type a name
-  select the folder alone (selection 1, kind null); all 6 older default-name takes (≤11-19) keep the features selected +
-  folder related. commit_folder_prompt now selects the folder alone when the typed name != "New folder"; ui_script lists
-  a selected folder as one selection item. TODO: a list_feel_tests Row (type "Block" in the popover → folder selected, its
-  menu Rename first, Delete removes folder+features); REQUESTS row asking live for a default-name Enter today (to tell a
-  name rule from an Onshape change). Delete's path is delete_folder (removes the tree) once the folder menu shows.
+## STATE 11-28 14:1x (start here)
+- RUNNING: ps102 on the Mac (bg; log /root/psui-scratch/resp/ps102.log, clippy part-studio-ui/assembly-ui/render CLEAN;
+  then hover_matrix::, the_feature_list_matrix_matches_live, render tests). NEXT run ps103.sh (ops clippy + studio:: lib
+  + e2e a_fillet_moved_above_its_extrude + list matrix + list_): touch -c the diff files first (edits made during ps102).
+- UNCOMMITTED in the worktree (all mine, keep):
+  - hover ✗ fix: renderer.rs params.z bit 2 = hidden_only; shaders.wgsl line_vertex drops HOVER from the lit mask for
+    selected_only+hidden_only lines (only builder.rs ~1839's selected-edge see-through copies). Frame-dump debug REMOVED.
+  - hover_matrix_tests.rs test fixes (plain_within, silhouette_near, plane share tol 6; part_selected_hovered deleted = L).
+  - FL-NEW-FOLDER-SELECTS-FOLDER: mod.rs commit_folder_prompt (typed name != "New folder" selects the folder alone),
+    ui_script folder selection item; list row "folders / a typed name selects the folder".
+  - FL-SUPPRESS-CLEARS-SELECTION: mod.rs set_suppressed clears selection/features/folder (live: every Suppress/Unsuppress
+    take ends at 0); row "menu / Suppress and Unsuppress clear the selection".
+  - FL-DBLCLICK-INACTIVE-FEATURE-OPENS-NOTHING: render_feature_row `inactive = rolled_back || suppressed`, double-click
+    skips edit_feature; row "double-click / a suppressed or rolled-back feature opens nothing" (also checks Escape keeps it).
+  - FL-RENAME-EMPTY-ADDS-UNDO: view_tools.rs start_rename: empty name -> doc.edit_tab_step (an undo step); row
+    "rename / an emptied name is an undo step".
+  - FL-SKETCH-SHOWN-WHEN-UNCONSUMED: ops studio.rs sync_sketch_visibility counts only consumers AFTER the sketch and not
+    when the sketch is suppressed; new `studio::reorder` (apply_order + sync) used by ops feature.rs reorder and the 4
+    behaviors.rs moves; ops test (f1-g2) added; suppressed shown sketch's menu gets Hide other/all sketches + Section view…
+    (mod.rs short menu); row "menu / a suppressed used sketch shows".
+  - EXTRUDE-CHIP-FACES-OF-SKETCH: NOT ours: live's spline-parts start has query-string region queries (starts.body.js:59;
+    fixregion.js re-pointed older starts to ids = "Face of"). REQUESTS "psui 11-28 14:1x" asks live to re-point + retake.
+    Mark the TICKETS row so (no code).
+- Parity doc drafted: /root/psui-scratch/ps-matrix/part-studio-hover-matrix.md (73 =, 0 ?, 0 ✗, 41 L of 114 if ps102 is
+  green) -> copy to docs/parity/ once green.
+- REQUESTS added: "psui 11-28 14:0x" part sel+hover; "14:0x" default-name folder Enter; "14:1x" spline-parts start.
+- Then: commit (psui: …), `git rebase origin/main` (branch base predates the qa rows), tick in TICKETS: FL-NEW-FOLDER-
+  SELECTS-FOLDER, FL-SUPPRESS-CLEARS-SELECTION, FL-DBLCLICK-INACTIVE-FEATURE-OPENS-NOTHING, FL-RENAME-EMPTY-ADDS-UNDO,
+  FL-SKETCH-SHOWN-WHEN-UNCONSUMED, ASM-INSERT-PENDING-INSTANCE-LISTED; EXTRUDE-CHIP note; grep dup counts; land (ops
+  touched: queue runs ops tests). Ask qa to retake asm-standard-content-edit-instance. Report ≤5 lines.
 - qa ASM-INSERT-PENDING-INSTANCE-LISTED (P2, mine: the reader): done locally in assembly_ui_state.rs (pending filter
   dropped, the ✕ bubble read as "Assembly insertion has been cancelled. Restore × Close"); test
   cancelling_an_insertion_offers_restore extended, green on the Mac (ps98). Tick in TICKETS when landing; the 11-09 REST
