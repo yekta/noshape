@@ -35,7 +35,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 16:2x (start here)
+## STATE 11-28 16:5x (start here)
 - a6ff91f6 and 52c939a5 FAILED on rebase conflicts in assembly-ui/assembly_ui_state.rs (skasm 71f421587e). Rebased
   16:2x keeping both: skasm's `hidden` placements (edited / Fastened mate shows opened_at) and no Insert-pending filter
   (ASM-INSERT-PENDING-INSTANCE-LISTED); two stale TICKETS row copies dropped. Landed once again, all 23 commits:
@@ -47,11 +47,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Matrix `?` left (live recorded, untested): rolled-back B-spline face / spline edge (round studio's rollback removes
   Extrude 3), part hovered from its Parts row with another selected, region picked in Extrude's field from Bottom,
   origin picked in Plane's field (our studios' block corner sits on the origin and takes the click).
-- RUNNING ps116 on vibe2 (bg; /root/psui-scratch/resp/ps116.log): ui-bench build + the 50 view-* takes of batch 13
-  (names /root/psui-scratch/view13-names.txt), out vibe2:tmp/psui/ps116/a. Then fix the differing ones: view-cube px
-  cells (corner/outline/arrow/roll at live's pixels), right-drag rates (100 px ≈ 57–69°, 200 ≈ 114°), middle /
-  Ctrl+right pan, 3 px right-drag = menu, cube current face -> opposite, n twice = back. Then batch 13's esc-ps-*,
-  space-*, ps-* takes (Esc keeps a PS selection, Space clears, Delete on a face deletes its feature).
+- QUEUED 125f3a0b (24 commits, the rebased a6ff91f6 + 52c939a5; lead reports, never poll). Lead asked: run the
+  assembly-ui tests on the resolved code BEFORE the queue reaches it; fix forward if red. RUNNING ps117 (bg, task
+  b9saxmq4q): `cargo test -p noshape-assembly-ui` (rb.sh fell back to vibex7: "mac unreachable"), log
+  /root/psui-scratch/resp/ps117.log. Read it first; report to lead (≤5 lines) pass/fail.
+- ps116 (batch 13 view takes, vibe2): 41/50, 286/323. Wheel (5/5), corners, arrows, rolls, keys, pans all match.
+  - view-right-drag-100/-200/-up/-on-face/-tiny, view-shift-right-drag: our rate = live's (100 px 57.0°, 200 px 114°);
+    the gaps are only the flick's chance coast on both sides (live 68.9° vs 57.0° for the same 100 px drag). Asked
+    live to retake held-then-released (REQUESTS "psui 11-28 16:4x"). No code.
+  - UNCOMMITTED fix 1 (crates/render/src/overlay.rs cube_hit): the corner's reach no longer wins where the front-most
+    shape under the pointer is a far face's frame (the gap along a near edge): live view-cube-left-outline (-25,15) →
+    Left, -lower-outline (0,-30) → Bottom (ours took the corners 9 px away). Unit asserts added to
+    crates/app-core/src/view_cube.rs isometric_corner_and_rotations.
+  - UNCOMMITTED fix 2 (crates/app-core/src/view_cube.rs `act`): a face cell already in view (camera rotation within
+    1e-3 rad of cell.rotation()) clicks to the opposite face (live view-cube-same-face-twice: Top twice → Bottom,
+    dir (0,0,1) up (0,-1,0)).
+  - NEXT: after ps117, run /root/psui-scratch/resp/ps118.sh (clippy render + app-core, view_cube unit tests; Mac via
+    rb.sh) then ps119.sh on vibe2 (11 view-cube takes). Green → commit "psui: view cube: …", handoff last, land.
+  - Then batch 13's esc-ps-*, space-*, ps-* takes (Esc keeps a PS selection, Space clears, Delete on a face deletes its
+    feature).
 - Live still to answer: asm-mate-connector-realign retake.
 - Open rows waiting on live: Apply export rules (05:3x/06:0x), Realign retake (09:3x), SKETCH-DIM-CIRCLE-RIM-TOP
   (11-27 20:4x), SECTION-VIEW-EDGE-PIXEL-SIDE. PICK-FACE-OVER-NEAR-EDGE needs renderer depth, P3.
