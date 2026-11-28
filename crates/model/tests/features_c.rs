@@ -5433,6 +5433,7 @@ fn a_conic_round_of_a_blades_long_top_edges_as_live() {
     let removed = before - volume(&r, 0) * 1e9;
     let areas: Vec<f64> = shape.faces().iter().map(|f| f.area().unwrap() / (mm(1.0) * mm(1.0))).filter(|a| (a - 236.448).abs() < 0.05 || (a - 0.595).abs() < 0.1).collect();
     assert_eq!(counts, (11, 27, 18), "removed {removed} mm³, rounds {areas:?} mm²");
+    // 0.7 under KNIFEHANDLE-TIP-SWEEP (docs/TICKETS.md: the input's tip isn't live's); back to 0.6 when fixed.
     assert!((removed - 31.026).abs() < 0.7, "{removed} mm³ off (live 31.026)");
     assert_eq!(areas.len(), 4, "rounds {areas:?} mm² (live 236.448 x 2, 0.595 x 2)");
 }
