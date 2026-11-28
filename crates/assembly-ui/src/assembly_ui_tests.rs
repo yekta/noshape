@@ -3382,9 +3382,15 @@ fn cancelling_an_insertion_offers_restore(cx: &mut TestAppContext) {
     })
     .unwrap();
     assert_eq!(count(cx), before + 1, "placed in the dialog");
+    // Listed while the dialog is open (live mistake-asm-import-step-insert-cancel s8-s10, read from the page).
+    let listed = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].as_array().map_or(0, Vec::len));
+    assert_eq!(listed(cx), before + 1, "the dialog's instance listed before ✓");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_insert(w, cx))).unwrap();
     assert_eq!(count(cx), before, "taken back");
     assert!(cx.update(|cx| view.read(cx).ui.insert_restore.is_some()), "the cancelled bubble with Restore");
+    assert_eq!(listed(cx), before);
+    let message = cx.update(|cx| view.read(cx).ui_state(cx)["message"].clone());
+    assert_eq!(message, "Assembly insertion has been cancelled. Restore × Close", "live s11");
     draw(cx, window);
     cx.update(|cx| view.update(cx, |v, cx| v.restore_insert(cx)));
     assert_eq!(count(cx), before + 1, "Restore brings it back");

@@ -348,6 +348,11 @@ fn cell_in(cx: &mut TestAppContext, edit: bool, target: [f64; 3], state: State) 
     if edit {
         m.edit_sketch(cx);
     }
+    drive(cx, &m, target, state, if target[0] > 50. { SKETCH_OTHER } else { [40., 15., 10.] })
+}
+
+/// `target` brought into `state` (`other` the other selection) and its crop.
+fn drive(cx: &mut TestAppContext, m: &Matrix, target: [f64; 3], state: State, other: [f64; 3]) -> Vec<[u8; 3]> {
     let p = m.screen(cx, target);
     let rest = |cx: &mut TestAppContext| {
         // The pointer rests on the target.
@@ -370,7 +375,7 @@ fn cell_in(cx: &mut TestAppContext, edit: bool, target: [f64; 3], state: State) 
             }
         }
         State::HoveredOtherSelected => {
-            let other = m.screen(cx, if target[0] > 50. { SKETCH_OTHER } else { [40., 15., 10.] });
+            let other = m.screen(cx, other);
             m.pointer.move_to(cx, &m.view, other);
             m.pointer.click(cx, &m.view, other);
             m.park(cx);
@@ -467,6 +472,16 @@ macro_rules! cells {
         fn $name(cx: &mut TestAppContext) {
             let Some(_gpu) = gpu_pointer() else { return };
             let $crop = sketch_cell(cx, $target, $state);
+            dump(concat!("cell-", stringify!($name)), &$crop);
+            $check
+        }
+        cells! { $($rest)* }
+    };
+    ($name:ident: $target:expr, $state:expr => round |$crop:ident| $check:block $($rest:tt)*) => {
+        #[gpui::test]
+        fn $name(cx: &mut TestAppContext) {
+            let Some(_gpu) = gpu_pointer() else { return };
+            let $crop = round_cell(cx, $target, $state);
             dump(concat!("cell-", stringify!($name)), &$crop);
             $check
         }
@@ -3361,4 +3376,261 @@ fn sk_a_lines_menu_hides_other_sketches(cx: &mut TestAppContext) {
     m.pointer.right_click(cx, &m.view, p);
     let rows = cx.update(|cx| m.view.read(cx).context_menu.as_ref().map(|(_, menu, _)| menu.read(cx).labels()).unwrap_or_default());
     assert!(rows.iter().any(|r| r == "Hide other sketches") && rows.iter().any(|r| r == "Hide all sketches"), "{rows:?}");
+}
+
+// The Part Studio hover × state matrix's cells live's general rules decide (lead P0 11-28,
+// docs/parity/part-studio-hover-matrix.md): a face lights only its boundary hovered, takes the amber selected; an edge
+// a 5 px band; selected and hovered looks as selected; hovered with another entity selected looks as hovered.
+
+/// The round kinds' start: live's matrix block, a cylinder r 10 at (70, 15) and a block closed by a fit spline through
+/// (130, 0), (140, 8), (141, 22), (130, 30), all 20 mm high, the camera on the cylinder.
+fn round_studio(cx: &mut TestAppContext) -> Matrix {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[70, 15], [80, 15]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 3", "plane": "Top", "shapes": [
+            { "line": [[110, 0], [130, 0]] }, { "spline": [[130, 0], [140, 8], [141, 22], [130, 30]] }, { "line": [[130, 30], [110, 30]] }, { "line": [[110, 30], [110, 0]] }
+        ] },
+        { "type": "extrude", "name": "Extrude 3", "params": { "entities": ["Sketch 3 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } }
+    ] });
+    let m = matrix_studio_from(cx, "hover-matrix-round", start);
+    wait_until(cx, m.window, |cx| m.view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count() == 3);
+    cx.update(|cx| {
+        let vp = m.view.read(cx).viewport.clone();
+        vp.update(cx, |vp, cx| {
+            vp.camera.target = DVec3::new(0.075, 0.015, 0.01);
+            vp.request_frame(cx);
+        });
+    });
+    m.pointer.frames(cx, &m.view);
+    m
+}
+
+/// A round kind's cell: the other selection is the block's right face.
+fn round_cell(cx: &mut TestAppContext, target: [f64; 3], state: State) -> Vec<[u8; 3]> {
+    let m = round_studio(cx);
+    drive(cx, &m, target, state, [40., 15., 10.])
+}
+
+/// The cylinder facing the viewer, where its seam would run (the circle's start), and 2 px inside its right silhouette
+/// (at 30° the side runs along the view).
+const CYL: [f64; 3] = [75., 6.3397, 10.];
+const CYL_SEAM: [f64; 3] = [80., 15., 10.];
+const CYL_SILHOUETTE: [f64; 3] = [79.8481, 16.7365, 10.];
+/// The cylinder's top circle facing the viewer.
+const ARC: [f64; 3] = [75., 6.3397, 20.];
+/// The spline's fit point (140, 8), a quarter of the way from its midpoint: on its face and its top edge.
+const SPLINE_FACE: [f64; 3] = [140., 8., 10.];
+const SPLINE_EDGE: [f64; 3] = [140., 8., 20.];
+const PLANE: [f64; 3] = [-45., -45., 0.];
+const OUTLINE: [f64; 3] = [20., 0., 0.];
+
+/// Live's steel-blue part shading (top #99c0d7, sides #687f8d / #4e6876): blue well over red.
+fn steel(p: [u8; 3]) -> bool {
+    i32::from(p[2]) >= i32::from(p[0]) + 20
+}
+
+/// A selected face's amber, whatever its shading (#e4aa38 on top, #d9a235 on the right).
+fn amber(p: [u8; 3]) -> bool {
+    p[0] >= 0xc0 && (0x80..=0xc8).contains(&p[1]) && p[2] <= 0x70
+}
+
+/// Dark line pixels within `r` px (an edge or silhouette at rest: #161b1e..#343434, antialiased).
+fn line_near(crop: &[[u8; 3]], r: f64) -> usize {
+    near_centre(crop, r).filter(|c| c.iter().all(|&v| v < 90)).count()
+}
+
+/// The share of the crop within `tol` of any of `rgbs`.
+fn share(crop: &[[u8; 3]], rgbs: &[u32], tol: i32) -> f64 {
+    crop.iter().filter(|p| rgbs.iter().any(|&c| close(**p, c, tol))).count() as f64 / crop.len() as f64
+}
+
+/// The share of two crops' pixels within 12 per channel of each other.
+fn alike(a: &[[u8; 3]], b: &[[u8; 3]]) -> f64 {
+    a.iter().zip(b).filter(|(p, q)| p.iter().zip(q.iter()).all(|(x, y)| (i32::from(*x) - i32::from(*y)).abs() <= 12)).count() as f64 / a.len() as f64
+}
+
+cells! {
+    // At rest: the part's shading, its edges 1 px dark lines, no vertex drawn, no seam on a cylinder or iso line on a
+    // spline face (live ps/*-none: face #99c0d7, edge centre #161b1e, vertex #3c4b55; behaviours "seam none").
+    part_rest: FACE, State::Rest => |c| {
+        assert!(near_centre(&c, 15.0).all(|p| close(p, 0x99c0d7, 24)), "{:?}", near_centre(&c, 2.0).collect::<Vec<_>>());
+    }
+    edge_line_rest: EDGE, State::Rest => |c| {
+        assert!(line_near(&c, 1.5) > 0 && !shows(&c, 0xffc685, 6.0) && !shows(&c, 0xffa90a, 6.0));
+    }
+    vertex_rest: VERTEX, State::Rest => |c| {
+        assert!(line_near(&c, 2.0) > 0 && !shows(&c, 0xf6c285, 6.0) && !shows(&c, 0xf6a612, 6.0));
+    }
+    face_curved_rest: CYL_SEAM, State::Rest => round |c| {
+        assert!(near_centre(&c, 4.0).all(steel) && line_near(&c, 4.0) == 0, "{:?}", near_centre(&c, 2.0).collect::<Vec<_>>());
+    }
+    face_spline_rest: SPLINE_FACE, State::Rest => round |c| {
+        assert!(near_centre(&c, 4.0).all(steel) && line_near(&c, 4.0) == 0, "{:?}", near_centre(&c, 2.0).collect::<Vec<_>>());
+    }
+    // A spline-swept face as a plane's: hovered its 2 px #ffc685 boundary only, selected the amber fill.
+    face_spline_hovered: SPLINE_FACE, State::Hovered => round |c| {
+        assert!(!shows(&c, 0xffc685, 15.0) && near_centre(&c, 15.0).all(steel) && c.iter().any(|&p| close(p, 0xffc685, 24)));
+    }
+    face_spline_selected: SPLINE_FACE, State::Selected => round |c| {
+        assert!(near_centre(&c, 8.0).all(amber), "{:?}", near_centre(&c, 2.0).collect::<Vec<_>>());
+    }
+    // A circle's and a spline's edge as a line's: the 5 px band, #ffc685 hovered, #ffa90a selected, selected once
+    // hovered too; another selection leaves the hover look.
+    edge_arc_rest: ARC, State::Rest => round |c| {
+        assert!(line_near(&c, 1.5) > 0 && !shows(&c, 0xffc685, 6.0) && !shows(&c, 0xffa90a, 6.0));
+    }
+    edge_arc_hovered: ARC, State::Hovered => round |c| {
+        assert!(shows(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
+    }
+    edge_arc_selected: ARC, State::Selected => round |c| {
+        assert!(shows(&c, 0xffa90a, 3.0) && !shows(&c, 0xffc685, 3.0));
+    }
+    edge_arc_selected_hovered: ARC, State::SelectedHovered => round |c| {
+        assert!(shows(&c, 0xffa90a, 3.0) && !shows(&c, 0xffc685, 3.0));
+    }
+    edge_arc_hovered_other_selected: ARC, State::HoveredOtherSelected => round |c| {
+        assert!(shows(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
+    }
+    edge_spline_rest: SPLINE_EDGE, State::Rest => round |c| {
+        assert!(line_near(&c, 1.5) > 0 && !shows(&c, 0xffc685, 6.0) && !shows(&c, 0xffa90a, 6.0));
+    }
+    edge_spline_hovered: SPLINE_EDGE, State::Hovered => round |c| {
+        assert!(shows(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
+    }
+    edge_spline_selected: SPLINE_EDGE, State::Selected => round |c| {
+        assert!(shows(&c, 0xffa90a, 3.0) && !shows(&c, 0xffc685, 3.0));
+    }
+    edge_spline_selected_hovered: SPLINE_EDGE, State::SelectedHovered => round |c| {
+        assert!(shows(&c, 0xffa90a, 3.0) && !shows(&c, 0xffc685, 3.0));
+    }
+    edge_spline_hovered_other_selected: SPLINE_EDGE, State::HoveredOtherSelected => round |c| {
+        assert!(shows(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
+    }
+    // A cylinder's silhouette: a 1 px dark line at rest (behaviours "perf silhouettes"); its face hovered or selected
+    // lights it as the face's boundary.
+    silhouette_rest: CYL_SILHOUETTE, State::Rest => round |c| {
+        assert!(line_near(&c, 4.0) > 0 && !shows(&c, 0xffc685, 6.0), "{:?}", near_centre(&c, 4.0).collect::<Vec<_>>());
+    }
+    silhouette_hovered: CYL_SILHOUETTE, State::Hovered => round |c| {
+        assert!(shows(&c, 0xffc685, 4.0) && !shows(&c, 0xffa90a, 4.0), "{:?}", near_centre(&c, 4.0).collect::<Vec<_>>());
+    }
+    silhouette_selected: CYL_SILHOUETTE, State::Selected => round |c| {
+        assert!(shows(&c, 0xffa90a, 4.0) && !shows(&c, 0xffc685, 4.0), "{:?}", near_centre(&c, 4.0).collect::<Vec<_>>());
+    }
+    silhouette_selected_hovered: CYL_SILHOUETTE, State::SelectedHovered => round |c| {
+        assert!(shows(&c, 0xffa90a, 4.0) && !shows(&c, 0xffc685, 4.0), "{:?}", near_centre(&c, 4.0).collect::<Vec<_>>());
+    }
+    // The Top plane's interior (live ps/plane-*): #edf2f6 / #f5f8fa at rest and hovered (no change in the crop),
+    // #fdd385..#facf7d selected, also hovered.
+    plane_rest: PLANE, State::Rest => |c| {
+        assert!(share(&c, &[0xedf2f6, 0xf5f8fa], 8) >= 0.85, "{:?}", near_centre(&c, 1.0).collect::<Vec<_>>());
+    }
+    plane_hovered: PLANE, State::Hovered => |c| {
+        assert!(share(&c, &[0xedf2f6, 0xf5f8fa], 8) >= 0.85 && count(&c, 0xffc685) < 10, "{:?}", near_centre(&c, 1.0).collect::<Vec<_>>());
+    }
+    plane_hovered_other_selected: PLANE, State::HoveredOtherSelected => |c| {
+        assert!(share(&c, &[0xedf2f6, 0xf5f8fa], 8) >= 0.85 && count(&c, 0xffc685) < 10);
+    }
+    plane_selected_hovered: PLANE, State::SelectedHovered => |c| {
+        assert!(share(&c, &[0xfdd385, 0xfacf7d], 12) >= 0.6 && count(&c, 0xffc685) < 10, "{:?}", near_centre(&c, 1.0).collect::<Vec<_>>());
+    }
+}
+
+/// `a` and `b` of a round kind draw alike (live: selected + hovered = selected, another selected + hovered = hovered).
+macro_rules! round_alike {
+    ($($name:ident: $target:expr, $state:expr, $like:expr;)*) => {$(
+        #[gpui::test]
+        fn $name(cx: &mut TestAppContext) {
+            let Some(_gpu) = gpu_pointer() else { return };
+            let (a, b) = (round_cell(cx, $target, $state), round_cell(cx, $target, $like));
+            dump(concat!("cell-", stringify!($name)), &a);
+            let same = alike(&a, &b);
+            assert!(same >= 0.97, "{same} of the crop alike");
+        }
+    )*};
+}
+
+round_alike! {
+    face_curved_selected_hovered: CYL, State::SelectedHovered, State::Selected;
+    face_curved_hovered_other_selected: CYL, State::HoveredOtherSelected, State::Hovered;
+    face_spline_selected_hovered: SPLINE_FACE, State::SelectedHovered, State::Selected;
+    face_spline_hovered_other_selected: SPLINE_FACE, State::HoveredOtherSelected, State::Hovered;
+}
+
+// The origin and Mate connector 1 at rest (live b3/ps-origin-hover_b, ps-mc-hover_b): nothing lit.
+#[gpui::test]
+fn b3_origin_rest(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (_m, c) = b3_cell(cx, false, ORIGIN, State::Rest);
+    dump("cell-b3_origin_rest", &c);
+    assert!(line_near(&c, 3.0) > 0 && count(&c, 0xffc685) == 0 && count(&c, 0xffa90a) == 0);
+}
+
+#[gpui::test]
+fn b3_connector_rest(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (_m, c) = b3_cell(cx, false, CONNECTOR, State::Rest);
+    dump("cell-b3_connector_rest", &c);
+    let lit: Vec<usize> = [0xf4df99, 0xccc173, 0xe1ec87, 0xf1fe81, 0xffc685].iter().map(|&rgb| count(&c, rgb)).collect();
+    assert!(lit.iter().all(|&n| n < 5) && navy_class(&c) > 0, "lit {lit:?}, navy {}", navy_class(&c));
+}
+
+/// A part selected whole, then hovered (its feature's row): it stays the selected look, inside and on its outline.
+#[gpui::test]
+fn part_selected_hovered(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "hover-matrix-part");
+    let body = cx.update(|cx| m.view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).map(|b| b.id.clone()).expect("Part 1"));
+    let feature = body.feature;
+    m.view.update(cx, |v, cx| {
+        v.selection = vec![Reference::Body(body)];
+        v.refresh_scene(false, cx);
+    });
+    m.park(cx);
+    let at = [m.screen(cx, FACE), m.screen(cx, OUTLINE)];
+    let selected: Vec<Vec<[u8; 3]>> = at.iter().map(|&p| m.crop(cx, p)).collect();
+    m.view.update(cx, |v, cx| {
+        v.ui.list_hover = Some(feature);
+        v.refresh_scene(false, cx);
+    });
+    let both: Vec<Vec<[u8; 3]>> = at.iter().map(|&p| m.crop(cx, p)).collect();
+    dump("cell-part_selected_hovered", &both[1]);
+    let same: Vec<f64> = selected.iter().zip(&both).map(|(a, b)| alike(a, b)).collect();
+    assert!(same.iter().all(|&s| s >= 0.97) && near_centre(&both[0], 10.0).all(amber), "alike {same:?}");
+}
+
+/// Mirror's Entities field (parts): a face hovered lights its part's outline in #ffc685, not the face's boundary nor
+/// a fill (live part hover: the silhouette only, no tint).
+#[gpui::test]
+fn part_field_hovered(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "hover-matrix-part-field");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("mirror", w, cx))).unwrap();
+    draw(cx, m.window);
+    m.park(cx);
+    let (p, outline, inner) = (m.exact(cx, FACE), m.screen(cx, OUTLINE), m.screen(cx, EDGE));
+    approach(cx, &m, p);
+    let (o, i, f) = (m.crop(cx, outline), m.crop(cx, inner), m.crop(cx, p));
+    dump("cell-part_field_hovered", &o);
+    assert!(shows(&o, 0xffc685, 3.0), "the outline lit");
+    assert!(!shows(&i, 0xffc685, 3.0) && near_centre(&f, 15.0).all(|p| close(p, 0x99c0d7, 24)), "the face's boundary and fill as they were");
+}
+
+/// Extrude's region field (live b5/b5-extrude-region): the circle's region hovered at its centre lights its ~2 px
+/// boundary #ffc685; its centre dot (#999a9b) and fill stay as they were.
+#[gpui::test]
+fn region_field_hovered(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "hover-matrix-region-field");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    draw(cx, m.window);
+    m.park(cx);
+    let p = m.exact(cx, SK_CENTRE);
+    approach(cx, &m, p);
+    let c = m.crop(cx, p);
+    dump("cell-region_field_hovered", &c);
+    assert!(count(&c, 0xffc685) >= 120 && shows(&c, 0x999a9b, 1.5) && !shows(&c, 0xffa90a, 20.0), "{} #ffc685, centre {:?}", count(&c, 0xffc685), near_centre(&c, 1.5).collect::<Vec<_>>());
 }

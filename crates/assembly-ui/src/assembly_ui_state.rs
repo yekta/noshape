@@ -292,10 +292,9 @@ impl AssemblyView {
         // (asm-import-step-slider-pin-on-r4-fillet-ok, revolute-pin-in-r2-corner-ok s17), a Fastened's only at ✓
         // (fastened-top-to-spline-face-ok s15-16); an edited mate's isn't stored yet.
         let hidden = self.mate.as_ref().filter(|m| m.editing.is_some() || m.dialog.read(cx).mate_type() == MateType::Fastened).map(|m| &m.opened_at);
-        // Live's recorder reads them over REST: what the open Insert dialog inserted shows there only after ✓
-        // (asm-standard-content-edit-instance).
-        let pending = |id: InstanceId| self.insert_open && self.ui.insert_inserted.contains(&id);
-        let instances: Vec<Value> = asm.instances.iter().filter(|i| !pending(i.id)).map(|i| json!({ "name": i.name, "fixed": i.fixed, "transform": transform(hidden.unwrap_or(&placed).get(&i.id).unwrap_or(&i.placement)) })).collect();
+        // What the open Insert dialog inserted is listed from the row's click (live's recorder reading the page,
+        // mistake-asm-import-step-insert-cancel s8).
+        let instances: Vec<Value> = asm.instances.iter().map(|i| json!({ "name": i.name, "fixed": i.fixed, "transform": transform(hidden.unwrap_or(&placed).get(&i.id).unwrap_or(&i.placement)) })).collect();
         // As live's REST gives them: the mateType enum ("PIN_SLOT") and the feature status ("OK"; a suppressed mate's
         // too, asm-mate-menu-suppress).
         // (The mate being edited is committed as it was: OK while its dialog is red, live mistake-asm-mate-one-connector s8.)
@@ -525,7 +524,10 @@ impl AssemblyView {
         let focus = focus.or_else(|| self.mate.as_ref().map(|s| s.dialog.read(cx)).filter(|d| d.active.is_some() && self.ui.mate_field_focus).map(|d| json!({ "kind": "field", "label": if matches!(d.mate_type(), MateType::Tangent) { "Face, edge or vertex" } else if d.mate_type() == MateType::Width { "Tab mate connector(s)" } else { "Mate connectors" } }))).unwrap_or_else(|| json!({ "kind": "none" }));
         let history = self.history_state(cx);
         // An open modal's info line first, as live's recorder reads the page (asm-config-input-menu-input-propagation).
-        let page = self.message.as_ref().map(|(_, m)| crate::doc_model::notice_text(&self.doc, m.clone(), cx)).or_else(|| self.panel_info_and_toast(cx));
+        let page = self.message.as_ref().map(|(_, m)| crate::doc_model::notice_text(&self.doc, m.clone(), cx));
+        // The Insert dialog's ✕ bubble (live mistake-asm-import-step-insert-cancel s11).
+        let page = page.or_else(|| self.ui.insert_restore.as_ref().map(|_| "Assembly insertion has been cancelled. Restore × Close".to_string()));
+        let page = page.or_else(|| self.panel_info_and_toast(cx));
         let message = match (modal.as_ref().and_then(|d| d["info"].as_str()), page) {
             (Some(info), Some(m)) => Some(format!("{info} / {m}")),
             (Some(info), None) => Some(info.to_string()),
