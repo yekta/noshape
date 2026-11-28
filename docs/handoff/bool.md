@@ -86,18 +86,21 @@ Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 
   snap past the inputs' 1e-7; ours keeps both lines and a 2.5 um step. Asked lead "decision needed: chase a 2.5 um
   snap?" (proposed: park). Probes (never commit): bool-fb brep_replay.rs probe_case_topo (PROBE_SWAP, PROBE_RAW),
   probe_case_args; case copies Mac ~/noshape-host/bool-keep/gam-rec, vibex7 ~/tmp/bool/gam-rec (700).
-- MODELS LIST (lead 11-28 13:5x, qa report vibex8 ~/tmp/qa/report.json 12:02, copy /root/bool-scratch/qa1128/report.json):
-  fix from the top, each with a gate: (1) c2-genesis-trunk-hanger #20 snap-holes (20/73), (2) c2-fan-blade-sweep #48
-  Boolean 2 (56/139/84 vs live 56/143/88), (3) cf-surface-pattern #36 (129/386/259 vs 131/387/258; check it's a merge).
-- GENESIS (1) IN FLIGHT, worktree bool-ell (branch bool-ell off b5d792e8b4, UNCOMMITTED): snap ends are planes 6.3e-4 rad
-  off square on 0.2 mm rounds; live ELLIPSE, OCCT circle (IntAna_QuadQuadGeo: circle while sin < Tol/r, Tol 2e-7); ours
-  declined ("an ellipse unlike OCCT's sections", case 4adec551d505cd00, cut 1 obj 13 tools) -> OCCT. Fix in
-  rust_boolean.cpp ellipse_edge: OCCT circle of our centre + minor radius -> our Geom_Ellipse, EllEdge.own -> pcurves
-  projected (ellipse_pcurve). T1 brep_replay::brep_a_thin_rod_cut_nearly_square_ends_in_an_ellipse (not yet run).
-  Mac replay of genesis's 311 cases (rec Mac ~/noshape-host/bool-keep/gen-rec/rec, vibex7 ~/tmp/bool/gen/rec, binary Mac
-  kt-ell): 4adec taken, 0 differ from OCCT except 9876f8be757a99bf (unified 178 vs 179 edges) which is the same on the
-  old binary (not ours). Lead agreed: live's parity recording = the gate-exception capture. NEXT: T1 (fails without the
-  fix?), Mac kernel+brep tests, GCC 13, gate (vibex8/7), knurls, land; then (2) fan-blade.
+- MODELS LIST (lead 11-28; qa report copy /root/bool-scratch/qa1128/report.json): (1) genesis below; (2) fan-blade #48
+  HELD P3 (TICKETS BOOL-FAN-OFFSET-SLIVER-EDGES, commit 51c73f9c77 in bool-uv); (3) cf-surface-pattern #36 HELD P3
+  (BOOL-SURFACE-PATTERN-GRAZING-SLIVERS) + P2 LOFT-WIRE-3-PROFILES-SHAPE for skasm (2c845a8263 in bool-uv; lead tells skasm).
+  Nothing else in the 11-28 run is mine (gamma/wire-clip in hand). NEXT DOCUMENT: re-run genesis after it lands (its next
+  difference past #20), via /root/bool-scratch/gen-rec.sh pattern.
+- GENESIS (1) GATING (state 11-28 15:42 UTC): commit 5062cae615 in worktree bool-ell (branch bool-ell off b5d792e8b4):
+  rust_boolean.cpp ellipse_edge: where OCCT's section is a circle of our ellipse's centre + minor radius, our
+  Geom_Ellipse (EllEdge.own, pcurves projected); T1 brep_replay::brep_a_thin_rod_cut_nearly_square_ends_in_an_ellipse.
+  DONE: T1 passes and fails without the fix (Mac), Mac kernel crate tests 620 ok (/root/bool-scratch/mac-ell-k.out),
+  brep ok, GCC 13 clean, genesis Mac replay 308/311 taken (9876f8be predates it). GATE: unit bool-gate-5062cae615 on
+  vibex8, /root/bool-hat-scratch/chain-5062cae615.out ("built in 5385 s; running" at 15:23); knurls watcher unit
+  bool-kn-5062 -> /root/bool-scratch/kn7-5062.out (vibex7 ~/tmp/bool/kn7). If the gate flags 4adec551 vs OCCT: add it
+  to the corpus "live" file (capture = live's parity recording, lead agreed). Then land from bool-ell
+  (diff --stat, touch -c, NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh) and land bool-uv's docs commits
+  (498166623e, 51c73f9c77, 2c845a8263; drop cd6d8c4e/afc079ae/6867b836 if main has them).
 - ROW (a) RIB FACES (11-28 13:20; vertex (4) group parked P3 by lead: ADD ITS TICKETS.md P3 ROW once cd6d8c4e lands,
   numbers above). Live KIGH/KIKH (rib sides, planes y -29.5329/-35.5329, 8 edges) 243.6363 vs ours 243.658901 (centroid
   z +0.0057). OURS IS EXACT: the rib's inner arc (r 12.125, centre (-251.6942, 282.8664)) lies wholly inside the sheet's
@@ -109,7 +112,7 @@ Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 
 - MAC (DECISIONS 11-28): kernel + brep crate tests once on the Mac (NOSHAPE_RB_HOST=mac, one 6-job slot shared with skasm)
   before land.sh. Main c2650a9a12 on the Mac: surfacing::a_g2_fill_of_a_hole_in_a_sphere_follows_the_sphere fails (5.836 %
   off; not ours), the rest pass. Worktree bool-main (detached at main) for Mac main checks.
-- Cleanup after: vibex8 ~/tmp/bool/imp/rec, kt-gam; vibex7 ~/tmp/bool/kt-gv3, imp1; bool-uv / bool-ms2 / bool-fb targets once landed.
+- Cleanup after: vibex8 ~/tmp/bool/imp/rec, kt-gam; vibex7 ~/tmp/bool/kt-gv3, imp1, gen, ops-gen, gam-rec, fan, fandump, fansave, sp; Mac ~/noshape-host/bool-keep/kt-probe, kt-ell, gen-rec; /root/bool-scratch/qa1128, fansave, spsave; bool-uv / bool-ms2 / bool-fb targets once landed.
 
 ## NEXT (state 11-26 22:40 UTC)
 - IMPELLER MOVE FACE 1 (core P0 via lead): reported 22:15, NOT ours: the regen records the fuse as path occt, empty; ours
