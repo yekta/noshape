@@ -7,21 +7,22 @@ apply. The Part Studio's kinds: docs/parity/part-studio-hover-matrix.md.
 | kind | plain | hover | selected | sel+hover | multi | field picked | field hovered | during a drag |
 |---|---|---|---|---|---|---|---|---|
 | instance, part | = | = | = | = | = | = | = | = |
-| instance, subassembly | L | = | L | L | L | L | L | L |
+| instance, subassembly | L | = | = | = | = | = | = | ✗ |
 | face, planar | = | = | = | = | = | = | = | = |
-| face, curved / B-spline | = | = | = | L | = | = | L | = |
-| edge, line | = | = | = | = | = | L | = | = |
-| edge, arc / spline | = | = | L | L | L | = | L | = |
-| vertex | = | = | = | = | = | L | = | = |
-| mate, list row | = | = | L | L | L | = | L | – |
-| mate, glyph | = | = | = | L | L | – | – | = |
-| mate connector | = | = | = | = | = | L | = | L |
-| origin | L | = | L | L | L | L | L | – |
-| fixed instance | = | L | L | L | L | L | L | = |
-| hidden instance | = | = | L | – | – | – | – | – |
-| suppressed instance | = | = | L | – | – | – | – | – |
+| face, curved / B-spline | = | = | = | = | = | = | L | = |
+| edge, line | = | = | = | = | = | ✗ | = | = |
+| edge, arc / spline | = | = | = | = | = | = | = | = |
+| vertex | = | = | = | = | = | ✗ | = | = |
+| mate, list row | = | = | ✗ | = | = | = | = | – |
+| mate, glyph | = | = | = | ✗ | = | – | – | = |
+| mate connector | = | = | = | = | = | ✗ | = | = |
+| origin | = | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | – |
+| fixed instance | = | = | = | = | = | = | ✗ | = |
+| hidden instance | = | = | ✗ | – | – | – | – | – |
+| suppressed instance | = | = | = | – | – | – | – | – |
 
-Score (11-28 20:2x UTC): 61 =, 0 ?, 0 ✗, 37 L, 14 – of 112 (19:1x: 55 =, 6 ?). "multi" is hovered with another entity
+Score (11-28 21:4x UTC): 82 =, 0 ?, 14 ✗, 2 L, 14 – of 112 (20:2x: 61 =, 37 L; live asm-hover-matrix-1128 scored by
+the probe hover_matrix_tests live_1128_cells_probe, psui ps134). "multi" is hovered with another entity
 selected; "field" is a mate dialog's Mate connectors field (a relation dialog's Mates field for a mate); "selected" for an
 instance is its row clicked; a hidden or suppressed instance has only its row. Off the matrix, one ✗ fixed: a B-spline
 face's context menu in an assembly offered Section view… and View normal to, live neither (asm-rmb-spline-face s0-1);
@@ -38,6 +39,22 @@ The former `?` cells' tests (assembly_hover_matrix_tests unless named):
 - fixed instance, plain and suppressed, plain: assembly_view suppressed_text_tests
   instance_rows_fixed_plain_hidden_and_suppressed_faded (#333 plain, #999 = #333 at 0.5 hidden or suppressed) and
   suppressed_rows_are_italic_and_struck_through (asm-everyday-1125 "Row look").
+
+The ✗ cells (live asm-hover-matrix-1128 vs ours, Sub moved +60 mm in y as live's start):
+- origin (6): in the viewport ours lights the origin only while a field picks (assembly_view refresh_overlay: `picking ||
+  ps_in_context`) and a click doesn't select it. Live: hovered a 14 px disc #efbf85 (s6a, also with Part 2 selected, s6e);
+  clicked, selected #f0a618 with its triad (s6c; = when hovered, s6d); picked in Fastened "Mate connector of Origin",
+  #efbc1b + its triad (s6f; ours red axes only, lit only under the hover).
+- hidden instance selected (s8a): its row clicked draws the part as a pale selected ghost (commonest #f8d8a0); ours nothing.
+- mate row selected (s4a): both mated parts fill #e0b820 / #d8a820; ours #e5a322 (colour; confirm with a pixel test).
+- glyph selected + hovered (s4c): the glyph lights (181 warm #e0cb8a); ours no warm change.
+- picked in a Mate connectors field: an edge #ddb41c (s3a), a corner #e6b91f (s3b), Mate connector 1 #e1be7a (s3c), each
+  with its triad; ours the selected #ffa90a / #eca216 / #ffbb3e (colour; confirm with a pixel test).
+- fixed instance field hovered (s7e2): live's picked fixed part loses its fill under the hover (Sub's keeps it, s1e2); ours
+  keeps it. Odd: recheck with live before changing.
+- subassembly during a drag (s1f): after the release ours hovers what's under the pointer (Mate connector 1's vertex,
+  78 px); live shows no hover look at the end.
+- L left: subassembly plain (not in live's set), curved face field hovered.
 
 ## Live sources
 - hover-matrix-1121 batch 4 (as/, as2/): one instance, vertex / edge / midpoint / face / mate connector × hovered /
