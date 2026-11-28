@@ -1959,6 +1959,25 @@ fn a_dimension_placed_under_a_line_in_iso_opens_its_box(cx: &mut TestAppContext)
     assert_eq!((dims, text.as_deref()), (1, Some("80 mm")), "placed, its box open with the width");
 }
 
+/// Live sketch-delete-key-dimensioned s16: a line dimensioned (Enter, Esc, Esc), then clicked at its middle, is selected.
+#[gpui::test]
+fn a_dimensioned_line_clicked_after_the_tool_is_selected(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dim-then-select", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x, y)); (p.x, p.y) };
+    let (a, b) = (at(cx, 0.0, 0.0), at(cx, 0.03, 0.0));
+    click(cx, window, &view, a);
+    click(cx, window, &view, b);
+    keys(cx, window, &["escape", "escape", "d"]);
+    let (mid, place) = (at(cx, 0.015, 0.0), at(cx, 0.015, -0.008));
+    click(cx, window, &view, mid);
+    click(cx, window, &view, place);
+    keys(cx, window, &["enter", "escape", "escape"]);
+    let mid = at(cx, 0.015, 0.0);
+    click(cx, window, &view, mid);
+    let (tool, sel) = cx.update(|cx| { let v = view.read(cx); let s = v.sketch.as_ref().unwrap(); (s.tool, s.selection.len()) });
+    assert_eq!((tool, sel), (Tool::Select, 1), "the line selected");
+}
+
 /// Live (ui-parity sketch-dimension-variable, qa SKETCH-DIM-PLACE-CLICK-SELECTS): on Top a rectangle's bottom line lies
 /// in the Front plane; with it picked, a placement click 8 mm under it, over the Front plane, places its dimension (the
 /// box open for "#width"), not a second pick of the plane the line lies in, which doesn't light while placing. The pick

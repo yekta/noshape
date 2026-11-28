@@ -633,6 +633,22 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         k if k.is_circular() || k.is_spline() || k.is_elliptical() => {
                             if near(ang, dir.y.atan2(dir.x)) {
                                 push(&mut out, InferenceKind::Tangent, proj_on(dir), Some(e.id), Some(a), vec![AutoConstraint::TangentTo(e.id)], 2);
+                                // Ending in line with a woken point takes both, as a horizontal line does; the nearer
+                                // of the two wins (live sketch-used-select-equal-circle s27: TANGENT + VERTICAL with
+                                // the origin, the pointer 1.2 px off the tangent, 2 px off the horizontal).
+                                let ahead = |q: DVec2| seen(q - cursor) <= r && (q - a).dot(d) > 0.0;
+                                if let Some((_, vp, vpos)) = best_v.filter(|b| dir.x.abs() > 1e-6 && Some(b.1) != ctx.anchor_point)
+                                    && let q = a + dir * ((vpos.x - a.x) / dir.x)
+                                    && ahead(q)
+                                {
+                                    push(&mut out, InferenceKind::AlignVertical, q, Some(vp), Some(vpos), vec![AutoConstraint::TangentTo(e.id), AutoConstraint::VerticalWith(vp)], 1);
+                                }
+                                if let Some((_, hp, hpos)) = best_h.filter(|b| dir.y.abs() > 1e-6 && Some(b.1) != ctx.anchor_point)
+                                    && let q = a + dir * ((hpos.y - a.y) / dir.y)
+                                    && ahead(q)
+                                {
+                                    push(&mut out, InferenceKind::AlignHorizontal, q, Some(hp), Some(hpos), vec![AutoConstraint::TangentTo(e.id), AutoConstraint::HorizontalWith(hp)], 1);
+                                }
                             } else if k.is_circular() {
                                 let perp = dir.perp();
                                 if near(ang, perp.y.atan2(perp.x)) {
@@ -946,5 +962,25 @@ mod tests {
         let r = infer(&sk, v(-0.5, 1.51), &on);
         assert!(r.iter().any(|x| x.kind == InferenceKind::Perpendicular), "{r:?}");
         assert!(!infer(&sk, v(1.5, 1.51), &on).iter().any(|x| x.kind == InferenceKind::Parallel));
+    }
+
+    /// Live sketch-used-select-equal-circle s27: a line leaving an arc's end along its tangent, ending in line with the
+    /// origin, takes TANGENT + VERTICAL when the pointer is nearer the tangent than the horizontal, else HORIZONTAL +
+    /// VERTICAL.
+    #[test]
+    fn a_line_along_an_arcs_tangent_in_line_with_a_point_takes_both() {
+        let mut sk = Sketch::new();
+        let (c, th) = (v(4.0, 3.0), 90.6f64.to_radians());
+        let arc = sk.add_arc_angles(c, 1.0, 0.0, th);
+        let (_, end) = sk.endpoints(arc).unwrap();
+        let a = c + v(th.cos(), th.sin());
+        let t = v(-th.sin(), th.cos());
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(a), anchor_point: Some(end), snap_radius: 0.05, origin: true, ..Default::default() };
+        let on_tangent = a + t * ((0.002 - a.x) / t.x);
+        let r = infer(&sk, on_tangent, &ctx);
+        assert_eq!(r[0].constraints, vec![AutoConstraint::TangentTo(arc), AutoConstraint::VerticalWith(ORIGIN)], "{r:?}");
+        assert!(r[0].position.x.abs() < 1e-12);
+        let r = infer(&sk, v(0.002, a.y - 0.005), &ctx);
+        assert_eq!(r[0].constraints, vec![AutoConstraint::HorizontalLine, AutoConstraint::VerticalWith(ORIGIN)], "{r:?}");
     }
 }

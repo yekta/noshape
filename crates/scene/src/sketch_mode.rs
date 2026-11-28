@@ -15286,6 +15286,24 @@ mod tests {
         assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { a, b } if a == arc || b == arc)), "{:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
     }
 
+    /// Live sketch-used-select-equal-circle s27 (qa SKETCH-LINE-CHAIN-INFERENCE-AT-ORIGIN): from an arc's end whose
+    /// tangent dips 0.6° below level, a line ending on the tangent above the origin takes TANGENT + VERTICAL with the
+    /// origin, no HORIZONTAL.
+    #[test]
+    fn a_line_along_an_arcs_tangent_above_the_origin_stays_tangent() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        let (c, th) = (v(0.04, 0.03), 90.6f64.to_radians());
+        let end = c + v(th.cos(), th.sin()) * 0.01;
+        let arc = d.sketch.add_arc(c, c + v(0.01, 0.0), end);
+        let t = v(-th.sin(), th.cos());
+        click(&mut ed, &mut d, end);
+        click(&mut ed, &mut d, end + t * ((0.0001 - end.x) / t.x));
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Tangent { a, b } if *a == arc || *b == arc)), "{kinds:?}");
+        assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { .. })), "{kinds:?}");
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })), "{kinds:?}");
+    }
+
     /// Live 1716: one Flow glyph, on the spline, two-thirds along it from
     /// the line it flows into.
     #[test]
