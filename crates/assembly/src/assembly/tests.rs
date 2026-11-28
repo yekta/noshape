@@ -2646,8 +2646,12 @@ fn spline_face_inferences_are_its_edges_points() {
     let end = pts.iter().find(|p| p.frame.origin.distance(DVec3::new(0.04, 0.03, 0.0)) < 1e-7).unwrap_or_else(|| panic!("the spline's end: {:#?}", show()));
     // Live asm-mc-on-spline-face: "Edge of Part 1 <1>", the straight side's point, Z up that side.
     assert!(matches!(&end.reference, Reference::Implicit { inference: Inference::Vertex | Inference::VertexEnd, on } if matches!(**on, Reference::Edge(_))), "{:#?}", show());
-    assert_eq!(pts.iter().filter(|p| p.frame.origin.distance(end.frame.origin) < 1e-7).count(), 1, "the corner once: {:#?}", show());
     assert!(end.frame.z().dot(DVec3::Z) > 1.0 - 1e-6, "{:#?}", end.frame.z());
+    // And as the spline's end, which a pointer nearer the spline takes (live asm-spline-fastened-block-to-spline-face:
+    // the block Fastened from the side's middle turns Z along the tangent, X +z).
+    let corner: Vec<_> = pts.iter().filter(|p| p.frame.origin.distance(end.frame.origin) < 1e-7).collect();
+    assert_eq!(corner.len(), 2, "the corner as each edge's end: {:#?}", show());
+    assert!(corner[1].frame.z().dot(DVec3::new(-0.768, 0.64, 0.0)) > 0.99 && corner[1].frame.x().dot(DVec3::Z) > 1.0 - 1e-6, "z {:?} x {:?}", corner[1].frame.z(), corner[1].frame.x());
     // Live rq-1128 (spline-fillet-asm Part 1, a click near the top corner): the same vertical edge's other end, Z into
     // the edge (down), X +x.
     let top = pts.iter().find(|p| p.frame.origin.distance(DVec3::new(0.04, 0.03, 0.02)) < 1e-7).unwrap_or_else(|| panic!("the top corner: {:#?}", show()));

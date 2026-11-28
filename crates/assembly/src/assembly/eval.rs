@@ -2155,10 +2155,10 @@ pub fn inference_candidates(ctx: &Arc<Context>, body: Option<&BodyId>, on: &Refe
                             .filter(|(_, faces)| faces.contains(&fi))
                             .filter_map(|(ei, _)| Some((ei, b.shape.sub_shape(noshape_kernel::ShapeType::Edge, ei).ok()?.edge_info().ok()?)))
                             .collect();
-                        // A corner once, as its straight side's point, Z along that side (live asm-mc-on-spline-face: "Edge
-                        // of Part 1 <1>", a POINT on the straight edge, the block Fastened there turned Z up the side).
+                        // A corner as each of its edges' point, the edge nearer the pointer winning (`inference::choose`):
+                        // up the straight side (live asm-mc-on-spline-face, rq-1128), along the spline from the side's
+                        // middle (live asm-spline-fastened-block-to-spline-face: Z its tangent, X +z).
                         edges.sort_by_key(|(_, info)| !matches!(info.curve, noshape_kernel::Curve::Line { .. }));
-                        let mut corners: HashSet<usize> = HashSet::new();
                         for (ei, info) in edges {
                             let Some(en) = b.edges.get(ei) else { continue };
                             let edge_ref = Reference::Edge((**en).clone());
@@ -2173,7 +2173,6 @@ pub fn inference_candidates(ctx: &Arc<Context>, body: Option<&BodyId>, on: &Refe
                             for (vi, edges) in vertex_edges.iter().enumerate() {
                                 if edges.contains(&(ei as u32))
                                     && let Some(vn) = b.vertices.get(vi)
-                                    && corners.insert(vi)
                                 {
                                     let at = b.shape.sub_shape(noshape_kernel::ShapeType::Vertex, vi).ok().and_then(|v| v.vertex_point().ok());
                                     let side_end = at.and_then(|p| match () {
@@ -2181,8 +2180,8 @@ pub fn inference_candidates(ctx: &Arc<Context>, body: Option<&BodyId>, on: &Refe
                                         _ if p.distance(info.end) < 1e-9 => Some(Inference::VertexEnd),
                                         _ => None,
                                     });
-                                    if line && let Some(inf) = side_end {
-                                        refs.push((implicit(&edge_ref, inf), None));
+                                    if let Some(inf) = side_end {
+                                        refs.push((implicit(&edge_ref, inf), (!line).then(|| edge_ref.clone())));
                                     } else {
                                         refs.push((implicit(&Reference::Vertex((**vn).clone()), Inference::Vertex), Some(edge_ref.clone())));
                                     }

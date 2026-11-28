@@ -28,12 +28,24 @@ pub struct OnScreen<'a> {
 /// shift.png). Other entities (a vertex): the nearest point.
 pub fn choose(s: &OnScreen, pointer: DVec2, entered: bool) -> Option<usize> {
     let near = s.points.iter().enumerate().filter_map(|(i, (r, at))| Some((i, *r, (*at)? - pointer)));
+    // A corner offered as each of its edges' end: the edge whose midpoint is nearer the pointer.
+    let edge_reach = |r: &Reference| {
+        let Reference::Implicit { on, inference: Inference::Vertex | Inference::VertexEnd } = r else { return 0.0 };
+        s.points
+            .iter()
+            .find_map(|(m, at)| matches!(m, Reference::Implicit { on: e, inference: Inference::Midpoint } if e == on).then_some(*at).flatten())
+            .map_or(f64::MAX, |at| (at - pointer).length())
+    };
+    let nearest = |a: &(usize, &Reference, DVec2), b: &(usize, &Reference, DVec2)| {
+        let (da, db) = (a.2.length(), b.2.length());
+        if (da - db).abs() < 0.5 { edge_reach(a.1).total_cmp(&edge_reach(b.1)).then(da.total_cmp(&db)) } else { da.total_cmp(&db) }
+    };
     let primary = s.points.first().is_some_and(|(r, _)| is_primary(r));
     if !primary || !matches!(s.on, Reference::Face(_) | Reference::Edge(_)) {
-        return near.min_by(|a, b| a.2.length().total_cmp(&b.2.length())).map(|(i, ..)| i);
+        return near.min_by(nearest).map(|(i, ..)| i);
     }
     let best = match s.on {
-        Reference::Face(_) if !entered => near.filter(|(.., d)| d.x.abs().max(d.y.abs()) <= FACE_REACH_PX).min_by(|a, b| a.2.length().total_cmp(&b.2.length())),
+        Reference::Face(_) if !entered => near.filter(|(.., d)| d.x.abs().max(d.y.abs()) <= FACE_REACH_PX).min_by(nearest),
         // Along an edge its midpoint or the nearer end, switching half-way (live mc-reach-1124: the corner end, Z along
         // the edge, from 27 px of a 56 px half).
         // An arc: the nearer of its centre and its midpoint (qa FEEL-MC-ARC-PICK-VERTEX-ASM: live's hinge knuckle, a
@@ -114,6 +126,22 @@ mod tests {
         assert_eq!(choose(&s, DVec2::new(26.0, 0.0), false), Some(0), "26 px along: the midpoint");
         assert_eq!(choose(&s, DVec2::new(29.0, 0.0), false), Some(1), "29 px along: the corner end");
         assert_eq!(choose(&s, DVec2::new(46.0, 0.0), false), Some(1), "10 px from the corner: its end");
+    }
+
+    /// A spline side's corner is offered as both its edges' end: the edge nearer the pointer wins (live
+    /// asm-spline-fastened-block-to-spline-face: from the side's middle, along the spline; rq-1128: by the straight
+    /// side, up it).
+    #[test]
+    fn a_corner_of_two_edges_goes_with_the_nearer_edge() {
+        let (side, spline) = (Reference::Edge(edge()), Reference::Edge(TopoName::Edge { faces: [Arc::new(face()), Arc::new(face())], ordinal: 1 }));
+        let face = Reference::Face(face());
+        let (ms, mc) = (implicit(&side, Inference::Midpoint), implicit(&spline, Inference::Midpoint));
+        let (ks, kc) = (implicit(&side, Inference::Vertex), implicit(&spline, Inference::VertexEnd));
+        let corner = DVec2::new(30.0, 0.0);
+        let points = vec![(&ms, Some(DVec2::new(30.0, -60.0))), (&ks, Some(corner)), (&mc, Some(DVec2::new(-30.0, 10.0))), (&kc, Some(corner + DVec2::new(1e-9, 0.0)))];
+        let s = OnScreen { on: &face, points };
+        assert_eq!(choose(&s, DVec2::new(10.0, 5.0), false), Some(3), "nearer the spline: its end");
+        assert_eq!(choose(&s, DVec2::new(35.0, -15.0), false), Some(1), "nearer the side: its end");
     }
 
     /// qa FEEL-MC-ARC-PICK-VERTEX-ASM (hinge knuckle, a 270 degree arc): live takes the arc's centre even 4 mm from its
