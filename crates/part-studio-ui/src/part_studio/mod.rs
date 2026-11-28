@@ -5648,15 +5648,13 @@ impl PartStudioView {
                 FolderTarget::Part(_) | FolderTarget::Appearance(_) => None,
             })
         });
-        // Live (ui 10-25 b (1)): no row shows selected, the new folder's row related-highlighted until the next
-        // click; the features stay selected inside the collapsed folder (live 1844: their part drawn selected). An
-        // empty folder holds nothing selected: no highlight (live feature-list-new-folder-empty). A name typed over
-        // "New folder" selects the folder alone instead (live fl-folder-menu s6 and the other 11-28 folder takes).
+        // Live selects the new folder alone, whatever its name (folder-default-1128, fl-folder-menu s6); an empty
+        // folder holds nothing selected: no highlight (live feature-list-new-folder-empty).
         let empty = matches!(&target, FolderTarget::Features(ids) if ids.is_empty());
-        let named = matches!(&target, FolderTarget::Features(_)) && !matches!(name.trim(), "" | noshape_ops::studio::NEW_FOLDER_NAME);
+        let features = matches!(&target, FolderTarget::Features(_));
         self.ui.selected_folder = None;
         self.ui.fresh_folder = made.flatten().filter(|_| !empty);
-        if let Some(id) = self.ui.fresh_folder.filter(|_| named) {
+        if let Some(id) = self.ui.fresh_folder.filter(|_| features) {
             self.ui.fresh_folder = None;
             self.ui.selected_folder = Some(id);
             self.selection.clear();

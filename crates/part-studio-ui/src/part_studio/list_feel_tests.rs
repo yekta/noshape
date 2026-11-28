@@ -1454,7 +1454,7 @@ fn rows() -> Vec<Row> {
                 "(hidden before, suppressed, its menu, unsuppressed)",
             )
         } },
-        Row { id: "folders / a typed name selects the folder", live: "Sketch 1 + Extrude 1, New folder, \"Block\" typed, Enter: the folder row alone selected (one selection item, no kind); its menu starts with Rename; Delete removes the folder and its features (live fl-folder-menu 11-28 s6, the other 11-28 takes typing a name; the default name keeps the features selected: older takes)", gap: false, check: |l, cx| {
+        Row { id: "folders / a typed name selects the folder", live: "Sketch 1 + Extrude 1, New folder, \"Block\" typed, Enter: the folder row alone selected (one selection item, no kind); its menu starts with Rename; Delete removes the folder and its features (live fl-folder-menu 11-28 s6, the other 11-28 takes typing a name)", gap: false, check: |l, cx| {
             l.click(cx, "feature:Sketch 1", NONE);
             l.click(cx, "feature:Extrude 1", SHIFT);
             l.new_folder(cx, false);
@@ -1468,6 +1468,13 @@ fn rows() -> Vec<Row> {
             l.press(cx, at, MouseButton::Left, NONE, 1);
             let left = l.order(cx).into_iter().filter(|f| f == "Sketch 1" || f == "Extrude 1").count();
             expect((selected, first, l.folders(cx).len(), left), ((true, Vec::new()), names(&["Rename"]), 0, 0), "((folder selected, features selected), menu's first row, folders, Sketch 1 + Extrude 1 left)")
+        } },
+        Row { id: "folders / the default name selects the folder too", live: "Sketch 1 + Extrude 1, New folder, Enter on the default name: the folder row alone selected, as with a typed name (live folder-default-1128)", gap: false, check: |l, cx| {
+            l.click(cx, "feature:Sketch 1", NONE);
+            l.click(cx, "feature:Extrude 1", SHIFT);
+            l.new_folder(cx, true);
+            let folder = cx.update(|cx| l.view.read(cx).ui.selected_folder.is_some());
+            expect((folder, l.selected(cx)), (true, Vec::new()), "(folder selected, features selected)")
         } },
         Row { id: "folders / selected features and a part", live: "the features only (Extrude 1 + Part 2: Extrude 1), collapsed", gap: false, check: |l, cx| {
             l.click(cx, "feature:Extrude 1", NONE);
