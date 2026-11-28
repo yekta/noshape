@@ -846,6 +846,37 @@ fn brep_tilted_holes_match_occt() {
     assert!(taken >= 30, "{taken} taken");
 }
 
+/// A 0.2 mm rod cut 6.3e-4 rad off square (c2-genesis-trunk-hanger's snap-holes): its cut end an ellipse, as live's
+/// (OCCT's section there is a circle: its tilt's sine under the tolerance over the radius). noshape's own Boolean
+/// takes it, with a valid result of the rod's volume to that end.
+#[test]
+fn brep_a_thin_rod_cut_nearly_square_ends_in_an_ellipse() {
+    let _ = set_working_scale(1000.0);
+    let mm = 1e-3;
+    let (r, a) = (0.2 * mm, 6.3e-4f64);
+    for op in [BooleanOp::Cut, BooleanOp::Common] {
+        let rod = make_cylinder(&Plane::from_normal(DVec3::ZERO, DVec3::X), r, 10.0 * mm, std::f64::consts::TAU).unwrap();
+        let (n, x) = (DVec3::new(a.cos(), a.sin(), 0.0), DVec3::new(-a.sin(), a.cos(), 0.0));
+        let tool = make_box(&Plane::new(DVec3::new(5.0 * mm, 0.0, 0.0) - (x + DVec3::Z) * mm, n, x), 2.0 * mm, 2.0 * mm, 10.0 * mm).unwrap();
+        set_rust_boolean_only(true);
+        let res = boolean(op, &[rod], &[tool], &BooleanOptions::default());
+        let (path, why) = (last_boolean_path(), last_rust_decline());
+        set_rust_boolean_only(false);
+        assert_eq!(path, "rust", "{op:?}: {why}");
+        let s = res.unwrap().shape;
+        assert!(s.is_valid(), "{op:?}");
+        let curves: Vec<Curve> = s.edges().iter().filter_map(|e| e.edge_curve().ok()).collect();
+        let ellipses: Vec<(f64, f64)> = curves.iter().filter_map(|c| match *c {
+            Curve::Ellipse { major_radius, minor_radius, .. } => Some((major_radius, minor_radius)),
+            _ => None,
+        }).collect();
+        let circles = curves.iter().filter(|c| matches!(c, Curve::Circle { .. })).count();
+        assert_eq!((ellipses.len(), circles), (1, 1), "{op:?}: {curves:?}");
+        assert!((ellipses[0].0 - r / a.cos()).abs() < 1e-12 && (ellipses[0].1 - r).abs() < 1e-12, "{op:?}: {ellipses:?}");
+        assert!((s.volume().unwrap() / (std::f64::consts::PI * r * r * 5.0 * mm) - 1.0).abs() < 1e-6, "{op:?}");
+    }
+}
+
 /// Cylinders of one radius whose axes meet (cross-drilled holes, a boss across a bar): OCCT's two ellipses, its
 /// curves on both cylinders; noshape's own Boolean takes them as OCCT, at right angles and slanted.
 #[test]

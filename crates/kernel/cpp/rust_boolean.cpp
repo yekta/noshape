@@ -1058,6 +1058,8 @@ struct EllEdge
   bool reversed = false;
   // Made straight between its vertices instead (a few tolerances long): its curves on the faces projected.
   bool straight = false;
+  // Ours where OCCT's section is a circle: its curves on the faces projected.
+  bool own = false;
 };
 
 // OCCT's sections of pairs of the arguments' faces (arg, face, arg, face; the earlier argument's first).
@@ -1533,6 +1535,30 @@ const char* ellipse_edge(const BrepResult& r, const std::vector<const OcShape*>&
       std::fprintf(stderr, "    start (%g %g %g) uv1 (%g %g) uv2 (%g %g)\n", q.X(), q.Y(), q.Z(), u1.X(), u1.Y(), u2.X(), u2.Y());
     }
   }
+  // OCCT's circle where ours is an ellipse: IntAna_QuadQuadGeo makes a plane's section of a cylinder a circle while
+  // the tilt's sine is under the tolerance over the radius, live an ellipse (c2-genesis-trunk-hanger's snap-holes:
+  // 6.3e-4 rad on 0.2 mm rounds). Ours then, its curves on the faces projected.
+  const double minor = r.ellipse_minor[i];
+  const gp_Dir xd(cv[7], cv[8], cv[9]);
+  for (const IntTools_Curve& ic : it->second)
+  {
+    const occ::handle<Geom_Circle> ci = occ::down_cast<Geom_Circle>(basis_of(ic.Curve()));
+    if (ci.IsNull() || ci->Circ().Location().Distance(ctr) > tol || std::abs(ci->Radius() - minor) > tol)
+      continue;
+    const occ::handle<Geom_Ellipse> el = new Geom_Ellipse(gp_Elips(gp_Ax2(ctr, n, xd), cv[10], minor));
+    const double t0 = ElCLib::Parameter(el->Elips(), p0);
+    double       d  = turns(ElCLib::Parameter(el->Elips(), p1) - t0);
+    if (closed || d < 1e-12)
+      d = 2 * M_PI;
+    out.curve   = el;
+    out.face[0] = fa;
+    out.face[1] = fb;
+    out.t0      = t0;
+    out.t1      = t0 + d;
+    out.own     = true;
+    out.tol     = std::max({ic.Tolerance(), BRep_Tool::Tolerance(fa), BRep_Tool::Tolerance(fb)});
+    return nullptr;
+  }
   return "an ellipse unlike OCCT's sections";
 }
 
@@ -1625,7 +1651,7 @@ const char* ellipse_pcurve(const EllEdge& x, const TopoDS_Face& src, const TopoD
                            const TopLoc_Location& loc, BRep_Builder& bb)
 {
   // (Made straight: the section's curves on the faces go by its parameters, not the line's.)
-  if (x.straight)
+  if (x.straight || x.own)
   {
     BOPTools_AlgoTools2D::BuildPCurveForEdgeOnFace(e, TopoDS::Face(src.Oriented(TopAbs_FORWARD)));
     double a = 0, z = 0;
