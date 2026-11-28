@@ -944,6 +944,21 @@ impl Viewport {
         DVec2::new(f64::from(f32::from(self.bounds.size.width)), f64::from(f32::from(self.bounds.size.height)))
     }
 
+    /// The camera as ui-parity's `camera` (live's recorder: where it looks from, zoom and the graphics area in mm).
+    pub fn ui_camera_state(&self) -> serde_json::Value {
+        let c = &self.camera;
+        let size = self.size();
+        let r = |v: f64| (v * 1e6).round() / 1e6;
+        let v3 = |v: DVec3, k: f64| serde_json::json!([r(v.x * k), r(v.y * k), r(v.z * k)]);
+        let height = 2.0 * c.half_height() * 1000.0;
+        let width = if size.y > 0.0 { height * size.x / size.y } else { 0.0 };
+        serde_json::json!({
+            "direction": v3(c.forward(), 1.0), "up": v3(c.up(), 1.0), "target_mm": v3(c.target, 1000.0), "eye_mm": v3(c.eye(), 1000.0),
+            "width_mm": r(width), "height_mm": r(height), "mmPerPixel": if size.y > 0.0 { r(height / size.y) } else { 0.0 },
+            "orthographic": c.projection == Projection::Orthographic,
+        })
+    }
+
     /// A left drag the tool captured goes on as a box selection from the
     /// press (a plane corner ring flicked off before its drag started, live
     /// behaviours "icons2 plane resize rules").

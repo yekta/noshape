@@ -194,6 +194,9 @@ pub struct UiState {
     /// are outlined in magenta (live assembly/506).
     pub(super) context_arrow_hover: Option<noshape_model::FeatureId>,
     pub isolate: Option<Isolation>,
+    /// The plane of the sketch last closed: ui-script `sketch_point` targets after ✓ (live keeps it for a dialog
+    /// the sketch went into).
+    pub(super) last_sketch_frame: Option<noshape_model::display::PlaneFrame>,
     /// Derived rows whose derived sketches are listed under them (▸ open).
     pub derived_open: std::collections::HashSet<FeatureId>,
     /// Features from another document's version that has a newer one (the row's update indicator), and the type ids
@@ -878,6 +881,7 @@ impl UiState {
             context_rename: None,
             context_arrow_hover: None,
             isolate: None,
+            last_sketch_frame: None,
             derived_open: Default::default(),
             outdated_linked: Default::default(),
             linked_read: Vec::new(),

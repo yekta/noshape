@@ -299,7 +299,7 @@ impl PartStudioView {
             "configurations": self.ui_configurations(cx),
             "panels": self.ui_panels(),
             "sketch": self.ui_sketch_state(cx),
-            "camera": self.ui_camera_state(cx),
+            "camera": self.viewport.read(cx).ui_camera_state(),
             // (No readout while a feature dialog is open: the readout isn't rebuilt then.)
             "measure": match self.ui_sketch_measure(cx).or_else(|| self.ui.measure_panel_state.as_ref().map(|s| s.1.clone())) {
                 Some(m) => m,
@@ -509,23 +509,6 @@ impl PartStudioView {
             }
         };
         Some(json!({ "readout": readout, "panel": null }))
-    }
-
-    /// `camera` as live's recorder reads it (since 2026-11-12): view direction and up (unit vectors), target and eye
-    /// in mm, the visible width and height in mm, and whether the view is orthographic.
-    fn ui_camera_state(&self, cx: &App) -> Value {
-        let vp = self.viewport.read(cx);
-        let c = &vp.camera;
-        let size = vp.size();
-        let r = |v: f64| (v * 1e6).round() / 1e6;
-        let v3 = |v: DVec3, k: f64| json!([r(v.x * k), r(v.y * k), r(v.z * k)]);
-        let height = 2.0 * c.half_height() * 1000.0;
-        let width = if size.y > 0.0 { height * size.x / size.y } else { 0.0 };
-        json!({
-            "direction": v3(c.forward(), 1.0), "up": v3(c.up(), 1.0), "target_mm": v3(c.target, 1000.0), "eye_mm": v3(c.eye(), 1000.0),
-            "width_mm": r(width), "height_mm": r(height), "mmPerPixel": if size.y > 0.0 { r(height / size.y) } else { 0.0 },
-            "orthographic": c.projection == noshape_render::camera::Projection::Orthographic,
-        })
     }
 
     /// The Select other popup (live: "select-other", its rows; the bold one isn't read as highlighted).
@@ -920,9 +903,9 @@ impl PartStudioView {
         } else if t.get("origin").is_some() {
             DVec3::ZERO
         } else if let Some(p) = t.get("sketch_point") {
-            let ed = self.sketch.as_ref().ok_or("not in a sketch")?;
+            let frame = self.sketch.as_ref().map(|ed| ed.frame).or(self.ui.last_sketch_frame).ok_or("not in a sketch")?;
             let p = mm(p).ok_or("sketch_point: [x, y] mm")?;
-            ed.frame.to_world(DVec2::new(p.x, p.y))
+            frame.to_world(DVec2::new(p.x, p.y))
         } else if let Some(p) = ["face", "edge", "vertex", "world"].iter().find_map(|k| t.get(*k)) {
             // ("world": any model point, on empty space or a manipulator; live's workflow scenarios.)
             mm(p).ok_or("a model point: [x, y, z] mm")?

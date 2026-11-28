@@ -467,6 +467,7 @@ impl PartStudioView {
 
     pub(super) fn leave_sketch(&mut self, cx: &mut Context<Self>) {
         if let Some(ed) = self.sketch.take() {
+            self.ui.last_sketch_frame = Some(ed.frame);
             // What lit in sketch mode goes with it (qa STALE-SKETCH-HOVER: a cancelled sketch's point stayed drawn at its
             // remembered place, a region's outline after ✓); the viewport's next pick lights what is under the pointer.
             self.hover = None;

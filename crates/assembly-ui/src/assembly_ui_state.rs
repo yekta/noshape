@@ -543,6 +543,7 @@ impl AssemblyView {
             "message": message,
             "undo": { "undo": history.0, "redo": history.1 },
             "sketch": null,
+            "camera": self.viewport.read(cx).ui_camera_state(),
             "assembly": { "instances": instances.into_iter().chain(nested).collect::<Vec<_>>(), "mates": mates }
         })
     }
