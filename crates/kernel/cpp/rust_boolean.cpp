@@ -21,6 +21,7 @@
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
 #include <BRepCheck_Analyzer.hxx>
+#include <BRepCheck_Result.hxx>
 #include <BRepCheck_Shell.hxx>
 #include <BRepCheck_Solid.hxx>
 #include <BRepAdaptor_Curve.hxx>
@@ -7191,7 +7192,35 @@ RustTargetChecked::~RustTargetChecked() { t_target_checked = false; }
 
 // The result's check where its target was checked before: the faces `fs` (the result's, in `r`'s order) other than
 // the target's left as they were, then the shells.
-static bool made_valid(const TopoDS_Shape& out, const BrepResult& r, const std::vector<TopoDS_Shape>& fs, bool parallel)
+// The faces of `s` the analyzer `an` flags: their own status, or a wire's, edge's or vertex's of theirs, alone or in
+// any context.
+static void flagged_faces(const BRepCheck_Analyzer& an, const TopoDS_Shape& s, ShapeIMap& flagged)
+{
+  const auto bad = [&](const TopoDS_Shape& x) {
+    const occ::handle<BRepCheck_Result>& r = an.Result(x);
+    if (r.IsNull())
+      return false;
+    for (const BRepCheck_Status st : r->Status())
+      if (st != BRepCheck_NoError)
+        return true;
+    for (r->InitContextIterator(); r->MoreShapeInContext(); r->NextShapeInContext())
+      for (const BRepCheck_Status st : r->StatusOnShape())
+        if (st != BRepCheck_NoError)
+          return true;
+    return false;
+  };
+  for (TopExp_Explorer fx(s, TopAbs_FACE); fx.More(); fx.Next())
+  {
+    bool b = bad(fx.Current());
+    for (const TopAbs_ShapeEnum t : {TopAbs_WIRE, TopAbs_EDGE, TopAbs_VERTEX})
+      for (TopExp_Explorer x(fx.Current(), t); x.More() && !b; x.Next())
+        b = bad(x.Current());
+    if (b)
+      flagged.Add(fx.Current());
+  }
+}
+
+static bool made_valid(const TopoDS_Shape& out, const BrepResult& r, const std::vector<TopoDS_Shape>& fs, bool parallel, ShapeIMap& flagged)
 {
   TopoDS_Compound made;
   BRep_Builder    bb;
@@ -7199,14 +7228,58 @@ static bool made_valid(const TopoDS_Shape& out, const BrepResult& r, const std::
   for (size_t i = 0; i < fs.size(); ++i)
     if (r.face_origin[3 * i] != 0 || r.face_origin[3 * i + 1] != 0)
       bb.Add(made, fs[i]);
-  return BRepCheck_Analyzer(made, true, parallel).IsValid() && shells_valid(out);
+  const BRepCheck_Analyzer an(made, true, parallel);
+  if (!an.IsValid())
+  {
+    flagged_faces(an, made, flagged);
+    return false;
+  }
+  return shells_valid(out);
 }
 
-static bool result_valid(const TopoDS_Shape& out, bool parallel)
+static bool result_valid(const TopoDS_Shape& out, bool parallel, ShapeIMap& flagged)
 {
   // (Ours only says valid; where it can't (a shell's edge it counts once, a face BRepCheck flags alone), the whole
   // BRepCheck's.)
-  return cheaply_valid(out, parallel) || BRepCheck_Analyzer(out, true, parallel).IsValid();
+  if (cheaply_valid(out, parallel))
+    return true;
+  const BRepCheck_Analyzer an(out, true, parallel);
+  if (an.IsValid())
+    return true;
+  flagged_faces(an, out, flagged);
+  return false;
+}
+
+// `out` checked again after its tolerances were raised (`was`: its edges' and vertices' before): the faces flagged
+// before and those with an edge or vertex raised, then the shells (c2-gamma-imported's Boolean 2: two lens slivers
+// flagged, the whole 946-face part's second check 140 ms); the whole part's check where that finds a fault (or
+// nothing was flagged).
+static bool valid_after_raise(const TopoDS_Shape& out, const ShapeIMap& flagged,
+                              const NCollection_DataMap<TopoDS_Shape, double, TopTools_ShapeMapHasher>& was, bool parallel)
+{
+  if (!flagged.IsEmpty())
+  {
+    const auto raised = [&](const TopoDS_Shape& x) {
+      const double* t = was.Seek(x);
+      const double  now = x.ShapeType() == TopAbs_EDGE ? BRep_Tool::Tolerance(TopoDS::Edge(x)) : BRep_Tool::Tolerance(TopoDS::Vertex(x));
+      return t == nullptr || now != *t;
+    };
+    TopoDS_Compound again;
+    BRep_Builder    bb;
+    bb.MakeCompound(again);
+    for (TopExp_Explorer fx(out, TopAbs_FACE); fx.More(); fx.Next())
+    {
+      bool b = flagged.Contains(fx.Current());
+      for (const TopAbs_ShapeEnum t : {TopAbs_EDGE, TopAbs_VERTEX})
+        for (TopExp_Explorer x(fx.Current(), t); x.More() && !b; x.Next())
+          b = raised(x.Current());
+      if (b)
+        bb.Add(again, fx.Current());
+    }
+    if (BRepCheck_Analyzer(again, true, parallel).IsValid() && shells_valid(out))
+      return true;
+  }
+  return BRepCheck_Analyzer(out, true, parallel).IsValid();
 }
 
 static bool cheaply_valid(const TopoDS_Shape& out, bool parallel)
@@ -8052,7 +8125,8 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
   std::optional<KernelTimer> check_timer(std::in_place, "boolean.rust.check");
   // (The target checked as the step before's result (a cut one tool at a time): its faces left as they were aren't
   // checked again; the made ones and the tool's are, then the shells.)
-  const bool valid = !full_check || (t_target_checked ? made_valid(out, r, t_built.f, t_built.f.size() > 32) : result_valid(out, t_built.f.size() > 32));
+  ShapeIMap  flagged;
+  const bool valid = !full_check || (t_target_checked ? made_valid(out, r, t_built.f, t_built.f.size() > 32, flagged) : result_valid(out, t_built.f.size() > 32, flagged));
   check_timer.reset();
   if (!valid)
   {
@@ -8064,9 +8138,14 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
         for (int k = 1; k <= m.Extent(); ++k)
           theirs.Add(m(k));
       }
+    NCollection_DataMap<TopoDS_Shape, double, TopTools_ShapeMapHasher> was;
+    for (TopExp_Explorer x(out, TopAbs_EDGE); x.More(); x.Next())
+      was.Bind(x.Current(), BRep_Tool::Tolerance(TopoDS::Edge(x.Current())));
+    for (TopExp_Explorer x(out, TopAbs_VERTEX); x.More(); x.Next())
+      was.Bind(x.Current(), BRep_Tool::Tolerance(TopoDS::Vertex(x.Current())));
     BOPTools_AlgoTools::CorrectTolerances(out, theirs, 0.05, t_built.f.size() > 32);
     BOPTools_AlgoTools::CorrectShapeTolerances(out, theirs, t_built.f.size() > 32);
-    if (!BRepCheck_Analyzer(out, true, t_built.f.size() > 32).IsValid())
+    if (!valid_after_raise(out, flagged, was, t_built.f.size() > 32))
       return decline("an invalid result");
   }
   stop();

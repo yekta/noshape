@@ -10232,7 +10232,8 @@ static TopoDS_Shape drop_strip_faces(const TopoDS_Shape& s, HHist& hist, std::ve
     ++n0;
   for (TopExp_Explorer x(out, TopAbs_SOLID); x.More(); x.Next())
     ++n1;
-  if (out.IsNull() || n0 != n1 || !BRepCheck_Analyzer(out).IsValid())
+  // (Its changed faces and its shells checked: the whole part's check was 280 ms of c2-gamma-imported's Boolean 2.)
+  if (out.IsNull() || n0 != n1 || !changed_faces_valid(s, out))
     return s;
   if (hist.IsNull())
     hist = new BRepTools_History();
