@@ -1247,7 +1247,8 @@ fn fs_line(i: LineOut) -> @location(0) vec4<f32> {
         let half = 2.5 * dpr;
         let col = linear_to_srgb(i.color.rgb);
         let rim = max(1.0, 0.6 * dpr);
-        if (a > half - rim) { return vec4(col, i.color.a); }
+        // A used sketch curve's band edge 32 % toward white (LineSegment::USED).
+        if (a > half - rim) { return vec4(select(col, mix(col, vec3<f32>(1.0), 0.32), (i.style & 16384u) != 0u), i.color.a); }
         if (i.core > 1.5) { return vec4(col * 0.78 + linear_to_srgb(i.under) * 0.22, i.color.a); }
         // The plain line (1 CSS px, antialiased) under the core; none under a BAND line (style 1024).
         // Over a hovered face's boundary line (style 4096, LineSegment::OVER_LIT_FACE): the core at 78 % over that line's

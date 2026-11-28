@@ -311,7 +311,7 @@ enum DragState {
     Geometry { handle: DragHandle, at: Option<DVec2> },
     /// Pressed on a dimension label: moves it when dragged, selects it on release.
     /// (`dragging`: past the drag start, so the label follows the pointer wherever it goes after.)
-    Label { constraint: ConstraintId, start: DVec2, moved: bool, additive: bool, dragging: bool },
+    Label { constraint: ConstraintId, start: DVec2, moved: bool, dragging: bool },
     /// Pressed on a constraint glyph: moves it when dragged, selects it on release.
     Glyph { constraint: ConstraintId, entity: EntityId, start: DVec2, orig: DVec2, moved: bool, additive: bool },
     /// Dragging an on-canvas pattern / transform manipulator.
@@ -685,6 +685,8 @@ pub struct SketchEditor {
     /// The model's straight edges in the sketch's plane: each one's reference and ends (the view fills it once a
     /// sketch is open; a woken one gives a perpendicular and its ends' alignments).
     pub model_lines: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, DVec2, DVec2)>>,
+    /// The model's vertices in the sketch's plane (the view fills it once a sketch is open; one behind a part snaps too).
+    pub model_vertices: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, DVec2)>>,
     pub selection: Vec<EntityId>,
     pub selected_constraints: Vec<ConstraintId>,
     /// Hovered sketch entity (from the viewport pick).
@@ -1587,6 +1589,7 @@ impl SketchEditor {
             external_snap: None,
             model_centres: std::sync::OnceLock::new(),
             model_lines: std::sync::OnceLock::new(),
+            model_vertices: std::sync::OnceLock::new(),
             selection: Vec::new(),
             selected_constraints: Vec::new(),
             hover: None,
@@ -1965,7 +1968,8 @@ impl SketchEditor {
         }
         // While a line chain is drawing a tangent arc there is no anchor
         // direction to infer from (the arc is tangent by construction).
-        let anchor = if self.tangent_mode { None } else { self.anchor_pos(sk) };
+        // (A spline's third point on aligns with none before it: live sketch-hover-spline-states s7.)
+        let anchor = if self.tangent_mode || (self.tool == Tool::Spline && self.clicks.len() >= 2) { None } else { self.anchor_pos(sk) };
         let anchor_point = self.chain_end.or_else(|| self.line_start_point());
         // Live (behaviours "every other tool step", 11-13): only Line, Midpoint line and Inscribed polygon align with
         // their own first click; a tangent arc's or a 3 point arc's end takes no H/V through its start.
@@ -2887,9 +2891,9 @@ impl SketchEditor {
             self.pressed_glyph = None;
         }
         // Overlay labels and glyphs take the press first, whatever the tool.
-        if let Some((cid, additive, select)) = self.pressed_label.take() {
+        if let Some((cid, _, select)) = self.pressed_label.take() {
             // `moved: true` up front suppresses the selection toggle (double-click edit).
-            self.drag = Some(DragState::Label { constraint: cid, start: p, moved: !select, additive, dragging: false });
+            self.drag = Some(DragState::Label { constraint: cid, start: p, moved: !select, dragging: false });
             return EditOutcome::none();
         }
         if let Some((cid, entity, additive)) = self.pressed_glyph.take() {
@@ -3231,13 +3235,30 @@ impl SketchEditor {
             }
             Tool::Dimension => self.dimension_click(data, p, hovered),
             Tool::Constraint(c) => {
-                let Some(e) = hovered else { return EditOutcome::none() };
+                // A click off the sketch drops the picks (live sketch-key-t-after-line s10).
+                let Some(e) = hovered else {
+                    if self.picks.is_empty() {
+                        return EditOutcome::none();
+                    }
+                    self.picks.clear();
+                    return EditOutcome::redraw();
+                };
                 // Live: a pick the constraint can't take isn't accepted (and
                 // nothing is said).
                 let picked: Vec<EntityId> = self.picks.iter().map(|x| x.0).collect();
-                if !picked.contains(&e) && !pick_fits(&data.sketch, c, &picked, e) {
-                    return EditOutcome::none();
-                }
+                let fits = |e: EntityId| picked.contains(&e) || pick_fits(&data.sketch, c, &picked, e);
+                // A curve's end the constraint can't take picks the curve (live sketch-key-t-after-line s9: Tangent on a
+                // line's end picks the line).
+                let sk = &data.sketch;
+                let e = if fits(e) {
+                    e
+                } else {
+                    let ends = sk.entities().filter(|x| !x.reference_only && sk.endpoints(x.id).is_some_and(|(s, t)| s == e || t == e)).map(|x| x.id);
+                    let Some(curve) = ends.filter(|x| fits(*x)).min_by(|a, b| sk.distance_to(*a, p).unwrap_or(f64::MAX).total_cmp(&sk.distance_to(*b, p).unwrap_or(f64::MAX))) else {
+                        return EditOutcome::none();
+                    };
+                    curve
+                };
                 if !self.picks.iter().any(|(x, _)| *x == e) {
                     self.picks.push((e, p));
                 }
@@ -4862,12 +4883,13 @@ impl SketchEditor {
                 attach(sk, *p, Some(id), click);
             }
         }
-        // A point placed level with (or plumb over) the previous one: Horizontal (Vertical) between the two points
-        // (live sketch-used-click-spline s12: HORIZONTAL on the spline's first two points).
+        // The second point placed level with (or plumb over) the first: Horizontal (Vertical) between the two (live
+        // sketch-used-click-spline s12); later points get none from the one before (sketch-hover-spline-states s10: two
+        // interior points clicked level stay apart, one HORIZONTAL in all).
         if self.tool == Tool::Spline
             && let Some(noshape_sketch::Entity { geometry: noshape_sketch::Geometry::FitSpline { points, .. }, .. }) = sk.entity(id).cloned()
         {
-            for (i, click) in clicks.iter().enumerate().skip(1) {
+            for (i, click) in clicks.iter().enumerate().skip(1).take(1) {
                 let (Some(&a), Some(&b)) = (points.get(i - 1), points.get(i)) else { continue };
                 for c in click.inference.iter().flat_map(|i| &i.constraints) {
                     let kind = match c {
@@ -5164,11 +5186,11 @@ impl SketchEditor {
         match self.drag.clone() {
             // A geometry drag's step was solved above; a press not yet dragged past the start, or a repeated pointer.
             Some(DragState::Pending { .. } | DragState::Geometry { .. }) => EditOutcome::none(),
-            Some(DragState::Label { constraint, start, additive, dragging, .. }) => {
+            Some(DragState::Label { constraint, start, dragging, .. }) => {
                 if !dragging && self.below_drag_start(p - start) {
                     return EditOutcome::none();
                 }
-                self.drag = Some(DragState::Label { constraint, start, moved: true, additive, dragging: true });
+                self.drag = Some(DragState::Label { constraint, start, moved: true, dragging: true });
                 data.dimension_labels.insert(constraint.0, [p.x, p.y]);
                 EditOutcome::changed()
             }
@@ -5659,11 +5681,11 @@ impl SketchEditor {
                 self.model_press = None;
                 EditOutcome::redraw()
             }
-            Some(DragState::Label { constraint, moved, additive, .. }) => {
+            Some(DragState::Label { constraint, moved, .. }) => {
                 if moved {
                     EditOutcome::changed()
                 } else {
-                    self.toggle_constraint_selection(constraint, additive);
+                    self.toggle_constraint_selection(constraint);
                     EditOutcome::redraw()
                 }
             }
@@ -5722,12 +5744,13 @@ impl SketchEditor {
         out
     }
 
-    fn toggle_constraint_selection(&mut self, cid: ConstraintId, _additive: bool) {
-        // Onshape sketch selection is additive; clicking a selected item deselects it.
+    fn toggle_constraint_selection(&mut self, cid: ConstraintId) {
+        // A selected dimension clicked is deselected; another (Shift too) replaces the selected ones (live
+        // sketch-hover-dimension-states: Shift+click on a second dimension leaves it alone selected).
         if let Some(pos) = self.selected_constraints.iter().position(|c| *c == cid) {
             self.selected_constraints.remove(pos);
         } else {
-            self.selected_constraints.push(cid);
+            self.selected_constraints = vec![cid];
         }
     }
 
@@ -14976,6 +14999,25 @@ mod tests {
         assert_eq!(alive, vec![false, true, false, true]);
     }
 
+    /// Live sketch-hover-dimension-states (batch 12): a click, Shift too, on a second dimension leaves it alone selected.
+    #[test]
+    fn a_second_dimension_clicked_replaces_the_first() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let a = d.sketch.add_line(v(0.0, 0.0), v(0.02, 0.0));
+        let b = d.sketch.add_line(v(0.0, 0.015), v(0.02, 0.015));
+        let da = d.sketch.add_constraint(ConstraintKind::Length { curve: a, value: 0.02 }).unwrap();
+        let db = d.sketch.add_constraint(ConstraintKind::Length { curve: b, value: 0.02 }).unwrap();
+        for shift in [false, true] {
+            ed.selected_constraints.clear();
+            for (cid, at) in [(da, v(0.01, -0.006)), (db, v(0.01, 0.021))] {
+                ed.pressed_label = Some((cid, shift, true));
+                ed.tool_down(&mut d, at, None, shift, false);
+                ed.tool_up(&mut d, at);
+            }
+            assert_eq!(ed.selected_constraints, vec![db], "shift {shift}");
+        }
+    }
+
     /// Live (behaviours "feel (new rows) 11-18: a sketch dimension's edit box, second click and drag"): a second
     /// single click on a selected dimension's label deselects it (only a double-click opens the box); a 20 px drag of
     /// the selected label moves it and keeps it selected.
@@ -16134,6 +16176,27 @@ mod tests {
         assert!((y(fit[1]) - y(fit[0])).abs() < 1e-9, "placed level");
         let level = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Horizontal { a, b: Some(b) } if (a, b) == (fit[0], fit[1]) || (a, b) == (fit[1], fit[0]))).count();
         assert_eq!(level, 1, "one HORIZONTAL between the first two points: {:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+    }
+
+    /// Live sketch-hover-spline-states s5-s10: (0, 0), (10, 8), (20, 8), (30, 0): the two interior points stay as
+    /// clicked, no HORIZONTAL between them (ours levelled them and added one).
+    #[test]
+    fn a_splines_interior_points_clicked_level_take_no_horizontal() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Spline);
+        for p in [mm(5.0, 3.0), mm(15.0, 11.0), mm(25.0, 11.1), mm(35.0, 3.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        ed.escape_commit(&mut d).expect("Esc commits the spline");
+        let fit = d.sketch.entities().find_map(|e| match &e.geometry {
+            noshape_sketch::Geometry::FitSpline { points, .. } => Some(points.clone()),
+            _ => None,
+        });
+        let fit = fit.expect("a fit spline");
+        let between = |a: EntityId, b: EntityId| d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { a: x, b: Some(y) } if (x, y) == (a, b) || (x, y) == (b, a)));
+        assert!(!between(fit[1], fit[2]), "{:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+        let y = |p: EntityId| d.sketch.point(p).expect("a point").y;
+        assert!((y(fit[2]) - y(fit[1])).abs() > PX * 0.5, "as clicked: {} {}", y(fit[1]), y(fit[2]));
     }
 
     /// Live sketch-mistake-delete-rect-corner s7-s8: a rectangle's corner point selected + Delete keeps all 4 lines and

@@ -1277,6 +1277,8 @@ fn sketch_color(g: &crate::graphics_prefs::GraphicsPrefs, st: SketchEntityState,
         match st {
             SketchEntityState::Under => g.sketch_under,
             SketchEntityState::Full => g.sketch_constrained,
+            // Construction geometry stays in the constrained colour over-defined (live sketch-hover-over-d).
+            SketchEntityState::Over if construction => g.sketch_constrained,
             SketchEntityState::Over => theme::pick(v::SKETCH_OVER, theme::viewport_dark::SKETCH_OVER),
             SketchEntityState::Inactive => g.inactive_color,
         }
@@ -1486,11 +1488,13 @@ pub struct Highlighting<'a> {
     /// A Sheet metal table row or a flat view bend hovered: its faces lit as hovered in the graphics, the pale orange
     /// fill and outline (live workflows-1123 02 s19, qa SM-TABLE-BEND-LIT-LOOK), not the accent's amber.
     pub faces_hovered: bool,
+    /// Lit as hovered with the hovered reference (a hovered text's strokes: live sketch-hover-text-states #fcc484).
+    pub hovered_too: &'a [Reference],
 }
 
 #[allow(clippy::too_many_arguments)]
 pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &[Reference], hover: Option<&Reference>, accent: &[Reference], extra: Vec<Instance>, mode: Highlighting, up: &Uploader) -> Scene {
-    let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered } = mode;
+    let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered, hovered_too } = mode;
     let _t = noshape_render::perf::scope("s.with_highlights");
     let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion };
     let mut overlay_pts = PointData::default();
@@ -1731,6 +1735,9 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
     let in_selected_part = |h: &Reference| {
         !untinted_parts && selection.iter().any(|r| matches!(r, Reference::Body(b) if display.body(b).is_some_and(|b| b.face_refs.contains(h) || b.edge_refs.contains(h))))
     };
+    for r in hovered_too.iter().filter(|r| !selection.contains(r)) {
+        mark(r, state::HOVER, &mut scene);
+    }
     if let Some(h) = hover.filter(|h| !selection.contains(h) && !in_selected_part(h)) {
         match h {
             // A hovered part (live "psui (2026-10-27, P2) PART-HOVER-RED look"): its outline in hover orange, no
@@ -2297,7 +2304,10 @@ impl CurveEnds {
 /// sel-feel 3: the double-clicked face's sketch drawn blue along the part's base edges).
 fn sketch_curve_style(c: &noshape_model::display::SketchCurveDisplay, editing: bool) -> u32 {
     let lifted = if editing { 0 } else { LineSegment::LIFTED };
-    LineSegment::CORE | lifted | if c.handle { LineSegment::ON_TOP } else if c.construction { LineSegment::CONSTRUCTION } else { 0 }
+    let used = if c.external && editing { LineSegment::USED } else { 0 };
+    // A text's thin strokes light as they are, no band (live batch 12 sketch-hover-text-states: #fcc484 / #fca808).
+    let core = if noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(c.entity)).is_some() { 0 } else { LineSegment::CORE };
+    core | lifted | used | if c.handle { LineSegment::ON_TOP } else if c.construction { LineSegment::CONSTRUCTION } else { 0 }
 }
 
 /// The mate connectors' glyphs: `lit` gives each one's look, `pick` its pick id (0: none); the whole disc takes the
@@ -2765,6 +2775,8 @@ mod sketch_look_tests {
         assert_eq!(rgb(sketch_color(&g, SketchEntityState::Under, false, false, false)), (0x999999, true), "inactive");
         assert_eq!(rgb(sketch_color(&g, SketchEntityState::Full, false, true, true)).0, 0x000000, "used geometry");
         assert_eq!(rgb(sketch_color(&g, SketchEntityState::Under, true, true, false)).0, 0x0000d0, "construction keeps the colour");
+        // Live sketch-hover-over-d: an over-defined construction line stays black.
+        assert_eq!(rgb(sketch_color(&g, SketchEntityState::Over, true, true, false)).0, 0x000000, "construction over-defined");
         assert_eq!((g.sketch_line_width, g.inactive_line_width), (2.0, 1.0), "(active, inactive) width");
         let curve = |construction| SketchCurveDisplay { entity: 1, points: vec![], construction, external: false, state: SketchEntityState::Under, handle: false };
         assert_ne!(sketch_curve_style(&curve(true), true) & LineSegment::CONSTRUCTION, 0, "construction dash-dot");

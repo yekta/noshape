@@ -830,7 +830,20 @@ impl PartStudioView {
         if own || matches!(hovered, Some(ExternalSnap::Vertex { .. })) {
             return hovered;
         }
-        self.plane_point_snap(cursor, vp).or(hovered).or_else(|| self.plane_edge_snap(cursor, vp))
+        self.plane_point_snap(cursor, vp).or_else(|| self.plane_vertex_snap(cursor, vp)).or(hovered).or_else(|| self.plane_edge_snap(cursor, vp))
+    }
+
+    /// The nearest model vertex on this sketch's plane within the 15 px square round the pointer, seen or behind a part
+    /// (live ps-undo-redo-keys: a line from the block's far bottom corner on Top gets COINCIDENT there, no VERTICAL to
+    /// the Origin).
+    fn plane_vertex_snap(&self, cursor: DVec2, vp: &Viewport) -> Option<ExternalSnap> {
+        let ed = self.sketch.as_ref()?;
+        let frame = ed.frame;
+        let cursor_s = vp.project(frame.to_world(cursor))?;
+        let vertices = ed.model_vertices.get_or_init(|| model_plane_vertices(&self.display, &frame));
+        let near = |q: &DVec2| vp.project(frame.to_world(*q)).map(|at| (at - cursor_s).abs()).filter(|d| d.x.max(d.y) < 7.5).map(|d| d.length());
+        let (r, q, _) = vertices.iter().filter_map(|(r, q)| Some((r, q, near(q)?))).min_by(|a, b| a.2.total_cmp(&b.2))?;
+        Some(ExternalSnap::Vertex { position: *q, reference: r.clone() })
     }
 
     /// The nearest point of another shown sketch on this sketch's plane within the 15 px square round the pointer.
@@ -1938,6 +1951,30 @@ impl PartStudioView {
     }
 
     /// Overlay instances and selection/accent refs for the sketch editor.
+    /// The glyph outlines of the edited sketch's texts that `refs` name (by a box line or a glyph).
+    fn text_glyphs(&self, data: &SketchData, refs: &[Reference]) -> Vec<Reference> {
+        let Some(f) = self.sketch.as_ref().map(|ed| ed.feature) else { return Vec::new() };
+        let mut texts: Vec<u32> = refs
+            .iter()
+            .filter_map(|r| match r {
+                Reference::SketchEntity { sketch, entity } if *sketch == f => data.text_of_entity(noshape_sketch::EntityId(*entity)),
+                _ => None,
+            })
+            .map(|t| noshape_sketch::text::glyph_id_base(t))
+            .collect();
+        texts.sort_unstable();
+        texts.dedup();
+        let Some(sk) = self.display.sketches.iter().find(|s| s.feature == f).filter(|_| !texts.is_empty()) else { return Vec::new() };
+        let glyph_of = |e: u32| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(e));
+        sk.curves.iter().filter(|c| texts.iter().any(|&b| glyph_of(b) == glyph_of(c.entity) && glyph_of(c.entity).is_some())).map(|c| Reference::SketchEntity { sketch: f, entity: c.entity }).collect()
+    }
+
+    /// A hovered text's strokes, lit as hovered with it (live sketch-hover-text-states: #fcc484; selected, #fca808, wins).
+    pub(super) fn hovered_text_glyphs(&self, selection: &[Reference], cx: &App) -> Vec<Reference> {
+        let (Some(h), Some(data)) = (self.hover.clone(), self.sketch_data(cx)) else { return Vec::new() };
+        self.text_glyphs(&data, &[h]).into_iter().filter(|g| !selection.contains(g)).collect()
+    }
+
     pub(super) fn sketch_overlay(&self, selection: &mut Vec<Reference>, accent: &mut Vec<Reference>, cx: &App) -> Vec<Instance> {
         let Some(ed) = &self.sketch else { return Vec::new() };
         let f = ed.feature;
@@ -1954,6 +1991,9 @@ impl PartStudioView {
         selection.extend(tool_picks.iter().map(|e| Reference::SketchEntity { sketch: f, entity: e.0 }));
         accent.extend(ed.lit_picks(data.as_deref()).iter().filter(|e| !tool_picks.contains(e)).map(|e| Reference::SketchEntity { sketch: f, entity: e.0 }));
         let Some(data) = data else { return Vec::new() };
+        // A selected text lights its strokes (live sketch-hover-text-states #fca808); the text is selected as its box lines.
+        let glyphs = self.text_glyphs(&data, selection);
+        selection.extend(glyphs);
         let units = self.doc.read(cx).session.doc.settings.units;
         let (lines, points) = ed.overlay(&data, &units);
         let up = self.gpu.uploader();
@@ -6995,6 +7035,19 @@ mod tests {
     // The glob import brings GPUI's `test` attribute; use the built-in one.
     use std::prelude::v1::test;
 
+    /// Live batch 12 sketch-hover-over-a / -c: an over-constraining dimension red #cc0000 on a #d46c74 box; selected
+    /// or hovered as any other.
+    #[test]
+    fn an_over_constraining_dimension_is_red_on_lives_box() {
+        let mut ed = SketchEditor::new(FeatureId(1), PlaneFrame::TOP);
+        let (c, other) = (noshape_sketch::ConstraintId(7), noshape_sketch::ConstraintId(8));
+        ed.conflicting.push(c);
+        assert_eq!(dimension_label_colors(&ed, c, true), (Some(rgb(0xd46c74)), rgb(0xcd0000)));
+        assert_eq!(dimension_label_colors(&ed, other, true), (None, rgb(0x000000)));
+        ed.selected_constraints.push(c);
+        assert_eq!(dimension_label_colors(&ed, c, true), (Some(rgb(0xd5a364)), rgb(0x000000)));
+    }
+
     #[test]
     fn toolbar_groups_cover_every_tool_once() {
         let tools: Vec<Tool> = all_sketch_tools().collect();
@@ -7068,9 +7121,11 @@ fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, 
     } else {
         // Dark (live dk-933): white values, driven #ccc, conflicts #ff6b6b.
         use crate::theme::{pick, viewport as l, viewport_dark as d};
-        let hex = if ed.conflicting.contains(&cid) {
-            pick(l::SKETCH_OVER, d::SKETCH_OVER)
-        } else if driving {
+        // An over-constraining dimension: red on a #d46c74 box (live batch 12 sketch-hover-over-a / -c).
+        if ed.conflicting.contains(&cid) {
+            return (pick(Some(rgb(0xd46c74)), None), gpui_kit::rgb_static(pick(l::SKETCH_OVER, d::SKETCH_OVER)));
+        }
+        let hex = if driving {
             pick(l::SKETCH_FULL, d::SKETCH_FULL)
         } else {
             pick(l::DIM_DRIVEN, d::DIM_DRIVEN)
@@ -7219,6 +7274,17 @@ fn edge_snap(r: &Reference, pts: &[DVec2], cursor: DVec2, screen: &dyn Fn(DVec2)
     // (The edge's direction there: a direction inference meets the edge along it.)
     let tangent = d.try_normalize().unwrap_or(DVec2::X);
     ((s - cursor_s).length() < half_px).then_some(ExternalSnap::Edge { position: q, tangent, reference: r.clone(), midpoint: false })
+}
+
+fn model_plane_vertices(display: &noshape_model::display::StudioDisplay, frame: &PlaneFrame) -> Vec<(Reference, DVec2)> {
+    let shown = display.bodies.iter().filter(|b| !b.hidden);
+    let world = |v: &[f32; 3]| DVec3::new(v[0] as f64, v[1] as f64, v[2] as f64);
+    shown
+        .flat_map(|b| b.vertex_refs.iter().zip(&b.mesh.vertices))
+        .map(|(r, v)| (r, world(v)))
+        .filter(|(_, w)| (frame.to_world(frame.to_local(*w)) - *w).length() < 1e-6)
+        .map(|(r, w)| (r.clone(), frame.to_local(w)))
+        .collect()
 }
 
 fn model_straight_edges(display: &noshape_model::display::StudioDisplay, frame: &PlaneFrame) -> Vec<(Reference, DVec2, DVec2)> {

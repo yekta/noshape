@@ -6,21 +6,22 @@ live/REQUESTS.md).
 
 | kind | plain | hover | selected | sel+hover | multi-selected | under/fully defined | over-defined | face vs plane |
 |---|---|---|---|---|---|---|---|---|
-| line | = | = | = | = | = | = | = | L |
-| arc | = | = | = | = | = | = | = | L |
-| circle | = | = | = | L | = | = | = | L |
-| spline | L | L | L | L | L | = | = | L |
-| point | = | = | = | = | = | = | = | L |
-| used curve | = | L | L | L | L | = | L | L |
-| construction | = | = | = | L | L | = | L | L |
-| text | L | L | L | L | L | L | L | L |
-| dimension | = | = | = | = | L | L | L | L |
-| constraint glyph | = | = | = | L | L | L | = | L |
-| region | = | = | = | = | = | L | L | L |
+| line | = | = | = | = | = | = | = | = |
+| arc | = | = | = | = | = | = | = | = |
+| circle | = | = | = | = | = | = | = | = |
+| spline | = | = | = | = | = | = | = | = |
+| point | = | = | = | = | = | = | = | = |
+| used curve | = | = | = | = | = | = | = | = |
+| construction | = | = | = | = | = | = | = | = |
+| text | = | = | = | = | = | = | ? | = |
+| dimension | = | = | = | = | = | = | = | ? |
+| constraint glyph | = | = | = | = | = | = | = | = |
+| region | = | = | = | = | = | = | = | = |
 
-Score (11-28 09:3x UTC): 48 =, 0 ?, 0 ✗, 40 L of 88 (preliminary 09:00: 14 =, 22 ?). "multi-selected" is hovered with
-another entity selected (live's `-hovered-other-selected`); the circle's is the selected circle under another's hover.
-The 40 L cells are asked in live/REQUESTS.md "skasm 11-28 09:2x" (live batch 12).
+Score (11-28 19:xx UTC, after live batch 12): 86 =, 2 ?, 0 ✗, 0 L of 88 (09:3x: 48 =, 40 L). "multi-selected" is
+hovered with another entity selected (live's `-hovered-other-selected`; batch 12: two selected, one hovered). The two `?`:
+text over-defined (live #cc0c0c; ours goes through `sketch_color`'s Over like every curve, no cell yet) and a dimension
+in a sketch on a face (live: as on a plane; our labels don't depend on the plane, no cell yet).
 
 ## Live sources
 - live/psui/hover-matrix-1121/index.md batch 2 (sk/*: point, line, line midpoint, arc, region × none / hovered / selected /
@@ -30,6 +31,11 @@ The 40 L cells are asked in live/REQUESTS.md "skasm 11-28 09:2x" (live batch 12)
 - behaviours "sketch snapping and hover" (11-12): under-defined blue rgb(0,0,208), fully defined black, per entity.
 - behaviours 168 / 17112: construction dash-dot in the same colour. Glyph hover (icons2 10-22): the glyph's background
   #fcda7f, its entities #ffc685 (secondary #f2ff80). Used geometry in the constrained colour (sketch/202).
+- live/REQUESTS.md "skasm 11-28 09:2x" answer, batch 12 (tests/ui-parity/sketch-hover-*.json, b12/ana12.py): circle,
+  spline, text, construction band as a line; spline plain #0404d1 (Fixed black); text strokes recoloured, no band (#fcc484
+  / #fca808); used curve black, its band edge lighter (#ffd8ac / #ffc559); construction stays black fully and over-defined;
+  dimension Shift+click replaces the selection, over-constraining red on a #d46c74 box; glyph no border, hovered with
+  another selected = hover; region outline only, no fill change; face = plane, the face doesn't light under a hover.
 - interaction-feel.md "Sketch" rows (psui): reach, priority, band middles, midpoint.
 
 ## Our tests
@@ -44,10 +50,18 @@ The 40 L cells are asked in live/REQUESTS.md "skasm 11-28 09:2x" (live batch 12)
 - Colours: scene `sketch_lines_take_lives_colours_and_widths` (under #0000d0, full #000, over #cd0000 (live behaviours
   "conflicting rectangle draws red"), used = constrained, construction keeps the colour); every kind's curve and point
   goes through `sketch_color` (used points too, since 11-28).
+- Batch 12 cells (hover_matrix_tests `b12_*`, documents built through ops): sk_spline_{none,hovered,selected,
+  selected_hovered,multi,on_a_face}, sk_text_{none,hovered,selected,selected_hovered,multi,on_a_face},
+  sk_construction_{selected_hovered,multi,on_a_face,over_defined}, sk_used_{hovered,selected,selected_hovered,multi,
+  over_defined} (in a sketch on the block's top face: also the used face cell), sk_circle_selected_hovered,
+  sk_{line,arc,point,circle,region}_on_a_face (the face unchanged round the hover), sk_region_{defined,over_defined}.
+  Dimension multi: scene `a_second_dimension_clicked_replaces_the_first`; dimension over: ps-ui
+  `an_over_constraining_dimension_is_red_on_lives_box`; dimension defined: the dimensioned line's colours (#0707d1 /
+  #171718) through `sketch_color`. Text defined: live has only the under-defined text (sk_text_none).
 - Glyph: `a_constraint_glyphs_box_takes_lives_colour_in_each_state` (live bundle tokens, live-exploration §1.9: white,
   #fcda7f, #fab601, conflict #d66e74 / #aa252d / #bd3039 with white icons, external blues).
 
 ## Next
-1. Live batch 12 (the L cells), then a cell per new take.
-2. Open from the bundle tokens: "Hovered glyph border rgb(255,169,10) 2 px" (ours has none: check it
-   against batch 12's glyph shots).
+1. Cells for the two `?` (text over-defined, a dimension on a face).
+2. Live's used band middle reads #ecba80 / #ec9f11 (the state colour at ~92 % over the black curve); ours keeps a
+   selected curve's 78 % middle (within the cells' tolerance).

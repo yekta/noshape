@@ -521,6 +521,8 @@ fn a_second_points_glyph_goes_left_when_its_spot_is_taken(cx: &mut TestAppContex
 
 /// The hover × state matrix's constraint glyph row (live bundle tokens, live-exploration §1.9): plain white, hovered
 /// #fcda7f, selected #fab601 also while hovered; a conflicting one red with a white icon in each state; a Use glyph blue.
+/// Live batch 12 (sketch-hover-glyph-states, -defined, -face): no border in any state, a glyph hovered with another
+/// selected takes the hover, white whether its sketch is under or fully defined, on a face or a plane alike.
 #[test]
 fn a_constraint_glyphs_box_takes_lives_colour_in_each_state() {
     use crate::part_studio::sketch::constraint_glyph_colors as c;

@@ -1743,7 +1743,8 @@ impl PartStudioView {
         // A plane being resized: its highlight follows the drag.
         let shown = self.with_plane_drag(self.display.clone());
         let extra_len = extra.len();
-        let mut scene = scene_builder::with_highlights(built, &shown, &selection, single_hover.as_ref(), &accent, extra, scene_builder::Highlighting { errors: &blamed, dialog: self.edit.is_some(), untinted_parts: self.edit.is_some() || self.ui.appearance_edit.as_ref().is_some_and(|e| matches!(e.target, appearance::EditTarget::Parts(_))), untinted_faces: self.ui.appearance_edit.as_ref().is_some_and(|e| matches!(e.target, appearance::EditTarget::Faces(..) | appearance::EditTarget::Feature(..) | appearance::EditTarget::Features(_))), regions_outlined: self.tool_failed(), curves_hovered: self.sketch.is_none() && self.ui.list_hover.is_some_and(|f| self.display.sketches.iter().any(|s| s.feature == f)), faces_hovered: !sm_lit.is_empty() }, self.gpu.uploader());
+        let text_hover = self.hovered_text_glyphs(&selection, cx);
+        let mut scene = scene_builder::with_highlights(built, &shown, &selection, single_hover.as_ref(), &accent, extra, scene_builder::Highlighting { errors: &blamed, dialog: self.edit.is_some(), untinted_parts: self.edit.is_some() || self.ui.appearance_edit.as_ref().is_some_and(|e| matches!(e.target, appearance::EditTarget::Parts(_))), untinted_faces: self.ui.appearance_edit.as_ref().is_some_and(|e| matches!(e.target, appearance::EditTarget::Faces(..) | appearance::EditTarget::Feature(..) | appearance::EditTarget::Features(_))), regions_outlined: self.tool_failed(), curves_hovered: self.sketch.is_none() && self.ui.list_hover.is_some_and(|f| self.display.sketches.iter().any(|s| s.feature == f)), faces_hovered: !sm_lit.is_empty(), hovered_too: &text_hover }, self.gpu.uploader());
         if let Some(slot) = self.ui.cap_hover.and_then(|k| scene.clip_hovered.get_mut(k)) {
             *slot = true;
         }
@@ -2610,12 +2611,8 @@ impl PartStudioView {
         dialog.update(cx, |d, cx| d.restore_draft(f, cx));
         if let Some(ed) = &mut self.sketch {
             use crate::sketch_mode::Tool;
-            // Drop in-progress clicks and picks that may name removed entities.
-            let tool = ed.tool;
+            // The tool ends, its in-progress clicks and picks with it (live sketch-undo-in-line-tool s7, mirror-undo-midway s21).
             ed.set_tool(Tool::Select);
-            if tool != Tool::Select {
-                ed.set_tool(tool);
-            }
             ed.selection.clear();
             ed.selected_constraints.clear();
             ed.dim_edit = None;

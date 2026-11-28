@@ -137,7 +137,8 @@ impl PartStudioView {
         // dialog what its active field picked (live).
         let in_sketch = self.sketch.as_ref().map(|ed| {
             let f = ed.feature;
-            let picks = if ed.tool == crate::sketch_mode::Tool::Dimension { ed.tool_picks() } else { Vec::new() };
+            // A constraint tool's picks too (live sketch-key-t-after-line s9: Tangent's first pick counts 1).
+            let picks = if matches!(ed.tool, crate::sketch_mode::Tool::Dimension | crate::sketch_mode::Tool::Constraint(_)) { ed.tool_picks().into_iter().filter(|e| !ed.selection.contains(e)).collect() } else { Vec::new() };
             // A linked plane, edge or vertex picked into the sketch reads as itself (live: PLANE Right); a used curve is
             // the sketch's own (live sketch-used-*: SKETCH_ENTITY).
             let data = self.sketch_data(cx);

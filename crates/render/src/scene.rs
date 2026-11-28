@@ -98,6 +98,9 @@ impl LineSegment {
     /// Antialiased across its width (a manipulator's strokes: live part-studio/444's hovered Transform arrow, a smooth
     /// 3-tone shaft; multisampling alone left a thin core in steps along a slanted shaft, qa TRIAD-LOOK).
     pub const SMOOTH: u32 = 8192;
+    /// With CORE, lit: a used (projected) sketch curve, its band's edge 32 % toward white (live batch 12
+    /// sketch-hover-used-states: #ffd8ac hovered, #ffc559 selected).
+    pub const USED: u32 = 16384;
 }
 
 impl LineData {

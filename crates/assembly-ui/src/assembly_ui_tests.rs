@@ -3364,6 +3364,30 @@ fn a_new_mates_type_switch_takes_that_types_next_name(cx: &mut TestAppContext) {
     assert_eq!(state(cx), kept, "the connectors, flip and reorient kept");
 }
 
+/// Live ps125 asm-insert-config-large-ok / insert-place-twice-ok s3: a second copy of a part the assembly has, placed in
+/// the open Insert dialog, is listed only at ✓ (a part new to it is listed at once: cancelling_an_insertion_offers_restore).
+#[gpui::test]
+fn a_placed_copy_of_an_inserted_part_is_listed_at_ok(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "insert-copy-listed");
+    let listed = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].as_array().map_or(0, Vec::len));
+    let before = listed(cx);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.toggle_insert(w, cx);
+            let a = v.assembly(cx).unwrap();
+            let Some(noshape_model::assembly::InstanceSource::Part { studio, body, .. }) = a.instances.iter().find(|i| i.name == "Part 1 <1>").map(|i| i.source.clone()) else { panic!("Part 1 <1> is a part") };
+            let id = v.insert_part(studio, Some((body, "Part 1".into(), None, false)), cx).unwrap();
+            v.start_placing(vec![id], cx);
+            v.finish_placing(true, w, cx);
+        })
+    })
+    .unwrap();
+    let count = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.len());
+    assert_eq!((count, listed(cx)), (before + 1, before), "placed, not listed before ✓");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
+    assert_eq!(listed(cx), before + 1, "listed at ✓");
+}
+
 /// qa session-asm-1119 (2b): ✕ / Esc in the Insert dialog takes its instances back and shows the blue "Assembly
 /// insertion has been cancelled. Restore" bubble; Restore brings them back.
 #[gpui::test]
@@ -5450,13 +5474,24 @@ fn an_edited_revolute_goes_home_into_its_limits(cx: &mut TestAppContext) {
     assert!(edit(Some(("-120", "110")), cx).abs() < 1e-6, "limits −120/110: home 0");
 }
 
-/// Live REST in asm-import-step-slider-pin-on-r4-fillet-ok and revolute-pin-in-r2-corner-ok s17: a new Slider's moving
-/// part reads at its preview once both connectors are picked; a new Fastened's stays where it is stored until ✓
-/// (fastened-top-to-spline-face-ok s15-16).
+/// Live REST in asm-import-step-slider-pin-on-r4-fillet-ok and revolute-pin-in-r2-corner-ok s16: a new Slider's moving
+/// part reads at its preview once both connectors are picked on two free parts; onto a fixed part (ps125
+/// slider-offset-flip-ok s3) and a new Fastened's (fastened-top-to-spline-face-ok s15-16) it stays where it is stored
+/// until ✓.
 #[gpui::test]
 fn a_new_sliders_preview_reads_in_the_state_a_fastened_does_not(cx: &mut TestAppContext) {
-    for (t, name, reads_preview) in [(MateType::Slider, "mate-state-slider", true), (MateType::Fastened, "mate-state-fastened", false)] {
+    for (t, name, fix, reads_preview) in [(MateType::Slider, "mate-state-slider", false, true), (MateType::Slider, "mate-state-slider-fixed", true, false), (MateType::Fastened, "mate-state-fastened", false, false)] {
         let (window, view) = pattern_assembly(cx, name);
+        if fix {
+            cx.update(|cx| view.update(cx, |v, cx| {
+                let id = instance(v, "Part 1 <1>", cx);
+                v.edit("Fix", cx, |a| {
+                    if let Some(i) = a.instances.iter_mut().find(|i| i.id == id) {
+                        i.fixed = true;
+                    }
+                });
+            }));
+        }
         let read = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].clone());
         let stored = read(cx);
         let solved = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).result.solved.placements.clone());
@@ -5482,7 +5517,7 @@ fn a_new_sliders_preview_reads_in_the_state_a_fastened_does_not(cx: &mut TestApp
         }
         draw(cx, window);
         let placements = cx.update(|cx| format!("{:?}", view.read(cx).result.solved.placements));
-        assert!(moved(cx), "{t:?}: the preview moves a part: {placements}");
-        assert_eq!(read(cx) != stored, reads_preview, "{t:?}: the state reads the preview");
+        assert!(moved(cx), "{t:?} (fixed {fix}): the preview moves a part: {placements}");
+        assert_eq!(read(cx) != stored, reads_preview, "{t:?} (fixed {fix}): the state reads the preview");
     }
 }

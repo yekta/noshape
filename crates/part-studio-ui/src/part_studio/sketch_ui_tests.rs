@@ -2282,6 +2282,107 @@ fn a_model_edge_on_the_sketch_plane_snaps_unhovered(cx: &mut TestAppContext) {
     assert!((end.x - a.x).abs() < 1e-7 && coincident, "the end on the edge (x {}), coincident with it: {end:?}, {coincident}", a.x);
 }
 
+/// Live sketch-undo-in-line-tool s7: Ctrl+Z in the middle of a line chain takes the last line off and ends the tool.
+#[gpui::test]
+fn undo_in_a_line_chain_ends_the_tool(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-undo-ends-tool", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x, y)); (p.x, p.y) };
+    for (x, y) in [(0., 0.), (0.02, 0.), (0.02, 0.015)] {
+        let q = at(cx, x, y);
+        click(cx, window, &view, q);
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.draft_undo(false, w, cx))).unwrap();
+    draw(cx, window);
+    let (tool, lines) = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.sketch.as_ref().unwrap().tool, v.sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count())
+    });
+    assert_eq!((tool, lines), (Tool::Select, 1), "one line left, no tool");
+}
+
+/// Live sketch-key-t-after-line s9-10: Tangent's click on a line's end picks the line (the selection counts it); a click
+/// off the sketch drops the pick.
+#[gpui::test]
+fn tangent_on_a_line_end_picks_the_line(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-tangent-end", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x, y)); (p.x, p.y) };
+    for (x, y) in [(0., 0.), (0.02, 0.)] {
+        let q = at(cx, x, y);
+        click(cx, window, &view, q);
+    }
+    keys(cx, window, &["escape", "escape", "t"]);
+    let end = at(cx, 0.02, 0.);
+    click(cx, window, &view, end);
+    let picks = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let ed = v.sketch.as_ref().unwrap();
+        (ed.tool, ed.tool_picks().iter().map(|e| d.sketch.kind(*e)).collect::<Vec<_>>())
+    });
+    assert_eq!(picks(cx), (Tool::Constraint(crate::sketch_mode::ConstraintTool::Tangent), vec![Some(noshape_sketch::EntityKind::Line)]), "the line picked");
+    let off = at(cx, 0.03, 0.01);
+    click(cx, window, &view, off);
+    assert_eq!(picks(cx).1, vec![], "the pick dropped");
+}
+
+/// Live sketch-delete-key-dimensioned s16-17: with the line dimensioned (placed 8 mm under it), a click on the line
+/// selects it and Delete takes it off with its dimension.
+#[gpui::test]
+fn a_dimensioned_line_clicked_is_selected_and_deleted(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-dim-line-delete", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x, y)); (p.x, p.y) };
+    for (x, y) in [(0., 0.), (0.03, 0.)] {
+        let q = at(cx, x, y);
+        click(cx, window, &view, q);
+    }
+    keys(cx, window, &["escape", "escape", "d"]);
+    let (line, place) = (at(cx, 0.015, 0.), at(cx, 0.015, -0.008));
+    click(cx, window, &view, line);
+    click(cx, window, &view, place);
+    keys(cx, window, &["enter", "escape", "escape"]);
+    click(cx, window, &view, line);
+    let state = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let ed = v.sketch.as_ref().unwrap();
+        let lines = d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count();
+        (ed.selection.iter().map(|e| d.sketch.kind(*e)).collect::<Vec<_>>(), ed.selected_constraints.len(), lines, d.sketch.constraints().filter(|c| c.kind.is_dimension()).count())
+    });
+    assert_eq!(state(cx), (vec![Some(noshape_sketch::EntityKind::Line)], 0, 1, 1), "the line selected (hover {:?})", cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.hover, ed.hover_constraint))));
+    keys(cx, window, &["delete"]);
+    assert_eq!(state(cx), (vec![], 0, 0, 0), "the line and its dimension deleted");
+}
+
+/// SKETCH-START-ON-AXIS-EXTRA-VERTICAL (live ps-undo-redo-keys s5): a line started 2 px off the block's corner on the
+/// sketch plane, under the block's top in a normal view (not hovered), starts at the corner, COINCIDENT with it, and
+/// gets no alignment (ours took the edge beside it and a VERTICAL to the Origin).
+#[gpui::test]
+fn a_model_vertex_on_the_sketch_plane_snaps_unhovered(cx: &mut TestAppContext) {
+    let (window, view, _top, _bottom) = block_part(cx, "model-vertex-snap");
+    sketch_in(cx, window, view.clone(), Tool::Line);
+    let (corner, wpp) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let corner = super::model_plane_vertices(&v.display, &ed.frame).into_iter().map(|(_, q)| q).max_by(|a, b| (a.x + a.y).total_cmp(&(b.x + b.y))).expect("a vertex on the plane");
+        (corner, ed.world_per_px)
+    });
+    let start = on_screen(cx, &view, corner + DVec2::new(2.0 * wpp, 2.0 * wpp));
+    click(cx, window, &view, (start.x, start.y));
+    let end = on_screen(cx, &view, corner + DVec2::new(40.0 * wpp, 60.0 * wpp));
+    click(cx, window, &view, (end.x, end.y));
+    let (a, coincident, aligned) = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let line = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line && !e.external).map(|e| e.id).unwrap();
+        let (a, _) = d.sketch.endpoints(line).unwrap();
+        let used: Vec<noshape_sketch::EntityId> = d.sketch.entities().filter(|e| e.external).map(|e| e.id).collect();
+        let coincident = d.sketch.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Coincident { a: p, b: q } if (p == a && used.contains(&q)) || (q == a && used.contains(&p))));
+        let aligned = d.sketch.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Vertical { a: p, b: Some(q) } | noshape_sketch::ConstraintKind::Horizontal { a: p, b: Some(q) } if p == a || q == a));
+        (d.sketch.point(a).unwrap(), coincident, aligned)
+    });
+    // (Within the vertex's f32 mesh precision.)
+    assert!((a - corner).length() < 1e-7 && coincident && !aligned, "the start at the corner {corner:?}, coincident with it, no alignment: {a:?}, {coincident}, {aligned}");
+}
+
 /// User P0 11-12 (hat15b, 5th report): a line's end over a point, hovered, then clicked: the end is the point.
 /// Live (behaviours "sketch snapping and hover"): a point takes the end from 8–9 px (a line from 7); here 7.8 px.
 fn a_line_ends_on_the_hovered_point(cx: &mut TestAppContext, scale: f32) {

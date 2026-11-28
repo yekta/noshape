@@ -55,6 +55,11 @@ pub(super) fn matrix_studio_with(cx: &mut TestAppContext, name: &str, connector:
 pub(super) fn matrix_studio_from(cx: &mut TestAppContext, name: &str, start: serde_json::Value) -> Matrix {
     RENDERING.set(true);
     let (window, view) = part_studio_from(cx, name, Some(start));
+    matrix_window(cx, window, view)
+}
+
+/// A rendering test window at a device pixel ratio of 1 with the matrix's live camera, once its solid shows.
+fn matrix_window(cx: &mut TestAppContext, window: AnyWindowHandle, view: Entity<PartStudioView>) -> Matrix {
     cx.update_window(window, |_, w, _| w.set_scale_factor(1.0)).unwrap();
     draw(cx, window);
     wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid));
@@ -724,6 +729,10 @@ cells! {
     }
     sk_circle_selected: SKETCH_OTHER, State::Selected => edit |c| {
         assert!(shows(&c, 0xffa90a, 3.0) && shows(&c, 0xc88536, 2.0), "{:?}", near_centre(&c, 2.0).collect::<Vec<_>>());
+    }
+    // Live batch 12 sketch-hover-circle-states: selected and hovered as selected.
+    sk_circle_selected_hovered: SKETCH_OTHER, State::SelectedHovered => edit |c| {
+        assert!(shows(&c, 0xffa90a, 3.0) && shows(&c, 0xc88536, 2.0) && !shows(&c, 0xc89c96, 2.0), "{:?}", near_centre(&c, 2.0).collect::<Vec<_>>());
     }
     sk_region_none: SK_CENTRE, State::Rest => edit |c| {
         assert!(shows(&c, 0x0810c8, 1.5) && ring_of(&c, 0xe0e0e8, 6.0, 10.0) >= 0.8, "{:?}", near_centre(&c, 8.0).collect::<Vec<_>>());
@@ -3838,4 +3847,352 @@ fn part_selected_hovered(cx: &mut TestAppContext) {
     dump("cell-part_selected_hovered-like", &selected);
     let same = alike(&hovered, &selected);
     assert!(same >= 0.99 && count(&hovered, 0xffc685) <= count(&selected, 0xffc685) + 3, "{same} of the crop alike");
+}
+
+// Live batch 12 (the sketch-hover-* takes; REQUESTS "skasm 11-28 09:2x" answer, colours by script): the matrix's L cells.
+// A curve's band as the line's: hovered #ffc685 with the curve's colour through its middle, selected #ffa90a, selected
+// and hovered as selected, two selected (one hovered) both selected; on a face the same.
+
+/// The block, then Sketch 2 on Top (or on the block's top face) with what `build` adds through the ops, opened for editing.
+fn b12_studio(cx: &mut TestAppContext, name: &str, on_face: bool, build: impl FnOnce(&mut dyn FnMut(&str, serde_json::Value) -> serde_json::Value)) -> Matrix {
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_with(cx, name, |path| {
+        let mut ctx = noshape_ops::Ctx::new();
+        noshape_ops::ui_parity::build_start(&mut ctx, path, &start).unwrap();
+        let mut call = |tool: &str, args: serde_json::Value| {
+            let op = noshape_ops::registry::by_tool_name(tool).unwrap();
+            noshape_ops::registry::run(&mut ctx, op, &args).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json())).value
+        };
+        let plane = if on_face { serde_json::json!({ "query": { "kind": "faces", "normal": [0, 0, 1] } }) } else { serde_json::json!("plane:top") };
+        call("sketch_create", serde_json::json!({ "plane": plane, "name": "Sketch 2" }));
+        build(&mut call);
+        crate::session::Session::open(path).unwrap()
+    });
+    let m = matrix_window(cx, window, view);
+    m.edit_sketch(cx);
+    m.park(cx);
+    m
+}
+
+/// Sketch 2's shapes drawn (`sketch_draw`'s `shapes`), the ids made.
+fn b12_draw(call: &mut dyn FnMut(&str, serde_json::Value) -> serde_json::Value, shapes: serde_json::Value) -> Vec<serde_json::Value> {
+    let r = call("sketch_draw", serde_json::json!({ "sketch": "Sketch 2", "shapes": shapes }));
+    r["created"].as_array().into_iter().flatten().filter(|e| e["type"] != "point").map(|e| e["id"].clone()).collect()
+}
+
+/// The pixel within 12 px of `approx` nearest it whose colour is within 40 of `rgb` (a thin stroke's ink), as drawn now.
+fn seek(cx: &mut TestAppContext, m: &Matrix, approx: DVec2, rgb: u32) -> DVec2 {
+    seek_by(cx, m, approx, |p| close(p, rgb, 40))
+}
+
+/// The pixel nearest `approx` (within 12 px) that `pick` takes.
+fn seek_by(cx: &mut TestAppContext, m: &Matrix, approx: DVec2, pick: impl Fn([u8; 3]) -> bool) -> DVec2 {
+    let crop = m.crop(cx, approx);
+    let off = |i: usize| DVec2::new((i % 80) as f64 - 40.0, (i / 80) as f64 - 40.0);
+    (0..crop.len())
+        .filter(|&i| pick(crop[i]) && off(i).length() <= 12.0)
+        .map(off)
+        .min_by(|a, b| a.length().total_cmp(&b.length()))
+        .map(|d| approx + d)
+        .unwrap_or_else(|| panic!("nothing picked within 12 px of {approx}"))
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum B12 {
+    Rest,
+    Hovered,
+    Selected,
+    SelectedHovered,
+    /// The other one clicked, then this one, then this one hovered.
+    Multi,
+}
+
+/// `p` brought into `state` (`q` the other entity) and the crops at `p` and `q`.
+fn b12_drive(cx: &mut TestAppContext, m: &Matrix, p: DVec2, q: DVec2, state: B12) -> (Vec<[u8; 3]>, Vec<[u8; 3]>) {
+    let click = |cx: &mut TestAppContext, at: DVec2| {
+        m.pointer.move_to(cx, &m.view, at);
+        m.pointer.click(cx, &m.view, at);
+        m.park(cx);
+    };
+    match state {
+        B12::Rest => m.park(cx),
+        B12::Hovered => approach(cx, m, p),
+        B12::Selected => click(cx, p),
+        B12::SelectedHovered => {
+            click(cx, p);
+            approach(cx, m, p);
+        }
+        B12::Multi => {
+            click(cx, q);
+            click(cx, p);
+            approach(cx, m, p);
+        }
+    }
+    (m.crop(cx, p), m.crop(cx, q))
+}
+
+/// A band cell: at rest the curve's `plain` colour; hovered the `hover` band round its core; selected (hovered too, or
+/// with the other) the `sel` band round its core and no hover core.
+fn band_cell(state: B12, (p, q): &(Vec<[u8; 3]>, Vec<[u8; 3]>), plain: u32, hover: (u32, u32), sel: (u32, u32)) {
+    let near = |c: &[[u8; 3]]| near_centre(c, 2.0).collect::<Vec<_>>();
+    match state {
+        B12::Rest => assert!(shows(p, plain, 1.5) && !shows(p, hover.0, 6.0) && !shows(p, sel.0, 6.0), "rest: {:02x?}", near(p)),
+        B12::Hovered => assert!(shows(p, hover.0, 3.0) && shows(p, hover.1, 1.5) && !shows(p, sel.1, 1.5), "hovered: {:02x?}", near(p)),
+        B12::Selected | B12::SelectedHovered => assert!(shows(p, sel.0, 3.0) && shows(p, sel.1, 1.5) && !shows(p, hover.1, 1.5), "{state:?}: {:02x?}", near(p)),
+        B12::Multi => assert!(shows(p, sel.0, 3.0) && shows(p, sel.1, 1.5) && !shows(p, hover.1, 1.5) && shows(q, sel.0, 3.0), "both: {:02x?} / {:02x?}", near(p), near(q)),
+    }
+}
+
+const BAND: ((u32, u32), (u32, u32)) = ((0xffc685, 0xc79b95), (0xffa90a, 0xc78435));
+
+/// Live sketch-hover-spline-states: two splines through (0,0),(10,8),(20,8),(30,0), the second 12 mm up (here 60 mm right).
+fn b12_splines(cx: &mut TestAppContext, name: &str, on_face: bool) -> (Matrix, DVec2, DVec2) {
+    let (x, y, z) = if on_face { (5., 4., 20.) } else { (60., 5., 0.) };
+    let m = b12_studio(cx, name, on_face, |call| {
+        let s = |dy: f64| serde_json::json!({ "tool": "spline", "points": [[x, y + dy, z], [x + 10., y + dy + 8., z], [x + 20., y + dy + 8., z], [x + 30., y + dy, z]] });
+        b12_draw(call, serde_json::json!([s(0.), s(12.)]));
+    });
+    let a = m.screen(cx, [x + 15., y + 8.6, z]);
+    let b = m.screen(cx, [x + 15., y + 20.6, z]);
+    let (a, b) = (seek(cx, &m, a, 0x0000d0), seek(cx, &m, b, 0x0000d0));
+    (m, a, b)
+}
+
+macro_rules! b12_cells {
+    ($($name:ident: $make:ident, $face:expr, $state:expr => |$c:ident| $check:block)*) => {$(
+        #[gpui::test]
+        fn $name(cx: &mut TestAppContext) {
+            let Some(_gpu) = gpu_pointer() else { return };
+            let (m, p, q) = $make(cx, stringify!($name), $face);
+            let $c = b12_drive(cx, &m, p, q, $state);
+            dump(concat!("cell-", stringify!($name), "-p"), &$c.0);
+            $check
+        }
+    )*};
+}
+
+/// Live sketch-hover-text-states: "HH" in two boxes 8 mm high.
+fn b12_texts(cx: &mut TestAppContext, name: &str, on_face: bool) -> (Matrix, DVec2, DVec2) {
+    let (x, y, z) = if on_face { (5., 4., 20.) } else { (60., 2., 0.) };
+    let m = b12_studio(cx, name, on_face, |call| {
+        for dy in [0., 13.] {
+            // A sketch on the block's top face keeps the Top plane's x and y.
+            call("sketch_text", serde_json::json!({ "sketch": "Sketch 2", "text": "HH", "corner": [x, y + dy], "height": "8 mm" }));
+        }
+    });
+    // The first H's crossbar (its left stroke lies by the text's box line).
+    let a = m.screen(cx, [x + 2.6, y + 3.9, z]);
+    let b = m.screen(cx, [x + 2.6, y + 16.9, z]);
+    let (a, b) = (seek(cx, &m, a, 0x0000d0), seek(cx, &m, b, 0x0000d0));
+    (m, a, b)
+}
+
+/// Live sketch-hover-text-states: the strokes are thin, the band is the stroke (#fcc484 hovered, #fca808 selected).
+fn text_cell(state: B12, (p, q): &(Vec<[u8; 3]>, Vec<[u8; 3]>)) {
+    let near = |c: &[[u8; 3]]| near_centre(c, 2.0).collect::<Vec<_>>();
+    match state {
+        B12::Rest => assert!(shows(p, 0x0404d1, 1.5) && !shows(p, 0xfcc484, 6.0), "rest: {:02x?}", near(p)),
+        B12::Hovered => assert!(shows(p, 0xfcc484, 2.0) && !shows(p, 0xfca808, 2.0), "hovered: {:02x?}", near(p)),
+        B12::Selected | B12::SelectedHovered => assert!(shows(p, 0xfca808, 2.0), "{state:?}: {:02x?}", near(p)),
+        B12::Multi => assert!(shows(p, 0xfca808, 2.0) && shows(q, 0xfca808, 2.0), "both: {:02x?} / {:02x?}", near(p), near(q)),
+    }
+}
+
+/// Live sketch-hover-construction-states: construction lines 10 mm apart.
+fn b12_construction(cx: &mut TestAppContext, name: &str, on_face: bool) -> (Matrix, DVec2, DVec2) {
+    let (x, y, z) = if on_face { (5., 8., 20.) } else { (60., 5., 0.) };
+    let m = b12_studio(cx, name, on_face, |call| {
+        let l = |dy: f64| serde_json::json!({ "tool": "line", "points": [[x, y + dy, z], [x + 30., y + dy, z]], "construction": true });
+        b12_draw(call, serde_json::json!([l(0.), l(10.)]));
+    });
+    let a = m.screen(cx, [x + 10., y, z]);
+    let b = m.screen(cx, [x + 10., y + 10., z]);
+    // Construction lines are drawn translucent: any blue dash pixel.
+    let blue = |p: [u8; 3]| p[2] as i32 > p[0] as i32 + 80;
+    let (a, b) = (seek_by(cx, &m, a, blue), seek_by(cx, &m, b, blue));
+    (m, a, b)
+}
+
+/// Live sketch-hover-used-states: the block's front and right top edges Used in a sketch on its top face.
+fn b12_used(cx: &mut TestAppContext, name: &str, over: bool) -> (Matrix, DVec2, DVec2) {
+    let m = b12_studio(cx, name, true, |call| {
+        let edge = |call: &mut dyn FnMut(&str, serde_json::Value) -> serde_json::Value, at: [f64; 3]| call("query_entities", serde_json::json!({ "kind": "edges", "near": at, "limit": 1 }))["edges"][0]["id"].clone();
+        let (front, right) = (edge(call, [20., 0., 20.]), edge(call, [40., 15., 20.]));
+        let r = call("sketch_use", serde_json::json!({ "sketch": "Sketch 2", "references": [front, right] }));
+        if over {
+            let line = r["created"].as_array().into_iter().flatten().find(|e| e["type"] == "line").map(|e| e["id"].clone()).expect("a used line");
+            call("sketch_dimension", serde_json::json!({ "sketch": "Sketch 2", "entities": [line], "value": "30 mm" }));
+        }
+    });
+    let (a, b) = (m.screen(cx, [20., 0., 20.]), m.screen(cx, [40., 15., 20.]));
+    (m, a, b)
+}
+
+fn b12_used_over(cx: &mut TestAppContext, name: &str, _: bool) -> (Matrix, DVec2, DVec2) {
+    b12_used(cx, name, true)
+}
+
+/// Live sketch-hover-face: a line, an arc, a point and a circle on the block's top face.
+fn b12_face(cx: &mut TestAppContext, name: &str, _: bool) -> (Matrix, DVec2, DVec2) {
+    // Each target 8 mm or more from any point: nearer, the point's dot takes the hover (an arc's end, a circle's centre).
+    let m = b12_studio(cx, name, true, |call| {
+        let (a0, a1) = ([13. + 9. * 0.5f64.cos(), 16. + 9. * 0.5f64.sin(), 20.], [13. + 9. * 2.8f64.cos(), 16. + 9. * 2.8f64.sin(), 20.]);
+        b12_draw(call, serde_json::json!([
+            { "tool": "line", "points": [[5, 4, 20], [35, 4, 20]] },
+            { "tool": "center_point_arc", "points": [[13, 16, 20], a0, a1] },
+            { "tool": "point", "points": [[4, 27, 20]] },
+            { "tool": "circle", "points": [[30, 18, 20], [38, 18, 20]] }
+        ]));
+    });
+    (m, DVec2::ZERO, DVec2::ZERO)
+}
+
+const FACE_LINE: [f64; 3] = [12., 4., 20.];
+const FACE_ARC: [f64; 3] = [13. + 9. * -0.0792, 16. + 9. * 0.9969, 20.];
+const FACE_POINT: [f64; 3] = [4., 27., 20.];
+const FACE_CIRCLE: [f64; 3] = [30., 26., 20.];
+const FACE_CIRCLE_CENTRE: [f64; 3] = [30., 18., 20.];
+
+/// A face cell: `at` hovered, then selected, banded as on the Top plane; the face round it unchanged by the hover.
+fn face_cell(cx: &mut TestAppContext, at: [f64; 3], point: bool) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, _, _) = b12_face(cx, "b12-face", true);
+    let p = m.screen(cx, at);
+    let rest = m.crop(cx, p);
+    approach(cx, &m, p);
+    let hovered = m.crop(cx, p);
+    let (hb, hc) = if point { (0xffc685, 0xffd8ac) } else { BAND.0 };
+    assert!(shows(&hovered, hb, 5.5) && shows(&hovered, hc, 1.5), "hovered: {:02x?}", near_centre(&hovered, 2.0).collect::<Vec<_>>());
+    // 12 to 20 px off the target, the face as it was (away from the curve itself, which runs on through the ring).
+    let off = |i: usize| DVec2::new((i % 80) as f64 - 40.0, (i / 80) as f64 - 40.0).length();
+    let blue = |i: usize| rest[i][2] as i32 > rest[i][0] as i32 + 60;
+    let by_curve = |i: usize| {
+        let (x, y) = ((i % 80) as i32, (i / 80) as i32);
+        (-4..=4).any(|dy| (-4..=4).any(|dx| (0..80).contains(&(x + dx)) && (0..80).contains(&(y + dy)) && blue(((y + dy) * 80 + x + dx) as usize)))
+    };
+    let changed = (0..rest.len()).filter(|&i| (12.0..=20.0).contains(&off(i)) && !by_curve(i) && rest[i].iter().zip(hovered[i]).any(|(a, b)| a.abs_diff(b) > 12)).count();
+    assert!(changed <= 40, "{changed} px of the face changed under the hover");
+    m.pointer.click(cx, &m.view, p);
+    m.park(cx);
+    let selected = m.crop(cx, p);
+    let (sb, sc) = if point { (0xffab14, 0xffc558) } else { BAND.1 };
+    assert!(shows(&selected, sb, 5.5) && shows(&selected, sc, 1.5), "selected: {:02x?}", near_centre(&selected, 2.0).collect::<Vec<_>>());
+}
+
+#[gpui::test]
+fn sk_line_on_a_face(cx: &mut TestAppContext) {
+    face_cell(cx, FACE_LINE, false);
+}
+
+#[gpui::test]
+fn sk_arc_on_a_face(cx: &mut TestAppContext) {
+    face_cell(cx, FACE_ARC, false);
+}
+
+#[gpui::test]
+fn sk_point_on_a_face(cx: &mut TestAppContext) {
+    face_cell(cx, FACE_POINT, true);
+}
+
+#[gpui::test]
+fn sk_circle_on_a_face(cx: &mut TestAppContext) {
+    face_cell(cx, FACE_CIRCLE, false);
+}
+
+/// Live sketch-hover-face: the circle's region lights its centre as on the plane (#e9b68e hovered, #e99d21 selected).
+#[gpui::test]
+fn sk_region_on_a_face(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, _, _) = b12_face(cx, "b12-face-region", true);
+    let p = m.screen(cx, FACE_CIRCLE_CENTRE);
+    approach(cx, &m, p);
+    let hovered = m.crop(cx, p);
+    assert!(shows(&hovered, 0xe9b68e, 1.5) && !shows(&hovered, 0xffa90a, 6.0), "hovered: {:02x?}", near_centre(&hovered, 2.0).collect::<Vec<_>>());
+    m.pointer.click(cx, &m.view, p);
+    m.park(cx);
+    let selected = m.crop(cx, p);
+    assert!(shows(&selected, 0xe99d21, 1.5), "selected: {:02x?}", near_centre(&selected, 2.0).collect::<Vec<_>>());
+}
+
+/// Live sketch-hover-over-d: a line made over-defined (two lengths) turns red #cf0909; a construction line stays black.
+/// Live sketch-hover-defined / over-a: a Fixed circle's outline black, over-defined red, its region's fill alike.
+fn b12_over(cx: &mut TestAppContext, name: &str, construction: bool, fixed: bool, over: bool) -> (Matrix, DVec2) {
+    let m = b12_studio(cx, name, false, |call| {
+        if construction {
+            let l = b12_draw(call, serde_json::json!([{ "tool": "line", "points": [[60, 5], [90, 5]], "construction": true }]));
+            for v in ["30 mm", "20 mm"] {
+                call("sketch_dimension", serde_json::json!({ "sketch": "Sketch 2", "entities": [l[0].clone()], "value": v }));
+            }
+            return;
+        }
+        let c = b12_draw(call, serde_json::json!([{ "tool": "circle", "points": [[75, 15], [81, 15]] }]));
+        if fixed {
+            call("sketch_constrain", serde_json::json!({ "sketch": "Sketch 2", "constraint": "fix", "entities": [c[0].clone()] }));
+        }
+        if over {
+            call("sketch_dimension", serde_json::json!({ "sketch": "Sketch 2", "entities": [c[0].clone()], "kind": "diameter", "value": "20 mm" }));
+        }
+    });
+    let at = if construction { [70., 5., 0.] } else { [81., 15., 0.] };
+    let p = m.screen(cx, at);
+    (m, p)
+}
+
+#[gpui::test]
+fn sk_construction_over_defined(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, p) = b12_over(cx, "b12-construction-over", true, false, true);
+    let c = m.crop(cx, p);
+    assert!(near_centre(&c, 12.0).any(|c| c.iter().all(|&v| v < 90)) && !shows(&c, 0xcd0000, 12.0), "{:02x?}", near_centre(&c, 2.0).collect::<Vec<_>>());
+}
+
+#[gpui::test]
+fn sk_region_defined(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, p) = b12_over(cx, "b12-region-under", false, false, false);
+    let centre = m.screen(cx, [75., 15., 0.]);
+    let (under, under_fill) = (m.crop(cx, p), m.crop(cx, centre));
+    let (m, p) = b12_over(cx, "b12-region-full", false, true, false);
+    let (full, full_fill) = (m.crop(cx, p), m.crop(cx, centre));
+    assert!(shows(&under, 0x0000d0, 1.5) && dark(&full, 1.5) > 0, "outlines {:02x?} / {:02x?}", near_centre(&under, 1.5).collect::<Vec<_>>(), near_centre(&full, 1.5).collect::<Vec<_>>());
+    assert!((ring_of(&under_fill, 0xe0e0e8, 6.0, 10.0) - ring_of(&full_fill, 0xe0e0e8, 6.0, 10.0)).abs() < 0.1, "the fill alike");
+}
+
+#[gpui::test]
+fn sk_region_over_defined(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, p) = b12_over(cx, "b12-region-over", false, true, true);
+    let c = m.crop(cx, p);
+    assert!(shows(&c, 0xcb0809, 1.5), "{:02x?}", near_centre(&c, 1.5).collect::<Vec<_>>());
+}
+
+/// Live sketch-hover-used-states: a used curve plain black (#101112); hovered a #ffd8ac band round a #d1a36e core,
+/// selected #ffc559 round #d18c0b; given a conflicting dimension still black.
+const USED: ((u32, u32), (u32, u32)) = ((0xffd8ac, 0xd1a36e), (0xffc559, 0xd18c0b));
+
+b12_cells! {
+    sk_spline_none: b12_splines, false, B12::Rest => |c| { band_cell(B12::Rest, &c, 0x0404d1, BAND.0, BAND.1); }
+    sk_spline_hovered: b12_splines, false, B12::Hovered => |c| { band_cell(B12::Hovered, &c, 0x0404d1, BAND.0, BAND.1); }
+    sk_spline_selected: b12_splines, false, B12::Selected => |c| { band_cell(B12::Selected, &c, 0x0404d1, BAND.0, BAND.1); }
+    sk_spline_selected_hovered: b12_splines, false, B12::SelectedHovered => |c| { band_cell(B12::SelectedHovered, &c, 0x0404d1, BAND.0, BAND.1); }
+    sk_spline_multi: b12_splines, false, B12::Multi => |c| { band_cell(B12::Multi, &c, 0x0404d1, BAND.0, BAND.1); }
+    sk_spline_on_a_face: b12_splines, true, B12::Hovered => |c| { band_cell(B12::Hovered, &c, 0x0404d1, BAND.0, BAND.1); }
+    sk_text_none: b12_texts, false, B12::Rest => |c| { text_cell(B12::Rest, &c); }
+    sk_text_hovered: b12_texts, false, B12::Hovered => |c| { text_cell(B12::Hovered, &c); }
+    sk_text_selected: b12_texts, false, B12::Selected => |c| { text_cell(B12::Selected, &c); }
+    sk_text_selected_hovered: b12_texts, false, B12::SelectedHovered => |c| { text_cell(B12::SelectedHovered, &c); }
+    sk_text_multi: b12_texts, false, B12::Multi => |c| { text_cell(B12::Multi, &c); }
+    sk_text_on_a_face: b12_texts, true, B12::Hovered => |c| { text_cell(B12::Hovered, &c); }
+    sk_construction_selected_hovered: b12_construction, false, B12::SelectedHovered => |c| { band_cell(B12::SelectedHovered, &c, 0x0000d0, BAND.0, BAND.1); }
+    sk_construction_multi: b12_construction, false, B12::Multi => |c| { band_cell(B12::Multi, &c, 0x0000d0, BAND.0, BAND.1); }
+    sk_construction_on_a_face: b12_construction, true, B12::Hovered => |c| { band_cell(B12::Hovered, &c, 0x0000d0, BAND.0, BAND.1); }
+    sk_used_hovered: b12_used, false, B12::Hovered => |c| { band_cell(B12::Hovered, &c, 0x101112, USED.0, USED.1); }
+    sk_used_selected: b12_used, false, B12::Selected => |c| { band_cell(B12::Selected, &c, 0x101112, USED.0, USED.1); }
+    sk_used_selected_hovered: b12_used, false, B12::SelectedHovered => |c| { band_cell(B12::SelectedHovered, &c, 0x101112, USED.0, USED.1); }
+    sk_used_multi: b12_used, false, B12::Multi => |c| { band_cell(B12::Multi, &c, 0x101112, USED.0, USED.1); }
+    sk_used_over_defined: b12_used_over, false, B12::Rest => |c| { band_cell(B12::Rest, &c, 0x101112, USED.0, USED.1); assert!(!shows(&c.0, 0xcd0000, 3.0)); }
 }
