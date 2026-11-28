@@ -91,19 +91,21 @@ Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 
   (BOOL-SURFACE-PATTERN-GRAZING-SLIVERS) + P2 LOFT-WIRE-3-PROFILES-SHAPE for skasm (2c845a8263 in bool-uv; lead tells skasm).
   Nothing else in the 11-28 run is mine (gamma/wire-clip in hand). NEXT DOCUMENT: re-run genesis after it lands (its next
   difference past #20), via /root/bool-scratch/gen-rec.sh pattern.
-- GENESIS (1) ELLIPSE (11-28 17:10): gate 5062cae615 clean (replay +0 -0, differing 3 -> 3, suite features 2211 -> 2225,
-  speed 1.00x, shells 6 -> 6, crate tests pass, knurls 0 on vibex7). QUEUED 07a32abf (land.sh 17:1x). Genesis with it: 20 -> 34/73.
-- RIB 1 (lead 11-28: mine, core told to keep clear of rib() in solid_a.rs): worktree bool-rib, commit 7c210b803e on 054e02a554
-  (+ TEMPORARY cherry-pick a2393698cd of the ellipse fix on top for the A/B: DROP IT (git reset --hard 7c210b803e) before land).
-  rib() cuts each rib against ALL selected parts at once (rib_base / cut_by_parts, as std rib.fs applyBoolean), merge_ribs
-  groups parts a rib joins (one part: no distances, that cost 2.5 s in parting-line). T1 features_a::a_rib_stops_at_every_selected_part
-  (fails without the fix: 3 bodies), ops e2e e2e::a_rib_stops_at_every_selected_part: pass (vibex7). Mac (before the distance
-  fix): model-core 137 ok, model rib tests 15 ok + 3 rib T2s ok -> RERUN Mac model-core + `rib` after the amend.
-  A/B debug on vibex7 (/root/bool-scratch/rib-ab*.sh, outputs rib-ab-A.out / rib-ab-B2.out): rib-wrap 18/18, parting-line 17/17,
-  lora 46/46 both; times A vs B2: parting-line Rib 1 1066 -> 729 ms, Rib 2 859 -> 792, lora Ribs 325 -> 290 (no regression).
-  Genesis B2: 34/73, first difference still #34 Rib 1 but only "Part 23": 16/40/27 vs live 16/39/26 (faces match now; one
-  edge/vertex more) -> look at Part 23 next (saved copy pattern: NOSHAPE_PARITY_SAVE, /root/bool-scratch/gensave). Genesis Rib 1
-  2927 ms in debug (A had no comparable number: it stopped at #20). Then land bool-rib (drop the cherry-pick, rebase after 07a32abf lands).
+- GENESIS (state 11-28 18:50 UTC): 47/73 locally with the four fixes below (main alone: 20/73). Next gap at Split 2 is fixed;
+  genesis past it RUNNING on vibex7 (bool-rib with TEMPORARY cherry-picks of the 3 others: `git reset --hard 7c210b803e`
+  after; script /root/bool-scratch/gen3.sh -> gen4.out, saves ~/tmp/bool/gs3, builds noshape-cli there for queries).
+  (1) ELLIPSE 07a32abf: gate clean, QUEUED (land.sh, 11-28 ~17:15), not on main at 18:12.
+  (2) RIB 1 b4dd5043 QUEUED 18:0x (commit 7c210b803e, worktree bool-rib): rib() cuts each rib against all its parts at once
+      (std rib.fs); T1 features_a::a_rib_stops_at_every_selected_part, e2e same name, Mac model-core 137 + rib 15 ok,
+      A/B rib-wrap 18/18, parting-line 17/17, lora 46/46 unchanged, Rib no slower. Core told; tell core when it lands.
+  (3) HYPERBOLA 2ec68de800 (worktree bool-uv, branch bool-hyp): join_loop_pieces joins two arcs of one hyperbola between the
+      same faces (one_hyperbola, analytic rebuild, shared onto_faces with the ellipse branch). Genesis Rib 1 Part 23 -> 16/39/26
+      as live. T1 seam::a_hyperbolas_pieces_between_the_same_faces_are_one_edge (12/25/17 without). Mac kernel 621 ok, GCC 13
+      ok. GATE + KNURLS RUNNING: unit bool-chain-hyp (/root/bool-scratch/chain-hyp.sh; chain-seq.out, bool-hat-scratch/
+      chain-2ec68de800.out, kn-2ec68de800.out). Clean -> land from bool-uv (NOSHAPE_LAND_QUEUE_HOST=vibe2 land.sh).
+  (4) SPLIT 2 660d180a QUEUED 18:4x (commit 750eedb38c, worktree bool-ell branch bool-split): split by a plane / mate
+      connector merges the cut with the part's coplanar face (was face tools only). T1 features_b::a_split_by_a_plane_through_
+      its_own_face_leaves_the_box_whole (fails without); A/B 19 Split docs (abs-run.out) unchanged. Core told.
 - ROW (a) RIB FACES (11-28 13:20; vertex (4) parked P3: TICKETS BOOL-GAMMA-2UM-ROUND-SNAP filed 11-28 16:10;
   numbers above). Live KIGH/KIKH (rib sides, planes y -29.5329/-35.5329, 8 edges) 243.6363 vs ours 243.658901 (centroid
   z +0.0057). OURS IS EXACT: the rib's inner arc (r 12.125, centre (-251.6942, 282.8664)) lies wholly inside the sheet's
