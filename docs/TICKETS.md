@@ -572,6 +572,11 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   Thicken 1 (0.25 in, an exact offset), Part 1 is 126856.43 mm³ in ours, 126831.66 in live (+0.02 %). After Split 1 it is
   126855.93 vs 126832.18 mm³ and the area 44012.93 vs 44007.49 mm² (live's exact mass properties). The counts match, so parity
   doesn't flag it; the sliver faces in the row above follow from it. bool 11-28 (lead: skasm did the loft section pairing).
+- [ ] P3 **BOOL-GAMMA-2UM-ROUND-SNAP (bool)** (c2-gamma-imported Boolean 2, x -281.969 mm): two plates overlap by 50 um in z
+  (-7.8136..-7.7636 mm), each with an r 4 quarter round, the rounds' axes 2.5 um apart in y (input tolerances all 1e-7 m). Live gives
+  the overlap to the upper plate and moves the lower round's line onto the upper's y (a 2.5 um snap, well past the inputs' 1e-7 m);
+  ours keeps both lines and a 2.5 um step: a vertex and an edge more than live (884/2406/1345 vs 884/2405/1344 faces/edges/vertices).
+  Held (lead 11-28): open only if a user-visible difference turns up there.
 
 ## bool, 2026-11-22 (c2-gamma-imported's Boolean 1; lead 06:2x: per-pair tolerances P1, staged, after the in-flight stack)
 - [x] Fixed (asm 11-22 16:3x: the Origin row hovered draws an 18 px light orange disc under the origin ring, the ring in the hover's orange). P0 **FEEL-ASM-ORIGIN-ROW-HOVER (asm)** (qa 11-22 15:5x, green 049f4e313, cell hl-a03): hovering the instance list's Origin row lights the origin glyph in live (an orange disc ~#F6C58A over the point, live hover-list-1122 a03_f-vp; a01 shows it black); ours keeps it black (our glyph also reads as a broken ring, live a ring with a centre dot). tickets/asm-origin-row-hover-049f.png (live a03, live a01, ours a03). The feel doc's "Origin row hovered: nothing lit" contradicts live's own picture.
