@@ -36,6 +36,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## STATE 11-28 21:4x (start here)
+- LEAD ORDER (22:0x): after 562fa48a lands (carries 941a39d5) check main CI Windows; then ASM-ORIGIN selection (P1);
+  then ASM-HIDDEN-ROW-SELECTED-GHOST and ASM-PICK-LOOKS-1128 with pixel tests first.
 - Landing (queued 21:4x, with 4578d9e50e's matrix work): both lead P0s fixed forward, Mac ps133 green (clippy render /
   app-core / part-studio-ui; render --lib 17/17; app-core view_cube; part-studio-ui sketch_clicks_toggle + ::list:: + config 30/30).
   1. Cube hover map (6bf5b43c FAILED at overlay.rs): a far face's frame takes a corner's pointer only past the corner's
