@@ -35,7 +35,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 16:5x (start here)
+## STATE 11-28 17:5x (start here)
 - a6ff91f6 and 52c939a5 FAILED on rebase conflicts in assembly-ui/assembly_ui_state.rs (skasm 71f421587e). Rebased
   16:2x keeping both: skasm's `hidden` placements (edited / Fastened mate shows opened_at) and no Insert-pending filter
   (ASM-INSERT-PENDING-INSTANCE-LISTED); two stale TICKETS row copies dropped. Landed once again, all 23 commits:
@@ -44,28 +44,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
   8 L of 114 (docs/parity/part-studio-hover-matrix.md). All cells green on the Mac (ps112 195/195, ps113 14+2, ps115).
   daca1762e3 runner `wheel` step (ticks = -dy/120 per notch; our zoom law already gives ×0.841 / ×1.189 for 3).
   EXTRUDE-CHIP-FACES-OF-SKETCH ticked (live's retake a5043d22c6).
-- Matrix `?` left (live recorded, untested): rolled-back B-spline face / spline edge (round studio's rollback removes
-  Extrude 3), part hovered from its Parts row with another selected, region picked in Extrude's field from Bottom,
-  origin picked in Plane's field (our studios' block corner sits on the origin and takes the click).
-- QUEUED 125f3a0b (24 commits, the rebased a6ff91f6 + 52c939a5; lead reports, never poll). Lead asked: run the
-  assembly-ui tests on the resolved code BEFORE the queue reaches it; fix forward if red. RUNNING ps117 (bg, task
-  b9saxmq4q): `cargo test -p noshape-assembly-ui` (rb.sh fell back to vibex7: "mac unreachable"), log
-  /root/psui-scratch/resp/ps117.log. Read it first; report to lead (≤5 lines) pass/fail.
-- ps116 (batch 13 view takes, vibe2): 41/50, 286/323. Wheel (5/5), corners, arrows, rolls, keys, pans all match.
-  - view-right-drag-100/-200/-up/-on-face/-tiny, view-shift-right-drag: our rate = live's (100 px 57.0°, 200 px 114°);
-    the gaps are only the flick's chance coast on both sides (live 68.9° vs 57.0° for the same 100 px drag). Asked
-    live to retake held-then-released (REQUESTS "psui 11-28 16:4x"). No code.
-  - UNCOMMITTED fix 1 (crates/render/src/overlay.rs cube_hit): the corner's reach no longer wins where the front-most
-    shape under the pointer is a far face's frame (the gap along a near edge): live view-cube-left-outline (-25,15) →
-    Left, -lower-outline (0,-30) → Bottom (ours took the corners 9 px away). Unit asserts added to
-    crates/app-core/src/view_cube.rs isometric_corner_and_rotations.
-  - UNCOMMITTED fix 2 (crates/app-core/src/view_cube.rs `act`): a face cell already in view (camera rotation within
-    1e-3 rad of cell.rotation()) clicks to the opposite face (live view-cube-same-face-twice: Top twice → Bottom,
-    dir (0,0,1) up (0,-1,0)).
-  - NEXT: after ps117, run /root/psui-scratch/resp/ps118.sh (clippy render + app-core, view_cube unit tests; Mac via
-    rb.sh) then ps119.sh on vibe2 (11 view-cube takes). Green → commit "psui: view cube: …", handoff last, land.
-  - Then batch 13's esc-ps-*, space-*, ps-* takes (Esc keeps a PS selection, Space clears, Delete on a face deletes its
-    feature).
+- 125f3a0b (queued 16:3x): Mac-side check ps117 green (assembly-ui 244/244, ran on vibex7: mac unreachable); lead told.
+- Hover matrix now 103 =, 1 ?, 2 ✗, 8 L (907fbf0c53): part_row_hovered_other_selected and rolled_spline_face_and_edge
+  (round_studio_then adds a trailing rolled-back sketch) green on the Mac. New ✗ PS-REGION-FIELD-PICKED-TINT (P2, psui):
+  region picked in Extrude's field from Bottom: ours #91acbd → #a5a791 (warm selected tint drawn over the face; see
+  behaviors.rs "Any other feature's picked face under its preview takes a warm tint"), live #93aec0 → #758289. Test
+  parked in /root/psui-scratch/region_field_picked_from_bottom.rs; REQUESTS "psui 11-28 17:3x" asks live for a picked
+  region's crops in iso / Top / Bottom, New and Add. `?` left: origin in Plane's field (block corner on our origin).
+- View cube (11adcc6f22): gap along a near edge → the hidden face behind (cube_hit: corner reach yields to a far frame);
+  the face in view → its opposite (view_cube.rs act). ps118 unit + clippy green (Mac), ps119 11/11 takes 89/89 (vibe2).
+- Batch 13 view: right-drag takes wait on live's held retakes (REQUESTS "psui 11-28 16:4x"); all else matches.
+- LANDING 11adcc6f22 + 907fbf0c53 + this handoff (17:5x).
+- NEXT: /root/psui-scratch/resp/ps121.sh on vibe2 (15 PS keyboard takes of batch 13: esc-ps-*, space-ps-*,
+  space-clears-selection, ps-*); qa's uipdep13 output on vibex8 is pruned. Diff, fix, land.
 - Live still to answer: asm-mate-connector-realign retake.
 - Open rows waiting on live: Apply export rules (05:3x/06:0x), Realign retake (09:3x), SKETCH-DIM-CIRCLE-RIM-TOP
   (11-27 20:4x), SECTION-VIEW-EDGE-PIXEL-SIDE. PICK-FACE-OVER-NEAR-EDGE needs renderer depth, P3.
