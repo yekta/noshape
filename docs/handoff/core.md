@@ -1,29 +1,37 @@
 # Core modelling (agent "core"): current state
-LEAD 13:0x: continue the Coons patch for Boundary surface (calibrated to live's britatap / bridging areas, corpus A/B,
-Mac model tests). P0s of 09:21 done (93e0b958 + 785a50de).
-QUEUED efc4dd50 13:5x (vibe2): Boundary surface held sides = Coons patch (features.cpp op_coons_held,
- k::coons_surface_held, surfaces.rs before OCCT plate): cubic Hermite across held sides (support's in-plane normal x
- magnitude x chord; MATCH_CURVATURE held tangent), linear across unheld, sides by arc length, pinched corner across
- taken inside the edge. + fair_g1_fill matches a rebuilt boundary edge by ends + middle (intro-fill Fill 1 fell to
- OCCT plate next to the held patch: 82607 vs live 82344, now 82305). Areas plate -> held (live): bridging 17289 ->
- 17443 (17559), britatap Top 25578 -> 25598 (25621), Bottom 27591 -> 27628 (27635), singularities 6774 -> 6778 (6963,
- faces live's 3/10/8); pipe Bottom patch 693 vs plate ~635, live 617 (live relaxes tolerances): worse. A/Bs: 13 docs
- plate vs held britatap +1 (129 -> 130/223); 20 Boundary + Fill docs held vs held+fix: only Fill 1. Mac kernel
- 618/0 model 674/0 on the final code; T1 features_b boundary_held_tangent_to_two_sheets_is_their_s_bridge.
- Dropped: quintic (pipe blow-up), natural end on unheld sides, face bounded by input edges (no effect).
-LANDING 15:27 core-uip3 (lead 14:0x list, all 4 done; kernel untouched): (1) 1 mm check no change (TICKETS
- FL-EDIT-PAST-DEPTH note); (2) mutualtrim Ruled surface 3 on Ruled surface 1's swept edge (parity.rs SWEPT_*/CAP_* skip
- the sketch-entity read; query.rs created_by counts a sheet's free Boundary edges); (3) Boundary surface
- NORMAL_TO_PROFILE / TANGENT_DIRECTION held, sketch-profile conditions matched by ends+mid (same_edge); (4) translator
- live_bodies memo (singularities' Thicken - Successful on Surface 3: valid solid, 12.4 s -> TICKETS THICKEN-SINGULARITIES-SLOW).
- Evidence: T1s pass and fail without the fixes; Mac model 675/0, ops 524/0; parity A/B (vibex7 ab20): only britatap
- 15 -> 20/22, mutualtrim Ruled surface 3 builds; userdocs A/B all SAME.
- BSURF-HELD-AREA CAPTURED (live/core/bsurf-held-1128/: index.md, bridging.json, britatap.json): live's held patches
-  are non-rational B-splines deg u5 x v7, not Coons. Bridging JNK 6953.749 mm2 (u knots 0x6 .25 .375 .5 .625 .75 1x6,
-  v one deg-7 Bezier span, 11x8 poles); britatap JWK 2084.377 (20x18 knots, 14x10 poles); 5x5 tangent-plane grids +
-  edge curves. Next after this land: fit our held Boundary surfaces to that construction.
+NEXT (11-29 05:30 UTC; lead 02:2x: CI is the lead's, don't watch it):
+ 1 Replace face QUEUED 70b73ed3 (core-rfp). After it lands: rm worktree core-rfp, vibex7 ~/agents/core-rfp, ~/tmp/core/rf.
+   Ruled e5baa5cf60 and Match tangent 96a8619d4f LANDED. Curve pattern aae6cd5496 (core-cpx, rebased 4fb45904e5)
+   QUEUED 05:2x (land-cpx.log EXIT 0); after it lands rm core-cpx + vibex7 ~/agents/core-cpx.
+ 2 Loft direction, commit a4ece620fa in core-lmt (stacked on 099e2b43 = landed 96a8619d4f; land.sh drops it):
+   features.cpp split_closed_sections: a circle pairs start to start with the polygon it was split from (split_from;
+   live Loft 3 twists a corner over); lean0/lean1 -> kind 1 per-column on straight sides. loft-continuity Loft 2
+   2544.30 (live 2545.67), Loft 3 1889.69 (live 1859.01). T1s kernel_robustness::loft_circle_to_offset_square_* and
+   loft_tangent_and_normal_to_a_leaning_direction_as_live. 21-doc runs (vibex7 ~/tmp/core/loftset/{new,base}): all
+   same but surf-intro-simple Loft 1 16149 mm2 (base 19195, live 19486). A/B (NSDBG): its profile IS a circle
+   (circle -> square -> third section); start-to-start is what moves it. FIX: split_from only when
+   wires.size() == 2 (commit 1fed70d890); .vf2.sh clean (surf-intro 19195, 8 loft docs = base but loft-continuity),
+   .mk.sh (Mac kernel + model loft tests) running; then land (unit core-land-lmt3).
+   Loft 3 residual (LOFT-DIRECTION-MIDSIDE): live's Normal-to-direction end per column has |m1| = 2/3 |proj_perp_d(chord)|
+   (ratio 0.666 +-0.002) but its lateral (y) part turns less than the chord's (mid side -3.73 vs -3.44; corners
+   exact). Scratch: core-scratch/ours-l3c.txt, td3.py; live live/core/loft-continuity-dir-1129.json.
+ 3 hunting-knife Fillet 8 (16/36/22 vs live 15/37/25): PARKED as TICKETS HK-FILLET8-TIP-RING (lands with 2); capture
+   asked (REQUESTS 11-29 05:2x -> live/core/hk-fillet8-1129.json). OCCT splits the tip-ring blend at y=0 (edge vertex +
+   sphere seam); live one face, loft-side edge in 6. Scripts vibex7 ~/tmp/core/hk/{tip,kn}.py, lib/hkf.py (sig.pyc).
+ 4 singularities Loft 3 Match tangent: PARKED in TICKETS LOFT-GUIDED-END-TANGENT (core-lmt, lands with 2) with the
+   findings (core-scratch/blend*.py): default poles + Delta(u) f(v) + E(u) on pole column 1; split rule not found.
+THICKEN-SINGULARITIES-SLOW (P1) 11-29 00:4x: op_thicken 12.9 s = the sharp-edge route's BRepOffset_MakeOffset
+ (GeomAbs_Intersection) failing; the simple thicken after it takes 10 ms. Its sheet has a 9.47 deg crease (Boundary
+ surface vs the split loft) because our Loft 3 ignores MATCH_TANGENT (solid_a.rs loft_end: warning, LoftEnd::Free;
+ Loft 3 3377.8 mm2 vs live 3480.9). No work bound separates it (~45 us/step here vs split's 93,968 steps / 400 ms).
+ Fix = Loft 3's Match curvature WITH GUIDES (unguided landing 67adb96c; live capture asked). Dbg: thk-work-dbg.diff.
+BSURF (Boundary held patches) 17:xx: per-face with the WIP kernel: britatap Bridge patch - Top 2079.95 (live 2084.38,
+ was 2040.8); bridging JNK 6825.73 (live 6953.75). Kernel T1 surfacing::a_held_coons_patch_runs_its_sides_by_their_
+ parameters (ruled-surface identity; passes WIP, fails HEAD 82 um); Mac kernel 621/0 model 675/0; g++-13 ok (vibex8).
+ Gap = cross-derivative direction (ours T x N; live's = side end derivative at corners, hump inside: along/square 0.22
+ at u .5). Rejected: chord into tangent plane, support iso dir. core-scratch/bs/*.py; NOSHAPE_DBG_COONS (REMOVE).
 
-Updated 11-28 14:12 UTC. Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
+Updated 11-29 02:11 UTC. Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here). Land NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh
 (vibe2 is the user's own server: only ~ngyekta and /opt/occt). Never kill a process tree from a computed pid.
 ## OLDER 11-28 (all landed or superseded)
@@ -47,17 +55,7 @@ splits there (2 x 134 mm2) = blend's run-over-an-edge split, not core (note for 
 (vCondition NORMAL_TO_PROFILE unheld -> warning "Boundary conditions are not applied yet"): top patch 2040.8 vs live
 2083.05. WIP (uncommitted, surfaces.rs, model 673/0): NORMAL_TO_PROFILE = Tangent to the piece extruded along the
 profile's plane normal (plane_normal): warning gone, area UNCHANGED 2040.8 (needs a T1 + corpus before landing).
-SIDE BLEND CURVE = LIVE (checked 10:2x; details in git history of this file).
-So the top patch's area gap (2040.8 vs live 2083.05) is in Boundary surface itself: V NORMAL_TO_PROFILE (WIP patch
-/root/core-scratch/ntp-wip.patch: warning gone, area unchanged) / live's bsurf construction. Probe recipe (std prints):
-core-uip3 .bcp.py + .bc.sh patch the synced copy only (bridgingCurve.fs needs import string.fs for println/toString).
-NEXT (britatap #15/#16, and c2-surf-workshop-bridging Boundary surface 1: ours 17289 vs live 17559 mm2, same cause):
-tangency-held Boundary surfaces fill by OCCT plate (fill_surface + FillEdge supports, surfaces.rs ~889) and come out
-1.5-2 % small (britatap top patch 2040.8 vs live 2083.05; live's face areas here are mesh-based, ~0.04 % under: its
-half cylinder 10991.16 vs exact 10995.57). Plan: a Hermite Coons patch (cross-boundary derivative = support's
-in-plane normal to the edge x magnitude x profile spacing) for 2+2 profiles with held edges; calibrate the derivative
-scale on both live numbers, then corpus A/B (model suite rows for boundary surfaces).
-after features with type/area, parts.py, bp.py, fg.py). Live data: vibex7 ~/parity/models/c2-surf-workshop-britatap.
+Tools (vibex7 ~/tmp/core/lib): fq.py (areas after features with type/area), parts.py, bp.py, fg.py). Live data: vibex7 ~/parity/models/c2-surf-workshop-britatap.
 Cleanup when done: vibex7 ~/tmp/core/pbt, vibex8 ~/tmp/core/bt, worktrees core-g2mac/core-g2mac2 after their lands.
 ## NOW (lead 11-27 10:5x, list approved; one land each with a corpus A/B, fix from the top)
 - Suite 1126-2043 (190bd1b8; report vibex8 ~/tmp/qa/report.json, snapshot ~/tmp/qa/models-1126-2043-190bd1b8/<doc>/;
@@ -125,7 +123,7 @@ Cleanup when done: vibex7 ~/tmp/core/pbt, vibex8 ~/tmp/core/bt, worktrees core-g
   Risk: trimming the supports at a fitted face's contacts when the run-on ends on free-form faces (the cases
   closed_run_on handles now: walls, corners, ties) and validity of the sewn shell; the section path stays as the
   fallback. Size: ~1-2 weeks; confirm per-phase timings first (NOSHAPE_KERNEL_PROFILE; gdb kit ~/tmp/core/spd/w/i).
-- **QUEUE**: Replace face rim (above), blend failures (ranking above), then skasm's sweep items.
+- **QUEUE**: blend failures (ranking above), then skasm's sweep items.
 - **then skasm's sweep items (1124-2341, 11-25 16:2x)**: (1) Tail Fin Up-to-vertex depth 67.880676 vs live 67.881480
   (c2-surf-intro-boundary/fill/mutualtrim/ruled; -offset's Offset area): Derived 1 car body's tail vertex x 33.940348 vs
   33.940739; doc vibex6 ~/tmp/skasm/fin/c2-surf-intro-fill.noshape. PARKED 21:0x: it is the source's Fillet 1 (R 0.6 in,
