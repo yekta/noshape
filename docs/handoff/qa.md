@@ -5,6 +5,14 @@ edits code. Standing instructions: /root/lead-scratch/prompt-qa.md. Rulings: doc
 docs/handoff/archive/qa.md. Scripts: /root/qa-scratch/bin (local), results under /root/qa-scratch. Docs commits from
 /root/projects/noshape-wt/qa (`git checkout -B agent/qa origin/main`, commit, `git push origin HEAD:main`).
 
+## HOSTS (lead 11-29 08:5x-09:5x, read first)
+- vibex7 = watcher: by day NO qa runs; only the 02:00-04:05 speed window (qa-valve-ab 02:30). The GUI fuzz there is paused (~/tmp/qa-fz-pause-61 on vibex7; rm to resume, only with the lead's OK).
+- vibex8: every qa heavy run goes through ~/qa-speed/bin/qaslot (bin/qaslot here: flock ~/qa-speed/qa-slot.lock + ~/bin/slot) = one qa ticket in the queue. Crate builds go through rb.sh, never the slot. No idle holder tickets. A script that built its command before an edit keeps the raw slot: restart its unit.
+- compat-check.sh / candcompat*.sh / corpus-redo.sh run on vibex8 (COMPAT_HOST; ~/lead-private, ~/qa/tickets, ~/qa/corpus, ~/qa-rel/0.4.74 + 0.4.43 CLIs copied there, private dirs mode 700; the compat binary is ~/qa-speed/bin/noshape-compat). Backups *.bak-vibex8 / *.bak-qaslot.
+- qa-restredo (bin/rest-redo-1129.sh): the 1128-2322 suite's assembly/exchange stage again once its run.log says done (stopped 09:47 before any assembly ran).
+- Maker flows 97-99 split (the app's 180 s ui-script watchdog): 97a-maker-plate-keep -> 97b/98b (start_file ~/agents/qa-keep/97a-maker-plate-keep-latest/doc-new.noshape), 99a -> 99b; b cells carry hole17's .remembered (live's account Hole memory: Metric Tapped M5). wf/run.sh also keeps <cell>-latest. 98b's kept doc: ~/agents/qa-keep/98b-maker-edit-hole-follows-keep-latest (CLI: hole axis (25,20), box 80x40x10).
+- Sketch tools rescored (TICKETS 790c234a8c): 5 SKT ticked; new P0 SKT-TANGENT-ARC-START-LINE-AMBER (skasm, via lead). sk23/ana.py maps fix-* cells now (backup .bak-1129); sk23/an/cmp1129.py compares with ana2-all.txt (px columns: live/ours).
+
 ## NOW (11-29 08:3x)
 - 05:00 cut: verdict GO at 04:50, told the lead. The lead tags v0.4.75 once release CI run 46220613074 passes. Nothing is left for qa on the cut.
 - qa-mf1129 (maker-flow suite, log hm2/mf1129.log) is queued in vibex8's slot. Its first part, 94-96, started under the old wf.sh timeout: if it is killed at 05:19 without running, rerun it with `WF_HOST=vibex8 WF_SLOT=1 WF_OUT=out-mf-1129 WF_XD=:494 WF_NORETRY=1 WF_NOQUIET=1 bash bin/wf.sh '9[4-6]-*'`. Score with hm2/wf/wfreg.py; any regression is a P0 for its owner.
