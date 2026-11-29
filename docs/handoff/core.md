@@ -1,24 +1,38 @@
 # Core modelling (agent "core"): current state
-TOP (11-29 21:4x UTC, lead 21:4x): lands: f43 (d771f0b1) and square corner (32b6b07c) QUEUED (lead told).
- NOW: SUITE-IMPELLER-FILLET3 (Fillet 3 34/93/60 vs live 34/95/62). CAUSE FOUND: after the Booleans our bevel's x 5 edge
-   is split exactly as live's (0.1885 = Jf5, 0.5596 = Jf1, vertex (5, +-0.528, -43.621) = Jfk/Jfo); unify_same_domain
-   (blend_section.rs ~2122, 113 -> 99 edges) joins them. Both edges lie between two of the run-on TOOL's faces (names
-   Split{Face{feature: this, role: Generated}}: its pieces on the extended bevel / x 5 plane copies), not body faces.
-   Not the cause: merge_on_surfaces' freed vertices (keeping all: suite A/B identical, impeller unchanged; dropped).
-   Tried: mark_kept_edges on tool|tool edges -> 112 edges (edge mark blocks the face merges). WIP: new kernel
-   k::mark_kept_ends (ffi mark_kept_edges gains `edge: bool`; common.cpp) marking only ends of edges between two
-   Generated tool faces when refaced > joined_refaced. Probe unit core-kd8-2132 (core-uip3, out core-scratch/kd8.out,
-   KDDONE): want 34/95/62. WIP patch core-scratch/f3-ends-wip.patch (= core-uip3 diff: ALSO has the dropped
-   merge_on_surfaces change in boolean.cpp + its T1 blend::merged_pieces_of_a_face_keep_their_vertices, and TMPDBG
-   prints / tmpdbg_bevel: strip all of those). If 95/62: T1 (synthetic run-on), suite A/B vs vibex9
-   ~/tmp/core/full-isqc.sum (normalise: custom hashes, "reopened and regenerated" tails), Mac kernel tests, land.
- THEN: Halter #29 "Fillet Stevenrohr zum Halter" is core's now (blend parked): blend.md "Halter (P0, impeller f29...)"
-   (next there: f26's bevel foot at 0.21 mm tolerance), worktree blend-halter3 "wip: halter on main" (12 files, ~750
-   lines); my corner WIP core-scratch/imp/crease-turn-wip3.patch + corner-notes.md. BSURF resumes on live's capture.
- Cleanups: vibex9 ~/tmp/core/imp4 (after d771f0b1 lands), ~/tmp/core/f3, full-imerge.*.
+TOP (11-29 23:4x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
+ 1 HAND-DRILL P0 (lead 22:5x; cause routed to bool: qa's bisect ccf1a1ed4d good, fd7f64569e bad -> f06939ddf6 or
+   fd7f64569e). Mine (6b61012db4, ccbc496800) are after the first bad 70464cfa7c. Main bff427f286: 57/67 mates
+   (Pin slot 1-5, Cylindrical 1-5); differences e53bba F3/F1/E6/E4/Ch1, 9fbc05 F1, 0d1e01 Ch1, 7ed710 F1 + Sweep 2 /
+   Extrude 8/9/10 Info "tools and targets do not intersect" (I first told the lead 7ed710 matched: corrected).
+   RUNNING in worktree core-hl (vibex9, .asm.sh <tag>; TMPDBG_FEATCOUNT print added by core-scratch/featcount.py:
+   "FEATCOUNT id name status msg [(f,e,v) per solid]"; saved docs ~/tmp/core/asm/save-<tag>, logs ~/tmp/core/asm/<tag>.log,
+   mode 700/600): unit core-asmg (8c1284bce, out core-scratch/asm-good.out), then chain core-asmchain
+   (core-scratch/asmchain.sh: main2 = origin/main, rev = main with 6b61012db4+ccbc496800 reverted; outs asm-main2.out,
+   asm-rev.out, CHAINDONE in asmchain.out). Then: diff FEATCOUNT good vs main2 for the failing fillets/chamfers (body
+   counts before each) -> send straight to bool (lead's order); main2 vs rev = whether mine change 7ed710's body -> lead.
+   After: rm core-hl worktree (+ vibex9 ~/agents/core-hl, ~/tmp/core/asm).
+ 2 FILLET 3 FIXED, land pending: commit db598ccac5 in core-uip3 (detached, rebased on bff427f286): kernel
+   k::mark_kept_ends (ffi mark_kept_edges gains `edge`), merge_planar's line join honours kept ends (boolean.cpp
+   ~1220), blend_section marks the ends of edges between two of the run-on tool's Generated faces; T1
+   blend::kept_ends_hold_a_vertex_through_a_unify (fails without). Impeller 29/48 (was 27; first diff now f29).
+   Kernel tests vibex9 633/0 (worktree core-f3m). Suite A/B RUNNING unit core-f3ab (core-scratch/f3ab.sh: f3base then
+   f3fix; vibex9 ~/tmp/core/full-f3{base,fix}.sum; F3ABDONE in core-scratch/f3ab.out); diff normalised (custom
+   hashes, "reopened and regenerated" tails). Clean -> land.sh from core-uip3 (git diff --name-only origin/main |
+   xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2), handoff, tell lead. Dropped: merge_on_surfaces change
+   (core-scratch/mg-dropped.patch).
+ 3 HALTER #29 (after 1): f29 fails "Failed to fillet selections."; probe worktree core-f3m (TMPDBG prints in detail.rs
+   fillet_in + blend_section junction/tangency; .hl<N>.sh -> vibex9 ~/tmp/core/hl/hl<N>.txt). Our tip now x 0.085
+   (live 0.097; blend's 1.502 note stale). OCCT crashes (signal 11); fb2 cliff "no cliff fillet fits"; fb4 rolling
+   balls decline concave; fb5 concave balls: edge 59's loft invalid ("tool inside out"). CAUSE: junction() takes
+   tangency_ball where the two non-common faces meet at 70 deg (dot 0.342 / 0.371; its doc's tangency precondition
+   unchecked) and the edge order differs by side: -y ball (7,-1.372,-42.429), +y (5.684,2.562,-43.900); centre
+   junction off the mirror plane (y +1.12). WIP in core-f3m: tangency_ball None unless the faces are tangent at q; new
+   three_face_ball (Newton on the 3 supports) at such junctions, each asking edge its own feet (junction gains
+   `asker`). Probe RUNNING unit core-hl5 (core-scratch/hl5.out, HL5DONE): want mirror-symmetric junction balls and
+   f29 built (live 39/107/69). blend's WIP blend-halter3 (old main, 16 conflicts) NOT ported; reference only.
+ Cleanups: vibex9 ~/tmp/core/imp4, ~/tmp/core/f3, full-imerge.*, full-isqc.*; core-f3m after Halter.
 NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
- 2 Loft core-lmt 1fed70d890 + handoff QUEUED 40500685 (land-lmt3.log EXIT 0). After land: rm core-lmt + vibex7 dirs.
-   Loft 3 residual LOFT-DIRECTION-MIDSIDE (TICKETS). Scratch core-scratch/ours-l3c.txt, td3.py.
+ 2 Loft LANDED (1fed70d890): rm core-lmt + vibex7 dirs. Residual LOFT-DIRECTION-MIDSIDE (TICKETS).
  3 manualblend 48f801aacc (core-vlv) QUEUED 08:3x (land-vlv.log EXIT 0; first try fetch race). Valve speed + FL-EDIT
    rows closed in it. A/B vs base clean. After land: rm core-vlv + vibex7 ~/agents/core-vlv; Mac rm
    ~/noshape-host/core-full-{base,new}.{log,sum}, core-mb.log.
@@ -44,24 +58,7 @@ NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
      param+quintic+old 2081.62 2015.73 6836.48 | arc+quintic+old 2089.11 2026.9 6869.05 | param+cubic+old 2078.2 2014.5 6797.77
    No combination fits all three: the Bottom patch needs live's capture (which sides held, its surface). Scripts
    core-uip3 .bs5.sh (parity save + fq.py) / .bs6.sh (8 combos); vibex9 ~/tmp/core/pbt (cli, save/ 600).
- 6 NOW (lead 11-29 14:0x, BSURF waits on live): c2-impeller-loft f43 "Fillet Flansch zum Stroemungskanal" fragile: bool's
-   Shell stage 2 changes f11's wall 1e-11 relative and f43 flips from main's invalid Part 1 (1.3 s) to Part 1 unchanged
-   (5.1 s). Repro: bool's sub-line in TICKETS IMPELLER-FILLET-FAILS-SLOWER. Live f43: one Part 1 106 -> 143 faces, OK;
-   ours upstream already differs (8 parts, Part 1 48 faces; zum Halter #29 cascade), so not face for face yet.
-   ROOT CAUSE (15:2x, the earlier "concave balls" reading was wrong): f43's input is valid (48 faces, 4 edges r 0.8:
-   edge 7 circle plane/cyl, 21+35 B-spline offset/offset 35 deg, 114 seam). kernel checked_blend at the working scale:
-   first build invalid; each retry's without_slivers (ShapeFix_FixSmallFace) and repaired (ShapeFix_Shape) changed
-   edges/vertices the result SHARES with the input in place, so the input went invalid and "an invalid input keeps
-   OCCT's result" returned the invalid 51-face round. FIX (uncommitted, core-uip3 + core-sfa features.cpp, patch
-   core-scratch/imp-slivers.patch): both fixes on a copy (history composed, kept marks carried). Replay (vibex9
-   ~/tmp/core/imp4/d3/f, valid input dump of f43) now: "fillet gave an invalid solid" (3.9 s), no invalid part.
-   RUNNING 15:30: A/B unit core-impab-1530 (core-scratch/chain-imp.sh -> imp-ab.diff, CHAINDONE in chain-imp.out);
-   Mac kernel tests from core-sfa with the patch (core-scratch/mk-imp.log, MKDONE). Then: commit "core: a checked
-   fillet's retries no longer loosen the part they retry on", land. Open: no synthetic T1 found yet (the input copy in
-   op_fillet hides it from callers); live's valid f43 needs our upstream (#29) first.
- P0 11-29 14:4x CLOSED: lead's macOS loft failures (skasm tb56) not reproduced: both kernel_robustness loft tests pass
-   on the Mac from core-sfa (core-scratch/mlo.log); main's macOS CI passed with f405daa899 (lead). skasm's build stale.
- QUEUED 04e8ffc1 14:1x: fillet tangent extension, fit spline, driven-pattern + handoff (land-sfa3.log EXIT 0).
+ 6 f43 "Fillet Flansch zum Stroemungskanal": LANDED (d771f0b1); notes moved to the archive.
  5 singularities Loft 3 Match tangent: PARKED in TICKETS LOFT-GUIDED-END-TANGENT (core-lmt, lands with 2) with the
    findings (core-scratch/blend*.py): default poles + Delta(u) f(v) + E(u) on pole column 1; split rule not found.
 

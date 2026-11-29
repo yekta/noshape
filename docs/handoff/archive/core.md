@@ -5293,3 +5293,23 @@ splits there (2 x 134 mm2) = blend's run-over-an-edge split, not core (note for 
 profile's plane normal (plane_normal): warning gone, area UNCHANGED 2040.8 (needs a T1 + corpus before landing).
 Tools (vibex7 ~/tmp/core/lib): fq.py (areas after features with type/area), parts.py, bp.py, fg.py). Live data: vibex7 ~/parity/models/c2-surf-workshop-britatap.
 Cleanup when done: vibex7 ~/tmp/core/pbt, vibex8 ~/tmp/core/bt, worktrees core-g2mac/core-g2mac2 after their lands.
+
+## 11-29 f43 (landed with d771f0b1)
+ 6 NOW (lead 11-29 14:0x, BSURF waits on live): c2-impeller-loft f43 "Fillet Flansch zum Stroemungskanal" fragile: bool's
+   Shell stage 2 changes f11's wall 1e-11 relative and f43 flips from main's invalid Part 1 (1.3 s) to Part 1 unchanged
+   (5.1 s). Repro: bool's sub-line in TICKETS IMPELLER-FILLET-FAILS-SLOWER. Live f43: one Part 1 106 -> 143 faces, OK;
+   ours upstream already differs (8 parts, Part 1 48 faces; zum Halter #29 cascade), so not face for face yet.
+   ROOT CAUSE (15:2x, the earlier "concave balls" reading was wrong): f43's input is valid (48 faces, 4 edges r 0.8:
+   edge 7 circle plane/cyl, 21+35 B-spline offset/offset 35 deg, 114 seam). kernel checked_blend at the working scale:
+   first build invalid; each retry's without_slivers (ShapeFix_FixSmallFace) and repaired (ShapeFix_Shape) changed
+   edges/vertices the result SHARES with the input in place, so the input went invalid and "an invalid input keeps
+   OCCT's result" returned the invalid 51-face round. FIX (uncommitted, core-uip3 + core-sfa features.cpp, patch
+   core-scratch/imp-slivers.patch): both fixes on a copy (history composed, kept marks carried). Replay (vibex9
+   ~/tmp/core/imp4/d3/f, valid input dump of f43) now: "fillet gave an invalid solid" (3.9 s), no invalid part.
+   RUNNING 15:30: A/B unit core-impab-1530 (core-scratch/chain-imp.sh -> imp-ab.diff, CHAINDONE in chain-imp.out);
+   Mac kernel tests from core-sfa with the patch (core-scratch/mk-imp.log, MKDONE). Then: commit "core: a checked
+   fillet's retries no longer loosen the part they retry on", land. Open: no synthetic T1 found yet (the input copy in
+   op_fillet hides it from callers); live's valid f43 needs our upstream (#29) first.
+ P0 11-29 14:4x CLOSED: lead's macOS loft failures (skasm tb56) not reproduced: both kernel_robustness loft tests pass
+   on the Mac from core-sfa (core-scratch/mlo.log); main's macOS CI passed with f405daa899 (lead). skasm's build stale.
+ QUEUED 04e8ffc1 14:1x: fillet tangent extension, fit spline, driven-pattern + handoff (land-sfa3.log EXIT 0).
