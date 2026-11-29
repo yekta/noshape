@@ -34,21 +34,22 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   as in the stage 2 gate (fca6075dc4: "all 6 at 0" was 5 + kall not run). Shell code is not in the Boolean replays.
   QUEUED 6d3fb9c2 17:55 (stack stage 2 + 3). KALL (lead 18:0x): no bigger host; each side alone (kn8-rest.sh runs
   them in turn under the slot) already hits earlyoom, so kall is OUT of per-land gates; nightly on vibex8 after T2,
-  result noted here. It will OOM there too unless OCCT's knurl cut honours NOSHAPE_BOOLEAN_MEMORY_MB (16000 set, RSS
-  26 GB): look at that budget before the first nightly.
+  result noted here. The budget IS honoured, but per operation from where it starts: kall's base grows across its
+  cases, so 16000 MB of growth met earlyoom at 26 GB. NIGHTLY (unit bool-kall-nightly, /root/bool-scratch/
+  kall-nightly.sh, from 11-30): 02:45 UTC via vibex8's slot (waits for T2), main's gate binary alone, budget 8000;
+  one line a night in /root/bool-scratch/kall-nightly.log. Copy each result here.
 - (b) SPEED COMMITS on bool-catch (worktree bool-spd3, on the queued 6d3fb9c2): d19be455b6 edge fillers in parallel
   (1.5 s -> 0.3 s), pocket openings via the removed faces' images through each cut's history (no BRepExtrema per face),
   slab boxes once, tool volumes in parallel, a piece's volume integrated only when the bound (cavity - slab) may be a
   sliver; 33cebb07e5 free-form slabs cut last (our Boolean declined 11 cuts -> 2; OCCT's fallbacks were 0.9 s).
   Shell 5 Mac release 5.0 -> 1.4 s (tools 0.4, pocket 1.2), 172908.3258 / 59 faces, T1 + T2 pass. d19: Mac kernel
-  640/0, GCC 13 ok. GATE 33cebb07e5 RUNNING since 18:11 (unit bool-gate-33cebb07e5-x8, chain-33cebb07e5.out; the
-  gate worktree bool-tube had been pruned: recreated detached). Knurls after it WITHOUT kall (lead 18:0x). Tried and
-  dropped: several slabs per cut (batch 4: 1.8 s but volumes move in the last digits; 16: 7 s).
-  Left in the cuts: ~95 of our Boolean's cuts at ~7-10 ms, each converting the 200-face cavity both ways.
-  RUNNING AT COMPACTION (18:1x): gate above; Mac kernel tests of 33cebb07e5 (rb.sh mac-spd-k.sh -> 
-  /root/bool-scratch/mac-33c-k.out). When both are clean: knurls via kn8-rest.sh WITHOUT kall, then land.sh the
-  stack (bool-spd3), report to the lead. Next idea for the cuts: keep the cavity in our Boolean's own form across the
-  cuts (no OCCT round trip per cut); sample first (mac-s5s.sh: macOS sample of the pocket).
+  640/0, GCC 13 ok; 33c: Mac kernel 625/0. GATE 33cebb07e5 DONE 19:01: replay +0 -0, models 139 = 139, shells 6 = 6,
+  crates pass, speeds 1.00x; CHECK only the impeller f43-47 (the accepted stage 2 flip: invalid on main, valid here).
+  KNURLS (5, no kall) running 19:02 (unit bool-kn8-33cebb07e5, kn8-33cebb07e5.out); clean -> land.sh, report.
+  Tried and dropped: several slabs per cut (batch 4: 1.8 s but volumes move in the last digits; 16: 7 s); keeping the
+  cavity in our Boolean's form across cuts: PROFILE (Mac, NOSHAPE_KERNEL_PROFILE, mac-s5k.sh) of 1387 ms: 118 Rust
+  cuts 689 ms (brep 470, build to OCCT 170, check 149, convert only 43), the rest tools + OCCT. No cheap win left in
+  the pocket: live's 20 ms needs by_quadrics (below).
 - (b) NEXT, ahead of everything (lead 16:1x: release > ~5 s): by_quadrics thin walls. It stops at the corner (29.83,
   15.57, -20): quadrics faces 12 (plane z=-20, the floor, kept), 37 (cylinder centre x 20 y ~21, area 2316) and 38
   (plane, slanted, 753 mm2): "a corner's offsets don't meet" (shell.cpp ~5992; quadrics index = Rust faces() index + 1).
