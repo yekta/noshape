@@ -5,6 +5,16 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 11-29 07:5x: live's 13 retakes (e3bb1c47, qa-re12), speed rerun spd15, maker flows 94-96
+
+suites/uipre12-1128: 12/13, 327/328 states (green 831f10fda's binary when it ran). Maker flows 94-96 (the user's 11-27 used-curve report
+on a derived part's face: used spline corners, Shift/box select, Select › Tangent connected) pass on green ee84ff2f3 (hm2/out-mf-1129).
+spd15 r5 (qa-spd15r) recorded nothing (0/3: the app ran every step, no recording, no panic); rerun with the app's log as qa-spd15d.
+
+- [ ] P2 **CONFIG-PARAM-ADDED-TOAST (psui)** (config-depth-configure s6; behaviours.md "Extrude 1 Depth added to Size"): Extrude 1's Depth
+  right-clicked › Configure, then ✓: live shows the blue info toast "Extrude 1 Depth added to Configuration" (state.message); ours shows
+  no message.
+
 ## psui 11-29 02:3x: depth batch 16 drags (drag16-sk-*, live "Depth batch 16")
 
 Sketch drags whose released geometry differs from live's (held states read the sketch as pressed, as live's, since psui's
