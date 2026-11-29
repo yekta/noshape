@@ -3,32 +3,23 @@
 Updated 2026-11-29 01:06 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
-## NOW (2026-11-29 01:06 UTC): QUEUED 87ef4c98 (tangent arc start selects its line + spline side corner by nearer edge)
-- Landed: 7d6cb6bc, df37fbbf (9af11a0d), 3136ccc6 (831f10fd). Lead told.
-- 87ef4c98 = 0d5a040390 (qa P3 SKETCH-TANGENT-ARC-START-SELECTS-LINE: TangentArc start click selects the owner curve,
-  cleared at commit/Escape; scene T1 a_tangent_arc_ends_its_run...) + 403c1c5447 (assembly eval.rs B-spline face:
-  each corner offered as EACH edge's Vertex/VertexEnd, curved edges with align Some(edge) = Z tangent, X binormal;
-  inference::choose ties within 0.5 px -> the corner whose edge midpoint is nearer the pointer; T1s
-  a_corner_of_two_edges_goes_with_the_nearer_edge, spline_face_inferences_are_its_edges_points; asm lib 182/0 Mac).
-- qa batch-13 rows (replay rep16 on vibex8, pre-fix copy): UNDO-IN-LINE-TOOL **match** (land10), LINE-ABOVE-ORIGIN-
-  VERTICAL **match** (ps-undo-redo-keys 27/27) -> mark both "fixed, replay match" in TICKETS (NOT DONE YET).
-  TANGENT-ARC-START: fix in 87ef4c98; replay still showed s10 .features.rows[0].related live true / ours false
-  (that run lacked the fix? rep17 DID include 0d5a and still differs: the feature row's "related" flag must follow a
-  sketch selection made by the tool -> check how ui_script computes rows[].related from ed.selection).
-- CLICK-DIMENSIONED-LINE (P2) DIAGNOSED (rep17 DBG): click at the line middle (884,457) has label_hover = the
-  dimension: our label box is 27 px high centred on its point (sketch.rs ~5190, .top(y-13.5)); the label sits at
-  (869,469), 12 px below the line in iso, so its box covers the line. Live picks the line there. Fix candidate: in
-  the label's on_hover (sketch.rs ~5208) a picked sketch CURVE under the label takes the hover, as a picked point
-  already does (picked_sketch_point) -- or shrink the hit box to the text. Then ps-ui test at replay scale.
-- Mate replay rep15 (22 takes, pre-87ef4c98): 13/22. Saved results /root/tmp/skasm/rep15/*.json, diff script
-  /root/skasm-scratch/bin/tdiff.py <take> <step>. Open after 87ef4c98: fillet-edge midpoint Z (live -y, ours +y,
-  edge click on Fillet 2's boundary at (52,15,18)); revolute-pin-to-fillet-arc pin turned 180 deg about its axis
-  (an MC X sign, arc or pin); revolute-pin-to-spline-face s3 flip checkbox; import-step ones are live's P3 placement.
-- NEXT (lead 11-29): replay live batch 16 drags (main c220d994: 19 drag16-sk-*, 8 drag16-asm-*; behaviours.md
-  "Depth batch 16": geometry changes only on release; constrained geometry moves whole; fully defined line doesn't
-  move; free line from origin doesn't pivot; drop on x axis adds Coincident; dimension label / Horizontal glyph
-  follow the pointer, line stays) on vibex8 and fix, sketch first; qa's CLICK-DIMENSIONED-LINE + TANGENT related
-  in between. Rebase onto main first (land.sh does it) to get the takes.
+## NOW (2026-11-29 03:0x UTC): QUEUED b2489808 (carries dfd26bbc)
+- Landed: 87ef4c98 as 0b7ca479 (01:31; spline side corner by nearer edge + tangent arc start selection).
+- b2489808: (1) dfd26bbc qa P2 SKETCH-CLICK-DIMENSIONED-LINE: sketch geometry (point or curve) picked under a dimension
+  label takes its hover and press (picked_sketch_geometry / geometry_lit_over_label in sketch.rs); ps-ui test
+  a_line_under_a_dimension_label_takes_the_hover_and_the_click. (2) TICKETS union-merge duplicates dropped; UNDO-IN-LINE,
+  LINE-ABOVE-ORIGIN-VERTICAL, START-ON-AXIS-EXTRA-VERTICAL marked replay match. (3) qa P3 TANGENT-ARC-START: the take's
+  `t` is the Tangent CONSTRAINT tool (live and ours); a constraint tool's picks now light the sketch row (behaviors.rs
+  related_features); test a_constraint_tools_first_pick_lights_the_sketch; d39eb4ebe2 (TangentArc start selects line,
+  wrong reading) reverted. Mac: ps-ui 39/0 filtered, scene tangent_arc 7/0.
+- REPLAY rep18 (bg rb.sh, vibex8 slot, queue 5 at 02:35; the first try died before getting a slot): 20 drag16-sk-* +
+  sketch-delete-key-dimensioned + sketch-key-t-after-line, built from the tree before (3). Log /root/tmp/skasm/rep18.log.
+- Batch 16 notes (behaviours.md 50671): held drags keep the state's geometry until release (ours solves on every move:
+  the editor's drag_origin (Arc<Sketch>, set by drag_stepped on begin) may serve the held state; not set for every
+  handle). Label and glyph drags follow the pointer; constrained geometry translates whole; drop on axis adds Coincident.
+- NEXT: score rep18, fix sketch drag diffs; then the 8 drag16-asm-* replays (vibex8); open mate items: Fillet 2 edge
+  midpoint Z (live -y, ours +y), revolute-pin-to-fillet-arc X sign, spline-face s3 flip checkbox.
+- Scripts /root/skasm-scratch/bin: uipr.sh (replays), tb25.sh / tb26.sh (ps-ui label + related tests), tdiff.py.
 
 ## FIRST (11-28 15:5x UTC): QUEUED 0b1191aa (land7: USE-MID + ui-parity free spline derivatives + used-line menu test fix; ps-ui lib 698/0 Mac) and 12e62dfa (land8: new Slider/Revolute preview in the state, Fastened/edit keeps MateSession.opened_at; asm-ui lib 244/0 Mac). Replay part 2 on vibex8 (~/tmp/skasm/rep2.log). Report to lead on land: also the 15 sketch-used-* now stop at step 28 (Tangent vs Horizontal hinges on the click pixel: SKETCH-CLICK-ONE-PIXEL, lead's call). Waiting on live: slider orientation (REQUESTS 13:3x), loft (15:1x).
 ## NOW (16:3x): land9 = sketch pattern empty click (one entity commits, 2+ keep the tool, live pattern-click-1128), clockwise tangent arc stored clockwise + exported from its start (tangent-arc-from-line-start s10), a slot's own curve clicked again commits (slot-on-spline s12). Replay part 2 (fixed comparator): 10/18, 348/623; open: used-* step 28 TANGENT vs HORIZONTAL (lead 16:4x: recorder artefact, not a product gap; live retakes the sketch-used set clicking (0,39) unambiguously; no code change), mistake-asm-spline-mate-same-part s7 tooltip (live's reads '(Hidden) Fastened Offset Simulation connection' after the error: likely its reader). Probe patch now /root/skasm-scratch/skloft2.patch (SKLOFT sections/rows/len + SKLOFT_V=p).
