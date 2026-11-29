@@ -37,7 +37,7 @@ suites/uipasm6-1129. mistake-asm-import-step-ok-without-placing matches. The thr
 hover-tangent-edge) now list the pending instance as live and differ first at s9 on the block's placement, live (50.16, ...) / ours
 (60.23, ...): ASM-IMPORT-PLACEMENT-LIVE-VARIES, as filed.
 
-- [ ] P2 **ASM-INSERT-PART-ROW-PENDING-LISTED (psui)** (asm-insert-spline-part-ok s3-s5): Insert › click the Part Studio row "Part 1",
+- [x] fixed (psui 11-29 10:5x: ui_state lists a second copy from the row click too; the "listed at ✓" rule came from the REST-read takes asm-insert-config-large-ok / place-twice-ok, retake asked in live/REQUESTS psui 11-29 10:0x; T1 assembly-ui a_placed_copy_of_an_inserted_part_is_listed_before_ok) P2 **ASM-INSERT-PART-ROW-PENDING-LISTED (psui)** (asm-insert-spline-part-ok s3-s5): Insert › click the Part Studio row "Part 1",
   click empty space: live lists the pending "Part 1 <2>" in assembly.instances from the row click on (s3-s5, before ✓); ours lists it
   only after ✓ (s6). The STEP-import path lists it from the row click since ASM-INSERT-PENDING-INSTANCE-LISTED; a Part Studio part's
   row does not.
