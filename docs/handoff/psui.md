@@ -44,11 +44,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
   as ours std_memory).
 - ps186 (full part-studio-ui lib on the Mac, my branch): 823/824, only cached_rows_stack_in_a_long_list failed (106 of 120). The lead's
   check at PLAIN main is still to do (after the queue).
-- IN FLIGHT P0 FEEL-DIM-SELECTED-REF-LINE-YELLOW: sketch_mode.rs dimension segments now width 1.0, style on_top | SMOOTH (all states):
-  soft on slanted lines (live wf32 s42 #836f35), full where a pixel sits on the line. hover_matrix_tests
-  sk_a_dimension_line_is_lives_gold_hovered_and_selected also asserts soft (#836f35 ±14) >= 15 px and > full (#6f5610 ±10) px in the
-  selected crop. ps187 on the Mac (/root/psui-scratch/resp/ps187.log: clippy scene + part-studio-ui, scene `dimension`, psui
-  hover_matrix_tests:: + `dimension`). Green: commit, land.sh, tell qa (flow 32 step 42).
+- UNCOMMITTED (testing on the Mac):
+  1. P0 FEEL-DIM-SELECTED-REF-LINE-YELLOW: sketch_mode.rs dimension segments width 1.25, on_top | SMOOTH (1.0 left the darkest at #7e692c,
+     linear blending); sk_a_dimension_line_is_lives_gold_hovered_and_selected also asserts >= 15 px of #836f35 in the selected crop (ps189
+     passed). Row marked PARTLY: ours has more full px than live (sRGB vs linear blend) -> next: SMOOTH alpha mapped to an sRGB blend.
+  2. REVOLVE-AXIS-REFILL-ADVANCES: feature_dialog.rs remove_picks (a chip's ×) no longer disarms the advance (live
+     feat19-followup-1129 contradicts behaviours rule 6 of 10-31); knurl test updated. Graphics toggle-off still disarms (not re-taken);
+     assembly mate dialog untouched (assembly_mate_dialog.rs remove: still rule 6; ask live to retake a mate × if needed).
+  3. EXTRUDE-REMOVE-MISS-OK: accept_edit no longer refuses a Remove/Intersect whose tool misses (live f29-remove-miss-*);
+     test renamed a_flipped_remove_extrude_missing_the_block_commits_on_ok (feature state Info, block 6 faces).
+  TICKETS: live's §1-3 answers written on FEAT-STICKY-FILLET-CHAMFER (P1, next to implement: remembered on ✓ per account: Fillet
+  radius, Chamfer distance, Draft angle, Hole standard+size), EXTRUDE-REMOVE-MISS-OK, REVOLVE-AXIS-REFILL-ADVANCES.
 - Region tint Top/Bottom still off (ours (162,146,113)/(156,141,111) vs live #9d9483/#8b8271): waits on REQUESTS 08:1x preview-shade-1129.
 - Then: batch 19/20 rows as qa's replays score them (qa queued both on vibex9); live 09:4x answers in live/psui/feat19-followup-1129.
 
