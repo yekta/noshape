@@ -590,6 +590,24 @@ fn origin_clicked_in_the_view_is_selected(cx: &mut TestAppContext) {
     assert!(!cx.update(|cx| m.view.read(cx).ui.origin_selected) && cleared == 0, "an empty click clears it ({cleared} warm px)");
 }
 
+/// Fastened open, nothing picked, the pointer on the origin (Part 1's corner on it): nothing lit and nothing preselected
+/// (live asm-rehover-pick-1129: only the pointer's mark changes, the preselection stays empty, Part 1 doesn't lighten).
+#[gpui::test]
+fn origin_hovered_in_a_mate_field_lights_nothing(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = live_1128(cx, "origin-field-hovered");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
+    settle(cx, m.window, &m.view);
+    let p = m.screen(cx, [0., 0., 0.]);
+    m.park(cx);
+    let parked = m.crop(cx, p);
+    m.hover(cx, p);
+    let hovered = m.crop(cx, p);
+    dump("origin-field-hovered", &hovered);
+    let changed = parked.iter().zip(&hovered).filter(|(a, b)| (0..3).any(|k| (i32::from(a[k]) - i32::from(b[k])).abs() > 8)).count();
+    assert!(changed <= 10, "{changed} px changed round the origin (live: none but the pointer's mark)");
+}
+
 /// Fastened open, the origin clicked: "Mate connector of Origin", its disc amber #ffc417 (live asm-hover-matrix-1128
 /// s6f: 161 warm px, median #efbc1b, centre #b2890e), the pointer parked away.
 #[gpui::test]

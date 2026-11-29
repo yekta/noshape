@@ -1609,7 +1609,8 @@ impl AssemblyView {
         let picking = self.pick_mode(cx).is_some();
         let hovered_overlay = self.hover_overlay;
         // Assembly origin and assembly mate connectors (pickable).
-        h.origin = (!self.ui.origin_hidden || picking).then_some((size * 0.8, (picking || self.ui.ps_in_context.is_some()) && hovered_overlay == Some(OverlayPick::Origin)));
+        // Hovered in a mate dialog's field it stays as it is (live asm-rehover-pick-1129: nothing preselected).
+        h.origin = (!self.ui.origin_hidden || picking).then_some((size * 0.8, self.ui.ps_in_context.is_some() && hovered_overlay == Some(OverlayPick::Origin)));
         h.origin_triad = self.origin_as_triad(cx);
         // (Hovered in the view outside a pick: live asm-hover-matrix-1128 s6a, a 14 px disc #efbf85.)
         let viewport_hover = !picking && self.ui.ps_in_context.is_none() && hovered_overlay == Some(OverlayPick::Origin);
