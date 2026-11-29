@@ -1066,10 +1066,11 @@ pub fn undo_redo(doc: &Entity<crate::doc_model::DocModel>, cx: &App) -> AnyEleme
 pub fn undo_redo_actions(state: (bool, bool), cx: &App) -> AnyElement {
     let (can_undo, can_redo) = state;
     let button = |id: &'static str, icon: &'static str, tip: &'static str, enabled: bool, action: Box<dyn gpui_kit::Action>, cx: &App| {
+        let name = if id == "undo" { "button:Undo" } else { "button:Redo" };
         with_tooltip(
             SharedString::from(format!("tt-{id}")),
             SharedString::from(tip),
-            tool_button(SharedString::from(format!("tb-{id}")), icon, false, cx).w(px(TOOL_CELL)).h(px(TOOL_CELL)).opacity(if enabled { 1.0 } else { 0.4 }).when(!enabled, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, window, cx| {
+            crate::ui_script::mark(tool_button(SharedString::from(format!("tb-{id}")), icon, false, cx), move || name.into()).w(px(TOOL_CELL)).h(px(TOOL_CELL)).opacity(if enabled { 1.0 } else { 0.4 }).when(!enabled, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, window, cx| {
                 if enabled {
                     window.dispatch_action(action.boxed_clone(), cx);
                 }

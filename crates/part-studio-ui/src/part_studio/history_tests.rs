@@ -1,0 +1,104 @@
+//! Undo / Redo as live batch 25 (hist25-*, behaviours.md "Depth batch 25"): in dialogs, on the rollback bar, after a
+//! restore or a workspace switch.
+
+use super::*;
+
+fn block_fillet(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, name, Some(starts["block-fillet"].clone()));
+    cx.update_window(window, |_, w, cx| {
+        w.activate_window();
+        let focus = view.read(cx).focus.clone();
+        w.focus(&focus, cx);
+    })
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    (window, view)
+}
+
+fn feature(cx: &mut TestAppContext, view: &Entity<PartStudioView>, name: &str) -> noshape_model::reference::FeatureId {
+    cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == name).map(|f| f.id))).expect(name)
+}
+
+fn depth(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> String {
+    cx.update(|cx| {
+        let s = view.read(cx).studio(cx).expect("the studio");
+        let f = s.features.iter().find(|f| f.name == "Extrude 1").expect("Extrude 1");
+        format!("{:?}", f.params.get("depth"))
+    })
+}
+
+/// Extrude 1's Depth set to `text` and committed.
+fn commit_depth(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, text: &str) {
+    let ex = feature(cx, view, "Extrude 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ex, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("Extrude 1's dialog");
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("depth", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(text)), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+}
+
+/// Live hist25-dlg-undo-button-state: with Fillet 1's edit dialog open and nothing changed, the toolbar's Undo and Redo
+/// are off and Undo does nothing (the committed Depth edit stays); after ✗ Undo is on again.
+#[gpui::test]
+fn an_edit_dialog_with_no_change_turns_undo_and_redo_off(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dlg-undo-off");
+    commit_depth(cx, window, &view, "20 mm");
+    let committed = depth(cx, &view);
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (true, false), "the Depth edit to undo");
+    let fillet = feature(cx, &view, "Fillet 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(fillet, w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (false, false), "both off in the dialog");
+    cx.update_window(window, |_, w, cx| w.dispatch_action(Box::new(crate::actions::Undo), cx)).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the dialog stays");
+    assert_eq!(depth(cx, &view), committed, "the Depth edit stays");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (true, false), "on again after ✗");
+}
+
+/// Live hist25-dlg-undo-field: with Extrude 1's Depth typed 25 mm (Enter, the field keeps the keyboard), mod+z and
+/// mod+y change nothing: the field stays 25 mm, the dialog stays open.
+#[gpui::test]
+fn undo_in_a_focused_dialog_field_leaves_it(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dlg-undo-field");
+    let ex = feature(cx, &view, "Extrude 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ex, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("Extrude 1's dialog");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["2", "5", "enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let text = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).input_text("depth", cx).map(|t| t.0));
+    assert_eq!(text(cx).as_deref(), Some("25 mm"), "typed");
+    keys(cx, window, &["secondary-z"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    keys(cx, window, &["secondary-y"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the dialog stays");
+    assert_eq!(text(cx).as_deref(), Some("25 mm"), "the field stays 25 mm");
+}
+
+/// Live hist25-dlg-undo-pick: in a new Fillet with the back top edge picked, mod+z undoes the pick (Entities to fillet
+/// empty, Undo off, Redo on) and the dialog stays.
+#[gpui::test]
+fn undo_in_a_new_feature_dialog_takes_the_last_pick_back(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dlg-undo-pick");
+    let edge = cx.update(|cx| view.read(cx).display.bodies[0].edge_refs[0].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| d.update(cx, |d, cx| { d.add_pick(edge.clone(), cx); }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let picks = |cx: &mut TestAppContext| cx.update(|cx| d.read(cx).active_refs().len());
+    assert_eq!((picks(cx), cx.update(|cx| view.read(cx).undo_redo_state(cx))), (1, (true, false)), "(picks, undo/redo) picked");
+    keys(cx, window, &["secondary-z"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the dialog stays");
+    assert_eq!((picks(cx), cx.update(|cx| view.read(cx).undo_redo_state(cx))), (0, (false, true)), "(picks, undo/redo) undone");
+}

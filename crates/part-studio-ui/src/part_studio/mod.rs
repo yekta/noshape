@@ -2586,10 +2586,25 @@ impl PartStudioView {
         d.session.undo_tops().0 != e.doc_undo_at_open && d.can_undo()
     }
 
-    /// The toolbar's Undo / Redo: off while the Dynamic suppression panel is open (live feature-menu-edit-expression).
-    fn toolbar_undo_redo(&self, cx: &App) -> AnyElement {
+    /// (Undo, Redo) as the toolbar shows them: off while the Dynamic suppression panel is open (live
+    /// feature-menu-edit-expression); in a dialog its own history (live hist25-dlg-undo-button-state: an edit dialog with
+    /// no change has both off).
+    pub(super) fn undo_redo_state(&self, cx: &App) -> (bool, bool) {
         if self.ui.dyn_suppression.is_some() {
-            return crate::ui::undo_redo_actions((false, false), cx);
+            return (false, false);
+        }
+        if self.edit.is_some() {
+            let (undo, redo) = self.draft_history_state();
+            return (undo || self.doc_edited_in_dialog(cx), redo);
+        }
+        let d = self.doc.read(cx);
+        (d.can_undo(), d.can_redo())
+    }
+
+    /// The toolbar's Undo / Redo; with a dialog or panel open they dispatch the actions, which its history takes.
+    fn toolbar_undo_redo(&self, cx: &App) -> AnyElement {
+        if self.ui.dyn_suppression.is_some() || self.edit.is_some() {
+            return crate::ui::undo_redo_actions(self.undo_redo_state(cx), cx);
         }
         crate::ui::undo_redo(&self.doc, cx)
     }
@@ -3673,6 +3688,16 @@ impl PartStudioView {
         self.ui.list_menu == Some(id) || (cx.has_active_drag() && self.ui.rollback_drop_row == Some(id))
     }
 
+    /// The rollback bar released at `index`: the roll happens now, one undo step (live hist25-rb-held-mid); with a
+    /// dialog open nothing rolls (live hist25-rb-dialog-open).
+    fn drop_rollback(&mut self, index: Option<usize>, cx: &mut Context<Self>) {
+        self.ui.rollback_held.set(false);
+        if self.edit.is_some() {
+            return;
+        }
+        self.set_rollback(index, cx);
+    }
+
     fn set_rollback(&mut self, index: Option<usize>, cx: &mut Context<Self>) {
         self.ui.rollback_folder_top = None;
         self.doc.update(cx, |doc, cx| {
@@ -4628,7 +4653,7 @@ impl PartStudioView {
                     // Live (qa4 round 5 s2 rollback follow-up (3)): the bar
                     // dropped over the group lands at the top slot.
                     .when(!open, |d| d.drag_over::<RollbackDrag>(|s, _, _, _| s.border_b_2().border_color(p().accent)))
-                    .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.set_rollback(Some(0), cx)))
+                    .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(Some(0), cx)))
                     .into_any_element(),
             );
             if open {
@@ -4641,7 +4666,7 @@ impl PartStudioView {
                         .children(dg_rows)
                         .group("dg-rows")
                         .drag_over::<RollbackDrag>(|s, _, _, _| s.border_b_2().border_color(p().accent))
-                        .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.set_rollback(Some(0), cx)))
+                        .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(Some(0), cx)))
                         // The clamped line keeps the hollow dot at its left end (qa FEEL-ROLLBACK-CLAMP-HOVER, live x~47).
                         .when(cx.has_active_drag(), |d| d.child(rollback_drop_dot(pal.accent).bottom(px(-2.)).group_drag_over::<RollbackDrag>("dg-rows", |s| s.visible())))
                         // Live: the line ends in a 9 px tick; drawn over the rows.
@@ -4756,7 +4781,7 @@ impl PartStudioView {
                 .flex_1()
                 .min_h(px(32.))
                 .drag_over::<RollbackDrag>(|s, _, _, _| s.border_t_2().border_color(p().accent))
-                .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.set_rollback(None, cx)))
+                .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(None, cx)))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     // Clicking empty list space keeps the selection (live 1990 6.29); a new folder's highlight goes.
                     if this.ui.fresh_folder.take().is_some() {
@@ -6422,10 +6447,11 @@ impl PartStudioView {
             // Live (ps-feel2-1118): the drag starts past 6 px (no drop line at 6, one at 9).
             .drag_threshold(ROLLBACK_DRAG_PX)
             .on_drag(RollbackDrag, {
-                let (slot, xs) = (self.ui.feature_drop.clone(), self.ui.feature_drop_x.clone());
+                let (slot, xs, held) = (self.ui.feature_drop.clone(), self.ui.feature_drop_x.clone(), self.ui.rollback_held.clone());
                 move |_, grab, _, cx| {
                     slot.set(None);
                     xs.set(None);
+                    held.set(true);
                     cx.new(|_| RollbackDragPill(grab))
                 }
             })
@@ -6925,7 +6951,7 @@ impl PartStudioView {
             // pointer drops at its line (live2 fl-autoscroll-1118: live picks the slot only on a move).
             .on_drop(cx.listener(move |this, _: &RollbackDrag, _, cx| {
                 let (r, after) = this.ui.feature_drop.take().unwrap_or((i, false));
-                this.set_rollback(Some(r + after as usize), cx)
+                this.drop_rollback(Some(r + after as usize), cx)
             }))
             // Live (F33): a blue pill with the feature's name, "2 items" for several (the selection and the pressed row).
             .drag_threshold(ROW_DRAG_PX)
@@ -8234,6 +8260,16 @@ impl Render for PartStudioView {
             }))
             // Esc also drops a toast that hides by itself (live sketch-dim-menu-unconfigure: gone 3.8 s after it showed,
             // at the Esc), whatever else it does.
+            // Esc while the rollback bar is held ends the drag: the release rolls nothing (live hist25-rb-escape-held).
+            .capture_action(cx.listener(|this, _: &Cancel, window, cx| {
+                if !this.ui.rollback_held.replace(false) || !cx.stop_active_drag(window) {
+                    return;
+                }
+                this.ui.feature_drop.set(None);
+                this.ui.rollback_drop_row = None;
+                cx.stop_propagation();
+                cx.notify();
+            }))
             .capture_action(cx.listener(|this, _: &Cancel, _, cx| {
                 if let Some(f) = this.ui.flashed.take()
                     && this.message.as_ref() == Some(&f)

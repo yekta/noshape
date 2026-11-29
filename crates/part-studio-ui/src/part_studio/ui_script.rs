@@ -609,15 +609,7 @@ impl PartStudioView {
     /// `undo`: whether the toolbar's Undo and Redo do something (in a sketch
     /// or dialog, its own history).
     fn ui_undo_state(&self, cx: &App) -> Value {
-        let (undo, redo) = if self.ui.dyn_suppression.is_some() {
-            (false, false)
-        } else if self.edit.is_some() {
-            let (undo, redo) = self.draft_history_state();
-            (undo || self.doc_edited_in_dialog(cx), redo)
-        } else {
-            let d = self.doc.read(cx);
-            (d.can_undo(), d.can_redo())
-        };
+        let (undo, redo) = self.undo_redo_state(cx);
         json!({ "undo": undo, "redo": redo })
     }
 

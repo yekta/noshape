@@ -32,29 +32,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 19:4x (start here)
-- RE-LAND: 9cf9e432 FAILED 17:59 (conflict: skasm's 896d2a9901 carried from their cad81cb6, landed as dce7fa60fc). Fixed: hand
-  rebase on origin/main dropping it (backup branch psui-pre-rebase-1129b), clean, 60 psui commits, no skasm.md, no duplicate
-  TICKETS rows. Pre-rebase the full part-studio-ui lib passed on the Mac (834/0). Post-rebase ps219 (scene + psui + asm-ui + app-core,
-  Mac, /root/psui-scratch/resp/ps219.log) RUNNING. When green: set the uncommitted work aside (`git stash push -u -m psui-sec-face`,
-  capture the sha, apply by sha after), then land.sh. Lead told 19:1x. Lead suggests splitting future lands smaller.
-- In the stack (beyond the 17:1x list): cc486499c2 cached_rows root cause; e99db319a3 region chips; 3db2c35b35 Section prompt is a
-  5 s info bubble (live chk21-section-exclude: gone by 6.9 s with no pick) + runner counts a first step's toast from its `ti`
-  (spline-part-front, two-planes now match); f9316d2ee8 edge clicked into Section planes -> ray half a px above the pointer, nearest
-  face (T1 a_section_pick_on_an_edge_takes_the_face_above_it; an exact-on-edge ray misses the top face's triangles).
-- cached_rows at plain origin/main 699a5b64ed: passes (Mac ps214). Told the lead.
-- sec23 replay (vibex9, f9316d2ee8 build): pick-edge still Front (5/6): the real click's GPU pick is already the FRONT FACE (buffer
-  reads 0.5 px below), so the edge path never runs. UNCOMMITTED fix: section_field_pick also takes PickKind::Face picks through the
-  half-px-up ray (keeps id if the ray finds nothing); T1 extended (front face's pick on the edge -> top). sec24 replay of it RUNNING
-  (vibex9, resp/sec24run.log, prints SEC24-DONE). Needs a Mac section run too (ps215.sh = `-- section`).
-- NEW qa row SKETCH-USED-BOX-SELECT (P2, qa 19:4x): the box itself works (2 = live); every diff is AFTER the sketch's ✓: live keeps
-  the sketch's selected entities selected (SKETCH_ENTITY, owner "Sketch 2"; all 6 used22 takes, no live counterexample among takes
-  that close a sketch). UNCOMMITTED fix in mod.rs accept_edit: ed.selection -> self.selection as Reference::SketchEntity before
-  leave_sketch (finish_sketch's Extrude path overwrites it after, unchanged). T1 a_sketchs_selected_lines_stay_selected_after_its_check
-  (sketch_ui_tests.rs). Run the full part-studio-ui lib (other tests may expect an empty selection after ✓), then commit, replay used22-*.
+## STATE 11-29 20:2x (start here)
+- QUEUED ab71f76a (62 commits, carries 8c4936c4): the hand-rebased re-land (skasm's 896d2a9901 dropped; Mac scene + psui 834/0 +
+  asm-ui + app-core green, ps219) + ab71f76ac8 Section face pick (a face pick on an edge goes through the half-px-up ray: sec24
+  replay 6/6 scenarios 39/39 incl. pick-edge "Top"; Mac section 15/15). Lead told.
+- SKETCH-USED-BOX-SELECT: all 6 used22 takes match through the box; they differ only after ✓ (live keeps the sketch's selection).
+  skasm's 4d54a86d8a (main 19:15, after qa's green 295071c38) does that, with a T1: my duplicate dropped. Needs qa's rescore.
 - After the land: tick FLOW-REGION-UNDER-FACE-PICK fixed row, UIS-ASM-CONFIG-ROW-MARK, UIS-MEASURE-PANEL-VALUE-MARK,
   REVOLVE-AXIS-REFILL-ADVANCES, EXTRUDE-REMOVE-MISS-OK; tell qa to re-score flows 24/36 + wf 32 s42 (P0) and the section takes.
-- Live batches 23/24 on main, 25 queued (hist25-*): qa scores; take psui rows as filed.
+- NEXT (lead 20:2x): batch 25 history findings (behaviours.md "Depth batch 25"): edit dialogs disable Undo/Redo; mod+z in a
+  new-feature dialog undoes the last pick; rollback bar moves on release as an undo step, Escape while held cancels, no drag with a
+  dialog open; restore + workspace switch clear Undo/Redo; Undo/Redo tooltip text; history panel open/close timing. T1 each (Mac),
+  small lands; replay hist25 once on main. Then batch 26's assembly rows.
 
 ## STATE 11-29 14:5x (older)
 - RE-LAND (P1): 10141891 / a6dfbde5 / 1ecf4bb9 FAILED 14:12 (rebase conflict with skasm's queued cad81cb6 in

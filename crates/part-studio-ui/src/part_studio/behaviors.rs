@@ -664,6 +664,8 @@ pub struct UiState {
     /// A feature drag's pointer x when it came onto its drop slot and now (live: every 19 px sideways steps the drop a
     /// folder level).
     pub feature_drop_x: std::rc::Rc<std::cell::Cell<Option<(f32, f32)>>>,
+    /// The rollback bar is being dragged (set as its drag starts): Esc then ends the drag.
+    pub rollback_held: std::rc::Rc<std::cell::Cell<bool>>,
     /// Where a drag over a folder row drops (the folder, and 0 above it, 1 inside, 2 below it).
     pub folder_drop: std::rc::Rc<std::cell::Cell<Option<(u32, u8)>>>,
     /// The open Hole dialog's parameters last time (its linked depths).
@@ -1114,6 +1116,7 @@ impl UiState {
             preview_tone: false,
             feature_drop: Default::default(),
             feature_drop_x: Default::default(),
+            rollback_held: Default::default(),
             folder_drop: Default::default(),
             hole_prev: None,
             preview_tool_task: None,

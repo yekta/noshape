@@ -1063,6 +1063,32 @@ fn rows() -> Vec<Row> {
             l.release(cx, to);
             expect(held, (true, true, Some("Extrude 3".to_string()), 3, Some("Extrude 1".to_string()), Some("Extrude 1".to_string())), "(dragging, a slot shown, rolled to, parts, the row's geometry lit under it, its fill: qa FEEL-ROLLBACK-DROP-ROW)")
         } },
+        Row { id: "rollback bar / the roll comes on release, one undo step", live: "held below Extrude 1 nothing rolls and Undo stays off; on release the features below roll back and Undo turns on (live hist25-rb-held-mid)", gap: false, check: |l, cx| {
+            let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "feature:Extrude 2", 6.));
+            l.drag(cx, from, to, false);
+            let held = (l.rolled_to(cx), cx.update(|cx| l.view.read(cx).undo_redo_state(cx).0));
+            l.release(cx, to);
+            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+            let released = (l.rolled_to(cx), cx.update(|cx| l.view.read(cx).undo_redo_state(cx).0));
+            expect((held, released), ((Some("Extrude 3".to_string()), false), (Some("Sketch 2".to_string()), true)), "((rolled to, Undo on) held, released)")
+        } },
+        Row { id: "rollback bar / Esc while held cancels the drag", live: "the bar held below Sketch 1, Esc, then released: nothing rolls, Undo stays off (live hist25-rb-escape-held)", gap: false, check: |l, cx| {
+            let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "feature:Extrude 1", 6.));
+            l.drag(cx, from, to, false);
+            l.keys(cx, "escape");
+            let dragging = l.dragging(cx);
+            l.release(cx, to);
+            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+            expect((dragging, l.rolled_to(cx), cx.update(|cx| l.view.read(cx).undo_redo_state(cx).0)), (false, Some("Extrude 3".to_string()), false), "(dragging after Esc, rolled to after the release, Undo on)")
+        } },
+        Row { id: "rollback bar / no roll with a feature dialog open", live: "with a new Fillet's dialog open the bar dragged below Extrude 1 and released rolls nothing; the dialog stays (live hist25-rb-dialog-open)", gap: false, check: |l, cx| {
+            cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+            let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "feature:Extrude 2", 6.));
+            l.drag(cx, from, to, true);
+            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+            expect((l.rolled_to(cx), cx.update(|cx| l.view.read(cx).edit.is_some())), (Some("Extrude 3".to_string()), true), "(rolled to, the dialog open)")
+        } },
         Row { id: "rollback bar / its tooltip 3 px under it, none on it after a drop", live: "'Rollback bar' 3 px under the 7 px bar (its centre ~20 px above the tip's); after a drop on a row no tooltip in 2.2 s, nor after a 1 px move, the row's hover band kept (live cov-1120 R8, rollback-drop-tip-1120; qa FEEL-ROLLBACK-DROP-ROW)", gap: false, check: |l, cx| {
             l.hover(cx, "rollback", 600);
             let shown = crate::ui_script::shown_tooltip();

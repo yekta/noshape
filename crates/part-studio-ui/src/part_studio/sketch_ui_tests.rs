@@ -8305,6 +8305,8 @@ mod sm;
 mod sketchtools;
 #[path = "editing_feel_tests.rs"]
 mod editing;
+#[path = "history_tests.rs"]
+mod history;
 #[path = "dialogs_feel_tests.rs"]
 mod dialogs;
 #[path = "latency_tests.rs"]
