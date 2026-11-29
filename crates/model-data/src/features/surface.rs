@@ -184,6 +184,9 @@ pub fn ruled_surface() -> FeatureType {
         ).hints(Hints::SHOW_LABEL),
     ];
     p.extend(surface_merge_scope());
+    // The FeatureScript version it was made at (Onshape's asVersion; empty: today's): before V2923 a sketch edge rules
+    // from its sketch's normal, not from the reference faces it lies on.
+    p.push(hidden(ParamSpec::text("asVersion", "Version", "")));
     FeatureType::new("ruledSurface", "Ruled surface", Category::Surface, p).describe("Create a ruled surface from edges")
 }
 

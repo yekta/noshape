@@ -1029,6 +1029,10 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
 
 // ------------------------------------------------------------------ ruled surface
 
+/// The first FeatureScript version whose Normal / Tangent ruled surface takes a sketch edge's reference faces
+/// (V2923_RULED_SURFACE_PROJECTED_EDGES).
+const RULED_PROJECTED_EDGES_VERSION: u32 = 2923;
+
 pub fn ruled_surface(ev: &mut EvalCtx) -> FResult<()> {
     let refs = ev.query("edges");
     if refs.is_empty() {
@@ -1072,17 +1076,22 @@ pub fn ruled_surface(ev: &mut EvalCtx) -> FResult<()> {
     let ref_faces: Vec<Shape> = ev.resolve_faces(ev.query("referenceFaces")).into_iter().map(|(bi, fi)| ev.face_shape(bi, fi)).collect::<FResult<_>>()?;
     let mut pieces = Vec::new();
     let mut piece_names = Vec::new();
+    // Before V2923 a sketch edge isn't ruled from the reference faces it lies on but from its sketch's normal (std's
+    // RULED_SURFACE_PROJECTED_EDGES; live: c2-surf-intro-ruled's Ruled surface 1, 20 deg from the Right plane's normal).
+    let projected = super::solid_a::feature_version(ev.params.text("asVersion")).is_none_or(|v| v >= RULED_PROJECTED_EDGES_VERSION);
     for (e, src) in &edge_refs {
-        let face = if matches!(ty.as_str(), "NORMAL" | "TANGENT") {
-            let f = ref_faces
-                .iter()
-                .find(|f| k::distance(f, e).map(|d| d.distance < 1e-6).unwrap_or(false))
-                .cloned()
-                .or_else(|| super::surfaces::adjacent_face(ev, e));
-            Some(f.ok_or_else(|| FeatureError::new("Only sketch and face edges can be used for normal and tangent ruled surface."))?)
+        let sketch_normal = match src {
+            Source::Sketch { sketch, .. } => ev.ctx.sketch(*sketch).map(|s| s.frame.normal),
+            _ => None,
+        };
+        let face = if matches!(ty.as_str(), "NORMAL" | "TANGENT") && (projected || sketch_normal.is_none()) {
+            ref_faces.iter().find(|f| k::distance(f, e).map(|d| d.distance < 1e-6).unwrap_or(false)).cloned().or_else(|| super::surfaces::adjacent_face(ev, e))
         } else {
             None
         };
+        if matches!(ty.as_str(), "NORMAL" | "TANGENT") && face.is_none() && sketch_normal.is_none() {
+            return err("Only sketch and face edges can be used for normal and tangent ruled surface.");
+        }
         let centroid = face.as_ref().and_then(|f| f.centroid().ok());
         // The ruling at a point and the direction its angle turns from (std's ruledDirection / baseDirection).
         let dir_at = |p: DVec3, t: DVec3| -> FResult<(DVec3, DVec3)> {
@@ -1097,7 +1106,11 @@ pub fn ruled_surface(ev: &mut EvalCtx) -> FResult<()> {
                     (b * angle.cos() + side * angle.sin(), b)
                 }
                 _ => {
-                    let f = face.as_ref().ok_or_else(|| FeatureError::new("Missing reference face"))?;
+                    let Some(f) = face.as_ref() else {
+                        let n = sketch_normal.unwrap_or(DVec3::Z);
+                        let base = if ty == "NORMAL" { n } else { t.cross(n).normalize_or(n) };
+                        return Ok(((if angle != 0.0 { DQuat::from_axis_angle(t, angle) * base } else { base }).normalize(), base.normalize()));
+                    };
                     let n = f.normal_at_point(p)?;
                     let base = if ty == "NORMAL" {
                         n

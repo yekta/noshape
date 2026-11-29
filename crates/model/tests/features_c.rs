@@ -1857,6 +1857,42 @@ fn flat_spiral_planes_and_ruled_overrides() {
     assert!(has(DVec3::new(0.0, 0.0, mm(35.0))), "other end rules along Z");
 }
 
+/// A Normal ruled surface from a sketch line lying on a reference face: before V2923 (std's
+/// RULED_SURFACE_PROJECTED_EDGES) it rules from the sketch plane's normal, turned by the angle about the line (live:
+/// c2-surf-intro-ruled's Ruled surface 1, V2180: 20 deg off the Right plane's normal, not off the body's face); from
+/// V2923 the face it lies on is its reference. Front-plane line along the block's front top edge, 10 mm, 20 deg.
+#[test]
+fn a_normal_ruled_surface_from_a_sketch_edge_takes_its_versions_reference() {
+    let ruled_far = |version: Option<&str>| {
+        let mut s = block();
+        let mut sk = noshape_sketch::Sketch::new();
+        let line = polyline(&mut sk, &[(20.0, 25.0), (80.0, 25.0)], false);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+        let top = face_at(&s.ok(), 0, DVec3::new(mm(50.0), mm(25.0), mm(25.0)));
+        let version = version.map(str::to_string);
+        s.add("ruledSurface", move |p| {
+            p.set("edges", entities(sid, &line));
+            p.set("ruledType", en("NORMAL"));
+            p.set("referenceFaces", q(top));
+            p.set("angle", expr("20 deg"));
+            p.set("distance", expr("10 mm"));
+            if let Some(v) = version {
+                p.set("asVersion", ParamValue::Text(v));
+            }
+        });
+        let r = s.ok();
+        let surf = r.context.bodies.last().unwrap();
+        let far: Vec<DVec3> = surf.shape.vertices().iter().map(|v| v.vertex_point().unwrap()).filter(|p| p.y.abs() > mm(1.0)).collect();
+        assert_eq!(far.len(), 2, "{far:?}");
+        far[0]
+    };
+    let (c, s) = (mm(10.0) * 20f64.to_radians().cos(), mm(10.0) * 20f64.to_radians().sin());
+    let old = ruled_far(Some("V2180_REVERT_FIT_TOLERANCE"));
+    assert!(near(old.y, -c, 1e-9) && near(old.z, mm(25.0) - s, 1e-9), "V2180: from the Front plane's normal (-y) {old:?}");
+    let new = ruled_far(None);
+    assert!(near(new.y.abs(), s, 1e-9) && near(new.z, mm(25.0) + c, 1e-9), "current: from the top face's normal (+z) {new:?}");
+}
+
 /// Ruled surface's top-level manipulators as std's addTopLevelManipulator (audit-part-studio M12): along Top from
 /// the block's front top edge, its far end overridden: the distance arrow at the free end, up Z, 10 mm; a drag to
 /// -20 mm runs std's change function (20 mm, opposite); Angle from vector adds the angle arc about the edge.
