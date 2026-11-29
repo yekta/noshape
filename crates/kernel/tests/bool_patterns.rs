@@ -3827,3 +3827,11 @@ fn impeller_cut_declines_before_the_sections() {
     assert!(r.is_err(), "noshape's Boolean took it");
     assert_eq!((why.as_str(), ahead), ("a point near two vertices", 0));
 }
+
+/// A fuse whose plane cuts a cone in a hyperbola (recorded, fuzz seed 1860): OCCT's section there is an approximated
+/// B-spline; noshape's Boolean takes its piece between the hyperbola's ends (it declined "a hyperbola unlike OCCT's
+/// sections"), valid, OCCT's volume and counts.
+#[test]
+fn a_cones_hyperbola_takes_occts_approximated_section() {
+    as_recorded("a9428017cd85aac6");
+}

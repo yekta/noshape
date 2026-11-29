@@ -1436,6 +1436,31 @@ const char* ellipse_edge(const BrepResult& r, const std::vector<const OcShape*>&
       out.tol       = std::max({ic.Tolerance(), BRep_Tool::Tolerance(fa), BRep_Tool::Tolerance(fb)});
       return nullptr;
     }
+    // OCCT's approximated (a B-spline from a cone's apex, fuzz seed 1860's mirror): its piece through both our ends,
+    // as its Boolean's edge.
+    for (const IntTools_Curve& ic : it->second)
+    {
+      const occ::handle<Geom_Curve> c = ic.Curve();
+      if (occ::down_cast<Geom_BSplineCurve>(basis_of(c)).IsNull())
+        continue;
+      const double                first = c->FirstParameter(), last = c->LastParameter();
+      GeomAPI_ProjectPointOnCurve a(p0, c, first, last), b(p1, c, first, last);
+      if (a.NbPoints() == 0 || b.NbPoints() == 0 || a.LowerDistance() > tol || b.LowerDistance() > tol)
+        continue;
+      const double ta = a.LowerDistanceParameter(), tb = b.LowerDistanceParameter();
+      if (std::abs(tb - ta) < 1e-9)
+        continue;
+      out.curve     = c;
+      out.face[0]   = fa;
+      out.face[1]   = fb;
+      out.pcurve[0] = ic.FirstCurve2d();
+      out.pcurve[1] = ic.SecondCurve2d();
+      out.t0        = std::min(ta, tb);
+      out.t1        = std::max(ta, tb);
+      out.reversed  = tb < ta;
+      out.tol       = std::max({ic.Tolerance(), BRep_Tool::Tolerance(fa), BRep_Tool::Tolerance(fb)});
+      return nullptr;
+    }
     return "a hyperbola unlike OCCT's sections";
   }
   if (cv[0] == 6)
@@ -2056,7 +2081,8 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
           return "a piece of an ellipse ending nearly at an axis";
       }
     }
-    else if (!occ::down_cast<Geom_Ellipse>(bc).IsNull() || !occ::down_cast<Geom_Hyperbola>(bc).IsNull() || !occ::down_cast<Geom_Parabola>(bc).IsNull())
+    else if (!occ::down_cast<Geom_Ellipse>(bc).IsNull() || !occ::down_cast<Geom_Hyperbola>(bc).IsNull() || !occ::down_cast<Geom_Parabola>(bc).IsNull() ||
+             (cv[0] == 4 && c == ells[i].curve && !occ::down_cast<Geom_BSplineCurve>(bc).IsNull()))
     {
       if (kind != 2)
         return "a piece of an ellipse";
@@ -2399,7 +2425,8 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
             return why;
           continue;
         }
-        if (!occ::down_cast<Geom_Ellipse>(bc).IsNull() || !occ::down_cast<Geom_Hyperbola>(bc).IsNull() || !occ::down_cast<Geom_Parabola>(bc).IsNull())
+        if (!occ::down_cast<Geom_Ellipse>(bc).IsNull() || !occ::down_cast<Geom_Hyperbola>(bc).IsNull() || !occ::down_cast<Geom_Parabola>(bc).IsNull() ||
+            (b.curves[11 * k] == 4 && !ells[k].curve.IsNull() && !occ::down_cast<Geom_BSplineCurve>(bc).IsNull()))
         {
           if (const char* why = ellipse_pcurve(ells[k], src, e, s, loc, bb))
             return why;
