@@ -82,7 +82,9 @@ psui b19 on psui's branch (takes from live 6c496cf9c1, not yet on main): 27/48 t
 - [ ] P2 **REVOLVE-CONTAINED-ADD-NOTE (psui)** (feat19-revolve-angle-typed s48): Revolve Add at -30 deg, wholly inside the block: live shows
   no message; ours "Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.".
 - [ ] P3 **RELATED-ROWS-MERGED-FACE (psui)** (feat19-timings-extrude s47): the bottom face (30,20,0) picked into Extrude 3: live marks
-  Extrude 1 and Extrude 2 related; ours only Extrude 1.
+  Extrude 1 and Extrude 2 related; ours only Extrude 1. (psui 11-29 10:5x: the merged face keeps Extrude 1's name; its other
+  parent's name is only in the regen context's aliases (context.rs `Bodies::add_aliases`), so the display needs a face's other
+  parents (core) before related_features can light them.)
 - [ ] P3 **EXTRUDE-ARROW-DRAG-SCALE (psui)** (feat19-extrude-arrow-drag-symmetric s10: live 44.8 mm, ours 45.3; -drag-then-type s22: live
   25.2, ours 24.9): the arrow's drag maps the pointer to a depth up to 0.5 mm off live.
 
