@@ -11379,22 +11379,23 @@ static TopoDS_Shape without_internal(const TopoDS_Shape& s, HHist& hist)
   {
     const TopoDS_Shape& F   = faces(i);
     bool                has = false;
-    for (TopoDS_Iterator w(F, false, false); w.More() && !has; w.Next())
+    for (TopoDS_Iterator w(F); w.More() && !has; w.Next())
     {
       has = inside(w.Value());
-      for (TopoDS_Iterator x(w.Value(), false, false); x.More() && !has; x.Next())
+      for (TopoDS_Iterator x(w.Value()); x.More() && !has; x.Next())
         has = inside(x.Value());
     }
     if (!has)
       continue;
     TopoDS_Shape nf = F.EmptyCopied();
-    for (TopoDS_Iterator w(F, false, false); w.More(); w.Next())
+    // (Children as placed (orientation and location composed): Add undoes the parent's own.)
+    for (TopoDS_Iterator w(F); w.More(); w.Next())
     {
       if (inside(w.Value()) || w.Value().ShapeType() != TopAbs_WIRE)
         continue;
       TopoDS_Shape nw = w.Value().EmptyCopied();
       int          n  = 0;
-      for (TopoDS_Iterator x(w.Value(), false, false); x.More(); x.Next())
+      for (TopoDS_Iterator x(w.Value()); x.More(); x.Next())
         if (!inside(x.Value()))
           bb.Add(nw, x.Value()), ++n;
       if (n == 0)
