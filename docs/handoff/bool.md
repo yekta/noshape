@@ -77,8 +77,9 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   Ours on 0.3 x 1.2: Lost in the fit's midpoint step at (30.099, -27.000, 0.015) mm: the normals' sine falls to ~7e-5 at
   z ~ 0 and the section turns back: the extrusion TOUCHES the offset there (OCCT's 4 edges: two curves through the point).
   Tangent pairs are OCCT's by design (Fail::Tangent, lead 11-15). NOSHAPE_BOOL_MARCH=1 takes 2 pairs only: 227 ms. An
-  exact Offset FreeSurface would not help (fit within 1e-7). DECISION ASKED (lead 11-29 21:2x): singular-point marching
-  (days) or park. Worktree bool-offx (clean, at 0ce6f4b9cf) for it.
+  exact Offset FreeSurface would not help (fit within 1e-7). PARKED by the lead 11-29 21:3x as P2 TANGENT-SECTION-MARCH
+  (revisit with by_quadrics general trimming). Worktree bool-offx (clean, at 0ce6f4b9cf): remove when unused.
+- NEXT (lead 11-29 21:3x): Shell 5 land after gate + knurls; Shell 2 if live builds it; then open P2s, correctness first.
 - Inputs: dumps vibex8 ~/tmp/bool/shdump/shell-{0..4} (Mac ~/noshape-host/bool-keep/shdump): 0 Shell 2, 1 Shell 3 Part 3,
   2 Shell 3 Part 2, 3 Shell 4 (void, refused), 4 Shell 5. Made by /root/bool-scratch/mac-shdump.sh.
 ## SPEED SWEEP (lead 11-29 04:00: (1) every Boolean/Shell/Split/Draft/Rib/Thicken feature, Mac release vs live, fix gaps

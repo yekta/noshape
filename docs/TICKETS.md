@@ -898,6 +898,11 @@ and opt-mirror-pattern-ops rerun after a script error (results to follow).
 - [ ] P1 **SHELL-HANG-SPEED (bool)**: Shell 3 (Parts 2 and 3, 5 mm inward) takes 12.8 s in ours (green 14d18cb74 CLI), 40 ms in live.
   bool 11-29 (Mac release CLI, the ticket document on 0ce6f4b9cf): Shell 3 98 ms for both parts (36 + 41 ms in the kernel), at
   the bar (gap under 100 ms); Shell 2 Error in 316 ms ("Could not shell part with selections.", live not captured).
+- [ ] P2 **TANGENT-SECTION-MARCH (bool)**: c2-impeller-loft Boolean Flansch+Gehäuse 206-244 ms in ours (Mac release), 96 ms
+  in live. 133 ms of it is one OCCT section: the offset face (-3 mm of a B-spline) x a surface of extrusion, which touch at
+  z ~ 0 (normals' sine ~7e-5; OCCT 4 edges through the point). The marcher leaves tangent pairs to OCCT (lead 11-15);
+  taking it needs marching through a singular point (days). Parked by the lead 11-29 21:3x, to revisit with by_quadrics
+  general trimming. Case: Mac ~/noshape-host/bool-keep/imprec/0c55d3c437a35827 (pair 0.3 x 1.2).
 - [ ] P2 **SHELL5-AFTER-SHELL3 (bool)**: Shell 5 (Part 2, 3 mm inward, a Shell 3 face of 1475.653 mm2 and a Linear pattern 2
   face of 282.843 mm2 removed) fails in ours ("Could not shell part with selections.", 25.4 s); live OK in 20 ms, Part 2
   172908.326 mm3, 59 faces / 163 edges / 98 vertices. Ours before Shell 5 = live's (49 faces, 175798.2 mm3).
