@@ -5567,7 +5567,7 @@ impl SketchEditor {
             return out;
         }
         self.press = None;
-        self.drag_origin = None;
+        let drag_origin = self.drag_origin.take();
         self.drag_held.clear();
         // An arrow clicked, not dragged, opens no box (live sketch-entity-copy-paste: the click after a paste on its
         // triad leaves the focus on the canvas).
@@ -5595,7 +5595,12 @@ impl SketchEditor {
                 EditOutcome::redraw()
             }
             Some(DragState::Geometry { handle, .. }) => {
-                if let (DragHandle::Point(id), Some((target, at, drop))) = (handle, self.drag_snap.take()) {
+                // A point the drag couldn't move takes nothing from where the pointer let go (live drag16-sk-arc-center:
+                // a semicircle's centre held on its ends' midpoint, dragged off the axis: no HORIZONTAL added).
+                let stuck = |id: EntityId| drag_origin.as_ref().and_then(|o| o.point(id)).zip(data.sketch.point(id)).is_some_and(|(a, b)| a.distance(b) < self.world_per_px * 0.5);
+                if let (DragHandle::Point(id), Some((target, at, drop))) = (handle, self.drag_snap.take())
+                    && !stuck(id)
+                {
                     let target = if target == noshape_sketch::ORIGIN { origin_point(&mut data.sketch) } else { target };
                     // The hidden Origin stand-in is constrained to, not merged into.
                     let is_pt = drop == Drop::Merge && !data.sketch.entity(target).is_some_and(|e| e.reference_only);
@@ -9297,19 +9302,24 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
         }
         ConstraintKind::Distance { a, b, mode, .. } => {
             if let Some((mut p, mut q)) = linear_pair(sk, *a, *b) {
-                // Minimum / maximum: measured to the circles' rims.
-                if matches!(mode, DistanceMode::Minimum | DistanceMode::Maximum) {
-                    let sign = if *mode == DistanceMode::Minimum { 1.0 } else { -1.0 };
+                // Minimum / maximum: measured to the circles' rims (near or far on each).
+                let signs = match mode {
+                    DistanceMode::Minimum => Some((1.0, 1.0)),
+                    DistanceMode::Maximum => Some((-1.0, -1.0)),
+                    DistanceMode::NearFar => Some((1.0, -1.0)),
+                    _ => None,
+                };
+                if let Some((sa, sb)) = signs {
                     let radius = |e: EntityId| match sk.curve(e) {
                         Some(Curve2::Circle { radius, .. } | Curve2::Arc { radius, .. }) => Some(radius),
                         _ => None,
                     };
                     let u = (q - p).try_normalize().unwrap_or(DVec2::X);
                     if let Some(r) = radius(*a) {
-                        p += u * r * sign;
+                        p += u * r * sa;
                     }
                     if let Some(r) = radius(*b) {
-                        q -= u * r * sign;
+                        q -= u * r * sb;
                     }
                 }
                 // Parallel lines: measure perpendicular to them.
@@ -9589,13 +9599,31 @@ fn circle_mode(sk: &Sketch, k: ConstraintKind, picks: &[(EntityId, DVec2)], wpp:
         };
         ((q - ctr).length() - r).abs().le(&(wpp * 8.0)).then_some((q, ctr))
     };
+    // Two circles picked on their rims: each measures from its rim point on the centre line, on the pick's side: near
+    // when the pick lies in the half facing the other circle, far when it faces away; a pick exactly square to the
+    // centre line, within half a pixel, counts on the second circle's side: near on the first, far on the second
+    // (live circle-rim-modes-1129: never the centre; 0.2 px away near, 0.7 px away far; skdim18-circle-rims-normal:
+    // both tops in their centres' pixel column give near on the first, far on the second).
+    let near = |q: DVec2, c: DVec2, o: DVec2| (o - c).try_normalize().is_none_or(|u| (q - c).dot(u) >= -0.5 * wpp);
+    if circ(a) && circ(b)
+        && let (Some((qa, ca)), Some((qb, cb))) = (on_rim(a), on_rim(b))
+    {
+        let toward_b = |q: DVec2, c: DVec2| (cb - ca).try_normalize().is_none_or(|u| (q - c).dot(u) >= -0.5 * wpp);
+        let mode = match (toward_b(qa, ca), !toward_b(qb, cb)) {
+            (true, true) => DistanceMode::Minimum,
+            (false, false) => DistanceMode::Maximum,
+            (true, false) => DistanceMode::NearFar,
+            (false, true) => return ConstraintKind::Distance { a: b, b: a, value, mode: DistanceMode::NearFar },
+        };
+        return ConstraintKind::Distance { a, b, value, mode };
+    }
     let (c, other) = if circ(b) { (b, a) } else if circ(a) { (a, b) } else { return k };
     let Some((q, ctr)) = on_rim(c) else { return k };
     let o = match sk.curve(other) {
         Some(Curve2::Line { a: l0, b: l1 }) => foot(ctr, l0, l1),
         _ => rep_point(sk, other).unwrap_or(ctr),
     };
-    let mode = if (q - o).length() < (ctr - o).length() { DistanceMode::Minimum } else { DistanceMode::Maximum };
+    let mode = if near(q, ctr, o) { DistanceMode::Minimum } else { DistanceMode::Maximum };
     ConstraintKind::Distance { a, b, value, mode }
 }
 
@@ -13844,6 +13872,19 @@ mod tests {
         }
     }
 
+    /// Live offset-pick-sel-1129: the picked curve is the selection (count 1, orange) for a line, a circle clicked on
+    /// its rim and a circle clicked 0.3 mm off it.
+    #[test]
+    fn offset_keeps_the_picked_curve_selected() {
+        for (circle, at) in [(false, v(0.015, 0.0)), (true, v(0.01, 0.0)), (true, v(0.0103, 0.0))] {
+            let (mut ed, mut d) = editor(Tool::Offset);
+            let e = if circle { d.sketch.add_circle(v(0.0, 0.0), 0.01) } else { d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0)) };
+            click(&mut ed, &mut d, at);
+            assert!(ed.offset_pending.is_some(), "{at}: previewing");
+            assert_eq!(ed.selection, vec![e], "{at}: the picked curve is selected");
+        }
+    }
+
     #[test]
     fn offset_preview_arrow_and_enter() {
         let (mut ed, mut d) = editor(Tool::Offset);
@@ -14576,6 +14617,25 @@ mod tests {
         assert!(matches!(circle_mode(&sk, k, &[(c, v(10.0, 0.0))], 0.01), ConstraintKind::Distance { mode: DistanceMode::Center, .. }));
     }
 
+    /// Live circle-rim-modes-1129 (normal view, 0.2754 mm/px): two r 7.9856 circles 34.971 apart, each rim pick near on
+    /// the half facing the other circle and far on the half facing away, never the centre; circle 1 at 90.4 deg (0.2 px
+    /// away) counts near, circle 2 at 88.4 deg far; both tops square to the centre line give near on the first, far on
+    /// the second (skdim18-circle-rims-normal s19: 25.058, the centres' distance).
+    #[test]
+    fn two_rim_picks_measure_near_or_far_on_each_circle() {
+        let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+        let (c1, c2, r) = (mm(10.0508, 10.0508), mm(45.0222, 10.0508), 7.9856e-3);
+        let mut sk = Sketch::new();
+        let (a, b) = (sk.add_circle(c1, r), sk.add_circle(c2, r));
+        let rim = |c: DVec2, deg: f64| c + DVec2::from_angle(deg.to_radians()) * r;
+        for (d1, d2, want) in [(180.4, 88.4, 50.942546), (180.4, 60.1, 50.942546), (180.4, 104.0, 34.971377), (180.4, 118.8, 34.971377), (90.4, 88.4, 34.971369), (90.4, 74.8, 34.971369), (90.4, 104.0, 19.000201), (90.4, 120.0, 19.000201), (90.0, 90.0, 34.97137)] {
+            let k = ConstraintKind::Distance { a, b, value: 0.0, mode: DistanceMode::Center };
+            let k = circle_mode(&sk, k, &[(a, rim(c1, d1)), (b, rim(c2, d2))], 0.2754e-3);
+            let got = sk.measure_new(&k).unwrap() * 1e3;
+            assert!((got - want).abs() < 1e-3, "pick 1 at {d1} deg, pick 2 at {d2} deg: {got} mm ({k:?}), live {want} mm");
+        }
+    }
+
     #[test]
     fn coincident_on_already_coincident_points_adds_nothing() {
         let mut sk = Sketch::new();
@@ -15305,6 +15365,55 @@ mod tests {
             ed.tool_up(&mut d, v(0.01, 0.0));
             assert_eq!(count(&d), n, "no second coincident");
         }
+    }
+
+    /// Live drag16-sk-spline-end s14-15: a spline drawn with the tool through (0, 10) (plumb over the Origin), (15, 20),
+    /// (30, 10), its end dragged to (40, 0): its end derivatives stay exactly as drawn.
+    #[test]
+    fn a_drawn_spline_keeps_its_end_derivatives_through_an_end_drag() {
+        let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+        let (mut ed, mut d) = editor(Tool::Spline);
+        for p in [mm(0.0, 10.0), mm(15.0, 20.0), mm(30.0, 10.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        let _ = ed.escape_commit(&mut d);
+        let s = d.sketch.entities().find(|e| e.kind() == EntityKind::FitSpline).map(|e| e.id).expect("the spline");
+        let before = d.sketch.fit_spline_end_derivatives(s).unwrap();
+        ed.set_tool(Tool::Select);
+        drag(&mut ed, &mut d, mm(30.0, 10.0), mm(40.0, 0.0));
+        let after = d.sketch.fit_spline_end_derivatives(s).unwrap();
+        let ks = d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>();
+        assert!(d.sketch.endpoints(s).and_then(|(_, e)| d.sketch.point(e)).is_some_and(|p| p.distance(mm(40.0, 0.0)) < 1e-6), "the end on the pointer: {ks:?}");
+        assert!(after.0.distance(before.0) < 1e-9 && after.1.distance(before.1) < 1e-9, "{before:?} -> {after:?}, {ks:?}");
+    }
+
+    /// Live drag16-sk-arc-center: a semicircle on the axis (its ends Horizontal to the origin, its centre their midpoint),
+    /// its centre dragged off the axis and let go level with another point: it can't move, and nothing is added.
+    #[test]
+    fn a_point_the_drag_cant_move_takes_no_constraint_where_it_is_let_go() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let origin = origin_point(&mut d.sketch);
+        let arc = d.sketch.three_point_arc(v(0.010, 0.0), v(0.025, 0.015), v(0.040, 0.0)).unwrap();
+        let Some(noshape_sketch::Geometry::Arc { center, start, end }) = d.sketch.entity(arc).map(|e| e.geometry.clone()) else { panic!() };
+        for p in [start, end] {
+            d.sketch.add_constraint(ConstraintKind::Horizontal { a: p, b: Some(origin) }).unwrap();
+        }
+        d.sketch.add_constraint(ConstraintKind::MidpointOf { point: center, a: start, b: end }).unwrap();
+        d.sketch.add_point(v(0.060, -0.010));
+        d.sketch.solve();
+        let (n, was) = (d.sketch.constraints().count(), d.sketch.point(center).unwrap());
+        ed.hover = Some(center);
+        ed.pointer_move(&mut d, was, false, false);
+        ed.hover = Some(center);
+        ed.tool_down(&mut d, was, Some(center), false, false);
+        for k in 1..=5 {
+            let p = was + v(0.0, -0.002 * k as f64);
+            ed.pointer_move(&mut d, p, false, false);
+            ed.tool_drag(&mut d, p);
+        }
+        ed.tool_up(&mut d, was + v(0.0, -0.010));
+        assert_eq!(d.sketch.constraints().count(), n, "{:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+        assert!(d.sketch.point(center).unwrap().distance(was) < 1e-6, "the centre stays: {:?}", d.sketch.point(center));
     }
 
     /// SKETCH-START-INFERENCE (live request 1550): a line started on a

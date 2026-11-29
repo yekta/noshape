@@ -247,7 +247,7 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     changed.sort();
     changed.dedup();
     let last_solved = sk.clone();
-    let report = match changed.as_slice() {
+    let mut report = match changed.as_slice() {
         [] if held => sk.solve_with(&noshape_sketch::SolveOptions { analyze: !sk.analysis_current(), ..Default::default() }),
         // One new value (a variable, a configuration): placed as live's
         // regeneration does (least change), not as an edit in the editor.
@@ -269,8 +269,17 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     if unsolved {
         sk = last_solved;
     }
-    // Text glyph outlines follow their (solved) text boxes.
+    // Text glyph outlines follow their (solved) text boxes, red when the box is over-defined (live sketch-hover-over-c:
+    // a Fixed text dimensioned to the Origin).
     data.add_text_outlines(&mut sk);
+    for t in &data.texts {
+        use noshape_sketch::ConstraintState as S;
+        if !t.box_entities().into_iter().any(|e| report.state(e) == Some(S::OverConstrained)) {
+            continue;
+        }
+        let glyphs: Vec<_> = sk.entities().map(|e| e.id).filter(|e| noshape_sketch::text::glyph_text_id(*e).is_some_and(|g| noshape_sketch::text::glyph_id_base(g) == noshape_sketch::text::glyph_id_base(t.id))).collect();
+        report.entity_states.extend(glyphs.into_iter().map(|e| (e, S::OverConstrained)));
+    }
     let (regions, imprinted, split) = imprint(ev, &frame, &sk, sk.regions());
     let wires = sk.wires();
     let mut dimension_text = BTreeMap::new();

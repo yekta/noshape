@@ -686,8 +686,10 @@ impl PartStudioView {
         constraints.extend(std::iter::repeat_n("PROJECTED".to_string(), used_ends.len()));
         // Live's model holds an open spline's, Bezier's or conic's ends as points of their own, each Coincident with
         // it, and a Bezier's degree as a constraint (sketch-spline-menu-confirm, sketch-tool-bezier, sketch-tool-conic).
+        // A slot's offset side ends on its caps' points (sketch-slot-on-spline: 9 COINCIDENT).
+        let slot_sides: std::collections::HashSet<_> = sk.constraints().filter_map(|c| match c.kind { K::Offset { curve, .. } => Some(curve), _ => None }).collect();
         for e in sk.entities().filter(|e| !e.external && e.handle_of.is_none() && matches!(e.kind(), EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic)) {
-            if e.endpoints().is_some_and(|(a, b)| a != b) {
+            if e.endpoints().is_some_and(|(a, b)| a != b) && !slot_sides.contains(&e.id) {
                 constraints.extend(["COINCIDENT".to_string(), "COINCIDENT".to_string()]);
             }
             if let noshape_sketch::Geometry::BSpline { control, degree, .. } = &e.geometry

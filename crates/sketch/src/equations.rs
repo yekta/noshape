@@ -1882,7 +1882,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 let l = match mode {
                     DistanceMode::Center | DistanceMode::Centerline => Lin::new().dist(1.0, cc, p),
                     DistanceMode::Minimum => Lin::new().dist(h.sign, cc, p).rad(-h.sign, &r),
-                    DistanceMode::Maximum => Lin::new().dist(1.0, cc, p).rad(1.0, &r),
+                    DistanceMode::Maximum | DistanceMode::NearFar => Lin::new().dist(1.0, cc, p).rad(1.0, &r),
                 };
                 self.lin(l.cst(-v));
             }
@@ -1897,7 +1897,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
                     // side 8 mm inside an r22.25 rim; live's halfSpace pair).
                     DistanceMode::Minimum if h.internal => Lin::new().pl(-h.sign, cc, &l).rad(1.0, &r),
                     DistanceMode::Minimum => Lin::new().pl(h.sign, cc, &l).rad(-1.0, &r),
-                    DistanceMode::Maximum => Lin::new().pl(h.sign, cc, &l).rad(1.0, &r),
+                    DistanceMode::Maximum | DistanceMode::NearFar => Lin::new().pl(h.sign, cc, &l).rad(1.0, &r),
                 };
                 self.lin(e.cst(-v));
             }
@@ -1909,6 +1909,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
                     DistanceMode::Minimum if h.internal => Lin::new().dist(-1.0, c1, c2).rad(h.sign2, &r1).rad(-h.sign2, &r2),
                     DistanceMode::Minimum => Lin::new().dist(h.sign, c1, c2).rad(-h.sign, &r1).rad(-h.sign, &r2),
                     DistanceMode::Maximum => Lin::new().dist(1.0, c1, c2).rad(1.0, &r1).rad(1.0, &r2),
+                    DistanceMode::NearFar => Lin::new().dist(1.0, c1, c2).rad(-1.0, &r1).rad(1.0, &r2),
                 };
                 self.lin(e.cst(-v));
             }

@@ -16,6 +16,9 @@ pub enum DistanceMode {
     Center,
     Minimum,
     Maximum,
+    /// Two circles: `a`'s near rim point to `b`'s far one (live circle-rim-modes-1129: each rim pick measures from the
+    /// half it lies in, facing the other circle or away).
+    NearFar,
     /// Twice the distance to a (construction) line: Onshape's centerline
     /// dimension, used for revolve diameters.
     Centerline,
@@ -821,7 +824,7 @@ impl Sketch {
                             DistanceMode::Center => d,
                             DistanceMode::Centerline => 2.0 * d,
                             DistanceMode::Minimum => (d - r).abs(),
-                            DistanceMode::Maximum => d + r,
+                            DistanceMode::Maximum | DistanceMode::NearFar => d + r,
                         })
                     }
                     (2, 2) => {
@@ -834,6 +837,7 @@ impl Sketch {
                                 if h.internal { (r1 - r2).abs() - d } else { h.sign * (d - r1 - r2) }
                             }
                             DistanceMode::Maximum => d + r1 + r2,
+                            DistanceMode::NearFar => d - r1 + r2,
                         })
                     }
                     _ => None,

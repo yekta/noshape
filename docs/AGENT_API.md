@@ -1630,7 +1630,7 @@ Examples:
 | `entities` | array of string | required | One or two sketch entity ids (`entity:…`) or `origin`. |
 | `value` | string or number |  | Value or expression. Without it the dimension keeps the measured value, as when the Dimension tool's value box is accepted unchanged. A distance is no coordinate: as in Onshape a negative value flips the geometry to the other side of its reference, a positive one keeps the side it is on. |
 | `kind` | one of `auto`, `distance`, `horizontal_distance`, `vertical_distance`, `length`, `radius`, `diameter`, `angle`, `arc_angle`, `centerline` |  | Dimension kind (default auto). |
-| `mode` | one of `center`, `minimum`, `maximum` |  | Distance to a circle/arc measured to its center (default), nearest or farthest point. |
+| `mode` | one of `center`, `minimum`, `maximum`, `near_far` |  | Distance to a circle/arc measured to its center (default), nearest or farthest point; between two circles near_far measures from the first's nearest point to the second's farthest. |
 | `label` | array of number or string |  | Label position in sketch coordinates (also picks the auto kind: above/below two points gives a horizontal distance, beside them a vertical one; between two lines, the quadrant an angle measures). |
 
 #### sketch_set_dimension

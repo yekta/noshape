@@ -8296,7 +8296,7 @@ impl Render for PartStudioView {
                     return;
                 }
                 if this.sketch.is_some() {
-                    this.sketch_cancel(cx);
+                    this.canvas_escape(window, cx);
                     return;
                 }
                 if let Some(e) = &this.edit {

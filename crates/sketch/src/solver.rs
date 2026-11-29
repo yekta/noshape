@@ -1551,15 +1551,29 @@ impl Sketch {
         self.set_point(start, m - d * value * 0.5).is_ok() && self.set_point(end, m + d * value * 0.5).is_ok()
     }
 
-    /// A sketch's first dimension, a length or distance, scales the whole sketch uniformly onto its value, about the
+    /// A sketch's first dimension, a length or distance (horizontal or vertical too), scales the whole sketch uniformly onto its value, about the
     /// centre of its geometry's box, or about the one Origin point it's fixed to (live 2022: two free lines, the first
     /// dimensioned 18.543 -> 15 mm, both ×0.8089 about their box's centre; 1785: a corner rectangle's width 40 -> 50
-    /// scales it ×1.25, height too; 1775: a lone line grows about its midpoint). Not a radius (live SK5: a fillet's
-    /// new radius moves the edges beside it, the rectangle keeps its size). Only when the sketch has no other
-    /// dimension and nothing fixed; returns whether it scaled (the solve after then finds everything held).
+    /// scales it ×1.25, height too; 1775: a lone line grows about its midpoint). A radius or diameter too (live
+    /// skdim18-arc-and-circle-kinds: an arc's radius 9.913 -> 12 scales it and a circle beside it ×1.2105 about the
+    /// origin), but not a fillet's (live SK5: its new radius moves the tangent edges, the rectangle keeps its size).
+    /// Only when the sketch has no other dimension and nothing fixed; returns whether it scaled (the solve after then
+    /// finds everything held).
     pub fn scale_for_edit(&mut self, cid: ConstraintId) -> bool {
         let Some(c) = self.constraint(cid).filter(|c| c.driving).cloned() else { return false };
-        let (ConstraintKind::Length { value, .. } | ConstraintKind::Distance { value, .. }) = c.kind else { return false };
+        let value = match c.kind {
+            ConstraintKind::Length { value, .. }
+            | ConstraintKind::Distance { value, .. }
+            | ConstraintKind::HorizontalDistance { value, .. }
+            | ConstraintKind::VerticalDistance { value, .. } => value,
+            ConstraintKind::Radius { curve, value } | ConstraintKind::Diameter { curve, value } => {
+                if self.constraints().any(|t| t.driving && matches!(t.kind, ConstraintKind::Tangent { a, b } if a == curve || b == curve)) {
+                    return false;
+                }
+                value
+            }
+            _ => return false,
+        };
         if self.fixed_line_for_edit(cid) {
             return true;
         }
@@ -1579,9 +1593,9 @@ impl Sketch {
         if self.constraints().any(|k| k.driving && k.id != cid && (k.kind.is_dimension() || matches!(k.kind, ConstraintKind::Fix { .. }))) {
             return false;
         }
-        // The whole sketch, and the outside points its constraints hold it to.
+        // The whole sketch, and the outside points its other constraints hold it to.
         let mut set: HashSet<EntityId> = self.entities().filter(|x| !x.external).map(|x| x.id).collect();
-        for k in self.constraints().filter(|k| k.driving) {
+        for k in self.constraints().filter(|k| k.driving && k.id != cid) {
             let es = k.kind.entities();
             if es.iter().any(|e| set.contains(e)) {
                 set.extend(es.iter().copied().filter(|e| self.entity(*e).is_some_and(|x| x.external)));
@@ -1591,20 +1605,32 @@ impl Sketch {
         if external.iter().any(|e| self.kind(*e) != Some(EntityKind::Point)) || external.len() > 1 {
             return false;
         }
+        // The dimension's own outside point (the origin a point is dimensioned to).
+        let own: Vec<EntityId> = c.kind.entities().into_iter().filter(|e| self.entity(*e).is_some_and(|x| x.external)).collect();
+        if own.iter().any(|e| self.kind(*e) != Some(EntityKind::Point)) || own.len() > 1 || external.first().is_some_and(|e| own.first().is_some_and(|o| o != e)) {
+            return false;
+        }
         let pts: Vec<EntityId> = set.iter().copied().filter(|e| self.kind(*e) == Some(EntityKind::Point) && !external.contains(e)).collect();
-        let pivot = match external.first().and_then(|e| self.point(*e)) {
-            Some(p) => p,
-            None => {
-                let (mut lo, mut hi) = (DVec2::splat(f64::INFINITY), DVec2::splat(f64::NEG_INFINITY));
-                for p in pts.iter().filter_map(|p| self.point(*p)) {
-                    lo = lo.min(p);
-                    hi = hi.max(p);
-                }
-                if !lo.is_finite() {
-                    return false;
-                }
-                (lo + hi) * 0.5
-            }
+        let (mut lo, mut hi) = (DVec2::splat(f64::INFINITY), DVec2::splat(f64::NEG_INFINITY));
+        for p in pts.iter().filter_map(|p| self.point(*p)) {
+            lo = lo.min(p);
+            hi = hi.max(p);
+        }
+        if !lo.is_finite() {
+            return false;
+        }
+        let centre = (lo + hi) * 0.5;
+        // Dimensioned to an outside point, along the measured axis about that point, across it about the box's centre
+        // (live skdim18-point-origin-previews: a free line's end 9.978 right of the origin set to 12 scales it ×1.2027
+        // about the origin's x and the line's middle height).
+        let pivot = match (external.first().and_then(|e| self.point(*e)), own.first().and_then(|e| self.point(*e))) {
+            (Some(p), _) => p,
+            (None, Some(o)) => match c.kind {
+                ConstraintKind::HorizontalDistance { .. } => DVec2::new(o.x, centre.y),
+                ConstraintKind::VerticalDistance { .. } => DVec2::new(centre.x, o.y),
+                _ => o,
+            },
+            (None, None) => centre,
         };
         for p in &pts {
             if let Some(x) = self.point(*p) {
@@ -2038,11 +2064,22 @@ impl Sketch {
         if splines.is_empty() {
             return Vec::new();
         }
-        // (A constraint on the spline itself, a Tangent at its end, may hold its handles too.)
-        let constrained: HashSet<EntityId> = self.constraints().flat_map(|c| c.kind.entities()).collect();
-        let held = |id: &EntityId| constrained.contains(id) || handles.iter().any(|(h, _)| matches!(*h, DragHandle::Point(p) | DragHandle::Entity { id: p, .. } if p == *id));
-        splines.into_iter().filter(|&(id, h0, h1)| {
-            !constrained.contains(&id) && !held(&h0) && !held(&h1) && !self.handle_arms(id).iter().flatten().any(held)
+        // (A constraint on the spline itself, a Tangent at its end, may hold its handles too; a COINCIDENT of its own
+        // points doesn't: live's spline tool adds them, drag16-sk-spline-end.)
+        let dragged = |id: &EntityId| handles.iter().any(|(h, _)| matches!(*h, DragHandle::Point(p) | DragHandle::Entity { id: p, .. } if p == *id));
+        splines.into_iter().filter(|&(id, ..)| {
+            let mut own: HashSet<EntityId> = self.entity(id).map(|e| e.point_refs()).unwrap_or_default().into_iter().collect();
+            own.insert(id);
+            let arms: Vec<EntityId> = self.handle_arms(id).into_iter().flatten().collect();
+            own.extend(arms.iter().flat_map(|a| self.entity(*a).map(|e| e.point_refs()).unwrap_or_default()));
+            own.extend(arms.iter().copied());
+            let Some(Geometry::FitSpline { handles: Some((h0, h1)), .. }) = self.entity(id).map(|e| &e.geometry) else { return false };
+            let mine = [id, *h0, *h1].into_iter().chain(arms.iter().copied()).collect::<HashSet<_>>();
+            !mine.iter().any(dragged)
+                && !self.constraints().any(|c| {
+                    let es = c.kind.entities();
+                    es.iter().any(|e| mine.contains(e)) && !(matches!(c.kind, ConstraintKind::Coincident { .. }) && es.iter().all(|e| own.contains(e)))
+                })
         }).filter_map(|(id, ..)| Some((id, self.fit_spline_end_derivatives(id)?))).collect()
     }
 
@@ -2182,13 +2219,28 @@ impl Sketch {
             }
             best = Some(r);
         }
-        match best {
-            Some(r) => r,
-            None => {
-                *self = start;
-                report
+        if let Some(r) = best {
+            return r;
+        }
+        // A point whose constraints hold it on one axis follows the pointer along the other (live
+        // skdim18-drag-defined-vs-free: a rectangle on the origin with its width 30, its corner dragged to (40, 30),
+        // the height follows to 30).
+        if let [(DragHandle::Point(p), t)] = handles {
+            let plain = SolveOptions { analyze: false, max_iterations: 8, unheld: opts.unheld.clone(), ..SolveOptions::default() };
+            let follow = [(0u8, t.x), (1, t.y)].into_iter().filter_map(|(comp, value)| {
+                let mut s = start.clone();
+                let target = [DragTarget::Coord { point: *p, comp, value }];
+                let r = run(&mut s, &plain, &target);
+                let at = s.point(*p)?;
+                (r.drag_solved && s.targets_met(&target) && s.collapsed_lines(&start).is_empty()).then_some((s, r, (at - *t).length()))
+            });
+            if let Some((s, r, _)) = follow.min_by(|a, b| a.2.total_cmp(&b.2)) {
+                *self = s;
+                return r;
             }
         }
+        *self = start;
+        report
     }
 
     /// A point drag as live places the curve it belongs to (live2 sketch-drags 11-17), as more handles: an arc's end

@@ -2964,6 +2964,58 @@ fn an_open_sketchs_state_follows_its_constraints(cx: &mut TestAppContext) {
     free(cx, "the Fix deleted");
 }
 
+/// Live skdim18-rect-overdefine-third: a rectangle from the Origin, its width 30 and height 20 typed; a third length on
+/// its top edge opens its box with "30 mm", the dimension without a value (driven); 30 Enter can't be solved: "Sketch
+/// could not be solved.", the feature red, the box closed; mod+Z clears it (redo on), the third length kept without a
+/// value.
+#[gpui::test]
+fn a_redundant_third_length_can_not_be_solved_and_undo_clears_it(cx: &mut TestAppContext) {
+    use noshape_model::display::FeatureStatus;
+    let (window, view) = sketch_with(cx, "dim-overdefine", Tool::CornerRect);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x * 1e-3, y * 1e-3)); (p.x, p.y) };
+    let (o, c) = (at(cx, 0.0, 0.0), at(cx, 30.15, 20.14));
+    click(cx, window, &view, o);
+    click(cx, window, &view, c);
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    let input = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).dim_input.as_ref().map(|(_, st, _)| st.read(cx).value().to_string()));
+    let dims = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let mut v: Vec<(bool, i64)> = d.sketch.constraints().filter(|c| c.kind.is_dimension()).map(|c| (c.driving, (c.kind.value().unwrap_or(0.0) * 1e6).round() as i64)).collect();
+        v.sort();
+        v
+    });
+    let settle = |cx: &mut TestAppContext| { draw(cx, window); wait_until(cx, window, |cx| !view.read(cx).ui_busy()); };
+    let place = |cx: &mut TestAppContext, pick: (f64, f64), spot: (f64, f64)| {
+        let (p, q) = (at(cx, pick.0, pick.1), at(cx, spot.0, spot.1));
+        click(cx, window, &view, p);
+        click(cx, window, &view, q);
+    };
+    place(cx, (15.0, 0.0), (15.0, -8.0));
+    keys(cx, window, &["3", "0", "enter"]);
+    settle(cx);
+    place(cx, (30.0, 10.0), (38.0, 10.0));
+    keys(cx, window, &["2", "0", "enter"]);
+    settle(cx);
+    assert_eq!(dims(cx), [(true, 20_000), (true, 30_000)], "width and height");
+    place(cx, (15.0, 20.0), (15.0, 28.0));
+    assert_eq!(input(cx).as_deref(), Some("30 mm"), "the third length's box");
+    assert!(dims(cx).iter().filter(|d| !d.0).count() == 1, "the third without a value: {:?}", dims(cx));
+    keys(cx, window, &["3", "0", "enter"]);
+    settle(cx);
+    let row = |cx: &mut TestAppContext| cx.update(|cx| { let v = view.read(cx); v.display.feature_state(v.sketch.as_ref().unwrap().feature).map(|s| s.status) });
+    let bubble = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).message.as_ref().map(|m| m.1.clone()));
+    assert_eq!((bubble(cx).as_deref(), row(cx), input(cx)), (Some("Sketch could not be solved."), Some(FeatureStatus::Error), None), "over-defined");
+    assert!(dims(cx).iter().all(|d| d.0), "the 30 taken: {:?}", dims(cx));
+    keys(cx, window, &["secondary-z"]);
+    settle(cx);
+    let redo = cx.update(|cx| view.read(cx).draft_history_state().1);
+    assert_eq!((bubble(cx), row(cx), redo), (None, Some(FeatureStatus::Ok), true), "mod+Z clears the error, redo on");
+    assert_eq!(dims(cx).iter().filter(|d| !d.0).count(), 1, "the third kept without a value: {:?}", dims(cx));
+    assert_eq!(dims(cx).len(), 3);
+}
+
 /// Parity sketch.md 7.3: the Dimension tool's pick and placement clicks open
 /// the value box, which takes the typed value from the first key; Enter
 /// applies it.
@@ -2977,6 +3029,191 @@ fn dimension_tool_click_click_type_enter(cx: &mut TestAppContext) {
     keys(cx, window, &["2", "5", "enter"]);
     assert!(near(&dimensions(cx, &view), &[0.025]), "{:?}", dimensions(cx, &view));
     assert!(cx.update(|cx| view.read(cx).dim_input.is_none()));
+}
+
+/// Live skdim18-typed-divide-zero / -typed-angle-unit-on-length: "30/0" or "30 deg" Enter in a new length's box is
+/// refused: the box stays with the text, all of it selected, invalid (pink), no message; the value stays measured.
+#[gpui::test]
+fn a_division_by_zero_or_an_angle_on_a_length_is_refused_in_the_box(cx: &mut TestAppContext) {
+    for (i, typed) in [["3", "0", "/", "0"], ["3", "0", "space", "d"]].iter().enumerate() {
+        let (window, view) = line_then_dimension_tool(cx, &format!("dim-refused-{i}"));
+        click(cx, window, &view, (570., 380.));
+        click(cx, window, &view, (570., 330.));
+        let measured = dimensions(cx, &view);
+        let mut ks: Vec<&str> = typed.to_vec();
+        if i == 1 {
+            ks.extend(["e", "g"]);
+        }
+        ks.push("enter");
+        keys(cx, window, &ks);
+        let got = cx.update(|cx| {
+            let v = view.read(cx);
+            (v.dim_input.as_ref().map(|(_, st, _)| { let s = st.read(cx); (s.value().to_string(), s.selected_range()) }), v.ui.dim_invalid, v.message.clone())
+        });
+        let text = if i == 0 { "30/0" } else { "30 deg" };
+        assert_eq!(got, (Some((text.to_string(), 0..text.len())), true, None), "{text}: refused, the box open");
+        assert_eq!(dimensions(cx, &view), measured, "{text}: the value stays");
+        close_windows(cx);
+    }
+}
+
+/// Live skdim18-dblclick-click-away: a length's label reopened (double-click, the Select tool), 45 typed, then a click
+/// on empty space commits 45 (the line 45 long), the box closed. A new box under the Dimension tool doesn't take a
+/// click away (live sketch-edit-feel-1122: only Enter applies it).
+#[gpui::test]
+fn a_reopened_dimension_takes_its_typed_value_on_a_click_away(cx: &mut TestAppContext) {
+    let (window, view) = line_then_dimension_tool(cx, "dim-click-away");
+    click(cx, window, &view, (570., 380.));
+    click(cx, window, &view, (570., 330.));
+    let measured = dimensions(cx, &view);
+    keys(cx, window, &["4", "1"]);
+    click(cx, window, &view, (300., 200.));
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_some()) && near(&dimensions(cx, &view), &measured), "a new box: nothing applied: {:?}", dimensions(cx, &view));
+    keys(cx, window, &["escape", "escape", "escape"]);
+    let tool = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.tool));
+    assert_eq!(tool, Some(Tool::Select));
+    let cid = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find(|c| c.value().is_some()).unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_dim_edit(cid, w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["4", "5"]);
+    click(cx, window, &view, (300., 200.));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "the box closed");
+    assert!(near(&dimensions(cx, &view), &[0.045]), "45 taken: {:?}", dimensions(cx, &view));
+}
+
+/// Live skdim18-angle-text-drag-quadrant / -diameter-text-drag-around: a dimension's text dragged (an angle's behind
+/// its vertex, a diameter's round to the lower left) keeps its value and type and moves no geometry; held and
+/// released read the same.
+#[gpui::test]
+fn a_dimensions_text_dragged_keeps_its_value_type_and_geometry(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dim-text-drag", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x * 1e-3, y * 1e-3)); (p.x, p.y) };
+    let settle = |cx: &mut TestAppContext| { draw(cx, window); wait_until(cx, window, |cx| !view.read(cx).ui_busy()); };
+    for (a, b) in [((0.0, 0.0), (30.0, 0.0)), ((0.0, 0.0), (20.0, 20.0))] {
+        if cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|s| s.tool != Tool::Line)) {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+        }
+        let (p, q) = (at(cx, a.0, a.1), at(cx, b.0, b.1));
+        click(cx, window, &view, p);
+        click(cx, window, &view, q);
+        keys(cx, window, &["escape"]);
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Circle, w, cx))).unwrap();
+    let (c, r) = (at(cx, 60.0, 10.0), at(cx, 68.0, 10.0));
+    click(cx, window, &view, c);
+    click(cx, window, &view, r);
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    for (picks, typed) in [(vec![(20.0, 0.0), (14.0, 14.0), (15.0, 6.0)], ["4", "0"]), (vec![(60.0, 18.0), (75.0, 25.0)], ["1", "6"])] {
+        for (x, y) in picks {
+            let p = at(cx, x, y);
+            click(cx, window, &view, p);
+        }
+        keys(cx, window, &[typed[0], typed[1], "enter"]);
+        settle(cx);
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    settle(cx);
+    let state = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| {
+        let s = view.read(cx).ui_state(w, cx);
+        (s["sketch"]["dimensions"].clone(), s["sketch"]["geometry"].clone())
+    }).unwrap();
+    let before = state(cx);
+    let kinds: Vec<String> = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().filter(|c| c.kind.is_dimension()).map(|c| format!("{:?}", c.kind).split(' ').next().unwrap_or("").to_string()).collect());
+    assert_eq!(kinds, ["Angle", "Diameter"], "{before:?}");
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
+        draw(cx, window);
+    };
+    for (text, to) in [("40°", (-12.0, -8.0)), ("Ø16", (45.0, -5.0))] {
+        let label = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).dimension_label_at(text, cx)).map(|(x, y)| DVec2::new(f64::from(x), f64::from(y)));
+        let from = label(cx).expect("the label shown");
+        let to = { let p = at(cx, to.0, to.1); DVec2::new(p.0, p.1) };
+        send(cx, ViewportEvent::PointerMove { position: from, modifiers: Modifiers::default() });
+        send(cx, ViewportEvent::ToolDown { position: from, modifiers: Modifiers::default(), click_count: 1 });
+        for k in 1..=6 {
+            send(cx, ViewportEvent::ToolDrag { position: from + (to - from) * (k as f64 / 6.0) });
+        }
+        assert_eq!(state(cx), before, "{text} held: value, type and geometry kept");
+        send(cx, ViewportEvent::ToolUp { position: to, modifiers: Modifiers::default() });
+        settle(cx);
+        assert_eq!(state(cx), before, "{text} released: as held");
+        let moved = label(cx).expect("the label still shown");
+        assert!((moved - from).length() > 30.0, "{text}'s label moved: {from:?} -> {moved:?} (to {to:?})");
+    }
+}
+
+/// Live skdim18-delete-horizontal-glyph: with Show constraints ticked, Delete on a line's Horizontal glyph removes only
+/// that constraint (the line stays), and its end then drags freely to (45, 20).
+#[gpui::test]
+fn delete_on_a_horizontal_glyph_removes_only_the_constraint(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-delete", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x * 1e-3, y * 1e-3)); (p.x, p.y) };
+    let (a, b) = (at(cx, 10.0, 10.0), at(cx, 40.0, 10.0));
+    click(cx, window, &view, a);
+    click(cx, window, &view, b);
+    keys(cx, window, &["escape", "escape"]);
+    let horizontal = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Horizontal { .. })).map(|c| c.id));
+    let cid = horizontal(cx).expect("Horizontal inferred");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let glyph = cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().find(|g| g.0 == cid).map(|g| (f64::from(g.2) + 10.0, f64::from(g.3) + 10.0))).expect("the Horizontal glyph shown");
+    // The glyph tile takes the press itself: window events (as a person's pointer).
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let position = gpui_kit::point(origin.x + px(glyph.0 as f32), origin.y + px(glyph.1 as f32));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(position, None, Modifiers::default());
+    draw(cx, window);
+    let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+    cx.update_window(window, |_, w, cx| {
+        w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false }), cx);
+        w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 }), cx);
+    })
+    .unwrap();
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selected_constraints.clone()), [cid], "the glyph selected");
+    keys(cx, window, &["delete"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(horizontal(cx), None, "the Horizontal deleted");
+    let lines = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count());
+    assert_eq!(lines, 1, "the line stays");
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().set_show_constraints(false)));
+    let ends = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        d.sketch.entities().find_map(|e| match d.sketch.curve(e.id) { Some(noshape_sketch::Curve2::Line { a, b }) => Some((a, b)), _ => None }).unwrap()
+    });
+    let before = ends(cx);
+    // (A click lands on the pixel nearest its point: the line's start is where (10, 10)'s pixel put it.)
+    let off = before.0 - DVec2::new(0.01, 0.01);
+    let to = at(cx, 45.0, 20.0);
+    drag(cx, window, &view, b, to, 6);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let end = ends(cx);
+    assert!((end.0 - before.0).length() < 1e-6, "the start stays: {end:?}");
+    assert!((end.1 - off - DVec2::new(0.045, 0.02)).length() < 2e-4, "the end at (45, 20): {end:?}");
+}
+
+/// Live skdim18-point-line-order s31-37: a new dimension's box left open and blurred by a click away takes no keys
+/// (typed digits and Enter do nothing); the next Esc ends the Dimension tool, the box going with it, the dimension kept
+/// at its measured value.
+#[gpui::test]
+fn esc_after_a_click_away_from_a_new_box_ends_the_dimension_tool(cx: &mut TestAppContext) {
+    let (window, view) = line_then_dimension_tool(cx, "dim-blurred-esc");
+    click(cx, window, &view, (570., 380.));
+    click(cx, window, &view, (570., 330.));
+    let measured = dimensions(cx, &view);
+    click(cx, window, &view, (300., 200.));
+    keys(cx, window, &["1", "4", "enter"]);
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_some()) && near(&dimensions(cx, &view), &measured), "blurred: nothing typed or applied");
+    keys(cx, window, &["escape"]);
+    let tool = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.tool));
+    assert_eq!(tool, Some(Tool::Select), "one Esc ends the tool");
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_none()) && near(&dimensions(cx, &view), &measured), "the box gone, the dimension kept: {:?}", dimensions(cx, &view));
 }
 
 /// Parity sketch.md 7.16a: Esc on an untouched new box closes it at once and the dimension keeps its measured value.
@@ -10897,6 +11134,30 @@ fn a_bracket_drawn_step_by_step_as_live(cx: &mut TestAppContext) {
     clicks(cx, &[p]);
     assert!(cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entity(left).is_none()), "the middle edge trimmed away");
     assert_eq!(solved(cx), (true, 3), "outline with two holes, and the holes");
+}
+
+/// Live sketch-slot-on-spline s12: a slot on a spline reads 9 COINCIDENT (the spline's 3, the caps' 6); its offset
+/// sides end on the caps' points, no end points of their own.
+#[gpui::test]
+fn a_slot_on_a_spline_reads_lives_coincidents(cx: &mut TestAppContext) {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let (window, view) = sketch_with(cx, "slot-on-spline", Tool::Spline);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| on_screen(cx, &view, mm(x, y));
+    for (x, y) in [(0.0, 0.0), (30.0, 20.0), (60.0, 0.0)] {
+        let p = at(cx, x, y);
+        click(cx, window, &view, (p.x, p.y));
+    }
+    keys(cx, window, &["enter", "escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Slot, w, cx))).unwrap();
+    for (x, y) in [(30.0, 20.0), (30.0, 24.0)] {
+        let p = at(cx, x, y);
+        click(cx, window, &view, (p.x, p.y));
+    }
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let constraints: Vec<String> = state["sketch"]["constraints"].as_array().into_iter().flatten().filter_map(|c| c.as_str().map(str::to_string)).collect();
+    let count = |k: &str| constraints.iter().filter(|c| *c == k).count();
+    assert_eq!((count("COINCIDENT"), count("TANGENT"), count("OFFSET")), (9, 4, 3), "{constraints:?}");
 }
 
 /// Live 2187: a spline's end handle arm is one entity: a click on it selects the arm alone (not the spline) and the

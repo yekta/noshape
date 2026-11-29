@@ -1136,6 +1136,86 @@ fn a_sketchs_first_dimension_scales_all_of_it() {
     }
 }
 
+/// Live skdim18-typed-variable-expr: a corner rectangle (59.923,0)-(89.823,20.381), its corner on the x axis
+/// (Horizontal to the origin); its width 29.9 -> 60 (`#width * 2`), the sketch's first dimension, scales it ×2.0067
+/// about the origin: (120.246,0)-(180.246,40.898).
+#[test]
+fn a_sketchs_first_length_scales_it_about_the_origin_it_is_tied_to() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.entity_mut(origin).unwrap().external = true;
+    let (x0, x1, y1) = (59.9227, 89.8228, 20.3807);
+    let p: Vec<EntityId> = [v(x0, 0.0), v(x1, 0.0), v(x1, y1), v(x0, y1)].iter().map(|q| sk.add_point(*q)).collect();
+    let l: Vec<EntityId> = (0..4).map(|i| sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap()).collect();
+    sk.add_constraint(ConstraintKind::Horizontal { a: l[0], b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Parallel { a: l[0], b: l[2] }).unwrap();
+    sk.add_constraint(ConstraintKind::Parallel { a: l[1], b: l[3] }).unwrap();
+    sk.add_constraint(ConstraintKind::Perpendicular { a: l[0], b: l[1] }).unwrap();
+    sk.add_constraint(ConstraintKind::Horizontal { a: p[0], b: Some(origin) }).unwrap();
+    let d = sk.add_constraint(ConstraintKind::Length { curve: l[0], value: x1 - x0 }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 60.0).unwrap();
+    assert!(sk.scale_for_edit(d));
+    assert!(sk.solve_with(&sk.dimension_edit_options(d)).is_solved());
+    for (q, want) in p.iter().zip([v(120.246, 0.0), v(180.246, 0.0), v(180.246, 40.8977), v(120.246, 40.8977)]) {
+        assert!((sk.point(*q).unwrap() - want).length() < 2e-3, "{:?}, live {want:?}", sk.point(*q).unwrap());
+    }
+}
+
+/// Live skdim18-point-origin-previews: a free line's end dimensioned to the origin horizontally, 9.978 -> 12, the
+/// sketch's first dimension: the line scales ×1.2027 about the origin's x and its own middle height.
+#[test]
+fn a_sketchs_first_horizontal_distance_to_the_origin_scales_it() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.entity_mut(origin).unwrap().external = true;
+    let (a, b) = (sk.add_point(v(9.9777, 10.5301)), sk.add_point(v(39.9344, 25.2819)));
+    sk.add_line_between(a, b).unwrap();
+    let d = sk.add_constraint(ConstraintKind::HorizontalDistance { a, b: origin, value: 9.9777 }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 12.0).unwrap();
+    assert!(sk.scale_for_edit(d));
+    assert!(sk.solve_with(&sk.dimension_edit_options(d)).is_solved());
+    for (q, want) in [(a, v(12.0, 9.0351)), (b, v(48.0286, 26.7769))] {
+        assert!((sk.point(q).unwrap() - want).length() < 2e-3, "{:?}, live {want:?}", sk.point(q).unwrap());
+    }
+}
+
+/// Live skdim18-arc-and-circle-kinds: a 3-point arc on the x axis (its ends Horizontal to the origin, its centre their
+/// midpoint) and a free circle; the arc's radius 9.913 -> 12, the sketch's first dimension, scales both ×1.2105 about
+/// the origin. A fillet's radius scales nothing (live SK5).
+#[test]
+fn a_sketchs_first_radius_scales_all_of_it() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.entity_mut(origin).unwrap().external = true;
+    let arc = sk.add_arc(v(20.1017, 0.0), v(30.0148, 0.0), v(10.1885, 0.0));
+    let Some(Geometry::Arc { center, start, end }) = sk.entity(arc).map(|e| e.geometry.clone()) else { panic!() };
+    for p in [start, end] {
+        sk.add_constraint(ConstraintKind::Horizontal { a: p, b: Some(origin) }).unwrap();
+    }
+    sk.add_constraint(ConstraintKind::MidpointOf { point: center, a: start, b: end }).unwrap();
+    let circle = sk.add_circle(v(50.1165, 5.0943), 6.058);
+    let d = sk.add_constraint(ConstraintKind::Radius { curve: arc, value: 9.9131 }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 12.0).unwrap();
+    assert!(sk.scale_for_edit(d));
+    assert!(sk.solve_with(&sk.dimension_edit_options(d)).is_solved());
+    for (p, want) in [(center, v(24.3333, 0.0)), (start, v(36.3333, 0.0)), (end, v(12.3333, 0.0))] {
+        assert!((sk.point(p).unwrap() - want).length() < 2e-3, "{:?}, live {want:?}", sk.point(p).unwrap());
+    }
+    let Some(Geometry::Circle { center: c, radius }) = sk.entity(circle).map(|e| e.geometry.clone()) else { panic!() };
+    assert!((sk.point(c).unwrap() - v(60.6667, 6.1667)).length() < 2e-3 && (radius - 7.3333).abs() < 2e-3, "{:?} r {radius}", sk.point(c));
+
+    let mut sk = Sketch::new();
+    let l = sk.add_line(v(0.0, 0.0), v(20.0, 0.0));
+    let fillet = sk.add_arc(v(20.0, 5.0), v(20.0, 0.0), v(25.0, 5.0));
+    sk.add_constraint(ConstraintKind::Tangent { a: l, b: fillet }).unwrap();
+    let d = sk.add_constraint(ConstraintKind::Radius { curve: fillet, value: 5.0 }).unwrap();
+    sk.set_dimension_value(d, 8.0).unwrap();
+    assert!(!sk.scale_for_edit(d), "a fillet's radius scales nothing");
+}
+
 /// Live (coincident.json, 11-17): a circle or ellipse made coincident with a point that can't move (a model vertex, a
 /// Fixed point) translates the shortest way with its size kept; with a free point the point moves onto it (the
 /// regeneration's solve).
@@ -1267,4 +1347,26 @@ fn a_spline_keeps_its_end_derivatives_through_a_point_drag() {
         assert!((sk.point(p).unwrap() - to).length() < 1e-9, "point {k} on the pointer");
         assert!((after.0 - before.0).length() < 1e-9 && (after.1 - before.1).length() < 1e-9, "point {k}: {before:?} -> {after:?}");
     }
+}
+
+/// Live skdim18-drag-defined-vs-free: a corner rectangle on the origin with only its width 30, its top-right corner
+/// dragged to (40, 30): the width holds, the height follows the pointer to 30.
+#[test]
+fn a_corner_held_on_one_axis_follows_the_pointer_on_the_other() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.entity_mut(origin).unwrap().external = true;
+    let r = sk.corner_rectangle(v(0.0, 0.0), v(30.0, 20.2294));
+    let at = |sk: &Sketch, q: DVec2| r.points.iter().copied().find(|p| (sk.point(*p).unwrap() - q).length() < 1e-9).unwrap();
+    let (p0, p2) = (at(&sk, v(0.0, 0.0)), at(&sk, v(30.0, 20.2294)));
+    sk.add_constraint(ConstraintKind::Coincident { a: p0, b: origin }).unwrap();
+    sk.add_constraint(ConstraintKind::Length { curve: r.curves[0], value: 30.0 }).unwrap();
+    assert!(sk.solve().is_solved());
+    let from = sk.point(p2).unwrap();
+    sk.begin_drag(&[(DragHandle::Point(p2), from)]);
+    for k in 1..=4 {
+        assert!(sk.drag(&[(DragHandle::Point(p2), from + (v(40.0, 30.0) - from) * (k as f64 / 4.0))]).drag_solved, "step {k}");
+    }
+    assert!((sk.point(p2).unwrap() - v(30.0, 30.0)).length() < 1e-6, "the corner at (30, 30): {:?}", sk.point(p2));
+    assert!(sk.point(p0).unwrap().length() < 1e-9, "the origin corner stays");
 }

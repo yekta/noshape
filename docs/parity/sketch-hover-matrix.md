@@ -13,15 +13,15 @@ live/REQUESTS.md).
 | point | = | = | = | = | = | = | = | = |
 | used curve | = | = | = | = | = | = | = | = |
 | construction | = | = | = | = | = | = | = | = |
-| text | = | = | = | = | = | = | ? | = |
-| dimension | = | = | = | = | = | = | = | ? |
+| text | = | = | = | = | = | = | = | = |
+| dimension | = | = | = | = | = | = | = | = |
 | constraint glyph | = | = | = | = | = | = | = | = |
 | region | = | = | = | = | = | = | = | = |
 
-Score (11-28 19:xx UTC, after live batch 12): 86 =, 2 ?, 0 ✗, 0 L of 88 (09:3x: 48 =, 40 L). "multi-selected" is
-hovered with another entity selected (live's `-hovered-other-selected`; batch 12: two selected, one hovered). The two `?`:
-text over-defined (live #cc0c0c; ours goes through `sketch_color`'s Over like every curve, no cell yet) and a dimension
-in a sketch on a face (live: as on a plane; our labels don't depend on the plane, no cell yet).
+Score (11-29 09:25 UTC): 88 =, 0 ?, 0 ✗, 0 L of 88 (11-28 19:xx: 86 =, 2 ?). "multi-selected" is hovered with another entity
+selected (live's `-hovered-other-selected`; batch 12: two selected, one hovered). The last two cells: text over-defined
+(`sk_text_over_defined`: its glyph outlines take the box's Over state in regen, #cd0000 against live's #cc0c0c) and a
+dimension in a sketch on a face (`sk_a_dimension_on_a_face_is_gold_as_on_a_plane`).
 
 ## Live sources
 - live/psui/hover-matrix-1121/index.md batch 2 (sk/*: point, line, line midpoint, arc, region × none / hovered / selected /
@@ -62,6 +62,5 @@ in a sketch on a face (live: as on a plane; our labels don't depend on the plane
   #fcda7f, #fab601, conflict #d66e74 / #aa252d / #bd3039 with white icons, external blues).
 
 ## Next
-1. Cells for the two `?` (text over-defined, a dimension on a face).
-2. Live's used band middle reads #ecba80 / #ec9f11 (the state colour at ~92 % over the black curve); ours keeps a
+1. Live's used band middle reads #ecba80 / #ec9f11 (the state colour at ~92 % over the black curve); ours keeps a
    selected curve's 78 % middle (within the cells' tolerance).

@@ -149,7 +149,7 @@ pub fn ops() -> Vec<Op> {
                 req("entities", json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 2 }), "One or two sketch entity ids (`entity:…`) or `origin`."),
                 opt("value", json!({ "type": ["string", "number"] }), "Value or expression. Without it the dimension keeps the measured value, as when the Dimension tool's value box is accepted unchanged. A distance is no coordinate: as in Onshape a negative value flips the geometry to the other side of its reference, a positive one keeps the side it is on."),
                 opt("kind", json!({ "type": "string", "enum": ["auto", "distance", "horizontal_distance", "vertical_distance", "length", "radius", "diameter", "angle", "arc_angle", "centerline"] }), "Dimension kind (default auto)."),
-                opt("mode", json!({ "type": "string", "enum": ["center", "minimum", "maximum"] }), "Distance to a circle/arc measured to its center (default), nearest or farthest point."),
+                opt("mode", json!({ "type": "string", "enum": ["center", "minimum", "maximum", "near_far"] }), "Distance to a circle/arc measured to its center (default), nearest or farthest point; between two circles near_far measures from the first's nearest point to the second's farthest."),
                 opt("label", point.clone(), "Label position in sketch coordinates (also picks the auto kind: above/below two points gives a horizontal distance, beside them a vertical one; between two lines, the quadrant an angle measures)."),
             ],
             mutates: true,
@@ -1036,6 +1036,10 @@ fn dimension_kind(kind: &str, ids: &[EntityId], mode: DistanceMode, data: &Sketc
         }
         "distance" => {
             let (a, b) = two()?;
+            let circular = |e: EntityId| data.sketch.kind(e).is_some_and(|k| k.is_circular());
+            if mode == DistanceMode::NearFar && !(circular(a) && circular(b)) {
+                return Err(OpError::param("mode", "near_far measures between two circles or arcs"));
+            }
             ConstraintKind::Distance { a, b, value: 0.0, mode }
         }
         "centerline" => {
@@ -1111,7 +1115,8 @@ fn dimension(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         None | Some("center") => DistanceMode::Center,
         Some("minimum") => DistanceMode::Minimum,
         Some("maximum") => DistanceMode::Maximum,
-        Some(_) => return Err(OpError::param("mode", "center, minimum or maximum")),
+        Some("near_far") => DistanceMode::NearFar,
+        Some(_) => return Err(OpError::param("mode", "center, minimum, maximum or near_far")),
     };
     let label = match a.get("label") {
         Some(l) => Some(point_value(l, &units).map_err(|e| e.with_param("label"))?),

@@ -2834,14 +2834,31 @@ fn sk_a_dimension_line_is_lives_gold_hovered_and_selected(cx: &mut TestAppContex
     let Some(_gpu) = gpu_pointer() else { return };
     let m = matrix_studio(cx, "dimension-line-hover");
     m.edit_sketch(cx);
-    let p = m.screen(cx, SK_LINE);
+    dimension_line_cell(cx, &m, SK_LINE, glam::DVec2::new(0.075, -0.012));
+}
+
+/// Live sketch-hover-face: a dimension in a sketch on a face looks as on a plane (the face doesn't light round it).
+#[gpui::test]
+fn sk_a_dimension_on_a_face_is_gold_as_on_a_plane(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = b12_studio(cx, "dimension-on-a-face", true, |call| {
+        b12_draw(call, serde_json::json!([{ "tool": "line", "points": [[5, 8], [35, 8]] }]));
+    });
+    dimension_line_cell(cx, &m, [20., 8., 20.], glam::DVec2::new(0.02, 0.016));
+}
+
+/// The line under `line_at` given a length dimension placed at `place` (sketch metres), its dimension line's core read
+/// at rest, hovered, selected and both (live #000 / #9c7611 / #6f5610 / #6f5610), and an extension line hovered.
+fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], place: glam::DVec2) {
+    let z = line_at[2];
+    let p = m.screen(cx, line_at);
     m.pointer.move_to(cx, &m.view, p);
     let line = cx.update(|cx| m.view.read(cx).sketch.as_ref().and_then(|ed| ed.hover)).expect("the line under the pointer");
     m.park(cx);
     cx.update_window(m.window, |_, w, cx| {
         m.view.update(cx, |v, cx| {
             v.with_sketch(cx, |_, data| {
-                crate::sketch_mode::add_dimension(data, noshape_sketch::ConstraintKind::Length { curve: line, value: 0.03 }, Some(glam::DVec2::new(0.075, -0.012)), None)
+                crate::sketch_mode::add_dimension(data, noshape_sketch::ConstraintKind::Length { curve: line, value: 0.03 }, Some(place), None)
             });
             v.regen_sync(w, cx);
         })
@@ -2857,15 +2874,15 @@ fn sk_a_dimension_line_is_lives_gold_hovered_and_selected(cx: &mut TestAppContex
     });
     let seg = segs.iter().filter(|s| (s[1] - s[0]).x.abs() > 4.0 * (s[1] - s[0]).y.abs()).max_by(|a, b| (a[1] - a[0]).length().total_cmp(&(b[1] - b[0]).length())).copied().unwrap_or_else(|| panic!("the dimension line: {segs:?}"));
     let mid = (seg[0] + (seg[1] - seg[0]) * 0.25) * 1000.0;
-    let at = m.screen(cx, [mid.x, mid.y, 0.]);
+    let at = m.screen(cx, [mid.x, mid.y, z]);
     let before = darkest(&m.crop(cx, at), 3.0);
-    approach(cx, &m, at);
+    approach(cx, m, at);
     let hovered = darkest(&m.crop(cx, at), 3.0);
     assert!(cx.update(|cx| m.view.read(cx).sketch.as_ref().is_some_and(|ed| ed.hover_constraint.is_some())), "the dimension hovered");
     m.pointer.click(cx, &m.view, at);
     m.park(cx);
     let selected = darkest(&m.crop(cx, at), 3.0);
-    approach(cx, &m, at);
+    approach(cx, m, at);
     let both = darkest(&m.crop(cx, at), 3.0);
     // An extension line lights it too (live DE-N #aa8b38).
     cx.update_window(m.window, |_, _, cx| {
@@ -2880,8 +2897,8 @@ fn sk_a_dimension_line_is_lives_gold_hovered_and_selected(cx: &mut TestAppContex
     m.park(cx);
     let ext = segs.iter().filter(|s| (s[1] - s[0]).y.abs() > 4.0 * (s[1] - s[0]).x.abs()).max_by(|a, b| (a[1] - a[0]).length().total_cmp(&(b[1] - b[0]).length())).copied().expect("an extension line");
     let e = (ext[0] + (ext[1] - ext[0]) * 0.6) * 1000.0;
-    let at_ext = m.screen(cx, [e.x, e.y, 0.]);
-    approach(cx, &m, at_ext);
+    let at_ext = m.screen(cx, [e.x, e.y, z]);
+    approach(cx, m, at_ext);
     let ext_lit = darkest(&m.crop(cx, at_ext), 3.0);
     let ext_hovered = cx.update(|cx| m.view.read(cx).sketch.as_ref().and_then(|ed| ed.hover_constraint));
     let got = [before, hovered, selected, both];
@@ -4177,6 +4194,23 @@ fn sk_construction_over_defined(cx: &mut TestAppContext) {
     let (m, p) = b12_over(cx, "b12-construction-over", true, false, true);
     let c = m.crop(cx, p);
     assert!(near_centre(&c, 12.0).any(|c| c.iter().all(|&v| v < 90)) && !shows(&c, 0xcd0000, 12.0), "{:02x?}", near_centre(&c, 2.0).collect::<Vec<_>>());
+}
+
+/// Live sketch-hover-over-c: a Fixed text dimensioned 80 to the Origin is over-defined, its strokes red #cc0c0c.
+#[gpui::test]
+fn sk_text_over_defined(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = b12_studio(cx, "b12-text-over", false, |call| {
+        let r = call("sketch_text", serde_json::json!({ "sketch": "Sketch 2", "text": "HH", "corner": [60, 2], "height": "8 mm" }));
+        let made = r["created"].as_array().cloned().unwrap_or_default();
+        let id = |point: bool| made.iter().filter(|e| (e["type"] == "point") == point).map(|e| e["id"].clone()).collect::<Vec<_>>();
+        call("sketch_constrain", serde_json::json!({ "sketch": "Sketch 2", "constraint": "fix", "entities": id(false) }));
+        call("sketch_dimension", serde_json::json!({ "sketch": "Sketch 2", "entities": [id(true)[0].clone(), "origin"], "value": "80 mm" }));
+    });
+    let near = m.screen(cx, [62.6, 5.9, 0.]);
+    let p = seek_by(cx, &m, near, |c| c[0] > 0xa0 && c[1] < 0x50 && c[2] < 0x50);
+    let c = m.crop(cx, p);
+    assert!(shows(&c, 0xcc0c0c, 1.5) && !shows(&c, 0x0404d1, 4.0), "{:02x?}", near_centre(&c, 2.0).collect::<Vec<_>>());
 }
 
 #[gpui::test]

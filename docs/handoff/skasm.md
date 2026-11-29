@@ -1,29 +1,73 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-11-29 01:06 UTC. Read docs/DECISIONS.md
+Updated 2026-11-29 12:25 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
-## NOW (2026-11-29 04:35 UTC): landing d914074453 (drag16 sketch fixes); re-land 9faf8457 queued 03:5x
-- QUEUED 9faf8457 (03:5x): the 02:49 rebase failures re-landed (dimensioned line under a label takes hover+click; a
-  constraint tool's first pick lights the sketch; TangentArc start-selection reverted). ps-ui lib 570/0 on the Mac
-  with `--skip hover_matrix` (the hover_matrix GPU tests park the pointer on empty space = 15 s pick timeout each:
-  30+ min on the Mac, not hung; the land queue runs them on Linux).
-- d914074453 (land10, Mac: sketch all 188 + lib 46, scene lib 288, ps-ui latency 2): psui's drag16 rows (psui's
-  worktree TICKETS lines 12-17, NOT on main yet: when psui's 238264f2 lands, mark them [x] skasm 11-29):
-  - P1 SKETCH-DRAG-ARC-END-COLLAPSES + ARC-CENTRE-OFF-AXIS: the arc's internal equal-radius eq is left out when its
-    centre is MidpointOf its ends (redundant; on a straight chord (sx-ex)(sx+ex-2cx) collapsed the ends together);
-    lives_drag holds a semicircle's centre on an end drag; no release level snap between points level before the drag.
-  - DIA-CIRCLE-RIM-STAYS: a Radius/Diameter-dimensioned circle's rim drag targets its centre (rim through the pointer).
-  - SPLINE-KEEPS-END-TANGENTS: Sketch::drag keeps loose fit splines' end derivatives (handles re-placed).
-  - RECT-CORNER-MOVES-OPPOSITE: drag_levels' level lines propagate through Parallel/Perpendicular.
-  - LINE-LENGTH-END-OFF-CURSOR: a pressed point now goes onto the pointer (drag_grab removed; 1125 never measured a
-    point offset, drag16 shows the jump).
-- NEXT: replay drag16-sk-* (/root/tmp/skasm/sk16.txt, bin/uipr.sh via ~/bin/slot on vibex8) once psui 238264f2 and
-  d914074453 are on main (rep18 at 02:30 was stale: 6/22, 333/398, pre-rebase). Then ASM-MATE-FIRST-PICK-MOVES
-  (TICKETS row on main ~line 92; assembly_ui_state.rs:291 already hides the preview onto a fixed instance / Fastened /
-  editing: check psui's 7 drag16-asm takes against it), then the drag16-asm-* replays.
-- Later: batch 18 (sketch dimensions/constraints, live recording now); mate items (Fillet 2 edge midpoint Z, revolute
-  fillet-arc X sign, spline-face flip checkbox).
+## NOW
+- 11-29 12:25: LAND10 queued (~/tmp/skasm/land10.log): land9 rebased on main after psui 55eb9e97 (var_complete.rs merged clean,
+  app-core var_complete 5/0) + slot-on-spline 9 COINCIDENT (ui_script.rs skips a slot side's end COINCIDENTs; T1 fails without),
+  circle rims per live circle-rim-modes-1129 (DistanceMode::NearFar, circle_mode near/far per circle, 0.5 px tie; ops mode
+  "near_far" + e2e; AGENT_API regenerated), offset T1 offset_keeps_the_picked_curve_selected (live offset-pick-sel-1129 = ours).
+  vibex9 tb50/tb51 green: scene lib, sketch lib 46 + all 192, ops e2e + coverage 12, ps-ui lib 579/0 (skip hover_matrix).
+- Next: rerun skdim18-circle-rims-normal/iso + maker-dimension-to-used replays (vibex8/vibex9 slot) after land; REVOLVE-CONTAINED-
+  ADD-NOTE waits on live (b) retake; then open sketch rows (TICKETS skasm P1/P2). Builds/tests on vibex9 (lead 11-29 11:4x: Mac only
+  for macOS-only runs).
+- 11-29 10:2x: LAND9 queued (log ~/tmp/skasm/land9.log) with everything below; Mac tb47 (model text 14+6) and tb48 (scene lib 290/0,
+  drag T1 fails with the fix off, sketch lib 46/0, spline 20/0) green. TICKETS: 8 stale union-merge duplicate rows dropped.
+  REQUESTS 10:1x offset-pick-sel-1129 (Offset's picked curve selected? lines yes, circle no in the takes). Replay rver (vibex8,
+  ~/tmp/skasm/rver.log, verify1129.txt) still queued behind bool's gate: score, mark rows 76/77/150/235/236/239/240.
+- 11-29 09:56 (landed in land9; was uncommitted):
+  * hover matrix complete 88/88 (doc updated): regen features/sketch.rs gives text glyphs Over when their box is over-defined;
+    cells sk_text_over_defined + sk_a_dimension_on_a_face_is_gold_as_on_a_plane (dimension_line_cell shared), all green on Mac (tb46).
+  * scene sketch_mode.rs tool_up: no drop constraint for a dragged point that didn't move (drag_origin taken at release);
+    T1 a_point_the_drag_cant_move_takes_no_constraint_where_it_is_let_go (tb48 also checks it fails without the fix).
+  * sketch solver.rs loose_spline_ends: own-point COINCIDENTs don't stop the end-derivative keep; scene T1
+    a_drawn_spline_keeps_its_end_derivatives_through_an_end_drag.
+  * TICKETS: 4 drag16 rows [x], arc-centre + spline rows annotated (mark [x] after land + replay).
+  * Background: tb47 (Mac: model-core lib text/sketch + model text), then run tb48 (scene T1s + negative check, sketch spline, scene lib);
+    rver (vibex8: /root/tmp/skasm/rver.log, verify1129.txt takes = rows 76/77/150/235/236/239/240 + circle-rims): mark rows that match.
+  * drag16 sketch replay: 16/20; dimension-text fail is live's import toast (tell the lead).
+
+- 11-29 08:46: mate-pick-1129 settled (screen moves at 2nd pick, REST at ✓; ours does both); live re-records the 7 drag16-asm takes by REST. circle-rims: facing→near, outer→far, centres→centre already ours (scene sketch_mode.rs circle_mode ~9580: decides on the 2nd pick vs the other centre). The tops picks sit exactly on the perpendicular: normal (1 px outside) → far, iso (1.4 px inside) → centre; ours → far for both. No rule from two boundary takes: REQUESTS 11-29 08:46 circle-rim-modes-1129 (angle sweep). Replay both rims takes after rsk16 finishes (still waiting on a vibex8 slot).
+- 11-29 08:36: QUEUED 0823934b (batch 18 part 2). drag16-asm vs ps125: same mate types (Planar/Slider) → lead: newer 11-28 take wins, but ours stays on ps125 until live recheck (REQUESTS 11-29 08:36 mate-pick-1129). Next: skdim18-circle-rims-{normal,iso} (r4 circles at (10,10),(35,10); live: tops 32.768 far rims, facing 17.348 near, outer 32.768 far, centres 25.058). sk16 replay (bw9mghr63, rsk16.log) still waiting for a vibex8 slot. (2026-11-29 08:27 UTC): batch 18 part 2 uncommitted in the worktree; Mac suite tb45 running
+- land12 (86bb2899, batch 18 part 1) QUEUED earlier; check land.sh --status once.
+- UNCOMMITTED (all T1s pass on the Mac; full suite /root/skasm-scratch/bin/tb45.sh -> /root/tmp/skasm/tb45.log,
+  bg task bp2n3e9ko: sketch all + lib, scene lib, app-core var_complete, ps-ui lib --skip hover_matrix). If green:
+  commit + land (touch -c first). Contents:
+  - Dimension text drag (skdim18-angle-text-drag-quadrant, -diameter-text-drag-around; replay already matched):
+    T1 sketch_ui_tests a_dimensions_text_dragged_keeps_its_value_type_and_geometry (angle 40° behind the vertex,
+    Ø16 round to the lower left: value, type, geometry same held and released; label moved).
+  - Constraint vs dimension delete (delete-dimension-frees and delete-line-takes-dims already matched): T1
+    delete_on_a_horizontal_glyph_removes_only_the_constraint (Show constraints on, glyph pressed with WINDOW mouse
+    events: the tile's own on_mouse_down; Delete; end drags to (45,20)). The replay's take can't match: its glyph
+    click is a px click after live-only Show-constraints steps (ours shows no glyph there). Runner `ours_on` would
+    need a constraint_glyph target + glyph shown: not done.
+  - Esc after a click away from a NEW dimension box (box stays blurred, live sketch-edit-feel-1122) ends the
+    Dimension tool and the box together (skdim18-point-line-order s37): sketch.rs canvas_escape (sketch Cancel
+    action + mod.rs canvas Cancel). T1 esc_after_a_click_away_from_a_new_box_ends_the_dimension_tool.
+  - Unit autocomplete after a number: functions only by what follows a SHORTER unit the word starts with ("45 mm" ->
+    mm, max(, min(; "3 cm"/"0.1 ft"/"0.5 rad" -> unit alone; fits all 16 live states; "1abc" now no list).
+    app-core var_complete.rs + tests.
+  - scale_for_edit: HorizontalDistance/VerticalDistance too; the edited dimension's own outside point gives the
+    pivot along its axis, box centre across (skdim18-point-origin-previews: 9.978 -> 12 scales x1.2027). T1
+    onshape_ux a_sketchs_first_horizontal_distance_to_the_origin_scales_it.
+  - Drag: a point that can't reach the pointer follows it on one axis (solver.rs drag_leaving last fallback;
+    skdim18-drag-defined-vs-free: rect on origin, width 30, corner -> (40,30) gives height 30). T1 onshape_ux
+    a_corner_held_on_one_axis_follows_the_pointer_on_the_other. Watch the full sketch suite for drags that used to stop.
+  - TICKETS: not yet edited. Mark ASM-MATE-FIRST-PICK-MOVES (row ~103) [x]: all 15 takes match (replay 07:4x).
+- Replay scores (vibex8, pre-fix trees): skdim18 23/38, 1137/1233 (rdim.log). Remaining after the fixes above:
+  angle takes (angle-previews, -text-drag-quadrant s16, typed-angle-rad, matrix-angle) and typed-variable-expr,
+  matrix-circle-*, circle-circle-previews = click-pixel mapping: our clicks land 0.2-0.5 mm off live's (different
+  per take), amplified by scaling; runner/camera question, not dimension code. dblclick-click-away fixed by land12.
+  asm15: 16/23, 290/366 (rasm.log): all 15 ASM-MATE takes match; 7 drag16-asm fail at s3 (live Part 2 at -50 after
+  the 2nd pick, ours 0). DECISION NEEDED (lead): drag16 reads transforms via live-only asm16.js ("occurrence
+  transforms", recorder 11-28.13) = moved at the 2nd pick; the ps125 takes (recorder 11-18.1) read unmoved before ✓
+  for the same steps on the same start. Ours follows ps125 (03a23b3d18 hides the preview onto a fixed instance).
+  Which read is live's truth? sk16 (20 drag16-sk) replay RUNNING (bw9mghr63, /root/tmp/skasm/rsk16.log): score it,
+  then mark psui's drag16 TICKETS rows [x] where they pass.
+- Report to the lead after landing (<=5 lines, include the decision above).
+- Later: skdim18-circle-rims-{iso,normal} (live 7aa37d32), mate items (Fillet 2 edge midpoint Z, revolute fillet-arc
+  X sign, spline-face flip checkbox).
 
 ## FIRST (11-28 15:5x UTC): QUEUED 0b1191aa (land7: USE-MID + ui-parity free spline derivatives + used-line menu test fix; ps-ui lib 698/0 Mac) and 12e62dfa (land8: new Slider/Revolute preview in the state, Fastened/edit keeps MateSession.opened_at; asm-ui lib 244/0 Mac). Replay part 2 on vibex8 (~/tmp/skasm/rep2.log). Report to lead on land: also the 15 sketch-used-* now stop at step 28 (Tangent vs Horizontal hinges on the click pixel: SKETCH-CLICK-ONE-PIXEL, lead's call). Waiting on live: slider orientation (REQUESTS 13:3x), loft (15:1x).
 ## NOW (16:3x): land9 = sketch pattern empty click (one entity commits, 2+ keep the tool, live pattern-click-1128), clockwise tangent arc stored clockwise + exported from its start (tangent-arc-from-line-start s10), a slot's own curve clicked again commits (slot-on-spline s12). Replay part 2 (fixed comparator): 10/18, 348/623; open: used-* step 28 TANGENT vs HORIZONTAL (lead 16:4x: recorder artefact, not a product gap; live retakes the sketch-used set clicking (0,39) unambiguously; no code change), mistake-asm-spline-mate-same-part s7 tooltip (live's reads '(Hidden) Fastened Offset Simulation connection' after the error: likely its reader). Probe patch now /root/skasm-scratch/skloft2.patch (SKLOFT sections/rows/len + SKLOFT_V=p).

@@ -1691,9 +1691,17 @@ impl PartStudioView {
                     window.focus(&self.focus, cx);
                 }
                 // ... and an open dimension box stays, unfocused, its text formatted but not applied (live
-                // sketch-edit-feel-1122: only Enter applies it).
+                // sketch-edit-feel-1122: only Enter applies it). A label's box reopened by a double-click takes its typed
+                // text, and the click goes on to select (live skdim18-dblclick-click-away: 45, then the Front plane).
                 if !overlay_pressed && let Some((cid, st)) = self.dim_input.as_ref().map(|(c, st, _)| (*c, st.clone())) {
-                    self.format_dim_box(cid, &st, window, cx);
+                    let reopened = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Select && s.dim_edit.as_ref().is_some_and(|d| d.constraint == cid && !d.created));
+                    if reopened && self.ui.dim_box_typed && !self.ui.dim_invalid {
+                        let text = st.read(cx).value().to_string();
+                        self.commit_dimension(cid, &text, window, cx);
+                    }
+                    if self.dim_input.is_some() {
+                        self.format_dim_box(cid, &st, window, cx);
+                    }
                 }
                 let Some(p) = to_plane(self, *position, cx) else { return true };
                 // What is lit is within live's reach (the hover checks it too); the GPU hover pick may lag behind a
@@ -2301,6 +2309,18 @@ impl PartStudioView {
     }
 
     pub(super) fn sketch_cancel(&mut self, cx: &mut Context<Self>) {
+        self.sketch_cancel_leaving(false, cx);
+    }
+
+    /// Esc on the graphics. A new dimension's box left open and blurred by a click away (live sketch-edit-feel-1122)
+    /// takes no keys: the Esc ends the Dimension tool and the box goes with it (live skdim18-point-line-order s37).
+    pub(super) fn canvas_escape(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let blurred = self.dim_input.as_ref().is_some_and(|(_, st, _)| !st.read(cx).focus_handle(cx).is_focused(window));
+        let new_box = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension && s.dim_edit.as_ref().is_some_and(|d| d.created));
+        self.sketch_cancel_leaving(blurred && new_box, cx);
+    }
+
+    fn sketch_cancel_leaving(&mut self, leave: bool, cx: &mut Context<Self>) {
         if self.ui_ref().is_some_and(|u| u.dim_menu.is_some() || u.pattern_menu.is_some()) {
             self.close_dim_menu(cx);
             return;
@@ -2309,7 +2329,7 @@ impl PartStudioView {
         let mid_shape = self.sketch.as_ref().is_some_and(|s| s.tool.draws() && !s.clicks_empty());
         // Live sketch-dim-typed-text: past the Esc that emptied the Dimension tool's box ("0 mm", unfocused), the next
         // one is the tool's: the box goes with the tool.
-        let leave_dimension = self.dim_input.is_some() && self.ui.dim_box_typed && self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension && s.dim_edit.is_some());
+        let leave_dimension = self.dim_input.is_some() && (leave || self.ui.dim_box_typed) && self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension && s.dim_edit.is_some());
         let cancelled = self.sketch.as_mut().map(|s| s.cancel() && (!leave_dimension || s.cancel())).unwrap_or(false);
         if cancelled && mid_shape {
             self.hold_sketch_hover(self.viewport.read(cx).pointer_position());
@@ -7001,7 +7021,7 @@ impl PartStudioView {
                         cx.stop_propagation();
                         return;
                     }
-                    this.sketch_cancel(cx);
+                    this.canvas_escape(window, cx);
                     this.sync_offset_input(window, cx);
                     window.focus(&this.focus, cx);
                     cx.stop_propagation();

@@ -55,6 +55,30 @@ fn two_of_three_parts_export_as_individual_files() {
     assert!(bytes.contains("Part Studio 1 - Part 1.stl") && bytes.contains("Part Studio 1 - Part 3.stl") && !bytes.contains("Part 2.stl"), "the zip's entries");
 }
 
+/// Live circle-rim-modes-1129: between two circles a distance measures near or far on each, so near_far is the
+/// first's near rim to the second's far one (r 8 and r 4, 35 apart: 31 mm).
+#[test]
+fn a_near_far_distance_between_two_circles() {
+    let mut ctx = Ctx::new();
+    let path = scratch("near-far-dim.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }));
+    let sketch = sk["sketch"].as_str().unwrap().to_string();
+    let circle = |ctx: &mut Ctx, pts: Value| {
+        let r = call(ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "circle", "points": pts }));
+        r["created"].as_array().unwrap().iter().find(|e| e["type"] == "circle").unwrap()["id"].as_str().unwrap().to_string()
+    };
+    let (c1, c2) = (circle(&mut ctx, json!([[10, 10], [18, 10]])), circle(&mut ctx, json!([[45, 10], [49, 10]])));
+    call(&mut ctx, "sketch_dimension", json!({ "sketch": sketch, "kind": "distance", "mode": "near_far", "entities": [c1, c2], "label": [27, 30] }));
+    let st = call(&mut ctx, "sketch_get", json!({ "sketch": sketch }));
+    let dist: Vec<f64> = st["constraints"].as_array().unwrap().iter().filter(|c| c["type"] == "Distance").filter_map(|c| c["value"].as_str()?.trim_end_matches(" mm").parse().ok()).collect();
+    assert!(matches!(dist[..], [v] if (v - 31.0).abs() < 1e-6), "{st}");
+    let line = call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "line", "points": [[0, -20], [30, -20]] }));
+    let line = line["created"].as_array().unwrap().iter().find(|e| e["type"] == "line").unwrap()["id"].as_str().unwrap().to_string();
+    let e = try_call(&mut ctx, "sketch_dimension", json!({ "sketch": sketch, "kind": "distance", "mode": "near_far", "entities": [c1, line] })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("mode"), "{}", e.to_json());
+}
+
 #[test]
 fn ellipse_axis_dimension_reads_its_diameter() {
     let mut ctx = Ctx::new();
