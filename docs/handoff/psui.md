@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-29 10:5x UTC (55eb9e97 checking; the rest queued after it). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-29 22:26 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,9 +32,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 21:0x (start here)
-- NO MAC until 2026-11-30 10:00 UTC (user via lead 11-29 22:0x): crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh.
-  asm26 replay queued after hist25 on vibex9 (resp/s26run.sh -> s26run.log, S26-DONE; takes staged in ~/tmp/psui/s26src).
+## STATE 11-29 22:4x (start here)
+- NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh.
+- hist25 replay done (6/20; local re-score with run.py edits 8/20; out /root/psui-scratch/h25a, re-scored copy h25a-c;
+  helper /root/psui-scratch/bin/stepdiff.py <name> <step> [paths], OUT=/LIVE= env). UNCOMMITTED in the worktree:
+  - crates/sketch/src/inference.rs: square_near skips Perpendicular when ctx.anchor_point is set and the start isn't on
+    the line (chain 15 px over a held edge = Vertical, hist25-chain-in-sketch) + test a_chain_near_a_held_line_is_vertical.
+  - part_studio/behaviors.rs std_edit_logic: !creating adds "operationType" to user_set (edit keeps New;
+    hist25-branch-undo-per-workspace, -ver-create-restore) + history_tests.rs an_edited_extrude_keeps_its_operation
+    (helper started(cx,name,start)).
+  - run.py: history-row tooltip "Change by <user> at <time>" (+ live Add→Insert feature), live's empty history right after
+    modal-ok masked, a start left panel (Where used) masked until live's changes (left_open), drag "to" sketch_point counts
+    as free click (camera offset tolerance).
+  - takes hist25-rb-dialog-open / -dlg-undo-pick: remembered fillet radius 4 mm.
+  - batch 26: Group row menu as live (Hide instances; shown: Hide other/all mates; Dynamic suppression; no Expand) in
+    assembly_behaviors.rs mate_menu; groups in ops set_unsuppressed_if + assembly eval.rs dynamic suppression; T1
+    assembly_ui_tests.rs a_groups_row_menu_is_lives.
+  RUNNING: T1 task ps224 (resp/ps224.sh -> ps224.log: sketch inference:: + part-studio-ui history::, cold debug build on
+  vibex9). NEXT: ps225.sh (assembly-ui group menu + history::) after it, then commit + land (small).
+- Live start artefacts (7 hist25 takes: REST-built Fillet 1 edge / Extrude 2 region break on upstream edits; ours keeps
+  them like a user pick): asked live in REQUESTS.md 22:21 for UI-picked starts + retakes. Tell the lead in the land report.
+- OPEN: hist25-branch-edit-merge step 41: our ✗ click (button:cancel) ran but Extrude 1's dialog stayed open while the
+  merge notice ("Merged V2 into Main…", 35 s) showed; rerun with NOSHAPE_UI_SHOTS to see what took the click.
+- asm26 replay QUEUED on vibex9 (bs2xc1eyo; resp/s26run.sh -> s26run.log, S26-DONE; out ~/tmp/psui/s26; takes staged in
+  ~/tmp/psui/s26src via --scenarios, binary = h25a's release build 21:03). Fix its diffs, T1 each.
+- Batch 27 (sel27-*, 31 takes, behaviours "Depth batch 27": double-click selects nothing, Select ▸ chains/loops, Select
+  other, box select window/crossing counts, Shift/Ctrl clicks, Fillet field entries): replay after batch 26, then fix.
+
+## STATE 11-29 21:0x (older)
 - QUEUED 77220d18 (63 commits): the hand-rebased re-land + ab71f76ac8 Section face pick (sec24 6/6, 39/39; Mac section
   15/15) + 2c9ca0bc90 batch 25 part 1: toolbar Undo/Redo in a feature dialog = the dialog's history (undo_redo_state, shared
   with ui_script's `undo`; undo_redo_actions buttons now marked button:Undo/Redo); rollback bar: drop_rollback (no roll with
@@ -77,30 +102,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   (tracked_entities) empty for the slice -> no window invalidation. Revert all debug before committing.
 - feat19 replay (b2rj5ag7i, seed19run.log): built 14:05, waiting for a vibex9 slot.
 - qa: ERR-MISSING-SELECTION verified (no action).
-
-## STATE 11-29 13:3x (older)
-- Queue: d6b28a51 QUEUED 13:2x (51 commits, carries 4398be3b below): 8709950cb5 dimension strokes at live's 83 % core (alpha 212),
-  1.45 px plain / 2.0 lit, SMOOTH (live 1123 raw/mx: black #272829, #aa8b38, #857037 are #705610 etc. at 83 %, only arrowheads full;
-  our lines already blend in sRGB); test sk_a_dimension_line_is_lives_gold_hovered_and_selected (point 0.28 along, r 6) passes on
-  the Mac. d6b28a5141 seeds: 12 feat19 Fillet/Chamfer takes start with live's remembered values. After it lands: tick
-  UIS-ASM-CONFIG-ROW-MARK, UIS-MEASURE-PANEL-VALUE-MARK, REVOLVE-AXIS-REFILL-ADVANCES, EXTRUDE-REMOVE-MISS-OK; tell qa (flows 24,
-  36, 32 s42 recount for the P0); report the land to the lead.
-- Running: vibex9 replay of the 12 seeded feat19 takes (/root/psui-scratch/resp/seed19run.sh, log seed19run.log, prints
-  SEED19-DONE): if fillet/chamfer match at step 1, tick FEAT-STICKY-FILLET-CHAMFER; else fix forward.
-- Running: cached_rows_stack_in_a_long_list once on the Mac at plain origin/main 86526b68 (temp worktree
-  /root/psui-scratch/mainwt/psui, same basename so it shares ~/agents/psui/target; log resp/ps191.log). Fails there too -> make it
-  deterministic (P2); passes -> it's my branch. Afterwards `git worktree remove /root/psui-scratch/mainwt/psui`, and touch -c my
-  diff before the next run in my worktree (the shared src dir now holds main's files).
-- qa hasn't filed batch 19/20 rows yet (both queued on vibex9).
-- 14:3x cached_rows_stack_in_a_long_list: passes at main 86526b68 and at dc401a28ca, FAILS from d2150e8221 (config switch undo
-  step) on, deterministic (106 of 120 kept; rows 0-13, the visible ones). Cause found so far: the features Slice renders once
-  before the first regen (row_ctx.planes empty, 3 display planes) and NOT again after the regen lands (123 planes) until the
-  dialog opens, so the visible rows' keys change then (row_ctx.planes flips). Not the test wrapper's Undo/Redo listeners
-  (removed: still fails), not os_select bind_keys (once per app). Even notify+draw after idle doesn't re-render it.
-  Running: same RFL log at dc401 (resp/ps199.log, --nocapture) to compare. UNCOMMITTED DEBUG in my worktree: eprintln "RFL render"
-  in mod.rs render_feature_list and RFL/STALE lines in the test: `git checkout crates/part-studio-ui` before any commit.
-  Queued d6b28a51 will likely fail on it: fix forward (P1, the land), then report.
-- seed19 replay restarted on vibex9 13:5x (task died with the session once).
 
 ## STATE 11-29 13:1x (older)
 - Queue: 4398be3b QUEUED 13:1x (47 commits, carrying 99fd3cf9 and 4dc1cd14): region tint iso fix; qa P1 marks config_row /

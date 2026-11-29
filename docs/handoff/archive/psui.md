@@ -3859,3 +3859,28 @@ Context rule (lead 03:05): sed -n ranges ≤60 lines and grep only; never cat sh
 - Commit-order lesson: cherry-picking TICKETS commits onto a newer main union-merges qa's rows twice: grep each ticked
   id's count before land.sh.
 - Open (not live-backed): redo of the step before a Properties rename loses the rename; ask live before changing.
+
+## STATE 11-29 13:3x (older)
+- Queue: d6b28a51 QUEUED 13:2x (51 commits, carries 4398be3b below): 8709950cb5 dimension strokes at live's 83 % core (alpha 212),
+  1.45 px plain / 2.0 lit, SMOOTH (live 1123 raw/mx: black #272829, #aa8b38, #857037 are #705610 etc. at 83 %, only arrowheads full;
+  our lines already blend in sRGB); test sk_a_dimension_line_is_lives_gold_hovered_and_selected (point 0.28 along, r 6) passes on
+  the Mac. d6b28a5141 seeds: 12 feat19 Fillet/Chamfer takes start with live's remembered values. After it lands: tick
+  UIS-ASM-CONFIG-ROW-MARK, UIS-MEASURE-PANEL-VALUE-MARK, REVOLVE-AXIS-REFILL-ADVANCES, EXTRUDE-REMOVE-MISS-OK; tell qa (flows 24,
+  36, 32 s42 recount for the P0); report the land to the lead.
+- Running: vibex9 replay of the 12 seeded feat19 takes (/root/psui-scratch/resp/seed19run.sh, log seed19run.log, prints
+  SEED19-DONE): if fillet/chamfer match at step 1, tick FEAT-STICKY-FILLET-CHAMFER; else fix forward.
+- Running: cached_rows_stack_in_a_long_list once on the Mac at plain origin/main 86526b68 (temp worktree
+  /root/psui-scratch/mainwt/psui, same basename so it shares ~/agents/psui/target; log resp/ps191.log). Fails there too -> make it
+  deterministic (P2); passes -> it's my branch. Afterwards `git worktree remove /root/psui-scratch/mainwt/psui`, and touch -c my
+  diff before the next run in my worktree (the shared src dir now holds main's files).
+- qa hasn't filed batch 19/20 rows yet (both queued on vibex9).
+- 14:3x cached_rows_stack_in_a_long_list: passes at main 86526b68 and at dc401a28ca, FAILS from d2150e8221 (config switch undo
+  step) on, deterministic (106 of 120 kept; rows 0-13, the visible ones). Cause found so far: the features Slice renders once
+  before the first regen (row_ctx.planes empty, 3 display planes) and NOT again after the regen lands (123 planes) until the
+  dialog opens, so the visible rows' keys change then (row_ctx.planes flips). Not the test wrapper's Undo/Redo listeners
+  (removed: still fails), not os_select bind_keys (once per app). Even notify+draw after idle doesn't re-render it.
+  Running: same RFL log at dc401 (resp/ps199.log, --nocapture) to compare. UNCOMMITTED DEBUG in my worktree: eprintln "RFL render"
+  in mod.rs render_feature_list and RFL/STALE lines in the test: `git checkout crates/part-studio-ui` before any commit.
+  Queued d6b28a51 will likely fail on it: fix forward (P1, the land), then report.
+- seed19 replay restarted on vibex9 13:5x (task died with the session once).
+
