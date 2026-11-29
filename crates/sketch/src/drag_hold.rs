@@ -125,18 +125,43 @@ impl Sketch {
             DragHandle::Point(id) | DragHandle::Entity { id, .. } => id,
         }).collect();
         let units = g.reach(&dragged);
-        let mut out = Vec::new();
+        // Level lines: Horizontal / Vertical ones, and the lines Parallel or Perpendicular to them (live
+        // drag16-sk-rect-corner: a corner rectangle's one HORIZONTAL is on the dragged corner, its opposite sides
+        // level through PARALLEL / PERPENDICULAR).
+        let mut level: HashMap<EntityId, u8> = HashMap::new();
         for c in self.constraints().filter(|c| c.driving) {
-            let (a, k) = match c.kind {
-                ConstraintKind::Horizontal { a, b: None } => (a, 1),
-                ConstraintKind::Vertical { a, b: None } => (a, 0),
+            match c.kind {
+                ConstraintKind::Horizontal { a, b: None } => level.insert(a, 1),
+                ConstraintKind::Vertical { a, b: None } => level.insert(a, 0),
                 _ => continue,
             };
+        }
+        let pairs: Vec<(EntityId, EntityId, bool)> = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
+            ConstraintKind::Parallel { a, b } => Some((a, b, false)),
+            ConstraintKind::Perpendicular { a, b } => Some((a, b, true)),
+            _ => None,
+        }).collect();
+        while !level.is_empty() {
+            let before = level.len();
+            for &(a, b, turn) in &pairs {
+                for (from, to) in [(a, b), (b, a)] {
+                    if let Some(&k) = level.get(&from) && !level.contains_key(&to) {
+                        level.insert(to, if turn { 1 - k } else { k });
+                    }
+                }
+            }
+            if level.len() == before {
+                break;
+            }
+        }
+        let mut out = Vec::new();
+        for (&a, &k) in &level {
             let Some(e) = self.entity(a).filter(|e| e.kind() == EntityKind::Line && units.contains_key(&e.id)) else { continue };
             if !ids.contains(&e.id) && !e.point_refs().iter().any(|p| ids.contains(p)) {
                 out.extend(e.point_refs().into_iter().map(|p| (p, k)));
             }
         }
+        out.sort();
         if out.is_empty() {
             return out;
         }

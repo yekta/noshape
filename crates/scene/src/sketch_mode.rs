@@ -716,8 +716,6 @@ pub struct SketchEditor {
     drag: Option<DragState>,
     /// The sketch as a geometry drag found it: each step solves from it.
     drag_origin: Option<Arc<Sketch>>,
-    /// A dragged point's offset from the pointer at the press: it keeps it (live sketch-drag-1125).
-    drag_grab: DVec2,
     /// A geometry drag's release solves the sketch; off: the UI solves a slow sketch's off the UI thread.
     pub solve_on_drop: bool,
     /// Curves a dragged point lay on when its drag began: its drop takes nothing on them.
@@ -1604,7 +1602,6 @@ impl SketchEditor {
             glyph_row_at: None,
             drag: None,
             drag_origin: None,
-            drag_grab: DVec2::ZERO,
             solve_on_drop: true,
             drag_held: Vec::new(),
             box_end: None,
@@ -5122,15 +5119,12 @@ impl SketchEditor {
                 // A drag aligns only with points it snaps onto itself.
                 self.woken.clear();
                 self.woken_mids.clear();
-                // The pressed point keeps its offset from the pointer (live sketch-drag-1125: no jump onto the pointer).
-                self.drag_grab = match handle {
-                    DragHandle::Point(id) if tip.is_none() => sk.point(id).map_or(DVec2::ZERO, |q| q - start),
-                    _ => DVec2::ZERO,
-                };
+                // A pressed point goes onto the pointer (live drag16-sk-line-length-end: pressed 1.8 mm off its end, the
+                // end is dropped at the pointer).
                 self.drag = Some(DragState::Geometry { handle, at: None });
-                Some(DragStep { handle, to: p + self.drag_grab, origin: None, begins: true })
+                Some(DragStep { handle, to: p, origin: None, begins: true })
             }
-            DragState::Geometry { handle, at } if at != Some(p) => Some(DragStep { handle, to: p + self.drag_grab, origin: self.drag_origin.clone(), begins: false }),
+            DragState::Geometry { handle, at } if at != Some(p) => Some(DragStep { handle, to: p, origin: self.drag_origin.clone(), begins: false }),
             _ => None,
         }
     }
@@ -5140,7 +5134,7 @@ impl SketchEditor {
         if step.begins {
             self.drag_origin = origin;
         }
-        let p = step.to - self.drag_grab;
+        let p = step.to;
         match step.handle {
             // From the last step, a dragged curve moves on from there.
             DragHandle::Entity { id, .. } if self.drag_origin.is_none() => self.drag = Some(DragState::Geometry { handle: DragHandle::Entity { id, grab: p }, at: Some(p) }),
@@ -5470,7 +5464,11 @@ impl SketchEditor {
                     .chain(origin)
                     .filter_map(|(other, q)| {
                         let (dy, dx) = (seen(DVec2::new(0.0, pos.y - q.y)), seen(DVec2::new(pos.x - q.x, 0.0)));
-                        [(dy, DVec2::new(pos.x, q.y), true), (dx, DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, ..)| *d <= r).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
+                        // Not where the drag found them level already (drag16-sk-arc-end: a semicircle's ends held on
+                        // the axis took a HORIZONTAL between them).
+                        let was = self.drag_origin.as_ref().and_then(|o| Some((o.point(id)?, o.point(other)?)));
+                        let level_before = |h: bool| was.is_some_and(|(a, b)| if h { (a.y - b.y).abs() < 1e-12 } else { (a.x - b.x).abs() < 1e-12 });
+                        [(dy, DVec2::new(pos.x, q.y), true), (dx, DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, _, h)| *d <= r && !level_before(*h)).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0))
                     .map(|(_, other, at, h)| (other, at, Drop::Level(h)))
@@ -10886,6 +10884,31 @@ mod tests {
         assert!(d.sketch.solve().is_solved());
     }
 
+    /// Psui SKETCH-DRAG-ARC-END-COLLAPSES (live drag16-sk-arc-end): a 3 point arc (10,0)-(40,0) through (25,15), its end
+    /// dragged to (45,10): live keeps the centre and moves both ends along the axis, (4.9,0) / (44.9,0), radius 20.
+    #[test]
+    fn a_semicircle_arcs_end_dragged_off_its_axis_grows_about_its_centre() {
+        let (mut ed, mut d) = editor(Tool::Arc3);
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for q in [mm(10., 0.), mm(40., 0.), mm(25., 15.)] {
+            click(&mut ed, &mut d, q);
+        }
+        ed.set_tool(Tool::Select);
+        let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).unwrap().id;
+        let kinds = |d: &SketchData| d.sketch.constraints().map(|c| format!("{:?}", c.kind)).collect::<Vec<_>>();
+        let geo = |d: &SketchData| match d.sketch.entity(arc).map(|e| e.geometry.clone()) {
+            Some(noshape_sketch::Geometry::Arc { center, start, end }) => [center, start, end].map(|p| d.sketch.point(p).unwrap() * 1e3),
+            _ => panic!("the arc"),
+        };
+        let before = kinds(&d);
+        drag(&mut ed, &mut d, mm(40., 0.), mm(45., 10.));
+        // (Collapsed, its ends took a Vertical between them on release.)
+        assert_eq!(kinds(&d), before);
+        let [c, a, b] = geo(&d);
+        assert!(c.distance(DVec2::new(25., 0.)) < 0.5 && a.y.abs() < 1e-6 && b.y.abs() < 1e-6, "centre kept, ends on the axis: {c} {a} {b}");
+        assert!((a.distance(c) - 20.).abs() < 0.5 && (b.distance(c) - 20.).abs() < 0.5, "radius 20: {c} {a} {b}");
+    }
+
     /// Live sketch-tools-1123 (arcs.md, SKT-VB-PLACE-LENGTH): a length typed mid-chain keeps the segment's end, the
     /// chain point, and moves its start.
     #[test]
@@ -12746,6 +12769,17 @@ mod tests {
         let got = corners(&d);
         let want = [mm(41.97, 10.48), mm(71.97, 10.48), mm(41.97, 46.71), mm(71.97, 46.71)];
         assert!(near(&got, &want), "dimensioned: {:?}", got.iter().map(|p| *p * 1e3).collect::<Vec<_>>());
+        // Live drag16-sk-rect-corner s12-14: (10, 10)-(40, 30) drawn after Esc, its far corner dragged to (55, 40): the
+        // opposite corner stays.
+        let (mut ed, mut d) = editor(Tool::CornerRect);
+        click(&mut ed, &mut d, mm(10.0, 10.0));
+        click(&mut ed, &mut d, mm(40.0, 30.0));
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        drag(&mut ed, &mut d, mm(40.0, 30.0), mm(55.0, 40.0));
+        let got = corners(&d);
+        let want = [mm(10.0, 10.0), mm(55.0, 10.0), mm(10.0, 40.0), mm(55.0, 40.0)];
+        assert!(near(&got, &want), "away from the origin: {:?}", got.iter().map(|p| *p * 1e3).collect::<Vec<_>>());
     }
 
     /// Live2 sketch-drags (11-17, drags.json; 40 px = 10.795 mm): a circle's rim resizes it and its centre moves it;
@@ -12771,6 +12805,16 @@ mod tests {
             let Some(Curve2::Circle { center, radius }) = sk.curve(c) else { panic!() };
             assert!(near(Some(center), want_c) && (radius * 1e3 - want_r).abs() < 0.27, "circle from {from:?}: {center:?} {radius}");
         }
+        // Live drag16-sk-circle-dia-rim s18-20: dimensioned Ø12 at (20, 20), its rim (26, 20) dragged to (34, 20): the
+        // circle moves through the pointer, its size held.
+        let sized = |sk: &mut Sketch| {
+            let c = sk.add_circle(mm(20.0, 20.0), 6e-3);
+            sk.add_constraint(ConstraintKind::Diameter { curve: c, value: 12e-3 }).unwrap();
+            c
+        };
+        let (sk, c) = run(&sized, (26.0, 20.0), (8.0, 0.0));
+        let Some(Curve2::Circle { center, radius }) = sk.curve(c) else { panic!() };
+        assert!(near(Some(center), (28.0, 20.0)) && (radius - 6e-3).abs() < 1e-9, "dimensioned circle: {:?} {radius}", center * 1e3);
         // (b) The arc: centre (-80, -15), r 25, from (-60, 0) to (-100, 0).
         let arc = |sk: &mut Sketch| sk.add_arc(mm(-80.0, -15.0), mm(-60.0, 0.0), mm(-100.0, 0.0));
         let cases = [
@@ -16274,9 +16318,9 @@ mod tests {
         assert!((lo - mm(0.0, 0.0)).length() < 1e-9 && (hi - mm(30.0, 20.0)).length() < 1e-9, "from (0, 0) to (30, 20): {lo} {hi}");
     }
 
-    /// Live sketch-drag-1125: a point pressed a few px off keeps that offset from the pointer (no jump onto it).
+    /// Live drag16-sk-line-length-end s16-21: a point pressed a few px off goes onto the pointer.
     #[test]
-    fn a_dragged_point_keeps_its_grab_offset() {
+    fn a_dragged_point_goes_onto_the_pointer() {
         let (mut ed, mut d) = editor(Tool::Select);
         let pt = d.sketch.add_point(v(0.01, 0.01));
         let press = v(0.01 + 3.0 * PX, 0.01 - 2.0 * PX);
@@ -16286,7 +16330,7 @@ mod tests {
         }
         ed.tool_up(&mut d, press + v(0.005, 0.002));
         let at = d.sketch.point(pt).unwrap();
-        assert!((at - v(0.015, 0.012)).length() < 1e-9, "{at:?}: moved by the pointer's travel, not onto the pointer");
+        assert!((at - (press + v(0.005, 0.002))).length() < 1e-9, "{at:?}: onto the pointer");
     }
 
     /// Live sketch-drag-1125 (SKETCH-DRAG-SOLVE): an under-defined sketch's drags solve as live's: the corner (40, 20) to

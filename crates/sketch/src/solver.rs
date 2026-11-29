@@ -465,7 +465,21 @@ impl System {
         }
         // Internal equations last, so that redundancy is attributed to them
         // rather than to user constraints.
-        for e in sk.entities() {
+        // An arc whose centre is its ends' midpoint is equidistant from them already: its own equation is redundant,
+        // and on a straight chord it also holds with both ends together (live drag16-sk-arc-end: the semicircle
+        // collapsed onto its dragged end).
+        let midpoints: HashSet<(EntityId, EntityId, EntityId)> = sk
+            .constraints()
+            .filter(|c| c.driving && !excluded.contains(&c.id))
+            .filter_map(|c| match c.kind {
+                ConstraintKind::MidpointOf { point, a, b } => Some((point, a.min(b), a.max(b))),
+                _ => None,
+            })
+            .collect();
+        let midpoint_centred = |e: &crate::entities::Entity| {
+            !midpoints.is_empty() && matches!(e.geometry, Geometry::Arc { center, start, end } if midpoints.contains(&(center, start.min(end), start.max(end))))
+        };
+        for e in sk.entities().filter(|e| !midpoint_centred(e)) {
             let lk = Lk { p: &sys.p, cid: None, uf: &sys.uf, on_curve: &on_curve };
             let before = sys.eqs.len();
             Builder { sk, lk: &lk, out: &mut sys.eqs }.internal(e.id);
@@ -1997,6 +2011,7 @@ impl Sketch {
         for (id, from, _) in &dragged {
             let _ = self.set_point(*id, *from);
         }
+        let ends = self.loose_spline_ends(handles);
         let report = self.drag_unplaced(handles);
         if !report.drag_solved {
             for (id, g) in placed {
@@ -2004,8 +2019,31 @@ impl Sketch {
                     e.geometry = g;
                 }
             }
+            return report;
+        }
+        for (id, (a, b)) in ends {
+            let _ = self.set_fit_spline_end_derivatives(id, a, b);
         }
         report
+    }
+
+    /// The end derivatives of the fit splines whose handles nothing but the spline holds, the drag not taking them:
+    /// a drag keeps them, the handles placed for them (live drag16-sk-spline-end, -spline-point; sketch-drag-1125:
+    /// "stored end derivatives unchanged, handles recomputed").
+    fn loose_spline_ends(&self, handles: &[(DragHandle, DVec2)]) -> Vec<(EntityId, (DVec2, DVec2))> {
+        let splines: Vec<(EntityId, EntityId, EntityId)> = self.entities().filter_map(|e| match e.geometry {
+            Geometry::FitSpline { handles: Some((h0, h1)), .. } => Some((e.id, h0, h1)),
+            _ => None,
+        }).collect();
+        if splines.is_empty() {
+            return Vec::new();
+        }
+        // (A constraint on the spline itself, a Tangent at its end, may hold its handles too.)
+        let constrained: HashSet<EntityId> = self.constraints().flat_map(|c| c.kind.entities()).collect();
+        let held = |id: &EntityId| constrained.contains(id) || handles.iter().any(|(h, _)| matches!(*h, DragHandle::Point(p) | DragHandle::Entity { id: p, .. } if p == *id));
+        splines.into_iter().filter(|&(id, h0, h1)| {
+            !constrained.contains(&id) && !held(&h0) && !held(&h1) && !self.handle_arms(id).iter().flatten().any(held)
+        }).filter_map(|(id, ..)| Some((id, self.fit_spline_end_derivatives(id)?))).collect()
     }
 
     fn drag_unplaced(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
@@ -2174,6 +2212,11 @@ impl Sketch {
                 Geometry::Arc { center, start, end } if p == start || p == end => {
                     let other = if p == start { end } else { start };
                     if !loose(e.id, &[e.id, center, other], &none) {
+                        // Live drag16-sk-arc-end: a semicircle held at its ends' midpoint keeps its centre, its
+                        // radius following the dragged end.
+                        if self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::MidpointOf { point, a, b } if point == center && [a, b].contains(&p) && [a, b].contains(&other))) {
+                            return Some(vec![(DragHandle::Point(p), t), (DragHandle::Point(center), self.point(center)?)]);
+                        }
                         continue;
                     }
                     let (c, q, r) = (self.point(center)?, self.point(other)?, (self.point(p)? - self.point(center)?).length());
@@ -2387,8 +2430,14 @@ impl Sketch {
                     let delta = *target - grab;
                     match &e.geometry {
                         Geometry::Point { .. } => push_pt(&mut out, id, *target),
-                        Geometry::Circle { center, .. } => {
-                            if let Some(c) = self.point(*center) {
+                        Geometry::Circle { center, radius } => {
+                            let Some(c) = self.point(*center) else { continue };
+                            // Live drag16-sk-circle-dia-rim: a dimensioned circle's rim moves it through the pointer,
+                            // its size held.
+                            let sized = self.constraints().any(|k| k.driving && matches!(k.kind, ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } if curve == id));
+                            if sized {
+                                push_pt(&mut out, *center, *target + (c - *target).normalize_or(DVec2::X) * *radius);
+                            } else {
                                 out.push(DragTarget::Own { entity: id, slot: 0, value: (*target - c).length() });
                             }
                         }

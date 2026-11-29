@@ -1208,3 +1208,63 @@ fn a_used_rounded_rectangles_corner_spline_picks_and_chains_its_loop() {
     all.sort();
     assert_eq!(chain, all);
 }
+
+/// Live drag16-sk-arc-end s12-16: a semicircle 3 point arc on the X axis (its ends Horizontal to the Origin, its centre
+/// their midpoint), its end dragged off the axis to (45, 10): the centre stays, the ends slide out along the axis
+/// (radius 20); its centre dragged off the axis (drag16-sk-arc-center): nothing moves.
+#[test]
+fn a_semicircle_on_the_axis_grows_about_its_centre() {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(DVec2::ZERO);
+    sk.entity_mut(origin).unwrap().external = true;
+    let arc = sk.three_point_arc(mm(10.0, 0.0), mm(25.0, 15.0), mm(40.0, 0.0)).unwrap();
+    let Some(Geometry::Arc { center, start, end }) = sk.entity(arc).map(|e| e.geometry.clone()) else { panic!() };
+    for p in [start, end] {
+        sk.add_constraint(ConstraintKind::Horizontal { a: p, b: Some(origin) }).unwrap();
+    }
+    sk.add_constraint(ConstraintKind::MidpointOf { point: center, a: start, b: end }).unwrap();
+    assert!(sk.solve().is_solved());
+    let geo = |sk: &Sketch| [center, start, end].map(|p| sk.point(p).unwrap() * 1e3);
+    // The end at (40, 0), whichever it is.
+    let (p, want) = if sk.point(start).unwrap().x > sk.point(end).unwrap().x { (start, [v(25.0, 0.0), v(45.0, 0.0), v(5.0, 0.0)]) } else { (end, [v(25.0, 0.0), v(5.0, 0.0), v(45.0, 0.0)]) };
+    let to = mm(45.0, 10.0);
+    let (was, from) = (sk.clone(), sk.point(p).unwrap());
+    sk.begin_drag(&[(DragHandle::Point(p), from)]);
+    for k in 1..=4 {
+        sk.restore_geometry(&was);
+        assert!(sk.drag(&[(DragHandle::Point(p), from.lerp(to, k as f64 / 4.0))]).drag_solved);
+    }
+    let got = geo(&sk);
+    for (g, w) in got.iter().zip(want) {
+        assert!((*g - w).length() < 0.2, "centre, start, end: {got:?}");
+    }
+    let mut sk = was.clone();
+    sk.begin_drag(&[(DragHandle::Point(center), mm(25.0, 0.0))]);
+    sk.drag(&[(DragHandle::Point(center), mm(25.0, -10.0))]);
+    assert!(geo(&sk).iter().zip(geo(&was)).all(|(a, b)| (*a - b).length() < 0.05), "centre dragged: {:?}", geo(&sk));
+}
+
+/// Live drag16-sk-spline-end, -spline-point s15-17: a spline through (0, 10), (15, 20), (30, 10), its end dragged to
+/// (40, 0) or its middle point to (15, 35): the end derivatives stay as drawn, the handles placed for them.
+#[test]
+fn a_spline_keeps_its_end_derivatives_through_a_point_drag() {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    for (k, to) in [(2, mm(40.0, 0.0)), (1, mm(15.0, 35.0))] {
+        let mut sk = Sketch::new();
+        let s = sk.add_fit_spline_with_handles(&[mm(0.0, 10.0), mm(15.0, 20.0), mm(30.0, 10.0)]).unwrap();
+        sk.add_handle_arms(s);
+        let Some(Geometry::FitSpline { points, .. }) = sk.entity(s).map(|e| e.geometry.clone()) else { panic!() };
+        let before = sk.fit_spline_end_derivatives(s).unwrap();
+        let (p, from) = (points[k], sk.point(points[k]).unwrap());
+        let was = sk.clone();
+        sk.begin_drag(&[(DragHandle::Point(p), from)]);
+        for step in 1..=4 {
+            sk.restore_geometry(&was);
+            assert!(sk.drag(&[(DragHandle::Point(p), from.lerp(to, step as f64 / 4.0))]).drag_solved);
+        }
+        let after = sk.fit_spline_end_derivatives(s).unwrap();
+        assert!((sk.point(p).unwrap() - to).length() < 1e-9, "point {k} on the pointer");
+        assert!((after.0 - before.0).length() < 1e-9 && (after.1 - before.1).length() < 1e-9, "point {k}: {before:?} -> {after:?}");
+    }
+}
