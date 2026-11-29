@@ -5,6 +5,21 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 11-29 10:0x: live's six assembly retakes (04820eba, qa-asm6) on green 098b93807: 1/6 scenarios, 47/77 states
+
+suites/uipasm6-1129. mistake-asm-import-step-ok-without-placing matches. The three import-step takes (insert-ok, fastened-top-to-spline-face-ok,
+hover-tangent-edge) now list the pending instance as live and differ first at s9 on the block's placement, live (50.16, ...) / ours
+(60.23, ...): ASM-IMPORT-PLACEMENT-LIVE-VARIES, as filed.
+
+- [ ] P2 **ASM-INSERT-PART-ROW-PENDING-LISTED (psui)** (asm-insert-spline-part-ok s3-s5): Insert › click the Part Studio row "Part 1",
+  click empty space: live lists the pending "Part 1 <2>" in assembly.instances from the row click on (s3-s5, before ✓); ours lists it
+  only after ✓ (s6). The STEP-import path lists it from the row click since ASM-INSERT-PENDING-INSTANCE-LISTED; a Part Studio part's
+  row does not.
+- [ ] P2 **ASM-STANDARD-CONTENT-DEFAULT-ITEM (psui; live: say if it is the account's last-used item)** (asm-standard-content-edit-instance
+  s3): Insert › Standard content, first item inserted: live now inserts "Hex head bolt grade A & B M12x1.75 x 100 <1>" (11-09 take:
+  "Countersunk Bolt #10-24"), ours "Countersunk Bolt #10-24 x 0.25 <1>". If live's pick is the account's last used item, ours needs the
+  same memory; if it is a new default, ours changes the default.
+
 ## qa 11-29 07:5x: live's 13 retakes (e3bb1c47, qa-re12), speed rerun spd15, maker flows 94-96
 
 suites/uipre12-1128: 12/13, 327/328 states (green 831f10fda's binary when it ran). Maker flows 94-96 (the user's 11-27 used-curve report
@@ -40,7 +55,7 @@ s17 transform 67.732927 / 67.732945 (0.02 um).
 - [ ] P2 **FL-DROP-ON-FOLDER-ROW (psui)** (fl-folder-drag-feature-in s9-11): Sketch 3 dragged onto the collapsed folder "Block (2)": live's list keeps Block (2), Sketch 3, Extrude 3 (the sketch stays outside, after the folder); ours moves the sketch into the folder and renames the folder "Block (3)".
 - [x] P2 **UIP-FOLDER-EXPANDER-TARGET (psui, runner)** (fl-folder-collapse-expand s9, fl-folder-rollback-into-folder s9): ours' runner fails `{"expander": "Block"}` with "not a geometry target", so the folder never opens and the next rows differ (Sketch 3 vs live's nested Sketch 2). (fixed psui 41d8fa3 (the folder chevron target); landing 23:2x, qa to rerun.)
 - [x] P3 **FL-SUPPRESSED-MULTI-MENU (psui)** (fl-suppress-two-selected s10-11): the suppressed Sketch 3 + Extrude 3, both selected, right-click: live [Add selection to folder…, Hide other sketches, Hide all sketches, Section view…, Unsuppress, Dynamic suppression, Clear selection, Delete]; ours lacks the three sketch rows and adds "Add appearance to 2 features…". (fixed psui 41d8fa3 (a suppressed sketch's multi-select menu); landing 23:2x, qa to rerun.)
-- [ ] P2 **UIP-ASM-TAKES-BEFORE-PAGE-READ (live)** (asm-import-step-insert-ok, -fastened-top-to-spline-face-ok, -hover-tangent-edge, mistake-asm-import-step-ok-without-placing, asm-insert-spline-part-ok s3/s8+; asm-standard-content-edit-instance s3): recorded with recorder .27.6-.27.9 (11-09 for the last), these read the instance list over REST and miss the instance pending in the Insert dialog that the page-read takes (.28.5+) list; retake them with the current recorder.
+- [x] (qa 11-29 10:0x verified on green 098b93807, suites/uipasm6-1129: live 04820eba retook all 6 with the page-read recorder; the pending instance now compares, left: ASM-IMPORT-PLACEMENT-LIVE-VARIES, ASM-INSERT-PART-ROW-PENDING-LISTED, ASM-STANDARD-CONTENT-DEFAULT-ITEM) P2 **UIP-ASM-TAKES-BEFORE-PAGE-READ (live)** (asm-import-step-insert-ok, -fastened-top-to-spline-face-ok, -hover-tangent-edge, mistake-asm-import-step-ok-without-placing, asm-insert-spline-part-ok s3/s8+; asm-standard-content-edit-instance s3): recorded with recorder .27.6-.27.9 (11-09 for the last), these read the instance list over REST and miss the instance pending in the Insert dialog that the page-read takes (.28.5+) list; retake them with the current recorder.
 
 ## qa 11-28 22:2x: depth batch 13 (keyboard and view, live 510ce73fc3, 71 takes, green dcb1b9ffb)
 
