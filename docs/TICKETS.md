@@ -52,9 +52,10 @@ suites/uipre12-1128: 12/13, 327/328 states (green 831f10fda's binary when it ran
 on a derived part's face: used spline corners, Shift/box select, Select › Tangent connected) pass on green ee84ff2f3 (hm2/out-mf-1129).
 spd15 r5 (qa-spd15r) recorded nothing (0/3: the app ran every step, no recording, no panic); rerun with the app's log as qa-spd15d.
 
-- [ ] P2 **CONFIG-PARAM-ADDED-TOAST (psui)** (config-depth-configure s6; behaviours.md "Extrude 1 Depth added to Size"): Extrude 1's Depth
+- [x] P2 **CONFIG-PARAM-ADDED-TOAST (psui)** (config-depth-configure s6; behaviours.md "Extrude 1 Depth added to Size"): Extrude 1's Depth
   right-clicked › Configure, then ✓: live shows the blue info toast "Extrude 1 Depth added to Configuration" (state.message); ours shows
-  no message.
+  no message. Fixed psui 55eb9e9735 (the toast stays after ✓, Esc takes it with the column; sketch_ui_tests
+  the_configured_toast_stays_after_the_dialog_is_accepted).
 ## psui 11-29 06:5x: depth batch 18 sketch dimensions (skdim18-*, live "Depth batch 18")
 
 psui b18 on psui's branch (runner rules for clicked readouts and radii, 8f8e339e34): 13/24 compared takes match. Step numbers are the take's.
