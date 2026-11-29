@@ -892,6 +892,38 @@ fn a_sunk_boss_keeps_its_wall_as_live() {
     assert_eq!(r.solids()[0].count(ShapeType::Shell), 3);
 }
 
+/// A boss rising off a sloped opening (shell-hang Shell 5's bosses): its walls run on down to the opening's plane, as
+/// live's and OCCT's offset's do.
+#[test]
+fn a_boss_on_a_sloped_opening_keeps_its_walls_to_the_openings_plane() {
+    let slope = Transform::Rotate { origin: DVec3::new(0.0, 0.0, 20.0), axis: DVec3::X, angle: -0.25 };
+    let wedge = cut(&bx([0.0; 3], [40.0, 40.0, 30.0]), &bx([-10.0, -40.0, 20.0], [50.0, 80.0, 60.0]).transformed(&slope).unwrap()).unwrap().shape;
+    let p = fuse(&wedge, &bx([15.0, 15.0, 0.0], [25.0, 25.0, 32.0])).unwrap().shape;
+    let rm = faces_where(&p, |c| c.z > 1.0 && c.z < 20.5 && c.x > 1.0 && c.x < 39.0 && c.y > 1.0 && c.y < 39.0);
+    assert_eq!(rm.len(), 1, "the slope");
+    let (o, vo) = shelled(&p, &rm, 2.0, ShellSide::Inside, ShellMethod::Offset).expect("OCCT's offset");
+    let (s, vs) = shelled(&p, &rm, 2.0, ShellSide::Inside, ShellMethod::Slabs).expect("the slabs");
+    println!("offset {vo:.6} ({} faces), slabs {vs:.6} ({} faces)", o.faces().len(), s.faces().len());
+    assert!(close(vs, vo), "slabs {vs} against the offset's {vo}");
+    assert_eq!(s.faces().len(), o.faces().len());
+}
+
+/// shell-hang Shell 5 on our Part 2 after Shell 3 (faces 5 and 20 removed, 3 mm in): 128 slabs, the cavity cut one slab
+/// at a time; live's part (live 11-29: 172908.326 mm³, 47 planes and 12 cylinders).
+#[test]
+#[ignore = "T2: 26 s"]
+fn shellhang_shell5_is_lives_part() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("shellhang-shell5-part2-input.brep")).unwrap();
+    let all = s.faces();
+    let _ = set_working_scale(1000.0);
+    let r = shell_solid(&s, &[all[5].clone(), all[20].clone()], 0.003, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    let live = read_step(&dir.join("shellhang-shell5-part2-live.step"), LengthUnit::Meter).unwrap().remove(0).shape;
+    let (a, b) = (vol(&cut(&live, &r).unwrap().shape) * 1e9, vol(&cut(&r, &live).unwrap().shape) * 1e9);
+    assert!(a < 1e-3 && b < 1e-3, "live - ours {a} mm³, ours - live {b} mm³ (ours {} mm³)", vol(&r) * 1e9);
+    assert_eq!(r.count(ShapeType::Face), 59);
+}
+
 /// A user's twisted hexagon vase (11-02): a loft through five regular hexagons on parallel planes, circumradii
 /// 35 / 45 / 40 / 28 / 35 mm at z 0 / 30 / 60 / 90 / 120, each turned 15° more; six B-spline sides with sharp edges
 /// between them, the two hexagon caps.
