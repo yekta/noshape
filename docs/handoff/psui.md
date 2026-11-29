@@ -35,26 +35,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 12:4x (start here)
-- Queue: 99fd3cf9 QUEUED 12:4x (41 commits: everything since 55eb9e97, carrying 4dc1cd14 which was checking since 11:52): region
-  tint iso fix (a new feature's preview keeps its part colour + lighting), qa P1s UIS-ASM-CONFIG-ROW-MARK (config_row:<name>) and
-  UIS-MEASURE-PANEL-VALUE-MARK (measure_value:<k>, axis rows "<parent> <k>", on every value cell). After it lands: tick both P1 rows,
-  tell qa (re-score flows 24, 36).
-- Local, not queued: 91438b01be ASM-STANDARD-CONTENT-DEFAULT-ITEM ticked (live insert-retake-1129: opens on the account's last pick,
-  as ours std_memory).
-- ps186 (full part-studio-ui lib on the Mac, my branch): 823/824, only cached_rows_stack_in_a_long_list failed (106 of 120). The lead's
-  check at PLAIN main is still to do (after the queue).
-- UNCOMMITTED (testing on the Mac):
-  1. P0 FEEL-DIM-SELECTED-REF-LINE-YELLOW: sketch_mode.rs dimension segments width 1.25, on_top | SMOOTH (1.0 left the darkest at #7e692c,
-     linear blending); sk_a_dimension_line_is_lives_gold_hovered_and_selected also asserts >= 15 px of #836f35 in the selected crop (ps189
-     passed). Row marked PARTLY: ours has more full px than live (sRGB vs linear blend) -> next: SMOOTH alpha mapped to an sRGB blend.
-  2. REVOLVE-AXIS-REFILL-ADVANCES: feature_dialog.rs remove_picks (a chip's ×) no longer disarms the advance (live
-     feat19-followup-1129 contradicts behaviours rule 6 of 10-31); knurl test updated. Graphics toggle-off still disarms (not re-taken);
-     assembly mate dialog untouched (assembly_mate_dialog.rs remove: still rule 6; ask live to retake a mate × if needed).
-  3. EXTRUDE-REMOVE-MISS-OK: accept_edit no longer refuses a Remove/Intersect whose tool misses (live f29-remove-miss-*);
-     test renamed a_flipped_remove_extrude_missing_the_block_commits_on_ok (feature state Info, block 6 faces).
-  TICKETS: live's §1-3 answers written on FEAT-STICKY-FILLET-CHAMFER (P1, next to implement: remembered on ✓ per account: Fillet
-  radius, Chamfer distance, Draft angle, Hole standard+size), EXTRUDE-REMOVE-MISS-OK, REVOLVE-AXIS-REFILL-ADVANCES.
+## STATE 11-29 13:1x (start here)
+- Queue: 4398be3b QUEUED 13:1x (47 commits, carrying 99fd3cf9 and 4dc1cd14): region tint iso fix; qa P1 marks config_row /
+  measure_value; dimension lines 1.25 px SMOOTH (P0 FEEL-DIM-SELECTED-REF-LINE-YELLOW partly: next an sRGB-space alpha for SMOOTH
+  lines, our linear blend leaves too many full px); a chip's × no longer disarms the refill advance (live feat19-followup-1129; the
+  graphics toggle-off and the assembly mate dialog keep rule 6); a Remove that misses commits on ✓; ASM-STANDARD-CONTENT-DEFAULT-ITEM
+  ticked. After it lands: tick UIS-ASM-CONFIG-ROW-MARK, UIS-MEASURE-PANEL-VALUE-MARK, REVOLVE-AXIS-REFILL-ADVANCES,
+  EXTRUDE-REMOVE-MISS-OK; tell qa (flows 24, 36, 32 s42).
+- ps186: full part-studio-ui lib 823/824 on my branch, only cached_rows_stack_in_a_long_list (106 of 120): the lead's check at PLAIN
+  main still to do (after the queue).
+- NEXT P1 FEAT-STICKY-FILLET-CHAMFER (no infra yet; prefs.rs has InsertMemory/StdMemory as models): a FeatureMemory in
+  noshape_ops::prefs (per account), written on a new or edited feature's ✓ (not Esc), applied when a new dialog opens: fillet radius
+  (the value, not the expression), chamfer distance (angle untouched), draft angle, hole standard + size; not extrude/revolve/shell.
+  The batch 19 replay then needs the remembered value as part of each take's start (live: the previous take's).
 - Region tint Top/Bottom still off (ours (162,146,113)/(156,141,111) vs live #9d9483/#8b8271): waits on REQUESTS 08:1x preview-shade-1129.
 - Then: batch 19/20 rows as qa's replays score them (qa queued both on vibex9); live 09:4x answers in live/psui/feat19-followup-1129.
 
