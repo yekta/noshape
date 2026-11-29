@@ -4,13 +4,37 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
-Updated 11-28 23:20 UTC. Hosts by load (DECISIONS 11-19): read
+Updated 11-29 06:26 UTC. Hosts by load (DECISIONS 11-19): read
 `ssh <h> cut -d" " -f1 /proc/loadavg` on vibex7 / vibex8 / vibe2 / vibex6 (crate tests only there); the Mac is back
 (lead 21:36: headless, ~/noshape-host only, 2 slots): builds + probes there (NOSHAPE_RB_HOST=mac from worktree
 bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates through ~/bin/slot, one per host, as systemd-run units
 (a background task dies at 2 h); land queue vibe2 (`NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`); private docs
 only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `systemctl stop <unit>`. Agent ids: only
 /root/lead-scratch/roster.md (read before messaging).
+
+## SHELL-HANG (lead 11-29 05:10 order: SHELL-HANG P1 -> land spd5/6 -> impeller offset x extrusion section in our own
+## code (lead: do it, 0-OCCT-diff gate corpus+parity56) -> impeller Shell at the bar). State 11-29 06:26 UTC.
+- spd5/6 gate (63449ad6ef, unit bool-chain-spd5 on vibex8) built 04:55, corpus running; verdict in
+  /root/bool-hat-scratch/chain-63449ad6ef.out + /root/bool-scratch/chain-seq.out (knurls via kn-after8.sh). Clean ->
+  land bool-spd6 from bool-rib (stash/commit the shell WIP first: the tree has it uncommitted, see below).
+- Inputs: release CLI with NOSHAPE_DUMP_OPS=$K/shdump NOSHAPE_DUMP_ONLY=shell on a copy of the doc
+  (/root/bool-scratch/mac-shdump.sh) -> Mac ~/noshape-host/bool-keep/shdump/shell-{0..4}.brep/.txt: 0 Shell 2 (19.9 mm,
+  slabs 449 ms, returns the input unchanged), 1 Shell 3 Part 3 (slabs 1.8 s), 2 Shell 3 Part 2 (slabs 0.4 s), 3 Shell 4
+  (void: refused, 1 ms), 4 Shell 5 (fails, 11 s). Run: /root/bool-scratch/mac-shcase.sh (CASES='1 2 4', kernel binary
+  found by test name, logs shcase-N.log), faces: mac-shfaces.sh (C=N).
+- Causes found: Part 3 (case 1): an edge-run vertex between two planes whose 16 um B-spline edge turns -> run plane
+  from n_a x n_b (fixed); then repair: a run of the face's own edges closing nowhere (wall on a removed chamfer the
+  cavity doesn't reach) -> dropped (WIP); then "a hole in no outer loop" on the countersink cone (face 23): ~30 wall
+  crossings, general trimming, open. Part 2 (case 2): corner of 4 faces, round tangent to the REMOVED floor (rimt) + step
+  + groove slope: open (needs rim + split). Shell 5 (case 4): input has an INTERNAL edge in the floor (from Linear
+  pattern 3 / Extrude 4) -> without_internal() at shell entry, history merged (WIP); then the 4-face one-tangent corner
+  (round tangent to floor, step, groove slope) as a SplitCorner (hinge t2, wall n1; WIP, solves (51.24, 5.5, -12.76)
+  as hand-computed); next stop Shell 3's own cavity corners near y 15.6 (one-tangent corners crossing, a hole corner
+  "offsets don't meet"). With the INTERNAL strip, case 4's slabs ran > 20 min in the probe (was 11 s fail): check before
+  landing without_internal (the app's CPU budget may cut it).
+- WIP: uncommitted in bool-rib crates/kernel/cpp/shell.cpp, copy /root/bool-scratch/shellhang-wip.diff; has PROBE
+  fprintf lines (remove before any commit). Running at handoff: release CLI doc run with the WIP (mac-shh3.sh, task
+  output shh-err.log / shh-out.jsonl on the Mac).
 
 ## SPEED SWEEP (lead 11-29 04:00: (1) every Boolean/Shell/Split/Draft/Rib/Thicken feature, Mac release vs live, fix gaps
 ## >= 100 ms and >= 2x; (2) then correctness: open parity diffs in the family, P2 first, then held P3s whose cause is ours)
