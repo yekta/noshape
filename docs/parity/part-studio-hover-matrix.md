@@ -11,16 +11,16 @@ live/REQUESTS.md); `–` doesn't apply. The sketch kinds are skasm's: docs/parit
 | face, B-spline | = | = | = | = | = | = | = | = | = |
 | edge, line | = | = | = | = | = | = | = | = | = |
 | edge, arc/circle | = | = | = | = | = | = | = | = | = |
-| edge, spline | = | = | = | = | = | = | = | L | = |
-| edge, silhouette | = | = | = | = | = | = | = | L | L |
+| edge, spline | = | = | = | = | = | = | = | = | = |
+| edge, silhouette | = | = | = | = | = | = | = | = | = |
 | vertex | = | = | = | = | = | ✗ | = | = | = |
 | part | = | = | = | = | = | = | = | = | = |
-| plane | = | = | = | = | = | = | L | = | L |
-| origin | = | = | = | = | = | ✗ | = | – | L |
-| mate connector | = | = | = | = | = | = | = | – | L |
-| sketch region | = | = | = | = | = | ✗ | = | – | L |
+| plane | = | = | = | = | = | = | = | = | = |
+| origin | = | = | = | = | = | ✗ | = | – | = |
+| mate connector | = | = | = | = | = | = | = | – | = |
+| sketch region | = | = | = | = | = | ✗ | = | – | = |
 
-Score (11-29 03:3x UTC): 103 =, 0 ?, 3 ✗, 8 L of 114 (11-28 17:37: 1 ?, 2 ✗). "multi" is hovered with another entity selected (live's
+Score (11-29 07:5x UTC): 111 =, 0 ?, 3 ✗, 0 L of 114 (03:3x: 103 =, 8 L; 11-28 17:37: 1 ?, 2 ✗). "multi" is hovered with another entity selected (live's
 `-hovered-other-selected`). Fixed on 11-28: with anything selected, a hovered cylinder's hidden bottom-circle half showed
 through the part (live shows only selected edges through the part); hover over a part made transparent (Make
 transparent…, Select transparent geometry unticked) lit it (live: hover passes through it, 0 px). The ✗s: a vertex
@@ -28,8 +28,12 @@ or the origin picked in Plane's field draws red while the Plane errors, live amb
 TICKETS PLANE-PICKED-VERTEX-RED; the origin on a free-origin studio, psui ps160: hovered #ffc685 and selected #ffa90a as
 live's #f7c082 / #f7a40c, picked red #bd3039); a region picked in Extrude's field, seen from Bottom on Part 1's bottom, takes our warm
 selected tint (crop mean #91acbd → #a5a791) where live darkens it to a flat grey (#93aec0 → #758289; TICKETS
-PS-REGION-FIELD-PICKED-TINT). `L` left: hidden/transparent spline edge and
-silhouette, rolled-back silhouette, plane, origin, connector, region; a plane in a field.
+PS-REGION-FIELD-PICKED-TINT; live region-tint-1129: our Extrude preview's own shading differs by view). The last 8 L
+closed from live hover-matrix-1129 (psui ps175, hover_matrix_tests): the spline edge and silhouette of a transparent part
+light and select only with Select transparent geometry ticked (transparent_*); rolled back, the silhouette, origin,
+connector and plane look as at the end of the list (rolled_*), and a region doesn't preselect though a click selects it
+(rolled_region_hovered_lights_nothing_and_its_click_selects; ours lit it); the Top plane in Plane's field hovers as
+outside a dialog and, picked, fills #f0e3c6 (field_plane_*; ours was #f7e8ca: PLANE_PICKED_FILL refitted).
 
 ## Live sources
 - live/psui/hover-matrix-1121/index.md batches 1, 3 and 5 (ps/*: face, edge, vertex, part, plane, origin, mate connector,

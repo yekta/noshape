@@ -3407,6 +3407,10 @@ impl PartStudioView {
         };
         // Multiple's dragged ball snaps to any face or edge, whatever the active field takes (live ball-1119).
         let ball = |t: &PickTarget| self.triad_ball_dragged() && matches!(t.kind, PickKind::Face | PickKind::Edge) && !self.edit.as_ref().is_some_and(|e| made_by(&t.reference, e.dialog.read(cx).feature.id));
+        // Rolled back, a sketch region doesn't preselect outside a dialog, though a click still takes it (live
+        // hover-matrix-1129 §2).
+        let rolled = self.edit.is_none() && self.studio(cx).is_some_and(|s| s.rollback_index() < s.features.len());
+        let t = t.filter(|t| !(rolled && t.kind == PickKind::SketchRegion));
         self.ui.hover_pick = t.filter(|t| ball(t) || self.field_takes(t, cx) != Some(false));
         self.update_hover(cx)
     }

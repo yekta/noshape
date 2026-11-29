@@ -32,6 +32,11 @@ pub(super) fn matrix_studio(cx: &mut TestAppContext, name: &str) -> Matrix {
 
 /// [`matrix_studio`], with batch 3's Mate connector 1 on the block's top back right corner when `connector`.
 pub(super) fn matrix_studio_with(cx: &mut TestAppContext, name: &str, connector: bool) -> Matrix {
+    matrix_studio_from(cx, name, matrix_start(connector))
+}
+
+/// [`matrix_studio_with`]'s features.
+fn matrix_start(connector: bool) -> serde_json::Value {
     let start = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
         { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
@@ -48,7 +53,7 @@ pub(super) fn matrix_studio_with(cx: &mut TestAppContext, name: &str, connector:
         let mc = serde_json::json!({ "type": "mateConnector", "name": "Mate connector 1", "params": { "originQuery": ["vertex through [40, 30, 20]"] } });
         start["features"].as_array_mut().expect("features").push(mc);
     }
-    matrix_studio_from(cx, name, start)
+    start
 }
 
 /// A rendering test window on `start` at a device pixel ratio of 1, with the matrix's live camera.
@@ -759,9 +764,25 @@ fn b3_cell(cx: &mut TestAppContext, dialog: bool, target: [f64; 3], state: State
 
 /// [`b3_cell`] with `feature`'s dialog open (Fillet at 1.3 mm).
 fn b3_cell_in(cx: &mut TestAppContext, feature: Option<&str>, target: [f64; 3], state: State) -> (Matrix, Vec<[u8; 3]>) {
+    b3_cell_with(cx, feature, false, target, state)
+}
+
+/// [`b3_cell_in`], `rolled` with a sketch after Mate connector 1 rolled back (the bar just above the connector, as live
+/// hover-matrix-1129 §2).
+fn b3_cell_with(cx: &mut TestAppContext, feature: Option<&str>, rolled: bool, target: [f64; 3], state: State) -> (Matrix, Vec<[u8; 3]>) {
     let dialog = feature.is_some();
-    let m = matrix_studio_with(cx, "hover-matrix-b3-cell", true);
+    let mut start = matrix_start(true);
+    if rolled {
+        let after = serde_json::json!({ "type": "newSketch", "name": "Sketch 3", "plane": "Top", "shapes": [{ "circle": [[-40, 60], [-35, 60]] }] });
+        start["features"].as_array_mut().expect("features").push(after);
+    }
+    let m = matrix_studio_from(cx, "hover-matrix-b3-cell", start);
     wait_until(cx, m.window, |cx| !m.view.read(cx).display.connectors.is_empty());
+    if rolled {
+        cx.update(|cx| m.view.update(cx, |v, cx| v.set_rollback(Some(4), cx)));
+        m.pointer.frames(cx, &m.view);
+        m.park(cx);
+    }
     if let Some(feature) = feature {
         cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature(feature, w, cx))).unwrap();
         draw(cx, m.window);
@@ -3816,6 +3837,101 @@ rolled_alike! {
     rolled_edge_arc_hovered: ARC, State::Hovered;
     rolled_edge_arc_selected: ARC, State::Selected;
     rolled_vertex_hovered: VERTEX, State::Hovered;
+    // Live hover-matrix-1129 §2: the silhouette's band (71 px), its midpoint ring selected (103 px), the ring hovered.
+    rolled_silhouette_hovered: CYL_SILHOUETTE, State::Hovered;
+    rolled_silhouette_selected: CYL_SILHOUETTE, State::Selected;
+    rolled_silhouette_selected_hovered: CYL_SILHOUETTE, State::SelectedHovered;
+}
+
+// Rolled back with the origin, the Top plane, Mate connector 1 and Sketch 2 above the bar (live hover-matrix-1129 §2): each
+// hovered and selected as at the end of the list, but for the region, which doesn't preselect (0 px) and is still
+// selected by a click.
+macro_rules! b3_rolled_alike {
+    ($($name:ident: $target:expr, $state:expr;)*) => {$(
+        #[gpui::test]
+        fn $name(cx: &mut TestAppContext) {
+            let Some(_gpu) = gpu_pointer() else { return };
+            let (a, b) = (b3_cell_with(cx, None, true, $target, $state).1, b3_cell(cx, false, $target, $state).1);
+            dump(concat!("cell-", stringify!($name)), &a);
+            dump(concat!("cell-", stringify!($name), "-like"), &b);
+            let same = alike(&a, &b);
+            assert!(same >= 0.97, "{same} of the crop alike");
+        }
+    )*};
+}
+
+b3_rolled_alike! {
+    rolled_origin_hovered: ORIGIN, State::Hovered;
+    rolled_origin_selected: ORIGIN, State::Selected;
+    rolled_origin_selected_hovered: ORIGIN, State::SelectedHovered;
+    rolled_connector_hovered: CONNECTOR, State::Hovered;
+    rolled_connector_selected: CONNECTOR, State::Selected;
+    rolled_plane_hovered: PLANE, State::Hovered;
+    rolled_plane_selected: PLANE, State::Selected;
+}
+
+/// The matrix start with Sketch 3, a circle r 12 at (-30, -20) on Top, then Sketch 4 (a small circle); rolled back,
+/// the bar between them. A spot in Sketch 3's region, 6 mm off its centre, in `state`.
+fn rolled_region_cell(cx: &mut TestAppContext, rolled: bool, state: State) -> (Matrix, Vec<[u8; 3]>) {
+    let mut start = matrix_start(true);
+    let features = start["features"].as_array_mut().expect("features");
+    features.push(serde_json::json!({ "type": "newSketch", "name": "Sketch 3", "plane": "Top", "shapes": [{ "circle": [[-30, -20], [-18, -20]] }] }));
+    features.push(serde_json::json!({ "type": "newSketch", "name": "Sketch 4", "plane": "Top", "shapes": [{ "circle": [[-60, 40], [-55, 40]] }] }));
+    let m = matrix_studio_from(cx, "hover-matrix-rolled-region", start);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).display.connectors.is_empty());
+    if rolled {
+        cx.update(|cx| m.view.update(cx, |v, cx| v.set_rollback(Some(5), cx)));
+        m.pointer.frames(cx, &m.view);
+    }
+    m.park(cx);
+    let p = m.exact(cx, [-24., -20., 0.]);
+    if state != State::Rest {
+        approach(cx, &m, p);
+    }
+    if state == State::Selected {
+        m.pointer.click(cx, &m.view, p);
+        m.park(cx);
+    }
+    let crop = m.crop(cx, p);
+    (m, crop)
+}
+
+// Rolled back, a region (live: Sketch 1's, from Bottom) doesn't preselect (0 px), and a click still selects it as at
+// the end of the list.
+#[gpui::test]
+fn rolled_region_hovered_lights_nothing_and_its_click_selects(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, end_hovered) = rolled_region_cell(cx, false, State::Hovered);
+    let end_kind = cx.update(|cx| m.view.read(cx).ui.hover_pick.as_ref().map(|t| t.kind));
+    assert_eq!(end_kind, Some(noshape_scene::builder::PickKind::SketchRegion), "the spot is the region's at the end of the list");
+    let rest = rolled_region_cell(cx, true, State::Rest).1;
+    let (m, a) = rolled_region_cell(cx, true, State::Hovered);
+    let hover = cx.update(|cx| format!("{:?}", m.view.read(cx).hover));
+    dump("cell-rolled_region_hovered", &a);
+    assert!(count(&end_hovered, 0xffc685) > 5, "lit at the end of the list");
+    assert!(count(&a, 0xffc685) <= 5 && alike(&a, &rest) >= 0.99, "{} #ffc685, {} alike the rest; hover {hover}", count(&a, 0xffc685), alike(&a, &rest));
+    let (sel, end_sel) = (rolled_region_cell(cx, true, State::Selected).1, rolled_region_cell(cx, false, State::Selected).1);
+    assert!(alike(&sel, &end_sel) >= 0.97 && count(&sel, 0xffa90a) > 5, "selected: {} of the crop alike, {} #ffa90a", alike(&sel, &end_sel), count(&sel, 0xffa90a));
+}
+
+// The Top plane in Plane's Entities field (live hover-matrix-1129 §3): hovered as without a dialog (its outline only);
+// picked it fills #f0e3c6, paler than selected outside a dialog (#f9d183).
+#[gpui::test]
+fn field_plane_hovered(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (a, b) = (b3_cell_in(cx, Some("cPlane"), PLANE, State::Hovered).1, b3_cell(cx, false, PLANE, State::Hovered).1);
+    dump("cell-field_plane_hovered", &a);
+    assert!(alike(&a, &b) >= 0.97, "{} of the crop alike", alike(&a, &b));
+}
+
+#[gpui::test]
+fn field_plane_picked(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (_m, c) = b3_cell_in(cx, Some("cPlane"), PLANE, State::Selected);
+    let rest = b3_cell_in(cx, Some("cPlane"), PLANE, State::Rest).1;
+    dump("cell-field_plane_picked", &c);
+    let (pale, selected) = (share(&c, &[0xf0e3c6], 8), share(&c, &[0xf9d183, 0xfdd385, 0xfacf7d], 8));
+    assert!(pale >= 0.6 && selected < 0.05, "#f0e3c6 {pale}, selected fill {selected}, centre {:?}, at rest {:?}", near_centre(&c, 1.0).next(), near_centre(&rest, 1.0).next());
 }
 
 // The spline part above the bar (live hover-matrix-1128 §4: rolled back nothing dims): as at the end of the list.
@@ -3851,10 +3967,11 @@ fn transparent_cell(cx: &mut TestAppContext, select: bool, target: [f64; 3]) -> 
 
 // Make transparent… (live hover-matrix-1128 §3): with Select transparent geometry unticked hover passes through the
 // part (0 px change on its top, edge, vertex); ticked, its entities light as on an opaque part (top boundary 400 px).
+// 1129 §1 the same for a spline edge (ticked 161 px #ffc685, unticked the plane behind) and a silhouette (80 / 0 px).
 #[gpui::test]
 fn transparent_hover_passes_through(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
-    for target in [FACE, EDGE, VERTEX, CYL, ARC, SPLINE_FACE] {
+    for target in [FACE, EDGE, VERTEX, CYL, ARC, SPLINE_FACE, SPLINE_EDGE, CYL_SILHOUETTE] {
         let (c, hover) = transparent_cell(cx, false, target);
         dump("cell-transparent_hovered", &c);
         assert!(count(&c, 0xffc685) <= 5, "{target:?}: {} #ffc685, hover {hover}", count(&c, 0xffc685));
@@ -3864,7 +3981,7 @@ fn transparent_hover_passes_through(cx: &mut TestAppContext) {
 #[gpui::test]
 fn transparent_selectable_hover_lights(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
-    for target in [FACE, EDGE, VERTEX, CYL, ARC, SPLINE_FACE] {
+    for target in [FACE, EDGE, VERTEX, CYL, ARC, SPLINE_FACE, SPLINE_EDGE, CYL_SILHOUETTE] {
         let (a, b) = (transparent_cell(cx, true, target).0, round_cell(cx, target, State::Hovered));
         dump("cell-transparent_selectable_hovered", &a);
         let lit = |c: &[[u8; 3]]| count(c, 0xffc685);
