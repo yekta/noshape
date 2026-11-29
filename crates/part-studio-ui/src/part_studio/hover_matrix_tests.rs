@@ -2923,8 +2923,9 @@ fn darkest(crop: &[[u8; 3]], r: f64) -> [u8; 3] {
     near_centre(crop, r).min_by_key(|c| c.iter().map(|&v| v as u32).sum::<u32>()).unwrap_or([255; 3])
 }
 
-// A dimension's line in sketch edit (live sk-hover-matrix-1123 DL-N / DL-SS, raw/mx): black, hovered #9c7611 at its core;
-// selected #6f5610, the same under the pointer (no hover tint); a 1 px antialiased line.
+// A dimension's line in sketch edit (live sk-hover-matrix-1123 DL-N / DL-SS, raw/mx; workflow 32 step 42): black, hovered
+// #9c7611, selected #705610, the same under the pointer (no hover tint); each at 83 % at its core (#272829 / #aa8b38 /
+// #857037 over #edf2f6), so a slanted selected leader is soft gold with no pixel at the full colour.
 #[gpui::test]
 fn sk_a_dimension_line_is_lives_gold_hovered_and_selected(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -2961,15 +2962,15 @@ fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], p
     })
     .unwrap();
     m.pointer.frames(cx, &m.view);
-    // A quarter along the dimension line (its text sits in the middle; the extension lines run along y), in mm on the
-    // Top plane.
+    // Between the dimension line's arrowhead (16 px from its end) and the text's gap in its middle (the extension lines
+    // run along y), in mm on the Top plane.
     let segs = cx.update(|cx| {
         let v = m.view.read(cx);
         let (Some(ed), Some(data)) = (v.sketch.as_ref(), v.sketch_data(cx)) else { return Vec::new() };
         ed.dimension_graphics(&data).into_iter().flat_map(|g| g.segments).collect::<Vec<_>>()
     });
     let seg = segs.iter().filter(|s| (s[1] - s[0]).x.abs() > 4.0 * (s[1] - s[0]).y.abs()).max_by(|a, b| (a[1] - a[0]).length().total_cmp(&(b[1] - b[0]).length())).copied().unwrap_or_else(|| panic!("the dimension line: {segs:?}"));
-    let mid = (seg[0] + (seg[1] - seg[0]) * 0.25) * 1000.0;
+    let mid = (seg[0] + (seg[1] - seg[0]) * 0.28) * 1000.0;
     let at = m.screen(cx, [mid.x, mid.y, z]);
     let before = darkest(&m.crop(cx, at), 3.0);
     approach(cx, m, at);
@@ -2980,7 +2981,15 @@ fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], p
     let selected_crop = m.crop(cx, at);
     let selected = darkest(&selected_crop, 3.0);
     // Slanted in iso, the selected line is mostly soft gold, as live's leader (qa flow 32 step 42: 93 px near #836f35).
-    let soft = selected_crop.iter().filter(|c| close(**c, 0x836f35, 14)).count();
+    let lightest = |crop: &[[u8; 3]]| near_centre(crop, 6.0).max_by_key(|c| c.iter().map(|&v| v as u32).sum::<u32>()).unwrap_or([255; 3]);
+    let ground = lightest(&selected_crop);
+    let at_83 = |rgb: u32| {
+        let c = [(rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8];
+        c.iter().zip(ground).fold(0u32, |acc, (&v, g)| acc << 8 | (v as f32 * 0.83 + g as f32 * 0.17).round() as u32)
+    };
+    // Within 6 px of the point: the arrowhead (overlapping strokes, full colour in live too) stays out.
+    let soft = near_centre(&selected_crop, 6.0).filter(|c| close(*c, at_83(0x6f5610), 12)).count();
+    let full = near_centre(&selected_crop, 6.0).filter(|c| close(*c, 0x6f5610, 8)).count();
     approach(cx, m, at);
     let both = darkest(&m.crop(cx, at), 3.0);
     // An extension line lights it too (live DE-N #aa8b38).
@@ -3001,10 +3010,10 @@ fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], p
     let ext_lit = darkest(&m.crop(cx, at_ext), 3.0);
     let ext_hovered = cx.update(|cx| m.view.read(cx).sketch.as_ref().and_then(|ed| ed.hover_constraint));
     let got = [before, hovered, selected, both];
-    let want = [0x000000, 0x9c7611, 0x6f5610, 0x6f5610];
-    assert!(got.iter().zip(want).all(|(c, w)| close(*c, w, 8)), "line core before, hovered, selected, both: {got:02x?} at {mid:?} mm, {segs:?}");
+    let want = [0x000000, 0x9c7611, 0x6f5610, 0x6f5610].map(at_83);
+    assert!(got.iter().zip(want).all(|(c, w)| close(*c, w, 8)), "line core before, hovered, selected, both: {got:02x?}, want {want:06x?} over {ground:02x?} at {mid:?} mm, {segs:?}");
     assert!(ext_hovered.is_some() && ext_lit[0] > 0x80 && ext_lit[0] > ext_lit[1] && ext_lit[1] > ext_lit[2], "the extension line hovered: {ext_hovered:?} {ext_lit:02x?}");
-    assert!(soft >= 15, "the selected slanted line's soft gold px {soft} (a hard 1.5 px line: about 1)");
+    assert!(soft >= 8 && full == 0, "the selected slanted line's soft gold px {soft}, full-colour px {full} (live: soft, none full)");
 }
 
 /// Sketch 2's targets of live sk-hover-matrix-1124: its point, line end, line, arc, circle, circle region, circle centre

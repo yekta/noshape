@@ -8009,7 +8009,7 @@ impl SketchEditor {
             // Onshape dimension colors: black driving, gray driven, gold hover/selection;
             // dark (live dk-932, the dark --os-dimension-* tokens): white, #ccc, #fcda7f / #dba517.
             use crate::palette::{pick, rgb8, viewport as vc, viewport_dark as vd};
-            let color = rgb8(if selected {
+            let mut color = rgb8(if selected {
                 pick(0x6f5610, 0xdba517)
             } else if hovered && g.driving {
                 pick(0x9c7611, 0xfcda7f)
@@ -8022,11 +8022,13 @@ impl SketchEditor {
             } else {
                 pick(vc::DIM_DRIVEN, vd::DIM_DRIVEN)
             });
-            // Live (sketch/17, 24): ~1 px of ink, antialiased; selected too (workflow 32 step 42: the selected leader and
-            // arrows mostly (131,111,53), a few core pixels at the full (112,86,17); sk-hover-matrix-1123 DL-SS: #705610 at
-            // its darkest). 1.25 wide keeps a full pixel on a slanted line (the blend is linear, so partial coverage reads light).
+            // Live (sk-hover-matrix-1123 raw/mx DL-N / DL-SS, workflow 32 step 42): every dimension stroke peaks at 83 % of its
+            // colour (black #272829, hovered #aa8b38, selected #857037 over #edf2f6), only overlaps such as the arrowheads
+            // reach the full colour; ~1.2 px of ink plain, ~1.9 hovered or selected.
+            color[3] = 212;
+            let width = if selected || hovered { 2.0 } else { 1.45 };
             for s in &g.segments {
-                lines.segments.push(LineSegment { a: w(s[0]), b: w(s[1]), color, pick_id: 0, width: 1.25, style: on_top | LineSegment::SMOOTH, dash_from: 0.0 });
+                lines.segments.push(LineSegment { a: w(s[0]), b: w(s[1]), color, pick_id: 0, width, style: on_top | LineSegment::SMOOTH, dash_from: 0.0 });
             }
         }
         for (pts, color, width) in wide {
