@@ -38,7 +38,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 ## STATE 11-29 05:0x (start here)
 - QUEUED 04:5x as 1ecf4bb9 (8 commits: TICKETS cleanup, config undo, PS matrix, s4c, handoff); stacked on it and queued
   05:0x as a6dfbde5: 0d63faa961 origin in a mate field + handoff. Docs-only after it: s7e2 matrix close + this handoff. After they land with new SHAs: rebase --onto origin/main.
-- Next: replay config-undo-switch-a/-b (0774bbfc) and depth batch 18 (skdim18-*, live 92718028, behaviours "Depth batch
+- config-undo-switch-a/-b replayed 05:2x on the branch (vibe2): 2/2, 44/44 states.
+- LEAD ORDER 05:2x (after compaction): (1) the Part Studio hover matrix's remaining non-= cells (3 ✗: vertex / origin
+  picked in Plane's field = core's PLANE-PICKED-VERTEX-RED; region picked in Extrude's field = PS-REGION-FIELD-PICKED-TINT,
+  live REQUESTS 17:3x unanswered; 8 L), (2) the oldest open psui P1/P2 rows in TICKETS, tests on the Mac, (3) replay
+  batch 18 when 92718028 is on main, (4) batch 19 (feature dialogs) from live is psui's.
+- Then: depth batch 18 (skdim18-*, live 92718028, behaviours "Depth batch
   18") once on main; tell qa to rerun the "qa to rerun" rows (batch 13 view cube / sketch Ctrl+click / Origin kind,
   folder rows, measure, related, text geometry, section prompt) once 1ecf4bb9 is on main.
 - CONFIG-SWITCH-UNDO-STEP DONE (834c6939c9, Mac ps162 green: clippy, part-studio-ui/app-core/drawing-ui filters):
