@@ -7261,7 +7261,6 @@ fn otf_error_tip(text: &str, dim: noshape_units::Dim, units: &noshape_units::Uni
     }
 }
 
-#[cfg(test)]
 /// A sketch pick's point or curve and the measured key of it.
 pub(super) type MixedKey = (Vec<Reference>, Vec<(Option<DVec2>, Option<noshape_sketch::Curve2>)>, PlaneFrame);
 
@@ -7282,6 +7281,7 @@ fn sketch_pick_shape(frame: &PlaneFrame, (point, curve): &(Option<DVec2>, Option
     .ok()
 }
 
+#[cfg(test)]
 #[path = "sketch_ui_tests.rs"]
 mod ui_tests;
 
