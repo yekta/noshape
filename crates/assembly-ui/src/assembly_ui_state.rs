@@ -298,12 +298,9 @@ impl AssemblyView {
             .as_ref()
             .filter(|m| m.editing.is_some() || m.dialog.read(cx).mate_type() == MateType::Fastened || onto_fixed(m.dialog.read(cx).to_mate(cx)))
             .map(|m| &m.opened_at);
-        // What the open Insert dialog inserted is listed from the row's click (live's recorder reading the page,
-        // mistake-asm-import-step-insert-cancel s8), unless its part is in the assembly already: a second copy is
-        // listed at ✓ (ps125 asm-insert-config-large-ok, insert-place-twice-ok s3).
-        let pending = |i: &&noshape_model::assembly::Instance| self.insert_open && self.ui.insert_inserted.contains(&i.id);
-        let copy = |i: &&noshape_model::assembly::Instance| pending(i) && asm.instances.iter().any(|o| !self.ui.insert_inserted.contains(&o.id) && o.source == i.source);
-        let instances: Vec<Value> = asm.instances.iter().filter(|i| !copy(i)).map(|i| json!({ "name": i.name, "fixed": i.fixed, "transform": transform(hidden.unwrap_or(&placed).get(&i.id).unwrap_or(&i.placement)) })).collect();
+        // What the open Insert dialog inserted is listed from the row's click, a second copy of a part too (live's
+        // recorder reading the page: mistake-asm-import-step-insert-cancel s8, asm-insert-spline-part-ok s3 "Part 1 <2>").
+        let instances: Vec<Value> = asm.instances.iter().map(|i| json!({ "name": i.name, "fixed": i.fixed, "transform": transform(hidden.unwrap_or(&placed).get(&i.id).unwrap_or(&i.placement)) })).collect();
         // As live's REST gives them: the mateType enum ("PIN_SLOT") and the feature status ("OK"; a suppressed mate's
         // too, asm-mate-menu-suppress).
         // (The mate being edited is committed as it was: OK while its dialog is red, live mistake-asm-mate-one-connector s8.)
