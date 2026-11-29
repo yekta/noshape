@@ -8,12 +8,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 ## psui 11-29 02:3x: depth batch 16 drags (drag16-sk-*, live "Depth batch 16")
 
 Sketch drags whose released geometry differs from live's (held states read the sketch as pressed, as live's, since psui's
-drag16 land). Step numbers are the take's.
+drag16 land; psui d16b 11-29 03:0x: 19/35 takes, 475/579 states). Step numbers are the take's.
 - [ ] P1 **SKETCH-DRAG-ARC-END-COLLAPSES (skasm)** (drag16-sk-arc-end s12-16): a 3 point arc (10,0)-(40,0) through (25,15), its end dragged to (45,10): live keeps the centre (25,0) and moves both ends along the axis to (4.9,0) / (44.9,0) (radius 20); ours collapses the arc to one point (45.2,0) x3.
 - [ ] P2 **SKETCH-DRAG-ARC-CENTRE-OFF-AXIS (skasm)** (drag16-sk-arc-center s13-16): the same arc, its centre (25,0) dragged to (25,-10): live moves nothing; ours collapses the arc (15 mm off live).
-- [ ] P2 **SKETCH-DRAG-RECT-CORNER-MOVES-OPPOSITE (skasm)** (drag16-sk-rect-corner, -rect-width-corner s5-14): a corner rectangle (10,10)-(40,30), its far corner dragged to (55,40): live keeps the opposite corner (9.9,10.5) and ends at (54.9,40.3); ours moves the opposite corner too, to (8.5,5.8). The lines' order also differs from s5 (live bottom, top, left, right; ours top, left, bottom, right).
+- [ ] P2 **SKETCH-DRAG-RECT-CORNER-MOVES-OPPOSITE (skasm)** (drag16-sk-rect-corner s12-14): a corner rectangle (10,10)-(40,30), its far corner dragged to (55,40), held then released: live keeps the opposite corner (9.9,10.5) and ends at (54.9,40.3); ours moves the opposite corner too, to (8.5,5.8). (-rect-width-corner, with a width dimension, matches.)
 - [ ] P2 **SKETCH-DRAG-DIA-CIRCLE-RIM-STAYS (skasm)** (drag16-sk-circle-dia-rim s18-20): a circle at (20,20) r 6 dimensioned Ø12, its rim (26,20) dragged to (34,20): live moves the circle (size held) to (28.0,20.5); ours doesn't move it.
 - [ ] P3 **SKETCH-DRAG-LENGTH-LINE-END-OFF-CURSOR (skasm)** (drag16-sk-line-length-end s18-20): a line dimensioned 30, its end dragged to (30,45): live puts the end at the cursor (30.0,45.6), the other end follows at the length; ours ends 1.7 mm off, at (31.7,46.1).
+- [ ] P2 **SKETCH-DRAG-SPLINE-KEEPS-END-TANGENTS (skasm)** (drag16-sk-spline-end s15-17, -spline-point s15-17): a spline (0,10)-(15,20)-(30,10), its end dragged to (40,0): live keeps the end derivatives as drawn, (30.0,30.0) / (30.2,-30.7); ours rescales them to (35.4,34.7) / (77.7,-77.5). Its middle point dragged to (15,35): live again keeps them; ours nudges them (30.54 against 30.57 before).
 
 ## qa 11-28 22:4x: psui's a6ff91f6 rerun (45 fl-* takes, batch 7b's 14, asm-standard-content-edit-instance; green d50fa66e7)
 
