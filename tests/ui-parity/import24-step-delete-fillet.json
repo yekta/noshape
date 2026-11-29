@@ -1,0 +1,123 @@
+{
+ "name": "import24-step-delete-fillet",
+ "about": "imported STEP: Delete face on the R4 front fillet, Heal: preview, \u2713 timed. Live: Delete face on the R4 fillet with Heal: ok, the block stays one solid Blend block (\u2713 first 285 ms, settle 423 ms). Dialog: Delete faces, Heal/Leave open, Delete fillet faces (on).",
+ "area": "part-studio",
+ "source": "live batch 24 (lead 11-29: editing imported parts)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-blend-block.step"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "modal"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "shot",
+   "name": "imported"
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "uip-blend-block"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "tab"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Delete face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     1.172,
+     8.828
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "preview"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
