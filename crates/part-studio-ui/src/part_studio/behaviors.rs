@@ -1509,8 +1509,10 @@ impl PartStudioView {
                 data.as_ref().filter(|d| d.sketch.entity(*e).is_some_and(|x| x.reference_only)).and_then(|d| d.external_refs.get(&e.0).cloned())
             };
             let own = ed.selection.iter().any(|e| source(e).is_none());
-            // The Dimension tool's picks, but the Origin (live sketch-dim-to-origin: it lights nothing).
-            let dim_picks = if ed.tool == crate::sketch_mode::Tool::Dimension { ed.tool_picks() } else { Vec::new() };
+            // The Dimension or a constraint tool's picks, but the Origin (live sketch-dim-to-origin: it lights nothing;
+            // sketch-key-t-after-line s10: Tangent's first pick lights the sketch).
+            let picking = matches!(ed.tool, crate::sketch_mode::Tool::Dimension | crate::sketch_mode::Tool::Constraint(_));
+            let dim_picks = if picking { ed.tool_picks() } else { Vec::new() };
             // A model entity picked into the sketch (the Dimension tool's face, a model pick) lights its feature (live
             // sketch-hover-used-states s34: Extrude 1).
             taken_from = ed.selection.iter().chain(&dim_picks).filter_map(source).chain(ed.model_selection.iter().cloned()).collect();

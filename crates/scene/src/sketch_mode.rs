@@ -1926,10 +1926,6 @@ impl SketchEditor {
             if let Some(axis) = self.mirror_axis.filter(|_| self.tool == Tool::Mirror) {
                 self.selection.retain(|e| *e != axis);
             }
-            // As the mirror line, the curve a tangent arc started from goes with it.
-            if self.tool == Tool::TangentArc && self.chain_end.is_some() {
-                self.selection.clear();
-            }
             self.set_tool(Tool::Select);
             return true;
         }
@@ -4366,12 +4362,9 @@ impl SketchEditor {
                         _ => None,
                     })
                 });
-                // The curve an arc starts from is selected until the arc ends (live sketch-key-t-after-line s10).
-                let owner = |p: EntityId| sk.entities().find(|e| e.endpoints().is_some_and(|(s, e)| s == p || e == p)).map(|e| e.id);
                 let Some(from) = from else {
                     if let Some(p) = nearest_point(sk, click.pos, self.world_per_px * 10.0) {
                         self.chain_end = Some(p);
-                        self.selection = owner(p).into_iter().collect();
                     } else {
                         self.message = Some("Start a tangent arc at the end of a curve".into());
                     }
@@ -4380,12 +4373,10 @@ impl SketchEditor {
                 if self.chain_end.is_none() {
                     self.chain_end = Some(from);
                     self.clicks = vec![click];
-                    self.selection = owner(from).into_iter().collect();
                     return EditOutcome::redraw();
                 }
                 match sk.tangent_arc(from, click.pos) {
                     Ok(ids) => {
-                        self.selection.clear();
                         let arc = ids.curves[0];
                         let end = ids.points.last().map(|e| attach(sk, *e, Some(arc), &click));
                         // The Tangent arc tool stays but starts nothing: the next arc needs a start click on an end (live
@@ -15518,14 +15509,12 @@ mod tests {
     #[test]
     fn a_tangent_arc_ends_its_run_and_previews_smoothly() {
         let (mut ed, mut d) = editor(Tool::TangentArc);
-        let line = d.sketch.add_line(v(0.0, 0.0), v(0.020, 0.0));
+        d.sketch.add_line(v(0.0, 0.0), v(0.020, 0.0));
         click(&mut ed, &mut d, v(0.020, 0.0));
-        assert_eq!(ed.selection, vec![line], "the line the arc starts from is selected (live sketch-key-t-after-line s10)");
         ed.pointer_move(&mut d, v(0.030, 0.010), false, false);
         let (lines, _) = ed.overlay(&d, &UnitPrefs::default());
         assert!(lines.segments.len() >= 20, "a smooth preview: {} pieces", lines.segments.len());
         click(&mut ed, &mut d, v(0.030, 0.010));
-        assert!(ed.selection.is_empty(), "and no longer once the arc is made");
         assert_eq!(d.sketch.entities().filter(|e| e.kind() == EntityKind::Arc).count(), 1);
         assert_eq!((ed.tool, ed.chain_end), (Tool::TangentArc, None), "the tool stays, nothing goes on from the arc");
         ed.pointer_move(&mut d, v(0.040, 0.0), false, false);

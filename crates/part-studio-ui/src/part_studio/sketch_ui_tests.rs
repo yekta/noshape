@@ -11176,6 +11176,27 @@ fn a_point_under_a_hovered_label_takes_the_hover(cx: &mut TestAppContext) {
     assert_eq!(lit(cx), (Some(corner), None), "the corner, the label hovered after the pick");
 }
 
+/// Qa SKETCH-TANGENT-ARC-START-SELECTS-LINE (live sketch-key-t-after-line s10): after a line, `t` (the Tangent
+/// constraint) and a click on its end: the line is Tangent's first pick and the sketch's row lights as related.
+#[gpui::test]
+fn a_constraint_tools_first_pick_lights_the_sketch(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "tangent-pick-lights", Tool::Line);
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    for q in [mm(0., 0.), mm(20., 0.)] {
+        let p = on_screen(cx, &view, q);
+        click(cx, window, &view, (p.x, p.y));
+    }
+    keys(cx, window, &["escape", "escape", "t"]);
+    let p = on_screen(cx, &view, mm(19., 0.));
+    click(cx, window, &view, (p.x, p.y));
+    let (tool, picks, lit) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        (ed.tool, ed.tool_picks().len(), v.related_features(cx).contains(&ed.feature))
+    });
+    assert_eq!((tool, picks, lit), (Tool::Constraint(ConstraintTool::Tangent), 1, true), "Tangent's pick, the sketch lit");
+}
+
 /// Qa SKETCH-CLICK-DIMENSIONED-LINE (live sketch-delete-key-dimensioned s17): a click on a line where its length's
 /// label lies over it selects the line, as a point under a label takes the press (ours selected the label).
 #[gpui::test]
