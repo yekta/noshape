@@ -1,0 +1,57 @@
+{
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Section view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "cut"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ],
+ "name": "chk21-section-top",
+ "about": "block: Section view (empty: the hint), top face picked (timed): view + dialog; Escape. Live: opened empty it says \"Select a plane, planar face, cylinder, cone, or mate connector.\"; the top face gives Section plane 1 (Top) (first change 237 ms); the toolbar's Section view button is not clickable while the dialog is open.",
+ "area": "part-studio",
+ "source": "live batch 21 (lead 11-29: checking a part as makers do)"
+}
