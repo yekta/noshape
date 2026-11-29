@@ -28,8 +28,8 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   -> all 6 at 0 (14:2x). Lead 14:1x: land 2 + 2b with the flip noted (TICKETS sub-line 7853f12ffb, core told).
   FIX fca6075dc4 (in stage 2's without_internal: TopoDS_Iterator(F, false, false) children re-added under a REVERSED
   face came out reversed: Shell 5's base 67009 mm3 instead of 175798) + T1 e70ea11ae0 (edges_inside_faces_...).
-  GCC 13 OK, Mac kernel 623/0. GATE fca6075dc4 running since 14:21 (unit bool-gate-fca6075dc4-x8, chain-fca6075dc4.out,
-  knurls chained -> kn8-fca6075dc4.out). Then land the stack (land steps) and report. Pre-fix fail check: worktree
+  GCC 13 OK, Mac kernel 623/0. GATE fca6075dc4 DONE 15:25: replay +0 -0, models 138 -> 138, shells 6 = 6, crate tests pass; CHECK only
+  the impeller (main invalid f43-47, branch none: the accepted flip). Knurls queued (kn8-fca6075dc4.out). Then land the stack (land steps) and report. Pre-fix fail check: worktree
   bool-chk (delete after: git worktree remove + its rb target).
 - STAGE 2b COMMITTED bd9c4c8fab on bool-catch (on stage 2 + handoff c10b77a5d5): Shell 3 PART 2 (case 2) by
   by_quadrics, 175798.2055 mm3 / 49 faces in 47 ms (slabs 175798.2064 / 49, 424 ms); case 1 still 183072.287 / 59.
@@ -54,18 +54,18 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   still invalid (8.3 s, 24 solids). Dropped as solid: the 18 mm3 corner, 2.18 and 4.72 mm3 pieces. Open: 5.1 mm3 and 24
   faces vs live; speed. LEAD 14:4x: (a) land the sequential pocket once it is live's part (volume in band, 59 faces:
   merge the slab cuts' extra faces), then (b) by_quadrics thin walls at once (7.5 s vs 20 ms = speed P1).
-  Gap now (probe PROBE result/rface at by_slabs' end, list /root/bool-scratch/s5-faces.txt): area 72611.777 vs live
-  72617.034 mm2 (-5.26), volume -5.135 mm3, 83/246/157 vs 59/163/98. Extra faces: 5 on the opening (a)'s plane facing
-  out (n (0 -.7071 -.7071) d -3.8388) and 5 on it facing in (+, d 3.8388: pocket walls ON the opening plane, find why),
-  12 cylinder pieces, 4 cone, 2 type 6. NEXT: why same-plane faces stay apart after by_slabs' unify (slab seams'
-  edges kept?), and which pocket region live leaves solid (the 5 mm3).
-  FOUND (input vs result faces per plane): removed face (a) (1475.653 mm2) keeps 304.4 mm2 as 5 faces, and 5 faces
-  (285.2 mm2) face IN on exactly the same plane (d +-3.8388): a ZERO-THICKNESS skin over the pocket. Live likely keeps
-  a thin skin there: 5.135 mm3 / ~290 mm2 = 0.018 mm, its rim 0.018 x ~290 mm perimeter = 5.2 mm2 = our area gap
-  (5.26). So find which kept face's offset lands ON (a)'s plane in ours (slab/filler snapping?) but 0.018 mm inside in
-  live; the other extra faces (cyl 12 vs 10, cone 4, type 6 2, small planes) likely go with it. Pre-fix T1 check:
-  FAILS without the fix (done). The check worktree is removed; its rb target dir (~/agents/bool-chk) wasn't on vibe2:
-  find it and delete it.
+  LIVE FILE (live 11-29 14:55): live/bool/shell5-1129/ (STEP metre, x_t, part2-faces.json: 47 planes + 12 cylinders, no
+  cones/splines). Probe test probe_live_diff (bool-rib, uncommitted; NOSHAPE_DIFF_A ours.brep, _B live STEP) on vibex8
+  (~/agents/bool-keep/{shdump/shell-4,seqdump/live5.step}; script /root/bool-scratch/x8-s5diff.sh): ours-live 28.15 mm3
+  = 4 x 4.83 beside the bosses (x +-11.7..16.1, +-23.9..28.3; y -11.6..-9.1, z 14.5..17) + 2 x 4.0 + 0.85 at x +-56;
+  live-ours 33.29 = 2 x 16.64 on the bosses (x 15.3..24.7, y -12.3..-8.3, z 13.7..16.8). (The old "zero-thickness skin"
+  was a probe bug: indirect planes' normals.) CAUSES: (1) the boss r11 (2059.5) meets opening (a) along a CONCAVE edge:
+  the along-a-removed-face filler refuses un < 0, so the boss wall stops at its slab's ruled side (B-spline) instead of
+  (a)'s plane (live keeps the triangle E, E+nf d, its hit on (a)'s plane); (2) the concave fillers boss/ceiling (cones,
+  tools 86/89) and wall/ceiling at x +-55 aren't clipped behind the opening plane (clip_behind_openings is slabs only).
+  A/B: NOSHAPE_PROBE_CONCAVE_RM / NOSHAPE_PROBE_CLIP_FILL in bool-rib (x8-s5ab.sh). Pre-fix T1 check: FAILS without the
+  fix (done). The check worktree is removed; its rb target dir (~/agents/bool-chk) wasn't on vibe2: find it, delete it.
+  Mac slot busy (psui) 14:5x-15:2x: Shell 5 runs moved to vibex8 (seq pocket 22.8 s there vs 7.5 s Mac).
   Live: Part 2 59/163/98, 172908.326 mm3; Shell 3 40 ms, Shell 5 20 ms. without_internal (INTERNAL floor edge) in WIP:
   check the case 4 slabs time before landing it.
 - IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
