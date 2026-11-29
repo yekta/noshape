@@ -4,6 +4,7 @@
 
 use super::AssemblyView;
 use super::feel_tests::{at_window, draw, frames, gpu_pointer, move_to, settle, wait_until};
+use crate::assembly_scene::OverlayPick;
 use crate::doc_model::DocModel;
 use crate::gpu::Gpu;
 use crate::scene_builder::PickKind;
@@ -694,6 +695,49 @@ fn a_selected_mates_faces_fill_as_picks(cx: &mut TestAppContext) {
     dump("mate-selected", &c);
     let fill = mean(between(&c, 0.0, 3.0));
     assert!(close(fill, 0xe5b826, 12), "Part 1's top {fill:?}, live (229,184,38)");
+}
+
+/// Fastened 1 selected from its row, then its glyph hovered (live asm-matrix-recheck-1128 (2), s4c): the square behind
+/// the glyph keeps its size, its colour turning from light grey #d8d7c1 (92 px, no warm) to light warm #e2ce8a (102 px,
+/// no grey). Counted between the glyph and the square's edge only: 13 to 15.5 px from the glyph's centre in its plane.
+#[gpui::test]
+fn a_selected_mates_glyph_hovered_warms_its_square(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = live_1128(cx, "mate-glyph-square");
+    let at = gpui_kit::VisualTestContext::from_window(m.window, cx).debug_bounds("mate-row Fastened 1").expect("the mate's row").center();
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_click(at, Modifiers::default());
+    settle(cx, m.window, &m.view);
+    m.park(cx);
+    settle(cx, m.window, &m.view);
+    let (glyph, outer, inner) = cx.update(|cx| {
+        let v = m.view.read(cx);
+        let id = v.assembly(cx).and_then(|a| a.mates.iter().find(|x| x.name == "Fastened 1").map(|x| x.id)).expect("Fastened 1");
+        let ms = v.result.mates.iter().find(|x| x.id == id).expect("Fastened 1 solved");
+        let f = ms.frame_b.or(ms.frame_a).expect("the mate's frame");
+        let vp = v.viewport.read(cx);
+        let o = vp.project(f.origin).expect("on screen");
+        let px = 1e-3 / (vp.project(f.origin + vp.camera.right() * 1e-3).expect("on screen") - o).length();
+        let quad = |s: f64| [(-s, -s), (s, -s), (s, s), (-s, s)].map(|(a, b)| vp.project(f.origin + f.x() * (a * px) + f.y() * (b * px)).expect("on screen"));
+        (o.round(), quad(15.5), quad(13.0))
+    });
+    let inside = |q: &[DVec2; 4], p: DVec2| {
+        let side = |k: usize| (q[(k + 1) % 4] - q[k]).perp_dot(p - q[k]);
+        (0..4).all(|k| side(k) >= 0.0) || (0..4).all(|k| side(k) <= 0.0)
+    };
+    let ring: Vec<usize> = (0..6400)
+        .filter(|i| {
+            let p = glyph + DVec2::new((i % 80) as f64 - 39.5, (i / 80) as f64 - 39.5);
+            inside(&outer, p) && !inside(&inner, p)
+        })
+        .collect();
+    let near = |c: &[[u8; 3]], rgb: u32| ring.iter().filter(|&&i| (0..3).all(|k| (i32::from(c[i][k]) - ((rgb >> (16 - 8 * k)) & 255) as i32).abs() < 14)).count();
+    let parked = m.crop(cx, glyph);
+    m.hover(cx, glyph);
+    let hovered = m.crop(cx, glyph);
+    dump("mate-glyph-square", &hovered);
+    assert!(cx.update(|cx| matches!(m.view.read(cx).hover_overlay, Some(OverlayPick::Mate(_)))), "the glyph takes the hover");
+    let counts = [near(&parked, 0xd8d7c1), near(&parked, 0xe2ce8a), near(&hovered, 0xd8d7c1), near(&hovered, 0xe2ce8a)];
+    assert!(counts[0] >= 40 && counts[1] <= 3 && counts[2] <= 3 && counts[3] >= 40, "(parked grey, parked warm, hovered grey, hovered warm) between the glyph and the square's edge ({} px) {counts:?}; live 92, 0, 0, 102", ring.len());
 }
 
 fn mean(px: impl Iterator<Item = [u8; 3]>) -> [u8; 3] {

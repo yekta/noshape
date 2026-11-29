@@ -7,21 +7,21 @@ apply. The Part Studio's kinds: docs/parity/part-studio-hover-matrix.md.
 | kind | plain | hover | selected | sel+hover | multi | field picked | field hovered | during a drag |
 |---|---|---|---|---|---|---|---|---|
 | instance, part | = | = | = | = | = | = | = | = |
-| instance, subassembly | L | = | = | = | = | = | = | ✗ |
+| instance, subassembly | L | = | = | = | = | = | = | = |
 | face, planar | = | = | = | = | = | = | = | = |
 | face, curved / B-spline | = | = | = | = | = | = | L | = |
 | edge, line | = | = | = | = | = | = | = | = |
 | edge, arc / spline | = | = | = | = | = | = | = | = |
 | vertex | = | = | = | = | = | = | = | = |
 | mate, list row | = | = | = | = | = | = | = | – |
-| mate, glyph | = | = | = | ✗ | = | – | – | = |
+| mate, glyph | = | = | = | = | = | – | – | = |
 | mate connector | = | = | = | = | = | = | = | = |
 | origin | = | = | = | = | = | = | ✗ | – |
 | fixed instance | = | = | = | = | = | = | ✗ | = |
 | hidden instance | = | = | = | – | – | – | – | – |
 | suppressed instance | = | = | = | – | – | – | – | – |
 
-Score (11-28 22:3x UTC): 92 =, 0 ?, 4 ✗, 2 L, 14 – of 112 (21:5x: 83 =, 13 ✗; 20:2x: 61 =, 37 L; live
+Score (11-29 03:5x UTC): 94 =, 0 ?, 2 ✗, 2 L, 14 – of 112 (11-28 22:3x: 92 =, 4 ✗; 21:5x: 83 =, 13 ✗; 20:2x: 61 =, 37 L; live
 asm-hover-matrix-1128 scored by the probe hover_matrix_tests live_1128_cells_probe, psui ps134). "multi" is hovered with another entity
 selected; "field" is a mate dialog's Mate connectors field (a relation dialog's Mates field for a mate); "selected" for an
 instance is its row clicked; a hidden or suppressed instance has only its row. Off the matrix, one ✗ fixed: a B-spline
@@ -40,11 +40,20 @@ The former `?` cells' tests (assembly_hover_matrix_tests unless named):
   instance_rows_fixed_plain_hidden_and_suppressed_faded (#333 plain, #999 = #333 at 0.5 hidden or suppressed) and
   suppressed_rows_are_italic_and_struck_through (asm-everyday-1125 "Row look").
 
-The ✗ cells (live asm-hover-matrix-1128 vs ours, Sub moved +60 mm in y as live's start):
-- origin, field hovered: live has no cell for it in s6 (to recheck against a capture).
-- glyph selected + hovered (s4c), fixed instance field hovered (s7e2), subassembly during a drag (s1f): rechecks asked of
-  live (REQUESTS psui 22:3x): s4c reads as the translucent square behind the glyph losing its light rim, not the glyph
-  lit; s1f's "no hover after the release" contradicts FEEL-ASM-DRAG-LIT (lit again after the release).
+Closed from live asm-matrix-recheck-1128 (11-29):
+- during a drag (s1f): live re-lights the face under the still pointer 0.2 s after the release (2463 px #ffc685, as
+  before the press), as FEEL-ASM-DRAG-LIT and ours (a_dragged_part_shows_no_hover_until_released; psui ps161: 723 warm
+  px hovered, 0 held, 723 in the first frames after the release).
+- glyph selected + hovered (s4c): the square behind the glyph keeps its size, light grey #d8d7c1 selected and light
+  warm #e2ce8a hovered too (live's colour between the glyph and the square's edge, not a rim); ours stayed white
+  (a_selected_mates_glyph_hovered_warms_its_square).
+
+The ✗ cells, both waiting on live (REQUESTS psui 11-29 03:1x and its add-on):
+- fixed instance, field hovered (s7e2): a top-level part's picked fill turns #88b8d0 under the hover in the recheck,
+  where mc-infer-1122 keeps it yellow (ours, as mc-infer: 677 px change).
+- origin, field hovered: with the field empty, pointer on the origin (Part 1's corner), live lightens Part 1's whole body
+  (#6088b8 → #78a0c8), the same tint as s7e2's; picked and re-hovered, only the cursor changes. Ours lights the origin
+  (176 px #f8c008). The ~400 px warm / blue "pointer mark" in live's r3s2, r4 and r4c reads as the mate dialog's cursor.
 - L left: subassembly plain (not in live's set), curved face field hovered.
 
 ## Live sources

@@ -1688,7 +1688,12 @@ impl AssemblyView {
                 let Some(f) = ms.frame_b.or(ms.frame_a) else { continue };
                 if visible {
                     let i = overlay_mates.len();
-                    let hl = hovered_overlay == Some(OverlayPick::Mate(i)) || shown_mate == Some(ms.id);
+                    let hl = match (hovered_overlay == Some(OverlayPick::Mate(i)), shown_mate == Some(ms.id)) {
+                        (false, false) => assembly_scene::MateGlyphLit::No,
+                        (true, false) => assembly_scene::MateGlyphLit::Hovered,
+                        (false, true) => assembly_scene::MateGlyphLit::Selected,
+                        (true, true) => assembly_scene::MateGlyphLit::SelectedHovered,
+                    };
                     let st = if ms.inactive || suppressed {
                         assembly_scene::MateGlyphState::Inactive
                     } else if !ms.ok {

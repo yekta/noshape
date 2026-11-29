@@ -651,7 +651,7 @@ pub struct Highlights {
     pub mate_lines: Vec<(DVec3, DVec3, bool)>,
     /// Pickable mate indicators: (connector frame, highlighted, state), drawn flat in the connector's XY plane like
     /// Onshape's, at screen size ([`MateGlyphs`]).
-    pub mate_glyphs: Vec<(Frame, bool, MateGlyphState, noshape_model::assembly::MateType)>,
+    pub mate_glyphs: Vec<(Frame, MateGlyphLit, MateGlyphState, noshape_model::assembly::MateType)>,
     /// Explode lines (dashed), start to exploded position.
     pub trails: Vec<(DVec3, DVec3)>,
     /// A triad handle being dragged: the other handles faded (live manip-feel-1118 m9).
@@ -778,6 +778,17 @@ pub enum MateGlyphState {
     Ok,
     Error,
     Inactive,
+}
+
+/// A mate glyph hovered and / or its mate selected (or shown by its dialog): each puts the translucent square behind
+/// it; selected, the square has a light grey rim, which turns warm while the glyph is hovered too (live
+/// asm-matrix-recheck-1128 (2): #d8d7c1 → #e2ce8a).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum MateGlyphLit {
+    No,
+    Hovered,
+    Selected,
+    SelectedHovered,
 }
 
 /// Overlay pick ids of mate indicators start here (after any number of connectors).
@@ -957,7 +968,7 @@ const MATE_GLYPH_PICK_PX: f64 = 15.0;
 /// arrow, Ball a ring, a dot and a thin cross, Parallel two white plates with a double arrow. Hovered or selected: a
 /// ~32 px translucent white square behind it. The glyph and a little round it take the pointer.
 pub struct MateGlyphs {
-    pub items: Vec<(Frame, u32, bool, MateGlyphState, noshape_model::assembly::MateType)>,
+    pub items: Vec<(Frame, u32, MateGlyphLit, MateGlyphState, noshape_model::assembly::MateType)>,
 }
 
 /// A glyph's strokes in its own units (half its side = 1, b up), drawn into the frame's plane.
@@ -1054,10 +1065,17 @@ impl MateGlyphs {
             let ink = if *st == MateGlyphState::Error { theme::rgb8(theme::viewport::ERROR) } else { DARK };
             let mut pen = GlyphPen { lines: &mut ol, points: &mut pts, at: &at, blue, ink };
             const WHITE: [u8; 4] = [255, 255, 255, 255];
-            if *hl {
-                // A ~32 px translucent white square behind it (live2: 45 %).
+            if *hl != MateGlyphLit::No {
+                // A ~32 px square behind it: translucent white (live2: 45 %); a selected mate's light grey, light warm
+                // when hovered too (live asm-matrix-recheck-1128 (2): #d8d7c1 / #e2ce8a over Part 1's picked yellow).
                 let h = 16.0 / MATE_GLYPH_UNIT_PX;
-                pen.fill([(-h, -h), (h, -h), (h, h), (-h, h)], [255, 255, 255, 115]);
+                let q = [(-h, -h), (h, -h), (h, h), (-h, h)];
+                let square = match hl {
+                    MateGlyphLit::Selected => [0xd8, 0xd7, 0xc1, 255],
+                    MateGlyphLit::SelectedHovered => [0xe2, 0xce, 0x8a, 255],
+                    _ => [255, 255, 255, 115],
+                };
+                pen.fill(q, square);
             }
             match ty {
                 MateType::Fastened => {
