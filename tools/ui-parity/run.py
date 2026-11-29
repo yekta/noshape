@@ -1019,6 +1019,17 @@ def select_unread(a, b, step):
         b["list"] = None
 
 
+def box_selection_order(a, b, boxed):
+    """The selection after a drag (a box select) until the next click: live lists the boxed entities in its own
+    id order, ours in pick order, so they compare as a set of kind and owner (drag16-ps-box-*)."""
+    if not boxed:
+        return
+    for side in (a, b):
+        sel = side.get("selection") if isinstance(side, dict) else None
+        if isinstance(sel, dict) and isinstance(sel.get("items"), list) and all(isinstance(i, dict) for i in sel["items"]):
+            sel["items"] = sorted(sel["items"], key=lambda i: (str(i.get("kind")), str(i.get("owner"))))
+
+
 def deleted_paint_read(a, b, paint):
     """A step after a menu's Delete, before the next click: live's recorder reads the deleted item's left-over paint as
     the selection it had before (`paint`); ours, repainted at once, reads what is there. Not compared while live's
@@ -1733,7 +1744,10 @@ def compare(live, ours, whole_document=True):
     free_clicks = any(isinstance((st.get("do") or {}).get("on"), dict) and "sketch_point" in st["do"]["on"] for st in steps)
     plane_normal = sketch_plane_normal(steps)
     native_open = native_esc = False
+    boxed = False
     for name, a, b, failed, t, step in pairs:
+        do_kind = (step or {}).get("do")
+        boxed = do_kind == "drag" or (boxed and do_kind not in ("click", "dblclick", "rclick"))
         pixel = pixel_on_plane((a or {}).get("camera"), plane_normal) if free_clicks else None
         if failed:
             if first is None:
@@ -2096,6 +2110,7 @@ def compare(live, ours, whole_document=True):
                 if isinstance(dr, dict) and isinstance(dr.get("annotations"), list):
                     dr["annotations"] = [x for x in dr["annotations"] if not (isinstance(x, dict) and x.get("kind") == "centermark")]
         select_unread(a, b, step)
+        box_selection_order(a, b, boxed)
         deleted_paint_read(a, b, deleted_paint.get(name))
         document_loading(a, b)
         hole_callout_export_text(a, b)
