@@ -79,6 +79,8 @@ struct LiveScatter {
     from_feature: &'static str,
     /// Pairs of live's readings of the same quantity: (one, the other).
     readings: &'static [(f64, f64)],
+    /// Its box too, by `relative` times the box's diagonal (a part whose surface live approximates).
+    widen_box: bool,
 }
 impl LiveScatter {
     fn relative(&self) -> f64 {
@@ -89,10 +91,10 @@ const LIVE_SCATTER: &[LiveScatter] = &[
     // lead 11-15: the Shell's cap JKK, evArea 1,356.9395491570781 mm² (2484), against Part 2's volume over its 4 mm
     // extrusion of that cap, 5,427.707922765784 / 4 mm²; the offset face JKG, evArea 13,509.219731117855 mm² against
     // live's own tessellation of it converging to 13,508.158 (2484). Our edges lie within 0.64 µm of live's (2482).
-    LiveScatter { doc: "c2-impeller-loft", from_feature: "Shell Gehäuse", readings: &[(1356.939549157078, 5427.707922765784 / 4.0), (13509.219731117855, 13508.158)] },
+    LiveScatter { doc: "c2-impeller-loft", from_feature: "Shell Gehäuse", readings: &[(1356.939549157078, 5427.707922765784 / 4.0), (13509.219731117855, 13508.158)], widen_box: false },
     // core 11-22: the Blade's area, 18,227.2567 mm², against the sum of its six faces' evArea, 18,225.5247. The 4 mm top
     // face is the path spline (238.10967 mm) swept: exactly 952.43867 mm², ours 952.438671, live's evArea 952.4035.
-    LiveScatter { doc: "c2-surf-workshop-knifehandle", from_feature: "Sweep 2", readings: &[(18227.256747166535, 18225.524666273184)] },
+    LiveScatter { doc: "c2-surf-workshop-knifehandle", from_feature: "Sweep 2", readings: &[(18227.256747166535, 18225.524666273184)], widen_box: false },
     // lead 11-22: live's conic corner break (rho 0.3, R 6) is a C1 cubic B-spline approximation (live/skasm/cb-curves-1122:
     // its 21 points up to 3.1 µm off the exact conic, the asymmetric one's 1.6 µm off its ellipse); Part 10 with the exact
     // corner, 8,974.319335 mm³ / 12,437.697394 mm², against live's 8,974.336928 (HIGH) / 12,437.724522. The curvature
@@ -101,6 +103,7 @@ const LIVE_SCATTER: &[LiveScatter] = &[
         doc: "c2-cov2-sm-corner-break-relief-joint",
         from_feature: "Corner break fillet conic",
         readings: &[(8974.336928, 8974.319335), (12437.724522, 12437.697394)],
+        widen_box: false,
     },
     // core 11-27: live's asymmetric 3 / 6 mm fillet is a B-spline fit of the quarter ellipse: its end arcs measure
     // 7.269042 and 7.268265 mm (exact 7.266336), the x 0 one's midpoint 0.999984 of the ellipse; Part 1 with the exact
@@ -110,7 +113,14 @@ const LIVE_SCATTER: &[LiveScatter] = &[
         doc: "c2-opt-fillet-partial-asym-smooth",
         from_feature: "Fillet 2",
         readings: &[(47644.787366, 47644.619359), (8633.333335, 8633.316434), (47417.537298, 47417.369291)],
+        widen_box: false,
     },
+    // core 11-29, DRIVEN-PATTERN-SWEEP (lead: live's shortcoming): live's sweep of a 25.4 um circle along the routing
+    // curve is an approximation. Its own test (live/core/sweep-offsquare2-1129) sweeps that circle 19.78 deg off square
+    // along a fit spline: an exact sweep has V = A * L * cos (ours 0.0050888 mm3), live 0.0051935 (+2.06 %), and square
+    // to the path live's 0.0054881 lies 1.48 % above A * L, which no exact sweep can; scaled x10 +0.17 %, x25.4
+    // +0.09 %. Here Part 1's area, live 6.350944 mm2 against ours (exact) 6.175627, its top 1.2 um above live's box.
+    LiveScatter { doc: "c2-loft-guide-curves-driven-pattern", from_feature: "Sweep 1", readings: &[(6.350943650786693, 6.175627)], widen_box: true },
 ];
 
 /// Imported parts live's STEP importer refits, written next to their evidence (PARITY-SUITES.md): in `docs`, a part whose
@@ -275,6 +285,10 @@ fn allow_live_readings(doc: &str, reached: &[&str], mut parts: Vec<PartState>) -
                 let [lo, hi] = p.area_band.unwrap_or([a, a]);
                 p.area_band = Some([lo.min(a - k * a.abs()), hi.max(a + k * a.abs())]);
             }
+            if let Some([lo, hi]) = p.bbox.filter(|_| r.widen_box) {
+                let d = k * (0..3).map(|j| (hi[j] - lo[j]).powi(2)).sum::<f64>().sqrt();
+                p.bbox = Some([lo.map(|c| c - d), hi.map(|c| c + d)]);
+            }
         }
     }
     for r in LIVE_VOLUME_ALLOWANCES {
@@ -364,6 +378,18 @@ fn live_scatter_holds_the_knifehandle_blade_within_its_own_face_sum() {
     assert!(differences(&live(&["Sweep 2"]), &[part(18225.811348)]).is_empty());
     assert!(!differences(&live(&["Sweep 2"]), &[part(18225.0)]).is_empty(), "below live's faces");
     assert!(!differences(&live(&["Blade profile"]), &[part(18225.811348)]).is_empty(), "not before Sweep 2");
+}
+
+/// c2-loft-guide-curves-driven-pattern's tube after Sweep 1 (DRIVEN-PATTERN-SWEEP): live's approximated sweep, its area
+/// 2.8 % above the exact one and its top 1.2 um below; ours, exact, holds within that, a tube twice as far off doesn't.
+#[test]
+fn live_scatter_holds_the_driven_pattern_tube_to_live_s_approximation() {
+    let box_mm = |top: f64| Some([[-1.2954e-3, -1.2951e-3, -0.01796e-3], [1.2954e-3, 1.2952e-3, top * 1e-3]]);
+    let tube = |a: f64, top: f64| PartState { name: "Part 1".into(), faces: 3, edges: 2, vertices: 0, area: Some(a * 1e-6), bbox: box_mm(top), face_types: Some([("other".to_string(), 1)].into()), ..Default::default() };
+    let live = |reached: &[&str]| allow_live_readings("c2-loft-guide-curves-driven-pattern", reached, vec![tube(6.350944, 2.043971)]);
+    assert!(differences(&live(&["Sweep 1"]), &[tube(6.175627, 2.045208)]).is_empty());
+    assert!(!differences(&live(&["Sweep 1"]), &[tube(6.0, 2.045208)]).is_empty(), "area 5.5 % below");
+    assert!(!differences(&live(&["Curve pattern 1"]), &[tube(6.175627, 2.045208)]).is_empty(), "not before Sweep 1");
 }
 
 /// Live's mass-property band of a part (its `volume_band`) holds on later features while live's volume of that part is
