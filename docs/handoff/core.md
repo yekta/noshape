@@ -1,19 +1,23 @@
 # Core modelling (agent "core"): current state
-TOP (11-29 16:20 UTC): two kernel commits in core-sfa, NOT yet landed:
- befaa9d607 f43 (checked_blend's without_slivers/repaired on a copy) + T2
-   crash_inputs::a_checked_fillet_of_a_valid_part_never_gives_an_invalid_one (env NOSHAPE_FILLET_VALID_INPUT=vibex9
-   ~/tmp/core/imp4/d3/f, corpus dump, NEVER in the repo): T2 pass withfix / fail nofix; Mac 623/0.
- 106b2a477e (c)'s find: fillet_square_corner's vertex_at took the FIRST vertex within 1000*tol (0.1 mm), so a corner
-   edge < 0.1 mm (thin plate / pad) came out an invalid part; now the nearest. T1 blend::a_square_corner_fillet_of_a_
-   short_edge_is_valid (fails without). blend 71/0. Synthetic search (core-scratch/probe-search{,2}.rs): no retry-damage
-   case found (input never damaged, 48 Ok-invalid all square-corner, 0 after the fix) -> retry-damage stays T2-only.
- Waiting: A/B core-impab-1530 (imp-ab.diff, base vs f43), then core-sqcab-1619 (sqc-ab.diff, f43 vs f43+sqc);
-   Mac kernel with both: core-mk2-1619 (mk-sqc.log, MKDONE). All clean -> touch -c, land.sh from core-sfa.
-   After: delete vibex9 ~/tmp/core/imp4; core-uip3 git checkout features.cpp. Next item: BSURF if live's capture is
-   in, else NEXT list.
+TOP (11-29 18:5x UTC, lead 18:3x): two lands queued:
+ - f43 copy fix + T2 + P3 row FILLET-RETRY-DAMAGE-T1: QUEUED d771f0b1 (lead told).
+ - Square corner f51824bf19 (top of core-sfa; fillet_square_corner's vertex_at takes the nearest vertex; T1 blend::
+   a_square_corner_fillet_of_a_short_edge_is_valid): A/B clean (only hgr-riser-weldment f49: two sheet-metal parts swap
+   our index order, same counts, valid, 52/52 both), Mac 624/0. Lands by itself: unit core-land-sqc-1823 waits for f43
+   on origin/main, rebases, land.sh (log core-scratch/sfa/land-sqc.log; "REBASE FAILED" = do it by hand). KEEP core-sfa
+   CLEAN (no uncommitted edits) until that log ends in EXIT.
+ NOW: SUITE-IMPELLER-FILLET3 (P1 row): no longer order-dependent: the impeller alone is also 27/48 (Fillet 3 34/93/60 vs
+   live 34/95/62), twice. blend's f6274d94 (11-17) had 95/62 via the kept_along marks (front circle's 3 arcs, blend_
+   section.rs ~2076/2116: mark_kept_edges then unify_same_domain/merge_on_surfaces/join_edges_at); likely the unify
+   joins them again. Live: live/blend/q-imp-f3 (summary.txt). Probe running: unit core-kd-1840 (TMPDBG prints,
+   core-scratch/kd-dbg.patch: marked count, edges before/after unify, merge, join; out core-scratch/kd.out, vibex9
+   ~/tmp/core/f3/kd.txt, KDDONE). Apply that patch in core-uip3 for further probes (not core-sfa). core-uip3 has both
+   kernel patches applied uncommitted (git checkout features.cpp before reuse).
+ THEN: Halter #29 "Fillet Stevenrohr zum Halter" is core's now (blend parked): blend.md "Halter (P0, impeller f29...)"
+   (next there: f26's bevel foot at 0.21 mm tolerance), worktree blend-halter3 "wip: halter on main"; my own corner WIP
+   core-scratch/imp/crease-turn-wip3.patch + corner-notes.md. BSURF resumes when live's 13:31 capture lands.
+ Cleanups: vibex9 ~/tmp/core/imp4 (f43 dump, keep until d771f0b1 lands), ~/tmp/core/f3.
 NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
- 1 Replace face 871c634f4f LANDED (core-rfp removed). Ruled e5baa5cf60, Match tangent 96a8619d4f LANDED.
-   Curve pattern aae6cd5496 (core-cpx) QUEUED 05:2x; after it lands rm core-cpx + vibex7 ~/agents/core-cpx.
  2 Loft core-lmt 1fed70d890 + handoff QUEUED 40500685 (land-lmt3.log EXIT 0). After land: rm core-lmt + vibex7 dirs.
    Loft 3 residual LOFT-DIRECTION-MIDSIDE (TICKETS). Scratch core-scratch/ours-l3c.txt, td3.py.
  3 manualblend 48f801aacc (core-vlv) QUEUED 08:3x (land-vlv.log EXIT 0; first try fetch race). Valve speed + FL-EDIT
@@ -24,12 +28,7 @@ NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
    selected features."; OCCT leaves NO edge there: faces share 2 vertices, midpoint on both). T1s in kernel_robustness;
    model 683/0; Mac release parity: no feature-pattern change. TICKETS row [x] in it. After land: rm core-fpb +
    vibex7 ~/agents/core-fpb. core-cpx LANDED 29c118a7 (removed).
- WORK (11-29 13:3x, worktree core-sfa, 4 commits on main f2f7e222):
-  Thicken LANDED 226dfdd8e3. The other 3 QUEUED 14:1x (land-sfa3.log).
-  0b7203ed fillet tangent extension (all tests + Mac A/B done); 5b9a49e7 Fit spline centripetal natural (model 684/0);
-   c67c87b5 parity LIVE_SCATTER driven-pattern (DRIVEN-PATTERN-SWEEP closed per lead).
-  A/B on vibex9 DONE 14:1x: clean (cov-edit-curve 2->6/8, driven-pattern 11->12/12; corpus 137->138 docs, 2258->2263); Mac kernel 623/0.
-  NEXT after they land: cleanups: core-lmt,
+  Cleanups (their commits all on main): core-lmt,
    core-vlv, core-fpb worktrees + vibex7 ~/agents dirs, Mac ~/noshape-host/core-full-{base,new,fpb}.{log,sum},
    core-mb.log once all landed.
  4 HK-FILLET8-TIP-RING PARKED (lead 12:3x agreed): live's Loft 1 is an exact u-periodic C1 66x8 skin, ours (loft_guided.cpp)
