@@ -1915,6 +1915,65 @@ struct ChangeKey
 // The surfaces share_mirrored_extrusions made this thread's last call for pieces of one spline.
 thread_local std::vector<occ::handle<Geom_Surface>> t_joined_pieces;
 
+// Whether faces `a` and `b` bound one region of one surface: each one's edges the other's or along them (USD joined
+// edges along a face beside the faces it merged, the face itself as it was).
+static bool same_region(const TopoDS_Face& a, const TopoDS_Face& b)
+{
+  TopLoc_Location la, lb;
+  if (a.Orientation() != b.Orientation() || BRep_Tool::Surface(a, la) != BRep_Tool::Surface(b, lb) || !la.IsEqual(lb))
+    return false;
+  int wa = 0, wb = 0;
+  for (TopExp_Explorer x(a, TopAbs_WIRE); x.More(); x.Next())
+    ++wa;
+  for (TopExp_Explorer x(b, TopAbs_WIRE); x.More(); x.Next())
+    ++wb;
+  if (wa != wb)
+    return false;
+  const auto along = [](const TopoDS_Face& f, const TopoDS_Face& g) {
+    ShapeIMap ge;
+    TopExp::MapShapes(g, TopAbs_EDGE, ge);
+    std::vector<std::pair<TopoDS_Edge, Bnd_Box>> others;
+    for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+    {
+      const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+      if (ge.Contains(e))
+        continue;
+      double                          f0 = 0, f1 = 0;
+      const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, f0, f1);
+      if (c.IsNull())
+        return false;
+      if (others.empty())
+        for (int i = 1; i <= ge.Extent(); ++i)
+        {
+          Bnd_Box box;
+          BRepBndLib::Add(ge(i), box);
+          box.Enlarge(BRep_Tool::Tolerance(TopoDS::Edge(ge(i))));
+          others.emplace_back(TopoDS::Edge(ge(i)), box);
+        }
+      for (int k = 1; k <= 5; ++k)
+      {
+        const gp_Pnt p  = c->Value(f0 + (f1 - f0) * k / 6);
+        bool         on = false;
+        for (size_t i = 0; i < others.size() && !on; ++i)
+        {
+          if (others[i].second.IsOut(p))
+            continue;
+          double                          g0 = 0, g1 = 0;
+          const occ::handle<Geom_Curve> oc = BRep_Tool::Curve(others[i].first, g0, g1);
+          if (oc.IsNull())
+            continue;
+          GeomAPI_ProjectPointOnCurve pr(p, oc, g0, g1);
+          on = pr.NbPoints() > 0 && pr.LowerDistance() <= std::max({BRep_Tool::Tolerance(e), BRep_Tool::Tolerance(others[i].first), Precision::Confusion()});
+        }
+        if (!on)
+          return false;
+      }
+    }
+    return true;
+  };
+  return along(a, b) && along(b, a);
+}
+
 std::optional<double> usd_volume_change(const std::vector<TopoDS_Shape>& sf, const std::vector<TopoDS_Shape>& image,
                                         const std::vector<FaceShare>& share, const TopoDS_Shape& out, double diag,
                                         std::optional<std::pair<ChangeKey, double>>* memo = nullptr, FaceVolumes* known = nullptr)
@@ -1922,7 +1981,7 @@ std::optional<double> usd_volume_change(const std::vector<TopoDS_Shape>& sf, con
   ShapeIMap outf;
   for (TopExp_Explorer x(out, TopAbs_FACE); x.More(); x.Next())
     outf.Add(x.Current());
-  std::vector<TopoDS_Shape> before, after;
+  std::vector<TopoDS_Shape> before, before_img, after;
   ShapeIMap                 kept;
   for (size_t i = 0; i < sf.size(); ++i)
   {
@@ -1932,7 +1991,10 @@ std::optional<double> usd_volume_change(const std::vector<TopoDS_Shape>& sf, con
     if (k > 0 && face_share(outf.FindKey(k)) == share[i])
       kept.Add(image[i]);
     else
+    {
       before.push_back(sf[i]);
+      before_img.push_back(image[i]);
+    }
   }
   for (TopExp_Explorer x(out, TopAbs_FACE); x.More(); x.Next())
     if (!kept.Contains(x.Current()))
@@ -1980,6 +2042,28 @@ std::optional<double> usd_volume_change(const std::vector<TopoDS_Shape>& sf, con
   // there, and their integrals would only add the rule's error (c2-impeller-loft's Boolean 1: 1.8e-12 m³, past 1e-9 of
   // its box). (Not any surface: merges on others the check rejects are ones live doesn't make, cf-surface-pattern's
   // Surface Pattern 3.)
+  // (A face USD only joined edges along, the same region of the same surface: no change, its two integrals left out
+  // (c2-config-parts-standoffs' thread flanks beside a merged face: 28 edges, 40-120 ms each).)
+  {
+    std::vector<bool>         gone(after.size(), false);
+    std::vector<TopoDS_Shape> left;
+    for (size_t i = 0; i < before.size(); ++i)
+    {
+      size_t j = 0;
+      while (j < after.size() && (gone[j] || !same_region(TopoDS::Face(after[j]), TopoDS::Face(before_img[i]))))
+        ++j;
+      if (j < after.size())
+        gone[j] = true;
+      else
+        left.push_back(before[i]);
+    }
+    before = std::move(left);
+    std::vector<TopoDS_Shape> after_kept;
+    for (size_t j = 0; j < after.size(); ++j)
+      if (!gone[j])
+        after_kept.push_back(after[j]);
+    after = std::move(after_kept);
+  }
   auto one_surface = [](const TopoDS_Shape& f, const std::vector<TopoDS_Shape>& others) {
     TopLoc_Location                 l;
     const occ::handle<Geom_Surface> g = BRep_Tool::Surface(TopoDS::Face(f), l);
@@ -2457,6 +2541,20 @@ TopoDS_Shape usd_kept_volume(const TopoDS_Shape& s, HHist& hist)
     }
     return *v0;
   };
+  // |The solids' volume| within 2 %, for bounds on a change (a fraction of it): OCCT's adaptive integrals at 1 %, a
+  // fifth of the exact ones' time on c2-config-parts-standoffs' thread flanks; the exact one when it has it.
+  std::optional<double> scale;
+  auto                  volume_scale = [&] {
+    if (v0)
+      return std::abs(*v0);
+    if (!scale)
+    {
+      GProp_GProps g;
+      const double err = BRepGProp::VolumeProperties(s, g, 1e-2, false);
+      scale            = err >= 0 && err <= 2e-2 && g.Mass() != 0 ? std::abs(g.Mass()) * (1 - 2e-2) : std::abs(volume0());
+    }
+    return *scale;
+  };
   // Each face of `s` in the copy USD gets (through `rotated`, the wires' rotation, when given) as `in` uses it,
   // and its face_share.
   auto images = [&](const BRepBuilderAPI_Copy& cp, const HHist& rotated, const TopoDS_Shape& in,
@@ -2500,7 +2598,7 @@ TopoDS_Shape usd_kept_volume(const TopoDS_Shape& s, HHist& hist)
       BRepGProp::VolumeProperties(out, g1);
       d = g1.Mass() - volume0();
     }
-    return std::abs(d) <= 1e-9 * std::abs(volume0());
+    return std::abs(d) <= 1e-9 * volume_scale();
   };
   // USD's result depends on the order of the faces too (a notched cylinder
   // fused with its mirror, qa OCCT-MIRROR-OVERCOUNT: one order of the same
@@ -2574,8 +2672,8 @@ TopoDS_Shape usd_kept_volume(const TopoDS_Shape& s, HHist& hist)
     // the integrals' error, below anything live shows (c2-config-parts-nuts' thread pieces merged back, 1.1e-8 of the
     // nut: three tries and a pass without it, ~40 ms).)
     const auto   roomy = [&] {
-      return change && ((need <= 1e-8 * std::abs(volume0()) && (need == 0 || (merges_elementary(in, u) && pieces_within(in, u, Precision::Confusion()))))
-                        || (need <= 1e-7 * std::abs(volume0()) && pieces_within(in, u, Precision::Confusion())));
+      return change && ((need <= 1e-8 * volume_scale() && (need == 0 || (merges_elementary(in, u) && pieces_within(in, u, Precision::Confusion()))))
+                        || (need <= 1e-7 * volume_scale() && pieces_within(in, u, Precision::Confusion())));
     };
     if ((!keeps_volume(change, u.Shape()) && !roomy()) || !new_faces_valid(in, u.Shape(), image, sf))
     {
