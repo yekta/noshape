@@ -146,6 +146,22 @@ fn a_preselected_edge_carries_into_fillet_its_midpoint_does_not(cx: &mut TestApp
     assert_eq!(got, [(true, true), (false, false)], "(edge in Entities to fillet, edge still lit): edge picked off its midpoint, at it");
 }
 
+/// Live drag16-ps-transform-x-arrow: a face selected, Transform (whose fields take no faces) opens with the face's part
+/// in "Entities to transform or copy"; Fillet still takes an edge itself.
+#[gpui::test]
+fn a_selected_face_preselects_its_part_in_transform(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-presel-transform");
+    let (face, part) = cx.update(|cx| {
+        let b = view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        (b.face_refs[0].clone(), Reference::Body(b.id.clone()))
+    });
+    view.update(cx, |v, _| v.selection = vec![face.clone()]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("transform", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    assert_eq!(picks(cx, &d, "entities"), [part], "Entities to transform or copy: the face's part");
+}
+
 /// Live 10-26 (psui m-0*): a Mirror's picked part is lit (outlined, its Parts row selected) only while "Entities to mirror" is the active field; with Mirror
 /// plane active it isn't, and back in Entities it is again.
 #[gpui::test]

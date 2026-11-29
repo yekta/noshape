@@ -3010,6 +3010,17 @@ impl PartStudioView {
                 // fields (3D fit spline: Edges; Sheet metal model: the part).
                 let std_init = noshape_model::custom::std_feature::has_editing_logic(type_id);
                 preselect(ty, &mut feature, &sel, self.built.as_ref(), &|r, f| self.face_fits(r, f), std_init);
+                // No field takes the entities themselves: a parts field takes their parts (live drag16-ps-transform-*: a face
+                // selected, Transform's Entities to transform or copy reads Part 1).
+                if !feature.params.0.values().any(|v| matches!(v, ParamValue::Query(q) if !q.is_empty())) {
+                    let mut parts: Vec<Reference> = Vec::new();
+                    for b in sel.iter().filter(|r| !matches!(r, Reference::Body(_))).filter_map(|r| self.owning_body(r)).map(Reference::Body) {
+                        if !parts.contains(&b) {
+                            parts.push(b);
+                        }
+                    }
+                    preselect(ty, &mut feature, &parts, self.built.as_ref(), &|r, f| self.face_fits(r, f), std_init);
+                }
                 // A flat sketch's region preselected: the flat's Extrude (live q-flat-ops-1119).
                 if type_id == "extrude"
                     && let Some(ctx) = self.context.as_ref()
