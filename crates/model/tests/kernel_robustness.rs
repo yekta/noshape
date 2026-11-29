@@ -2760,6 +2760,107 @@ fn loft_square_to_circle_matches_onshape() {
     assert!(sides.iter().all(|a| (a - 324.6214685).abs() < 1e-3), "{sides:?}");
 }
 
+/// Live (core/loft-continuity-dir-1129, Loft 3): a Ø10 circle lofted to a 10 mm square 10 mm off its axis pairs the
+/// circle point in the direction of the square's first corner (5, −5) with that corner, not the corner nearest it in
+/// angle about the loft's axis (15, −5): the side edges run (3.536, −3.536, 0) -> (5, −5, 30).
+#[test]
+fn loft_circle_to_offset_square_pairs_the_squares_first_corner() {
+    let mut t = T::new();
+    let (_, r1) = t.sketch(&[], &[((0.0, 0.0), 5.0)]);
+    let p = Reference::FeaturePlane(t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("30 mm"))]));
+    let mut sk = noshape_sketch::Sketch::new();
+    let ps: Vec<_> = [(5.0, -5.0), (15.0, -5.0), (15.0, 5.0), (5.0, 5.0)].iter().map(|(x, y)| sk.add_point(DVec2::new(x * 1e-3, y * 1e-3))).collect();
+    for i in 0..4 {
+        sk.add_line_between(ps[i], ps[(i + 1) % 4]).unwrap();
+    }
+    let s2 = t.add("sketch", &[("sketchPlane", q(vec![p])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let r = t.regen();
+    let r2: Vec<Reference> = r.display.sketches.iter().find(|x| x.feature == s2).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s2, key: g.key.clone() }).collect();
+    let item = |r: Reference| {
+        let mut v = noshape_model::params::ParamValues::default();
+        v.set("sheetProfileEntities", q(vec![r]));
+        v
+    };
+    let l = t.add("loft", &[("sheetProfilesArray", ParamValue::Array(vec![item(r1[0].clone()), item(r2[0].clone())]))]);
+    let r = t.ok(l);
+    let h = 5.0 / std::f64::consts::SQRT_2;
+    let side = |a: (f64, f64, f64), b: (f64, f64, f64)| {
+        r.context.bodies[0].shape.edges().iter().any(|e| {
+            let vs: Vec<glam::DVec3> = e.vertices().iter().filter_map(|v| v.vertex_point().ok()).map(|p| p * 1e3).collect();
+            let near = |p: glam::DVec3, q: (f64, f64, f64)| p.distance(glam::DVec3::new(q.0, q.1, q.2)) < 1e-6;
+            vs.len() == 2 && vs.iter().any(|&p| near(p, a)) && vs.iter().any(|&p| near(p, b))
+        })
+    };
+    assert!(side((h, -h, 0.0), (5.0, -5.0, 30.0)), "no side edge (3.536, -3.536, 0) -> (5, -5, 30)");
+    assert!(side((-h, -h, 0.0), (5.0, 5.0, 30.0)), "no side edge (-3.536, -3.536, 0) -> (5, 5, 30)");
+}
+
+/// Live (core/loft-continuity-dir-1129): lofts with Tangent / Normal to direction ends whose direction leans off the
+/// profile's normal (a Front line (0, 0, −20) -> (20, 0, −10), 63.4° off). A 10 mm square at z 0 to a Ø10 circle at
+/// z 30, Tangent to the line at the start and to Top at the end: live 2545.673434 mm³ (the start's tangent per pole
+/// column, 0.9 |c·d| + 0.1 |c| over 3, not blended between the corners; ours were 2519.6). A Ø10 circle to a square
+/// 10 mm off its axis, Tangent to Top at the start and Normal to the line (magnitude 2) at the end: live 1859.013357
+/// (the circle paired with the square's first corner; ours were 2644.7). Bands under LOFT-DIRECTION-MIDSIDE
+/// (docs/TICKETS.md: live's tangents between the corners).
+#[test]
+fn loft_tangent_and_normal_to_a_leaning_direction_as_live() {
+    let mut t = T::new();
+    let mut fr = noshape_sketch::Sketch::new();
+    let l = fr.add_line(DVec2::new(0.0, -0.02), DVec2::new(0.02, -0.01));
+    let front = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: fr, ..Default::default() })))]);
+    let lean = Reference::SketchEntity { sketch: front, entity: l.0 };
+    let p = Reference::FeaturePlane(t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("30 mm"))]));
+    let base = t.fork();
+    let top_sketch = |square: Option<(f64, f64)>, circle: Option<(f64, f64)>| {
+        let mut sk = noshape_sketch::Sketch::new();
+        if let Some((cx, cy)) = square {
+            let ps: Vec<_> = [(-5.0, -5.0), (5.0, -5.0), (5.0, 5.0), (-5.0, 5.0)].iter().map(|(x, y)| sk.add_point(DVec2::new((cx + x) * 1e-3, (cy + y) * 1e-3))).collect();
+            for i in 0..4 {
+                sk.add_line_between(ps[i], ps[(i + 1) % 4]).unwrap();
+            }
+        }
+        if let Some((cx, cy)) = circle {
+            sk.add_circle(DVec2::new(cx * 1e-3, cy * 1e-3), 0.005);
+        }
+        sk
+    };
+    let region = |t: &mut T, plane: Reference, sk: noshape_sketch::Sketch| {
+        let s = t.add("sketch", &[("sketchPlane", q(vec![plane])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+        let r = t.regen();
+        let key = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions[0].key.clone();
+        Reference::SketchRegion { sketch: s, key }
+    };
+    let item = |r: Reference| {
+        let mut v = noshape_model::params::ParamValues::default();
+        v.set("sheetProfileEntities", q(vec![r]));
+        v
+    };
+    let loft = |t: &mut T, a: Reference, b: Reference, start: (&str, Reference), end: (&str, &str, Reference)| {
+        let l = t.add(
+            "loft",
+            &[
+                ("sheetProfilesArray", ParamValue::Array(vec![item(a), item(b)])),
+                ("startCondition", en(start.0)),
+                ("startDirection", q(vec![start.1])),
+                ("startMagnitude", e("1")),
+                ("endCondition", en(end.0)),
+                ("endMagnitude", e(end.1)),
+                ("endDirection", q(vec![end.2])),
+            ],
+        );
+        volume(&t.ok(l))
+    };
+    let a = region(&mut t, Reference::Plane(DatumPlane::Top), top_sketch(Some((60.0, 10.0)), None));
+    let b = region(&mut t, p.clone(), top_sketch(None, Some((70.0, 10.0))));
+    let v2 = loft(&mut t, a, b, ("TANGENT_DIRECTION", lean.clone()), ("TANGENT_DIRECTION", "1", Reference::Plane(DatumPlane::Top)));
+    assert!((v2 - 2545.673434).abs() < 1.5, "Loft 2: {v2} mm³, live 2545.673434");
+    let mut t = base;
+    let a = region(&mut t, Reference::Plane(DatumPlane::Top), top_sketch(None, Some((100.0, 10.0))));
+    let b = region(&mut t, p, top_sketch(Some((110.0, 10.0)), None));
+    let v3 = loft(&mut t, a, b, ("TANGENT_DIRECTION", Reference::Plane(DatumPlane::Top)), ("NORMAL_DIRECTION", "2", lean));
+    assert!((v3 - 1859.013357).abs() < 31.0, "Loft 3: {v3} mm³, live 1859.013357");
+}
+
 /// qa4 r5 CHAMFER-OVERFLOW (live "v3 Session 8"): a chamfer on a top edge
 /// of a 60 × 40 × 20 block wider than the 20 mm front face runs over it, the
 /// part cut by the chamfer's plane and clipped by the bottom face: 25 mm →

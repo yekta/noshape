@@ -3093,6 +3093,13 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
     return false;
   if ((ends.end == 1 || ends.end == 2) && !normal_of(n - 1, n - 2, ends.end_dir, n1))
     return false;
+  // A direction given off the profile's plane normal (Tangent / Normal to direction, leaning).
+  auto leans = [&](int k, int toward, const gp_Vec& d) {
+    gp_Vec pn;
+    return d.Magnitude() > 1e-12 && normal_of(k, toward, gp_Vec(0, 0, 0), pn) && std::abs(pn.Dot(d.Normalized())) < 1 - 1e-9;
+  };
+  const bool lean0 = (ends.start == 1 || ends.start == 2) && leans(0, 1, ends.start_dir);
+  const bool lean1 = (ends.end == 1 || ends.end == 2) && leans(n - 1, n - 2, ends.end_dir);
   struct Update
   {
     TopoDS_Face                      face;
@@ -3408,7 +3415,7 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
         gp_Vec v;
         if (kind == 3)
           v = (a == 0 ? dir0 : dir1)[(size_t)j - 1] * (mag * (a == 0 ? step0 : step1)[(size_t)j - 1]);
-        else if (kind == 1 && !straight(rows[a]))
+        else if (kind == 1 && (!straight(rows[a]) || (a == 0 ? lean0 : lean1)))
         {
           // Live's per pole column (2276 (G): a circle lofted to one on a perpendicular plane, the start step changing
           // round it): 0.9 (c·n) + 0.1 |c| for the chord c between the sections' points at the pole's Greville
@@ -3813,7 +3820,9 @@ static bool match_vertex_counts(std::vector<TopoDS_Wire>& wires, HHist& hist)
 // polygon's start the corner nearest in angle to the previous section's,
 // clockwise about the loft's direction on a tie (live L2 bodydetails: square
 // 40 -> circle Ø40 -> square 20 turned 45°: the side edges run from each
-// corner to the top corner 45° clockwise, 6 faces). `hist` records the circles' pieces (Modified). False when there's
+// corner to the top corner 45° clockwise, 6 faces); a circle and the polygon
+// it was split from pair start to start in a two-section loft (live loft-continuity Loft 3: a circle
+// to a square 10 mm off its axis). `hist` records the circles' pieces (Modified). False when there's
 // no such section (nothing changed).
 static bool split_closed_sections(std::vector<TopoDS_Wire>& wires, HHist& hist)
 {
@@ -3836,6 +3845,7 @@ static bool split_closed_sections(std::vector<TopoDS_Wire>& wires, HHist& hist)
   };
   const std::vector<TopoDS_Wire> before = wires;
   bool                           split  = false;
+  std::vector<size_t>            split_from(wires.size(), SIZE_MAX);
   for (size_t si = 0; si < wires.size(); ++si)
   {
     const std::vector<TopoDS_Edge> own = edges_of(before[si]);
@@ -3902,7 +3912,10 @@ static bool split_closed_sections(std::vector<TopoDS_Wire>& wires, HHist& hist)
     if (!mk.IsDone())
       return false;
     wires[si] = mk.Wire();
-    split     = true;
+    // (Two sections only: circle -> square -> another, live surf-intro Loft 1, still turns to the nearest corner.)
+    if (wires.size() == 2)
+      split_from[si] = ref;
+    split = true;
   }
   if (!split)
     return false;
@@ -3913,6 +3926,8 @@ static bool split_closed_sections(std::vector<TopoDS_Wire>& wires, HHist& hist)
       return true;
   for (size_t i = 1; i < wires.size(); ++i)
   {
+    if (split_from[i - 1] == i || split_from[i] == i - 1)
+      continue;
     const std::vector<gp_Pnt> prev = starts_of(wires[i - 1]), mine = starts_of(wires[i]);
     const gp_Pnt              cp = centre(wires[i - 1]), cm = centre(wires[i]);
     const gp_Vec              axis(cp, cm);
