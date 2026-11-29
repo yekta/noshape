@@ -625,6 +625,11 @@ impl PartStudioView {
         let Some(data) = self.sketch_data(cx) else { return Value::Null };
         // The Sketch dialog before its plane is picked: no sketch model yet.
         let Some(ed) = self.sketch.as_ref() else { return json!({ "tool": null, "entities": null, "constraints": null, "dimensions": null }) };
+        // A held geometry drag: the sketch as the press found it (live drag16-*: it changes on release).
+        let data = match &self.ui.sketch_press_data {
+            Some(pressed) if ed.geometry_dragging() => pressed.clone(),
+            _ => data,
+        };
         let sk = &data.sketch;
         // The first active toolbar button (live): Construction while it shows active, unless a drawing tool (left of it) is on.
         use crate::sketch_mode::Tool as T;

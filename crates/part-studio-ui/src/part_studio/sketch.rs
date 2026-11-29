@@ -1852,6 +1852,9 @@ impl PartStudioView {
                 if let Some(ed) = &mut self.sketch {
                     ed.box_remove = window.modifiers().control;
                 }
+                if self.ui.sketch_press_data.is_none() {
+                    self.ui.sketch_press_data = self.sketch_data(cx);
+                }
                 if self.ui.sketch_drag.is_some() {
                     self.ui.drag_next = Some(p);
                 } else if !self.drag_off_thread(p, window, cx)
@@ -1875,6 +1878,7 @@ impl PartStudioView {
                     self.ui.drag_release = Some((*position, *modifiers));
                     return true;
                 }
+                self.ui.sketch_press_data = None;
                 if let Some(at) = self.ui.sketch_ctrl_press.take()
                     && (*position - at).length() < 3.0
                 {

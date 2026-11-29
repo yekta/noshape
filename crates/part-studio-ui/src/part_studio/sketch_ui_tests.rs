@@ -2005,6 +2005,37 @@ fn a_sketch_line_with_a_model_plane_reads_their_distance(cx: &mut TestAppContext
     assert_eq!(r, ["Parallel dist 0.000"], "{r:?}");
 }
 
+/// Live drag16-sk-line-end-free: while a line's end is held mid-drag the sketch's geometry still reads as before the
+/// press (the drag preview is only drawn); the release moves it.
+#[gpui::test]
+fn a_held_drag_reads_the_sketch_as_pressed_until_the_release(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-held-drag", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| on_screen(cx, &view, DVec2::new(x, y));
+    let (a, b) = (at(cx, 0.01, 0.01), at(cx, 0.04, 0.025));
+    click(cx, window, &view, (a.x, a.y));
+    click(cx, window, &view, (b.x, b.y));
+    keys(cx, window, &["escape", "escape"]);
+    let geometry = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["sketch"]["geometry"].clone()).unwrap();
+    let before = geometry(cx);
+    assert_eq!(before.as_array().map(Vec::len), Some(1), "{before}");
+    let to = at(cx, 0.05, 0.04);
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
+        draw(cx, window);
+    };
+    send(cx, ViewportEvent::PointerMove { position: b, modifiers: Modifiers::default() });
+    send(cx, ViewportEvent::ToolDown { position: b, modifiers: Modifiers::default(), click_count: 1 });
+    for k in 1..=4 {
+        send(cx, ViewportEvent::ToolDrag { position: b + (to - b) * (k as f64 / 4.0) });
+    }
+    assert!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().geometry_dragging()), "the end is dragged");
+    assert_eq!(geometry(cx), before, "held: the sketch as pressed");
+    send(cx, ViewportEvent::ToolUp { position: to, modifiers: Modifiers::default() });
+    let after = geometry(cx);
+    assert_ne!(after, before, "released: the end moved");
+    assert_eq!(after[0]["points"][0], before[0]["points"][0], "the other end stays");
+}
+
 /// Live sketch-hover-used-states s34: in a sketch, a part's face picked (there by the Dimension tool) marks the row of
 /// the feature that made it related, as outside a sketch; the Origin picked alone reads "Point" (sketch-key-l-twice
 /// s12) through the same model picks.

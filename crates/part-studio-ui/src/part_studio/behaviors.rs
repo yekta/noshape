@@ -619,6 +619,9 @@ pub struct UiState {
     /// A slow sketch's drag step solving off the UI thread (sketch.rs `drag_off_thread`); the pointer's newest plane
     /// point and its release while it runs, taken up when it's done.
     pub sketch_drag: Option<Task<()>>,
+    /// The sketch as the press found it, kept until the release: a held geometry drag's state reads it (live drag16-*:
+    /// the sketch's geometry changes only on release; the drag preview is drawn only).
+    pub sketch_press_data: Option<std::sync::Arc<noshape_model::sketch_feature::SketchData>>,
     pub drag_next: Option<DVec2>,
     pub drag_release: Option<(DVec2, gpui_kit::Modifiers)>,
     /// Tests: every sketch counts as slow to solve (`sketch_solves_slowly`).
@@ -1090,6 +1093,7 @@ impl UiState {
             std_edit_cancel: None,
             sketch_solve: None,
             sketch_drag: None,
+            sketch_press_data: None,
             drag_next: None,
             drag_release: None,
             #[cfg(test)]
