@@ -729,6 +729,8 @@ def normalize_live(state):
             for k in ("target", "source"):
                 if isinstance(cmp.get(k), str):
                     cmp[k] = cmp[k].replace(" :: Add feature : ", " :: Insert feature : ")
+    if isinstance(state, dict) and isinstance(state.get("tooltip"), str) and ": Change by " in state["tooltip"]:
+        state["tooltip"] = state["tooltip"].replace(" :: Add feature : ", " :: Insert feature : ")
     # A studios run's document is "live2 uip <start> <time>" in live, "<start>" in ours (the navbar's rename field).
     focus = (state or {}).get("focus")
     # A dialog titled after live's document copy ("live2 uip doc-versions <time>": the release's Add items picker).
@@ -1793,10 +1795,12 @@ def compare(live, ours, whole_document=True):
             on_button = do.get("do") == "click" and isinstance(do.get("on"), dict) and "button" in do["on"]
         if on_button:
             button_late.add(f"step {s.get('step')}")
-    free_clicks = any(isinstance((st.get("do") or {}).get("on"), dict) and "sketch_point" in st["do"]["on"] for st in steps)
+    # (A drag's free end too: hist25-ver-history-entries drags a circle's centre to a sketch_point.)
+    free_clicks = any(isinstance((st.get("do") or {}).get(k), dict) and "sketch_point" in st["do"][k] for st in steps for k in ("on", "to"))
     plane_normal = sketch_plane_normal(steps)
     native_open = native_esc = False
     boxed = False
+    left_open = None
     for name, a, b, failed, t, step in pairs:
         do_kind = (step or {}).get("do")
         boxed = do_kind == "drag" or (boxed and do_kind not in ("click", "dblclick", "rclick"))
@@ -1912,6 +1916,21 @@ def compare(live, ours, whole_document=True):
         pick = ((step or {}).get("on") or {}).get("pick") if isinstance(step, dict) else None
         if isinstance(pick, str) and a.get("tooltip") == pick and b.get("tooltip") is None:
             b["tooltip"] = pick
+        # A left panel live's account left open in the document (Where used from the start, hist25-ver-create-restore):
+        # ours opens none; not compared until live's panel changes.
+        da, db = a.get("document"), b.get("document")
+        if isinstance(da, dict) and isinstance(db, dict):
+            if name == "start" and isinstance(da.get("panel"), str) and db.get("panel") is None:
+                left_open = da["panel"]
+            if left_open is not None and da.get("panel") == left_open and db.get("panel") is None:
+                da["panel"] = None
+            else:
+                left_open = None
+        # Versions and history right after a restore's confirm: live's panel reloads its list (empty for a moment, back by
+        # the next step, hist25-ver-restore-undo-redo).
+        da, db = a.get("document"), b.get("document")
+        if isinstance(da, dict) and isinstance(db, dict) and da.get("history") == [] and db.get("history") and ((step or {}).get("on") or {}).get("button") == "modal-ok":
+            db["history"] = []
         if a.get("tooltip") is None and isinstance(b.get("tooltip"), str) and (tip_blanked or NATIVE_TITLE_TOOLTIPS.match(b["tooltip"])):
             b["tooltip"] = None
         # A page's native <select> holding the keyboard: its open list is the OS's popup, which live's recorder can't read.
@@ -2094,6 +2113,8 @@ def compare(live, ours, whole_document=True):
                 m = re.match(r"^(.+?) / \1 ", side["tooltip"])
                 if m:
                     side["tooltip"] = f"{m.group(1)} / {m.group(1)} …"
+                # A history change row's "…: Change by <user> at 7:00 PM Today": the account and the clock are each side's.
+                side["tooltip"] = re.sub(r": Change by .+ at \d{1,2}:\d\d [AP]M\b", ": Change by <user> at <time>", side["tooltip"])
         # A configuration input's FeatureScript id is random ("List_WkWAMF6ZpKo2kz"): compared as one.
         for side in (a, b):
             d = side.get("dialog")

@@ -4,8 +4,13 @@
 use super::*;
 
 fn block_fillet(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>) {
+    started(cx, name, "block-fillet")
+}
+
+/// The ui-parity start `start`, focused, its model shown.
+fn started(cx: &mut TestAppContext, name: &str, start: &str) -> (AnyWindowHandle, Entity<PartStudioView>) {
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
-    let (window, view) = part_studio_from(cx, name, Some(starts["block-fillet"].clone()));
+    let (window, view) = part_studio_from(cx, name, Some(starts[start].clone()));
     cx.update_window(window, |_, w, cx| {
         w.activate_window();
         let focus = view.read(cx).focus.clone();
@@ -101,4 +106,24 @@ fn undo_in_a_new_feature_dialog_takes_the_last_pick_back(cx: &mut TestAppContext
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the dialog stays");
     assert_eq!((picks(cx), cx.update(|cx| view.read(cx).undo_redo_state(cx))), (0, (false, true)), "(picks, undo/redo) undone");
+}
+
+/// Live hist25-branch-undo-per-workspace: Extrude 2 (New, a pin standing in the box) edited to Depth 5, wholly inside
+/// the box, stays New: std's New → Add is a new feature's only.
+#[gpui::test]
+fn an_edited_extrude_keeps_its_operation(cx: &mut TestAppContext) {
+    let (window, view) = started(cx, "hist-edit-keeps-new", "doc-versions");
+    let ex = feature(cx, &view, "Extrude 2");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ex, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("Extrude 2's dialog");
+    let op = |cx: &mut TestAppContext| cx.update(|cx| format!("{:?}", dialog.read(cx).feature.params.get("operationType")));
+    let new = op(cx);
+    assert!(new.contains("NEW"), "{new}");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["5", "enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| dialog.read(cx).input_text("depth", cx).map(|t| t.0)).as_deref(), Some("5 mm"), "typed");
+    assert_eq!(op(cx), new, "still New");
 }

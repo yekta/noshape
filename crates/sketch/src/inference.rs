@@ -500,6 +500,10 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if (la - a).length() <= on || (lb - a).length() <= on {
                         return false;
                     }
+                    // From a point off it (a chain's end 15 px over a held edge): Vertical (live hist25-chain-in-sketch).
+                    if ctx.anchor_point.is_some() && !starts_on(w) {
+                        return false;
+                    }
                     // To the segment: started 5 mm past its end, square to it, a line is Vertical (live
                     // sketch-coincident-constraint, 12 px off the line, 25 px off its end); started on it anywhere,
                     // Perpendicular (live inference-1866 (d): 3, 6 and 12 mm off the midpoint).
@@ -706,6 +710,21 @@ mod tests {
         assert_eq!(infer(&sk, v(1.01, 1.0), &unwoken)[0].kind, InferenceKind::Vertical);
         let mid = InferenceContext { anchor: Some(v(2.0, -1.0)), ..across };
         assert_eq!(infer(&sk, v(2.01, 1.0), &mid)[0].constraints, vec![AutoConstraint::VerticalLine]);
+    }
+
+    /// Live hist25-chain-in-sketch: a chain's second line, started at the first one's end 15 px over a held edge and
+    /// drawn square to it, is Vertical; started at the same spot on no point, Perpendicular to the edge.
+    #[test]
+    fn a_chain_near_a_held_line_is_vertical() {
+        let mut sk = Sketch::new();
+        let held = sk.add_line(v(0.0, 0.0), v(4.0, 0.0));
+        sk.add_constraint(ConstraintKind::Horizontal { a: held, b: None }).unwrap();
+        let first = sk.add_line(v(0.5, 0.1), v(1.5, 0.1));
+        let (_, end) = sk.endpoints(first).unwrap();
+        let free = InferenceContext { tool: SketchTool::Line, anchor: Some(v(1.5, 0.1)), snap_radius: 0.05, woken: vec![held], ..Default::default() };
+        assert_eq!(infer(&sk, v(1.51, 1.5), &free)[0].kind, InferenceKind::Perpendicular);
+        let chain = InferenceContext { anchor_point: Some(end), ..free };
+        assert_eq!(infer(&sk, v(1.51, 1.5), &chain)[0].constraints, vec![AutoConstraint::VerticalLine]);
     }
 
     /// A held line with a rectangle drawn after it: a line started on its midpoint is Vertical, one started on it off

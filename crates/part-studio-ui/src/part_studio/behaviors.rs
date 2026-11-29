@@ -5019,11 +5019,12 @@ impl PartStudioView {
             return;
         }
         let creating = self.edit.as_ref().is_some_and(|e| e.is_new);
-        // An existing feature keeps its direction: std's flips (New → Remove, toward an up-to entity) only turn a
-        // feature being created (live 1957: an edited Extrude switched to Remove keeps its arrow, a new one turns).
+        // An existing feature keeps its direction and operation: std's flips (New → Remove, toward an up-to entity) and
+        // its New → Add only turn a feature being created (live 1957: an edited Extrude switched to Remove keeps its
+        // arrow, a new one turns; hist25-branch-undo-per-workspace: Extrude 2's Depth 5 keeps New).
         let mut user_set = user_set;
         if !creating {
-            user_set.extend(["oppositeDirection", "secondDirectionOppositeDirection"].map(String::from));
+            user_set.extend(["oppositeDirection", "secondDirectionOppositeDirection", "operationType"].map(String::from));
         }
         // A run still in flight is dropped for this one, which starts from that run's old values: the change it
         // hadn't answered yet counts (Remove then Through all picked at once: Remove's flip into the part was lost).
