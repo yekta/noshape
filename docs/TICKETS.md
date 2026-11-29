@@ -13,8 +13,6 @@ are verified (marked on their rows). Still open as filed: FL-EDIT-PAST-DEPTH-FIL
 fl-rollback-then-extrude-new-feature (live's remembered radius), fl-rename-used-sketch-shows-in-dialog (recorder fallback), slider-pin
 s17 transform 67.732927 / 67.732945 (0.02 um).
 
-- [ ] P2 **FL-FOLDER-SUPPRESS-STATE (psui)** (fl-folder-suppress-folder s11-13): Suppress from a folder's menu: live's folder row turns suppressed; ours' stays ok.
-- [ ] P2 **FL-DROP-ON-FOLDER-ROW (psui)** (fl-folder-drag-feature-in s9-11): Sketch 3 dragged onto the collapsed folder "Block (2)": live's list keeps Block (2), Sketch 3, Extrude 3 (the sketch stays outside, after the folder); ours moves the sketch into the folder and renames the folder "Block (3)".
 - [ ] P2 **UIP-FOLDER-EXPANDER-TARGET (psui, runner)** (fl-folder-collapse-expand s9, fl-folder-rollback-into-folder s9): ours' runner fails `{"expander": "Block"}` with "not a geometry target", so the folder never opens and the next rows differ (Sketch 3 vs live's nested Sketch 2).
 - [ ] P3 **FL-SUPPRESSED-MULTI-MENU (psui)** (fl-suppress-two-selected s10-11): the suppressed Sketch 3 + Extrude 3, both selected, right-click: live [Add selection to folder…, Hide other sketches, Hide all sketches, Section view…, Unsuppress, Dynamic suppression, Clear selection, Delete]; ours lacks the three sketch rows and adds "Add appearance to 2 features…".
 - [x] P2 **FL-FOLDER-SUPPRESS-STATE (psui)** (fl-folder-suppress-folder s11-13): Suppress from a folder's menu: live's folder row turns suppressed; ours' stays ok. (fixed psui 41d8fa3 (a suppressed folder's state); landing 23:2x, qa to rerun.)
