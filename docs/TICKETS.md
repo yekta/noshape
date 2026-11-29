@@ -5473,7 +5473,7 @@ neither build. knifehandle Fillet 2 shows a kernel message in place of Onshape's
   live's 4116.40 ±0.84; tried and not it: the plane (live's own normal), live's knots, a membrane term, area
   weighting, the convex hull; pipeflange's corners didn't show what it is (their fill gives live's areas to 4 decimals
   from live's boundaries, as JcC / JuC do). Prototype and numbers in /root/skasm-scratch/corner (proto.py).
-- [ ] P2 CUT-CLOSED-EDGES-SPLIT (core / bool; dx's parity suite 11-03) closed edges a cut makes come out in pieces
+- [x] verified main bff427f28 (bool 11-29 23:1x: bool's gate model suite, main and branch alike: prize-wheel-tim 8/8, bushing2-0-joshua 6/6, pipeflange-steven 10/10, clamp-guillem 25/25 features match live to the end) P2 CUT-CLOSED-EDGES-SPLIT (core / bool; dx's parity suite 11-03) closed edges a cut makes come out in pieces
   dx 11-05 08:16: clamp-guillem's slot ends join now (core d6af88ae, the same fix dx had: the pieces' meeting measured in
   space, 2e-7 of u on a cylinder being 1.5e-9 m); clamp-guillem 25/25. bushing2-0-joshua's Extrude 4 is another kind:
   the outer cylinder's seam must run from its whole end circle (y 25) to the front chain, and every line to a
