@@ -95,6 +95,28 @@ fn a_hollow_of_planes_and_cylinders_is_built_directly() {
     assert!(close(v, vo), "volume {v} against OCCT's {vo}");
 }
 
+/// Edges inside faces (an imprint that closes no region; c2 shell-hang Shell 5's input) bound no wall: the part shells
+/// as without them, its reversed faces kept the right way round.
+#[test]
+fn edges_inside_faces_leave_the_shell_as_without_them() {
+    let segs = [
+        ([3.0, 3.0, 0.0], [7.0, 5.0, 0.0]),
+        ([3.0, 3.0, 10.0], [7.0, 5.0, 10.0]),
+        ([0.0, 3.0, 3.0], [0.0, 6.0, 6.0]),
+        ([10.0, 3.0, 3.0], [10.0, 6.0, 6.0]),
+        ([3.0, 0.0, 3.0], [6.0, 0.0, 6.0]),
+        ([3.0, 10.0, 3.0], [6.0, 10.0, 6.0]),
+    ];
+    let lines: Vec<Shape> = segs.iter().map(|(a, b)| make_line(DVec3::from(*a), DVec3::from(*b)).unwrap()).collect();
+    let p = imprint(&bx([0.0; 3], [10.0; 3]), &lines).unwrap().shape;
+    assert_eq!(p.faces().len(), 6, "the segments split no face");
+    assert!(close(vol(&p), 1000.0));
+    let top = faces_where(&p, |c| c.z > 10.0 - 1e-9);
+    let (r, v) = shelled(&p, &top, 1.0, ShellSide::Inside, ShellMethod::Auto).expect("the shell");
+    assert!(close(v, 1000.0 - 8.0 * 8.0 * 9.0), "volume {v}");
+    assert_eq!(r.faces().len(), 11);
+}
+
 /// Where OCCT's offset works, the slab construction gives the same solid.
 #[test]
 fn offset_and_slabs_agree() {
