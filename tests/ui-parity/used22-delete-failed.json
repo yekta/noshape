@@ -1,6 +1,6 @@
 {
  "name": "used22-delete-failed",
- "about": "block: boss; Sketch 3 uses its top face; Extrude 2 suppressed; Sketch 3 opened, a failed used line clicked, Delete; \u2713: row state; Unsuppress. The boss rectangle comes out centre-point (the account's last rectangle mode): (10,10) is its centre, (20,20) a corner, so 20 x 20 from (0,0) to (20,20); Sketch 3's Use of its top face gives 4 used lines with 12 constraints. Opened, Sketch 3 shows 'Some external references are missing.' and its dialog title in the error state (the dialog's Show constraints / Show expressions / Show errors checkboxes are there in every sketch; Show errors is on). Delete removes the failed line (4 to 3 lines, 12 to 9 constraints; first 233 ms, settle 865 ms). After Unsuppress Sketch 3 stays error with 'A constraint has missing references.'",
+ "about": "block: boss; Sketch 3 uses its top face; Extrude 2 suppressed; Sketch 3 opened, a failed used line clicked, Delete; \u2713: row state; Unsuppress. The boss rectangle comes out centre-point (the account's last rectangle mode): (10,10) is its centre, (20,20) a corner, so 20 x 20 from (0,0) to (20,20); Sketch 3's Use of its top face gives 4 used lines with 12 constraints. Opened, Sketch 3 shows 'Some external references are missing.' and its dialog title in the error state (the dialog's Show constraints / Show expressions / Show errors checkboxes are there in every sketch; Show errors is on). Delete removes the failed line (4 to 3 lines, 12 to 9 constraints; first 233 ms, settle 865 ms). After Unsuppress Sketch 3 stays error with 'A constraint has missing references.' Retaken 11-29 (qa UIP-USED22-RECTANGLE-MODE): the rectangle mode is picked in the take ({\"tool\": \"Center point rectangle\"}, not key r); same results.",
  "area": "part-studio",
  "source": "live batch 22 (lead 11-29: used geometry through its whole life)",
  "start": "block",
@@ -45,8 +45,15 @@
    "ms": 900
   },
   {
-   "do": "key",
-   "key": "r"
+   "do": "click",
+   "on": {
+    "tool": "Center point rectangle"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
   },
   {
    "do": "click",

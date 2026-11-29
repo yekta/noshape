@@ -1,6 +1,6 @@
 {
  "name": "used22-upstream-follow-probe",
- "about": "block: centre-point rectangle boss 20x20, Sketch 3 on Top uses its top face; Sketch 2 corner (20,20) dragged to (25,25), \u2713; Sketch 3 reopened: hover and click at x 25 (new edge) and x 20.09 (old edge): which one is the used line. The boss rectangle comes out centre-point (the account's last rectangle mode): (10,10) is its centre, (20,20) a corner, so 20 x 20 from (0,0) to (20,20); Sketch 3's Use of its top face gives 4 used lines with 12 constraints. After the edit the reopened Sketch 3 draws its used line at x 25 (hover colour there); x 20.09 is empty and a click there selects the boss face: used curves follow. The recorder's used-curve points keep their pre-edit values after an upstream edit: compare the shots.",
+ "about": "block: centre-point rectangle boss 20x20, Sketch 3 on Top uses its top face; Sketch 2 corner (20,20) dragged to (25,25), \u2713; Sketch 3 reopened: hover and click at x 25 (new edge) and x 20.09 (old edge): which one is the used line. The boss rectangle comes out centre-point (the account's last rectangle mode): (10,10) is its centre, (20,20) a corner, so 20 x 20 from (0,0) to (20,20); Sketch 3's Use of its top face gives 4 used lines with 12 constraints. After the edit the reopened Sketch 3 draws its used line at x 25 (hover colour there); x 20.09 is empty and a click there selects the boss face: used curves follow. The recorder's used-curve points keep their pre-edit values after an upstream edit: compare the shots. Retaken 11-29 (qa UIP-USED22-RECTANGLE-MODE): the rectangle mode is picked in the take ({\"tool\": \"Center point rectangle\"}, not key r); same results.",
  "area": "part-studio",
  "source": "live batch 22 (lead 11-29: used geometry through its whole life)",
  "start": "block",
@@ -45,8 +45,15 @@
    "ms": 900
   },
   {
-   "do": "key",
-   "key": "r"
+   "do": "click",
+   "on": {
+    "tool": "Center point rectangle"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
   },
   {
    "do": "click",
