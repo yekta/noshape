@@ -4,7 +4,7 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
-Updated 11-29 10:27 UTC. Hosts by load (DECISIONS 11-19): read
+Updated 11-29 13:32 UTC. Hosts by load (DECISIONS 11-19): read
 `ssh <h> cut -d" " -f1 /proc/loadavg` on vibex7 / vibex8 / vibe2 / vibex6 (crate tests only there); the Mac is back
 (lead 21:36: headless, ~/noshape-host only, 2 slots): builds + probes there (NOSHAPE_RB_HOST=mac from worktree
 bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates through ~/bin/slot, one per host, as systemd-run units
@@ -24,21 +24,17 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   back to slabs (right volume). GCC 13 (vibex9) OK, Mac kernel 622/0 OK. GATE RUNNING since 12:34: unit
   bool-gate-66edda2e20-x8, out /root/bool-hat-scratch/chain-66edda2e20.out (VERDICT / CHAIN DONE rc). Then knurls
   (kn8-rest.sh 66edda2e20 <corpora>, vibex8 slot), then land.sh (land steps in How to run) and report.
-- STAGE 2b WIP (bool-rib, uncommitted, PROBEs; copy /root/bool-scratch/shellhang-wip9.diff), Shell 3 PART 2 (case 2):
-  corners solve as hand-computed ((40, 15.57, -20), (40, 10.57, -15), (52.73, 3.5, -7.93)); snap reverted. Added:
-  (1) Triple.old/gone: a trace ends at an EXISTING wall corner (on both offsets) either by crossing an edge at its end or
-  by a corner lying within the step ("runs through the wall's corner"), add_old: no traces from it, and split_all drops
-  pieces on the `gone` face (the one whose offset it came past) from that corner; (2) new edges' orientation in the
-  face rebuild from either end's balance, chain-wise (all three new f25' edges were reversed); (3) IN TEST, unbuilt:
-  a removed face's several wall-end pieces as one (as_one: crossings over all of them, rebuilt together, others
-  replaced by nothing). With (1)+(2) every face rebuilds and joins; the wall then fails OCCT's interference check at
-  z -20: the slope's offset strip on the removed floor (rim y 15.57) overlaps the rings (r 11) round the two holes r 6 at
-  (+-20, 20.5); f5' and the holes' offsets cross above the floor too (ellipse arcs between the rim crossings at
-  x = +-20 +- 9.82, top at y 9.5, z -13.93). (3) is meant to find those crossings and merge the pieces; NEXT: build and
-  run case 2 (and case 1: must stay 183072.287 / 59), then strip PROBEs, gate as stage 2b.
-  Run: cd bool-rib; touch shell.cpp; NOSHAPE_RB_HOST=vibex8 rb.sh bash -c "export CASES='2 1' T=120 N=400; $(cat
-  /root/bool-scratch/x8-shcase.sh)" (log vibex8 ~/tmp/bool/shcase-<n>.log). Lead 13:2x: vibex8 / Mac slot free for runs.
+- STAGE 2b COMMITTED bd9c4c8fab on bool-catch (on stage 2 + handoff c10b77a5d5): Shell 3 PART 2 (case 2) by
+  by_quadrics, 175798.2055 mm3 / 49 faces in 47 ms (slabs 175798.2064 / 49, 424 ms); case 1 still 183072.287 / 59.
+  Fix: the removed floor's wall-end faces sit on NEW planes (owner was 0): owner now also by a removed face's plane
+  (non-part faces only), so as_one merges them (face of 7 from 3 loops), crossings 5-7-18/19 at x +-10.166 / +-29.834,
+  y 15.571; a rim's corner on a part face's edge is skipped, not a fail. Also (1) old-corner ends, (2) both-end
+  orientation, from wip9. Probes stripped (WIP + probes stays in bool-rib uncommitted). RUNNING 13:2x: GCC 13 vibex9
+  (/root/bool-scratch/gcc13-stage2b.out, rc=0 wanted) + Mac kernel (/root/bool-scratch/mac-stage2b-k.out, 622/0
+  wanted). NEXT: after stage 2's gate + knurls, gate bd9c4c8fab (gate-chain-own.sh, one gate at a time), knurls, land.
 - STAGE 3 (Shell 5, case 4): corner at (29.83, 15.57, -20) faces 12/37/38 "offsets don't meet"; slabs fuse 9.6 s OCCT.
+  Same point as Part 2's floor crossing: RUNNING 13:3x bool-rib (2b + probes) case 4 on vibex8, out
+  /root/bool-scratch/x8-c4.out (log vibex8 ~/tmp/bool/shcase-4.log).
   Live: Part 2 59/163/98, 172908.326 mm3; Shell 3 40 ms, Shell 5 20 ms. without_internal (INTERNAL floor edge) in WIP:
   check the case 4 slabs time before landing it.
 - IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
