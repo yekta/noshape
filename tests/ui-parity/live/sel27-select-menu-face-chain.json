@@ -1,0 +1,1614 @@
+{
+ "scenario": "sel27-select-menu-face-chain",
+ "recorded": "2026-11-29T20:48:12.624Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "4be22df44aeada199effb502",
+  "start": "maker-plate",
+  "startElement": "9aa2abe090dbf8f39ec6fcfc",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Fillet 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Fillet 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "face": [
+      2.343,
+      2.343,
+      5
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 26447,
+   "tmove": 26513,
+   "moves": 1,
+   "hover": [
+    "JIC"
+   ],
+   "tdown": 27823,
+   "at": [
+    1094,
+    502
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Edit Fillet 1\u2026",
+      "Show dependencies of Fillet 1\u2026",
+      "Hide Part 1",
+      "Curve/surface analysis\u2026",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Section view\u2026",
+      "Copy Part 1",
+      "Create Drawing of Part 1\u2026",
+      "Export\u2026",
+      "Where used for Part 1\u2026",
+      "Select",
+      "Select other\u2026",
+      "Add comment",
+      "Zoom to fit",
+      "Zoom to selection",
+      "View normal to",
+      "Delete Part 1\u2026",
+      "Delete Fillet 1",
+      "Assign material for Part 1\u2026",
+      "Edit appearance for Part 1\u2026",
+      "Add appearance to face\u2026"
+     ],
+     "highlighted": 21,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 30114,
+   "te": 30114
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 30114,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Edit Fillet 1\u2026",
+      "Show dependencies of Fillet 1\u2026",
+      "Hide Part 1",
+      "Curve/surface analysis\u2026",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Section view\u2026",
+      "Copy Part 1",
+      "Create Drawing of Part 1\u2026",
+      "Export\u2026",
+      "Where used for Part 1\u2026",
+      "Select",
+      "Select other\u2026",
+      "Add comment",
+      "Zoom to fit",
+      "Zoom to selection",
+      "View normal to",
+      "Delete Part 1\u2026",
+      "Delete Fillet 1",
+      "Assign material for Part 1\u2026",
+      "Edit appearance for Part 1\u2026",
+      "Add appearance to face\u2026"
+     ],
+     "highlighted": 21,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 32887,
+   "te": 32887
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "hover",
+    "on": {
+     "menu": "Select"
+    },
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 32888,
+   "tmove": 32944,
+   "moves": 1,
+   "at": [
+    1200,
+    269
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Edit Fillet 1\u2026",
+      "Show dependencies of Fillet 1\u2026",
+      "Hide Part 1",
+      "Curve/surface analysis\u2026",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Section view\u2026",
+      "Copy Part 1",
+      "Create Drawing of Part 1\u2026",
+      "Export\u2026",
+      "Where used for Part 1\u2026",
+      "Select",
+      "Select other\u2026",
+      "Add comment",
+      "Zoom to fit",
+      "Zoom to selection",
+      "View normal to",
+      "Delete Part 1\u2026",
+      "Delete Fillet 1",
+      "Assign material for Part 1\u2026",
+      "Edit appearance for Part 1\u2026",
+      "Add appearance to face\u2026"
+     ],
+     "highlighted": 11,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 35508,
+   "te": 35508,
+   "liveRead": [
+    {
+     "read": "menu2",
+     "result": {
+      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "rect": [
+       1094,
+       10,
+       212,
+       495
+      ],
+      "items": [
+       "Edit Fillet 1\u2026",
+       "Show dependencies of Fillet 1\u2026",
+       "Hide Part 1",
+       "Curve/surface analysis\u2026",
+       "Isolate\u2026",
+       "Make transparent\u2026",
+       "Section view\u2026",
+       "Copy Part 1",
+       "Create Drawing of Part 1\u2026",
+       "Export\u2026",
+       "Where used for Part 1\u2026",
+       "Select",
+       "Protrusion faces",
+       "Pocket faces",
+       "Hole faces",
+       "Fillet faces",
+       "Tangent connected faces",
+       "Bounded faces",
+       "Loop/chain connected edges",
+       "Create selection\u2026",
+       "Select other\u2026",
+       "Add comment",
+       "Zoom to fit",
+       "Zoom to selection",
+       "View normal to",
+       "Delete Part 1\u2026",
+       "Delete Fillet 1",
+       "Assign material for Part 1\u2026",
+       "Edit appearance for Part 1\u2026",
+       "Add appearance to face\u2026"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "shot",
+    "name": "submenu"
+   },
+   "ok": true,
+   "ti": 37377,
+   "shot": "/root/live-scratch/uipshots/sel27-select-menu-face-chain-submenu.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Edit Fillet 1\u2026",
+      "Show dependencies of Fillet 1\u2026",
+      "Hide Part 1",
+      "Curve/surface analysis\u2026",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Section view\u2026",
+      "Copy Part 1",
+      "Create Drawing of Part 1\u2026",
+      "Export\u2026",
+      "Where used for Part 1\u2026",
+      "Select",
+      "Select other\u2026",
+      "Add comment",
+      "Zoom to fit",
+      "Zoom to selection",
+      "View normal to",
+      "Delete Part 1\u2026",
+      "Delete Fillet 1",
+      "Assign material for Part 1\u2026",
+      "Edit appearance for Part 1\u2026",
+      "Add appearance to face\u2026"
+     ],
+     "highlighted": 11,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 39412,
+   "te": 39412,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Tangent connected faces"
+    }
+   },
+   "ok": true,
+   "ti": 41279,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 8,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIS"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIe"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIi"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIm"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 46694,
+   "te": 46694,
+   "liveTiming": {
+    "tag": "menu-tangent-faces",
+    "t0": 1795985314544,
+    "t1": 1795985314609,
+    "n": 6,
+    "at": [
+     1394,
+     358
+    ]
+   }
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 46694,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 8,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIS"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIe"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIi"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIm"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 49726,
+   "te": 49726
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "shot",
+    "name": "ring"
+   },
+   "ok": true,
+   "ti": 49726,
+   "shot": "/root/live-scratch/uipshots/sel27-select-menu-face-chain-ring.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 8,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIS"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIe"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIi"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIm"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 51749,
+   "te": 51749,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 53602,
+   "pointer": {
+    "at": [
+     1394,
+     358
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 53608,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 8,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIS"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIe"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIi"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIm"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 56944,
+   "te": 56944
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 56944,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 8,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIS"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIe"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIi"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIm"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 59344,
+   "te": 59344
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "shot",
+    "name": "escaped"
+   },
+   "ok": true,
+   "ti": 59344,
+   "shot": "/root/live-scratch/uipshots/sel27-select-menu-face-chain-escaped.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 8,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIS"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIe"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIi"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIm"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 61343,
+   "te": 61344,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "t0_epoch_ms": 1795985272232
+}

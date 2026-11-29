@@ -1,0 +1,53 @@
+{
+ "name": "sel27-box-rl-part2",
+ "about": "overlap: the same box right to left (crossing): held, released (Part 1's crossed faces and edges too). Live: right to left (crossing), same box: 31 on release: Part 2's 18 plus every Part 1 face and edge the box touches (5 faces, 8 edges).",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     31.81,
+     55.87,
+     0
+    ]
+   },
+   "to": {
+    "world": [
+     36.45,
+     -5.03,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "rl-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "rl-released"
+  }
+ ]
+}

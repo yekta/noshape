@@ -1,0 +1,65 @@
+{
+ "name": "sel27-dbl-fillet-face-block",
+ "about": "block-fillet: double-click the R2 fillet face (timed); double-click its tangent edge on the top face: what each selects or shows. Live: double-clicking the R2 fillet face, then its tangent edge on the top face, selects nothing (0 selected; no visible change in the graphics area).",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "face": [
+     20,
+     0.586,
+     9.414
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dbl-fillet"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "edge": [
+     20,
+     2,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dbl-tangent-edge"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "name": "sel27-box-empty",
+ "about": "overlap: click Part 1's front face, then a small box in empty space: held, released (cleared?). Live: a box over empty space keeps the selected face (1 before and after).",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     176.93,
+     -76.51,
+     0
+    ]
+   },
+   "to": {
+    "world": [
+     205.0,
+     -92.09,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

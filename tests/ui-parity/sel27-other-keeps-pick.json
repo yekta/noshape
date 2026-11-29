@@ -1,0 +1,106 @@
+{
+ "name": "sel27-other-keeps-pick",
+ "about": "block: click the top face, then ` at the top front edge: the list; Escape: the face still selected?; ` again, click row 1: added to the face or replacing it?. Live: with the top face selected, ` at the top front edge lists Face of Extrude 1, Front plane, Part 1, Edge of Extrude 1, Face of Extrude 1, Top plane, \u2026; Escape closes it and keeps the face; picking row 1 (another face) adds it (2 selected).",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "`"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "list"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "esc-keeps"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "`"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "select_other_row": "*",
+    "index": 1
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "row1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

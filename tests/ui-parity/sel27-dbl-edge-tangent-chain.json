@@ -1,0 +1,71 @@
+{
+ "name": "sel27-dbl-edge-tangent-chain",
+ "about": "maker-plate: hover the top front edge, double-click it (timed): any loop or tangent chain? (live 3d.json: no visible change); hover a corner arc; Escape. Live: double-clicking the top front edge selects nothing (0 selected; the two clicks select then deselect) and shows no loop or chain; the view changes for ~0.4 s (first 325 ms, settle 415 ms), then is as before.",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "maker-plate",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     30,
+     0,
+     10
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "edge": [
+     30,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     2.343,
+     2.343,
+     10
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "hover-arc"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  }
+ ]
+}

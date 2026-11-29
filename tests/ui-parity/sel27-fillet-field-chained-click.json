@@ -1,0 +1,102 @@
+{
+ "name": "sel27-fillet-field-chained-click",
+ "about": "maker-plate: Fillet, click the top front edge, then click a chained arc (covered by propagation): a second entry, removed, or nothing?; click it again; Escape. Live: clicking a chained arc after the edge adds a second entry, 'Edge of Fillet 1' (2 entries); clicking the arc again leaves 2 entries.",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "maker-plate",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     30,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     2.343,
+     2.343,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "arc"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     2.343,
+     2.343,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "arc-again"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

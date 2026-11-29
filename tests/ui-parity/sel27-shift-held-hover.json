@@ -1,0 +1,76 @@
+{
+ "name": "sel27-shift-held-hover",
+ "about": "block: top face selected; Shift held: hover the front face and the selected face (any cue?); release Shift. Live: Shift held changes neither the hover of an unselected face nor of the selected one; the selection stays 1.",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "shift+F8",
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "shift-hover-front"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "shift-hover-selected"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

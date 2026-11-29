@@ -1,0 +1,111 @@
+{
+ "name": "sel27-ctrl-click-menu",
+ "about": "block: the top face selected; Ctrl-click the front face (timed): a context menu, selection unchanged?; Escape; Ctrl-click the selected top face; Escape; Ctrl-click empty space. Live: Ctrl-click opens the context menu of the entity under the pointer and leaves the selection unchanged (1; first 395 ms). On the front face, with the top face selected, the menu offers 'Add appearance to 2 faces\u2026'; on the selected face, 'Add appearance to face\u2026'. Ctrl-click at the empty spot showed a face menu again (New sketch\u2026, Offset plane\u2026, \u2026) and the selection stayed 1.",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ctrl-front"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ctrl-selected"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ctrl-empty"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

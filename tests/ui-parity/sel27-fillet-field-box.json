@@ -1,0 +1,77 @@
+{
+ "name": "sel27-fillet-field-box",
+ "about": "overlap: Fillet, then a box round Part 2 left to right with the field active: held, released (only edges taken?); Escape. Live: a window box round Part 2 with Fillet open fills the field with edges only: 16 (Part 1's 4 inside + Part 2's 12); faces are not taken.",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     36.45,
+     -5.03,
+     0
+    ]
+   },
+   "to": {
+    "world": [
+     31.81,
+     55.87,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "box-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "box-released"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

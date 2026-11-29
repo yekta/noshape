@@ -1,0 +1,73 @@
+{
+ "name": "sel27-box-shift-adds",
+ "about": "overlap: click Part 1's front face, then a box round Part 2 with Shift held: held, released (added to the face?). Live: with Part 1's front face selected, a Shift box round Part 2 adds: 24 (the face + the box's 23).",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     36.45,
+     -5.03,
+     0
+    ]
+   },
+   "to": {
+    "world": [
+     31.81,
+     55.87,
+     0
+    ]
+   },
+   "hold": true,
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "shift-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "shift-released"
+  }
+ ]
+}

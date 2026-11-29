@@ -1,0 +1,88 @@
+{
+ "name": "sel27-other-rclick-overlap",
+ "about": "overlap: right-click Part 2's top face where it stands over Part 1, Select other\u2026: the list (both parts?); click row 4; ` on the same spot: the list again. Live: Select other\u2026 over Part 2's top face lists entities of both parts and the planes (Front plane, Edge of Extrude 2, Face of Extrude 2 \u00d73, Part 2, Edge of Extrude 2, Face of Extrude 1, Part 1, Face of Extrude 1, Top plane); row 4 selects a Part 2 face; ` at the same spot shows the same list.",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Select other\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "list"
+  },
+  {
+   "do": "click",
+   "on": {
+    "select_other_row": "*",
+    "index": 4
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "row4"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "`"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "key-list"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

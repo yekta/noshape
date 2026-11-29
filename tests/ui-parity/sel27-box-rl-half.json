@@ -1,0 +1,53 @@
+{
+ "name": "sel27-box-rl-half",
+ "about": "overlap: box right to left over Part 1's left part (top right to bottom left): held, released. Live: crossing over Part 1's left part selects 13 (5 faces, 8 edges).",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     -3.82,
+     57.55,
+     0
+    ]
+   },
+   "to": {
+    "world": [
+     11.06,
+     -26.04,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "rl-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "rl-released"
+  }
+ ]
+}

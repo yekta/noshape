@@ -1,0 +1,94 @@
+{
+ "name": "sel27-other-twice-cycles",
+ "about": "boss-block: ` at the boss side, click row 1; ` again at the same spot: the same list, its first row now selected-marked?; click row 3: both kept?. Live: the list at the same spot is the same each time (no cycling past the picked row); picking row 1 then row 3 (Front plane) keeps both (2 selected).",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "boss-block",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10,
+     -4,
+     15
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "`"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "select_other_row": "*",
+    "index": 1
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "row1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10,
+     -4,
+     15
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "`"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "list-again"
+  },
+  {
+   "do": "click",
+   "on": {
+    "select_other_row": "*",
+    "index": 3
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "row3"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

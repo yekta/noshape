@@ -1,0 +1,55 @@
+{
+ "name": "sel27-clear-space-timed",
+ "about": "maker-plate: the top outline selected, Space (timed): cleared. Live: Space clears the 8 edges (first and settle 153 ms).",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "maker-plate",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     30,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Select"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Loop/chain connected edges"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "cleared"
+  }
+ ]
+}

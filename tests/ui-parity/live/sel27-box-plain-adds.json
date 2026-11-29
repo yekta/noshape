@@ -1,0 +1,3318 @@
+{
+ "scenario": "sel27-box-plain-adds",
+ "recorded": "2026-11-29T20:54:39.733Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "f2cf951940c83fb69155b2eb",
+  "start": "overlap",
+  "startElement": "ddefe44746389d676d4ff3df",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 2"
+  },
+  "parts": [
+   "Part 1",
+   "Part 2"
+  ],
+  "partsHeading": "Parts (2)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      10,
+      0,
+      5
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 24336,
+   "tmove": 24388,
+   "moves": 1,
+   "hover": [
+    "JHC"
+   ],
+   "tdown": 25688,
+   "at": [
+    1114,
+    512
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "400.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 27606,
+   "te": 27607
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 27607,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "400.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 30228,
+   "te": 30228
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 30228,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "400.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 32554,
+   "te": 32554
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "drag",
+    "from": {
+     "world": [
+      36.45,
+      -5.03,
+      0
+     ]
+    },
+    "to": {
+     "world": [
+      31.81,
+      55.87,
+      0
+     ]
+    },
+    "hold": true
+   },
+   "ok": true,
+   "ti": 32554,
+   "dragPx": [
+    [
+     1188.0021954290385,
+     560.0021186645498,
+     "canvas"
+    ],
+    [
+     1283.989808831987,
+     460.0240539351927,
+     "canvas"
+    ]
+   ],
+   "tmove": 32626,
+   "moves": 16,
+   "tdown": 33084,
+   "hold": true,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "400.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 36967,
+   "te": 36967
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 36967,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "400.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 39569,
+   "te": 39569
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "plain-held"
+   },
+   "ok": true,
+   "ti": 39569,
+   "shot": "/root/live-scratch/uipshots/sel27-box-plain-adds-plain-held.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "400.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 41586,
+   "te": 41586,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "release"
+   },
+   "ok": true,
+   "ti": 43613,
+   "tup": 43613,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 24,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHd"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKd"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKl"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKt"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKS"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKB"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKR"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKh"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKp"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 46018,
+   "te": 46018
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000
+   },
+   "ok": true,
+   "ti": 46018,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 24,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHd"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKd"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKl"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKt"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKS"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKB"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKR"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKh"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKp"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 48811,
+   "te": 48811
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "shot",
+    "name": "plain-released"
+   },
+   "ok": true,
+   "ti": 48811,
+   "shot": "/root/live-scratch/uipshots/sel27-box-plain-adds-plain-released.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 24,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHd"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKd"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKl"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKt"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKS"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKB"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKR"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKh"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKp"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 50813,
+   "te": 50813,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 52641,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 24,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHd"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKd"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKl"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKt"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKS"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKB"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKR"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKh"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKp"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 54970,
+   "te": 54970
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "drag",
+    "from": {
+     "world": [
+      36.45,
+      -5.03,
+      0
+     ]
+    },
+    "to": {
+     "world": [
+      31.81,
+      55.87,
+      0
+     ]
+    },
+    "hold": true
+   },
+   "ok": true,
+   "ti": 54970,
+   "dragPx": [
+    [
+     1188.0021954290385,
+     560.0021186645498,
+     "canvas"
+    ],
+    [
+     1283.989808831987,
+     460.0240539351927,
+     "canvas"
+    ]
+   ],
+   "tmove": 55036,
+   "moves": 16,
+   "tdown": 55486,
+   "hold": true,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 24,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHd"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKd"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKl"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKt"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKS"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKB"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKR"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKh"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKp"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 59492,
+   "te": 59492
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 59492,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 24,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHd"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKd"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKl"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKt"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKS"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKB"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKR"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKh"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKp"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 62114,
+   "te": 62114
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "shot",
+    "name": "again-held"
+   },
+   "ok": true,
+   "ti": 62115,
+   "shot": "/root/live-scratch/uipshots/sel27-box-plain-adds-again-held.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 24,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHd"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKd"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKl"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKt"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKS"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKB"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKR"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKh"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKp"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 64160,
+   "te": 64160,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "release"
+   },
+   "ok": true,
+   "ti": 66015,
+   "tup": 66015,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 24,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHd"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKd"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKl"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKt"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKS"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKB"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKR"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKh"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKp"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 68595,
+   "te": 68595
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000
+   },
+   "ok": true,
+   "ti": 68595,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 24,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHd"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKd"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKl"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKt"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKS"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKB"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKR"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKh"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKp"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 71407,
+   "te": 71407
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "shot",
+    "name": "again-released"
+   },
+   "ok": true,
+   "ti": 71407,
+   "shot": "/root/live-scratch/uipshots/sel27-box-plain-adds-again-released.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 24,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHC"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHd"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKF"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKJ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKZ"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKd"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKl"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKt"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKC"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKG"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKO"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKS"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKB"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKR"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKh"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 2",
+       "id": "JKp"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 73420,
+   "te": 73420,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "t0_epoch_ms": 1795985660541
+}

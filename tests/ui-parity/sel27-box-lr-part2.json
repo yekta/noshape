@@ -1,0 +1,53 @@
+{
+ "name": "sel27-box-lr-part2",
+ "about": "overlap: box left to right round Part 2 only (it stands over Part 1): held, released (only what is wholly inside, hidden too?). Live: left to right (window) round Part 2: nothing selected while held; on release 23: all of Part 2 (12 edges, 6 faces) plus what of Part 1 lies wholly inside, hidden ones too (4 edges, 1 face).",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     36.45,
+     -5.03,
+     0
+    ]
+   },
+   "to": {
+    "world": [
+     31.81,
+     55.87,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "lr-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "lr-released"
+  }
+ ]
+}

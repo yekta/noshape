@@ -1,0 +1,65 @@
+{
+ "name": "sel27-dbl-face-fillet-sides",
+ "about": "maker-plate: double-click a corner fillet face (timed): tangent faces selected or nothing (the sketch shown?); double-click the top face. Live: double-clicking a corner fillet face, then the top face, selects nothing either time (0 selected; first change 203 ms, settle 406 ms).",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "maker-plate",
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "face": [
+     2.343,
+     2.343,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dbl-fillet"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "face": [
+     30,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dbl-top"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

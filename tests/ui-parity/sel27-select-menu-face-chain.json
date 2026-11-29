@@ -1,0 +1,63 @@
+{
+ "name": "sel27-select-menu-face-chain",
+ "about": "maker-plate: right-click a corner fillet face, Select (submenu read), Tangent connected faces (timed): the side ring (4 sides + 4 fillets?); Escape. Live: the fillet face's Select submenu: Protrusion faces, Pocket faces, Hole faces, Fillet faces, Tangent connected faces, Bounded faces, Loop/chain connected edges. Tangent connected faces selects 8 faces (4 sides + 4 fillets; first 180 ms, settle 332 ms). Escape right after it leaves all 8 selected.",
+ "area": "part-studio",
+ "source": "live batch 27 (lead 11-29: selection power tools)",
+ "start": "maker-plate",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     2.343,
+     2.343,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Select"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "submenu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Tangent connected faces"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ring"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  }
+ ]
+}
