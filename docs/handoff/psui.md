@@ -32,7 +32,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 14:5x (start here)
+## STATE 11-29 17:1x (start here)
+- QUEUED 9cf9e432 16:0x (56 commits on cad81cb6; hover_matrix 251/0 on the Mac): the 3 failed lands, FEEL-DIM-SELECTED-REF-LINE-YELLOW
+  (qa to recount wf 32 s42), EXPORT-APPLY-RULES-DEFAULT (8ad611460f; vibex9 replay matches), FEAT-STICKY-FILLET-CHAMFER ticked
+  (12 seeded feat19 takes match through step 1; 6/12 whole, later diffs = batch 19 rows). Lead told.
+- Committed, NOT landed (land after the section replay; land.sh needs a clean tree):
+  - cc486499c2 cached_rows ROOT CAUSE fixed in vendor/gpui-pre/src/view.rs: a cached view made in the same draw was already
+    "accessed" (its insert) before its render, so its own id missed its ViewElementState.accessed_entities and reused frames
+    dropped it from tracked_entities: its notify reached no window (proved with NOTIFY/RECORD prints, ps202/ps207/ps208 logs).
+    Fix: accessed_entities.insert(entity_id). Mac: cached_rows ok, app-core 123/0, part-studio-ui lib 833/0/11 ignored.
+  - e99db319a3 FLOW-REGION-UNDER-FACE-PICK (qa 16:4x PARTLY, cell 60w s13): regions merge into "Faces of Sketch N" only when
+    whole_sketches has the sketch (list row at open, pick_feature_into_dialog, or a reopened feature holding all ≥2 regions);
+    test a_sketch_region_on_a_rim_face_wins_over_the_face checks 3 "Face of Sketch 2" chips. Mac 3/3 ok. Tick its row after
+    the rebase (row only on main).
+- UNCOMMITTED in tree: SECTION-VIEW-EDGE-PICK-PLANE (section.rs section_field_pick + 3 calls in mod.rs: click x2, hover):
+  with Section planes active an edge/vertex/origin/sketch pick falls to the face at the pointer by exact ray (face_hits), tie
+  on the edge -> the face drawn above it (screen y of hit + normal*1e-4), pick buffer when a section already cuts. sec20
+  replay (pick-buffer version): face taken, message gone, but Front; sec22 (tie-break) built 16:51 on vibex9, waiting for the
+  slot (task b5vpz1r0h, /root/psui-scratch/resp/sec22run.log, prints SEC22-DONE). If pick-edge matches: commit, land all;
+  else land cc48/e99d without it (git stash push -u -m psui-sec, or a WIP commit dropped after).
+- section-view-spline-part-front / two-planes s2 .message differ on green too (sticky SELECT_SECTION_PLANE after the first
+  pick: section_pick clears it only when section was non-empty before the push): a candidate next fix, check live first.
+- Then: batch 19/20 rows as qa files them; tick UIS-ASM-CONFIG-ROW-MARK, UIS-MEASURE-PANEL-VALUE-MARK,
+  REVOLVE-AXIS-REFILL-ADVANCES, EXTRUDE-REMOVE-MISS-OK when 9cf9e432 lands; tell qa to re-score flows 24/36 + wf 32 s42.
+
+## STATE 11-29 14:5x (older)
 - RE-LAND (P1): 10141891 / a6dfbde5 / 1ecf4bb9 FAILED 14:12 (rebase conflict with skasm's queued cad81cb6 in
   hover_matrix_tests.rs). Rebased the whole stack (54 commits) onto origin/queue/skasm-cad81cb6: skasm moved the
   dimension test into `dimension_line_cell(cx, m: &Matrix, line_at, place)` (+ sk_a_dimension_on_a_face_is_gold_as_on_a_plane);
