@@ -674,6 +674,17 @@ impl PartStudioView {
                 *users.entry(p).or_default() += 1;
             }
         }
+        // A curve drawn from a used curve's end shares its point too (used22-line-from-used-end).
+        for e in sk.entities().filter(|e| e.external && !e.reference_only && e.kind() != EntityKind::Point && e.handle_of.is_none()) {
+            let mut pts = e.point_refs().to_vec();
+            pts.sort();
+            pts.dedup();
+            for p in pts {
+                if let Some(n) = users.get_mut(&p) {
+                    *n += 1;
+                }
+            }
+        }
         let mut constraints: Vec<String> = users.values().filter(|n| **n > 1).flat_map(|n| std::iter::repeat_n("COINCIDENT".to_string(), n - 1)).collect();
         // A used curve or point is Projected in live's model, and so is each model vertex a used curve ends on (maker-*:
         // a face's outline of 8 curves, 16 PROJECTED and 8 COINCIDENT; sketch-used-*: 6 used points and a circle, 7):

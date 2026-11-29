@@ -10843,6 +10843,33 @@ fn an_edge_used_twice_lies_on_its_first_copy_and_the_sketch_stays_fine(cx: &mut 
     assert_eq!(got, (Some("ok"), None, vec!["COINCIDENT", "COINCIDENT", "PROJECTED", "PROJECTED", "PROJECTED", "PROJECTED"]), "(title, message, constraints): {}", st["sketch"]);
 }
 
+/// Live used22-line-from-used-end: a line from a used edge's end along the block's next top edge ends on that edge,
+/// COINCIDENT with it as with the used end (no VERTICAL / HORIZONTAL, no PROJECTED for the edge).
+#[gpui::test]
+fn a_line_from_a_used_end_along_a_model_edge_ends_on_it(cx: &mut TestAppContext) {
+    let (window, view, edge, _, a, b) = sketch_on_top_face(cx, "line-from-used-end", Tool::Select);
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection = vec![edge]));
+    keys(cx, window, &["u"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let along = (b - a).normalize();
+    let inward = {
+        let n = along.perp();
+        if (block_centre(cx, &view) - b).dot(n) > 0.0 { n } else { -n }
+    };
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    draw(cx, window);
+    let side = (block_centre(cx, &view) - b).dot(inward) * 2.0;
+    for p in [b, b + inward * side * 0.66] {
+        let at = on_screen(cx, &view, p);
+        click(cx, window, &view, (at.x, at.y));
+    }
+    keys(cx, window, &["escape", "escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let constraints: Vec<&str> = st["sketch"]["constraints"].as_array().map(|c| c.iter().filter_map(|c| c.as_str()).collect()).unwrap_or_default();
+    assert_eq!(constraints, vec!["COINCIDENT", "COINCIDENT", "PROJECTED", "PROJECTED", "PROJECTED"], "{}", st["sketch"]);
+}
+
 /// Live used22-box-window / -crossing / hover-select-held: sketch entities selected when the sketch closes with ✓ stay
 /// selected, as the sketch's entities.
 #[gpui::test]
