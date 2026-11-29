@@ -2352,6 +2352,50 @@ fn an_edited_extrudes_region_shows_through_its_sides_as_live(cx: &mut TestAppCon
     assert!(wrong.is_empty(), "{}", wrong.join("; "));
 }
 
+/// An idle depth arrow's shaft is antialiased across, as live's (workflow 03 s16, the Corner break arrow: two pixels at
+/// #d5d7d9 / #c5c9cc across the shaft and its dark halo a pixel each side; ours drew a hard white core, qa
+/// FEEL-CORNER-BREAK-VERTEX-PICK: 74-90 white px round the vertex vs live's 11).
+#[gpui::test]
+fn an_idle_arrows_shaft_is_antialiased_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "arrow-shaft");
+    let id = cx.update(|cx| m.view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id)).expect("Extrude 1");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
+    m.park(cx);
+    let tip = m.exact(cx, [20., 15., 20.]);
+    let up = (m.exact(cx, [20., 15., 21.]) - tip).normalize();
+    let across = DVec2::new(-up.y, up.x);
+    let (w, _, px) = m.frame(cx);
+    let at = |p: DVec2| px[(p.y.round() as u32 * w + p.x.round() as u32) as usize];
+    let lum = |c: [u8; 3]| (i32::from(c[0]) + i32::from(c[1]) + i32::from(c[2])) / 3;
+    let (mut sums, mut first) = ([0usize; 4], Vec::new());
+    for k in 8..22 {
+        let mid = tip + up * f64::from(k);
+        let profile: Vec<[u8; 3]> = (-6..=6).map(|j| at(mid + across * f64::from(j))).collect();
+        let white = profile.iter().filter(|c| c.iter().all(|v| *v > 235)).count();
+        let light = profile.iter().filter(|c| (150..=235).contains(&lum(**c))).count();
+        let ends = lum(profile[0]).min(lum(profile[12]));
+        let dark = profile.iter().filter(|c| lum(**c) < ends - 15).count();
+        // The brightest pixel's share of the way from the halo to white (live (213 - 136) / (255 - 136) = 0.65 and 0.53 for
+        // its two core pixels), in percent.
+        let (lo, hi) = (profile.iter().map(|c| lum(*c)).min().unwrap_or(0), profile.iter().map(|c| lum(*c)).max().unwrap_or(0));
+        let peak = (100 * (hi - lo) / (255 - lo).max(1)) as usize;
+        for (s, v) in sums.iter_mut().zip([white, light, dark, peak]) {
+            *s += v;
+        }
+        if first.len() < 3 {
+            first.push(profile);
+        }
+    }
+    let [white, light, dark, peak] = sums.map(|s| s as f64 / 14.0);
+    assert!(
+        white <= 1.0 && light >= 1.0 && dark >= 1.5 && (55.0..=75.0).contains(&peak),
+        "per row: white {white:.2} (live ≤ 1), light {light:.2}, dark {dark:.2}, core {peak:.0} % from halo to white (live 53-65); rows {:?}",
+        first
+    );
+}
+
 /// A selected edge of a selected face is one solid #ffa90a band (live sel-gestures-1122 ps-box-crossing-result: the
 /// face's boundary covers the band's core); alone it keeps its darker core (live hover-matrix-1121 edge-selected
 /// (207,141,18)).
@@ -3749,7 +3793,10 @@ macro_rules! field_picked {
             dump(concat!("cell-", stringify!($name)), &a);
             dump(concat!("cell-", stringify!($name), "-like"), &b);
             let lit = |c: &[[u8; 3]]| count(c, 0xffa90a);
-            let warm = |c: &[[u8; 3]]| near_centre(c, 10.0).filter(|p| close(*p, 0xffc685, 24)).count();
+            // (Not the white edge of Fillet's antialiased arrow over the amber: on the line from #ffa90a to white, which
+            // #ffc685 is 40 off in blue.)
+            let over_amber = |p: [u8; 3]| (p[2] as f64 - (10.0 + 245.0 * (p[1] as f64 - 169.0) / 86.0)).abs() <= 12.0;
+            let warm = |c: &[[u8; 3]]| near_centre(c, 10.0).filter(|p| close(*p, 0xffc685, 24) && !over_amber(*p)).count();
             assert!(lit(&a) as f64 >= 0.6 * lit(&b) as f64 && lit(&b) > 0 && warm(&a) <= warm(&b) + 5, "picked #ffa90a {}, selected {}, #ffc685-ish within 10 px (the selected fill's tint too) picked {} selected {}; centre picked {:?} selected {:?}; {what}", lit(&a), lit(&b), warm(&a), warm(&b), near_centre(&a, 2.0).collect::<Vec<_>>(), near_centre(&b, 2.0).collect::<Vec<_>>());
         }
     )*};

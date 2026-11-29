@@ -210,13 +210,15 @@ impl PartStudioView {
             let ctx = self.ui.before_context.as_ref().or(self.context.as_ref())?;
             p.query("moveFaces").iter().find_map(|r| self.face_anchor(ctx, r)).map(|(b, _)| b)?
         } else {
+            // A picked face's middle as a region's (live feat19-revolve-angle-drag: the block's front face, the handle at
+            // its centre swept by the angle).
             p.query("entities").iter().find_map(|r| match r {
                 Reference::SketchRegion { sketch, key } => {
                     let sk = self.display.sketches.iter().find(|s| s.feature == *sketch)?;
                     let reg = sk.regions.iter().find(|g| &g.key == key)?;
                     region_anchor(&reg.positions, &reg.indices)
                 }
-                _ => None,
+                _ => self.face_anchor(self.ui.before_context.as_ref().or(self.context.as_ref())?, r).map(|(b, _)| b),
             })?
         };
         let (origin, mut axis) = self.axis_of(p.query("axis").first()?)?;
@@ -1425,8 +1427,9 @@ fn handle_style(hover: bool, dragging: bool) -> ([u8; 4], [u8; 4], f32, f32) {
         (crate::theme::rgb8(0x134e96), crate::theme::rgb8(0xa2b9df), 4.0, 2.0)
     } else {
         // 4 px across: live's halo reaches 2 px each side of the core (manip-drag-1125 Extrude arrow, workflow 03 s19
-        // Corner break arrow; ours at 3 px left 1 px, qa FEEL-CORNER-BREAK-VERTEX-PICK's white outline).
-        ([0x6a, 0x76, 0x7d, 191], crate::theme::rgb8(0xffffff), 4.0, 1.5)
+        // Corner break arrow). The core antialiased as the halo (workflow 03 s16: two pixels at #d5d7d9 / #c5c9cc
+        // across the shaft, the halo #7a8a95 / #798c99 a pixel each side; qa FEEL-CORNER-BREAK-VERTEX-PICK).
+        ([0x6a, 0x76, 0x7d, 191], crate::theme::rgb8(0xffffff), 4.0, 2.0)
     }
 }
 
@@ -1548,15 +1551,18 @@ fn arrow_glyph(a: &Arrow, stem: Option<(f64, f64)>, hover: bool, dragging: bool,
     let (outline, core, outline_px, core_px) = if a.tangential { tangent_style(hover, dragging) } else { handle_style(hover, dragging) };
     let mut back = LineData::default();
     let mut front = LineData::default();
+    // Antialiased across (as the triad's strokes): with multisampling alone a slanted shaft's core showed in white steps.
+    let style = if a.tangential { LineSegment::ON_TOP } else { LineSegment::ON_TOP | LineSegment::SMOOTH };
     for (data, color, width) in [(&mut back, outline, outline_px), (&mut front, core, core_px)] {
         if !a.tangential {
             // The halo starts where the core does, not half its width before (live: the face at the shaft's foot
-            // keeps its shade, an_edited_extrudes_end_cap_greys_its_top_once).
-            let from = stem_from + (width - core_px) as f64 * 0.5;
-            data.push_polyline(&[f(tip + dir * from * wpp), f(base)], color, 0, width, LineSegment::ON_TOP);
+            // keeps its shade, an_edited_extrudes_end_cap_greys_its_top_once); a smooth stroke's end reaches half a pixel
+            // further.
+            let from = stem_from + (width - core_px) as f64 * 0.5 + 0.5;
+            data.push_polyline(&[f(tip + dir * from * wpp), f(base)], color, 0, width, style);
         }
         for p in &heads {
-            data.push_polyline(&p.iter().map(|v| f(*v)).collect::<Vec<_>>(), color, 0, width, LineSegment::ON_TOP);
+            data.push_polyline(&p.iter().map(|v| f(*v)).collect::<Vec<_>>(), color, 0, width, style);
         }
     }
     vec![
@@ -1644,7 +1650,7 @@ mod snap_tests {
         assert_eq!(handle_style(true, true), (blue, blue, 2.0, 2.0));
         assert_eq!(handle_style(false, true), (blue, blue, 2.0, 2.0));
         assert_eq!(handle_style(true, false), (crate::theme::rgb8(0x134e96), crate::theme::rgb8(0xa2b9df), 4.0, 2.0));
-        assert_eq!(handle_style(false, false), ([0x6a, 0x76, 0x7d, 191], crate::theme::rgb8(0xffffff), 4.0, 1.5));
+        assert_eq!(handle_style(false, false), ([0x6a, 0x76, 0x7d, 191], crate::theme::rgb8(0xffffff), 4.0, 2.0));
     }
 
     /// Live "angularStep": 5° within 2° up to a 573 px radius, free in between; then whole 1° and 0.1° steps (the
