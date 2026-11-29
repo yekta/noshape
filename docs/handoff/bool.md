@@ -38,6 +38,20 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   cases, so 16000 MB of growth met earlyoom at 26 GB. NIGHTLY (unit bool-kall-nightly, /root/bool-scratch/
   kall-nightly.sh, from 11-30): 02:45 UTC via vibex8's slot (waits for T2), main's gate binary alone, budget 8000;
   one line a night in /root/bool-scratch/kall-nightly.log. Copy each result here.
+- QUEUED 4038c02f 19:3x (stage 2 + (a) + slabs speed-up d19be455b6/33cebb07e5, gate 33cebb07e5 clean, knurls 5/5 0).
+- MAC RELEASE on that build: Shell 3 Part 3 36 ms, Part 2 41 ms (live 40: done); Shell 2 333-368 ms Ok (doc: "Could not
+  shell" from model-core, live unknown); whole ticket doc 749 ms. BUT the doc's Shell 5 FAILED (122 ms): its input is
+  our Shell 3 Part 2 as by_quadrics builds it now (faces 18, 31; dump Mac ~/noshape-host/bool-keep/shdump2/shell-4,
+  in repo as tests/data/shell/shellhang-shell5-after-shell3-input.brep), not the old dump the T2 uses (faces 5, 20).
+  OCCT's offset collapsed to 3.5e-16 mm3 and was taken; model-core rejects it. UNCOMMITTED FIX in bool-spd3 (on 63fa997ffe):
+  by_offset needs a cavity >= 1e-2 t^3; the pocket cuts each cavity piece alone (only pieces whose box meets the slab);
+  a cut ours declines as "a non-manifold result" (cavity touching itself along an edge) waits for a later round
+  (quick_boolean's new ours_only flag, internal.hpp), OCCT's after 3 rounds or none freed. New input 7.7 -> 2.68 s,
+  172908.3248 mm3, 61 faces (live 59: open); old input 1.37 -> 1.52 s, 59 faces, unchanged volume. Shell T1s 37/0 and the
+  old T2 pass. New T2 shellhang_shell5_after_our_shell3_is_lives_part (volume both ways vs live < 1e-3 mm3; not run yet).
+  RUNNING AT COMPACTION: Mac mac-s5all.sh -> /root/bool-scratch/mac-s5all.out (kernel tests, both T2s, CLI doc regen);
+  GCC 13 vibex9 -> /root/bool-scratch/gcc13-wait.out. If clean: commit ("bool: Shell 5 builds after our Shell 3 ..."),
+  gate (gate-chain-own.sh, unit bool-gate-<sha>-x8), knurls without kall, land, report. Then the 61 vs 59 faces.
 - (b) SPEED COMMITS on bool-catch (worktree bool-spd3, on the queued 6d3fb9c2): d19be455b6 edge fillers in parallel
   (1.5 s -> 0.3 s), pocket openings via the removed faces' images through each cut's history (no BRepExtrema per face),
   slab boxes once, tool volumes in parallel, a piece's volume integrated only when the bound (cavity - slab) may be a
