@@ -682,6 +682,8 @@ impl AssemblyView {
                         .border_color(grid)
                         .child(
                             cell(name_w)
+                                // The runner's row, as the Part Studio's (qa UIS-ASM-CONFIG-ROW-MARK, maker flow 24).
+                                .map(|d| crate::ui_script::mark(d, || format!("config_row:{rname}")))
                                 .relative()
                                 .cursor_pointer()
                                 .pl(px(6.))
