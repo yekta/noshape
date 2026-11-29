@@ -3630,7 +3630,7 @@ void carry_kept_marks(const TopoDS_Shape& from, const std::function<std::vector<
   }
 }
 
-uint32_t mark_kept_edges(const OcShape& s, const OcShapeList& along, double tol, bool ends)
+uint32_t mark_kept_edges(const OcShape& s, const OcShapeList& along, double tol, bool edge, bool ends)
 {
   require_non_null(s.shape, "shape");
   TopoDS_Compound c;
@@ -3658,7 +3658,8 @@ uint32_t mark_kept_edges(const OcShape& s, const OcShapeList& along, double tol,
     BRepExtrema_DistShapeShape d(BRepBuilderAPI_MakeVertex(m).Vertex(), c);
     if (d.IsDone() && d.NbSolution() > 0 && d.Value() <= tol)
     {
-      mark_kept_edge(e);
+      if (edge)
+        mark_kept_edge(e);
       if (ends)
         mark_kept_ends(e);
       ++n;

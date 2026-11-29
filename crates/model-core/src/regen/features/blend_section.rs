@@ -2115,6 +2115,24 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     if !kept_along.is_empty() {
         k::mark_kept_edges(&named.shape, &kept_along, true)?;
     }
+    // (Where the run-on extended faces, the edges between two of its tools' faces keep their ends: live's extended face
+    // keeps the vertex where its old span ends (c2-impeller-loft's Fillet 3: the bevel's edge on the x 5 plane, live's
+    // Jf5 and Jf1); the unify joined them.)
+    if refaced.len() > joined_refaced {
+        let on_tool = |n: &Name| {
+            let mut n: &TopoName = n;
+            while let TopoName::Split { parent, .. } = n {
+                n = parent;
+            }
+            matches!(n, TopoName::Face { feature: f, role: Role::Generated(_) } if *f == feature)
+        };
+        let names = &named.names.faces;
+        let between = |fs: &[u32]| fs.len() == 2 && fs.iter().all(|f| names.get(*f as usize).is_some_and(on_tool));
+        let meets: Vec<Shape> = named.shape.edges().into_iter().zip(named.shape.edge_faces()?).filter(|(_, fs)| between(fs)).map(|(e, _)| e).collect();
+        if !meets.is_empty() {
+            k::mark_kept_ends(&named.shape, &meets)?;
+        }
+    }
     // A hold line is the user's split of its face: it stays (live 2233: the top's strip beyond an r 6 round).
     let held = spec.sides.as_ref().is_some_and(|s| !s.hold.is_empty());
     let un = if held { k::unify_edges(&named.shape)? } else { k::unify_same_domain(&named.shape)? };

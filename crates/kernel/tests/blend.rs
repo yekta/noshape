@@ -2055,3 +2055,24 @@ fn a_round_running_off_a_nose_onto_its_tangent_hollow_rolls_on_it() {
     assert_eq!(out.faces().len(), 10, "the nose and the top gone, the round in their place");
     assert!((before - vol_mm3(&out) - 10.2835 * 16.0).abs() < 0.01, "{} mm³ taken", before - vol_mm3(&out));
 }
+
+/// Edges with only their ends kept: the faces either side still merge, the edges stay two where they meet (live's
+/// extended bevel in c2-impeller-loft's Fillet 3: its edge on the x 5 plane is its old span's and its extension's).
+/// A box's front split half way up; its upright edges there in two pieces each.
+#[test]
+fn kept_ends_hold_a_vertex_through_a_unify() {
+    setup();
+    let block = make_box_corners(DVec3::ZERO, DVec3::new(20.0, 10.0, 10.0) * MM).unwrap();
+    let split = || imprint(&block, &[make_line(DVec3::new(0.0, 0.0, 5.0) * MM, DVec3::new(20.0, 0.0, 5.0) * MM).unwrap()]).unwrap().shape;
+    let plain = split();
+    assert_eq!((plain.faces().len(), plain.edges().len(), plain.count(ShapeType::Vertex)), (7, 15, 10));
+    let plain = unify_same_domain(&plain).unwrap().shape;
+    assert_eq!((plain.faces().len(), plain.edges().len(), plain.count(ShapeType::Vertex)), (6, 12, 8));
+    let split = split();
+    let upright = edges_where(&split, |i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && (i.end.z - i.start.z).abs() > 1e-9);
+    assert_eq!(upright.len(), 4);
+    assert_eq!(mark_kept_ends(&split, &upright).unwrap(), 4);
+    let kept = unify_same_domain(&split).unwrap().shape;
+    assert!(kept.is_valid());
+    assert_eq!((kept.faces().len(), kept.edges().len(), kept.count(ShapeType::Vertex)), (6, 14, 10));
+}

@@ -559,7 +559,14 @@ pub fn imprint_kept(shape: &Shape, curves: &[Shape]) -> Result<OpResult> {
 /// with `ends` their ends too (no loop join takes them); the count marked.
 pub fn mark_kept_edges(shape: &Shape, along: &[Shape], ends: bool) -> Result<usize> {
     let l = vec_to_list(along);
-    Ok(ck(ffi::mark_kept_edges(shape.raw(), &l, 1e-7, ends))? as usize)
+    Ok(ck(ffi::mark_kept_edges(shape.raw(), &l, 1e-7, true, ends))? as usize)
+}
+
+/// Marks only the ends of the edges of `shape` lying along `along`: no later unify joins two such edges where they
+/// meet, the edges themselves free to go where faces merge; the count marked.
+pub fn mark_kept_ends(shape: &Shape, along: &[Shape]) -> Result<usize> {
+    let l = vec_to_list(along);
+    Ok(ck(ffi::mark_kept_edges(shape.raw(), &l, 1e-7, false, true))? as usize)
 }
 
 /// Merge same-domain faces/edges (ShapeUpgrade_UnifySameDomain) with history.

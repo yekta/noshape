@@ -1218,7 +1218,7 @@ TopoDS_Shape merge_planar(const TopoDS_Shape& s, HHist& hist, const UnifyScope* 
       continue;
     const TopoDS_Edge e1 = TopoDS::Edge(es.First()), e2 = TopoDS::Edge(es.Last());
     gp_Lin l1, l2;
-    if (e1.IsSame(e2) || !line_of(e1, l1) || !line_of(e2, l2))
+    if (e1.IsSame(e2) || (kept_ends(e1) && kept_ends(e2)) || !line_of(e1, l1) || !line_of(e2, l2))
       continue;
     // One line, or the vertex within 1e-7 m of the line joining the edges' far ends, between them (Rib 1's 0.224 mm
     // piece on from a 8.338 mm one turns 3.2e-5 rad: live joins them).
