@@ -35,7 +35,35 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 10:5x (start here)
+## STATE 11-29 12:4x (start here)
+- Queue: 4dc1cd14 (the whole stack since 55eb9e97) QUEUED 10:42, not on main at 12:4x (origin/queue/psui-4dc1cd14). Local commit
+  e61a827a00 (handoff) on top, not queued.
+- UNCOMMITTED in the worktree (ps186 on the Mac, log /root/psui-scratch/resp/ps186.log: clippy part-studio-ui+scene+assembly-ui, full
+  part-studio-ui lib, assembly-ui config; was running at 12:4x). Started BEFORE the measure mark edit, so menus.rs is not in it: re-run
+  clippy (touch -c first). When green: commit (two or three commits), land.sh.
+  1. PS-REGION-FIELD-PICKED-TINT (iso fixed): preview_keeps_part_look() = edit.is_some() && no preview_tool, so a new feature's bodies
+     are drawn in their own part colour, lit as parts (live region-tint-1129: Part 2 gray #868686..#aaaaaa sides; hover-combined-1125
+     6-new-PF). Dead FEATURE_PREVIEW branch + const removed (palette.rs, behaviors.rs, offscreen.rs comment). T1
+     a_new_extrudes_picked_region_shows_through_its_gray_preview_in_iso_as_live (ps185: iso passed; Top/Bottom still off, ours
+     (162,146,113)/(156,141,111) vs live #9d9483/#8b8271: left open in TICKETS, waits on REQUESTS 08:1x preview-shade-1129).
+     ps185: 256 hover_matrix/preview tests passed with the change.
+  2. qa UIS-ASM-CONFIG-ROW-MARK (P1): assembly_config.rs row name cell marked config_row:<name>. Tick after the rebase (row on main).
+  3. qa UIS-MEASURE-PANEL-VALUE-MARK (P1): menus.rs render_measure_panel value div marked measure_value:<k> (axis rows
+     "measure_value:<parent> <k>"). Tick after the rebase.
+  TICKETS edited: PS-REGION row note; ASM-STANDARD-CONTENT-DEFAULT-ITEM note (ours already remembers last spec; live's first item
+  ISO 4014 M12 x 100 Stainless, last-used check recording in live/psui/insert-retake-1129: change default only if fixed).
+- NEXT P0 (qa 12:5x) FEEL-DIM-SELECTED-REF-LINE-YELLOW: live wf32 s42 (workflows-1122/32-sketch-edit-fully-defined s42.png, iso) selected
+  leader is a soft line: darkest #847037 = (112,86,17) at ~0.83 over the face, ~1.5 px ink, never solid; ours solid (112,86,17) at width
+  1.5 (sketch_mode.rs ~8015, colour pick(0x6f5610)). Tried SMOOTH + alpha 212 for selected: REVERTED, it would break
+  hover_matrix_tests sk_a_dimension_line_is_lives_gold_hovered_and_selected (live 1123 DL-SS: a horizontal selected line's core #6f5610
+  full in the normal view). So live's line is ~1 px AA (full on axis-aligned, soft on diagonals): try a thinner selected width (~1.0-1.1)
+  or SMOOTH without alpha, keep both tests (add a GPU test on an iso slanted dimension: darkest ~#847037, no px within 14 of (112,86,17)
+  beyond a few).
+- Then: b19 + b20 replays (takes on main f2f7e222bf, 6c701dc3d6) once 4dc1cd14 lands and I rebase (b19run.sh copies are then not
+  needed); live 09:4x answers in live/psui/feat19-followup-1129; cached_rows Mac check at plain main after the queue (lead orders below).
+- Live answered 10:0x: insert retakes re-recorded (land with batch 21).
+
+## STATE 11-29 10:5x (older)
 - Land: 55eb9e97 (the 08:1x stack) CHECKING in the queue since 10:37. Everything after it rebased on main 10:4x and queued with
   land.sh 10:5x (carries 55eb9e97): handoffs, b19 tickets, 45188a1aba arrow + Revolve face handle, 1b2f1a9b6b Insert copy, ticket notes.
 - Done 10:xx: (1) FEEL-CORNER-BREAK-VERTEX-PICK arrow: manipulators drawn SMOOTH, idle core 2.0 px, shaft +0.5 px; T1
