@@ -5678,7 +5678,7 @@ neither build. knifehandle Fillet 2 shows a kernel message in place of Onshape's
   the feature's own points, either spline end condition). The gear is then 2409.86 mm³ against live's 2418.05 [2416.59,
   2419.51] (faces 152 as live). T2 model custom_features::public_spur_gear_as_live (SPUR_PRINT=1 prints the radius;
   sources in /root/parity/featurescript, vibe5 ~/agents/parity-fs via NOSHAPE_PARITY_FS).
-- [ ] P2 SHELL-HANG-5 (core 11-02, live 1795): shell-hang's Shell 5 (tests/data/shell/shellhang-shell5-input.step: 3 mm
+- [x] fixed bool-catch 2c40ee9f (queued; bool 11-29: T2 probe shell::shellhang_shell5_probe = live's body, 175040.0932 mm3, 52 faces, valid, live - ours and ours - live 0.0000 mm3; 6.3 s dev, speed under P1 SHELL-HANG-SPEED) P2 SHELL-HANG-5 (core 11-02, live 1795): shell-hang's Shell 5 (tests/data/shell/shellhang-shell5-input.step: 3 mm
   in, two planar faces removed) builds in live in 0.3 s (175040.1025 mm³, 52 faces); ours fails after 17 s: OCCT's offset
   (any of its intersection modes) gives no solid, the direct construction's corners don't meet (most of the part is
   thinner than two walls: Parasolid keeps such regions solid and hollows around the openings), the slabs' 128-tool
