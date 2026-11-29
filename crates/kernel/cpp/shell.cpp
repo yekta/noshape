@@ -10649,17 +10649,20 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     const double behind = gp_Vec(V, g.CentreOfMass()).Dot(gp_Vec(normal_at(a, V)));
     return d > 0 ? behind < -1e-9 : behind > 1e-9;
   };
-  for (int i = 1; i <= ef.Extent(); ++i)
-  {
+  // Each edge's fillers on their own, in parallel (one at a time, 1.5 s of shell-hang Shell 5's 5 s), taken in order.
+  std::vector<std::vector<TopoDS_Shape>> edge_tools((size_t)ef.Extent());
+  std::vector<SourceMap>                 edge_sources((size_t)ef.Extent());
+  std::vector<std::exception_ptr>        edge_failures((size_t)ef.Extent());
+  const auto                             edge_fillers = [&](int i, std::vector<TopoDS_Shape>& out, SourceMap& src) {
     const TopoDS_Edge& e = TopoDS::Edge(ef.FindKey(i));
     if (BRep_Tool::Degenerated(e) || ef(i).Extent() != 2 || revolved.Contains(e))
-      continue;
+      return;
     const TopoDS_Face f1 = TopoDS::Face(ef(i).First()), f2 = TopoDS::Face(ef(i).Last());
     if (f1.IsSame(f2) || BRep_Tool::IsClosed(e, f1))
-      continue;
+      return;
     const bool r1 = rm.Contains(f1), r2 = rm.Contains(f2);
     if (r1 && r2)
-      continue;
+      return;
     BRepAdaptor_Curve   c(e);
     TopoDS_Shape        fill;
     std::vector<TopoDS_Shape> owner;
@@ -10728,7 +10731,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     const TopoDS_Edge se = run_on_past_openings(e, mid, 2 * std::abs(d), vfaces, rm, trim_by);
     try
     {
-      fill = sweep_section(se, section, owner, sources);
+      fill = sweep_section(se, section, owner, src);
       if (!fill.IsNull() && (r1 || r2))
       {
         const TopoDS_Face g = r1 ? f1 : f2, kf = r1 ? f2 : f1;
@@ -10740,9 +10743,9 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
             gp_Vec(normal_at(kf, E)).Crossed(T.Normalized() * edge_sense(e, kf)).Dot(gp_Vec(normal_at(g, E))) > 0)
         {
           // (Within the kept face's offset where that works: not on Shell 5's.)
-          if (const TopoDS_Shape w = within_offsets(fill, {kf}, d, 8 * std::abs(d), sources); !w.IsNull())
+          if (const TopoDS_Shape w = within_offsets(fill, {kf}, d, 8 * std::abs(d), src); !w.IsNull())
             fill = w;
-          fill = in_front_of(fill, ga.Plane(), outward_of_plane(g, ga.Plane()), sources);
+          fill = in_front_of(fill, ga.Plane(), outward_of_plane(g, ga.Plane()), src);
         }
       }
     }
@@ -10781,7 +10784,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       TopoDS_Shape exact;
       try
       {
-        exact = within_offsets(sweep_section(se, wide, owner, sources), {f1, f2}, d, 8 * std::abs(d), sources);
+        exact = within_offsets(sweep_section(se, wide, owner, src), {f1, f2}, d, 8 * std::abs(d), src);
       }
       catch (const Standard_Failure&)
       {
@@ -10793,25 +10796,25 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     }
     if (!fill.IsNull() && !se.IsSame(e))
       for (const auto& [pl, n] : trim_by)
-        fill = in_front_of(fill, pl, n, sources);
+        fill = in_front_of(fill, pl, n, src);
     // Inward, nothing behind an opening's plane the filler's edge lies in front of.
     if (!fill.IsNull() && sign < 0)
       for (const TopoDS_Face& kf : {f1, f2})
         if (!rm.Contains(kf))
           try
           {
-            fill = clip_behind_openings(fill, kf, ef, rm, t, size, sources, &mid);
+            fill = clip_behind_openings(fill, kf, ef, rm, t, size, src, &mid);
           }
           catch (const Standard_Failure&)
           {
           }
     if (!fill.IsNull())
-      tools.Append(fill);
+      out.push_back(fill);
     // A concave edge between planes ending where the other faces there, planes too, meet both of its own along convex
     // edges (a groove's pointed end at the part's bottom, weld-fillet part 3): no corner fills on past its end, where
     // the two offsets run on to meet that face's own; the filler swept on past it, on that face's side of its plane.
     if (fill.IsNull() || r1 || r2 || d > 0 || k1 != GeomAbs_Plane || k2 != GeomAbs_Plane || std::getenv("NOSHAPE_SHELL_NO_FILLER_RUN_ON"))
-      continue;
+      return;
     for (const bool at_end : {false, true})
     {
       const TopoDS_Vertex vx = at_end ? TopExp::LastVertex(e, true) : TopExp::FirstVertex(e, true);
@@ -10837,7 +10840,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       TopoDS_Shape run;
       try
       {
-        const TopoDS_Shape past = sweep_section(BRepBuilderAPI_MakeEdge(gc, last ? a1 : a0 - l, last ? a1 + l : a0).Edge(), section, owner, sources);
+        const TopoDS_Shape past = sweep_section(BRepBuilderAPI_MakeEdge(gc, last ? a1 : a0 - l, last ? a1 + l : a0).Edge(), section, owner, src);
         // (Not the solid's trim alone: it may go on past that face, 82ac's pockets ending on a step.)
         const gp_Pnt       P = BRep_Tool::Pnt(vx);
         const gp_Vec       n(normal_at(TopoDS::Face(others(1)), P));
@@ -10846,7 +10849,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           BRepAlgoAPI_Common cm(past, BRepPrimAPI_MakeHalfSpace(BRepBuilderAPI_MakeFace(gp_Pln(P, gp_Dir(n))).Face(), P.Translated(-n * l)).Solid());
           if (cm.IsDone() && solid_count(cm.Shape()) == 1)
           {
-            pass_sources(past, cm, sources);
+            pass_sources(past, cm, src);
             run = single_solid(cm.Shape());
           }
         }
@@ -10857,8 +10860,27 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       if (std::getenv("NOSHAPE_SHELL_DEBUG"))
         std::fprintf(stderr, "slabs: a concave filler run on past its end: %s\n", run.IsNull() ? "none" : "ok");
       if (!run.IsNull())
-        tools.Append(run);
+        out.push_back(run);
     }
+  };
+  OSD_Parallel::For(1, ef.Extent() + 1, [&](int i) {
+    try
+    {
+      edge_fillers(i, edge_tools[(size_t)i - 1], edge_sources[(size_t)i - 1]);
+    }
+    catch (...)
+    {
+      edge_failures[(size_t)i - 1] = std::current_exception();
+    }
+  });
+  for (size_t i = 0; i < edge_tools.size(); ++i)
+  {
+    if (edge_failures[i])
+      std::rethrow_exception(edge_failures[i]);
+    for (const TopoDS_Shape& x : edge_tools[i])
+      tools.Append(x);
+    for (SourceMap::Iterator it(edge_sources[i]); it.More(); it.Next())
+      sources.Bind(it.Key(), it.Value());
   }
   // Corners where every edge between the kept faces opens a gap (box
   // corners for an outward wall, pocket corners inward): fill the vertex's
@@ -11109,10 +11131,23 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   {
     std::vector<std::pair<double, TopoDS_Shape>> by_volume;
     for (ShapeList::Iterator it(tools); it.More(); it.Next())
-      by_volume.push_back({volume_of(it.Value()), it.Value()});
+      by_volume.push_back({0.0, it.Value()});
+    OSD_Parallel::For(0, (int)by_volume.size(), [&](int k) { by_volume[(size_t)k].first = volume_of(by_volume[(size_t)k].second); });
     std::stable_sort(by_volume.begin(), by_volume.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+    std::vector<Bnd_Box> boxes(by_volume.size());
+    for (size_t k = 0; k < by_volume.size(); ++k)
+      BRepBndLib::Add(by_volume[k].second, boxes[k]);
     TopoDS_Shape      cavity = solid;
     HHist             ch     = new BRepTools_History();
+    // The removed faces' pieces on the cavity, followed through each cut's history: a piece opens where one bounds
+    // it (as reaches_opening tells it, without a distance per face: 1.2 s of shell-hang Shell 5's pocket).
+    ShapeIMap open_faces;
+    for (const TopoDS_Shape& f : removed)
+      open_faces.Add(f);
+    bool              followed = true;
+    // A lower bound of the cavity's volume; slivers between slabs, a hundredth of a wall's cube, are no pocket.
+    const double sliver = 1e-2 * t * t * t;
+    double       low    = rough_volume_of(solid) * (1 - 1e-2);
     std::vector<bool> done(by_volume.size(), false);
     bool              ok = true;
     for (bool again = true; again && ok;)
@@ -11122,9 +11157,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       BRepBndLib::Add(cavity, cb);
       for (size_t k = 0; k < by_volume.size() && ok; ++k)
       {
-        Bnd_Box sb;
-        BRepBndLib::Add(by_volume[k].second, sb);
-        if (done[k] || sb.IsOut(cb))
+        if (done[k] || boxes[k].IsOut(cb))
           continue;
         done[k] = true;
         ShapeList a1, a2;
@@ -11133,16 +11166,58 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         TopoDS_Shape out;
         HHist        oh;
         ok = quick_boolean(1, a1, a2, false, out, oh);
+        if (!ok)
+          break;
+        followed = followed && !oh.IsNull();
+        ShapeIMap next_open;
+        for (int q = 1; followed && q <= open_faces.Extent(); ++q)
+        {
+          if (oh->IsRemoved(open_faces(q)))
+            continue;
+          const ShapeList& m = oh->Modified(open_faces(q));
+          if (m.IsEmpty())
+            next_open.Add(open_faces(q));
+          for (ShapeList::Iterator mi(m); mi.More(); mi.Next())
+            next_open.Add(mi.Value());
+        }
+        const auto opens_now = [&](const TopoDS_Shape& piece) {
+          if (!followed)
+            return reaches_opening(piece);
+          for (TopExp_Explorer ff(piece, TopAbs_FACE); ff.More(); ff.Next())
+            if (next_open.Contains(ff.Current()))
+              return true;
+          return false;
+        };
         BRep_Builder    bb;
         TopoDS_Compound keep;
         bb.MakeCompound(keep);
-        int n = 0;
-        for (TopExp_Explorer e(out, TopAbs_SOLID); ok && e.More(); e.Next())
-          if (volume_of(e.Current()) >= 1e-2 * t * t * t && reaches_opening(e.Current()))
+        int    n = 0, pieces = 0;
+        double kept_low = 0;
+        for (TopExp_Explorer e(out, TopAbs_SOLID); e.More(); e.Next())
+          ++pieces;
+        // (One piece left holds at least the cavity's volume less the slab's: integrated only when that may be a sliver,
+        // 0.7 s of shell-hang Shell 5's pocket.)
+        const auto big_enough = [&](const TopoDS_Shape& piece) {
+          if (pieces == 1 && low - by_volume[k].first >= sliver)
+            return kept_low += low - by_volume[k].first, true;
+          const double v = rough_volume_of(piece);
+          if (v < sliver)
+            return false;
+          kept_low += v * (1 - 1e-2);
+          return true;
+        };
+        for (TopExp_Explorer e(out, TopAbs_SOLID); e.More(); e.Next())
+          if (opens_now(e.Current()) && big_enough(e.Current()))
             bb.Add(keep, e.Current()), ++n;
-        ok = ok && n > 0;
+        if (n == 0 && followed)
+          for (TopExp_Explorer e(out, TopAbs_SOLID); e.More(); e.Next())
+            if (reaches_opening(e.Current()) && big_enough(e.Current()))
+              bb.Add(keep, e.Current()), ++n, followed = false;
+        ok = n > 0;
         if (!ok)
           break;
+        open_faces = next_open;
+        low        = kept_low;
         if (!oh.IsNull())
           ch->Merge(oh);
         cavity = keep;

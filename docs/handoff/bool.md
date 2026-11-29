@@ -32,7 +32,10 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   shells 6 = 6, crates pass; CHECK only the impeller (the accepted f43 flip: stage 2 not on main yet). KNURLS 17:53:
   k10-25, k10-25-12, k25-15, k25-25, k25-71-12 at 0; kall OOM-killed on both sides (earlyoom at 26 GB, vibex8 29 GB),
   as in the stage 2 gate (fca6075dc4: "all 6 at 0" was 5 + kall not run). Shell code is not in the Boolean replays.
-  LANDED by land.sh 17:5x on the stack (stage 2 + 3). Told the lead (kall needs a bigger host: decision).
+  QUEUED 6d3fb9c2 17:55 (stack stage 2 + 3). KALL (lead 18:0x): no bigger host; each side alone (kn8-rest.sh runs
+  them in turn under the slot) already hits earlyoom, so kall is OUT of per-land gates; nightly on vibex8 after T2,
+  result noted here. It will OOM there too unless OCCT's knurl cut honours NOSHAPE_BOOLEAN_MEMORY_MB (16000 set, RSS
+  26 GB): look at that budget before the first nightly.
 - (b) IN PROGRESS (WIP diff /root/bool-scratch/thin-wip.diff, uncommitted in bool-spd3): slabs faster, same result:
   edge fillers in parallel (1.5 s -> 0.3 s), pocket's openings by the removed faces' images through each cut's history
   (no BRepExtrema per face), slab boxes once, a piece's volume integrated only when the lower bound (cavity - slab)
