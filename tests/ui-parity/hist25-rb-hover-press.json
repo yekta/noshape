@@ -1,0 +1,51 @@
+{
+ "name": "hist25-rb-hover-press",
+ "about": "block-fillet: hover the rollback bar (look, cursor, tooltip), press and hold without moving, release. Live: the rollback bar's tooltip is 'Rollback bar'; press and release without moving leaves every feature ok (no roll) and Undo/Redo off; the release leaves one selected item (no kind).",
+ "area": "part-studio",
+ "source": "live batch 25 (lead 11-29: history as makers use it)",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "rollback_bar": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "rollback_bar": true
+   },
+   "to": {
+    "rollback_bar": true
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "pressed"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

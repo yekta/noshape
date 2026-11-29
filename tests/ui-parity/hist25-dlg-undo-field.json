@@ -1,0 +1,104 @@
+{
+ "name": "hist25-dlg-undo-field",
+ "about": "block-fillet: edit Extrude 1, Depth 10 \u2192 25 (preview), then mod+z with the dialog open (does the field go back, the dialog stay?), mod+y, then \u2713. Live: with the Extrude 1 dialog open and Depth typed 25 mm, mod+z and mod+y change nothing: the field stays 25 mm, the dialog stays open, Undo enabled, Redo off; \u2713 commits 25 mm and Fillet 1 goes into error (Extrude 1 Depth 20 or 25 alone puts Fillet 1 in error: its edge reference is lost).",
+ "area": "part-studio",
+ "source": "live batch 25 (lead 11-29: history as makers use it)",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "25"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "redone"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

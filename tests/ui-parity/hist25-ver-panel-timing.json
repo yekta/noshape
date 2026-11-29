@@ -1,0 +1,104 @@
+{
+ "name": "hist25-ver-panel-timing",
+ "about": "doc-versions: Versions and history opened (timed), hover the V1 row and a change row, click the change row (Extrude 2 insert): the view; Escape; close the panel (timed). Live: Versions and history opens with Main, V1, Start (first change 457 ms, settle 948 ms); V1's tooltip 'Open version V1'; 'Show changes\u2026' under Main expands the rows 'Part Studio 1 :: Add feature : Extrude 2' and '\u2026 : Sketch 2' (tooltip 'Part Studio 1 :: Add feature : Extrude 2: Change by <user> at <time> Today'); clicking a change row selects it (Main unselected); Escape keeps it selected; the panel closes in 418 ms.",
+ "area": "part-studio",
+ "source": "live batch 25 (lead 11-29: history as makers use it)",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "history_row": "V1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hover-v1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Show changes:Main"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "changes"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "history_row": "Part Studio 1 :: Insert feature : Extrude 2"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hover-change"
+  },
+  {
+   "do": "click",
+   "on": {
+    "history_row": "Part Studio 1 :: Insert feature : Extrude 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "clicked-change"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "escape"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}

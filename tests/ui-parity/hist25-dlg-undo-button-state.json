@@ -1,0 +1,122 @@
+{
+ "name": "hist25-dlg-undo-button-state",
+ "about": "block-fillet: Extrude 1 Depth 20 \u2713; edit Fillet 1 (dialog open): the toolbar Undo/Redo look and tooltips while the dialog is open; Undo button click inside; \u2717. Live: while the Fillet 1 edit dialog is open (no change made) Undo and Redo are both disabled; the Undo tooltip reads 'Undo (cmd+z/ctrl+z)'; clicking Undo does nothing; after \u2717 Undo is enabled again (the Depth 20 edit). (Extrude 1 Depth 20 or 25 alone puts Fillet 1 in error: its edge reference is lost.",
+ "area": "part-studio",
+ "source": "live batch 25 (lead 11-29: history as makers use it)",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "20"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Fillet 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "Undo"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "undo-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Undo"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo-clicked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "cancelled"
+  }
+ ]
+}
