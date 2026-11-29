@@ -39,19 +39,15 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   kall-nightly.sh, from 11-30): 02:45 UTC via vibex8's slot (waits for T2), main's gate binary alone, budget 8000;
   one line a night in /root/bool-scratch/kall-nightly.log. Copy each result here.
 - QUEUED 4038c02f 19:3x (stage 2 + (a) + slabs speed-up d19be455b6/33cebb07e5, gate 33cebb07e5 clean, knurls 5/5 0).
-- MAC RELEASE on that build: Shell 3 Part 3 36 ms, Part 2 41 ms (live 40: done); Shell 2 333-368 ms Ok (doc: "Could not
-  shell" from model-core, live unknown); whole ticket doc 749 ms. BUT the doc's Shell 5 FAILED (122 ms): its input is
-  our Shell 3 Part 2 as by_quadrics builds it now (faces 18, 31; dump Mac ~/noshape-host/bool-keep/shdump2/shell-4,
-  in repo as tests/data/shell/shellhang-shell5-after-shell3-input.brep), not the old dump the T2 uses (faces 5, 20).
-  OCCT's offset collapsed to 3.5e-16 mm3 and was taken; model-core rejects it. UNCOMMITTED FIX in bool-spd3 (on 63fa997ffe):
-  by_offset needs a cavity >= 1e-2 t^3; the pocket cuts each cavity piece alone (only pieces whose box meets the slab);
-  a cut ours declines as "a non-manifold result" (cavity touching itself along an edge) waits for a later round
-  (quick_boolean's new ours_only flag, internal.hpp), OCCT's after 3 rounds or none freed. New input 7.7 -> 2.68 s,
-  172908.3248 mm3, 61 faces (live 59: open); old input 1.37 -> 1.52 s, 59 faces, unchanged volume. Shell T1s 37/0 and the
-  old T2 pass. New T2 shellhang_shell5_after_our_shell3_is_lives_part (volume both ways vs live < 1e-3 mm3; not run yet).
-  RUNNING AT COMPACTION: Mac mac-s5all.sh -> /root/bool-scratch/mac-s5all.out (kernel tests, both T2s, CLI doc regen);
-  GCC 13 vibex9 -> /root/bool-scratch/gcc13-wait.out. If clean: commit ("bool: Shell 5 builds after our Shell 3 ..."),
-  gate (gate-chain-own.sh, unit bool-gate-<sha>-x8), knurls without kall, land, report. Then the 61 vs 59 faces.
+- SHELL 5 AFTER OUR SHELL 3 (P2 SHELL5-AFTER-SHELL3): 0ce6f4b9cf on bool-catch (worktree bool-spd3): by_offset needs a
+  cavity >= 1e-2 t^3 (OCCT's offset collapsed to 3.5e-16 mm3 and was taken); the pocket cuts each cavity piece alone, a
+  cut ours declines as "a non-manifold result" waits for a later round (quick_boolean ours_only), OCCT's after 3 rounds.
+  Mac: kernel 625/0, all 8 shellhang_shell5 T2s pass (new: shellhang_shell5_after_our_shell3_is_lives_part, input
+  tests/data/shell/shellhang-shell5-after-shell3-input.brep); GCC 13 ok. Ticket doc (Mac release CLI): Shell 2 Error
+  316 ms (live not captured), Shell 3 Ok 98 ms (live 40: at the bar), Shell 5 Error -> Ok 2.6 s (live 20 ms; by_quadrics
+  thin walls would close it), Part 2 172908.325 mm3 = live, 61 faces vs live 59 (open). Old input 1.37 -> 1.52 s.
+  GATING since 20:45 (unit bool-gate-0ce6f4b9cf-x8, /root/bool-hat-scratch/chain-0ce6f4b9cf.out). Clean -> knurls without
+  kall (kn8-rest.sh), land from bool-spd3, report. Tickets noted (uncommitted in bool-spd3 docs/TICKETS.md).
 - (b) SPEED COMMITS on bool-catch (worktree bool-spd3, on the queued 6d3fb9c2): d19be455b6 edge fillers in parallel
   (1.5 s -> 0.3 s), pocket openings via the removed faces' images through each cut's history (no BRepExtrema per face),
   slab boxes once, tool volumes in parallel, a piece's volume integrated only when the bound (cavity - slab) may be a
