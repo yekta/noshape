@@ -887,21 +887,28 @@ def click_placed_readouts(a, b, pixel):
     mm, [`pixel_on_plane`]): live's camera after Sketch on a plane sits at a
     sub-pixel offset of its own, so the same pixel lands up to a pixel away in the model. Within one screen pixel on
     the sketch plane per click (live's camera at that step; the larger axis where the plane is seen at a slant),
-    doubled for a measure between two clicks (all of these: lengths, distances, a diameter), ours reads as live's; a
+    doubled for a measure between two clicks (all of these: lengths, distances, a diameter; an angle by the turn
+    that gives its two shortest lines), ours reads as live's; a
     whole-mm value on either side (snapped or typed) stays exact (README "Comparison", lead 11-15, 11-16)."""
     ra = ((a or {}).get("measure") or {}).get("readout")
     rb = ((b or {}).get("measure") or {}).get("readout")
     if not (pixel and isinstance(ra, list) and isinstance(rb, list)):
         return
+    # An angle between two clicked lines: each far end two pixels off turns its line by up to 2 px / its length
+    # (skdim18-angle-previews: live's (20, 20) click at (20.01, 20.14), ours at (20.41, 19.73): 45.182 / 44.036°).
+    lines = [g.get("points") for g in ((a or {}).get("sketch") or {}).get("geometry") or [] if isinstance(g, dict) and g.get("kind") == "line"]
+    lengths = sorted(math.dist(p[0], p[1]) for p in lines if isinstance(p, list) and len(p) == 2 and all(isinstance(q, list) and len(q) == 2 for q in p))
+    turn = math.degrees(sum(2 * pixel / n for n in lengths[:2])) if len(lengths) >= 2 and lengths[0] > 10 * pixel else None
     for x, y in zip(ra, rb):
-        if not (isinstance(x, dict) and isinstance(y, dict) and x.get("units") == "mm" == y.get("units")):
+        if not (isinstance(x, dict) and isinstance(y, dict) and x.get("units") == y.get("units") and x.get("units") in ("mm", "deg")):
             continue
         try:
             u, w = float(x.get("value")), float(y.get("value"))
         except (TypeError, ValueError):
             continue
         free = all(abs(v - round(v)) > 0.0005 for v in (u, w))
-        if free and abs(u - w) <= 2 * pixel:
+        within = 2 * pixel if x.get("units") == "mm" else turn
+        if free and within and abs(u - w) <= within:
             y["value"] = x.get("value")
 
 
