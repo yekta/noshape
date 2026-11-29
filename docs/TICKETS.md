@@ -67,9 +67,15 @@ psui b19 on psui's branch (takes from live 6c496cf9c1, not yet on main): 27/48 t
 - [ ] P1 **EXTRUDE-REMOVE-MISS-OK (psui)** (feat19-extrude-remove-through-all s14, -remove-wrong-way s13): a Remove that misses after
   Opposite direction ("Selected tools and targets do not intersect."): live's ✓ commits Extrude 2 (ok row, nothing removed); ours keeps
   the dialog open, as live remove-ok-1127 (11-27, the block's top face) recorded. The two captures disagree: same-day recheck asked.
-- [ ] P2 **MANIP-DRAG-FOCUS (psui)** (feat19-revolve-angle-drag s11, -angle-drag-back; feat19-extrude-arrow-drag-remove s14): grabbing
+- [ ] P2 **MANIP-DRAG-FOCUS (psui; half fixed 11-29 10:5x)** (feat19-revolve-angle-drag s11, -angle-drag-back; feat19-extrude-arrow-drag-remove s14): grabbing
   Revolve's angle handle focuses the Revolve angle field, all selected ("60 deg"); ours keeps the focus on Full revolve. Releasing
   Extrude's arrow keeps the focus where it was (the flip toggle); ours drops it to none.
+  - psui 11-29 10:5x: Revolve fixed: ours drew no angle handle on a revolved part face, so the drag grabbed nothing (the arc drag
+    already focuses its field, all selected); the handle now sits at the face's middle (T1 a_revolved_faces_angle_handle_sits_at_the_faces_middle).
+    Extrude remove: neither grabbed the arrow (Depth stays 25 mm in both). The drag (20,15,-28) → (20,15,-8) is a vertical
+    screen line, a crossing box (Onshape's BoxSelector: a window only while right of the press). Ours took 3 faces of Extrude 1
+    into the field and dropped the focus; live took nothing. Open: which of the box's faces live leaves out (the hidden bottom
+    face behind the Remove preview?).
 - [ ] P2 **REVOLVE-AXIS-REFILL-ADVANCES (psui)** (feat19-revolve-pick-flow s22, -axis-off-plane s10): after the axis chip's ×, the next
   edge pick fills Revolve axis and moves the active field and focus to Merge scope; ours stays on Revolve axis (auto-advance rule 6,
   10-31, says a refill after × doesn't advance; asked).
