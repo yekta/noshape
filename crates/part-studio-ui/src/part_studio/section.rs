@@ -253,6 +253,9 @@ impl PartStudioView {
     /// removes it), a part for "Items". Returns false when not consumed.
     pub(super) fn section_pick(&mut self, r: &Reference, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(d) = &self.ui.section_dialog else { return false };
+        if self.message.as_ref().is_some_and(|(_, m)| m == SELECT_SECTION_PLANE) && !self.ui.section.is_empty() {
+            self.message = None;
+        }
         if d.items_active {
             let Some(b) = self.body_of(r) else {
                 self.flash_info("Select parts".into(), cx);
@@ -286,10 +289,9 @@ impl PartStudioView {
                 return true;
             } else {
                 let number = crate::section_dialog::next_plane_number(self.ui.section.iter().map(|p| p.number));
+                // The prompt stays until the next click (live section-view-exclude-part s2-3: shown after Front's pick,
+                // gone at the Items field's click).
                 self.ui.section.push(SectionPlane { base: self.section_home(r, &f), number, ..plane(&label, f.origin, f.normal) });
-                if self.message.as_ref().is_some_and(|(_, m)| m == SELECT_SECTION_PLANE) {
-                    self.message = None;
-                }
             }
             if let Some(d) = &mut self.ui.section_dialog {
                 d.active = self.ui.section.len().saturating_sub(1);
@@ -449,8 +451,12 @@ impl PartStudioView {
     }
 
     /// The Section view dialog's buttons, tabs, fields and chips.
-    fn on_section_action(&mut self, a: crate::section_dialog::Action, w: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn on_section_action(&mut self, a: crate::section_dialog::Action, w: &mut Window, cx: &mut Context<Self>) {
         use crate::section_dialog::Action;
+        // A click in the dialog once a plane is picked ends the plane prompt (live section-view-include-tab-part s3).
+        if !self.ui.section.is_empty() && self.message.as_ref().is_some_and(|(_, m)| m == SELECT_SECTION_PLANE) {
+            self.message = None;
+        }
         match a {
             Action::Accept => self.close_section_dialog(true, w, cx),
             Action::Cancel => self.end_section_dialog(false, w, cx),

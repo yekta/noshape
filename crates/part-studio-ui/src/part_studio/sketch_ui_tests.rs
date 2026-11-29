@@ -3138,6 +3138,27 @@ fn a_feature_started_over_the_section_dialog_accepts_it(cx: &mut TestAppContext)
     .unwrap();
 }
 
+/// Live section-view-exclude-part s1-3: Section view asks for a plane; the prompt stays after Front's pick and goes at
+/// the next click in the dialog (the Items field).
+#[gpui::test]
+fn the_section_plane_prompt_stays_until_the_next_click(cx: &mut TestAppContext) {
+    let (window, view) = part_studio(cx, "section-prompt");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let prompt = |v: &PartStudioView| v.message.as_ref().map(|(_, m)| m.clone());
+            v.selection.clear();
+            v.open_section_dialog(w, cx);
+            let ask = Some("Select a plane, planar face, cylinder, cone, or mate connector.".to_string());
+            assert_eq!(prompt(v), ask, "asked at open");
+            assert!(v.section_pick(&Reference::Plane(DatumPlane::Front), w, cx));
+            assert_eq!(prompt(v), ask, "kept after the plane's pick");
+            v.on_section_action(crate::section_dialog::Action::ItemsActive(true), w, cx);
+            assert_eq!(prompt(v), None, "gone at the next click");
+        })
+    })
+    .unwrap();
+}
+
 /// Live 11-02: a section plane keeps its number when another is removed ("Section plane 2 (Front)" alone), a new one
 /// takes the lowest number free.
 #[gpui::test]
@@ -10317,6 +10338,22 @@ fn f1_in_a_sketch_opens_help_on_the_current_or_last_tool(cx: &mut TestAppContext
     let (window, _view) = sketch_with(cx, "f1-help", Tool::Select);
     keys(cx, window, &["f1", "l", "f1", "escape", "f1", "shift-o", "escape", "f1"]);
     assert_eq!(*OPENED.lock(), ["Sketch tools", "Line", "Line", "Concentric"]);
+}
+
+/// Live sketch-hover-text-states s12: a sketch text reads in the state as one entity ("other") with one geometry entry,
+/// "other" with no points (its box's lines and points not listed).
+#[gpui::test]
+fn a_sketch_text_reads_as_one_other_geometry(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "text-geometry", Tool::Select);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let dialog = v.edit.as_ref().unwrap().dialog.clone();
+        dialog.update(cx, |d, _| d.sketch_data_mut().unwrap().add_text("Noshape", "Roboto", false, false, DVec2::ZERO, 0.005).unwrap());
+    }));
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let geometry = state["sketch"]["geometry"].as_array().cloned().unwrap_or_default();
+    assert_eq!(geometry, [serde_json::json!({ "kind": "other", "points": [] })], "{geometry:?}");
+    assert_eq!(state["sketch"]["entities"], serde_json::json!(["other"]));
 }
 
 /// Live dom/dialog-sketch-text (sketch/132): the Text dialog 404 × 249 px: the 218 × 26 font select, B / I / the flips

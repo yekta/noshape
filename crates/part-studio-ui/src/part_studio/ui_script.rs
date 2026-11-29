@@ -747,7 +747,8 @@ impl PartStudioView {
         let mut dimensions: Vec<Value> = dimensions.into_iter().map(|(kind, value, expression)| json!({ "kind": kind, "value": value, "expression": expression })).collect();
         dimensions.extend(driven.into_iter().map(|kind| json!({ "kind": kind, "expression": null })));
         let mut geometry = sketch_geometry(sk, &owned, &text_box);
-        geometry.extend(data.images.iter().map(|_| json!({ "kind": "other", "points": [] })));
+        // A text too (sketch-hover-text-states s12: "other" with no points).
+        geometry.extend(std::iter::repeat_n(json!({ "kind": "other", "points": [] }), data.texts.len() + data.images.len()));
         json!({ "tool": tool, "entities": entities, "constraints": constraints, "dimensions": dimensions, "geometry": geometry })
     }
 
