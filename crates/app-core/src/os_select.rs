@@ -57,6 +57,9 @@ fn bind_keys(cx: &mut App) {
     for ctx in ["OsSelect", "OsSelect > Input"] {
         cx.bind_keys([KeyBinding::new("up", SelectUp, Some(ctx)), KeyBinding::new("down", SelectDown, Some(ctx)), KeyBinding::new("escape", SelectDismiss, Some(ctx))]);
     }
+    // Undo and Redo keys do nothing while the select has the keyboard: Onshape's focusser input takes them (live
+    // config-undo-1129: mod+Z / mod+Y right after a configuration pick change nothing).
+    cx.bind_keys(["ctrl-z", "cmd-z", "ctrl-y", "cmd-y", "ctrl-shift-z", "cmd-shift-z"].map(|k| KeyBinding::new(k, gpui_kit::NoAction, Some("OsSelect"))));
 }
 
 struct KeysBound;
@@ -147,6 +150,7 @@ impl OsSelect {
     /// Space, ↑ or ↓ open the list, a typed character opens it searching for
     /// that character, and closing the list gives the focus back to it.
     pub fn focus_handle(&mut self, cx: &mut Context<Self>) -> FocusHandle {
+        bind_keys(cx);
         self.focus.get_or_insert_with(|| cx.focus_handle().tab_stop(true)).clone()
     }
 

@@ -16,8 +16,14 @@ use noshape_model::reference::{DatumPlane, Reference};
 struct Workspace(Entity<PartStudioView>);
 
 impl Render for Workspace {
-    fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
-        div().key_context("Workspace").size_full().child(self.0.clone())
+    fn render(&mut self, _: &mut Window, cx: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+        // The document's Undo and Redo, as the app's workspace runs them.
+        div()
+            .key_context("Workspace")
+            .size_full()
+            .on_action(cx.listener(|this, _: &crate::actions::Undo, _, cx| this.0.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx))))
+            .on_action(cx.listener(|this, _: &crate::actions::Redo, _, cx| this.0.read(cx).doc.clone().update(cx, |d, cx| d.redo(cx))))
+            .child(self.0.clone())
     }
 }
 
@@ -6434,6 +6440,75 @@ fn the_configuration_box_switches_by_down_and_return(cx: &mut TestAppContext) {
     let now = cx.update(|cx| view.read(cx).config_values.0.get(&input).cloned());
     assert_eq!((now.as_deref(), cx.update(|cx| select.read(cx).is_open())), (rows.get(1).map(String::as_str), false), "(the configuration, the box open)");
     assert_eq!(features(cx), before, "the feature list as it was");
+}
+
+/// Live config-undo-1129 (CONFIG-SWITCH-UNDO-STEP): a configuration switch is an undo step but no document change.
+/// Undo and Redo keys right after the pick do nothing (the select keeps the keyboard); once the focus is elsewhere
+/// Undo shows the previous configuration and Redo this one again, and two switches take two Undos.
+#[gpui::test]
+fn a_configuration_switch_is_an_undo_step_once_the_select_lets_go(cx: &mut TestAppContext) {
+    let block = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "10 mm" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "cfg-switch-undo", Some(block));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let input = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mut input = String::new();
+            v.edit_config("Configure", cx, |ps| {
+                input = noshape_ops::config::add_input(ps, "List");
+                noshape_ops::config::add_option(ps, &input, "A".into());
+            });
+            input
+        })
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let rows: Vec<String> = cx.update(|cx| match view.read(cx).studio(cx).and_then(|s| s.configuration.inputs.iter().find(|i| i.id == input)).map(|i| i.kind.clone()) {
+        Some(noshape_model::configuration::ConfigInputKind::List { options, .. }) => options.iter().map(|o| o.id.clone()).collect(),
+        _ => Vec::new(),
+    });
+    let (first, second) = (rows[0].clone(), rows[1].clone());
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let history = |cx: &mut TestAppContext| cx.update(|cx| doc.read(cx).session.undo_tops());
+    let at_start = history(cx);
+    // (the configuration shown, Undo, Redo)
+    let state = |cx: &mut TestAppContext| {
+        cx.update(|cx| (view.read(cx).config_values.0.get(&input).cloned().unwrap_or_else(|| first.clone()), doc.read(cx).can_undo(), doc.read(cx).can_redo()))
+    };
+    let select = cx.update(|cx| view.read(cx).ui.cfg_selects.get(&input).map(|(s, _)| s.clone()).expect("the box"));
+    let field = format!("os-select:cfgsel-{input}");
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(field.into_boxed_str())).expect("the box drawn").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    keys(cx, window, &["down", "enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update_window(window, |_, w, cx| select.read(cx).has_focus(w)).unwrap(), "the select keeps the keyboard after the pick");
+    assert_eq!(state(cx), (second.clone(), true, false), "switched: Undo on");
+    keys(cx, window, &["secondary-z"]);
+    keys(cx, window, &["ctrl-y"]);
+    assert_eq!(state(cx), (second.clone(), true, false), "Undo and Redo keys on the select change nothing");
+    cx.update_window(window, |_, w, cx| {
+        let focus = view.read(cx).focus.clone();
+        w.focus(&focus, cx);
+    })
+    .unwrap();
+    keys(cx, window, &["secondary-z"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(state(cx).0, first, "Undo shows the previous configuration");
+    assert!(state(cx).2, "Redo on after the Undo");
+    keys(cx, window, &["ctrl-y"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(state(cx), (second.clone(), true, false), "Redo shows the switch again");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_config_value(&input, first.clone(), w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    keys(cx, window, &["secondary-z"]);
+    assert_eq!(state(cx), (second.clone(), true, true), "the second switch's Undo: back to the first switch");
+    keys(cx, window, &["secondary-z"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(state(cx).0, first, "the first switch's Undo: back to the start");
+    assert_eq!(history(cx), at_start, "no document change: the history's top is the start's");
 }
 
 /// Cached list rows span the list (the hover highlight from edge to edge), with the eye at the row's right end

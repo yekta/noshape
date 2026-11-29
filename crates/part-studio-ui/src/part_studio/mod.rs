@@ -601,6 +601,7 @@ impl PartStudioView {
                     this.cancel_edit(window, cx);
                     this.schedule_regen(window, cx)
                 }
+                DocEvent::ConfigShown { tab, values } if *tab == this.tab => this.show_config(values.clone(), cx),
                 // Live: Workspace units ✓ keeps an open sketch or feature dialog;
                 // its unitless sketch dimensions keep their size like the stored
                 // ones (`pin_sketch_units`).

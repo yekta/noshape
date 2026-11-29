@@ -2804,9 +2804,7 @@ impl PartStudioView {
                             let iid = input.id.clone();
                             let sub = cx.subscribe(&s, move |this, _, ev: &crate::os_select::OsSelectEvent, cx| {
                                 let crate::os_select::OsSelectEvent::Picked(id) = ev;
-                                this.config_values.0.insert(iid.clone(), id.to_string());
-                                crate::part_studio_hooks::note_viewed_config(this.tab, &this.config_values);
-                                this.config_dirty(cx);
+                                this.switch_config(&iid, id.to_string(), cx);
                             });
                             self.ui.cfg_selects.insert(input.id.clone(), (s.clone(), sub));
                             s
@@ -3416,10 +3414,28 @@ impl PartStudioView {
     }
 
     pub(super) fn set_config_value(&mut self, input: &str, value: String, window: &mut Window, cx: &mut Context<Self>) {
+        self.switch_config(input, value, cx);
+        self.schedule_regen(window, cx);
+    }
+
+    /// A configuration switch is an undo step of its own, though not a document change (live config-undo-1129: no
+    /// microversion, no history row; Undo shows the previous configuration, Redo this one again).
+    pub(super) fn switch_config(&mut self, input: &str, value: String, cx: &mut Context<Self>) {
+        let before = self.config_values.clone();
         self.config_values.0.insert(input.to_string(), value);
         crate::part_studio_hooks::note_viewed_config(self.tab, &self.config_values);
-        self.schedule_regen(window, cx);
-        cx.notify();
+        if self.config_values != before {
+            let change = crate::doc_model::ClientChange::Config { tab: self.tab, before, after: self.config_values.clone() };
+            self.doc.update(cx, |d, cx| d.push_client_change(Some(change), cx));
+        }
+        self.config_dirty(cx);
+    }
+
+    /// Undo or Redo of a configuration switch.
+    pub(super) fn show_config(&mut self, values: noshape_model::configuration::ConfigValues, cx: &mut Context<Self>) {
+        self.config_values = values;
+        crate::part_studio_hooks::note_viewed_config(self.tab, &self.config_values);
+        self.config_dirty(cx);
     }
 
     /// The Configurations box's variable / text value fields. Cell inputs

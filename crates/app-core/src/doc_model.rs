@@ -16,6 +16,8 @@ pub enum DocEvent {
     Reloaded,
     /// Versions/branches changed.
     HistoryChanged,
+    /// Undo or Redo of a configuration switch: the Part Studio `tab` shows `values` again (no document change).
+    ConfigShown { tab: TabId, values: noshape_model::configuration::ConfigValues },
     /// The workspace units changed (from `old`); open dialogs stay open.
     UnitsChanged { old: noshape_units::UnitPrefs },
     Error(String),
@@ -40,13 +42,12 @@ pub struct DocModel {
     /// The pending edit is only a preview (the appearance editor's colour while typed): Undo stays off until it is
     /// committed (live ui-parity appearance-editor-hex).
     pending_preview: bool,
-    /// A client-only undo step just above the history entry that produced
-    /// `at` (live: a new drawing note's text-editing session, UNDO3): while
-    /// that entry is the newest one applied, Undo first pops the step (no
-    /// model change, Redo enabled) and Redo puts it back. `undone`: popped,
-    /// with the redo list's top at that moment (a later edit replaces it,
-    /// dropping the step as live's redo list does).
-    client_step: Option<ClientStep>,
+    /// Client-only undo steps, each just above the history entry that produced its `at` (live: a new drawing note's
+    /// text-editing session, UNDO3; a configuration switch, config-undo-1129): while that entry is the newest one
+    /// applied, Undo first pops the newest of them (no model change, Redo enabled) and Redo puts it back. `undone`:
+    /// popped, with the redo list's top at that moment (a later edit replaces it, dropping the step as live's redo
+    /// list does).
+    client_steps: Vec<ClientStep>,
     /// The open window's state (tab shown, cameras, selection), read by the
     /// live-mode server before each agent call (set by the workspace).
     pub window_snapshot: Option<WindowSnapshotFn>,
@@ -71,10 +72,18 @@ pub struct DocModel {
 /// [`DocModel::window_snapshot`]).
 pub type WindowSnapshotFn = std::rc::Rc<dyn Fn(&mut App) -> noshape_ops::window::WindowSnapshot>;
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct ClientStep {
-    at: noshape_store::MicroversionId,
+    at: Option<noshape_store::MicroversionId>,
     undone: Option<Option<noshape_store::MicroversionId>>,
+    change: Option<ClientChange>,
+}
+
+/// What a client step changed outside the document, put back by Undo and again by Redo.
+#[derive(Clone)]
+pub enum ClientChange {
+    /// A Part Studio's configuration switch: the values shown before and after it.
+    Config { tab: TabId, before: noshape_model::configuration::ConfigValues, after: noshape_model::configuration::ConfigValues },
 }
 
 /// An applied, uncommitted tab edit and its description (see
@@ -129,7 +138,7 @@ impl DocModel {
         session.forget_undo();
         let studio_cache = crate::derived::StudioCache::default();
         let assemblies = std::sync::Arc::new(parking_lot::Mutex::new(crate::derived::assembly_evaluator_with_store(studio_cache.clone(), crate::result_store::store())));
-        Self { session, studio_cache, assemblies, pending: PendingEdit::default(), pending_preview: false, client_step: None, window_snapshot: None, undo_held: false, comparing: false, notice_links: Vec::new(), notice_input: None, quit_commit: None, sketch_fillet_radius: None }
+        Self { session, studio_cache, assemblies, pending: PendingEdit::default(), pending_preview: false, client_steps: Vec::new(), window_snapshot: None, undo_held: false, comparing: false, notice_links: Vec::new(), notice_input: None, quit_commit: None, sketch_fillet_radius: None }
     }
 
     /// An info notice with a link after it ([`notice_bubble`] draws it in whichever view shows the notice), gone after
@@ -362,34 +371,52 @@ impl DocModel {
 
     /// Undo is possible (a pending edit counts: Undo commits then reverts it).
     pub fn can_undo(&self) -> bool {
-        !self.undo_held && !self.comparing && ((self.pending.0.is_some() && !self.pending_preview) || self.client_step_here(false) || self.session.can_undo())
+        !self.undo_held && !self.comparing && ((self.pending.0.is_some() && !self.pending_preview) || self.client_step_here(false).is_some() || self.session.can_undo())
     }
 
     /// Redo is possible (not over a pending edit, whose commit clears it).
     pub fn can_redo(&self) -> bool {
-        !self.undo_held && !self.comparing && self.pending.0.is_none() && (self.client_step_here(true) || self.session.can_redo())
+        !self.undo_held && !self.comparing && self.pending.0.is_none() && (self.client_step_here(true).is_some() || self.session.can_redo())
     }
 
     /// Push a client-only undo step over the last commit (see
-    /// `client_step`; live UNDO3: placing a drawing note takes two undo
+    /// `client_steps`; live UNDO3: placing a drawing note takes two undo
     /// steps, the 1st changes nothing in the model).
     pub fn push_client_step(&mut self, cx: &mut Context<Self>) {
+        self.push_client_change(None, cx);
+    }
+
+    /// Push a client-only undo step that `change` describes; like any new step it clears Redo.
+    pub fn push_client_change(&mut self, change: Option<ClientChange>, cx: &mut Context<Self>) {
         self.flush_pending(cx);
-        self.client_step = self.session.undo_tops().0.map(|at| ClientStep { at, undone: None });
+        self.client_steps.retain(|c| c.undone.is_none());
+        if self.session.undo_tops().1.is_some() {
+            self.session.forget_undo_since(self.session.undo_len());
+        }
+        self.client_steps.push(ClientStep { at: self.session.undo_tops().0, undone: None, change });
         cx.notify();
     }
 
-    /// The client step is next for Undo (`undone` false) or for Redo (true).
-    fn client_step_here(&self, undone: bool) -> bool {
+    /// The client step next for Undo (`undone` false: the newest one not popped) or for Redo (true: the oldest popped).
+    fn client_step_here(&self, undone: bool) -> Option<usize> {
         let (top, redo_top) = self.session.undo_tops();
-        self.pending.0.is_none()
-            && self.client_step.is_some_and(|c| {
-                top == Some(c.at)
-                    && match c.undone {
-                        None => !undone,
-                        Some(r) => undone && r == redo_top,
-                    }
-            })
+        if self.pending.0.is_some() {
+            return None;
+        }
+        let here = |c: &ClientStep| c.at == top && if undone { c.undone == Some(redo_top) } else { c.undone.is_none() };
+        if undone { self.client_steps.iter().position(here) } else { self.client_steps.iter().rposition(here) }
+    }
+
+    /// Pops (`undo`) or puts back a client step, showing its change.
+    fn apply_client_step(&mut self, i: usize, undo: bool, cx: &mut Context<Self>) {
+        let redo_top = self.session.undo_tops().1;
+        let step = &mut self.client_steps[i];
+        step.undone = undo.then_some(redo_top);
+        if let Some(ClientChange::Config { tab, before, after }) = &step.change {
+            let values = if undo { before.clone() } else { after.clone() };
+            cx.emit(DocEvent::ConfigShown { tab: *tab, values });
+        }
+        cx.notify();
     }
 
     /// Structural document edit (tabs added/removed/renamed).
@@ -426,12 +453,8 @@ impl DocModel {
             return;
         }
         self.flush_pending(cx);
-        if self.client_step_here(false) {
-            let redo_top = self.session.undo_tops().1;
-            if let Some(c) = &mut self.client_step {
-                c.undone = Some(redo_top);
-            }
-            cx.notify();
+        if let Some(i) = self.client_step_here(false) {
+            self.apply_client_step(i, true, cx);
             return;
         }
         match self.session.undo() {
@@ -468,11 +491,8 @@ impl DocModel {
             return;
         }
         self.flush_pending(cx);
-        if self.client_step_here(true) {
-            if let Some(c) = &mut self.client_step {
-                c.undone = None;
-            }
-            cx.notify();
+        if let Some(i) = self.client_step_here(true) {
+            self.apply_client_step(i, false, cx);
             return;
         }
         match self.session.redo() {
