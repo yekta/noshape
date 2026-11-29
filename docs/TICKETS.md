@@ -5,6 +5,19 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 11-29 19:4x: depth batch 22, used geometry through its whole life (e4cb33df, 31 takes + chk21-section-top on green 295071c38, suites/uipdep22-1129): 10/32 scenarios, 857/1100 states
+
+- [ ] P2 **SKETCH-USED-BOX-SELECT (psui)** (used22-box-crossing s19, -box-window s21, -box-held s22, -box-construction s24, -box-failed s55, -hover-select-held s30): in a sketch on the block's top face with the front and back edges used, a crossing box (30,35)-(5,-3) or a window box around both used lines selects both in live (count 2; the construction used line too, the failed lines of -box-failed 4); ours selects nothing (0). A click on the used line after hovering it (-hover-select-held s30): live 1, ours 0.
+- [ ] P2 **SKETCH-CONSTRUCTION-TOOL-STATE (skasm)** (used22-box-construction s16, -construction-used s16, -hover-construction s15): the used front line selected, q: live's sketch tool reads "Construction" until the next action; ours has no tool (null).
+- [ ] P2 **SKETCH-USED-FAILED-IS-ERROR (skasm)** (used22-box-failed s42, -break-open s42): Extrude 2 suppressed so Sketch 3's used top-face lines fail: live's Sketch 3 row is red (state error); ours a warning.
+- [ ] P2 **SKETCH-EQUAL-TO-USED (skasm)** (used22-equal-to-used s22): an own line (10,10)-(30,10) and the used front line (40 mm) shift-selected, e: live adds EQUAL and the own line grows to 40 (10.04 to 50.04), the used line stays; ours ends at x 19.91.
+- [ ] P2 **SKETCH-LINE-FROM-USED-END (skasm)** (used22-line-from-used-end s18): a line from the used line's end (40,0) up to (40,20): live snaps to the used point and gives the line 2 COINCIDENT; ours' second constraint is PROJECTED.
+- [ ] P2 **SKETCH-USE-SIDE-FACE (skasm)** (used22-use-face-side s6-s9): Use, a click on the block's front face (square to the sketch): live gives 2 used lines, constraints PROJECTED first, and the message "Some of the face edges could not be used in the sketch."; ours a COINCIDENT first and no message.
+- [ ] P2 **SKETCH-USE-OTHER-SKETCH-REGION (skasm)** (used22-use-region s21-s24): Sketch 3 on Top, Use, a click inside Sketch 2's circle region (r6 at (20,15)): live gives a used circle (1 constraint); ours says "That geometry can't be used in this sketch" and uses nothing.
+- [ ] P2 **SKETCH-USE-SAME-EDGE-TWICE (skasm)** (used22-use-twice s8-s14): Use, the front top edge clicked twice: live makes 2 duplicate used lines, the dialog title stays ok, no message, the sketch row ok after ✓; ours turns the title red and the sketch row a warning.
+- [ ] P2 **SKETCH-CIRCLE-RADIUS-FROM-CLICKS (skasm)** (used22-use-sketch-curve s10, then s21-24): Sketch 2's circle drawn at (20,15) with its rim click: live r 5.8663, ours 6.044 (0.18 mm more); the used copy in Sketch 3 carries the difference.
+- [ ] P2 **UIP-USED22-RECTANGLE-MODE (live)** (used22-break-delete-upstream, -break-suppress, -delete-failed, -hover-failed, -upstream-depth s33; -upstream-follow s53, -upstream-follow-probe s52): live's boss rectangle came out centre-point (the account's last rectangle mode, as each about says), (0,0)-(20.18,20.18); our replay starts with the corner rectangle, (0.18,0)-(20.09,20.00), so every used line after it differs. Please retake with the rectangle mode chosen in the take (or say if the replay should carry the account's mode); the rest of these 7 takes matches up to s33.
+
 ## qa 11-29 14:1x: uipver part 1 (32 takes on green 6c701dc3d, suites/uipver-1129): 21/32 scenarios, 408/585 states; 9 rows verified, 1 partly, 2 not fixed
 
 - [ ] P2 **EXPORT-APPLY-RULES-DEFAULT (psui)** (export-parts-three-individual-files s11-12, s16-17; follows EXPORT-N-PARTS-DIALOG, ticked): with ☑ Export unique parts as individual files, live adds ☐ "Apply export rules to contents" unchecked with a "View export rules" link; ours adds it checked and without the link.
