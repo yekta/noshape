@@ -5269,3 +5269,27 @@ skasm meanwhile; I'll list what I change here before landing.
   (3) Scissor Delete face 1 = live with 66dba573's merge; recheck 97ad5f Linear pattern 1 after it lands.
 - **KNIFEHANDLE FILLET 3**: settle fix (core-rf tip) (1380 -> 1100 ms; live 11). Left: run-on cut (bool's, above), 4 op_split
   ~225 ms (closed/trimmed run-on), 1632 projections ~360 ms. Probe: gdb -x ~/tmp/core/spd/w/k/g.gdb.
+
+## OLDER 11-28 (all landed or superseded)
+britatap (parity 14/22, first diff #12 Extrude 1 PARKED: sketch minimal-move choice). #15 Bridge patch - Top builds;
+remaining gap: V1 NORMAL_TO_PROFILE unheld (warning; live's bsurf likely Hermite Coons, bigger item).
+WIP UNCOMMITTED core-uip3 (kernel change: Mac run .mk.sh needed): bshared.rs join_surface() after the sew runs
+k::merge_coincident_revolutions (NEW boolean.cpp op_merge_coincident_revolutions: neighbouring torus / revolution faces
+whose surface coincides (uv_onto: a rigid (u, v) map, shift or mirror, 9 points, onto the group's UNTRIMMED surface) put
+on one surface, pcurves mapped, loops reversed where mirrored, whole-period shift to meet a placed neighbour, seams
+across the period; unify of only those edges); cylinders too, no general unify (live keeps coplanar planes apart:
+c2-surf-intro-mutualtrim). T1 features_b::a_surface_add_merges_the_faces_of_one_revolved_surface (half ellipse and a
+line along the axis revolved +-90 deg, Add: 1 face each). QUEUED a69fe8e0 08:16 (kernel 624/0, model 673/0, g++-13 ok,
+corpus ALL-SAME, Mac kernel 617/1: only the G2 test, fixed by queued bc95a9cf).
+britatap re-saved 08:16 (pbt/save, 600): Fill - Top 9/17/8, Fill - Bottom 10/17/8, Fill - Pipe end 11/17/8 = live.
+Fillet 1 (conic, rho 0.5, 3.5 mm, on face Jbi = Fill - Top's plane: its 3 edges, a closed chain) 12/21/11, live 14/25/13:
+live one face per edge (1380.65 along the head, 134.66/134.68 along the bridge patches). CAUSE UPSTREAM (blend
+change tried + reverted): our plane is bounded by ONE closed edge with the head (277 mm); our top bridge patches meet the
+head from (91.08, 0, 335.81), ~4 mm below the plane's loop at (91.07, 0, 339.67), so they never touch it. Live's top
+patches DON'T reach the plane either (box max z 335.8): live's fillet runs onto them where the head strip is thin and
+splits there (2 x 134 mm2) = blend's run-over-an-edge split, not core (note for blend). Core gap: Bridge patch - Top
+(vCondition NORMAL_TO_PROFILE unheld -> warning "Boundary conditions are not applied yet"): top patch 2040.8 vs live
+2083.05. WIP (uncommitted, surfaces.rs, model 673/0): NORMAL_TO_PROFILE = Tangent to the piece extruded along the
+profile's plane normal (plane_normal): warning gone, area UNCHANGED 2040.8 (needs a T1 + corpus before landing).
+Tools (vibex7 ~/tmp/core/lib): fq.py (areas after features with type/area), parts.py, bp.py, fg.py). Live data: vibex7 ~/parity/models/c2-surf-workshop-britatap.
+Cleanup when done: vibex7 ~/tmp/core/pbt, vibex8 ~/tmp/core/bt, worktrees core-g2mac/core-g2mac2 after their lands.

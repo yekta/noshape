@@ -1,62 +1,53 @@
 # Core modelling (agent "core"): current state
-NEXT (11-29 05:30 UTC; lead 02:2x: CI is the lead's, don't watch it):
- 1 Replace face QUEUED 70b73ed3 (core-rfp). After it lands: rm worktree core-rfp, vibex7 ~/agents/core-rfp, ~/tmp/core/rf.
-   Ruled e5baa5cf60 and Match tangent 96a8619d4f LANDED. Curve pattern aae6cd5496 (core-cpx, rebased 4fb45904e5)
-   QUEUED 05:2x (land-cpx.log EXIT 0); after it lands rm core-cpx + vibex7 ~/agents/core-cpx.
- 2 Loft direction, commit a4ece620fa in core-lmt (stacked on 099e2b43 = landed 96a8619d4f; land.sh drops it):
-   features.cpp split_closed_sections: a circle pairs start to start with the polygon it was split from (split_from;
-   live Loft 3 twists a corner over); lean0/lean1 -> kind 1 per-column on straight sides. loft-continuity Loft 2
-   2544.30 (live 2545.67), Loft 3 1889.69 (live 1859.01). T1s kernel_robustness::loft_circle_to_offset_square_* and
-   loft_tangent_and_normal_to_a_leaning_direction_as_live. 21-doc runs (vibex7 ~/tmp/core/loftset/{new,base}): all
-   same but surf-intro-simple Loft 1 16149 mm2 (base 19195, live 19486). A/B (NSDBG): its profile IS a circle
-   (circle -> square -> third section); start-to-start is what moves it. FIX: split_from only when
-   wires.size() == 2 (commit 1fed70d890); .vf2.sh clean (surf-intro 19195, 8 loft docs = base but loft-continuity),
-   .mk.sh (Mac kernel + model loft tests) running; then land (unit core-land-lmt3).
-   Loft 3 residual (LOFT-DIRECTION-MIDSIDE): live's Normal-to-direction end per column has |m1| = 2/3 |proj_perp_d(chord)|
-   (ratio 0.666 +-0.002) but its lateral (y) part turns less than the chord's (mid side -3.73 vs -3.44; corners
-   exact). Scratch: core-scratch/ours-l3c.txt, td3.py; live live/core/loft-continuity-dir-1129.json.
- 3 hunting-knife Fillet 8 (16/36/22 vs live 15/37/25): PARKED as TICKETS HK-FILLET8-TIP-RING (lands with 2); capture
-   asked (REQUESTS 11-29 05:2x -> live/core/hk-fillet8-1129.json). OCCT splits the tip-ring blend at y=0 (edge vertex +
+NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
+ 1 Replace face 871c634f4f LANDED (core-rfp removed). Ruled e5baa5cf60, Match tangent 96a8619d4f LANDED.
+   Curve pattern aae6cd5496 (core-cpx) QUEUED 05:2x; after it lands rm core-cpx + vibex7 ~/agents/core-cpx.
+ 2 Loft core-lmt 1fed70d890 + handoff QUEUED 40500685 (land-lmt3.log EXIT 0). After land: rm core-lmt + vibex7 dirs.
+   Loft 3 residual LOFT-DIRECTION-MIDSIDE (TICKETS). Scratch core-scratch/ours-l3c.txt, td3.py.
+ 3 manualblend 48f801aacc (core-vlv) QUEUED 08:3x (land-vlv.log EXIT 0; first try fetch race). Valve speed + FL-EDIT
+   rows closed in it. A/B vs base clean. After land: rm core-vlv + vibex7 ~/agents/core-vlv; Mac rm
+   ~/noshape-host/core-full-{base,new}.{log,sum}, core-mb.log.
+ 4a FEATURE-PATTERN-BOSS-NOREAPPLY c8525b70c9 (core-fpb) QUEUED 09:2x (land-fpb.log EXIT 0): copies_fail overlap only
+   for non-ADD; manifold_kept/pinched after feature patterns (ADD; bosses touching along a line -> "Could not pattern
+   selected features."; OCCT leaves NO edge there: faces share 2 vertices, midpoint on both). T1s in kernel_robustness;
+   model 683/0; Mac release parity: no feature-pattern change. TICKETS row [x] in it. After land: rm core-fpb +
+   vibex7 ~/agents/core-fpb. core-cpx LANDED 29c118a7 (removed).
+ WORK (11-29 10:4x, worktree core-sfa from b74ae38f):
+  (1) THICKEN-SINGULARITIES-SLOW: LANDING 10:4x (land-sfa.log): has_fading_crease() (crease sharp at some samples,
+   tangent at others) skips the GeomAbs_Intersection join for the simple thicken. Singularities Thicken - Successful
+   367 ms dev (was 12.4 s), valid 11/25/16 at 30491.1 (was 12/28/18 30413.5; live 10/24/16 31142.6). T1 kernel
+   core::a_sheet_whose_crease_fades_out_thickens. Mac kernel 623/0. STEP-EXPORT-FACE-APPEARANCE row ticked in it.
+  (2) SPLINE-FILLET-ASM-R2-END: exact rolling ball (core-scratch/sfa/an.py) with the spline run on along its TANGENT past
+   the ends, trimmed by the end faces = live's faces to 5 digits (fillet 125.449, top 1337.915); exact volume 28328.533,
+   live's evVolume 28328.628 is 0.095 off; ours 28328.537. Our end = OCCT's polynomial continuation (x 36.882307 exact
+   match) vs tangent 36.875900. Prototype in core-sfa features.cpp: extend_supports()/tangent_extended() (copy, swap
+   the extrusion's basis curve for a tangent-extended one, fillet, restore). Then e2e expectation -> exact value
+   (independent check, DECISIONS 11-27) and per-face checks; Mac kernel tests + full parity A/B before land.
+  (2) fillet code saved: core-scratch/sfa/feat.diff (hunks 1,4-6 = fillet; 2-3 = thicken, landed) + e2e.full.rs.
+ DRIVEN-PATTERN-SWEEP (P1): capture IN (live/core/sweep-offsquare-1129.json): at mm scale live fails every case
+   (SWEEP_SELF_INT); x10/x25.4 OK, keeps the profile's 19.78 deg off-square to the end; live's fit-spline start tangent
+   (-.0361,.4274,.9033) gives 19.78, ours 21.7. Earlier: FINDING 09:3x: our Routing curve IS live's: centripetal + natural ends reproduce
+   live's TIGHT box exactly (z 0..2.0215, x 1.27008, y 1.270056; live.jsonl's index-8 box is the loose control-point
+   box; Sweep row tight). 40.0318 vs 40.04 = length measure only. Note refs points[60] = helix END (id JKE, z 1.524).
+   So the gap is the Sweep (trimEnds true, profile Sketch 4 on Plane 1 LINE_ANGLE 45 deg): profile normal
+   (0,.707,.707) vs path start tangent (-.034,.397,.917) = 21.7 deg; vol ours 0.07545 = A*L*cos21.7, live 0.07982 =
+   A*L*cos~10 (r 0.0254). Live capture asked: REQUESTS 11-29 09:3x -> live/core/sweep-offsquare-1129.json.
+   Scratch core-scratch/dps/{pts.json (corpus-derived, 600), fit.py}. Fix the ticket row's cause text when landing.
+ 4 hunting-knife Fillet 8 (16/36/22 vs live 15/37/25): TICKETS HK-FILLET8-TIP-RING; capture IN
+   (live/core/hk-fillet8-1129.json): live's blend + 7 edges procedural; its 6 loft-side vertices sit on Loft 1's double
+   u knots (C1 breaks; 66x8 bicubic) u .02144 .07190 .38878 .61122 .92810 .97856; some double knots get none. OCCT splits the tip-ring blend at y=0 (edge vertex +
    sphere seam); live one face, loft-side edge in 6. Scripts vibex7 ~/tmp/core/hk/{tip,kn}.py, lib/hkf.py (sig.pyc).
- 4 singularities Loft 3 Match tangent: PARKED in TICKETS LOFT-GUIDED-END-TANGENT (core-lmt, lands with 2) with the
+ 5 singularities Loft 3 Match tangent: PARKED in TICKETS LOFT-GUIDED-END-TANGENT (core-lmt, lands with 2) with the
    findings (core-scratch/blend*.py): default poles + Delta(u) f(v) + E(u) on pole column 1; split rule not found.
-THICKEN-SINGULARITIES-SLOW (P1) 11-29 00:4x: op_thicken 12.9 s = the sharp-edge route's BRepOffset_MakeOffset
- (GeomAbs_Intersection) failing; the simple thicken after it takes 10 ms. Its sheet has a 9.47 deg crease (Boundary
- surface vs the split loft) because our Loft 3 ignores MATCH_TANGENT (solid_a.rs loft_end: warning, LoftEnd::Free;
- Loft 3 3377.8 mm2 vs live 3480.9). No work bound separates it (~45 us/step here vs split's 93,968 steps / 400 ms).
- Fix = Loft 3's Match curvature WITH GUIDES (unguided landing 67adb96c; live capture asked). Dbg: thk-work-dbg.diff.
 BSURF (Boundary held patches) 17:xx: per-face with the WIP kernel: britatap Bridge patch - Top 2079.95 (live 2084.38,
  was 2040.8); bridging JNK 6825.73 (live 6953.75). Kernel T1 surfacing::a_held_coons_patch_runs_its_sides_by_their_
  parameters (ruled-surface identity; passes WIP, fails HEAD 82 um); Mac kernel 621/0 model 675/0; g++-13 ok (vibex8).
  Gap = cross-derivative direction (ours T x N; live's = side end derivative at corners, hump inside: along/square 0.22
  at u .5). Rejected: chord into tangent plane, support iso dir. core-scratch/bs/*.py; NOSHAPE_DBG_COONS (REMOVE).
 
-Updated 11-29 02:11 UTC. Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
+Updated 11-29 10:1x UTC. HOST (lead 11-29 10:1x): core builds + parity on vibex9 (NOSHAPE_RB_HOST=vibex9 until rb-hosts lands; vibex7 = watcher). Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here). Land NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh
 (vibe2 is the user's own server: only ~ngyekta and /opt/occt). Never kill a process tree from a computed pid.
-## OLDER 11-28 (all landed or superseded)
-britatap (parity 14/22, first diff #12 Extrude 1 PARKED: sketch minimal-move choice). #15 Bridge patch - Top builds;
-remaining gap: V1 NORMAL_TO_PROFILE unheld (warning; live's bsurf likely Hermite Coons, bigger item).
-WIP UNCOMMITTED core-uip3 (kernel change: Mac run .mk.sh needed): bshared.rs join_surface() after the sew runs
-k::merge_coincident_revolutions (NEW boolean.cpp op_merge_coincident_revolutions: neighbouring torus / revolution faces
-whose surface coincides (uv_onto: a rigid (u, v) map, shift or mirror, 9 points, onto the group's UNTRIMMED surface) put
-on one surface, pcurves mapped, loops reversed where mirrored, whole-period shift to meet a placed neighbour, seams
-across the period; unify of only those edges); cylinders too, no general unify (live keeps coplanar planes apart:
-c2-surf-intro-mutualtrim). T1 features_b::a_surface_add_merges_the_faces_of_one_revolved_surface (half ellipse and a
-line along the axis revolved +-90 deg, Add: 1 face each). QUEUED a69fe8e0 08:16 (kernel 624/0, model 673/0, g++-13 ok,
-corpus ALL-SAME, Mac kernel 617/1: only the G2 test, fixed by queued bc95a9cf).
-britatap re-saved 08:16 (pbt/save, 600): Fill - Top 9/17/8, Fill - Bottom 10/17/8, Fill - Pipe end 11/17/8 = live.
-Fillet 1 (conic, rho 0.5, 3.5 mm, on face Jbi = Fill - Top's plane: its 3 edges, a closed chain) 12/21/11, live 14/25/13:
-live one face per edge (1380.65 along the head, 134.66/134.68 along the bridge patches). CAUSE UPSTREAM (blend
-change tried + reverted): our plane is bounded by ONE closed edge with the head (277 mm); our top bridge patches meet the
-head from (91.08, 0, 335.81), ~4 mm below the plane's loop at (91.07, 0, 339.67), so they never touch it. Live's top
-patches DON'T reach the plane either (box max z 335.8): live's fillet runs onto them where the head strip is thin and
-splits there (2 x 134 mm2) = blend's run-over-an-edge split, not core (note for blend). Core gap: Bridge patch - Top
-(vCondition NORMAL_TO_PROFILE unheld -> warning "Boundary conditions are not applied yet"): top patch 2040.8 vs live
-2083.05. WIP (uncommitted, surfaces.rs, model 673/0): NORMAL_TO_PROFILE = Tangent to the piece extruded along the
-profile's plane normal (plane_normal): warning gone, area UNCHANGED 2040.8 (needs a T1 + corpus before landing).
-Tools (vibex7 ~/tmp/core/lib): fq.py (areas after features with type/area), parts.py, bp.py, fg.py). Live data: vibex7 ~/parity/models/c2-surf-workshop-britatap.
-Cleanup when done: vibex7 ~/tmp/core/pbt, vibex8 ~/tmp/core/bt, worktrees core-g2mac/core-g2mac2 after their lands.
 ## NOW (lead 11-27 10:5x, list approved; one land each with a corpus A/B, fix from the top)
 - Suite 1126-2043 (190bd1b8; report vibex8 ~/tmp/qa/report.json, snapshot ~/tmp/qa/models-1126-2043-190bd1b8/<doc>/;
   copy core-scratch/suite/). blend parked: blend_direct.cpp is core's for now (note added to blend.md, acbf4dcd5).

@@ -5763,6 +5763,49 @@ static bool pinched_free_form(const TopoDS_Face& f)
 }
 
 // A sheet with an inner edge where its two faces meet at an angle, not smoothly.
+// Whether an inner edge of `sheet` is a crease fading out along it: sharp at some of its points, its faces tangent at
+// others (c2-surf-workshop-singularities' Thicken - Successful: 1.4-12 deg on one edge, 2-4 deg fading to 0 on another).
+static bool has_fading_crease(const TopoDS_Shape& sheet)
+{
+  ShapeAncMap ef;
+  TopExp::MapShapesAndUniqueAncestors(sheet, TopAbs_EDGE, TopAbs_FACE, ef);
+  for (int i = 1; i <= ef.Extent(); ++i)
+  {
+    const TopoDS_Edge e = TopoDS::Edge(ef.FindKey(i));
+    if (ef(i).Extent() != 2 || BRep_Tool::Degenerated(e))
+      continue;
+    const TopoDS_Face f = TopoDS::Face(ef(i).First()), g = TopoDS::Face(ef(i).Last());
+    double            a, b, c, d;
+    const occ::handle<Geom2d_Curve> pf = BRep_Tool::CurveOnSurface(e, f, a, b), pg = BRep_Tool::CurveOnSurface(e, g, c, d);
+    if (pf.IsNull() || pg.IsNull())
+      continue;
+    const BRepAdaptor_Surface sf(f), sg(g);
+    auto normal = [](const BRepAdaptor_Surface& su, const TopoDS_Face& x, const gp_Pnt2d& uv, gp_Vec& n) {
+      gp_Pnt p;
+      gp_Vec du, dv;
+      su.D1(uv.X(), uv.Y(), p, du, dv);
+      n = du.Crossed(dv);
+      if (n.Magnitude() < 1e-12)
+        return false;
+      if (x.Orientation() == TopAbs_REVERSED)
+        n.Reverse();
+      return true;
+    };
+    bool sharp = false, tangent = false;
+    for (int k = 0; k <= 8; ++k)
+    {
+      const double q = 0.05 + 0.9 * k / 8;
+      gp_Vec       nf, ng;
+      if (!normal(sf, f, pf->Value(a + q * (b - a)), nf) || !normal(sg, g, pg->Value(c + q * (d - c)), ng))
+        continue;
+      (nf.Angle(ng) > 0.01 ? sharp : tangent) = true;
+    }
+    if (sharp && tangent)
+      return true;
+  }
+  return false;
+}
+
 static bool has_sharp_inner_edge(const TopoDS_Shape& sheet)
 {
   ShapeAncMap ef;
@@ -6011,23 +6054,29 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
     HHist        direct_hist;
     if (thicken_direct(c.shape, std::abs(t1) > 1e-12 ? t1 : -t2, direct, direct_hist))
       return make_result({c.shape}, direct, direct_hist.get());
-    try
+    // Not past a crease fading out along its edge: the offsets have nowhere to meet where its faces turn tangent, and
+    // OCCT's intersection join ran 3.4 s to fail on c2-surf-workshop-singularities' Thicken - Successful (live 350 ms);
+    // the simple thicken below makes it at once.
+    if (!has_fading_crease(c.shape))
     {
-      BRepOffset_MakeOffset mo;
-      mo.Initialize(c.shape, std::abs(t1) > 1e-12 ? t1 : -t2, 1e-7, BRepOffset_Skin, false, false, GeomAbs_Intersection, true);
-      mo.MakeOffsetShape();
-      if (mo.IsDone() && solid_count_of(mo.Shape()) > 0 && BRepCheck_Analyzer(mo.Shape()).IsValid())
+      try
       {
-        // (Its volume from the orienting: a second pass over a free-form solid cost 11 ms of c2-surf-workshop-split's
-        // Thicken 1.)
-        double             volume = 0;
-        const TopoDS_Shape r      = orient_solids_outward(mo.Shape(), &volume);
-        if (volume > 0)
-          return make_result({c.shape}, r, history_of({c.shape}, mo).get());
+        BRepOffset_MakeOffset mo;
+        mo.Initialize(c.shape, std::abs(t1) > 1e-12 ? t1 : -t2, 1e-7, BRepOffset_Skin, false, false, GeomAbs_Intersection, true);
+        mo.MakeOffsetShape();
+        if (mo.IsDone() && solid_count_of(mo.Shape()) > 0 && BRepCheck_Analyzer(mo.Shape()).IsValid())
+        {
+          // (Its volume from the orienting: a second pass over a free-form solid cost 11 ms of c2-surf-workshop-split's
+          // Thicken 1.)
+          double             volume = 0;
+          const TopoDS_Shape r      = orient_solids_outward(mo.Shape(), &volume);
+          if (volume > 0)
+            return make_result({c.shape}, r, history_of({c.shape}, mo).get());
+        }
       }
-    }
-    catch (const Standard_Failure&)
-    {
+      catch (const Standard_Failure&)
+      {
+      }
     }
   }
   if (std::abs(t2) > 1e-12)

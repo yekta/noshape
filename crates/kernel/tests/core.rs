@@ -1673,6 +1673,28 @@ fn a_sheet_with_sharp_edges_thickens_with_its_offsets_meeting() {
     assert_eq!(r.shape.faces().len(), 1 + 4 + 1 + 4 + 4 + 1);
 }
 
+/// A sheet whose crease fades out along its edge (a plane meeting a ruled face tangent at one end and at 10 deg at the
+/// other, as c2-surf-workshop-singularities' Thicken - Successful) thickens to one side without OCCT's intersection join,
+/// which has no edge to meet the offsets at where the faces turn tangent: a valid solid of the sheet's area times the
+/// thickness, to the crease's wedge.
+#[test]
+fn a_sheet_whose_crease_fades_out_thickens() {
+    let mm = 1e-3;
+    let k = 10f64.to_radians().tan() / 10.0;
+    let p = |x: f64, y: f64| DVec3::new(x, y, x * y * k) * mm;
+    let ruled = loft(&[make_line(p(0.0, 0.0), p(0.0, 10.0)).unwrap(), make_line(p(10.0, 0.0), p(10.0, 10.0)).unwrap()], &LoftOptions { ruled: true, ..Default::default() }).unwrap().shape;
+    let corners = [DVec3::new(-10.0, 0.0, 0.0) * mm, p(0.0, 0.0), p(0.0, 10.0), DVec3::new(-10.0, 10.0, 0.0) * mm];
+    let plane = make_face_from_wire(&make_wire(&(0..4).map(|j| make_line(corners[j], corners[(j + 1) % 4]).unwrap()).collect::<Vec<_>>()).unwrap(), true).unwrap();
+    let sheet = sew(&[plane, ruled.faces()[0].clone()], 1e-7, false).unwrap().shape;
+    assert_eq!(sheet.faces().len(), 2);
+    let t = 1.0 * mm;
+    let area = sheet.area().unwrap();
+    let r = thicken(&sheet, t, 0.0).unwrap();
+    let v = r.shape.volume().unwrap();
+    assert!(r.shape.is_valid());
+    assert!(close(v, area * t, 1e-2 * area * t), "{} mm3 vs {}", v / mm.powi(3), area * t / mm.powi(3));
+}
+
 /// A cut's volume change from the faces it touched only: the hole's volume taken off (most faces shared), nothing
 /// for the part against itself, and the same as two whole volumes for a shape sharing no face; its plain estimate
 /// alike.
