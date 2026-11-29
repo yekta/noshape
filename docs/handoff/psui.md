@@ -50,6 +50,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   after the plane pick until the next dialog click (SECTION-VIEW-PROMPT-TOAST).
 - CONFIG-SWITCH-UNDO-STEP waits on live (REQUESTS "psui 11-29 00:2x": what Undo does after a switch; ours' config pick is
   view state, config_panel.rs set_config_value). Batch 15 speed is qa's (spd15 probe no gaps; 5-rep run 02:05).
+- Background watch bbzk55t71 (git ls-remote until queue/psui-3eb2766e goes) may be gone after the compaction: just
+  `git fetch -q origin; git log origin/main --oneline -80 | grep psui` and the queue ref. Origin selection (lead's next
+  item) is IN 3eb2766e already (assembly origin select/pick/hover looks). Next after that: live's "Depth batch 16"
+  (behaviours.md, drags held/released, 35 takes drag16-*) is for psui: replay them and file/fix the gaps.
 - After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
   sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
   the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related;
