@@ -28,8 +28,10 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   ~7-17 s), live 20 ms. Tests: T1 a_boss_on_a_sloped_opening_keeps_its_walls_to_the_openings_plane (slabs vs OCCT
   offset 8286.358778 / 22 faces; pre-fix 8283.29 / 23 FAILS, checked in bool-rib flags off); T2
   shellhang_shell5_is_lives_part (data shellhang-shell5-part2-input.brep + -live.step; 12.8 s).
-  RUNNING (16:37): GCC 13 vibex9 (/root/bool-scratch/gcc13-s5.out), kernel tests vibex8 (k8-s5.out), GATE unit
-  bool-gate-b769c64f1b-x8 -> /root/bool-hat-scratch/chain-b769c64f1b.out; then knurls (kn8 pattern), land, report.
+  GCC 13 vibex9 OK; kernel vibex8 645/0, Mac 639/0. GATE b769c64f1b DONE 17:30: replay +0 -0, models 138 = 138,
+  shells 6 = 6, crates pass; CHECK only the impeller (the accepted f43 flip: stage 2 not on main yet). KNURLS RUNNING
+  (17:3x, unit bool-kn8-b769c64f1b -> /root/bool-scratch/kn8-b769c64f1b.out). When all 6 are 0: land steps from
+  bool-spd3 (stack on the queued 58922036), report to the lead. Lead 17:3x: meanwhile start (b) on the Mac.
 - (b) NEXT, ahead of everything (lead 16:1x: release > ~5 s): by_quadrics thin walls. It stops at the corner (29.83,
   15.57, -20): quadrics faces 12 (plane z=-20, the floor, kept), 37 (cylinder centre x 20 y ~21, area 2316) and 38
   (plane, slanted, 753 mm2): "a corner's offsets don't meet" (shell.cpp ~5992; quadrics index = Rust faces() index + 1).
