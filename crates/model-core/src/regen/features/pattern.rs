@@ -161,12 +161,14 @@ fn circular_instances(ev: &EvalCtx) -> FResult<Indexed> {
 }
 
 /// A point of a path's edge with the curve's unit tangent and its curvature vector's direction (zero where straight),
-/// the edge's own.
+/// the edge's own, and where it is on which edge.
 #[derive(Clone, Copy)]
 struct Sample {
     p: DVec3,
     t: DVec3,
     k: DVec3,
+    edge: usize,
+    u: f64,
 }
 
 impl Sample {
@@ -175,31 +177,63 @@ impl Sample {
     }
 }
 
-/// Densely sampled chained path.
+/// Densely sampled chained path, with its edges for exact points along it.
 struct Path {
     pts: Vec<DVec3>,
     /// The samples' tangents and curvature directions.
     tk: Vec<(DVec3, DVec3)>,
+    /// Each sample's edge and parameter on it.
+    at_edge: Vec<(usize, f64)>,
+    edges: Vec<Shape>,
+    /// Exact arc length to each sample.
     cum: Vec<f64>,
 }
 
+/// Arc length of `e` between parameters `a` and `b` (4-point Gauss-Legendre: the spans are a sample apart).
+fn arc_length(e: &Shape, a: f64, b: f64) -> f64 {
+    const X: [f64; 2] = [0.3399810435848563, 0.8611363115940526];
+    const W: [f64; 2] = [0.6521451548625461, 0.3478548451374538];
+    let (m, h) = ((a + b) / 2.0, (b - a) / 2.0);
+    let speed = |t: f64| e.derivatives_at(t).map_or(0.0, |d| d[1].length());
+    h.abs() * X.iter().zip(W).map(|(&x, w)| w * (speed(m - h * x) + speed(m + h * x))).sum::<f64>()
+}
+
 impl Path {
-    fn new(samples: Vec<Sample>) -> Self {
+    fn new(samples: Vec<Sample>, edges: Vec<Shape>) -> Self {
         let pts: Vec<DVec3> = samples.iter().map(|s| s.p).collect();
-        let mut cum = vec![0.0];
-        for w in pts.windows(2) {
-            let l = cum.last().copied().unwrap_or(0.0) + w[0].distance(w[1]);
-            cum.push(l);
+        let at_edge: Vec<(usize, f64)> = samples.iter().map(|s| (s.edge, s.u)).collect();
+        let mut path = Path { pts, tk: samples.iter().map(|s| (s.t, s.k)).collect(), at_edge, edges, cum: vec![0.0] };
+        for i in 0..path.pts.len().saturating_sub(1) {
+            let (e, a, b) = path.span(i);
+            let l = path.cum[i] + if path.edges.is_empty() { path.pts[i].distance(path.pts[i + 1]) } else { arc_length(&path.edges[e], a, b) };
+            path.cum.push(l);
         }
-        Path { pts, tk: samples.iter().map(|s| (s.t, s.k)).collect(), cum }
+        path
+    }
+    /// The edge between samples `i` and `i + 1` and its parameters there: both on one edge, or one of them at the end
+    /// of the other's edge (where edges join).
+    fn span(&self, i: usize) -> (usize, f64, f64) {
+        let ((e0, u0), (e1, u1)) = (self.at_edge[i], self.at_edge[i + 1]);
+        if e0 == e1 || self.edges.is_empty() {
+            return (e1, u0, u1);
+        }
+        let end_near = |e: usize, p: DVec3| {
+            let (f, l) = self.edges[e].edge_info().map_or((0.0, 0.0), |i| (i.first_param, i.last_param));
+            let at = |t: f64| self.edges[e].derivatives_at(t).map_or(f64::MAX, |d| d[0].distance(p));
+            if at(f) <= at(l) { (f, at(f)) } else { (l, at(l)) }
+        };
+        let (a, d0) = end_near(e1, self.pts[i]);
+        let (b, d1) = end_near(e0, self.pts[i + 1]);
+        if d0 <= d1 { (e1, a, u1) } else { (e0, u0, b) }
     }
     fn samples(&self) -> Vec<Sample> {
-        self.pts.iter().zip(&self.tk).map(|(&p, &(t, k))| Sample { p, t, k }).collect()
+        self.pts.iter().zip(&self.tk).zip(&self.at_edge).map(|((&p, &(t, k)), &(edge, u))| Sample { p, t, k, edge, u }).collect()
     }
     fn length(&self) -> f64 {
         *self.cum.last().unwrap_or(&0.0)
     }
-    fn at(&self, s: f64) -> (DVec3, DVec3) {
+    /// The span holding arc length `s` and how far along it `s` lies (0-1 of its length).
+    fn locate(&self, s: f64) -> (usize, f64, f64) {
         let n = self.pts.len();
         let s = s.clamp(0.0, self.length());
         let i = match self.cum.binary_search_by(|c| c.total_cmp(&s)) {
@@ -207,22 +241,41 @@ impl Path {
             Err(i) => i.saturating_sub(1).min(n - 2),
         };
         let seg = self.cum[i + 1] - self.cum[i];
-        let f = if seg > 0.0 { (s - self.cum[i]) / seg } else { 0.0 };
-        let t = (self.pts[i + 1] - self.pts[i]).normalize_or_zero();
-        (self.pts[i].lerp(self.pts[i + 1], f), t)
+        (i, if seg > 0.0 { (s - self.cum[i]) / seg } else { 0.0 }, s - self.cum[i])
+    }
+    /// The point at arc length `s` on the path's edges and the unit tangent there, along the path.
+    fn at(&self, s: f64) -> (DVec3, DVec3) {
+        let (i, f, into) = self.locate(s);
+        let chord = (self.pts[i + 1] - self.pts[i]).normalize_or_zero();
+        if self.edges.is_empty() {
+            return (self.pts[i].lerp(self.pts[i + 1], f), chord);
+        }
+        let (e, a, b) = self.span(i);
+        let edge = &self.edges[e];
+        // Newton on the arc length from a, from where the chord's fraction puts it.
+        let mut u = a + (b - a) * f;
+        for _ in 0..8 {
+            let Ok(d) = edge.derivatives_at(u) else { break };
+            let speed = d[1].length();
+            if speed <= 0.0 {
+                break;
+            }
+            let step = (arc_length(edge, a, u) - into) / speed * (b - a).signum();
+            u = (u - step).clamp(a.min(b), a.max(b));
+            if step.abs() < 1e-15 * (1.0 + u.abs()) {
+                break;
+            }
+        }
+        match edge.derivatives_at(u) {
+            Ok(d) => (d[0], d[1].normalize_or_zero() * (b - a).signum()),
+            Err(_) => (self.pts[i].lerp(self.pts[i + 1], f), chord),
+        }
     }
     /// The path's corrected Frenet frame (tangent, normal, binormal as columns) at arc length `s`, as a sweep along it
     /// carries its profile (curvePattern.fs sweeps a line along the path): the normal towards the curvature, carried
     /// over straight runs and kept from flipping, so along a helix it points at the axis.
     fn frame_at(&self, frames: &[DQuat], s: f64) -> DQuat {
-        let n = self.pts.len();
-        let s = s.clamp(0.0, self.length());
-        let i = match self.cum.binary_search_by(|c| c.total_cmp(&s)) {
-            Ok(i) => i.min(n - 2),
-            Err(i) => i.saturating_sub(1).min(n - 2),
-        };
-        let seg = self.cum[i + 1] - self.cum[i];
-        let f = if seg > 0.0 { (s - self.cum[i]) / seg } else { 0.0 };
+        let (i, f, _) = self.locate(s);
         frames[i].slerp(frames[i + 1], f)
     }
     /// Corrected Frenet frames at the samples ([`Path::frame_at`]), from the edges' own derivatives.
@@ -257,19 +310,19 @@ impl Path {
     }
 }
 
-fn sample_edge(e: &Shape) -> FResult<Vec<Sample>> {
+fn sample_edge(e: &Shape, edge: usize) -> FResult<Vec<Sample>> {
     let info = e.edge_info()?;
     // Along a helix, its axis gives the bend: Onshape's helix is planar 9° arcs whose own curvature turns ±0.29° about
     // the tangent at each joint, where a curve pattern's instances sit (driven-pattern's Curve pattern 1 rolled 0-0.57°).
     let helix = e.helix_fit().ok().flatten();
-    let at = |t: f64| -> FResult<Sample> {
-        let [p, d1, d2, _] = e.derivatives_at(t)?;
+    let at = |u: f64| -> FResult<Sample> {
+        let [p, d1, d2, _] = e.derivatives_at(u)?;
         let t = d1.normalize_or_zero();
         let k = match helix {
             Some(h) => h.origin + h.axis * (p - h.origin).dot(h.axis) - p,
             None => d2,
         };
-        Ok(Sample { p, t, k: k - t * k.dot(t) })
+        Ok(Sample { p, t, k: k - t * k.dot(t), edge, u })
     };
     if matches!(info.curve, k::Curve::Line { .. }) {
         return Ok(vec![at(info.first_param)?, at(info.last_param)?]);
@@ -283,7 +336,7 @@ fn sample_edge(e: &Shape) -> FResult<Vec<Sample>> {
 }
 
 fn chain_path(edges: &[SourcedEdge]) -> FResult<Path> {
-    let mut rest: Vec<Vec<Sample>> = edges.iter().map(|e| sample_edge(&e.shape)).collect::<FResult<_>>()?;
+    let mut rest: Vec<Vec<Sample>> = edges.iter().enumerate().map(|(i, e)| sample_edge(&e.shape, i)).collect::<FResult<_>>()?;
     if rest.is_empty() {
         return err("Select a path to pattern along.");
     }
@@ -335,7 +388,7 @@ fn chain_path(edges: &[SourcedEdge]) -> FResult<Path> {
     if chain.len() < 2 {
         return crate::regen::eval::err_at(&["edges"], "Edges do not form a continuous path.");
     }
-    Ok(Path::new(chain))
+    Ok(Path::new(chain, edges.iter().map(|e| e.shape.clone()).collect()))
 }
 
 /// Tight box of what a pattern copies (parts, faces, or the selected
@@ -390,10 +443,10 @@ fn curve_instances(ev: &EvalCtx) -> FResult<(Indexed, Option<&'static str>)> {
                 let all = path.samples();
                 let mut pts = all[i..all.len() - 1].to_vec();
                 pts.extend_from_slice(&all[..=i]);
-                path = Path::new(pts);
+                path = Path::new(pts, path.edges.clone());
             }
         } else if path.pts.last().is_some_and(|e| e.distance(c) < path.pts[0].distance(c)) {
-            path = Path::new(path.samples().into_iter().rev().map(Sample::reversed).collect());
+            path = Path::new(path.samples().into_iter().rev().map(Sample::reversed).collect(), path.edges.clone());
         }
         let tol = 1e-9 + (hi - lo).length() * 1e-9;
         let start = path.pts[0];
@@ -404,13 +457,11 @@ fn curve_instances(ev: &EvalCtx) -> FResult<(Indexed, Option<&'static str>)> {
     }
     let spacing = if ev.is("spacingType", "DISTANCE") {
         let d = ev.length("distance")?;
-        // curvePattern.fs: evPathLength (the edges' exact length; the sampled
-        // path is a little shorter). A closed path keeps a gap of d back to
-        // the start, and instance i sits at path parameter d·i / (L − d) of
-        // the whole path (L for an open one), so 25 mm × 3 on a 100 mm circle
-        // lands at 120° / 240° (live L45) but 10 mm × 3 at 40° / 80°.
-        let exact = edges.iter().map(|e| e.shape.length()).sum::<Result<f64, _>>().unwrap_or(len);
-        let room = if closed { exact - d } else { exact };
+        // curvePattern.fs: evPathLength. A closed path keeps a gap of d back
+        // to the start, and instance i sits at path parameter d·i / (L − d)
+        // of the whole path (L for an open one), so 25 mm × 3 on a 100 mm
+        // circle lands at 120° / 240° (live L45) but 10 mm × 3 at 40° / 80°.
+        let room = if closed { len - d } else { len };
         let need = d * if closed { n as f64 } else { (n - 1) as f64 };
         if n > 1 && room - need < -ZERO_LENGTH {
             return crate::regen::eval::err_at(&["distance"], "Cannot create a curve pattern when the entered distance is larger than the path length.");

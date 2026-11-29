@@ -3415,6 +3415,41 @@ fn curve_pattern_distance_on_closed_path_as_fs() {
     assert_eq!(st.faulty, vec!["distance".to_string()]);
 }
 
+/// curvePattern.fs places instances on the exact path (evPathTangentLines), not on a polyline through it: on a quarter
+/// arc of R20, 6 instances sit every 18° at radius 20 mm (live c2-curve-pattern-composite: bars along arcs were 0.5 µm
+/// off, 0.7 mm³ each, from the chords).
+#[test]
+fn curve_pattern_instances_lie_on_the_exact_arc() {
+    use noshape_model::display::BodyKind;
+    let r = 0.02;
+    let mut t = T::new();
+    let (_, x) = t.block(r - 0.005, -0.005, r + 0.005, 0.005, "10 mm");
+    let mut sk = noshape_sketch::Sketch::new();
+    let a = sk.add_arc(DVec2::ZERO, DVec2::new(r, 0.0), DVec2::new(0.0, r));
+    let s = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+    t.add("curvePattern", &[("entities", q(vec![body_ref(&BodyId { feature: x, index: 0 })])), ("edges", q(vec![Reference::SketchEntity { sketch: s, entity: a.0 }])), ("instanceCount", e("6"))]);
+    let res = t.regen();
+    let st = res.display.features.last().unwrap().clone();
+    assert_eq!(st.status, FeatureStatus::Ok, "{:?}", st.message);
+    let mut centres: Vec<DVec2> = res
+        .context
+        .bodies
+        .iter()
+        .filter(|b| b.kind == BodyKind::Solid)
+        .map(|b| {
+            let bb = b.shape.bounding_box(true).unwrap();
+            let m = (bb.min + bb.max) * 0.5;
+            DVec2::new(m.x, m.y)
+        })
+        .collect();
+    centres.sort_by(|a, b| a.y.atan2(a.x).total_cmp(&b.y.atan2(b.x)));
+    assert_eq!(centres.len(), 6);
+    for (k, c) in centres.iter().enumerate() {
+        assert!((c.length() - r).abs() < 1e-9, "instance {k}: radius {}", c.length());
+        assert!((c.y.atan2(c.x).to_degrees() - 18.0 * k as f64).abs() < 1e-6, "instance {k}: {}°", c.y.atan2(c.x).to_degrees());
+    }
+}
+
 /// hole.fs HOLE_TAP_TOO_DEEP: a tapped depth past the hole's depth in the part is an info (the hole leaves the 10 mm
 /// block; Depth = Tapped depth + Tap clearance × pitch, or HOLE_INCONSISTENT_TAP_INFO warns instead).
 #[test]
