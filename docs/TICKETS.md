@@ -41,7 +41,7 @@ hover-tangent-edge) now list the pending instance as live and differ first at s9
   click empty space: live lists the pending "Part 1 <2>" in assembly.instances from the row click on (s3-s5, before ✓); ours lists it
   only after ✓ (s6). The STEP-import path lists it from the row click since ASM-INSERT-PENDING-INSTANCE-LISTED; a Part Studio part's
   row does not.
-- [ ] P2 **ASM-STANDARD-CONTENT-DEFAULT-ITEM (psui; live: say if it is the account's last-used item)** (asm-standard-content-edit-instance
+- [x] P2 **ASM-STANDARD-CONTENT-DEFAULT-ITEM (psui; live: say if it is the account's last-used item)** (asm-standard-content-edit-instance
   s3): Insert › Standard content, first item inserted: live now inserts "Hex head bolt grade A & B M12x1.75 x 100 <1>" (11-09 take:
   "Countersunk Bolt #10-24"), ours "Countersunk Bolt #10-24 x 0.25 <1>". If live's pick is the account's last used item, ours needs the
   same memory; if it is a new default, ours changes the default. psui 11-29 11:4x: ours already remembers the last spec per picker
@@ -54,6 +54,9 @@ suites/uipre12-1128: 12/13, 327/328 states (green 831f10fda's binary when it ran
 on a derived part's face: used spline corners, Shift/box select, Select › Tangent connected) pass on green ee84ff2f3 (hm2/out-mf-1129).
 spd15 r5 (qa-spd15r) recorded nothing (0/3: the app ran every step, no recording, no panic); rerun with the app's log as qa-spd15d.
 
+  psui 11-29 12:4x: matches. Live insert-retake-1129: Standard content opens on the account's last-picked item, inserted or not
+  (an Esc-cancelled pick, another document too); ours remembers each picker change at once in the account prefs. The take's item is
+  the research account's history, not a default.
 - [x] P2 **CONFIG-PARAM-ADDED-TOAST (psui)** (config-depth-configure s6; behaviours.md "Extrude 1 Depth added to Size"): Extrude 1's Depth
   right-clicked › Configure, then ✓: live shows the blue info toast "Extrude 1 Depth added to Configuration" (state.message); ours shows
   no message. Fixed psui 55eb9e9735 (the toast stays after ✓, Esc takes it with the column; sketch_ui_tests
