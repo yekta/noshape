@@ -12,20 +12,20 @@ bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates throu
 only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `systemctl stop <unit>`. Agent ids: only
 /root/lead-scratch/roster.md (read before messaging).
 
-## SPEED (lead 11-28 23:20: land fc5ac55ede, gate de85093cdd + 57037c6012, standoffs, then the drafted-face knot fit)
-- LANDING fc5ac55ede (gamma Boolean 2 fuse 1.2 -> 0.7 s; gate 23:16: replay +0 -0, differing 3 = 3, suite 138 = 138,
-  shells 6 = 6, crates pass, knurls 5/5 0; verdict CHECK only for knurls not run on vibex8).
-- NEXT GATE: branch bool-spd4 (worktree bool-spd3's other branch): de85093cdd (on our Boolean's checked result,
-  OcShape::myCheckedValid, the unify's second cylinder-group pass checks changed faces only: gamma unify 1.10 -> 0.96 s)
-  + 57037c6012 (parting-line draft's ruled rails RemoveKnot at 1e-7: Split 3 0.8 -> 0.2-0.3 s, Drafts 0.4 -> 0.2-0.3 s,
-  Shell 1 0.3 -> 0.12-0.23 s; doc 17/17 as live). Both: Mac kernel tests 621/0, GCC 13 ok. Rebase onto main first.
-- Then standoffs (Boolean 1-2 236-315 / live 27, Revolve 2 207/29; Mac release common 84 ms: brep curve2 eval 60 %).
-- Then DRAFT KNOT FIT (Draft is bool's: shell.cpp op_draft_parting_curve): the far rail still keeps 78 knots: its
-  ruling direction N x N' swings near the parting curve's inflection (interpolation error 290/52/26/13 um at
-  16/32/64/128 samples; not projection noise: the edge's pcurve gives the same). A fit with few knots (knots where
-  the rail bends, e.g. adaptive spans) would speed Draft, Shell 1 (BRepCheck + CheckerSI on offset faces, ~2/3 of its
-  107 ms Mac release) and Split 3 again. Shell case: vibex7 ~/tmp/bool/pl/shd (SHELL_CORPUS replay
-  shell::shell_corpus_probe); Mac sample ~/noshape-host/bool-keep/sample-shl.txt.
+## SPEED (lead 11-29 00:00: land fc5ac55ede, gate de85093cdd + 57037c6012 -> land, standoffs, then the knot fit)
+- QUEUED 0b96f660 (fc5ac55ede: gamma Boolean 2 fuse 1.2 -> 0.7 s; gate 23:16 clean, knurls 5/5 0).
+- GATING (chain-spd4.sh, systemd bool-chain-spd4, since 23:24): 75d78e58e8 = de85093cdd (unify's second cylinder-group
+  pass checks changed faces only on our Boolean's checked result: gamma unify 1.10 -> 0.96 s) + 57037c6012
+  (parting-line draft rails RemoveKnot 1e-7: Split 3 0.8 -> 0.3 s, Drafts 0.4 -> 0.3 s). Mac kernel 621/0, GCC 13 ok.
+- NEXT GATE: branch bool-spd5 (on bool-spd4) de518b1d84 standoffs: usd_volume_change drops face pairs USD only
+  joined edges along (same_region: same surface + location, each one's edges the other's or along them), and the
+  change's bounds use a 1 % volume (BRepGProp eps 1e-2, x0.98) instead of every face's exact integral: Boolean 1
+  usd.check 84 -> 26 ms (feature 248 -> 169 ms), Boolean 2 135 -> 72 ms; doc 32/32. Mac kernel 622/0, GCC 13 ok.
+- Standoffs left: brep (our Boolean) 90-145 ms dev per Boolean / Revolve 2 (Mac release common 84 ms), spread over
+  intervals_on, classification (inside_with / ray_state), face_pair, arrange::regions: no single hot spot.
+- DRAFT KNOT FIT: tried, doesn't pay. Far rail by GeomAPI_PointsToBSpline on the same parameters: degree <= 8 at 1e-5
+  23 knots but degree 8 (Draft 1 236 -> 540 ms); cubic 108 knots at 1e-5, 324 at 1e-6 (vs 78 now): the rail really
+  bends (N x N' at the inflection). Left as is (RemoveKnot). Near rail 16 knots.
 - Gamma left (~1.6 s vs 327 ms): unify ~0.95 s spread (OCCT USD 340 ms for 4 merges, group rounds/copies, shells_valid);
   inputs-based UnifyScope doesn't pay (7 of 24 inputs have merges, the fuse changes half of the rest); slit fill's OCCT
   fuse 150 ms (ours declines "a piece's point on another solid's face": brep work). Notes /root/bool-scratch/speed-notes.md.
