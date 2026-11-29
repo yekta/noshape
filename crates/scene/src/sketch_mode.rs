@@ -15478,6 +15478,23 @@ mod tests {
         assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })), "{kinds:?}");
     }
 
+    /// qa uipver-1129 sketch-used-select-equal-circle s27, ours' own arc (its tangent dips 0.43°): the click at (0, 39) is
+    /// 0.73 mm off the tangent and 1.04 mm off level; live takes TANGENT + VERTICAL with the origin, no HORIZONTAL.
+    #[test]
+    fn a_line_from_an_arcs_end_clicked_nearer_its_tangent_than_level_stays_tangent() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        let px = 0.275365e-3;
+        (ed.world_per_px, ed.screen_map) = (px, Some((DVec2::ZERO, v(px, 0.0), v(0.0, -px))));
+        let (c, end) = (v(0.0402358, 0.0299041), v(0.040159, 0.0400379));
+        let arc = d.sketch.add_arc(c, c + v(end.distance(c), 0.0), end);
+        click(&mut ed, &mut d, end);
+        click(&mut ed, &mut d, v(0.0, 0.039));
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Tangent { a, b } if *a == arc || *b == arc)), "{kinds:?}");
+        assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { .. })), "{kinds:?}");
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })), "{kinds:?}");
+    }
+
     /// Live 1716: one Flow glyph, on the spline, two-thirds along it from
     /// the line it flows into.
     #[test]

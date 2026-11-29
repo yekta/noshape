@@ -635,11 +635,15 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                             }
                         }
                         k if k.is_circular() || k.is_spline() || k.is_elliptical() => {
-                            if near(ang, dir.y.atan2(dir.x)) {
+                            let tangent = near(ang, dir.y.atan2(dir.x));
+                            if tangent {
                                 push(&mut out, InferenceKind::Tangent, proj_on(dir), Some(e.id), Some(a), vec![AutoConstraint::TangentTo(e.id)], 2);
-                                // Ending in line with a woken point takes both, as a horizontal line does; the nearer
-                                // of the two wins (live sketch-used-select-equal-circle s27: TANGENT + VERTICAL with
-                                // the origin, the pointer 1.2 px off the tangent, 2 px off the horizontal).
+                            }
+                            // Ending in line with a woken point takes both, as a horizontal line does, within a point's
+                            // reach of the pointer even past the direction's reach; the nearer of the two wins (live
+                            // sketch-used-select-equal-circle s27: TANGENT + VERTICAL with the origin, the pointer
+                            // 1.2 px off the tangent, 2 px off the horizontal).
+                            {
                                 let ahead = |q: DVec2| seen(q - cursor) <= r && (q - a).dot(d) > 0.0;
                                 if let Some((_, vp, vpos)) = best_v.filter(|b| dir.x.abs() > 1e-6 && Some(b.1) != ctx.anchor_point)
                                     && let q = a + dir * ((vpos.x - a.x) / dir.x)
@@ -653,7 +657,8 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                                 {
                                     push(&mut out, InferenceKind::AlignHorizontal, q, Some(hp), Some(hpos), vec![AutoConstraint::TangentTo(e.id), AutoConstraint::HorizontalWith(hp)], 1);
                                 }
-                            } else if k.is_circular() {
+                            }
+                            if !tangent && k.is_circular() {
                                 let perp = dir.perp();
                                 if near(ang, perp.y.atan2(perp.x)) {
                                     push(&mut out, InferenceKind::Perpendicular, proj_on(perp), Some(e.id), Some(a), vec![], 6);
