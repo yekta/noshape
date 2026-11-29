@@ -1,0 +1,103 @@
+{
+ "name": "asm26-replicate-row-menu",
+ "about": "pin-block-holes: Replicate \u2713; right-click the Replicate 1 row: its menu; Escape. Live: the Replicate 1 row menu: Rename, Edit\u2026, Hide, Hide other instances, Hide all instances, Isolate\u2026, Make transparent\u2026, Suppress, Dynamic suppression, Dissolve Replicate 1, Add comment, Zoom to selection, Add selection to folder\u2026, Expand, Collapse, Delete.",
+ "area": "assembly",
+ "source": "live batch 26 (lead 11-29: a maker's first assembly)",
+ "start": "pin-block-holes",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replicate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     60,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Parts to find match in"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     30,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Replicate 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "after-escape"
+  }
+ ]
+}

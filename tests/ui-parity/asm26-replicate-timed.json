@@ -1,0 +1,94 @@
+{
+ "name": "asm26-replicate-timed",
+ "about": "pin-block-holes: Replicate the mated pin, Parts to find match in = the block, \u2713 (timed): instance list and mate list after (rows, folder?). Live: Replicate \u2713 (252 ms) adds a 'Replicate 1' row in the instance list (above Mate features); the new pins are inside it (no Part 2 <2> row at the top level); the Replicate 1 row tooltip 'Replicate 1'.",
+ "area": "assembly",
+ "source": "live batch 26 (lead 11-29: a maker's first assembly)",
+ "start": "pin-block-holes",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replicate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     60,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Parts to find match in"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     30,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "replicated"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Replicate 1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "row-hover"
+  }
+ ]
+}

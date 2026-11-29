@@ -1,0 +1,111 @@
+{
+ "name": "asm26-fastened-infer-hole",
+ "about": "pin-block-apart: Fastened: hover the pin's top circular edge (65,0,30) (inferred centre), click; hover the hole's top edge (5,0,20), click: the pin drops into the hole?; \u2713 (timed). Live: picking the pin's top circular edge then the hole's top edge moves the pin by (-60, 0, -10): its top centre lands on the hole's top centre and the pin sits down in the hole (z -10..20); \u2713 291 ms; mate Fastened 1 OK.",
+ "area": "assembly",
+ "source": "live batch 26 (lead 11-29: a maker's first assembly)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     65,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover-pin-edge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     65,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover-hole-edge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "preview"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "fastened"
+  }
+ ]
+}

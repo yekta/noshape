@@ -1,0 +1,117 @@
+{
+ "name": "asm26-flow-insert-parts",
+ "about": "doc-versions: Assembly 1, I, Part 1 row (follows the pointer), \u2713 (stays at its Part Studio spot, fixed?); I, Part 2 row, \u2713: instance list and mate list. Live: the Part 1 row adds Part 1 <1> (selected, pending); \u2713 keeps it; the second Insert adds Part 2 <1> the same way; hovering the Part 1 <1> row shows the tooltip 'Part 1 <1>'.",
+ "area": "assembly",
+ "source": "live batch 26 (lead 11-29: a maker's first assembly)",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Assembly 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "p1-pending"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "p1"
+  },
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "p2-pending"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "p2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Part 1 <1>"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "p1-row-hover"
+  }
+ ]
+}

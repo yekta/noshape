@@ -1,0 +1,71 @@
+{
+ "name": "asm26-flow-insert-studio",
+ "about": "doc-versions: open Assembly 1 (timed), I (timed): the Insert dialog; click the Part Studio 1 row (pending), \u2713 (timed): what is inserted (one instance or one per part), fixed?. Live: the Assembly 1 tab opens (first change 52 ms, settle 1868 ms) with only 'Mate features (0)'; I opens Insert (174 / 731 ms); clicking the Part Studio 1 row adds one instance per part, Part 1 <1> and Part 2 <1>, both selected while pending; \u2713 (167 ms) keeps them at their Part Studio spots.",
+ "area": "assembly",
+ "source": "live batch 26 (lead 11-29: a maker's first assembly)",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Assembly 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "asm-open"
+  },
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "insert-dlg"
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "pending"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "inserted"
+  }
+ ]
+}

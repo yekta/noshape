@@ -1,0 +1,84 @@
+{
+ "name": "asm26-group-row-menu",
+ "about": "two-blocks: Group of both, \u2713; hover and right-click the Group 1 row: tooltip and menu; Escape. Live: the Group 1 row tooltip 'Group 1 (Hidden)'; its menu: Rename, Edit\u2026, Show, Hide instances, Show all mates, Isolate\u2026, Make transparent\u2026, Suppress, Dynamic suppression, Add comment, Add selection to folder\u2026, Delete.",
+ "area": "assembly",
+ "source": "live batch 26 (lead 11-29: a maker's first assembly)",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Group"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Group 1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "row-hover"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Group 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}

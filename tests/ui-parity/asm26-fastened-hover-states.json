@@ -1,0 +1,113 @@
+{
+ "name": "asm26-fastened-hover-states",
+ "about": "pin-block-apart: Fastened open, nothing picked: hover the pin's side, its top face, its top edge, the hole's wall, the block's top face: the inferred points shown each time (held hovers); Escape. Live: hovering with nothing picked never moves anything; the Fastened 1 row stays in error throughout; Escape closes the dialog and removes the row (Mate features (0)).",
+ "area": "assembly",
+ "source": "live batch 26 (lead 11-29: a maker's first assembly)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     63.54,
+     -3.54,
+     15
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "pin-side"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     61,
+     1,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "pin-top"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     65,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "pin-edge"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -3.54,
+     3.54,
+     18
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hole-wall"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "block-top"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}
