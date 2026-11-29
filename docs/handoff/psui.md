@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-29 01:3x UTC (3eb2766e landed; its follow-ups queued). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-29 02:2x UTC (28930f37 queued; drag16 fixes uncommitted, runs going). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,18 +35,36 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 01:3x (start here)
-- 3eb2766e LANDED 01:3x (main 80642d1691): 562fa48a's Windows Ctrl+click + cube P0 fixes, FL fixes, Unsuppressed,
-  matrix, origin hover + selection, hidden ghost, pick looks, PS origin FEATURE, menu keyboard focus.
-- QUEUED 01:3x (rebased with `--onto origin/main 3eb2766eb8`: the branch kept the pre-queue SHAs): measure of a sketch
-  pick + model picks (model-core measure::measure_with; sketch.rs update_sketch_mixed_measure, cached), menus.rs
-  model_picks() = selection + the sketch's model_selection (a model pick in a sketch sits in ed.model_selection in the
-  app), related_features lights model picks' and dim picks' features, text geometry "other", Section view's prompt kept
-  until the next dialog click, two TICKETS cleanups (union-merge copies).
+## STATE 11-29 02:2x (start here)
+- 3eb2766e LANDED 01:3x (main 80642d1691; in the 05:00 RC run on e0b64ec64d, CI on all 3 OSes). Windows: 21:22 main run
+  had part-studio-ui green on Win+mac (Ctrl+click test ok); only core's conic round failed (now a known gap).
+- 28930f37 QUEUED 01:4x (10 commits): measure_with sketch+model picks, model_picks(), related rows, text geometry,
+  Section prompt, a cfg(test) fix (the rebase had put measure helpers between `#[cfg(test)]` and `mod ui_tests`), TICKETS
+  dup cleanups. qa told (02:0x) to rerun 3eb2766e's rows now and 28930f37's when it lands. Lead not told (past 200k).
+- UNCOMMITTED IN WORKTREE (drag16 work; commit once ps159 + d16b are green):
+  (1) held sketch drag state: UiState.sketch_press_data (taken at the first ToolDrag, cleared at ToolUp), ui_sketch_state
+  reads it while ed.geometry_dragging() (live: geometry changes on release only). Test sketch_ui_tests
+  a_held_drag_reads_the_sketch_as_pressed_until_the_release: Mac ps158 46/46 + clippy clean.
+  (2) mod.rs start_feature: when no field takes the selection, a parts field takes the selected entities' owning bodies
+  (live drag16-ps-transform-*: face selected → Transform Entities "Part 1"). Test ps_audit_feel_tests
+  a_selected_face_preselects_its_part_in_transform.
+  (3) crates/app ui_script.rs ours_step: `ours_from` / `ours_to` beside `ours_on` (README noted); drag16-ps-box-* and
+  -transform-* got `ours_from`/`ours_to` world points: live's graphics area is x 627..1919 (centre px 1272.9, 518.9 from
+  the transform take's face click at (1363,482)), ours 246..1919, same 0.275365 mm/px, so px aims elsewhere.
+  Runs: Mac ps159 (/root/psui-scratch/resp/ps159.log: clippy + ps_audit preselect a_held_drag transform dialogs::),
+  vibe2 replay d16b (/root/psui-scratch/resp/d16b.log; states in vibe2 ~/tmp/psui/d16b; first run d16: 6/35, 389/579).
+- drag16 findings (first run): sketch held states (fix 1). Released diffs for skasm (file in TICKETS): 3 point arc
+  end drag with ends+centre on the x axis collapses the arc to one point (P1; live: end slides on the axis, other end
+  mirrors, centre stays); arc centre dragged off the axis: ours collapses, live nothing moves; rectangle far corner:
+  ours moves the opposite corner too (live keeps it) and lists its 4 lines in another order; Ø-dimensioned circle
+  dragged by its rim: ours doesn't move (live moves, Ø kept); 30-long line end drag 1.7 mm off live. Assembly: mate
+  preview doesn't move Part 2 at the 2nd pick (existing ASM-MATE-FIRST-PICK-MOVES, skasm); free drag 0.892× and
+  Revolute angle differ ONLY from the start view (live two-blocks fit 0.072559 mm/px, target (36.83,25.49,6.34), its
+  narrower graphics area; ours 0.064755): give drag16-asm-* `ours_to` world points (assembly targets accept "world";
+  grab + r*dx*mmpp_live + u*(-dy)*mmpp_live, r=(0.866,0.5,0), u=(-0.25,0.433,0.866)). sk-dimension-text's diff is
+  live's import toast (ignore). Then score, commit, land, file skasm rows, report (≤5 lines).
 - CONFIG-SWITCH-UNDO-STEP waits on live (REQUESTS "psui 11-29 00:2x": what Undo does after a switch; ours' config pick is
   view state, config_panel.rs set_config_value). Batch 15 speed is qa's (spd15 probe no gaps; 5-rep run 02:05).
-- Origin selection (lead's item) landed in 3eb2766e. Next: live's "Depth batch 16" (behaviours.md, drags held/released,
-  35 takes drag16-*): replay them and file/fix the gaps.
 - After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
   sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
   the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related;
