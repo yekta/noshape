@@ -1,0 +1,82 @@
+{
+ "name": "feat19-extrude-remove-wrong-way-ok",
+ "about": "hole-sketch: Extrude of the circle, Remove, Blind 25 upward (misses the box), \u2713, the row hovered (wording). Live: Extrude 2 commits OK (no error) though it removes nothing; Part 1 unchanged.",
+ "area": "part-studio",
+ "source": "live batch 19 (lead 11-29: the feature dialogs makers use most)",
+ "start": "hole-sketch",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Remove"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "up"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "row-hover"
+  }
+ ]
+}

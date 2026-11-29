@@ -1,0 +1,112 @@
+{
+ "name": "feat19-extrude-through-all-new",
+ "about": "sm-sketch (no parts): Extrude New of the region, end type Blind \u2192 Through all (what a New extrude through all of nothing shows), then Up to face with no face, then back to Blind, \u2713",
+ "area": "part-studio",
+ "source": "live batch 19 (lead 11-29: the feature dialogs makers use most)",
+ "start": "sm-sketch",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     30,
+     20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Blind",
+    "pick": "Through all"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "thru"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Through all",
+    "pick": "Up to face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "utf"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Up to face",
+    "pick": "Blind"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "blind"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}
