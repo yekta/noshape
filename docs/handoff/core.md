@@ -1,22 +1,21 @@
 # Core modelling (agent "core"): current state
-TOP (11-29 18:5x UTC, lead 18:3x): two lands queued:
- - f43 copy fix + T2 + P3 row FILLET-RETRY-DAMAGE-T1: QUEUED d771f0b1 (lead told).
- - Square corner f51824bf19 (top of core-sfa; fillet_square_corner's vertex_at takes the nearest vertex; T1 blend::
-   a_square_corner_fillet_of_a_short_edge_is_valid): A/B clean (only hgr-riser-weldment f49: two sheet-metal parts swap
-   our index order, same counts, valid, 52/52 both), Mac 624/0. Lands by itself: unit core-land-sqc-1823 waits for f43
-   on origin/main, rebases, land.sh (log core-scratch/sfa/land-sqc.log; "REBASE FAILED" = do it by hand). KEEP core-sfa
-   CLEAN (no uncommitted edits) until that log ends in EXIT.
- NOW: SUITE-IMPELLER-FILLET3 (P1 row): no longer order-dependent: the impeller alone is also 27/48 (Fillet 3 34/93/60 vs
-   live 34/95/62), twice. blend's f6274d94 (11-17) had 95/62 via the kept_along marks (front circle's 3 arcs, blend_
-   section.rs ~2076/2116: mark_kept_edges then unify_same_domain/merge_on_surfaces/join_edges_at); likely the unify
-   joins them again. Live: live/blend/q-imp-f3 (summary.txt). Probe running: unit core-kd-1840 (TMPDBG prints,
-   core-scratch/kd-dbg.patch: marked count, edges before/after unify, merge, join; out core-scratch/kd.out, vibex9
-   ~/tmp/core/f3/kd.txt, KDDONE). Apply that patch in core-uip3 for further probes (not core-sfa). core-uip3 has both
-   kernel patches applied uncommitted (git checkout features.cpp before reuse).
+TOP (11-29 21:4x UTC, lead 21:4x): lands: f43 (d771f0b1) and square corner (32b6b07c) QUEUED (lead told).
+ NOW: SUITE-IMPELLER-FILLET3 (Fillet 3 34/93/60 vs live 34/95/62). CAUSE FOUND: after the Booleans our bevel's x 5 edge
+   is split exactly as live's (0.1885 = Jf5, 0.5596 = Jf1, vertex (5, +-0.528, -43.621) = Jfk/Jfo); unify_same_domain
+   (blend_section.rs ~2122, 113 -> 99 edges) joins them. Both edges lie between two of the run-on TOOL's faces (names
+   Split{Face{feature: this, role: Generated}}: its pieces on the extended bevel / x 5 plane copies), not body faces.
+   Not the cause: merge_on_surfaces' freed vertices (keeping all: suite A/B identical, impeller unchanged; dropped).
+   Tried: mark_kept_edges on tool|tool edges -> 112 edges (edge mark blocks the face merges). WIP: new kernel
+   k::mark_kept_ends (ffi mark_kept_edges gains `edge: bool`; common.cpp) marking only ends of edges between two
+   Generated tool faces when refaced > joined_refaced. Probe unit core-kd8-2132 (core-uip3, out core-scratch/kd8.out,
+   KDDONE): want 34/95/62. WIP patch core-scratch/f3-ends-wip.patch (= core-uip3 diff: ALSO has the dropped
+   merge_on_surfaces change in boolean.cpp + its T1 blend::merged_pieces_of_a_face_keep_their_vertices, and TMPDBG
+   prints / tmpdbg_bevel: strip all of those). If 95/62: T1 (synthetic run-on), suite A/B vs vibex9
+   ~/tmp/core/full-isqc.sum (normalise: custom hashes, "reopened and regenerated" tails), Mac kernel tests, land.
  THEN: Halter #29 "Fillet Stevenrohr zum Halter" is core's now (blend parked): blend.md "Halter (P0, impeller f29...)"
-   (next there: f26's bevel foot at 0.21 mm tolerance), worktree blend-halter3 "wip: halter on main"; my own corner WIP
-   core-scratch/imp/crease-turn-wip3.patch + corner-notes.md. BSURF resumes when live's 13:31 capture lands.
- Cleanups: vibex9 ~/tmp/core/imp4 (f43 dump, keep until d771f0b1 lands), ~/tmp/core/f3.
+   (next there: f26's bevel foot at 0.21 mm tolerance), worktree blend-halter3 "wip: halter on main" (12 files, ~750
+   lines); my corner WIP core-scratch/imp/crease-turn-wip3.patch + corner-notes.md. BSURF resumes on live's capture.
+ Cleanups: vibex9 ~/tmp/core/imp4 (after d771f0b1 lands), ~/tmp/core/f3, full-imerge.*.
 NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
  2 Loft core-lmt 1fed70d890 + handoff QUEUED 40500685 (land-lmt3.log EXIT 0). After land: rm core-lmt + vibex7 dirs.
    Loft 3 residual LOFT-DIRECTION-MIDSIDE (TICKETS). Scratch core-scratch/ours-l3c.txt, td3.py.
