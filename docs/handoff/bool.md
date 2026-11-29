@@ -4,7 +4,7 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
-Updated 11-29 13:32 UTC. Hosts by load (DECISIONS 11-19): read
+Updated 11-29 13:41 UTC. Hosts by load (DECISIONS 11-19): read
 `ssh <h> cut -d" " -f1 /proc/loadavg` on vibex7 / vibex8 / vibe2 / vibex6 (crate tests only there); the Mac is back
 (lead 21:36: headless, ~/noshape-host only, 2 slots): builds + probes there (NOSHAPE_RB_HOST=mac from worktree
 bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates through ~/bin/slot, one per host, as systemd-run units
@@ -29,9 +29,8 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   Fix: the removed floor's wall-end faces sit on NEW planes (owner was 0): owner now also by a removed face's plane
   (non-part faces only), so as_one merges them (face of 7 from 3 loops), crossings 5-7-18/19 at x +-10.166 / +-29.834,
   y 15.571; a rim's corner on a part face's edge is skipped, not a fail. Also (1) old-corner ends, (2) both-end
-  orientation, from wip9. Probes stripped (WIP + probes stays in bool-rib uncommitted). RUNNING 13:2x: GCC 13 vibex9
-  (/root/bool-scratch/gcc13-stage2b.out, rc=0 wanted) + Mac kernel (/root/bool-scratch/mac-stage2b-k.out, 622/0
-  wanted). NEXT: after stage 2's gate + knurls, gate bd9c4c8fab (gate-chain-own.sh, one gate at a time), knurls, land.
+  orientation, from wip9. Probes stripped (WIP + probes stays in bool-rib uncommitted). GCC 13 vibex9 OK (target
+  deleted); Mac kernel from bool-spd3 OK (all 622/0 + small binaries). Stage 2 gate still replaying at 13:41. NEXT: after stage 2's gate + knurls, gate bd9c4c8fab (gate-chain-own.sh, one gate at a time), knurls, land.
 - STAGE 3 (Shell 5, case 4): corner at (29.83, 15.57, -20) faces 12/37/38 "offsets don't meet"; slabs fuse 9.6 s OCCT.
   Input = our Part 2 after Shell 3 (175798.206 / 49), 3 mm, removed (a) 1475.65 mm2 slope and (b) 282.84 mm2 corner.
   With 2b: by_quadrics stops at that corner (planes 12, 38 and the hole ring's cylinder 37): a 5 mm wall shelled by
