@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-29 02:2x UTC (28930f37 queued; drag16 fixes uncommitted, runs going). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-29 04:4x UTC (drag16 + config undo + s4c queued). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,10 +35,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 03:5x (start here)
-- drag16 QUEUED 03:0x as 238264f2 (not landed at 03:5x; qa-dep16b reruns it once green). Committed after it, NOT queued
-  (land next, read diff --stat, grep TICKETS for union duplicates): TICKETS union cleanup + UIP-ASM-INSTANCE-ORDER tick;
-  834c6939c9 config undo; c0157db45c PS matrix origin cell. The handoff goes last.
+## STATE 11-29 04:4x (start here)
+- drag16 QUEUED 03:0x as 238264f2 (still pending at 04:4x; qa-dep16b reruns it once green). Stacked on it and QUEUED
+  04:4x: TICKETS union cleanup + UIP-ASM-INSTANCE-ORDER tick; 834c6939c9 config undo; c0157db45c PS matrix origin cell;
+  2a83193c6e s4c glyph square; this handoff. After they land with new SHAs: rebase --onto origin/main.
 - CONFIG-SWITCH-UNDO-STEP DONE (834c6939c9, Mac ps162 green: clippy, part-studio-ui/app-core/drawing-ui filters):
   DocModel client_steps stack (push_client_change, ClientChange::Config, DocEvent::ConfigShown), config_panel.rs
   switch_config / show_config; os_select binds Undo/Redo keys to NoAction in "OsSelect"; test
@@ -46,17 +46,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
   config-undo-switch-a/-b queued by live as 0774bbfc: replay them once on main.
 - PS matrix: origin picked in Plane's field = ✗ (red, core's PLANE-PICKED-VERTEX-RED; ps160: hovered #ffc685, selected
   #ffa90a ≈ live). 103 =, 0 ?, 3 ✗. PS probe deleted.
-- ASSEMBLY 4 CELLS (live asm-matrix-recheck-1128; ours = Mac ps161, resp/ps161.log):
-  s1f = (ours re-lit in the first frames after release, 723 warm px; existing test). s4c FIXED UNCOMMITTED:
-  asm_scene MateGlyphLit {No, Hovered, Selected, SelectedHovered}, square rim #d8d7c1 selected / #e2ce8a sel+hovered
-  (assembly_view.rs hl match); test a_selected_mates_glyph_hovered_warms_its_squares_rim; Mac ps163 RUNNING
-  (resp/ps163.log; script resp/ps163.sh). If green: `python3 /root/psui-scratch/asm-matrix-edit.py` (from the worktree;
-  matrix 94 =, 2 ✗), tick s1f/s4c in TICKETS ASM-PICK-LOOKS-1128, commit "psui: a selected mate's glyph square ...".
-  If the count assert fails, read the printed counts (live 92/0/0/102) and adjust the rim width, not the bound.
-  s7e2 and origin-field-hovered stay ✗: one rule (a top-level part under the hover in a mate dialog lightens whole,
-  #6088b8 -> #78a0c8, picked fill -> #88b8d0) vs mc-infer-1122 (keeps yellow; assembly_feel_tests ~1088). Asked live:
-  REQUESTS "psui 11-29 03:1x" + add-on 03:5x (origin before/after picks). Don't change until answered. Live's ~400 px
-  warm/blue "pointer mark" = the mate dialog cursor.
+- ASSEMBLY 4 CELLS (live asm-matrix-recheck-1128; read raw/an-rr.json + the PNGs by script): s1f = (no change);
+  s4c FIXED 2a83193c6e: the square behind a selected mate's glyph is opaque #d8d7c1, #e2ce8a selected+hovered (live's
+  colour fills the square between glyph and edge; NOT a rim: a 1 px AA rim blends into the yellow at ~#e2ce8a). Test
+  a_selected_mates_glyph_hovered_warms_its_square counts 13-15.5 px in the glyph's plane (lead: near-zero other colour
+  kept, never relative). Mac ps167 green. Matrix 94 =, 2 ✗.
+  s7e2 and origin-field-hovered stay ✗ (lead 04:3x: read the recheck first; done): recheck (3) whole-part fill turns
+  #88b8d0 on re-hover vs mc-infer-1122 picked-asm (face-only fill, keeps yellow; assembly_feel_tests ~1088, qa-verified);
+  (4) origin: Part 1 (corner at the origin) lightens whole, ours lights the origin. Exact takes are in REQUESTS
+  "psui 11-29 03:1x" + add-on 03:5x (files live/psui/asm-rehover-pick-1129/). Don't change until answered.
 - After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
   sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
   the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related;
