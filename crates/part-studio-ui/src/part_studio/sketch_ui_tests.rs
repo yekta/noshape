@@ -4218,9 +4218,9 @@ fn bend_line_advances_and_a_full_one_replaces_and_advances_again(cx: &mut TestAp
 }
 
 /// The printable knurl (the user's custom feature, tests/fs/knurl_b94.fs): Start and end edges (MaxNumberOfPicks
-/// 2) keeps the focus after one edge and jumps over its six controls to Targets after the second. Rule 6: after a
-/// chip's ×, refilling to two doesn't advance; once the user clicked Targets and back, the next pick (a full field:
-/// the oldest goes) advances again. A third edge into the full field drops the oldest (rule 4).
+/// 2) keeps the focus after one edge and jumps over its six controls to Targets after the second. A chip's × gives
+/// the field the focus (rule 6) and refilling it to two advances again (live feat19-followup-1129). A third edge into
+/// the full field drops the oldest (rule 4).
 #[gpui::test]
 fn knurl_edges_take_two_then_targets_and_rearm_after_a_removal(cx: &mut TestAppContext) {
     let (_, view) = part_studio(cx, "advance-knurl");
@@ -4238,16 +4238,11 @@ fn knurl_edges_take_two_then_targets_and_rearm_after_a_removal(cx: &mut TestAppC
     pick(cx, &d, P[2].clone());
     assert_eq!(picks(cx, &d, "edges"), vec![P[1].clone(), P[2].clone()]);
     assert_eq!(active(cx, &d).as_deref(), Some("targets"));
-    // × on the first chip (Targets active): Start and end edges takes the focus; refilled, it stays.
+    // × on the first chip (Targets active): Start and end edges takes the focus; refilled, it advances.
     cx.update(|cx| d.update(cx, |d, _| d.remove_picks("edges", &[0])));
     assert_eq!(active(cx, &d).as_deref(), Some("edges"));
     pick(cx, &d, P[0].clone());
-    assert_eq!(active(cx, &d).as_deref(), Some("edges"), "after a removal the refill doesn't advance");
-    // Leave and come back: re-armed.
-    focus(cx, &d, "targets");
-    focus(cx, &d, "edges");
-    pick(cx, &d, P[1].clone());
-    assert_eq!(active(cx, &d).as_deref(), Some("targets"));
+    assert_eq!(active(cx, &d).as_deref(), Some("targets"), "after a chip's × the refill advances");
 }
 
 /// Revolve's angle handle snaps as live (psb 10-24 rev, 1 px steps: 45 → 47.5365 → 50 → 52.2405 → 52.8758 → 55 →
@@ -9385,11 +9380,6 @@ fn remove_extrude_result(cx: &mut TestAppContext, name: &str, settle: bool, pick
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
     draw(cx, window);
     let faces = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the block").face_refs.len());
-    // A tool that misses keeps the dialog open with its note (live remove-ok-1127).
-    if cx.update(|cx| view.read(cx).edit.is_some()) {
-        let note = cx.update(|cx| view.read(cx).message.clone()).map(|(s, m)| (s, Some(m)));
-        return (flipped, faces(cx), note);
-    }
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
     let faces = faces(cx);
     let state = cx.update(|cx| {
@@ -9426,10 +9416,11 @@ fn a_flipped_remove_extrude_points_away_from_the_block(cx: &mut TestAppContext) 
     assert!(!remove_extrude_faces(cx, "rm-flip", true, &[remove, flip]).0, "the user's flip after Remove's");
 }
 
-/// Live (REQUESTS 2979, remove-ok-1127): Remove, Through all or Blind 10 mm, then one flip: the tool stands above the
-/// block and cuts nothing; ✓ keeps the dialog open with the note "Selected tools and targets do not intersect.".
+/// Live (feat19-followup-1129 remove-miss; REQUESTS 2979): Remove, Through all or Blind 10 mm, then one flip: the tool
+/// stands above the block and cuts nothing; ✓ commits it at once, the note "Selected tools and targets do not
+/// intersect." gone with the dialog.
 #[gpui::test]
-fn a_flipped_remove_extrude_missing_the_block_stays_open_on_its_note(cx: &mut TestAppContext) {
+fn a_flipped_remove_extrude_missing_the_block_commits_on_ok(cx: &mut TestAppContext) {
     use noshape_model::display::FeatureStatus;
     use noshape_model::params::ParamValue;
     let remove = ("operationType", ParamValue::Enum("REMOVE".into()));
@@ -9437,7 +9428,7 @@ fn a_flipped_remove_extrude_missing_the_block_stays_open_on_its_note(cx: &mut Te
     let info = Some((FeatureStatus::Info, Some("Selected tools and targets do not intersect.".to_string())));
     for (name, bound) in [("rm-flip-through", ("endBound", ParamValue::Enum("THROUGH_ALL".into()))), ("rm-flip-blind", ("depth", ParamValue::Expr(noshape_units::ExprValue::new("10 mm"))))] {
         let (flipped, faces, state) = remove_extrude_result(cx, name, true, &[remove.clone(), bound, flip.clone()]);
-        assert_eq!((flipped, faces, state), (false, 6, info.clone()), "{name}: (flipped, the block's faces, the open dialog's note)");
+        assert_eq!((flipped, faces, state), (false, 6, info.clone()), "{name}: (flipped, the block's faces, the feature's info)");
     }
 }
 

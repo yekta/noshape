@@ -1343,8 +1343,8 @@ impl FeatureDialog {
     }
 
     /// A chip's ×: its entries (`indices`, ascending) out of the field `path`, which becomes the active one, even
-    /// with another active, and doesn't advance on its refill until the user leaves it and clicks back in (live
-    /// auto-advance rule 6). The caller notifies the change.
+    /// with another active (live auto-advance rule 6); refilled to its limit, it advances again (live
+    /// feat19-followup-1129: Revolve axis → Merge scope, One vertex → Last face). The caller notifies the change.
     pub fn remove_picks(&mut self, path: &str, indices: &[usize]) {
         self.user_set.insert(path.to_string());
         if let Some((vals, id)) = self.values_for_path_mut(path) {
@@ -1356,7 +1356,9 @@ impl FeatureDialog {
             }
         }
         self.active_query = Some(path.to_string());
-        self.advance_disarmed = Some(path.to_string());
+        if self.advance_disarmed.as_deref() == Some(path) {
+            self.advance_disarmed = None;
+        }
     }
 
     /// The user made `path` the active field (a click, Tab): coming to it from another field re-arms a disarmed
