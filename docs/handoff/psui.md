@@ -33,6 +33,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## STATE 11-29 21:0x (start here)
+- NO MAC until 2026-11-30 10:00 UTC (user via lead 11-29 22:0x): crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh.
+  asm26 replay queued after hist25 on vibex9 (resp/s26run.sh -> s26run.log, S26-DONE; takes staged in ~/tmp/psui/s26src).
 - QUEUED 77220d18 (63 commits): the hand-rebased re-land + ab71f76ac8 Section face pick (sec24 6/6, 39/39; Mac section
   15/15) + 2c9ca0bc90 batch 25 part 1: toolbar Undo/Redo in a feature dialog = the dialog's history (undo_redo_state, shared
   with ui_script's `undo`; undo_redo_actions buttons now marked button:Undo/Redo); rollback bar: drop_rollback (no roll with
