@@ -2884,6 +2884,32 @@ fn closing_the_insert_dialog_after_esc_leaves_no_redo(cx: &mut TestAppContext) {
     draw(cx, window);
 }
 
+/// Live asm26-flow-insert-parts s12-s14: a second Insert opens with Undo and Redo off though the first insert is there
+/// to undo; its first pick turns Undo on.
+#[gpui::test]
+fn a_new_insert_dialog_turns_undo_off_until_its_first_pick(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "insert-undo-off");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let id = instance(v, "Part 1 <1>", cx);
+            v.edit("Fix", cx, |a| {
+                if let Some(i) = a.instances.iter_mut().find(|i| i.id == id) {
+                    i.fixed = !i.fixed;
+                }
+            });
+            assert_eq!(v.history_state(cx), (true, false), "the edit to undo");
+            v.toggle_insert(w, cx);
+            assert_eq!(v.history_state(cx), (false, false), "both off in the new dialog");
+            let studio = v.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").unwrap().id;
+            let part = v.insert_part(studio, None, cx).unwrap();
+            v.start_placing(vec![part], cx);
+            assert_eq!(v.history_state(cx), (true, false), "the pick to undo");
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+}
+
 /// Live feel/mates.json insert_dialog (behaviours "Insert dialog: Escape and ✓ with inserted instances"): ✓ with one
 /// instance dropped and one still on the pointer keeps both; one Ctrl+Z takes the whole session's instances away.
 #[gpui::test]
@@ -5509,12 +5535,12 @@ fn an_edited_revolute_goes_home_into_its_limits(cx: &mut TestAppContext) {
     assert!(edit(Some(("-120", "110")), cx).abs() < 1e-6, "limits −120/110: home 0");
 }
 
-/// Live REST in asm-import-step-slider-pin-on-r4-fillet-ok and revolute-pin-in-r2-corner-ok s16: a new Slider's moving
-/// part reads at its preview once both connectors are picked on two free parts; onto a fixed part (ps125
-/// slider-offset-flip-ok s3) and a new Fastened's (fastened-top-to-spline-face-ok s15-16) it stays where it is stored
-/// until ✓.
+/// A new mate's moving part reads at its preview once both connectors are picked, as drawn (live's viewer reading:
+/// asm26-hinge-*, asm26-fastened-infer-*). Over REST (older recordings) a Slider's did on two free parts
+/// (asm-import-step-slider-pin-on-r4-fillet-ok s16); onto a fixed part (ps125 slider-offset-flip-ok s3) and a new
+/// Fastened's it stayed where it is stored until ✓: `restTransform` keeps that.
 #[gpui::test]
-fn a_new_sliders_preview_reads_in_the_state_a_fastened_does_not(cx: &mut TestAppContext) {
+fn a_new_mates_preview_reads_in_the_state_rest_kept_it_stored_onto_a_fixed_part(cx: &mut TestAppContext) {
     for (t, name, fix, reads_preview) in [(MateType::Slider, "mate-state-slider", false, true), (MateType::Slider, "mate-state-slider-fixed", true, false), (MateType::Fastened, "mate-state-fastened", false, false)] {
         let (window, view) = pattern_assembly(cx, name);
         if fix {
@@ -5553,6 +5579,48 @@ fn a_new_sliders_preview_reads_in_the_state_a_fastened_does_not(cx: &mut TestApp
         draw(cx, window);
         let placements = cx.update(|cx| format!("{:?}", view.read(cx).result.solved.placements));
         assert!(moved(cx), "{t:?} (fixed {fix}): the preview moves a part: {placements}");
-        assert_eq!(read(cx) != stored, reads_preview, "{t:?} (fixed {fix}): the state reads the preview");
+        let now = read(cx);
+        let drawn = |v: &serde_json::Value| v.as_array().map(|a| a.iter().map(|i| i["transform"].clone()).collect::<Vec<_>>());
+        assert_ne!(drawn(&now), drawn(&stored), "{t:?} (fixed {fix}): the state reads the preview");
+        let rest = now.as_array().is_some_and(|a| a.iter().any(|i| i.get("restTransform").is_some()));
+        assert_eq!(rest, !reads_preview, "{t:?} (fixed {fix}): REST kept it stored");
     }
+}
+
+/// Live asm26-group-row-menu (behaviours 27692 / 27696): Group 1's row menu, hidden (as made) and shown, less "Add
+/// comment": Hide instances after Show / Hide, Dynamic suppression after Suppress, no Expand / Collapse; Hide instances
+/// hides both members and an expression set to false suppresses the group.
+#[gpui::test]
+fn a_groups_row_menu_is_lives(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "group-menu");
+    let sep = "—";
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            let (block, pin) = (instance(v, "Part 1 <1>", cx), instance(v, "Part 2 <1>", cx));
+            v.selected.clear();
+            v.create_group(cx);
+            v.toggle_group_member(block, cx);
+            v.toggle_group_member(pin, cx);
+            v.accept_group(cx);
+            let g = v.assembly(cx).unwrap().groups[0].clone();
+            let tail = ["Isolate…", "Make transparent…", "Suppress", "Dynamic suppression ▸", sep, "Add selection to folder…", sep, "Delete"];
+            let hidden: Vec<String> = ["Rename", "Edit…", sep, "Show", "Hide instances", "Show all mates"].into_iter().chain(tail).map(String::from).collect();
+            assert_eq!(labels(&v.mate_menu(g.id, cx)), hidden, "hidden");
+            v.set_mates_hidden(vec![g.id], false, cx);
+            let shown: Vec<String> = ["Rename", "Edit…", sep, "Hide", "Hide instances", "Hide other mates", "Hide all mates"].into_iter().chain(tail).map(String::from).collect();
+            assert_eq!(labels(&v.mate_menu(g.id, cx)), shown, "shown");
+            v.set_hidden(g.instances.clone(), true, cx);
+            assert!(v.assembly(cx).unwrap().instances.iter().filter(|i| g.instances.contains(&i.id)).all(|i| i.hidden), "Hide instances");
+            v.set_dynamic_suppression(super::props::DynTarget::Mate(g.id), Some("1 > 2".into()), cx);
+        });
+    })
+    .unwrap();
+    cx.run_until_parked();
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let g = v.assembly(cx).unwrap().groups[0].clone();
+        assert_eq!(v.assembly(cx).unwrap().unsuppressed_if.get(&g.id).map(String::as_str), Some("1 > 2"), "the expression kept");
+        let menu = labels(&v.mate_menu(g.id, cx));
+        assert!(menu.windows(2).any(|w| w == ["Unsuppress", "Edit dynamic suppression ▸"]), "set: {menu:?}");
+    });
 }

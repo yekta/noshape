@@ -288,10 +288,10 @@ impl AssemblyView {
             let r = |x: f64| (x * 1e6).round() / 1e6;
             (0..4).flat_map(|row| (0..4).map(move |col| (row, col))).map(|(row, col)| r(m.col(col)[row] * if col == 3 && row < 3 { 1e3 } else { 1.0 })).collect::<Vec<f64>>()
         };
-        // Live reads them over REST: a new mate's preview shows there once both connectors are picked on two free
-        // instances (asm-import-step-slider-pin-on-r4-fillet-ok, revolute-pin-in-r2-corner-ok s16); onto a fixed one,
-        // and a Fastened's, only at ✓ (ps125: planar-offset-flip-ok, revolute-limits-values-ok s3, 16 more;
-        // fastened-top-to-spline-face-ok s15-16); an edited mate's isn't stored yet.
+        // As drawn (live's recorder reads the viewer since 11-28: asm26-hinge-*, fastened-infer-*). `restTransform` is
+        // what REST gave older recordings where it differs: a new mate's preview once both connectors are picked on two
+        // free instances (asm-import-step-slider-pin-on-r4-fillet-ok s16); onto a fixed one, and a Fastened's, only at
+        // ✓ (ps125: planar-offset-flip-ok, revolute-limits-values-ok s3, 16 more); an edited mate's isn't stored yet.
         let onto_fixed = |mate: Option<noshape_model::assembly::Mate>| mate.is_some_and(|m| [m.a.instance, m.b.instance].iter().any(|id| asm.instance(*id).is_some_and(|i| i.fixed)));
         let hidden = self
             .mate
@@ -300,7 +300,19 @@ impl AssemblyView {
             .map(|m| &m.opened_at);
         // What the open Insert dialog inserted is listed from the row's click, a second copy of a part too (live's
         // recorder reading the page: mistake-asm-import-step-insert-cancel s8, asm-insert-spline-part-ok s3 "Part 1 <2>").
-        let instances: Vec<Value> = asm.instances.iter().map(|i| json!({ "name": i.name, "fixed": i.fixed, "transform": transform(hidden.unwrap_or(&placed).get(&i.id).unwrap_or(&i.placement)) })).collect();
+        let instances: Vec<Value> = asm
+            .instances
+            .iter()
+            .map(|i| {
+                let drawn = transform(placed.get(&i.id).unwrap_or(&i.placement));
+                let rest = hidden.map(|h| transform(h.get(&i.id).unwrap_or(&i.placement))).filter(|r| *r != drawn);
+                let mut v = json!({ "name": i.name, "fixed": i.fixed, "transform": drawn });
+                if let Some(r) = rest {
+                    v["restTransform"] = json!(r);
+                }
+                v
+            })
+            .collect();
         // As live's REST gives them: the mateType enum ("PIN_SLOT") and the feature status ("OK"; a suppressed mate's
         // too, asm-mate-menu-suppress).
         // (The mate being edited is committed as it was: OK while its dialog is red, live mistake-asm-mate-one-connector s8.)

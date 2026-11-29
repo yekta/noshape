@@ -371,6 +371,11 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
         if let Some(b) = name.strip_prefix("tool:").and_then(|d| noshape_app_core::ui_script::bounds_of(&format!("button:{d}"))) {
             return Ok(b.center());
         }
+        // An assembly list row live's runner names as a feature (asm26-hinge-limits-edit s34 "Revolute 1", asm26-group-row-menu
+        // "Group 1"): ours names its mates, groups and patterns as mates, the rest as instances.
+        if let Some((row, b)) = name.strip_prefix("feature:").and_then(|f| ["mate:", "instance:"].into_iter().map(|k| format!("{k}{f}")).find_map(|r| noshape_app_core::ui_script::bounds_of(&r).map(|b| (r, b)))) {
+            return Ok(visible_center(b, noshape_app_core::ui_script::clip_of(&row)));
+        }
         // A list popup's row live's runner names as a list row that ours marks as a menu row (qa UIS-LIST-ROW-MENU-ROWS,
         // workflows-1123 03 s24 "Butt joint - Direction 1", 06 s24 "Large").
         if let Some(row) = name.strip_prefix("list_row:").map(|r| format!("menu:{r}"))

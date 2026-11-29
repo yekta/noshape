@@ -1558,7 +1558,7 @@ pub fn dynamically_suppressed(doc: &Document, asm: &Assembly) -> Assembly {
             }
         }
     }
-    // Patterns, relations and assembly mate connectors.
+    // Patterns, relations, assembly mate connectors and groups.
     for (id, e) in &asm.unsuppressed_if {
         if !is_false(Some(e)) {
             continue;
@@ -1569,6 +1569,8 @@ pub fn dynamically_suppressed(doc: &Document, asm: &Assembly) -> Assembly {
             r.suppressed = true;
         } else if let Some(c) = out.connectors.iter_mut().find(|c| c.id == *id) {
             c.suppressed = true;
+        } else if let Some(g) = out.groups.iter_mut().find(|g| g.id == *id) {
+            g.suppressed = true;
         }
     }
     out

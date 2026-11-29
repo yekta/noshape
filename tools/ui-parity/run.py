@@ -323,6 +323,36 @@ def forget_old_query_states(live):
     return live
 
 
+# Live's recorder reads an assembly's instances from the page in its recordings from live2 2026-11-28.5 on
+# (HANDOFF-live): the Instances list's rows (a collapsed Replicate's copies aren't, asm26-replicate-timed s10) and the
+# viewer's transforms (as drawn: a mate dialog's preview); before, all of them over REST. Ours gives the REST transform
+# as `restTransform` where it differs.
+PAGE_TRANSFORMS_SINCE = (2026, 11, 28, 5)
+
+
+def recorder_version(live):
+    m = re.search(r"live2 (\d+)-(\d+)-(\d+)\.(\d+)", str((live.get("app") or {}).get("recorder", "")))
+    return tuple(int(x) for x in m.groups()) if m else (0,)
+
+
+def transforms_as_read(live, ours):
+    """Ours' instance transforms as the take's recorder read them."""
+    page = recorder_version(live) >= PAGE_TRANSFORMS_SINCE
+    start = ours.get("start") if isinstance(ours.get("start"), dict) else {}
+    for st in [start.get("state", start)] + [s.get("state") for s in ours.get("steps") or []]:
+        asm = st.get("assembly") if isinstance(st, dict) else None
+        if not isinstance(asm, dict):
+            continue
+        for i in asm.get("instances") or []:
+            rest = i.pop("restTransform", None) if isinstance(i, dict) else None
+            if rest is not None and not page:
+                i["transform"] = rest
+        rows = {r.get("name") for r in ((st.get("features") or {}).get("rows") or []) if isinstance(r, dict)}
+        if page and rows and isinstance(asm.get("instances"), list):
+            asm["instances"] = [i for i in asm["instances"] if not isinstance(i, dict) or i.get("name") in rows]
+    return ours
+
+
 def same_position(path, k, a, b):
     """A drawing view's or annotation's sheet position (live2 11-12, sheet mm): equal within 2 mm, compared where both
     sides have one."""
@@ -2298,6 +2328,7 @@ def main():
         start = scenario.get("start")
         whole = isinstance(start, str) and any(k in STARTS.get(start, {}) for k in ("tabs", "page"))
         live_rec = forget_old_query_states(json.loads(live.read_text()))
+        transforms_as_read(live_rec, ours)
         # A live defect or a left-out cloud feature's effect (README "live_defects", "excluded"): live's states from
         # that step on aren't compared.
         defect = min((d["from_step"] for d in scenario.get("live_defects") or []), default=None)

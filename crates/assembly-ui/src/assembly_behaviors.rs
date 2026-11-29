@@ -2501,15 +2501,28 @@ impl AssemblyView {
                 }));
             }
         } else if let Some(g) = asm.groups.iter().find(|g| g.id == id) {
-            // A group shows / hides like a mate (live 1694).
+            // A group shows / hides like a mate, its instances on their own (live 1694, behaviours 27692 / 27696).
             m.push(MenuEntry::Sep);
+            let members = g.instances.clone();
+            let hide_instances = item("Hide instances", move |t, _, cx| t.set_hidden(members.clone(), true, cx));
             if g.hidden || !self.show_mates {
                 m.push(icon_item("Show", "eye", move |t, _, cx| t.set_mates_hidden(vec![id], false, cx)));
+                m.push(hide_instances);
                 m.push(item("Show all mates", |t, _, cx| t.show_all_mates(cx)));
             } else {
                 m.push(icon_item("Hide", "eye-off", move |t, _, cx| t.set_mates_hidden(vec![id], true, cx)));
+                m.push(hide_instances);
+                m.push(item("Hide other mates", move |t, _, cx| {
+                    t.edit("Hide other mates", cx, |a| a.hide_other_mates(&[id]));
+                    t.refresh_scene(false, cx);
+                }));
+                m.push(item("Hide all mates", |t, _, cx| {
+                    let ids: Vec<MateId> = t.assembly(cx).map(|a| a.mates.iter().map(|m| m.id).chain(a.groups.iter().map(|g| g.id)).collect()).unwrap_or_default();
+                    t.set_mates_hidden(ids, true, cx);
+                }));
             }
         }
+        let group = asm.groups.iter().any(|g| g.id == id);
         // Live 1723: a relation (Gear 1) has no indicator or children: Rename
         // · Edit… | Suppress | Add selection to folder… | Delete.
         let relation = asm.relations.iter().any(|r| r.id == id);
@@ -2531,10 +2544,10 @@ impl AssemblyView {
         match &mate {
             _ if np_editing => {}
             Some(mt) if mt.unsuppressed_if.is_some() => m.extend(AssemblyView::dynamic_suppression_entries(super::props::DynTarget::Mate(id), true)),
-            None if relation && asm.unsuppressed_if.contains_key(&id) => m.extend(AssemblyView::dynamic_suppression_entries(super::props::DynTarget::Mate(id), true)),
+            None if (relation || group) && asm.unsuppressed_if.contains_key(&id) => m.extend(AssemblyView::dynamic_suppression_entries(super::props::DynTarget::Mate(id), true)),
             _ => {
                 m.push(item(if suppressed { "Unsuppress" } else { "Suppress" }, move |t, _, cx| t.toggle_mate_suppressed(id, cx)));
-                if mate.is_some() || relation {
+                if mate.is_some() || relation || group {
                     m.extend(AssemblyView::dynamic_suppression_entries(super::props::DynTarget::Mate(id), false));
                 }
             }
@@ -2549,8 +2562,8 @@ impl AssemblyView {
         }
         m.push(MenuEntry::Sep);
         m.push(item("Add selection to folder…", move |t, w, cx| t.folder_from_features(vec![id], w, cx)));
-        // Expand ▸ / Collapse ▸: the mate rows' connector children (live mate menu).
-        if !relation {
+        // Expand ▸ / Collapse ▸: the mate rows' connector children (live mate menu; a group has none).
+        if !relation && !group {
             m.push(MenuEntry::Sub {
                 label: "Expand".into(),
                 children: vec![
