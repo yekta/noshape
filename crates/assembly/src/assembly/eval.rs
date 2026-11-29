@@ -1943,8 +1943,11 @@ pub fn resolve_connector_aligned(ctx: &Arc<Context>, body: Option<&BodyId>, refe
                 && let Ok(edge) = ev.edge_shape(be, ei)
                 && let Ok(i) = edge.edge_info()
                 && let Ok([_, d, ..]) = edge.derivatives_at((i.first_param + i.last_param) * 0.5)
+                && d.length() > 1e-12
+                // (An edge not bounding the face keeps the face's normal: a stored connector must still resolve.)
+                && let Ok(o) = face.edge_orientation_in(&edge)
             {
-                let reversed = face.edge_orientation_in(&edge).ok()? == noshape_kernel::Orientation::Reversed;
+                let reversed = o == noshape_kernel::Orientation::Reversed;
                 return Some(connector_frame(frame.origin, if reversed { -d } else { d }.normalize()));
             }
             face.normal_at_point(frame.origin).ok()?
