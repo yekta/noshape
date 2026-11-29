@@ -5,6 +5,17 @@ edits code. Standing instructions: /root/lead-scratch/prompt-qa.md. Rulings: doc
 docs/handoff/archive/qa.md. Scripts: /root/qa-scratch/bin (local), results under /root/qa-scratch. Docs commits from
 /root/projects/noshape-wt/qa (`git checkout -B agent/qa origin/main`, commit, `git push origin HEAD:main`).
 
+## NOW (11-29 05:0x, before a compaction)
+- 05:00 cut: verdict GO at 04:50, told the lead. The lead tags v0.4.75 once release CI run 46220613074 passes. Nothing is left for qa on the cut.
+- qa-mf1129 (maker-flow suite, log hm2/mf1129.log) is queued in vibex8's slot. Its first part, 94-96, started under the old wf.sh timeout: if it is killed at 05:19 without running, rerun it with `WF_HOST=vibex8 WF_SLOT=1 WF_OUT=out-mf-1129 WF_XD=:494 WF_NORETRY=1 WF_NOQUIET=1 bash bin/wf.sh '9[4-6]-*'`. Score with hm2/wf/wfreg.py; any regression is a P0 for its owner.
+- Reruns armed (each waits for its commit in a green; the watcher wake.sh lists them all, so restart it after the compaction):
+  - qa-hole17, qa-lv0774, qa-skdim18 (live batches 17 and 18, plus the 0774 follow-ups)
+  - qa-dep16 (baseline) and qa-dep16b (after psui 238264f2)
+  - qa-ps3eb and qa-ps289 (psui)
+  - qa-re12 and qa-asm6
+  - qa-spd15r (speed)
+  - qa-compat-loop
+
 ## TOP (11-29 03:3x): the 05:00 cut (v0.4.75)
 - Lead decision 03:3x: the 04:50 verdict is on the watcher + compat. The 3-platform T1 gate is release/v0.4.75 (cut from last-green ee84ff2f33), CI run 46220613074; the lead tags only when it passes and qa says GO. Leave alone the T1 cron 46220279856 and the T2 run 46214306425, which skips T1 everywhere (macOS t2.sh mapfile bug, lead fixing).
 - Timers qa-cut-0415 (interim) and qa-cut-0450 run bin/cut-verdict.sh with CUT_G=e0b64ec6 CUT_CI=watcher CUT_REL_RUN=46220613074. In watcher mode the CI part is the watcher GREEN on the same code (ee84ff2f3), with the release run's status listed. Read the 04:50 line in /tmp/lead/qa-alerts and tell the lead.
