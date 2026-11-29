@@ -1,40 +1,35 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-11-28 22:05 UTC. Read docs/DECISIONS.md
+Updated 2026-11-29 01:06 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
-## NOW (11-28 21:50 UTC): QUEUED 7d6cb6bc = land10 + batch 14 (df37fbbf) + qa P3 LINE-CHAIN-INFERENCE-AT-ORIGIN
-P3: inference.rs: a line along an arc's end tangent, in line with a woken point/origin, gets a priority-1 TANGENT +
-alignment (nearer of it and HORIZONTAL+alignment wins; not the anchor itself). Tests: inference a_line_along_an_arcs_tangent_
-in_line_with_a_point_takes_both, scene a_line_along_an_arcs_tangent_above_the_origin_stays_tangent. Mac: sketch, scene 287/0,
-ps-ui line 129/0, clippy. sketch-delete-key-dimensioned s16 (live selects the line, ours nothing): headless ps-ui
-a_dimensioned_line_clicked_after_the_tool_is_selected PASSES -> replay-only; check with uipdbg next.
-Replay rep15 (22 asm mate takes, /root/skasm-scratch/rep15.txt) queued in vibex8's slot -> /root/tmp/skasm/rep15.log.
-## (22:05) QUEUED 3136ccc6 (carries 7d6cb6bc + df37fbbf): model readout in a sketch
-menus.rs sketch_model_readout(): in a sketch with no sketch pick and a model selection (Origin, plane) the model
-readout runs (selection_readout gate, render_evaluation_tools, mod.rs click path, ui_script measure). Test
-model_picks_in_a_sketch_read_as_outside_it (Point / Min dist 0); measure+readout 26/0, clippy.
-Mixed sketch entity + plane ("Parallel dist", esc-sketch-click-empty s21) NOT done: needs the open sketch's curves.
-qa 22:2x rows (TICKETS "qa 11-28 22:2x"):
-- UNDO-IN-LINE-TOOL-LEAVES-TOOL: land10 has draft_undo ending the tool: likely fixed by 7d6cb6bc, verify on replay.
-- CLICK-DIMENSIONED-LINE (sketch-delete-key-dimensioned s17-21): ours' click at the line's middle picks the
-  DIMENSION (Delete removes it). Headless a_dimensioned_line_clicked_after_the_tool_is_selected PASSES (line picked):
-  suspect the replay's iso at 0.275 mm/px puts the label (8 mm below = ~15 px) over the line; test at replay scale.
-- LINE-ABOVE-ORIGIN-VERTICAL (ps-undo-redo-keys s6-8): line (0,30)->(30,30) gets VERTICAL: the START's vertical
-  alignment with the origin? (P3)
-- TANGENT-ARC-START-SELECTS-LINE (sketch-key-t-after-line s10): live selects the line at the arc start click. (P3)
-sketch-key-a arc centre: click-pixel artefact (ours' end click 20.118 vs live 19.843), no change.
-## (earlier) land10 + batch 14
-land10: batch 12 hover cells, extra VERTICAL, mate preview rule (editing / Fastened / onto a fixed instance -> hidden
-until OK; Slider/Revolute move at the 2nd pick = live slider-fillet-1128 timing), Insert copy listing, batch 13 fixes.
-batch 14: implicit.rs edge_x (curved edge point X away from the centre of curvature, binormal where straight) +
-nearest_param (assembly eval.rs align=Edge); cylinder axis along x: X = axis x Y; sketch solver fixed_line_for_edit
-(Fix-pinned line's new length about its midpoint); spline H/V only for the 2nd point.
-Mac tests: ps-ui 732/0 (+spline 25/0), asm-ui 245/0, asm 181/0, sketch, scene 286/0, clippy. If it fails: fix forward.
-TICKETS: 4 rows marked "fixed, to verify by replay"; duplicate ASM-FASTEN row dropped.
-NEXT: qa P3 SKETCH-LINE-CHAIN-INFERENCE-AT-ORIGIN (live TANGENT x2 / HORIZONTAL x2, ours 1/3; sketch-used-select-equal-
-circle s28); replay the 18 ps125 mate takes + 4 spline/fillet-edge takes on vibex8 (slot); batch 13 leftovers (measure
-readout in a sketch, Ctrl+click menu, sketch-delete-key-dimensioned s16, key-a arc centre).
+## NOW (2026-11-29 01:06 UTC): QUEUED 87ef4c98 (tangent arc start selects its line + spline side corner by nearer edge)
+- Landed: 7d6cb6bc, df37fbbf (9af11a0d), 3136ccc6 (831f10fd). Lead told.
+- 87ef4c98 = 0d5a040390 (qa P3 SKETCH-TANGENT-ARC-START-SELECTS-LINE: TangentArc start click selects the owner curve,
+  cleared at commit/Escape; scene T1 a_tangent_arc_ends_its_run...) + 403c1c5447 (assembly eval.rs B-spline face:
+  each corner offered as EACH edge's Vertex/VertexEnd, curved edges with align Some(edge) = Z tangent, X binormal;
+  inference::choose ties within 0.5 px -> the corner whose edge midpoint is nearer the pointer; T1s
+  a_corner_of_two_edges_goes_with_the_nearer_edge, spline_face_inferences_are_its_edges_points; asm lib 182/0 Mac).
+- qa batch-13 rows (replay rep16 on vibex8, pre-fix copy): UNDO-IN-LINE-TOOL **match** (land10), LINE-ABOVE-ORIGIN-
+  VERTICAL **match** (ps-undo-redo-keys 27/27) -> mark both "fixed, replay match" in TICKETS (NOT DONE YET).
+  TANGENT-ARC-START: fix in 87ef4c98; replay still showed s10 .features.rows[0].related live true / ours false
+  (that run lacked the fix? rep17 DID include 0d5a and still differs: the feature row's "related" flag must follow a
+  sketch selection made by the tool -> check how ui_script computes rows[].related from ed.selection).
+- CLICK-DIMENSIONED-LINE (P2) DIAGNOSED (rep17 DBG): click at the line middle (884,457) has label_hover = the
+  dimension: our label box is 27 px high centred on its point (sketch.rs ~5190, .top(y-13.5)); the label sits at
+  (869,469), 12 px below the line in iso, so its box covers the line. Live picks the line there. Fix candidate: in
+  the label's on_hover (sketch.rs ~5208) a picked sketch CURVE under the label takes the hover, as a picked point
+  already does (picked_sketch_point) -- or shrink the hit box to the text. Then ps-ui test at replay scale.
+- Mate replay rep15 (22 takes, pre-87ef4c98): 13/22. Saved results /root/tmp/skasm/rep15/*.json, diff script
+  /root/skasm-scratch/bin/tdiff.py <take> <step>. Open after 87ef4c98: fillet-edge midpoint Z (live -y, ours +y,
+  edge click on Fillet 2's boundary at (52,15,18)); revolute-pin-to-fillet-arc pin turned 180 deg about its axis
+  (an MC X sign, arc or pin); revolute-pin-to-spline-face s3 flip checkbox; import-step ones are live's P3 placement.
+- NEXT (lead 11-29): replay live batch 16 drags (main c220d994: 19 drag16-sk-*, 8 drag16-asm-*; behaviours.md
+  "Depth batch 16": geometry changes only on release; constrained geometry moves whole; fully defined line doesn't
+  move; free line from origin doesn't pivot; drop on x axis adds Coincident; dimension label / Horizontal glyph
+  follow the pointer, line stays) on vibex8 and fix, sketch first; qa's CLICK-DIMENSIONED-LINE + TANGENT related
+  in between. Rebase onto main first (land.sh does it) to get the takes.
+
 ## FIRST (11-28 15:5x UTC): QUEUED 0b1191aa (land7: USE-MID + ui-parity free spline derivatives + used-line menu test fix; ps-ui lib 698/0 Mac) and 12e62dfa (land8: new Slider/Revolute preview in the state, Fastened/edit keeps MateSession.opened_at; asm-ui lib 244/0 Mac). Replay part 2 on vibex8 (~/tmp/skasm/rep2.log). Report to lead on land: also the 15 sketch-used-* now stop at step 28 (Tangent vs Horizontal hinges on the click pixel: SKETCH-CLICK-ONE-PIXEL, lead's call). Waiting on live: slider orientation (REQUESTS 13:3x), loft (15:1x).
 ## NOW (16:3x): land9 = sketch pattern empty click (one entity commits, 2+ keep the tool, live pattern-click-1128), clockwise tangent arc stored clockwise + exported from its start (tangent-arc-from-line-start s10), a slot's own curve clicked again commits (slot-on-spline s12). Replay part 2 (fixed comparator): 10/18, 348/623; open: used-* step 28 TANGENT vs HORIZONTAL (lead 16:4x: recorder artefact, not a product gap; live retakes the sketch-used set clicking (0,39) unambiguously; no code change), mistake-asm-spline-mate-same-part s7 tooltip (live's reads '(Hidden) Fastened Offset Simulation connection' after the error: likely its reader). Probe patch now /root/skasm-scratch/skloft2.patch (SKLOFT sections/rows/len + SKLOFT_V=p).
 ## LOFT (11-28 16:1x): cf-surface-pattern Loft 1: live (live/skasm/loft-1128) = ours in sections (centripetal knots), u pairing (by each profile's parameter) and natural cubic columns; ONLY the middle section's v differs: live 0.496872, ours (mean chord) 0.500333 -> 20482.36 vs evArea 20480.0518 (live.jsonl's 20480.53 is mass props). Pole-centroid spacing (SKLOFT_V=p) gives 0.496759 / 20479.985: close, not exact. A/B (bin/loftab.sh, Mac, 21 loft models, 17:4x): pole centroid REJECTED: worse on c2-hunting-knife 51->49, c2-loft-guide-curves-wave-washer 7->6, c2-loft-paths-guides 29->16, c2-surf-workshop-knifehandle 30->9 (surf-workshop-loft 11->12 only); cf-surface-pattern's first difference stays feature 36. Probe reverted (patch kept at /root/skasm-scratch/skloft2.patch). Loft v rule still open, P3: no single-rule fit found.
