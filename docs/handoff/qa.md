@@ -6,6 +6,7 @@ docs/handoff/archive/qa.md. Scripts: /root/qa-scratch/bin (local), results under
 /root/projects/noshape-wt/qa (`git checkout -B agent/qa origin/main`, commit, `git push origin HEAD:main`).
 
 ## TOP (11-29 02:0x, before a compaction): the 05:00 cut
+- 02:05: run 46212345530 PENDING behind scheduled 46207904868 (098b9380, lacks 80642d16); full runs take ~2h06, so e5ba should start ~02:51 and end ~04:57; told lead (qa-alerts), cancelling 46207904868 is the lead's call.
 - Verdict on lead's dispatch: ci.yml run 46212345530 on main e5baa5cf60 (both P0 fixes: core conic 3372070404, psui Windows 80642d16).
 - Compat: unit qa-cand-e5ba (bin/cand-run.sh 0.4.74 46212345530; log compat/cand-e5ba.log, result compat/e5baa5cf.txt) runs candcompat-early on the run's Linux artifact (vibex7) as soon as it exists.
 - Verdict: timer qa-cut-0450 -> bin/cut-run-verdict.sh 46212345530 e5baa5cf: waits <= 40 min for the run, then cut-verdict.sh pinned (CUT_G); GO only if that run succeeded on all 3 platforms. Check the line in /tmp/lead/qa-alerts after 04:50 and tell the lead. qa-cut-0415 = interim on the green only.
