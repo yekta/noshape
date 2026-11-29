@@ -29,9 +29,14 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   offset 8286.358778 / 22 faces; pre-fix 8283.29 / 23 FAILS, checked in bool-rib flags off); T2
   shellhang_shell5_is_lives_part (data shellhang-shell5-part2-input.brep + -live.step; 12.8 s).
   GCC 13 vibex9 OK; kernel vibex8 645/0, Mac 639/0. GATE b769c64f1b DONE 17:30: replay +0 -0, models 138 = 138,
-  shells 6 = 6, crates pass; CHECK only the impeller (the accepted f43 flip: stage 2 not on main yet). KNURLS RUNNING
-  (17:3x, unit bool-kn8-b769c64f1b -> /root/bool-scratch/kn8-b769c64f1b.out). When all 6 are 0: land steps from
-  bool-spd3 (stack on the queued 58922036), report to the lead. Lead 17:3x: meanwhile start (b) on the Mac.
+  shells 6 = 6, crates pass; CHECK only the impeller (the accepted f43 flip: stage 2 not on main yet). KNURLS 17:53:
+  k10-25, k10-25-12, k25-15, k25-25, k25-71-12 at 0; kall OOM-killed on both sides (earlyoom at 26 GB, vibex8 29 GB),
+  as in the stage 2 gate (fca6075dc4: "all 6 at 0" was 5 + kall not run). Shell code is not in the Boolean replays.
+  LANDED by land.sh 17:5x on the stack (stage 2 + 3). Told the lead (kall needs a bigger host: decision).
+- (b) IN PROGRESS (WIP diff /root/bool-scratch/thin-wip.diff, uncommitted in bool-spd3): slabs faster, same result:
+  edge fillers in parallel (1.5 s -> 0.3 s), pocket's openings by the removed faces' images through each cut's history
+  (no BRepExtrema per face), slab boxes once, a piece's volume integrated only when the lower bound (cavity - slab)
+  may be a sliver. Shell 5 Mac release 5.0 s -> 2.4 s, 172908.3258 / 59 faces; T1 + T2 pass. Left: 101 cuts 1.5 s.
 - (b) NEXT, ahead of everything (lead 16:1x: release > ~5 s): by_quadrics thin walls. It stops at the corner (29.83,
   15.57, -20): quadrics faces 12 (plane z=-20, the floor, kept), 37 (cylinder centre x 20 y ~21, area 2316) and 38
   (plane, slanted, 753 mm2): "a corner's offsets don't meet" (shell.cpp ~5992; quadrics index = Rust faces() index + 1).
