@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-29 00:3x UTC (3eb2766e queued; 4 commits after it in the worktree). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-29 01:3x UTC (3eb2766e landed; its follow-ups queued). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,25 +35,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 00:2x (start here)
-- 3eb2766e QUEUED 11-28 23:2x (31 commits: 562fa48a's Windows Ctrl+click + cube P0 fixes after its rebase conflict
-  with skasm 7d6cb6bc in hover_matrix_tests.rs (both sides' tests kept), FL fixes, Unsuppressed, matrix, origin hover +
-  selection, hidden ghost, pick looks, PS origin FEATURE, menu keyboard focus). Mac on the rebased tree: sketch_box +
-  hover_matrix 243/243 (ps153), render cube 3/3. Needed on main by ~02:30 for the 05:00 cut; fix forward at once on fail.
-- IN WORKTREE after it (land once 3eb2766e is on main, so the queue doesn't get it twice; Mac-tested, clippy clean):
-  96eac2b1c0 measure: a sketch pick + model picks measured together (model-core measure::measure_with; sketch.rs
-  update_sketch_mixed_measure / sketch_mixed_readout cached on the picks' geometry; "Parallel dist" for a line + Front).
-  0436cbe256 menus.rs model_picks() = selection + the sketch's model_selection (in the app a model pick in a sketch
-  joins ed.model_selection, NOT self.selection: skasm's 831f10fd readout only worked in its test); related_features
-  lights a dim pick's linked face's feature and model_selection's (SKETCH-USED-RELATED-ROW-HIGHLIGHT).
-  f9acb902d8 tickets: 11 union-merge open copies dropped. 3708975f81 text geometry "other"; Section view's prompt stays
-  after the plane pick until the next dialog click (SECTION-VIEW-PROMPT-TOAST).
+## STATE 11-29 01:3x (start here)
+- 3eb2766e LANDED 01:3x (main 80642d1691): 562fa48a's Windows Ctrl+click + cube P0 fixes, FL fixes, Unsuppressed,
+  matrix, origin hover + selection, hidden ghost, pick looks, PS origin FEATURE, menu keyboard focus.
+- QUEUED 01:3x (rebased with `--onto origin/main 3eb2766eb8`: the branch kept the pre-queue SHAs): measure of a sketch
+  pick + model picks (model-core measure::measure_with; sketch.rs update_sketch_mixed_measure, cached), menus.rs
+  model_picks() = selection + the sketch's model_selection (a model pick in a sketch sits in ed.model_selection in the
+  app), related_features lights model picks' and dim picks' features, text geometry "other", Section view's prompt kept
+  until the next dialog click, two TICKETS cleanups (union-merge copies).
 - CONFIG-SWITCH-UNDO-STEP waits on live (REQUESTS "psui 11-29 00:2x": what Undo does after a switch; ours' config pick is
   view state, config_panel.rs set_config_value). Batch 15 speed is qa's (spd15 probe no gaps; 5-rep run 02:05).
-- Background watch bbzk55t71 (git ls-remote until queue/psui-3eb2766e goes) may be gone after the compaction: just
-  `git fetch -q origin; git log origin/main --oneline -80 | grep psui` and the queue ref. Origin selection (lead's next
-  item) is IN 3eb2766e already (assembly origin select/pick/hover looks). Next after that: live's "Depth batch 16"
-  (behaviours.md, drags held/released, 35 takes drag16-*) is for psui: replay them and file/fix the gaps.
+- Origin selection (lead's item) landed in 3eb2766e. Next: live's "Depth batch 16" (behaviours.md, drags held/released,
+  35 takes drag16-*): replay them and file/fix the gaps.
 - After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
   sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
   the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related;
