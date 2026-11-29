@@ -55,6 +55,15 @@ spd15 r5 (qa-spd15r) recorded nothing (0/3: the app ran every step, no recording
 - [ ] P2 **CONFIG-PARAM-ADDED-TOAST (psui)** (config-depth-configure s6; behaviours.md "Extrude 1 Depth added to Size"): Extrude 1's Depth
   right-clicked › Configure, then ✓: live shows the blue info toast "Extrude 1 Depth added to Configuration" (state.message); ours shows
   no message.
+## psui 11-29 06:5x: depth batch 18 sketch dimensions (skdim18-*, live "Depth batch 18")
+
+psui b18 on psui's branch (runner rules for clicked readouts and radii, 8f8e339e34): 13/24 compared takes match. Step numbers are the take's.
+- [ ] P1 **SKETCH-FIRST-RADIUS-SCALES (skasm)** (skdim18-arc-and-circle-kinds s23): a sketch's first dimension a radius: live scales the whole sketch (x1.2105 about the origin, (20.10,..) -> (24.33,..)); ours changes only the circle (scale_for_edit returns on a radius and on the X axis external).
+- [ ] P1 **SKETCH-FIRST-CIRCLES-DISTANCE-SCALES (skasm)** (skdim18-circle-circle-previews s29): the first dimension a horizontal distance between two circles: live scales everything, radii too, about the box centre with the radii in it (centre x 10.13 -> 7.47); ours moves one circle.
+- [ ] P1 **SKETCH-FIRST-ORIGIN-DISTANCE-PIVOT (skasm)** (skdim18-point-origin-previews s23): a line's start dimensioned to the Origin, 9.98 -> 12: live scales the line x1.2027 with the pivot at the origin's x and the line's box centre y ((9.98,10.53)-(39.93,25.28) -> (12,9.04)-(48.03,26.78)); ours slides the line 1.87 along x, unscaled.
+- [ ] P2 **SKETCH-DRAG-FREE-CORNER-WIDTH-ONLY (skasm)** (skdim18-drag-defined-vs-free s24): a corner rectangle with only its width dimensioned, its free corner dragged up: live's height follows to 30.15; ours moves nothing (19.95).
+- [ ] P2 **SKETCH-ANGLE-REFLEX-BEHIND-VERTEX (skasm)** (skdim18-matrix-angle s31): the angle placed behind the vertex: live gives the reflex 315 deg; ours 44.80 (Angle values above 180 needed).
+- [ ] P3 runner (psui): skdim18-typed-variable-expr s14: after a first dimension scales the sketch, live's and ours' drawn sizes (29.90 vs 30.14) carry into every point (40.90 vs 39.76, both 60/drawn x the height); the runner's drawn-size rule covers the dimension's value, not the scaled geometry.
 
 ## psui 11-29 02:3x: depth batch 16 drags (drag16-sk-*, live "Depth batch 16")
 
