@@ -4473,7 +4473,7 @@ neither build. knifehandle Fillet 2 shows a kernel message in place of Onshape's
   custom Surface Pattern 3 (Feature Studio line 172: SUBTRACTION of the `opPattern`-ed stamp bodies from the lofted,
   thickened body; NOSHAPE_FS_PROFILE=1), Surface Pattern 4 another 1.0 s the same way. Repro:
   /root/psui-scratch/open-slow/cf-surface-pattern.noshape (+ -wal / -shm), `noshape-cli call feature_list`.
-- [ ] P2 BOOL-TOL4-DRAFT-VOLUME (bool) **since per-entity tolerances stage 4 (e17bb36e1, green a4433e68) the Rust Boolean
+- [ ] P3 BOOL-TOL4-DRAFT-VOLUME (bool; known gap, parked by the lead 11-29 21:4x: fix = pcurves fitted to 1e-7 of the working unit) **since per-entity tolerances stage 4 (e17bb36e1, green a4433e68) the Rust Boolean
   takes a Draft that OCCT did, with a different volume**: /root/qa-scratch/tickets/slow1151-pre.noshape (also
   slow1151-before-extrude), stepped with bin/rbbisect.py. Draft 4 gives Part 1 30022.224 mm³ / 49 faces on a4433e68; fa886aef and
   a4433e68 with NOSHAPE_BOOL_RUST=0 both give 30022.404 / 49 (−0.18 mm³, 6 ppm). It carries through to the end: 8 × 40183.8115
@@ -4487,7 +4487,7 @@ neither build. knifehandle Fillet 2 shows a kernel message in place of Onshape's
     both give 1495.954758: the cylinder faces' pcurves of the plane × cylinder ellipses are fitted to 1e-7 of the unit
     (0.1 µm in metres), which moves the volume integral. OCCT IS RIGHT; ours is OCCT-in-metres. Running ours on mm inputs
     isn't safe (the brep's thresholds are in metres); the general fix is pcurves fitted to 1e-7 of the working unit.
-    Decision asked of the lead (P2 vs park). Case Mac ~/noshape-host/bool-keep/tol4-rec (RUST=0 record).
+    Lead 11-29: parked as P3 (known gap). Case Mac ~/noshape-host/bool-keep/tol4-rec (RUST=0 record).
 - [x] verified (qa 11-02 08:39, qa-scratch/bin/smcut.py on the CLI: flange 20295.0752 / 34, hem 22074.8607 / 43, cut **20805.4123 / 61 = live** on green f9aa29c3 and on the v0.4.20 release) fixed (skasm 11-02 08:30: `sheetmetal_std::qa4_s1_enclosure_as_live` passes on main, 20805.4123 / 61, now in the T1 run) P1 RUST-SM-CUT-VOLUME (skasm 11-01 03:30, wrong geometry on the Rust Boolean) T2
   `sheetmetal_std::qa4_s1_enclosure_as_live` fails on main 67473dfc: the Extrude Remove through the flanged enclosure's
   bends (std's sheet-metal-aware cut) gives 20812.4163 mm³ / 61 faces where live (and the test) has 20805.4123 / 61;
