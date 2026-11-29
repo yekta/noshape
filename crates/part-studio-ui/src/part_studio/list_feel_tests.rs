@@ -1490,6 +1490,19 @@ fn rows() -> Vec<Row> {
                 "(hidden before, suppressed, its menu, unsuppressed)",
             )
         } },
+        Row { id: "menu / a suppressed row with a sketch entity selected", live: "used22-break-open s66: Extrude 2 suppressed, Sketch 3's used line selected: Rename | Add selection to folder… | Unsuppress | Dynamic suppression | Zoom to selection | Clear selection | Roll to here | Edit sketch appearance… | Delete (Add comment: cloud)", gap: false, check: |l, cx| {
+            l.right_click(cx, "feature:Extrude 2");
+            let at = l.bounds(cx, "menu:Suppress").ok_or("no Suppress")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            cx.update(|cx| {
+                l.view.update(cx, |v, cx| {
+                    let sketch = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 1").map(|f| f.id));
+                    v.selection = sketch.map(|sketch| Reference::SketchEntity { sketch, entity: 0 }).into_iter().collect();
+                })
+            });
+            l.right_click(cx, "feature:Extrude 2");
+            expect(l.menu(cx), names(&["Rename", "Add selection to folder…", "Unsuppress", "Dynamic suppression", "Zoom to selection", "Clear selection", "Roll to here", "Edit sketch appearance…", "Delete"]), "rows")
+        } },
         Row { id: "folders / a typed name selects the folder", live: "Sketch 1 + Extrude 1, New folder, \"Block\" typed, Enter: the folder row alone selected (one selection item, no kind); its menu starts with Rename; Delete removes the folder and its features (live fl-folder-menu 11-28 s6, the other 11-28 takes typing a name)", gap: false, check: |l, cx| {
             l.click(cx, "feature:Sketch 1", NONE);
             l.click(cx, "feature:Extrude 1", SHIFT);

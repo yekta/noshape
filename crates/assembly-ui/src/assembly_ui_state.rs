@@ -65,13 +65,15 @@ impl AssemblyView {
             None => None,
         };
         if t.get("empty").is_some() {
-            // From the middle outwards, off every part's box on screen and the open dialog (as the Part Studio's).
+            // From the middle outwards, off every part's box on screen and the open dialog (as the Part Studio's). An
+            // instance the open Insert dialog dropped there doesn't move it: live's recorder clicks its pixel again and
+            // selects that part's face (asm-insert-place-twice-ok s6).
             let size = vp.size();
             let boxes: Vec<(glam::DVec2, glam::DVec2)> = self
                 .result
                 .occurrences
                 .iter()
-                .filter(|o| !o.hidden)
+                .filter(|o| !o.hidden && !(self.insert_open && self.ui.insert_inserted.contains(&o.top())))
                 .filter_map(|o| {
                     let (lo, hi) = o.local_bounds?;
                     let corners: Vec<glam::DVec2> = (0..8).filter_map(|i| vp.project(o.transform.transform_point3(DVec3::new(if i & 1 == 0 { lo.x } else { hi.x }, if i & 2 == 0 { lo.y } else { hi.y }, if i & 4 == 0 { lo.z } else { hi.z })))).collect();
@@ -301,13 +303,17 @@ impl AssemblyView {
             .filter(|m| m.editing.is_some() || m.dialog.read(cx).mate_type() == MateType::Fastened || onto_fixed(m.dialog.read(cx).to_mate(cx)))
             .map(|m| &m.opened_at);
         // What the open Insert dialog inserted is listed from the row's click, a second copy of a part too (live's
-        // recorder reading the page: mistake-asm-import-step-insert-cancel s8, asm-insert-spline-part-ok s3 "Part 1 <2>").
+        // recorder reading the page: mistake-asm-import-step-insert-cancel s8, asm-insert-spline-part-ok s3 "Part 1 <2>",
+        // asm-insert-place-twice-ok s3 retaken 11-29).
+        // One on the pointer is at identity there until the drop, a repeat too (live asm-insert-place-twice-ok s2-s3).
+        let identity = Placement { translation: [0.0; 3], rotation: [0.0, 0.0, 0.0, 1.0] };
+        let on_pointer = |i: &noshape_model::assembly::Instance| self.placing.as_ref().is_some_and(|ids| ids.contains(&i.id)).then_some(&identity);
         let instances: Vec<Value> = asm
             .instances
             .iter()
             .map(|i| {
-                let drawn = transform(placed.get(&i.id).unwrap_or(&i.placement));
-                let rest = hidden.map(|h| transform(h.get(&i.id).unwrap_or(&i.placement))).filter(|r| *r != drawn);
+                let drawn = transform(on_pointer(i).or_else(|| placed.get(&i.id)).unwrap_or(&i.placement));
+                let rest = hidden.map(|h| transform(on_pointer(i).or_else(|| h.get(&i.id)).unwrap_or(&i.placement))).filter(|r| *r != drawn);
                 let mut v = json!({ "name": i.name, "fixed": i.fixed, "transform": drawn });
                 if let Some(r) = rest {
                     v["restTransform"] = json!(r);

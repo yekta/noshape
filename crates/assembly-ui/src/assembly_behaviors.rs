@@ -3510,8 +3510,10 @@ impl AssemblyView {
             self.apply_solved(solved, cx);
             self.finish_placing(true, window, cx);
         }
-        // ✓ deselects the instance an empty assembly's insert selected (live workflows-1123 06 s20, 07 s22).
-        if !self.ui.inserted_selection.is_empty() && self.selected == self.ui.inserted_selection {
+        // ✓ deselects what the session inserted: an empty assembly's first insert (live workflows-1123 06 s20, 07 s22),
+        // an instance placed in the view (asm-insert-place-twice-ok s8).
+        let inserted = |s: &InstanceId| self.ui.inserted_selection.contains(s) || self.ui.insert_inserted.contains(s);
+        if !self.selected.is_empty() && self.selected.iter().all(inserted) {
             self.clear_selection();
             self.refresh_scene(false, cx);
         }

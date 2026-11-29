@@ -1498,6 +1498,10 @@ pub fn constraint_icon(k: &ConstraintKind) -> Option<&'static str> {
 /// (sketch-mirror-preselected-batch) and not 3 px off (the snaps matrix's tool/circle-radius/no-midpoint).
 const CIRCLE_TANGENT_PX: f64 = 2.5;
 
+/// What the Use tool reports when a face's edges were used but not all of them (live used22); it stays when the
+/// tool changes, Escape too (used22-use-face-side s9).
+pub const USE_FACE_PARTLY: &str = "Some of the face edges could not be used in the sketch.";
+
 /// The sketch Mirror's prompts (live's i18n), shown as Onshape's tool prompt at the top of the graphics area.
 pub const MIRROR_LINE_PROMPT: &str = "Select a mirror line.";
 pub const MIRROR_ENTITIES_PROMPT: &str = "Select entities to be mirrored.";
@@ -1804,7 +1808,7 @@ impl SketchEditor {
         // over the measure readout); Mirror's prompt is live's i18n text.
         self.message = match self.tool {
             Tool::Mirror => Some(MIRROR_LINE_PROMPT.into()),
-            _ => None,
+            _ => self.message.take().filter(|m| m == USE_FACE_PARTLY),
         };
     }
 
@@ -9997,12 +10001,20 @@ fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId>
 /// its start and direction.
 fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let [first, second] = ids else { return };
+    // A used or fixed second line stays: Equal grows the first from its start instead (live used22-equal-to-used s21).
+    let pinned = |x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
+    let swapped = pinned(*second);
+    if swapped && (c != ConstraintTool::Equal || pinned(*first)) {
+        return;
+    }
+    let (first, second) = if swapped { (second, first) } else { (first, second) };
     let (Some(Curve2::Line { a: a1, b: b1 }), Some(Curve2::Line { a, b })) = (sk.curve(*first), sk.curve(*second)) else { return };
     let Some((s, e)) = sk.endpoints(*second) else { return };
-    // Nothing else holds it: no other constraint on it or its ends, no other curve through its ends.
+    // Nothing else holds it: no other constraint on it or its ends, no other curve through its ends (stretched along
+    // itself, its own Horizontal or Vertical keeps).
     let held = sk.constraints().any(|k| {
         let on = k.kind.entities();
-        on.iter().any(|x| [*second, s, e].contains(x)) && !on.contains(first)
+        on.iter().any(|x| [*second, s, e].contains(x)) && !on.contains(first) && !(swapped && on.as_slice() == [*second])
     }) || sk.entities().any(|x| x.id != *second && x.point_refs().iter().any(|p| *p == s || *p == e));
     if held {
         return;
@@ -11952,6 +11964,36 @@ mod tests {
         assert_eq!(apply_constraint(&mut sk, ConstraintTool::Horizontal, &[l]), Ok(1));
         assert_eq!(apply_constraint(&mut sk, ConstraintTool::Horizontal, &[l]), Ok(1), "applied: it's there");
         assert_eq!(sk.constraints().count(), 1);
+    }
+
+    /// Live used22-use-face-side s9: Use's notice that some face edges couldn't be used stays after Escape; another
+    /// message goes with the tool.
+    #[test]
+    fn uses_partial_face_notice_outlives_the_tool() {
+        let (mut ed, _) = editor(Tool::Use);
+        ed.message = Some(USE_FACE_PARTLY.into());
+        ed.set_tool(Tool::Select);
+        assert_eq!(ed.message.as_deref(), Some(USE_FACE_PARTLY));
+        ed.message = Some(SLOT_REFUSED.into());
+        ed.set_tool(Tool::Line);
+        assert_eq!(ed.message, None);
+    }
+
+    /// Live ui-parity used22-equal-to-used s21: Equal on an own line then a used one leaves the used line and grows the
+    /// own line to its length from its start (10.04 to 50.04).
+    #[test]
+    fn equal_with_a_used_line_second_changes_the_own_line() {
+        let mut sk = Sketch::new();
+        let used = sk.add_line(v(0.0, 0.0), v(0.040, 0.0));
+        sk.set_external(used, true).unwrap();
+        let own = sk.add_line(v(0.0100437, 0.0100437), v(0.0301312, 0.0100437));
+        assert_eq!(apply_constraint(&mut sk, ConstraintTool::Horizontal, &[own]), Ok(1));
+        assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &[own, used]), Ok(1));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &[own, used]));
+        let line = |l| match sk.curve(l) { Some(Curve2::Line { a, b }) => (a, b), _ => panic!("a line") };
+        let ((a, b), (c, d)) = (line(used), line(own));
+        assert!(a.distance(v(0.0, 0.0)) < 1e-9 && b.distance(v(0.040, 0.0)) < 1e-9, "the used line stays: {a} {b}");
+        assert!(c.distance(v(0.0100437, 0.0100437)) < 1e-9 && d.distance(v(0.0500437, 0.0100437)) < 1e-9, "own grows from its start: {c} {d}");
     }
 
     #[test]

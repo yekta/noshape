@@ -7235,7 +7235,25 @@ impl PartStudioView {
                 if rolled_back {
                     m = configure(m);
                 }
-                return rolls(m).separator().item(delete);
+                // A sketch entity selected behind a suppressed row (live used22-break-open s66): Zoom to selection,
+                // Clear selection, and its sketch's Edit sketch appearance… after the rolls.
+                let behind = suppressed.then(|| view.read(cx).selection.iter().find_map(|r| match r { Reference::SketchEntity { sketch, .. } => Some(*sketch), _ => None })).flatten();
+                if behind.is_some() {
+                    m = m
+                        .separator()
+                        .item(item("Zoom to selection", Box::new(|this, _, cx| this.zoom_to_selection(cx))))
+                        .item(item("Clear selection", Box::new(|this, _, cx| {
+                            this.selection.clear();
+                            this.selected_features.clear();
+                            this.refresh_scene(false, cx);
+                            cx.notify();
+                        })));
+                }
+                let mut m = rolls(m);
+                if let Some(s) = behind {
+                    m = m.separator().item(item("Edit sketch appearance…", Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(s, None), w, cx))));
+                }
+                return m.separator().item(delete);
             }
             let rename = item("Rename", Box::new(move |this, w, cx| this.start_rename(id, w, cx)));
             let mut m = menu.when(!variable, |m| m.item(rename).separator()).item(item("Edit…", Box::new(move |this, w, cx| this.edit_feature(id, w, cx))));

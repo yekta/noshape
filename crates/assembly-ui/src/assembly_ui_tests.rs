@@ -3400,10 +3400,11 @@ fn a_new_mates_type_switch_takes_that_types_next_name(cx: &mut TestAppContext) {
     assert_eq!(state(cx), kept, "the connectors, flip and reorient kept");
 }
 
-/// Live asm-insert-spline-part-ok s3-s5 (read from the page): a second copy of a part the assembly has, placed in the
-/// open Insert dialog, is listed at once as "Part 1 <2>", as a part new to it (cancelling_an_insertion_offers_restore).
+/// Live asm-insert-config-large-ok / insert-place-twice-ok s3 (retaken 11-29 with the page read), asm-insert-spline-part-ok
+/// s3-s5: a second copy of a part the assembly has is listed from the Insert row's click as "Part 1 <2>", as a part new
+/// to it (cancelling_an_insertion_offers_restore).
 #[gpui::test]
-fn a_placed_copy_of_an_inserted_part_is_listed_before_ok(cx: &mut TestAppContext) {
+fn a_copy_of_an_inserted_part_is_listed_from_its_rows_click(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "insert-copy-listed");
     let listed = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].as_array().map_or(0, Vec::len));
     let before = listed(cx);
@@ -3414,16 +3415,29 @@ fn a_placed_copy_of_an_inserted_part_is_listed_before_ok(cx: &mut TestAppContext
             let Some(noshape_model::assembly::InstanceSource::Part { studio, body, .. }) = a.instances.iter().find(|i| i.name == "Part 1 <1>").map(|i| i.source.clone()) else { panic!("Part 1 <1> is a part") };
             let id = v.insert_part(studio, Some((body, "Part 1".into(), None, false)), cx).unwrap();
             v.start_placing(vec![id], cx);
-            v.finish_placing(true, w, cx);
         })
     })
     .unwrap();
-    let count = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.len());
-    assert_eq!((count, listed(cx)), (before + 1, before + 1), "placed and listed before ✓");
+    assert_eq!(listed(cx), before + 1, "listed on the pointer");
     let names = cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].to_string());
     assert!(names.contains("\"Part 1 <2>\""), "{names}");
+    // Moved on the pointer, a repeat stored +1/8 along X, it is at identity in the state until the drop (live s2-s3).
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let ids = v.placing.clone().unwrap();
+            let mut solved = v.result.solved.clone();
+            solved.placements.retain(|(id, _)| !ids.contains(id));
+            solved.placements.extend(ids.iter().map(|id| (*id, noshape_model::assembly::Placement { translation: [0.005, 0.0, 0.0], rotation: [0.0, 0.0, 0.0, 1.0] })));
+            v.apply_solved(solved, cx);
+        })
+    });
+    let last = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].as_array().and_then(|a| a.last().cloned())).unwrap();
+    assert_eq!(last(cx)["transform"][3], 0.0, "{}", last(cx));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_placing(true, w, cx))).unwrap();
+    assert_eq!(listed(cx), before + 1, "placed");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
-    assert_eq!(listed(cx), before + 1, "still listed at ✓");
+    assert_eq!(listed(cx), before + 1, "at ✓");
+    assert!(cx.update(|cx| view.read(cx).selected.is_empty()), "✓ deselects it (live s8)");
 }
 
 /// qa session-asm-1119 (2b): ✕ / Esc in the Insert dialog takes its instances back and shows the blue "Assembly

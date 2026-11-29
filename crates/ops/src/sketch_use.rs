@@ -357,8 +357,7 @@ fn join_used_ends(data: &mut SketchData, model: Model, made: &[EntityId]) {
 /// What the Use tool reports when nothing could be used.
 pub const USE_FAILED: &str = "That geometry can't be used in this sketch";
 
-/// What the Use tool reports when a face's edges were used but not all of them (live used22).
-pub const USE_FACE_PARTLY: &str = "Some of the face edges could not be used in the sketch.";
+pub use noshape_scene::sketch_mode::USE_FACE_PARTLY;
 
 /// The Intersection tool on a face: its section with the sketch plane is
 /// added as fixed curves that stay linked to the face. Errors carry the
