@@ -59,6 +59,13 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   out (n (0 -.7071 -.7071) d -3.8388) and 5 on it facing in (+, d 3.8388: pocket walls ON the opening plane, find why),
   12 cylinder pieces, 4 cone, 2 type 6. NEXT: why same-plane faces stay apart after by_slabs' unify (slab seams'
   edges kept?), and which pocket region live leaves solid (the 5 mm3).
+  FOUND (input vs result faces per plane): removed face (a) (1475.653 mm2) keeps 304.4 mm2 as 5 faces, and 5 faces
+  (285.2 mm2) face IN on exactly the same plane (d +-3.8388): a ZERO-THICKNESS skin over the pocket. Live likely keeps
+  a thin skin there: 5.135 mm3 / ~290 mm2 = 0.018 mm, its rim 0.018 x ~290 mm perimeter = 5.2 mm2 = our area gap
+  (5.26). So find which kept face's offset lands ON (a)'s plane in ours (slab/filler snapping?) but 0.018 mm inside in
+  live; the other extra faces (cyl 12 vs 10, cone 4, type 6 2, small planes) likely go with it. Pre-fix T1 check:
+  FAILS without the fix (done). The check worktree is removed; its rb target dir (~/agents/bool-chk) wasn't on vibe2:
+  find it and delete it.
   Live: Part 2 59/163/98, 172908.326 mm3; Shell 3 40 ms, Shell 5 20 ms. without_internal (INTERNAL floor edge) in WIP:
   check the case 4 slabs time before landing it.
 - IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
