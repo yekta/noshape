@@ -94,8 +94,10 @@ impl PartStudioView {
             return id;
         }
         let refused = |i: u32| built.picks.get(i).is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::Vertex | PickKind::Origin | PickKind::SketchCurve | PickKind::SketchPoint));
+        let face = |i: u32| built.picks.get(i).is_some_and(|t| t.kind == PickKind::Face);
         match id {
-            Some(i) if refused(i) => {
+            // (A face too: the pick buffer reads half a pixel below the pointer, the face under a picked edge.)
+            Some(i) if refused(i) || face(i) => {
                 let vp = self.viewport.read(cx);
                 // A section already cuts the faces the ray would meet: then the pick buffer's.
                 let exact = self.opts.section.is_empty().then(|| {
@@ -110,7 +112,11 @@ impl PartStudioView {
                     });
                     face.and_then(|(_, r)| built.picks.ids_for(r).first().copied())
                 });
-                exact.flatten().or_else(|| vp.pick_at_pointer_without(&refused).flatten())
+                match exact.flatten() {
+                    Some(f) => Some(f),
+                    None if refused(i) => vp.pick_at_pointer_without(&refused).flatten(),
+                    None => id,
+                }
             }
             _ => id,
         }

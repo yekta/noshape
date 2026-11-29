@@ -3455,15 +3455,24 @@ fn a_section_pick_on_an_edge_takes_the_face_above_it(cx: &mut TestAppContext) {
     }))
     .unwrap();
     draw(cx, window);
-    let (pick, at, origin) = cx.update(|cx| {
+    let (pick, front, at, origin) = cx.update(|cx| {
         let v = view.read(cx);
         let b = v.display.bodies.first().unwrap();
         let (r, _) = b.edge_refs.iter().zip(&b.mesh.edges).find(|(_, pl)| pl.iter().all(|q| q[1].abs() < 1e-6 && (q[2] - 0.01).abs() < 1e-6)).expect("the edge at y 0, z 10");
-        let pick = v.built.as_ref().and_then(|b| b.picks.ids_for(r).first().copied()).expect("the edge's pick");
+        let picks = &v.built.as_ref().unwrap().picks;
+        let pick = picks.ids_for(r).first().copied().expect("the edge's pick");
+        let front = b.face_refs.iter().find(|f| v.frame_of_ref(f).is_some_and(|fr| fr.normal.y.abs() > 0.99 && fr.origin.y.abs() < 1e-6)).expect("the front face");
         let vp = v.viewport.read(cx);
-        (pick, vp.project(glam::DVec3::new(0.02, 0.0, 0.01)).expect("the edge on screen"), vp.origin())
+        (pick, picks.ids_for(front).first().copied().expect("the front face's pick"), vp.project(glam::DVec3::new(0.02, 0.0, 0.01)).expect("the edge on screen"), vp.origin())
     });
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(origin.x + px(at.x as f32), origin.y + px(at.y as f32)), None, Modifiers::default());
+    // The pick buffer's own answer there (half a pixel below): the front face; on the edge the field still takes the top.
+    let top = cx.update(|cx| {
+        let v = view.read(cx);
+        let id = v.section_field_pick(Some(front), cx)?;
+        v.frame_of_ref(&v.built.as_ref()?.picks.get(id)?.reference).map(|f| f.normal.z.abs().round())
+    });
+    assert_eq!(top, Some(1.0), "the front face's pick on the edge takes the top face");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
         let vp = v.viewport.clone();
         v.on_viewport_event(&vp, &ViewportEvent::Click { pick: Some(pick), position: at, modifiers: Modifiers::default() }, w, cx);
