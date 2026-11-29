@@ -6135,3 +6135,52 @@ wire-clip-imported 2.87 -> 3.42 s (+19 %): under the human-scale bar (>= 2x); lo
   133 -> 133, speed 1.00-1.01x, shells 6, crates pass, knurls 0. Rebased onto main as ab9ee9b3f (brep_bridge/lib.rs
   conflict with stage 2's MARCH resolved: AHEAD counted at the top of Occt::ahead, last_ahead next to last_marched).
   ab9ee9b3f retested 11:23: impeller test 0.18 s, kernel 621/621, brep 68/68; landing (land.sh vibe2).
+
+## Moved 11-29 22:1x (landed: shell-hang stages 2/3, slabs speed-up, spd4-6)
+- STAGE 1 on main (f9ce46d105). STAGE 2 + 2b + fix fca6075dc4 + T1 QUEUED 16:14 as 58922036 (bool-catch, worktree
+  bool-spd3). Gate fca6075dc4 clean (replay +0 -0, models 138 = 138, shells 6 = 6, crates pass; CHECK only the accepted
+  impeller f43 flip, TICKETS 7853f12ffb); knurls all 6 at 0. Reported to the lead.
+- STAGE 3 (Shell 5, case 4) = (a) COMMITTED b769c64f1b on bool-catch (worktree bool-spd3, on the queued stack):
+  production code of the bool-rib probes (no env): along-a-removed-face filler also for concave edges (wide quad,
+  within_offsets when it works, then in_front_of the removed plane); run_on_past_openings (filler edges ending on an
+  opening they lie in front of: swept 2|d| past, trimmed by its plane); inward fillers clip_behind_openings(.., &mid);
+  past 112 slabs the cavity = solid less each slab in turn, biggest first, keeping pieces that reach an opening
+  (reaches_opening), histories merged into hu; the grown cavity stays as fallback. SEQ_DROPIN was not needed.
+  RESULT: Shell 5 172908.3258 mm3 / 59 faces = live, diff 0 both ways; RELEASE 12.7 s on vibex8 (tools 5.9 s, pocket
+  ~7-17 s), live 20 ms. Tests: T1 a_boss_on_a_sloped_opening_keeps_its_walls_to_the_openings_plane (slabs vs OCCT
+  offset 8286.358778 / 22 faces; pre-fix 8283.29 / 23 FAILS, checked in bool-rib flags off); T2
+  shellhang_shell5_is_lives_part (data shellhang-shell5-part2-input.brep + -live.step; 12.8 s).
+  GCC 13 vibex9 OK; kernel vibex8 645/0, Mac 639/0. GATE b769c64f1b DONE 17:30: replay +0 -0, models 138 = 138,
+  shells 6 = 6, crates pass; CHECK only the impeller (the accepted f43 flip: stage 2 not on main yet). KNURLS 17:53:
+  k10-25, k10-25-12, k25-15, k25-25, k25-71-12 at 0; kall OOM-killed on both sides (earlyoom at 26 GB, vibex8 29 GB),
+  as in the stage 2 gate (fca6075dc4: "all 6 at 0" was 5 + kall not run). Shell code is not in the Boolean replays.
+  QUEUED 6d3fb9c2 17:55 (stack stage 2 + 3). KALL (lead 18:0x): no bigger host; each side alone (kn8-rest.sh runs
+  them in turn under the slot) already hits earlyoom, so kall is OUT of per-land gates; nightly on vibex8 after T2,
+  result noted here. The budget IS honoured, but per operation from where it starts: kall's base grows across its
+  cases, so 16000 MB of growth met earlyoom at 26 GB. NIGHTLY (unit bool-kall-nightly, /root/bool-scratch/
+  kall-nightly.sh, from 11-30): 02:45 UTC via vibex8's slot (waits for T2), main's gate binary alone, budget 8000;
+  one line a night in /root/bool-scratch/kall-nightly.log. Copy each result here.
+- QUEUED 4038c02f 19:3x (stage 2 + (a) + slabs speed-up d19be455b6/33cebb07e5, gate 33cebb07e5 clean, knurls 5/5 0).
+- (b) SPEED COMMITS on bool-catch (worktree bool-spd3, on the queued 6d3fb9c2): d19be455b6 edge fillers in parallel
+  (1.5 s -> 0.3 s), pocket openings via the removed faces' images through each cut's history (no BRepExtrema per face),
+  slab boxes once, tool volumes in parallel, a piece's volume integrated only when the bound (cavity - slab) may be a
+  sliver; 33cebb07e5 free-form slabs cut last (our Boolean declined 11 cuts -> 2; OCCT's fallbacks were 0.9 s).
+  Shell 5 Mac release 5.0 -> 1.4 s (tools 0.4, pocket 1.2), 172908.3258 / 59 faces, T1 + T2 pass. d19: Mac kernel
+  640/0, GCC 13 ok; 33c: Mac kernel 625/0. GATE 33cebb07e5 DONE 19:01: replay +0 -0, models 139 = 139, shells 6 = 6,
+  crates pass, speeds 1.00x; CHECK only the impeller f43-47 (the accepted stage 2 flip: invalid on main, valid here).
+  KNURLS (5, no kall) running 19:02 (unit bool-kn8-33cebb07e5, kn8-33cebb07e5.out); clean -> land.sh, report.
+  Tried and dropped: several slabs per cut (batch 4: 1.8 s but volumes move in the last digits; 16: 7 s); keeping the
+  cavity in our Boolean's form across cuts: PROFILE (Mac, NOSHAPE_KERNEL_PROFILE, mac-s5k.sh) of 1387 ms: 118 Rust
+  cuts 689 ms (brep 470, build to OCCT 170, check 149, convert only 43), the rest tools + OCCT. No cheap win left in
+  the pocket: live's 20 ms needs by_quadrics (below).
+- LANDED c7615902 (fc5). QUEUED c05a1d51 (spd4). GATING since 03:06 (systemd bool-chain-spd5, chain-spd5.sh; verdict in
+  /root/bool-hat-scratch/chain-63449ad6ef.out, chain-seq.out): 63449ad6ef = branch bool-spd6 in worktree bool-rib
+  (standoffs unify check e5115d78b4 + result check 63449ad6ef) + handoff 2f4fe0d257 on top. Mac pre-land done: brep 68/0,
+  kernel 622/0; GCC 13 ok. If clean: land bool-spd6 from bool-rib (diff --stat, touch -c, land.sh).
+- LANDED c7615902 (fc5ac55ede, fuse strip/tolerance re-checks). QUEUED c05a1d51 (spd4: de85093cdd unify second
+  cylinder-group pass + 57037c6012 parting-line draft rails RemoveKnot; gate 03:01 clean, knurls 5/5 0).
+- GATING (chain-spd5.sh, systemd bool-chain-spd5, since 03:06): 63449ad6ef = bool-spd6 in worktree bool-rib =
+  e5115d78b4 standoffs (usd_volume_change drops face pairs USD only joined edges along; bounds from a 1 % volume) +
+  63449ad6ef (our Boolean's result_valid takes cheaply_valid's per-face failures as `flagged`, no second whole-part
+  BRepCheck: gamma rust.check 46 -> 21 ms). Mac kernel 622/0 for spd5; spd6's kernel tests on the Mac before land.sh;
+  GCC 13 ok (vibe2: gcc13-spd6b.sh). Then land the stack (branch bool-spd6, worktree bool-rib).
