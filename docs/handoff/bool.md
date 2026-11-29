@@ -15,58 +15,41 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
 ## SHELL-HANG (lead 11-29 08:5x decision (a): general trimming in by_quadrics, BEFORE the impeller section; land in
 ## stages, each through the full gate (corpus + parity56 at 0 OCCT differences, knurls, Mac kernel tests):
 ## 1 the two OCCT-throw catches alone, 2 crossing inner walls (Shell 3), 3 thin walls as live's pocket (Shell 5)).
-- spd5/6 LANDED (9ecb8f7565, 0a7714bbd2), reported 08:55.
-- STAGE 1: branch bool-catch (worktree bool-spd3), commits a707e285a0 (the catches: boolean_sections' "apart" proofs and
-  refined_section's refit in try/catch, plus the boolean.cpp dedent), 88af321bc1 (handoff) and 25caae55c2 (gate.sh builds without the
-  slot; lead 09:1x). GCC 13 rc 0; Mac kernel tests 622 pass. Gate 25caae55c2 (vibex8, 64 min): replay +0 -0 (differing 3 -> 3), models
-  138 -> 138, shells 6 -> 6. Knurls k10-25, k10-25-12, k25-15, k25-25 at 0 (vibex7, stopped there by the lead); k25-71-12
-  queued on vibex8 through the slot (unit bool-kn8-catch, out /root/bool-scratch/kn8-25caae55c2.out). LAND when that's 0
-  (land steps; it carries this handoff).
-- STAGE 2 WIP (bool-rib, uncommitted; copy /root/bool-scratch/shellhang-wip5.diff, has PROBE lines: grep PROBE). Shell 3
-  Part 3 (case 1) runs on vibex8: /root/bool-scratch/x8-shcase.sh via NOSHAPE_RB_HOST=vibex8 rb.sh (dumps ~/tmp/bool/shdump,
-  log ~/tmp/bool/shcase-1.log there). Fixed so far in shell.cpp: (1) the repair's loop tracer closes a loop only when it is back
-  at its start on a periodic face too (the countersink cone's rim); it never goes back down the seam it just came up;
-  (2) a periodic offset edge's direction comes from the edge's middle, not its first tangent (the quarter round's B-spline edges hook back at the start ->
-  3/4 arcs); (3) the repaired wall is split into connected shells (the cavity closes off from the 46 mm² chamfer: a
-  void, as slabs and live 183072.29 mm³). The repair now completes (21 ms). NEXT: the face on the removed chamfer's plane
-  has outer wire (59..60, -7..-39, -20..-19) and an inner wire from the offsets, (55/64, -9..-34, -24/-15), lying OUTSIDE
-  it (IntersectingWires): when the inner loop isn't inside, the face keeps only its outer wire (the cavity doesn't reach),
-  then check the volume against 183072.29 and the face counts. Then Part 2 (case 2: 4-face corner at (40, 8.5, -20), round f24
-  tangent to the REMOVED floor f7 (rimt) plus f5/f25: the rimt corner code takes only 3 faces), then Shell 5 (stage 3:
-  corner at (29.8, 15.6, -20) faces 12/37/38 "offsets don't meet").
-- Offset path (BRepOffset_MakeOffset) is no way out: case 4 gives a -0.02 mm3 scrap, case 2 no solid. Doc run with the
-  WIP (Mac release): Shell 3 2273 ms, Shell 5 fails after 30 s (slabs; was 7-11 s without the INTERNAL strip).
-- Shell 3 Part 3 slabs (the fallback): tools 135 ms, slab fuse 1.24 s and common 0.24 s both OCCT because ours
-  declines; after stage 1 the fuse declines "a piece's point near its face's boundary" (boolean.rs:7073), the common
-  "two edges leave a vertex in one direction" (arrange.rs:71). Shell 5: 128 slabs, the 90-slab fuse declines "no clean
-  ray", OCCT 8.3 s then an endless cut; live makes a 2890 mm3 pocket behind the openings.
+- spd5/6 LANDED (9ecb8f7565, 0a7714bbd2). Share on main d695ac4a31 in SCORE (887034f779, reported 11:1x).
+- STAGE 1 QUEUED 11:2x as 1f936472 (bool-catch, worktree bool-spd3: the catches, gate.sh unslotted builds, handoff).
+  Gate 25caae55c2 clean: replay +0 -0, models 138 -> 138, shells 6 -> 6; knurls all 5 at 0; Mac kernel 622 pass.
+- STAGE 2 WIP (bool-rib, uncommitted; copy /root/bool-scratch/shellhang-wip6.diff, 947 lines, 53 PROBE lines: strip all
+  before committing; GCC 13 check = kernel build on vibex9 with CC/CXX gcc-13 in its own target, lead 11-29, see How to run).
+  Shell 3 PART 3 (case 1) DONE in by_quadrics: 183072.287 mm3 (live .286), 59 faces (live 59/156/93), 111 ms (was 2 s
+  slabs). Fixes in shell.cpp's repair: (1) loop tracer closes only when back at the start on a periodic face too, never
+  back down the seam (countersink cone); (2) periodic offset edge direction from the edge's middle (quarter round's
+  hooked B-spline start -> 3/4 arcs); (3) repaired wall split into connected shells (enclosed void); (4) an untouched
+  face's inner wire made only of edges the repair dropped ("closing nowhere") is removed (the removed 46 mm2 chamfer
+  the cavity doesn't reach).
+  Shell 3 PART 2 (case 2, slabs 1.0 s release, right volume 175798.206 / 49 faces): new corner branch "a flat rim's end
+  with a step" (4 faces: rimt round f24 tangent to removed floor f7, groove slope f5 by f7, step f25 by f24): rim split
+  (vsplit) + one-tangent split (new vsplit2) sharing the first corner; solves (40, 15.57, -20), (40, 10.57, -15),
+  (52.73, 3.5, -7.93) as hand-computed. The wall then needs the repair (groove 2.34 mm deep < wall 5: floor f3' z -12.66
+  crosses f5', f24', f25'). Repair trace direction: tie-break added (both ways on the wall -> the way within the wall of
+  both faces' meshes) gets 3-24 from (48.05, 8.23, -12.66) to (48.05, 3.5, -12.66); NEXT stop: trace 3-25 there, both
+  ways "on the wall" (+x is right: f25' face = y 3.5 outside the r15 disc). Cause: on_wall_in is distance-based, the wall
+  is sharp offsets; at the reflex edge f24/f25 they disagree (points on f25' are 5.8+ mm from f25 itself). Needs a
+  sharp-model test (e.g. foot on c's face or its extension across reflex edges) or a topological rule at the crossing
+  (three faces: the half-curves of the cavity's corner). If Part 2 stalls: land Part 3 alone as stage 2 (the new
+  corner branch and tie-break fall back to slabs where they don't finish), Part 2 as 2b.
+  Run: cd bool-rib; NOSHAPE_RB_HOST=vibex8 rb.sh bash -c "export CASES='2' T=120 N=80; $(cat /root/bool-scratch/x8-shcase.sh)"
+  (log vibex8 ~/tmp/bool/shcase-2.log; NOSHAPE_PROBE_FACES=1 lists the input faces). Mac slot often held by psui/skasm.
+- STAGE 3 (Shell 5, case 4): corner at (29.83, 15.57, -20) faces 12/37/38 "offsets don't meet"; slabs fuse 9.6 s OCCT.
+  Live: Part 2 59/163/98, 172908.326 mm3; Shell 3 40 ms, Shell 5 20 ms. without_internal (INTERNAL floor edge) in WIP:
+  check the case 4 slabs time before landing it.
 - IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
   NOSHAPE_BOOL_MARCH=0, 260 ms with =1, live 96; same parity (27/48, first difference Fillet 3, not ours). The offset
   face reaches our Boolean as a 1e-7 B-spline fit (rust_boolean.cpp offset_as_bspline), the pair's section is OCCT's
   (occt_sections, 145 ms); the marcher's FAMILIES don't take it. Plan: FreeSurface::Offset {basis, d} (P = S + dN;
   first derivatives from S's second; second by differences), Body side info face -> (basis, d), family "extrusion x
   offset" marched by default for that family only; gate corpus + parity56 at 0 OCCT differences.
-- WIP now /root/bool-scratch/shellhang-wip5.diff (in bool-rib, uncommitted) (shell.cpp + rust_boolean.cpp + brep_bridge.rs + tests/shell.rs probe
-  mark + boolean.cpp dedent); PROBE lines throughout (grep PROBE before any commit).
-- Inputs: release CLI with NOSHAPE_DUMP_OPS=$K/shdump NOSHAPE_DUMP_ONLY=shell on a copy of the doc
-  (/root/bool-scratch/mac-shdump.sh) -> Mac ~/noshape-host/bool-keep/shdump/shell-{0..4}.brep/.txt: 0 Shell 2 (19.9 mm,
-  slabs 449 ms, returns the input unchanged), 1 Shell 3 Part 3 (slabs 1.8 s), 2 Shell 3 Part 2 (slabs 0.4 s), 3 Shell 4
-  (void: refused, 1 ms), 4 Shell 5 (fails, 11 s). Run: /root/bool-scratch/mac-shcase.sh (CASES='1 2 4', kernel binary
-  found by test name, logs shcase-N.log), faces: mac-shfaces.sh (C=N).
-- Causes found: Part 3 (case 1): an edge-run vertex between two planes whose 16 um B-spline edge turns -> run plane
-  from n_a x n_b (fixed); then repair: a run of the face's own edges closing nowhere (wall on a removed chamfer the
-  cavity doesn't reach) -> dropped (WIP); then "a hole in no outer loop" on the countersink cone (face 23): ~30 wall
-  crossings, general trimming, open. Part 2 (case 2): corner of 4 faces, round tangent to the REMOVED floor (rimt) + step
-  + groove slope: open (needs rim + split). Shell 5 (case 4): input has an INTERNAL edge in the floor (from Linear
-  pattern 3 / Extrude 4) -> without_internal() at shell entry, history merged (WIP); then the 4-face one-tangent corner
-  (round tangent to floor, step, groove slope) as a SplitCorner (hinge t2, wall n1; WIP, solves (51.24, 5.5, -12.76)
-  as hand-computed); next stop Shell 3's own cavity corners near y 15.6 (one-tangent corners crossing, a hole corner
-  "offsets don't meet"). With the INTERNAL strip, case 4's slabs ran > 20 min in the probe (was 11 s fail): check before
-  landing without_internal (the app's CPU budget may cut it).
-- WIP: uncommitted in bool-rib crates/kernel/cpp/shell.cpp, copy /root/bool-scratch/shellhang-wip.diff; has PROBE
-  fprintf lines (remove before any commit). Running at handoff: release CLI doc run with the WIP (mac-shh3.sh, task
-  output shh-err.log / shh-out.jsonl on the Mac).
-
+- Inputs: dumps vibex8 ~/tmp/bool/shdump/shell-{0..4} (Mac ~/noshape-host/bool-keep/shdump): 0 Shell 2, 1 Shell 3 Part 3,
+  2 Shell 3 Part 2, 3 Shell 4 (void, refused), 4 Shell 5. Made by /root/bool-scratch/mac-shdump.sh.
 ## SPEED SWEEP (lead 11-29 04:00: (1) every Boolean/Shell/Split/Draft/Rib/Thicken feature, Mac release vs live, fix gaps
 ## >= 100 ms and >= 2x; (2) then correctness: open parity diffs in the family, P2 first, then held P3s whose cause is ours)
 - LANDED c7615902 (fc5). QUEUED c05a1d51 (spd4). GATING since 03:06 (systemd bool-chain-spd5, chain-spd5.sh; verdict in
@@ -236,7 +219,9 @@ Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 
   /root/bool-hat-scratch/udoc-ab.sh <commit> pattern (bool2's udoc85.sh), copies mode 700, deleted after.
 - Land: `git diff --stat $(git merge-base HEAD origin/main) HEAD` first; `NOSHAPE_LAND_QUEUE_HOST=vibe2
   tools/tiers/land.sh`; `tools/tiers/land.sh --status`.
-- g++-13: /root/bool-scratch/gcc13-hat.sh <file.cpp>.
+- g++-13 (lead 11-29): kernel build on vibex9 in its own target, deleted after: NOSHAPE_RB_HOST=vibex9 rb.sh bash -c 'export
+  CC="ccache gcc-13" CXX="ccache g++-13" CARGO_TARGET_DIR=$HOME/agents/bool-gcc13/target; cargo build --release -p noshape-kernel --lib
+  > $HOME/agents/gcc13.log 2>&1; grep -E "error|Finished" $HOME/agents/gcc13.log | grep -v deprecated; rm -rf $HOME/agents/bool-gcc13'.
 - Recordings: NOSHAPE_RECORD_BOOLEANS=<dir> on a CLI / parity run; replay `NOSHAPE_BOOL_CORPUS=<dir>
   NOSHAPE_BREP_VS_OCCT=1 NOSHAPE_BREP_WHY=" " <kernel test bin> brep_replay::brep_corpus_replay --exact --ignored
   --nocapture --test-threads=1`. Corpora: vibex8 / vibe2 ~/agents/bool-corpora, Mac ~/noshape-host/bool-keep.
