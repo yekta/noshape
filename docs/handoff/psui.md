@@ -32,7 +32,35 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 13:3x (start here)
+## STATE 11-29 14:5x (start here)
+- RE-LAND (P1): 10141891 / a6dfbde5 / 1ecf4bb9 FAILED 14:12 (rebase conflict with skasm's queued cad81cb6 in
+  hover_matrix_tests.rs). Rebased the whole stack (54 commits) onto origin/queue/skasm-cad81cb6: skasm moved the
+  dimension test into `dimension_line_cell(cx, m: &Matrix, line_at, place)` (+ sk_a_dimension_on_a_face_is_gold_as_on_a_plane);
+  kept my 0.28 point, at_83 soft/full checks, `m` not `&m`, `z` not `0.`. Risk: soft>=8 && full==0 now also runs on
+  skasm's face cell.
+  Running: hover_matrix on the Mac (task bmfvehdc7, /root/psui-scratch/resp/ps206.sh -> ps206.log, filter
+  `ui_tests::hover_matrix::`; `hover_matrix_tests::` matches nothing). Green -> land.sh (cad81cb6 on main or still queued:
+  land.sh rebases on main). Red on the face cell -> loosen for it or measure its own point.
+  Mac target: gpui-base was cleaned (a TaskStop mid-build left broken incremental objects: link error _anon...).
+- EXPORT-APPLY-RULES-DEFAULT (P2, qa 1695419fc8): FIXED in 8ad611460f (in the stack): the row's ui_state label is
+  "Apply export rules to contents View export rules" (live's); live's account remembered it off (first time is on, ours
+  too), so the take's remembered has "Apply export rules to contents": false and run.py remembered_export maps it and
+  "Export unique parts as individual files". Tick the row once the stack is rebased on main (qa's row isn't in it yet).
+- SECTION-VIEW-EDGE-PICK-PLANE (P2): open. The message half needs nothing: live's prompt is a toast gone ~6.5 s after
+  the Section view click in all 25 takes (MSG at 6.3/6.5 s, gone at 6.8+, pick or not); run.py already masks ours
+  (TOAST_MS from step 0's t; pick-edge step 1 is 4421 ms later). Left: Top vs Front at the edge click [1145,506]
+  (live hover JHK = top). Hypothesis: live hit-tests at the exact CSS point, ours samples the pick pixel's centre
+  (+0.5 px, below the edge line -> Front). Check our pick-buffer sampling vs the projected edge before changing.
+- cached_rows regression (P1, after the re-land): the features Slice is never re-rendered after the first regen
+  (ade notify reaches Slice 18 = features, but no re-render until the edit; true at dc401 too, test passed only
+  because nothing redrew). d2150's edit triggers 3 renders with planes 123 -> row keys change. Debug patch:
+  /root/psui-scratch/resp/dbg2.patch (mod.rs, sketch_ui_tests.rs, cached_slice.rs, vendor gpui-pre app.rs/window.rs
+  NOTIFY/INVALIDATE prints, enable with NOSHAPE_DBG_NOTIFY=1, script ps202.sh). Suspect App::notify's live_invalidators
+  (tracked_entities) empty for the slice -> no window invalidation. Revert all debug before committing.
+- feat19 replay (b2rj5ag7i, seed19run.log): built 14:05, waiting for a vibex9 slot.
+- qa: ERR-MISSING-SELECTION verified (no action).
+
+## STATE 11-29 13:3x (older)
 - Queue: d6b28a51 QUEUED 13:2x (51 commits, carries 4398be3b below): 8709950cb5 dimension strokes at live's 83 % core (alpha 212),
   1.45 px plain / 2.0 lit, SMOOTH (live 1123 raw/mx: black #272829, #aa8b38, #857037 are #705610 etc. at 83 %, only arrowheads full;
   our lines already blend in sRGB); test sk_a_dimension_line_is_lives_gold_hovered_and_selected (point 0.28 along, r 6) passes on
