@@ -4,7 +4,7 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
-Updated 11-29 06:26 UTC. Hosts by load (DECISIONS 11-19): read
+Updated 11-29 08:55 UTC. Hosts by load (DECISIONS 11-19): read
 `ssh <h> cut -d" " -f1 /proc/loadavg` on vibex7 / vibex8 / vibe2 / vibex6 (crate tests only there); the Mac is back
 (lead 21:36: headless, ~/noshape-host only, 2 slots): builds + probes there (NOSHAPE_RB_HOST=mac from worktree
 bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates through ~/bin/slot, one per host, as systemd-run units
@@ -12,11 +12,31 @@ bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates throu
 only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `systemctl stop <unit>`. Agent ids: only
 /root/lead-scratch/roster.md (read before messaging).
 
-## SHELL-HANG (lead 11-29 05:10 order: SHELL-HANG P1 -> land spd5/6 -> impeller offset x extrusion section in our own
-## code (lead: do it, 0-OCCT-diff gate corpus+parity56) -> impeller Shell at the bar). State 11-29 06:26 UTC.
-- spd5/6 gate (63449ad6ef, unit bool-chain-spd5 on vibex8) built 04:55, corpus running; verdict in
-  /root/bool-hat-scratch/chain-63449ad6ef.out + /root/bool-scratch/chain-seq.out (knurls via kn-after8.sh). Clean ->
-  land bool-spd6 from bool-rib (stash/commit the shell WIP first: the tree has it uncommitted, see below).
+## SHELL-HANG (lead 11-29 08:5x decision (a): general trimming in by_quadrics, BEFORE the impeller section; land in
+## stages, each through the full gate (corpus + parity56 at 0 OCCT differences, knurls, Mac kernel tests):
+## 1 the two OCCT-throw catches alone, 2 crossing inner walls (Shell 3), 3 thin walls as live's pocket (Shell 5)).
+- spd5/6 LANDED (9ecb8f7565, 0a7714bbd2), reported 08:55.
+- STAGE 1: branch bool-catch (worktree bool-spd3) a707e285a0: boolean_sections' apart proofs in try/catch
+  (Standard_Failure -> OCCT's section), refined_section's refit in try/catch (Standard_ConstructionError -> OCCT's
+  curve), boolean.cpp dedent. GCC 13 rc 0. Gate running: unit bool-chain-catch (chain-catch.sh, log
+  /root/bool-hat-scratch/chain-a707e285a0.out, knurls kn-a707e285a0.out); Mac kernel tests task -> mac-catch-k.out.
+  Land when all clean.
+- STAGE 2 (next): Shell 3 Part 3 by_quadrics "a hole in no outer loop" (~30 wall crossings on the countersink cone,
+  face 23) and Part 2 "a vertex not of three faces"; WIP of the earlier fixes in bool-rib (shellhang-wip4.diff).
+- Offset path (BRepOffset_MakeOffset) is no way out: case 4 gives a -0.02 mm3 scrap, case 2 no solid. Doc run with the
+  WIP (Mac release): Shell 3 2273 ms, Shell 5 fails after 30 s (slabs; was 7-11 s without the INTERNAL strip).
+- Shell 3 Part 3 slabs (the fallback): tools 135 ms, slab fuse 1.24 s and common 0.24 s both OCCT because ours
+  declines; after stage 1 the fuse declines "a piece's point near its face's boundary" (boolean.rs:7073), the common
+  "two edges leave a vertex in one direction" (arrange.rs:71). Shell 5: 128 slabs, the 90-slab fuse declines "no clean
+  ray", OCCT 8.3 s then an endless cut; live makes a 2890 mm3 pocket behind the openings.
+- IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
+  NOSHAPE_BOOL_MARCH=0, 260 ms with =1, live 96; same parity (27/48, first difference Fillet 3, not ours). The offset
+  face reaches our Boolean as a 1e-7 B-spline fit (rust_boolean.cpp offset_as_bspline), the pair's section is OCCT's
+  (occt_sections, 145 ms); the marcher's FAMILIES don't take it. Plan: FreeSurface::Offset {basis, d} (P = S + dN;
+  first derivatives from S's second; second by differences), Body side info face -> (basis, d), family "extrusion x
+  offset" marched by default for that family only; gate corpus + parity56 at 0 OCCT differences.
+- WIP now /root/bool-scratch/shellhang-wip4.diff (in bool-rib, uncommitted) (shell.cpp + rust_boolean.cpp + brep_bridge.rs + tests/shell.rs probe
+  mark + boolean.cpp dedent); PROBE lines throughout (grep PROBE before any commit).
 - Inputs: release CLI with NOSHAPE_DUMP_OPS=$K/shdump NOSHAPE_DUMP_ONLY=shell on a copy of the doc
   (/root/bool-scratch/mac-shdump.sh) -> Mac ~/noshape-host/bool-keep/shdump/shell-{0..4}.brep/.txt: 0 Shell 2 (19.9 mm,
   slabs 449 ms, returns the input unchanged), 1 Shell 3 Part 3 (slabs 1.8 s), 2 Shell 3 Part 2 (slabs 0.4 s), 3 Shell 4
