@@ -18,21 +18,24 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
 - STAGE 1 on main (f9ce46d105). STAGE 2 + 2b + fix fca6075dc4 + T1 QUEUED 16:14 as 58922036 (bool-catch, worktree
   bool-spd3). Gate fca6075dc4 clean (replay +0 -0, models 138 = 138, shells 6 = 6, crates pass; CHECK only the accepted
   impeller f43 flip, TICKETS 7853f12ffb); knurls all 6 at 0. Reported to the lead.
-- STAGE 3 (Shell 5, case 4; lead 16:1x: production code, T1, gate, land; quote a RELEASE time without probe flags; if
-  still > ~5 s, (b) by_quadrics thin walls straight after, ahead of everything). bool-rib probes (uncommitted PROBE code
-  in shell.cpp) give LIVE'S PART EXACTLY: 172908.3258 mm3 (live 172908.3258), 59 faces = 47 planes + 12 cylinders, diff
-  vs live STEP 0 both ways; 26.7 s on vibex8 (seq pocket ~22 s). Flags, all needed together:
-  SEQ_POCKET (part minus slabs one by one, biggest first, dropping pieces that reach no opening, then minus pocket P);
-  CONCAVE_RM + CONCAVE_EXACT + CONCAVE_WIDE (the along-a-removed-face filler also for concave edges, un < 0: wide quad
-  {E-uk-s/4, E-uk+1.5s, E+uL+1.5s, E+uL-s/4}, k=|d|/4, L=min(2a+2|d|,20|d|), trimmed by the half-space in front of the
-  removed plane); CLIP_FILL + CLIP_FRONT (fillers clipped behind openings, only when the filler edge's midpoint is in
-  front of the removed plane); EXTEND_ENDS (filler edges ending on a removed planar face, midpoint in front: swept 2|d|
-  on past that end, then trimmed by that plane's front half-space); SEQ_DROPIN (final cut drops solids whose inner point
-  is IN P: check if still needed). Script /root/bool-scratch/x8-s5c2.sh (vibex8 ~/agents/bool-keep/{shdump/shell-4,
-  seqdump/live5.step}); probe test probe_live_diff (bool-rib tests/shell.rs, uncommitted). Live file
-  live/bool/shell5-1129/ (STEP metre, x_t, faces json; live 59 f / 163 e / 98 v, Shell 5 20 ms).
-  NEXT: production code (no env), T1 (live volume band + 59 faces), kernel tests, GCC 13 vibex9, gate (vibex8 slot),
-  knurls, land.
+- STAGE 3 (Shell 5, case 4) = (a) COMMITTED b769c64f1b on bool-catch (worktree bool-spd3, on the queued stack):
+  production code of the bool-rib probes (no env): along-a-removed-face filler also for concave edges (wide quad,
+  within_offsets when it works, then in_front_of the removed plane); run_on_past_openings (filler edges ending on an
+  opening they lie in front of: swept 2|d| past, trimmed by its plane); inward fillers clip_behind_openings(.., &mid);
+  past 112 slabs the cavity = solid less each slab in turn, biggest first, keeping pieces that reach an opening
+  (reaches_opening), histories merged into hu; the grown cavity stays as fallback. SEQ_DROPIN was not needed.
+  RESULT: Shell 5 172908.3258 mm3 / 59 faces = live, diff 0 both ways; RELEASE 12.7 s on vibex8 (tools 5.9 s, pocket
+  ~7-17 s), live 20 ms. Tests: T1 a_boss_on_a_sloped_opening_keeps_its_walls_to_the_openings_plane (slabs vs OCCT
+  offset 8286.358778 / 22 faces; pre-fix 8283.29 / 23 FAILS, checked in bool-rib flags off); T2
+  shellhang_shell5_is_lives_part (data shellhang-shell5-part2-input.brep + -live.step; 12.8 s).
+  RUNNING (16:37): GCC 13 vibex9 (/root/bool-scratch/gcc13-s5.out), kernel tests vibex8 (k8-s5.out), GATE unit
+  bool-gate-b769c64f1b-x8 -> /root/bool-hat-scratch/chain-b769c64f1b.out; then knurls (kn8 pattern), land, report.
+- (b) NEXT, ahead of everything (lead 16:1x: release > ~5 s): by_quadrics thin walls. It stops at the corner (29.83,
+  15.57, -20): quadrics faces 12 (plane z=-20, the floor, kept), 37 (cylinder centre x 20 y ~21, area 2316) and 38
+  (plane, slanted, 753 mm2): "a corner's offsets don't meet" (shell.cpp ~5992; quadrics index = Rust faces() index + 1).
+  Live's cavity is only ~2890 mm3 behind the openings: the rest is thinner than 2t and stays solid, so by_quadrics needs
+  offsets trimmed by non-neighbour faces' offsets (general trimming). Fallback idea if that is too big: build only the
+  slabs that can reach the cavity (lazy tools) to cut the 12.7 s.
 - IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
   NOSHAPE_BOOL_MARCH=0, 260 ms with =1, live 96; same parity (27/48, first difference Fillet 3, not ours). The offset
   face reaches our Boolean as a 1e-7 B-spline fit (rust_boolean.cpp offset_as_bspline), the pair's section is OCCT's
