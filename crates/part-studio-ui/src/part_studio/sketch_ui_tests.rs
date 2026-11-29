@@ -3441,6 +3441,38 @@ fn the_section_plane_prompt_stays_until_the_next_click(cx: &mut TestAppContext) 
     cx.update(|cx| assert_eq!(view.read(cx).message, None, "gone by itself"));
 }
 
+/// Live mistake-section-view-pick-edge: Section planes asking, a click exactly on the block's front top edge takes the top
+/// face beside it ("Section plane 1 (Top)"), not the front face below the edge.
+#[gpui::test]
+fn a_section_pick_on_an_edge_takes_the_face_above_it(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "section-edge-pick", Some(starts["block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection.clear();
+        v.open_section_dialog(w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    let (pick, at, origin) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.first().unwrap();
+        let (r, _) = b.edge_refs.iter().zip(&b.mesh.edges).find(|(_, pl)| pl.iter().all(|q| q[1].abs() < 1e-6 && (q[2] - 0.01).abs() < 1e-6)).expect("the edge at y 0, z 10");
+        let pick = v.built.as_ref().and_then(|b| b.picks.ids_for(r).first().copied()).expect("the edge's pick");
+        let vp = v.viewport.read(cx);
+        (pick, vp.project(glam::DVec3::new(0.02, 0.0, 0.01)).expect("the edge on screen"), vp.origin())
+    });
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(origin.x + px(at.x as f32), origin.y + px(at.y as f32)), None, Modifiers::default());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::Click { pick: Some(pick), position: at, modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    let normals = cx.update(|cx| view.read(cx).ui.section.iter().map(|p| p.normal.z.abs().round()).collect::<Vec<_>>());
+    assert_eq!(normals, [1.0], "one section plane, the top face's");
+}
+
 /// Live 11-02: a section plane keeps its number when another is removed ("Section plane 2 (Front)" alone), a new one
 /// takes the lowest number free.
 #[gpui::test]

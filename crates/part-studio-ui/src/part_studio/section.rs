@@ -8,6 +8,7 @@
 //! plane removes it; the state can be saved in named views.
 
 use super::PartStudioView;
+use crate::scene_builder::PickKind;
 use crate::theme::p;
 use glam::DVec3;
 use gpui_kit::component::Sizable as _;
@@ -82,6 +83,37 @@ impl PartStudioView {
     /// Plane frame of a plane, planar face, sketch entity or mate connector.
     pub(super) fn frame_of_ref(&self, r: &Reference) -> Option<PlaneFrame> {
         noshape_ops::studio::frame_of_ref(&self.display, self.context.as_deref(), r)
+    }
+
+    /// Section planes take planes, planar faces, cylinders, cones and connectors: over an edge or a point the pointer
+    /// takes the face at its exact point, on the edge itself the one above it (live mistake-section-view-pick-edge: the
+    /// block's top face, "Section plane 1 (Top)").
+    pub(super) fn section_field_pick(&self, id: Option<u32>, cx: &App) -> Option<u32> {
+        let (Some(d), Some(built)) = (&self.ui.section_dialog, self.built.as_ref()) else { return id };
+        if d.items_active {
+            return id;
+        }
+        let refused = |i: u32| built.picks.get(i).is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::Vertex | PickKind::Origin | PickKind::SketchCurve | PickKind::SketchPoint));
+        match id {
+            Some(i) if refused(i) => {
+                let vp = self.viewport.read(cx);
+                // A section already cuts the faces the ray would meet: then the pick buffer's.
+                let exact = self.opts.section.is_empty().then(|| {
+                    // Half a pixel up: a ray exactly on the edge meets neither face's triangles cleanly; on it live takes the
+                    // face above.
+                    let (o, dir) = vp.ray(vp.pointer_position() - glam::DVec2::new(0.0, 0.5));
+                    let mut face: Option<(f64, &Reference)> = None;
+                    super::face_hits(&self.display, None, o, dir, |r, t| {
+                        if face.is_none_or(|f| t < f.0) {
+                            face = Some((t, r));
+                        }
+                    });
+                    face.and_then(|(_, r)| built.picks.ids_for(r).first().copied())
+                });
+                exact.flatten().or_else(|| vp.pick_at_pointer_without(&refused).flatten())
+            }
+            _ => id,
+        }
     }
 
     /// A section plane's frame: [`Self::frame_of_ref`]'s, or through a cylinder's or cone's axis.

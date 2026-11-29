@@ -2150,6 +2150,7 @@ impl PartStudioView {
         let id = id.filter(|&i| !vp.read(cx).box_drag() || vp.read(cx).box_plane() == Some(i));
         // Versions and history › Compare lights nothing under the pointer (live fc-1120 (10)).
         let id = id.filter(|_| crate::part_studio_hooks::compare_blend(&self.doc, cx).is_none());
+        let id = self.section_field_pick(id, cx);
         let id = match id {
             Some(i) if self.preview_hides(i, vp, cx) => self.before_face_under(vp.read(cx).pointer_position(), cx).and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied()),
             id => id,
@@ -2767,7 +2768,7 @@ impl PartStudioView {
         // Section view over a sketch: its picks, not the sketch's.
         if self.sketch.is_some() && self.ui.section_dialog.is_some() {
             if let ViewportEvent::Click { pick, .. } = ev
-                && let Some(t) = pick.and_then(|id| self.built.as_ref()?.picks.get(id).cloned())
+                && let Some(t) = self.section_field_pick(*pick, cx).and_then(|id| self.built.as_ref()?.picks.get(id).cloned())
             {
                 self.section_pick(&t.reference, window, cx);
             }
@@ -2814,7 +2815,7 @@ impl PartStudioView {
             }
             // Section view dialog: picks fill its fields.
             ViewportEvent::Click { pick, .. } if self.ui.section_dialog.is_some() => {
-                if let Some(t) = pick.and_then(|id| self.built.as_ref()?.picks.get(id).cloned()) {
+                if let Some(t) = self.section_field_pick(*pick, cx).and_then(|id| self.built.as_ref()?.picks.get(id).cloned()) {
                     self.section_pick(&t.reference, window, cx);
                 }
             }
