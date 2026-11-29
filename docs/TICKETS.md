@@ -56,6 +56,30 @@ spd15 r5 (qa-spd15r) recorded nothing (0/3: the app ran every step, no recording
   right-clicked › Configure, then ✓: live shows the blue info toast "Extrude 1 Depth added to Configuration" (state.message); ours shows
   no message. Fixed psui 55eb9e9735 (the toast stays after ✓, Esc takes it with the column; sketch_ui_tests
   the_configured_toast_stays_after_the_dialog_is_accepted).
+## psui 11-29 09:4x: depth batch 19 feature dialogs (feat19-*, live "Depth batch 19")
+
+psui b19 on psui's branch (takes from live 6c496cf9c1, not yet on main): 27/48 takes match, 1129/1399 states. Step numbers are the take's.
+- [ ] P1 **FEAT-STICKY-FILLET-CHAMFER (psui)** (9 takes, step 1: feat19-fillet-* Radius live 2 / 20 / 0.3 / 10.14 mm vs ours 5 mm; chamfer
+  Distance live 1 mm, type "Distance and angle" vs ours 5 mm, Equal distance): live opens Fillet and Chamfer on the values the previous take
+  left (10.14 mm is fillet-arrow-drag-face's drag), so they are remembered per user; Extrude's Depth and Shell's thickness are not. Ours
+  always opens on the defaults. Which parameters and how long: asked in REQUESTS "psui 11-29 09:4x"; the replay needs the remembered value
+  as part of the take's start.
+- [ ] P1 **EXTRUDE-REMOVE-MISS-OK (psui)** (feat19-extrude-remove-through-all s14, -remove-wrong-way s13): a Remove that misses after
+  Opposite direction ("Selected tools and targets do not intersect."): live's ✓ commits Extrude 2 (ok row, nothing removed); ours keeps
+  the dialog open, as live remove-ok-1127 (11-27, the block's top face) recorded. The two captures disagree: same-day recheck asked.
+- [ ] P2 **MANIP-DRAG-FOCUS (psui)** (feat19-revolve-angle-drag s11, -angle-drag-back; feat19-extrude-arrow-drag-remove s14): grabbing
+  Revolve's angle handle focuses the Revolve angle field, all selected ("60 deg"); ours keeps the focus on Full revolve. Releasing
+  Extrude's arrow keeps the focus where it was (the flip toggle); ours drops it to none.
+- [ ] P2 **REVOLVE-AXIS-REFILL-ADVANCES (psui)** (feat19-revolve-pick-flow s22, -axis-off-plane s10): after the axis chip's ×, the next
+  edge pick fills Revolve axis and moves the active field and focus to Merge scope; ours stays on Revolve axis (auto-advance rule 6,
+  10-31, says a refill after × doesn't advance; asked).
+- [ ] P2 **REVOLVE-CONTAINED-ADD-NOTE (psui)** (feat19-revolve-angle-typed s48): Revolve Add at -30 deg, wholly inside the block: live shows
+  no message; ours "Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.".
+- [ ] P3 **RELATED-ROWS-MERGED-FACE (psui)** (feat19-timings-extrude s47): the bottom face (30,20,0) picked into Extrude 3: live marks
+  Extrude 1 and Extrude 2 related; ours only Extrude 1.
+- [ ] P3 **EXTRUDE-ARROW-DRAG-SCALE (psui)** (feat19-extrude-arrow-drag-symmetric s10: live 44.8 mm, ours 45.3; -drag-then-type s22: live
+  25.2, ours 24.9): the arrow's drag maps the pointer to a depth up to 0.5 mm off live.
+
 ## psui 11-29 06:5x: depth batch 18 sketch dimensions (skdim18-*, live "Depth batch 18")
 
 psui b18 on psui's branch (runner rules for clicked readouts and radii, 8f8e339e34): 13/24 compared takes match. Step numbers are the take's.
