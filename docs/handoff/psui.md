@@ -35,24 +35,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 03:1x (start here)
-- 3eb2766e LANDED 01:3x (main 80642d1691; in the 05:00 RC run on e0b64ec64d, CI on all 3 OSes).
-- 28930f37 QUEUED 01:4x (10 commits: measure_with sketch+model picks, related rows, text geometry, Section prompt, a
-  cfg(test) fix, TICKETS dups). qa told to rerun its rows when it lands. Not on main at 02:4x.
-- drag16 LANDING 03:1x (on top of 28930f37): held sketch drag reads the sketch as pressed (UiState.sketch_press_data,
-  test a_held_drag_reads_the_sketch_as_pressed_until_the_release); Transform with a face selected takes its part
-  (start_feature owning bodies, test a_selected_face_preselects_its_part_in_transform); ui_script ours_from/ours_to
-  (drag16-ps-box-*, -transform-* world points; drag16-asm-* rel_px scaled 1.1205 = live 0.072559 / ours 0.064755
-  mm/px); run.py box_selection_order (a box select's items as a set until the next click). Mac ps159 46/46 + clippy.
-- drag16 score (d16b, vibe2 ~/tmp/psui/d16b, local /root/psui-scratch/d16b; rescore with
-  `python3 tools/ui-parity/run.py --compare-only --out /root/psui-scratch/d16b $(cat /root/psui-scratch/drag16-names.txt)`):
-  19/35, 475/579 (first run 6/35, 389/579). asm-free will match with the scaled rel_px (7.890 vs 7.042 = 1.1205; not yet
-  replayed). Left: 7 asm takes = ASM-MATE-FIRST-PICK-MOVES (skasm); sk-dimension-text = live's import toast; sk rows filed
-  for skasm in TICKETS "psui 11-29 02:3x" (arc end collapse P1, arc centre, rect corner, Ø circle rim, length line end,
-  spline end tangents).
-- Lead 03:0x: live does the 22:3x matrix recheck after core's loft captures. Meanwhile take open psui rows, oldest
-  P1/P2 first (qa batch 13 view cube / Ctrl+click rows, Part Studio matrix non-= cells), tests on the Mac.
-- CONFIG-SWITCH-UNDO-STEP waits on live (REQUESTS "psui 11-29 00:2x": what Undo does after a switch; ours' config pick is
+## STATE 11-29 03:2x (start here)
+- 3eb2766e and 28930f37 LANDED (main 97cae1ea81). drag16 QUEUED 03:0x as 238264f2 (8 commits: held sketch drag
+  state, Transform owning-part preselect, ours_from/ours_to, run.py box_selection_order, asm rel_px scaled 1.1205).
+  qa armed: qa-ps3eb, qa-ps289 (28930f37's 6 takes), qa-dep16 baseline / qa-dep16b after 238264f2 is green.
+- Committed after the queue (land with the next batch): TICKETS union cleanup (17 open copies + 1 repeat dropped),
+  UIP-ASM-INSTANCE-ORDER ticked (imp1 replay: no order diff; asm-free matches with the scaled drag).
+- drag16 score 19/35, 475/579 (+ asm-free now = 20/35). Left: 7 asm = ASM-MATE-FIRST-PICK-MOVES; sk rows filed for
+  skasm (TICKETS "psui 11-29 02:3x"); sk-dimension-text = live's import toast. Rescore:
+  `python3 tools/ui-parity/run.py --compare-only --out /root/psui-scratch/d16b $(cat /root/psui-scratch/drag16-names.txt)`.
+- LIVE ANSWERED (lead 03:2x: close the 4 asm ✗ cells, then open rows): live/psui/asm-matrix-recheck-1128/index.md
+  (1) s1f: after a drag's release the face under the still pointer is lit at 0.2 s (2463 px #ffc685), stays.
+  (2) s4c: selected mate's glyph hovered: the square's rim #d8d7c1 (92 px) -> #e2ce8a (102 px), same size.
+  (3) s7e2: top-level part's picked fill #e0b820 -> #88b8d0 when re-hovered (fixed or free); a part inside Sub keeps
+  its fill. CONFLICTS with mc-infer-1122 picked-asm (two parts, no mates: keeps yellow; test assembly_feel_tests ~1088
+  asserts it) -> asked live REQUESTS "psui 11-29 03:1x" (asm-rehover-pick-1129). Don't change until answered.
+  (4) field active, origin hovered: Part 1 (corner at the origin) brightens (#6088b8 -> #78a0c8), a pointer mark;
+  picked origin re-hovered: 397 px pointer mark only. Also live/psui/config-undo-1129 (CONFIG-SWITCH-UNDO-STEP) answered.
+- UNCOMMITTED PROBES (delete before committing; never land): assembly_hover_matrix_tests.rs `probe_recheck_1128`
+  (Mac ps161 -> /root/psui-scratch/resp/ps161.log, lines R1..R4 = ours for the 4 cells) and hover_matrix_tests.rs
+  `probe_free_origin_cells` (Mac ps160 -> resp/ps160.log: PS free origin rest/hovered/selected, cPlane hovered/picked vs
+  live #f7c082 / #f7a40c; the matrix `?` cell). Read both logs, fix the cells, turn probes into real tests.
+- CONFIG-SWITCH-UNDO-STEP: live answered (live/psui/config-undo-1129; REQUESTS "psui 11-29 00:2x": what Undo does after a switch; ours' config pick is
   view state, config_panel.rs set_config_value). Batch 15 speed is qa's (spd15 probe no gaps; 5-rep run 02:05).
 - After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
   sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
