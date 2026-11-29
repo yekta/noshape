@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-29 09:5x UTC (55eb9e97 queued; arrow + revolve handle uncommitted). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-29 10:5x UTC (55eb9e97 checking; the rest queued after it). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,29 +35,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 09:5x (start here)
-- Land: stack QUEUED 55eb9e97 08:1x (land177.log; lead told). Not yet on main at 09:5x. Committed after it, not landed:
-  361be92637 handoff + CONFIG-PARAM-ADDED-TOAST tick, a6625e6927 b19 tickets. Land them (with the work below) once 55eb9e97 is on main.
-- UNCOMMITTED in the worktree (finish, test, commit, land):
-  1. qa P0 FEEL-CORNER-BREAK-VERTEX-PICK arrow: manipulators.rs arrows (not tangential) drawn LineSegment::SMOOTH, idle core
-     1.5 -> 2.0 px, shaft start +0.5 px (smooth ends reach further); hover_matrix_tests an_idle_arrows_shaft_is_antialiased_as_live
-     (Extrude 1 edited, 14 rows across the shaft: white ≤1, light ≥1, dark ≥1.5, core 55-75 % halo->white; live wf03 s16 53-65 %).
-     ps181: 21/21 arrow/manipulators/an_edited_extrudes pass. Then clippy flagged the test's tuple (fixed: running sums). ps182 =
-     full part-studio-ui lib (log resp/ps182.log), was running at 09:5x on the OLD test code: read its failures, then rerun.
-  2. Revolve of a face had no angle handle (feat19-revolve-angle-drag): revolve_arc anchors a non-region entity at
-     face_anchor's point. Test sketch_ui_tests a_revolved_faces_angle_handle_sits_at_the_faces_middle (expects (17.32,-10,5); the
-     y sign untested yet: if ours is +10 the arc sweeps the other way, check live's drag direction).
-  Mac script for both: resp/ps179.sh pattern (grep only test lines: vendor/kernel warnings flood head -60).
-- Batch 19 replayed (takes from live 6c496cf9c1, not on main): 27/48, 1129/1399 states. Kit: /root/psui-scratch/b19run.sh (copies
-  b19takes + b19scen into the tree on vibe2), out /root/psui-scratch/b19/*.json, viewer b19steps.py `name lo hi keys`. Tickets in TICKETS
-  "psui 11-29 09:4x": FEAT-STICKY-FILLET-CHAMFER P1, EXTRUDE-REMOVE-MISS-OK P1 (conflicts remove-ok-1127), MANIP-DRAG-FOCUS P2 (release
-  keeps focus; revolve part = the handle fix above), REVOLVE-AXIS-REFILL-ADVANCES P2 (conflicts rule 6), REVOLVE-CONTAINED-ADD-NOTE P2,
-  RELATED-ROWS-MERGED-FACE P3, EXTRUDE-ARROW-DRAG-SCALE P3. Live asked: REQUESTS "psui 11-29 09:4x" (sticky params, Remove ✓, advance).
-- Region tint (PS-REGION-FIELD-PICKED-TINT): live asked REQUESTS "psui 11-29 08:1x" (preview-shade-1129: the preview alone by view).
-  Scratch: rt_cmp.py (radial profiles live vs ours d174 dumps). Live's Top/Bottom rest #e3e6e8 is the region's fill, not background.
-- qa 11-29: TICKETS d4d6dc431c FEEL-CORNER-BREAK (above) and CONFIG-FILTER-HELP-STILL-POINTER (s3 replay race, nothing to do);
-  375f8d6eb9 three verified.
-- NEXT: finish 1-2, land; MANIP-DRAG-FOCUS release half; REVOLVE-CONTAINED-ADD-NOTE; live answers (08:1x, 09:4x, 06:3x click-away).
+## STATE 11-29 10:5x (start here)
+- Land: 55eb9e97 (the 08:1x stack) CHECKING in the queue since 10:37. Everything after it rebased on main 10:4x and queued with
+  land.sh 10:5x (carries 55eb9e97): handoffs, b19 tickets, 45188a1aba arrow + Revolve face handle, 1b2f1a9b6b Insert copy, ticket notes.
+- Done 10:xx: (1) FEEL-CORNER-BREAK-VERTEX-PICK arrow: manipulators drawn SMOOTH, idle core 2.0 px, shaft +0.5 px; T1
+  an_idle_arrows_shaft_is_antialiased_as_live; field_edge_spline_picked's warm count skips px on the white-#ffa90a blend line (the
+  arrow's AA edge). (2) Revolve face angle handle at face_anchor (T1 a_revolved_faces_angle_handle_sits_at_the_faces_middle, y −10 right).
+  (3) ASM-INSERT-PART-ROW-PENDING-LISTED: ui_state lists a second copy from the row click (the at-✓ rule came from REST takes).
+  Mac ps182 full part-studio-ui: 820/822; ps183/184 targeted all pass, clippy clean.
+- Mac-only (?) failure: sketch_ui_tests cached_rows_stack_in_a_long_list "106 of 120" (twice, ps182/ps183); my diff doesn't touch
+  the row cache. If the queue fails on it, dig (feature_row_key: slot / planes-by-feature counts during Plane 120's preview).
+- Batch 19 (takes from live 6c496cf9c1, not on main): 27/48. Kit /root/psui-scratch/b19run.sh, out b19/, viewer b19steps.py. Rows
+  "psui 11-29 09:4x": MANIP-DRAG-FOCUS half fixed (Extrude remove = a crossing box ours fills with 3 faces, live none: open);
+  REVOLVE-CONTAINED-ADD-NOTE = core's NO_GEOMETRY_CHANGE for an Add inside (oracle E9) vs live none for a face's own revolve:
+  live asked; RELATED-ROWS-MERGED-FACE needs core's display to carry a merged face's other parents; FEAT-STICKY, EXTRUDE-REMOVE-MISS-OK,
+  REVOLVE-AXIS-REFILL-ADVANCES wait on live (REQUESTS 09:4x).
+- Live asked: 08:1x (preview shade, region tint), 09:4x (sticky, Remove ✓, advance), 10:0x (retake asm-insert-config-large-ok /
+  place-twice-ok; Standard content default item for qa's ASM-STANDARD-CONTENT-DEFAULT-ITEM; contained Add messages).
+- NEXT: replay b19 again once it's on main (after the face handle); live answers; region tint when preview-shade-1129 comes.
 
 ## STATE 11-29 08:1x (older)
 - Land: land.sh 08:1x QUEUED 55eb9e97 (log /root/psui-scratch/resp/land177.log) the whole stack: mass button 41708df123 + clippy
