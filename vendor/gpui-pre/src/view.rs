@@ -571,7 +571,7 @@ fn prepaint_view(
                 let refreshing = window.refreshing;
                 window.refreshing = refreshing || nested_views_refresh();
                 let prepaint_start = window.prepaint_index();
-                let (element, accessed_entities) = cx.detect_accessed_entities(|cx| {
+                let (element, mut accessed_entities) = cx.detect_accessed_entities(|cx| {
                     let mut element = render(window, cx);
                     element.layout_as_root(Size::<AvailableSpace>::from(bounds.size), window, cx);
                     element.prepaint_at(bounds.origin, window, cx);
@@ -580,6 +580,10 @@ fn prepaint_view(
 
                 let prepaint_end = window.prepaint_index();
                 window.refreshing = refreshing;
+                // NOSHAPE PATCH (psui): a view made in this draw was already accessed (its insert) before its render,
+                // so the difference above missed its own id and the frames reusing it dropped it from the window's
+                // tracked entities: its notify then reached no window (cached_rows_stack_in_a_long_list).
+                accessed_entities.insert(entity_id);
 
                 (
                     Some(element),
