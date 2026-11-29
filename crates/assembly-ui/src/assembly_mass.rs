@@ -400,7 +400,7 @@ impl AssemblyView {
             let area_dim = noshape_units::Dim { length: 2, angle: 0 };
             let volume_text = with_pm(with_unit(props.map(|p| in_units(p.volume, volume_dim)), format!("{len_sym}³")), var.as_ref().map(|v| v.volume / units.si_factor(volume_dim)));
             let area_text = with_pm(with_unit(props.map(|p| in_units(p.surface_area, area_dim)), format!("{len_sym}²")), var.as_ref().map(|v| v.surface_area / units.si_factor(area_dim)));
-            let com_texts = [c.x, c.y, c.z].map(|v| com(v));
+            let com_texts = [c.x, c.y, c.z].map(com);
             let n = |label: serde_json::Value, text: String| json!({ "label": label, "kind": "number", "text": text, "focused": false, "state": "ok" });
             let check = |label: String, checked: bool, enabled: bool| json!({ "label": label, "kind": "boolean", "checked": checked, "state": if enabled { "ok" } else { "disabled" } });
             let typed_text = if overriding { override_input.read(cx).value().to_string() } else { mass_text.clone() };
