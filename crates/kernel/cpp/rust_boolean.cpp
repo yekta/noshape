@@ -7152,7 +7152,7 @@ bool planar_valid(const TopoDS_Face& f)
 // The result's check as BRepCheck_Analyzer's, cheaper where it has planar faces of lines and arcs with many edges (a
 // louver's sheet with its slots: 12 of a 14 ms fuse in the wire pair checks): the topology as BRepCheck's, those faces by
 // planar_valid, the others by BRepCheck face by face.
-static bool cheaply_valid(const TopoDS_Shape& out, bool parallel);
+static bool cheaply_valid(const TopoDS_Shape& out, bool parallel, ShapeIMap& flagged);
 
 namespace
 {
@@ -7243,10 +7243,12 @@ static bool made_valid(const TopoDS_Shape& out, const BrepResult& r, const std::
 
 static bool result_valid(const TopoDS_Shape& out, bool parallel, ShapeIMap& flagged)
 {
-  // (Ours only says valid; where it can't (a shell's edge it counts once, a face BRepCheck flags alone), the whole
-  // BRepCheck's.)
-  if (cheaply_valid(out, parallel))
+  // (Ours says valid, or, its shells clean, which faces aren't (c2-gamma-imported's Boolean 2: two lens slivers, the
+  // whole 946-face part's second check 140 ms); where it can't (a shell's edge it counts once), the whole BRepCheck's.)
+  if (cheaply_valid(out, parallel, flagged))
     return true;
+  if (!flagged.IsEmpty())
+    return false;
   const BRepCheck_Analyzer an(out, true, parallel);
   if (an.IsValid())
     return true;
@@ -7286,7 +7288,7 @@ static bool valid_after_raise(const TopoDS_Shape& out, const ShapeIMap& flagged,
   return BRepCheck_Analyzer(out, true, parallel).IsValid();
 }
 
-static bool cheaply_valid(const TopoDS_Shape& out, bool parallel)
+static bool cheaply_valid(const TopoDS_Shape& out, bool parallel, ShapeIMap& flagged)
 {
   size_t many = 0;
   std::vector<TopoDS_Face> faces;
@@ -7372,14 +7374,16 @@ static bool cheaply_valid(const TopoDS_Shape& out, bool parallel)
     if (!clean(r->StatusOnShape(solid)) || !clean(occ::handle<BRepCheck_Solid>(new BRepCheck_Solid(TopoDS::Solid(solid)))->Status()))
       return false;
   }
-  // (Each face on its own: on all threads, as BRepCheck_Analyzer's own.)
-  std::atomic<bool> ok{true};
+  // (Each face on its own: on all threads, as BRepCheck_Analyzer's own; the ones that aren't valid `flagged`.)
+  std::vector<char> bad(faces.size(), 0);
   OSD_Parallel::For(0, static_cast<int>(faces.size()), [&](int i) {
     const size_t k = static_cast<size_t>(i);
-    if (ok.load(std::memory_order_relaxed) && !(simple[k] ? planar_valid(faces[k]) : BRepCheck_Analyzer(faces[k], true, false).IsValid()))
-      ok.store(false, std::memory_order_relaxed);
+    bad[k] = (simple[k] && planar_valid(faces[k])) || BRepCheck_Analyzer(faces[k], true, false).IsValid() ? 0 : 1;
   }, !parallel);
-  return ok.load();
+  for (size_t k = 0; k < faces.size(); ++k)
+    if (bad[k] != 0)
+      flagged.Add(faces[k]);
+  return flagged.IsEmpty();
 }
 
 void brep_occt_ahead(rust::Slice<const uint32_t> pairs)
