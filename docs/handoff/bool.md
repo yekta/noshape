@@ -33,8 +33,14 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   (/root/bool-scratch/gcc13-stage2b.out, rc=0 wanted) + Mac kernel (/root/bool-scratch/mac-stage2b-k.out, 622/0
   wanted). NEXT: after stage 2's gate + knurls, gate bd9c4c8fab (gate-chain-own.sh, one gate at a time), knurls, land.
 - STAGE 3 (Shell 5, case 4): corner at (29.83, 15.57, -20) faces 12/37/38 "offsets don't meet"; slabs fuse 9.6 s OCCT.
-  Same point as Part 2's floor crossing: RUNNING 13:3x bool-rib (2b + probes) case 4 on vibex8, out
-  /root/bool-scratch/x8-c4.out (log vibex8 ~/tmp/bool/shcase-4.log).
+  Input = our Part 2 after Shell 3 (175798.206 / 49), 3 mm, removed (a) 1475.65 mm2 slope and (b) 282.84 mm2 corner.
+  With 2b: by_quadrics stops at that corner (planes 12, 38 and the hole ring's cylinder 37): a 5 mm wall shelled by
+  3 has no inner skin there (thin), so the corner's offsets can't meet. Slabs: tools 4-6 s, the near-slab pocket fuse
+  22.7 s OCCT, invalid (34 solids), then the 30 s cap. Tried (probe NOSHAPE_PROBE_SEQ_POCKET in bool-rib): the part
+  minus slabs one by one, biggest first: ours declines "a non-manifold result", OCCT's cuts are garbage (175798 - 14141
+  -> 67057 in one solid, then empty): coincident slab/part faces. Slab route dead without a fused union. NEXT: thin
+  walls in by_quadrics: a corner whose offsets don't meet = the inner skin vanishes there; only faces whose offsets
+  bound live's pocket (behind (a)/(b), 2890 mm3, 59 faces) survive. Design first, then lead.
   Live: Part 2 59/163/98, 172908.326 mm3; Shell 3 40 ms, Shell 5 20 ms. without_internal (INTERNAL floor edge) in WIP:
   check the case 4 slabs time before landing it.
 - IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
