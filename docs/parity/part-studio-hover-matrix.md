@@ -16,19 +16,19 @@ live/REQUESTS.md); `–` doesn't apply. The sketch kinds are skasm's: docs/parit
 | vertex | = | = | = | = | = | ✗ | = | = | = |
 | part | = | = | = | = | = | = | = | = | = |
 | plane | = | = | = | = | = | = | L | = | L |
-| origin | = | = | = | = | = | ? | = | – | L |
+| origin | = | = | = | = | = | ✗ | = | – | L |
 | mate connector | = | = | = | = | = | = | = | – | L |
 | sketch region | = | = | = | = | = | ✗ | = | – | L |
 
-Score (11-28 17:37 UTC): 103 =, 1 ?, 2 ✗, 8 L of 114. "multi" is hovered with another entity selected (live's
+Score (11-29 03:3x UTC): 103 =, 0 ?, 3 ✗, 8 L of 114 (11-28 17:37: 1 ?, 2 ✗). "multi" is hovered with another entity selected (live's
 `-hovered-other-selected`). Fixed on 11-28: with anything selected, a hovered cylinder's hidden bottom-circle half showed
 through the part (live shows only selected edges through the part); hover over a part made transparent (Make
 transparent…, Select transparent geometry unticked) lit it (live: hover passes through it, 0 px). The ✗s: a vertex
-picked in Plane's field draws red while the Plane errors, live amber (core's faulty-parameter blame, TICKETS
-PLANE-PICKED-VERTEX-RED); a region picked in Extrude's field, seen from Bottom on Part 1's bottom, takes our warm
+or the origin picked in Plane's field draws red while the Plane errors, live amber (core's faulty-parameter blame,
+TICKETS PLANE-PICKED-VERTEX-RED; the origin on a free-origin studio, psui ps160: hovered #ffc685 and selected #ffa90a as
+live's #f7c082 / #f7a40c, picked red #bd3039); a region picked in Extrude's field, seen from Bottom on Part 1's bottom, takes our warm
 selected tint (crop mean #91acbd → #a5a791) where live darkens it to a flat grey (#93aec0 → #758289; TICKETS
-PS-REGION-FIELD-PICKED-TINT). `?`: the origin picked in Plane's field (live #f7a40c; our studios put a block corner on
-the origin, which takes the click, where live's start has it filleted). `L` left: hidden/transparent spline edge and
+PS-REGION-FIELD-PICKED-TINT). `L` left: hidden/transparent spline edge and
 silhouette, rolled-back silhouette, plane, origin, connector, region; a plane in a field.
 
 ## Live sources
