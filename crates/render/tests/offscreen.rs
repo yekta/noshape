@@ -1561,8 +1561,7 @@ fn feature_preview_shading_matches_onshape() {
         }
     };
     let (w, h) = (400u32, 300u32);
-    // The app's preview color (palette FEATURE_PREVIEW), opaque, and the
-    // preview slider's rest value.
+    // A blue-gray preview color, opaque, and the preview slider's rest value.
     let color = [srgb_lin(0x67), srgb_lin(0x84), srgb_lin(0x95), 1.0];
     let mut scene = Scene { preview_mix: Some(0.7), ..Default::default() };
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.05, -0.05, -0.05], [0.05, 0.05, 0.05], 1)))).with_color(color).preview().compare_layer(compare::TARGET));

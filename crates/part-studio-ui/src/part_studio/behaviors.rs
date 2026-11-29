@@ -3215,12 +3215,11 @@ impl PartStudioView {
         }
     }
 
-    /// Bodies the open dialog's feature creates, shown in the preview lighting
-    /// (not while a Remove / Intersect tool or the preview slider is shown).
-    /// An edited feature's bodies keep their part's color and lighting in the preview (live edit-body-slider-1124: at
-    /// slider 1 an edited Extrude's block is its rest shade; a new feature's are blue-gray, part-studio/230).
+    /// The open dialog's bodies keep their part's color and lighting in the preview (not a Remove / Intersect tool):
+    /// live edit-body-slider-1124 (at slider 1 an edited Extrude's block is its rest shade) and region-tint-1129 (a new
+    /// Extrude beside the block is Part 2's gray, lit as a part: sides #868686..#aaaaaa, top #cccfd2 at 0.7).
     pub(super) fn preview_keeps_part_look(&self) -> bool {
-        self.edit.as_ref().is_some_and(|e| !e.is_new) && self.ui.preview_tool.is_none()
+        self.edit.is_some() && self.ui.preview_tool.is_none()
     }
 
     pub(super) fn preview_body_ids(&self) -> Vec<noshape_model::BodyId> {
@@ -3302,7 +3301,7 @@ impl PartStudioView {
             let old: std::collections::HashSet<&noshape_model::BodyId> = before.bodies.iter().map(|b| &b.id).collect();
             let failed = self.tool_failed();
             let adds = self.ui.preview_tool_adds;
-            let c = crate::theme::lin(if failed { crate::theme::viewport::TOOL_PREVIEW_FAIL } else if adds { crate::theme::viewport::FEATURE_PREVIEW } else { crate::theme::viewport::TOOL_PREVIEW });
+            let c = crate::theme::lin(if failed { crate::theme::viewport::TOOL_PREVIEW_FAIL } else { crate::theme::viewport::TOOL_PREVIEW });
             let mut d = (*self.display).clone();
             // An Add: the parts as they were (the preview blend mixes the tool
             // in). A Remove / Intersect (not blended yet: its tool would hide
@@ -3349,26 +3348,6 @@ impl PartStudioView {
                 d.bodies.push(b);
             }
             return Arc::new(d);
-        }
-        // Live (part-studio/230): while a feature dialog is open, bodies the
-        // feature creates show in the preview shading, blue-gray; they are
-        // opaque in the preview blend's model with the feature, which is
-        // mixed over the model before it (`preview_mix_base`), so the picked
-        // regions show under them.
-        if self.edit.is_some()
-            && self.ui.preview_tone
-            && !self.preview_keeps_part_look()
-            && let Some(before) = &self.ui.preview_before
-        {
-            let old: std::collections::HashSet<&noshape_model::BodyId> = before.bodies.iter().map(|b| &b.id).collect();
-            if self.display.bodies.iter().any(|b| !old.contains(&b.id)) {
-                let mut d = (*self.display).clone();
-                let c = crate::theme::lin(crate::theme::viewport::FEATURE_PREVIEW);
-                for b in d.bodies.iter_mut().filter(|b| !old.contains(&b.id)) {
-                    b.color = [c[0], c[1], c[2], 1.0];
-                }
-                return Arc::new(d);
-            }
         }
         // Show dimensions leaves the parts opaque (live part-studio/40 vs
         // selection/02: no hidden edges show); their lighting shifts a

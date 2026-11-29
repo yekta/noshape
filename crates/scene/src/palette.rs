@@ -51,11 +51,6 @@ pub mod viewport {
     /// A point hovered on a selected edge: the hovered marker with a solid orange centre (user 11-21 shot,
     /// hover-point-on-selected-edge: centre (255, 179, 46)).
     pub const POINT_HOVER_ON_SELECTED: [u32; 3] = [0xf8c488, 0xc49a6a, 0xffb32e];
-    /// Bodies a feature creates and an Add's tool, while its dialog is open:
-    /// opaque in the preview blend's model with the feature (shaded with
-    /// the preview lighting), mixed at 0.7 over the model before it; live
-    /// part-studio/230 reads `#8494a0` on the top over white.
-    pub const FEATURE_PREVIEW: u32 = 0x678495;
     /// A Remove / Intersect tool body: cutting (dark gray) or missing the
     /// parts (dark red; live `#803f43` shaded; failing, at 0.8 under the matte preview light: live errors-1123 sides
     /// (130,62,67), revolve ring (135,63,69)).

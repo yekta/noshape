@@ -2352,6 +2352,37 @@ fn an_edited_extrudes_region_shows_through_its_sides_as_live(cx: &mut TestAppCon
     assert!(wrong.is_empty(), "{}", wrong.join("; "));
 }
 
+/// The circle's region picked in a new Extrude's field, iso (live psui/region-tint-1129, the circle c(100,20) r6 beside
+/// the block): the preview is the new Part 2 in its own gray, lit as a part, mixed at 0.7 over the region's tint; the
+/// region seen through it (the median of the r <= 6 px disc #a99775) and the side over the background #949494 (ours was
+/// the blue-gray preview tone: (112,131,141), the side #94a8b3). From Top and Bottom: TICKETS PS-REGION-FIELD-PICKED-TINT.
+#[gpui::test]
+fn a_new_extrudes_picked_region_shows_through_its_gray_preview_in_iso_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "region-picked-iso");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    draw(cx, m.window);
+    m.pointer.frames(cx, &m.view);
+    m.park(cx);
+    let p = m.exact(cx, SK_CENTRE);
+    approach(cx, &m, p);
+    m.pointer.click(cx, &m.view, p);
+    wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
+    m.park(cx);
+    let c = m.crop(cx, p);
+    dump("cell-region_field_picked_iso", &c);
+    let disc: Vec<[u8; 3]> = near_centre(&c, 6.0).collect();
+    let median = [0, 1, 2].map(|i| {
+        let mut v: Vec<u8> = disc.iter().map(|q| q[i]).collect();
+        v.sort_unstable();
+        v[v.len() / 2]
+    });
+    let side = m.screen(cx, [100., 20., 12.5]);
+    let (w, _, px) = m.frame(cx);
+    let at = px[(side.y as u32 * w + side.x as u32) as usize];
+    assert!(close(median, 0xa99775, 12) && close(at, 0x949494, 10), "the region's disc median {median:?} (live #a99775), the side {at:?} (live #949494)");
+}
+
 /// An idle depth arrow's shaft is antialiased across, as live's (workflow 03 s16, the Corner break arrow: two pixels at
 /// #d5d7d9 / #c5c9cc across the shaft and its dark halo a pixel each side; ours drew a hard white core, qa
 /// FEEL-CORNER-BREAK-VERTEX-PICK: 74-90 white px round the vertex vs live's 11).
