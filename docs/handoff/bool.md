@@ -10,8 +10,8 @@ NOW (11-29 22:0x UTC, before a compaction):
   kn8-rest.sh 9e0a91abe5 k10-25 k10-25-12 k25-15 k25-25 k25-71-12; outputs vibex8 ~/tmp/bool/kn8-9e0a91abe5/out-*;
   "diff-lines 0" each = clean). If clean: land bool-catch from bool-spd3 (diff --stat, touch -c, land.sh), report lead.
 - BOOL-TOL4-DRAFT-VOLUME: parked P3 by the lead (TICKETS row has cause + fix (a)).
-- BOOL-DECLINE rows (TICKETS, uncommitted in bool-spd3: 15 GONE -> [x] verified 0.4.73, 4 STILL -> [x] fixed/OCCT's,
-  21 OTHER-OP -> P3 not reached). Commit them with the land. Last open P2: "a hyperbola unlike OCCT's sections" (seed
+- BOOL-DECLINE rows (TICKETS, committed on bool-catch: 15 GONE -> [x] verified 0.4.73, 4 STILL -> [x] fixed/OCCT's,
+  21 OTHER-OP -> P3 not reached). Last open P2: "a hyperbola unlike OCCT's sections" (seed
   1860 step 7 mirror, still on green 159e1209). FIX IN PROGRESS, worktree bool-offx branch bool-tol4 (uncommitted;
   brep_replay.rs probe hunks = PROBE, never commit; revert them with the probe-topo-args.diff hunks): ellipse_edge's
   hyperbola branch takes OCCT's B-spline piece through both ends (GeomAPI_ProjectPointOnCurve) + the edge build and the
