@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-28 23:2x UTC (rebased after 562fa48a's conflict; all landing). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-29 00:2x UTC (3eb2766e queued; measure + related fixes in the worktree). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,15 +35,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-28 23:2x (start here)
-- 562fa48a and 941a39d5 FAILED in the queue at 22:00 (rebase conflict with skasm 7d6cb6bc in part-studio-ui
-  hover_matrix_tests.rs; both sides appended tests at the end: kept both). Rebased on origin/main 23:2x and re-landed
-  everything at once (29 commits: P0 fixes, cube, FL fixes, Unsuppressed, matrix, origin hover + selection, hidden ghost,
-  pick looks, selected mate as picks, PS origin FEATURE item, menu keyboard focus). Mac before the rebase: assembly-ui
-  255/255, part-studio-ui 762/762, render 17+68.
-- After it lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
+## STATE 11-29 00:2x (start here)
+- 3eb2766e QUEUED 11-28 23:2x (31 commits: 562fa48a's Windows Ctrl+click + cube P0 fixes after its rebase conflict
+  with skasm 7d6cb6bc in hover_matrix_tests.rs (both sides' tests kept), FL fixes, Unsuppressed, matrix, origin hover +
+  selection, hidden ghost, pick looks, PS origin FEATURE, menu keyboard focus). Mac on the rebased tree: sketch_box +
+  hover_matrix 243/243 (ps153), render cube 3/3. Needed on main by ~02:30 for the 05:00 cut; fix forward at once on fail.
+- IN WORKTREE after it (land once 3eb2766e is on main, so the queue doesn't get it twice):
+  96eac2b1c0 measure: a sketch pick + model picks measured together (model-core measure::measure_with; sketch.rs
+  update_sketch_mixed_measure / sketch_mixed_readout cached on the picks' geometry; "Parallel dist" for a line + Front).
+  Uncommitted (Mac ps155 running): menus.rs model_picks() = selection + the sketch's model_selection (in the app a model
+  pick in a sketch joins ed.model_selection, NOT self.selection: skasm's 831f10fd readout only worked in its test);
+  related_features lights the feature of a dim pick's linked face and of model_selection (SKETCH-USED-RELATED-ROW-
+  HIGHLIGHT). Tests a_sketch_line_with_a_model_plane_reads_their_distance, a_model_face_picked_in_a_sketch_lights_its_feature.
+- After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
   sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
-  the 7 rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows).
+  the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related).
 - Origin selection: ui.origin_selected, select_origin(replace), scene OriginLook (Hovered/Selected #ffac12/Picked
   #ffc417); hidden ghost asm_scene::ghost_hidden; picked edge/corner via shader PICKED|SELECTED (#ffc20e) and
   ui.pick_on (the hovered edge shown when the inference snaps to its end); menus.rs close_context_menu_in + ui.menu_focus.
@@ -51,10 +57,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
   fixed field hovered (s7e2), sub during a drag (s1f vs FEEL-ASM-DRAG-LIT): asked live, REQUESTS "psui 11-28 22:3x".
 - qa rows: VIEW-CUBE-OUTLINE-TURNS-TO-HIDDEN-FACE and VIEW-CUBE-FACE-TWICE-OPPOSITE fixed in fa57c80da0, FL-FOLDER-SUPPRESS-STATE /
   UIP-FOLDER-EXPANDER-TARGET / FL-SUPPRESSED-MULTI-MENU in 41d8fa3996 (both queued): tell qa to rerun after the land.
-  FL-DROP-ON-FOLDER-ROW waits on live (REQUESTS 18:1x). MEASURE-SKETCH-READOUT-WITH-PLANE (P3) open.
-- SKETCH-USED-RELATED-ROW-HIGHLIGHT (P2): the ticket's "[20,-6,10] used edge" is really the Dimension tool's 2nd pick
-  of a model FACE (live sel FACE JHC; Extrude 1 related). Ours: related_features (behaviors.rs ~1474) lights the
-  sketch for dim picks but not a picked model face's feature: check what ours picks there, then add it.
+  FL-DROP-ON-FOLDER-ROW waits on live (REQUESTS 18:1x).
 - New rows from qa (20:2x, 20:4x), after the matrix: P2 SKETCH-USED-RELATED-ROW-HIGHLIGHT (a used edge clicked in
   Sketch 2 marks Extrude 1's row related in live), P2 CONFIG-SUPPRESSION-COLUMN-UNSUPPRESSED (live column "Extrude 2 ›
   Unsuppressed", boxes checked = unsuppressed; ours "Suppressed", inverted), P3 SKETCH-TEXT-GEOMETRY-STATE,
