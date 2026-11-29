@@ -17,11 +17,11 @@ apply. The Part Studio's kinds: docs/parity/part-studio-hover-matrix.md.
 | mate, glyph | = | = | = | = | = | – | – | = |
 | mate connector | = | = | = | = | = | = | = | = |
 | origin | = | = | = | = | = | = | = | – |
-| fixed instance | = | = | = | = | = | = | ✗ | = |
+| fixed instance | = | = | = | = | = | = | = | = |
 | hidden instance | = | = | = | – | – | – | – | – |
 | suppressed instance | = | = | = | – | – | – | – | – |
 
-Score (11-29 05:0x UTC): 95 =, 0 ?, 1 ✗, 2 L, 14 – of 112 (03:5x: 94 =, 2 ✗; 11-28 22:3x: 92 =, 4 ✗; 21:5x: 83 =, 13 ✗; 20:2x: 61 =, 37 L; live
+Score (11-29 05:1x UTC): 96 =, 0 ?, 0 ✗, 2 L, 14 – of 112 (05:0x: 95 =, 1 ✗; 03:5x: 94 =, 2 ✗; 11-28 22:3x: 92 =, 4 ✗; 21:5x: 83 =, 13 ✗; 20:2x: 61 =, 37 L; live
 asm-hover-matrix-1128 scored by the probe hover_matrix_tests live_1128_cells_probe, psui ps134). "multi" is hovered with another entity
 selected; "field" is a mate dialog's Mate connectors field (a relation dialog's Mates field for a mate); "selected" for an
 instance is its row clicked; a hidden or suppressed instance has only its row. Off the matrix, one ✗ fixed: a B-spline
@@ -48,11 +48,11 @@ Closed from live asm-matrix-recheck-1128 (11-29):
   warm #e2ce8a hovered too (live's colour between the glyph and the square's edge, not a rim); ours stayed white
   (a_selected_mates_glyph_hovered_warms_its_square).
 
-The ✗ cell, waiting on live (REQUESTS psui 11-29 04:4x):
-- fixed instance, field hovered (s7e2): a front pick at (20,0,5) filled the whole part and turned #88b8d0 re-hovered
-  (recheck-1128 (3)); a top pick at (20,15,10) fills its face and keeps its yellow (asm-rehover-pick-1129, with or
-  without mates; ours as that). Which pick turns blue is asked. The ~400 px warm / blue "pointer mark" in live's shots
-  is the mate dialog's cursor.
+The last ✗ cells, closed 11-29 (live asm-rehover-pick-1129, its "Retake"):
+- fixed instance, field hovered (s7e2): the pick fills only the picked face (top or front) and keeps its yellow when
+  re-hovered, fixed or free, with or without mates; only the mate dialog's ~400 px cursor mark changes. recheck-1128
+  (3)'s whole-part blue was Part 3's coplanar face taken by the pick. Ours as live (assembly_feel_tests
+  a_mate_dialogs_dots_are_white_and_the_first_pick_outlines_its_instance: the re-hovered pick still filled yellow).
 - origin, field hovered: closed 05:0x. Live (asm-rehover-pick-1129) lights nothing and preselects nothing (recheck (4)'s
   body tint didn't repeat); ours lit the origin (176 px #f8c008), now nothing (origin_hovered_in_a_mate_field_lights_nothing).
 - L left: subassembly plain (not in live's set), curved face field hovered.
