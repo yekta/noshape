@@ -1,0 +1,98 @@
+{
+ "name": "hole17-start-list",
+ "about": "Hole at (20,15): the Start plane list opened (Start from part, Start from sketch plane, Start from selected plane), Escape twice",
+ "area": "psui",
+ "source": "live batch 17 (lead 11-29: fasteners and holes as makers use them)",
+ "start": "hole-sketch",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     20,
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Start from part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "starts"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  }
+ ],
+ "remembered": {
+  "hole": {
+   "": {
+    "unitsSystem": "INCH",
+    "styleV2": "SIMPLE",
+    "ansiHoleTableEx": [
+     "Drilled",
+     "1/4 (0.25)"
+    ],
+    "ansiHoleTable": [
+     "Drilled",
+     "1/4 (0.25)"
+    ],
+    "isoHoleTableEx": [
+     "Tapped",
+     "Straight tap",
+     "M5",
+     "0.80 mm (Coarse)",
+     "None"
+    ]
+   }
+  }
+ }
+}

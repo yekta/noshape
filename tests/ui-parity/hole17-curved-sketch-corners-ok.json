@@ -1,0 +1,104 @@
+{
+ "name": "hole17-curved-sketch-corners-ok",
+ "about": "a hole on the cylinder's curved side: Hole, the two corners (5,-10,20) and (-5,-10,10) of Sketch 2's rectangle (on Plane 1, tangent to the cylinder) picked, Start from part (the default 1/4 Blind 12), \u2713",
+ "area": "psui",
+ "source": "live batch 17 (lead 11-29: fasteners and holes as makers use them)",
+ "start": "wrap-cylinder",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     5,
+     -10,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     -5,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ],
+ "remembered": {
+  "hole": {
+   "": {
+    "unitsSystem": "INCH",
+    "styleV2": "SIMPLE",
+    "ansiHoleTableEx": [
+     "Drilled",
+     "1/4 (0.25)"
+    ],
+    "ansiHoleTable": [
+     "Drilled",
+     "1/4 (0.25)"
+    ],
+    "isoHoleTableEx": [
+     "Tapped",
+     "Straight tap",
+     "M5",
+     "0.80 mm (Coarse)",
+     "None"
+    ]
+   }
+  }
+ }
+}

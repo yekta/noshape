@@ -1,0 +1,108 @@
+{
+ "name": "sc17-auto-size-hole",
+ "about": "pin-block-apart (Part 1, fixed: a 40 x 40 x 20 block with a \u00d810 through hole at the origin; Part 2 a \u00d810 pin beside it). Standard content: Auto-size fastener, then a click on the block's \u00d810 hole wall: live selects the wall (one face) and the Size stays M12; then M12 and Length 100 picked again, Escape twice",
+ "area": "asm",
+ "source": "live batch 17 (lead 11-29: fasteners and holes as makers use them)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Insert"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Standard content"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Auto-size fastener"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     5,
+     0,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "auto"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Size",
+    "pick": "M12"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length",
+    "pick": "100"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

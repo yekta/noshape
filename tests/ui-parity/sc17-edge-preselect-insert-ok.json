@@ -1,0 +1,93 @@
+{
+ "name": "sc17-edge-preselect-insert-ok",
+ "about": "pin-block-apart (Part 1, fixed: a 40 x 40 x 20 block with a \u00d810 through hole at the origin; Part 2 a \u00d810 pin beside it). the hole's top edge (z 20) selected first, then Insert \u203a Standard content, Size M12 \u2192 M10, Insert: the bolt goes into the hole with a Fastened mate; \u2713 (instances and mates read after)",
+ "area": "asm",
+ "source": "live batch 17 (lead 11-29: fasteners and holes as makers use them)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Insert"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Standard content"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Size",
+    "pick": "M10"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "inserted"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

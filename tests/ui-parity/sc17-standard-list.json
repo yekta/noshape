@@ -1,0 +1,157 @@
+{
+ "name": "sc17-standard-list",
+ "about": "pin-block-apart (Part 1, fixed: a 40 x 40 x 20 block with a \u00d810 through hole at the origin; Part 2 a \u00d810 pin beside it). Standard content: Standard ISO \u2192 ANSI inch (the hierarchy below follows), DIN, then back to ISO with the original bolt re-picked (M12 x 100), Escape twice",
+ "area": "asm",
+ "source": "live batch 17 (lead 11-29: fasteners and holes as makers use them)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Insert"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Standard content"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Standard",
+    "pick": "ANSI inch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "ansi"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Standard",
+    "pick": "DIN"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "din"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Standard",
+    "pick": "ISO"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Category",
+    "pick": "Bolts & screws"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Class",
+    "pick": "Hex head bolts & screws"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Component",
+    "pick": "Hex head bolt grade A & B ISO 4014"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Size",
+    "pick": "M12"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length",
+    "pick": "100"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}
