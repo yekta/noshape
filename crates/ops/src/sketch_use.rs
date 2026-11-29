@@ -244,18 +244,37 @@ pub fn external_entity(data: &mut SketchData, model: Model, world_per_px: f64, c
 /// edges. Returns whether anything was added.
 pub fn use_reference(data: &mut SketchData, model: Model, world_per_px: f64, cursor: DVec2, r: &Reference) -> bool {
     match r {
-        Reference::Origin | Reference::Vertex(_) | Reference::MeshPoint { .. } | Reference::SketchEntity { .. } | Reference::Edge(_) => external_entity(data, model, world_per_px, cursor, r, false, false).is_some(),
+        Reference::SketchEntity { .. } | Reference::Edge(_) => match external_entity(data, model, world_per_px, cursor, r, false, false) {
+            Some(made) => {
+                join_used_ends(data, model, &[made]);
+                true
+            }
+            None => false,
+        },
+        Reference::Origin | Reference::Vertex(_) | Reference::MeshPoint { .. } => external_entity(data, model, world_per_px, cursor, r, false, false).is_some(),
         // A circular edge's centre (live: a point Use on a hole's centre, bracket03-mattie's Sketch 2).
         Reference::Implicit { on, inference: Inference::Center | Inference::CenterRim | Inference::CenterOutward } if matches!(**on, Reference::Edge(_)) => external_entity(data, model, world_per_px, cursor, r, false, false).is_some(),
         // Live (skasm use-mid-1128): Use within an edge's midpoint reach makes a point there, not the edge.
         Reference::Implicit { on, inference: Inference::Midpoint } if matches!(**on, Reference::Edge(_)) => external_entity(data, model, world_per_px, cursor, r, false, false).is_some(),
+        // Live used22-use-region: a sketch region gives its bounding curves, as each used alone.
+        Reference::SketchRegion { sketch, key } => {
+            let mut entities: Vec<u32> = Vec::new();
+            for e in key.iter().skip(1).map(|k| k >> 1) {
+                if !entities.contains(&e) {
+                    entities.push(e);
+                }
+            }
+            let made: Vec<EntityId> = entities.into_iter().filter_map(|entity| external_entity(data, model, world_per_px, cursor, &Reference::SketchEntity { sketch: *sketch, entity }, false, false)).collect();
+            join_used_ends(data, model, &made);
+            !made.is_empty()
+        }
         Reference::Face(_) if model.curved_face(r) => external_entity(data, model, world_per_px, cursor, r, false, false).is_some(),
         Reference::Face(_) => {
             // Live (behaviours "Use (u) on the face projected only its 4 outer edges"): the outer loop, not the holes.
             // Its edges seen end-on are left out ([`Model::face_edges_left_out`]).
             let made: Vec<EntityId> = model.outer_edge_refs(r).iter().filter(|er| !model.end_on(er)).filter_map(|er| external_entity(data, model, world_per_px, cursor, er, false, false)).collect();
             orient_loop(data, &made);
-            join_loop_ends(data, &made);
+            join_used_ends(data, model, &made);
             !made.is_empty()
         }
         _ => false,
@@ -305,16 +324,32 @@ fn orient_loop(data: &mut SketchData, curves: &[EntityId]) {
     }
 }
 
-/// A used face's edges meet in COINCIDENTs, each end with an earlier edge's end at its place (live sketch-tools-1123:
-/// a rectangle's loop stores one per corner).
-fn join_loop_ends(data: &mut SketchData, curves: &[EntityId]) {
-    let ends: Vec<(EntityId, DVec2)> = curves.iter().filter_map(|c| data.sketch.endpoints(*c)).flat_map(|(s, e)| [s, e]).filter_map(|p| Some((p, data.sketch.point(p)?))).collect();
-    let mut joined: Vec<EntityId> = Vec::new();
-    for (i, (p, at)) in ends.iter().enumerate() {
-        let Some((q, _)) = ends[..i - i % 2].iter().find(|(q, there)| !joined.contains(q) && (*there - *at).length() <= 1e-6) else { continue };
-        if data.sketch.add_constraint(noshape_sketch::ConstraintKind::Coincident { a: *q, b: *p }).is_ok() {
-            joined.extend([*p, *q]);
+/// Each end of the curves just used (`made`) on the same model vertex as an earlier used curve's end meets that end in a
+/// COINCIDENT, so live's model projects each vertex once (live sketch-tools-1123: a rectangle's loop, one per corner;
+/// used22-use-twice: an edge's second copy, one per end; used22-use-face-side: a side face's top and bottom edges,
+/// whose ends only meet in the sketch, stay apart).
+fn join_used_ends(data: &mut SketchData, model: Model, made: &[EntityId]) {
+    let curves: Vec<EntityId> = data.external_refs.keys().map(|k| EntityId(*k)).filter(|c| !made.contains(c)).chain(made.iter().copied()).collect();
+    let mut ends: Vec<(EntityId, EntityId, DVec3)> = Vec::new();
+    for c in curves {
+        let (Some(r), Some((a, b))) = (data.external_refs.get(&c.0), data.sketch.endpoints(c).filter(|(a, b)| a != b)) else { continue };
+        if data.sketch.entity(c).is_none_or(|e| e.reference_only) {
+            continue;
         }
+        let Some(info) = model.shapes(r).first().and_then(|sh| sh.edge_info().ok()) else { continue };
+        for p in [a, b] {
+            let Some(at) = data.sketch.point(p) else { continue };
+            let off = |v: DVec3| (model.frame.to_local(v) - at).length();
+            ends.push((c, p, if off(info.start) <= off(info.end) { info.start } else { info.end }));
+        }
+    }
+    let joined = |data: &SketchData, p: EntityId| data.sketch.constraints().any(|k| matches!(k.kind, noshape_sketch::ConstraintKind::Coincident { a, b } if a == p || b == p));
+    for (i, (c, p, v)) in ends.iter().enumerate() {
+        if !made.contains(c) || joined(data, *p) {
+            continue;
+        }
+        let Some((_, q, _)) = ends[..i].iter().find(|(o, _, w)| o != c && w.distance(*v) <= 1e-9) else { continue };
+        let _ = data.sketch.add_constraint(noshape_sketch::ConstraintKind::Coincident { a: *q, b: *p });
     }
     data.sketch.solve();
 }

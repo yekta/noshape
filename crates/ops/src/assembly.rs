@@ -240,6 +240,27 @@ pub fn default_flip_primary(result: &AssemblyResult, a: &noshape_model::assembly
     Some(flip_for_axes(fa.z(), fb.z()))
 }
 
+/// A new mate's secondary-axis turn (`reorient_secondary`, live's PLUS_X, PLUS_Y, MINUS_X, MINUS_Y): the one that
+/// brings the 2nd connector's Y (after the primary flip) closest to the 1st's, a tie to the first. Live
+/// mated-frame-turn-1129 matches it in 9 of 10 takes; (g) (Part 2's right face onto Part 1's top, all tied) is open.
+pub fn default_reorient(result: &AssemblyResult, a: &noshape_model::assembly::MateConnectorRef, b: &noshape_model::assembly::MateConnectorRef, units: &noshape_units::UnitPrefs) -> Option<u8> {
+    let (fa, fb) = (result.connector_world(a, units)?, result.connector_world(b, units)?);
+    Some(turn_for_axes(fa.y(), fb.x(), fb.y(), flip_for_axes(fa.z(), fb.z())))
+}
+
+/// [`default_reorient`] for the 1st connector's Y and the 2nd's X and Y (`aligned`: the Z axes agree, no flip).
+pub fn turn_for_axes(ya: glam::DVec3, xb: glam::DVec3, yb: glam::DVec3, aligned: bool) -> u8 {
+    let yb = if aligned { yb } else { -yb };
+    let turned = [yb, -xb, -yb, xb];
+    let mut best = 0;
+    for (i, y) in turned.iter().enumerate().skip(1) {
+        if y.dot(ya) > turned[best].dot(ya) + 1e-9 {
+            best = i;
+        }
+    }
+    best as u8
+}
+
 /// [`default_flip_primary`] for two connector Z axes (true: aligned).
 pub fn flip_for_axes(za: glam::DVec3, zb: glam::DVec3) -> bool {
     za.dot(zb) > -1e-9
@@ -770,6 +791,31 @@ mod tests {
         assert!(flip_for_axes(DVec3::Z, DVec3::Z));
         assert!(flip_for_axes(DVec3::NEG_Y, DVec3::Z));
         assert!(!flip_for_axes(DVec3::NEG_Z, DVec3::Z));
+    }
+
+    /// Live mated-frame-turn-1129 (angles.json): each take's connector frames (x, y, z, part axes; both parts unturned)
+    /// and the mate's secondaryAxisAlignment. (g), Part 2's right face onto Part 1's top (MINUS_Y, all four tied), is open.
+    #[test]
+    fn default_turn_brings_the_y_axes_together_as_live() {
+        use glam::DVec3;
+        let v = |a: [f64; 3]| DVec3::from_array(a);
+        let identity = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
+        let spline_end = [[0.6402, 0.7682, 0.], [0., 0., -1.], [-0.7682, 0.6402, 0.]];
+        let pin = [[1., 0., 0.], [0., -1., 0.], [0., 0., -1.]];
+        let front = [[1., 0., 0.], [0., 0., 1.], [0., -1., 0.]];
+        let right = [[0., 1., 0.], [0., 0., 1.], [1., 0., 0.]];
+        let takes = [
+            ("a/c", spline_end, identity, 0),
+            ("b/d", identity, spline_end, 3),
+            ("e", pin, identity, 0),
+            ("f", identity, pin, 0),
+            ("e2", pin, front, 0),
+            ("f2", front, pin, 0),
+            ("h", identity, right, 3),
+        ];
+        let got: Vec<_> = takes.iter().map(|(n, a, b, _)| (*n, turn_for_axes(v(a[1]), v(b[0]), v(b[1]), flip_for_axes(v(a[2]), v(b[2]))))).collect();
+        let want: Vec<_> = takes.iter().map(|(n, _, _, t)| (*n, *t)).collect();
+        assert_eq!(got, want);
     }
 
     use super::*;

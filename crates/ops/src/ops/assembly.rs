@@ -894,6 +894,8 @@ fn mate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     };
     if let Some(r) = a.opt_u64("reorient_secondary")? {
         m.reorient_secondary = (r % 4) as u8;
+    } else if old.is_none() && !tangent {
+        m.reorient_secondary = sa::default_reorient(&before, &ca, &cb, &units).unwrap_or(0);
     }
     if let Some(off) = a.object("offset")? {
         m.offset_x = expr(off, "x");

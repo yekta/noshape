@@ -10767,6 +10767,100 @@ fn use_with_a_preselected_edge_projects_it_at_once(cx: &mut TestAppContext) {
     assert_eq!((lines, selected, tool), (1, 0, Tool::Select), "(lines, model selection, tool) after u");
 }
 
+/// Live used22-break-suppress: Sketch 3 uses an edge of Extrude 2; suppressing Extrude 2 turns Sketch 3's row red (live's
+/// error class) with the tooltip "Sketch 3 did not regenerate properly: Some external references are missing.";
+/// Unsuppress brings it back to ok.
+#[gpui::test]
+fn a_sketch_whose_used_edge_is_suppressed_reads_as_an_error_row(cx: &mut TestAppContext) {
+    let block = |n: u32, x: f64, depth: &str| [
+        serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[x, 0], [x + 20.0, 20]] }] }),
+        serde_json::json!({ "type": "extrude", "name": format!("Extrude {n}"), "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": depth, "operationType": "NEW" } }),
+    ];
+    let features = [block(1, 0.0, "10 mm"), block(2, 40.0, "5 mm")].concat();
+    let start = serde_json::json!({ "units": "mm", "features": features });
+    let (window, view) = part_studio_from(cx, "used-broken", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (window, view) = sketch_in(cx, window, view, Tool::Select);
+    let edge = cx.update(|cx| {
+        let v = view.read(cx);
+        let body = v.display.bodies.iter().find(|b| b.mesh.positions.iter().any(|p| p[0] > 0.05)).expect("Extrude 2's part");
+        let top = body.mesh.positions.iter().map(|p| p[2]).fold(f32::MIN, f32::max);
+        body.edge_refs.iter().zip(&body.mesh.edges).find(|(_, pl)| pl.iter().all(|p| (p[2] - top).abs() < 1e-7)).expect("a top edge").0.clone()
+    });
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection = vec![edge]));
+    keys(cx, window, &["u"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    let row = |cx: &mut TestAppContext| {
+        let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        st["features"]["rows"].as_array().and_then(|r| r.iter().find(|r| r["name"] == "Sketch 3")).and_then(|r| r["state"].as_str()).map(str::to_string)
+    };
+    assert_eq!(row(cx).as_deref(), Some("ok"), "Sketch 3 before");
+    let extrude = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 2").unwrap().id);
+    for (suppressed, state, tip) in [(true, "error", Some("Sketch 3 did not regenerate properly: Some external references are missing.")), (false, "ok", None)] {
+        cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![extrude], suppressed, cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        let got_tip = feedback::row_tooltip(cx, window, "Sketch 3");
+        let got_tip = got_tip.filter(|t| t != "Sketch 3");
+        assert_eq!((row(cx).as_deref(), got_tip.as_deref()), (Some(state), tip), "(Sketch 3's row, its tooltip), Extrude 2 suppressed {suppressed}");
+    }
+}
+
+/// Live used22-use-twice: an edge used twice makes a second line on the first, its ends COINCIDENT with the first's,
+/// and the sketch stays fine (its title not red).
+#[gpui::test]
+fn an_edge_used_twice_lies_on_its_first_copy_and_the_sketch_stays_fine(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+    ] });
+    let (window, view) = part_studio_from(cx, "used-twice", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (window, view) = sketch_in(cx, window, view, Tool::Select);
+    let edge = cx.update(|cx| {
+        let body = &view.read(cx).display.bodies[0];
+        body.edge_refs.iter().zip(&body.mesh.edges).find(|(_, pl)| pl.iter().all(|p| p[1].abs() < 1e-7 && (p[2] - 0.01).abs() < 1e-7)).expect("the top front edge").0.clone()
+    });
+    // The second time the pick is the sketch's own used line, lying on the edge.
+    for again in [false, true] {
+        let pick = cx.update(|cx| {
+            let v = view.read(cx);
+            let used = v.sketch_data(cx).and_then(|d| d.sketch.entities().find(|e| e.external && e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id.0));
+            match used.filter(|_| again) {
+                Some(entity) => Reference::SketchEntity { sketch: v.sketch.as_ref().unwrap().feature, entity },
+                None => edge.clone(),
+            }
+        });
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection = vec![pick]));
+        keys(cx, window, &["u"]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    }
+    let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let constraints: Vec<&str> = st["sketch"]["constraints"].as_array().map(|c| c.iter().filter_map(|c| c.as_str()).collect()).unwrap_or_default();
+    let got = (st["dialog"]["titleState"].as_str(), st["message"].as_str(), constraints);
+    assert_eq!(got, (Some("ok"), None, vec!["COINCIDENT", "COINCIDENT", "PROJECTED", "PROJECTED", "PROJECTED", "PROJECTED"]), "(title, message, constraints): {}", st["sketch"]);
+}
+
+/// Live used22-box-window / -crossing / hover-select-held: sketch entities selected when the sketch closes with ✓ stay
+/// selected, as the sketch's entities.
+#[gpui::test]
+fn selected_sketch_entities_stay_selected_after_closing_the_sketch(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "close-keeps-selection", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (600., 400.));
+    let (sketch, line) = cx.update(|cx| {
+        let v = view.read(cx);
+        let line = v.sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+        (v.sketch.as_ref().unwrap().feature, line)
+    });
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![line]));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![Reference::SketchEntity { sketch, entity: line.0 }]);
+}
+
 /// Live qa5 sketch refs (4): a new one-region sketch closed with ✓ leaves nothing selected, so Extrude straight after
 /// opens with its regions field empty (and red), its ✓ disabled.
 #[gpui::test]

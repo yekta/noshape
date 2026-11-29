@@ -894,6 +894,14 @@ impl MateDialog {
         }
     }
 
+    pub fn set_reorient(&mut self, reorient: u8, cx: &mut Context<Self>) {
+        if self.reorient != reorient {
+            self.reorient = reorient;
+            cx.emit(MateDialogEvent::Changed);
+            cx.notify();
+        }
+    }
+
     pub fn flip(&mut self, cx: &mut Context<Self>) {
         self.flip_primary = !self.flip_primary;
         self.touched = true;

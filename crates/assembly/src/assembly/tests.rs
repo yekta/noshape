@@ -2684,11 +2684,11 @@ fn spline_face_inferences_are_its_edges_points() {
     }
 }
 
-/// Live asm-import-step-fastened-top-to-spline-face-ok s17 (slider-fillet-1128: Part 1 POINT at (40, 30, 0), x (0, 0, 1)):
-/// the imported spline bends at its end, and that end's connector still takes X along the curve's plane normal, +z, not
-/// away from its bend.
+/// Live mated-frame-turn-1129 (the connector of asm-import-step-fastened-top-to-spline-face-ok's Part 1 POINT at
+/// (40, 30, 0)): the imported spline bends at its end, and that end's connector takes X in its plane, square to its
+/// tangent and away from its bend (live's (0.6402, 0.7682, 0); the Fastened's x (0, 0, 1) is that frame turned MINUS_Y).
 #[test]
-fn a_bent_spline_end_connector_takes_x_along_the_plane_normal() {
+fn a_bent_spline_end_connector_takes_x_away_from_its_bend() {
     use super::eval::inference_candidates;
     let mut sk = noshape_sketch::Sketch::new();
     let spline = sk.add_fit_spline(&[DVec2::new(0.04, 0.0), DVec2::new(0.052, 0.015), DVec2::new(0.04, 0.03)]).unwrap();
@@ -2709,7 +2709,8 @@ fn a_bent_spline_end_connector_takes_x_along_the_plane_normal() {
     let ends = inference_candidates(&r.context, Some(&part), &bottom, &UnitPrefs::default());
     let show = || ends.iter().map(|p| (p.frame.origin * 1e3, p.frame.z(), p.frame.x())).collect::<Vec<_>>();
     let end = ends.iter().find(|p| p.frame.origin.distance(DVec3::new(0.04, 0.03, 0.0)) < 1e-7).unwrap_or_else(|| panic!("{:#?}", show()));
-    assert!(end.frame.x().dot(DVec3::Z) > 1.0 - 1e-6, "{:#?}", show());
+    // Its end runs along (-1, 1), arriving steeper (the chord from (52, 15)), so it bends toward (1, 1): X is (-1, -1).
+    assert!(end.frame.x().dot(DVec3::new(-1.0, -1.0, 0.0).normalize()) > 1.0 - 1e-4, "{:#?}", show());
 }
 
 #[test]

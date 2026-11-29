@@ -3401,7 +3401,12 @@ impl PartStudioView {
         if let Some(ed) = &self.sketch {
             ed.save_options_if_changed();
         }
+        // The sketch's selected entities stay selected after ✓, as its entities (live used22-box-window and -crossing).
+        let kept: Vec<Reference> = self.sketch.as_ref().map(|ed| ed.selection.iter().map(|e| Reference::SketchEntity { sketch: ed.feature, entity: e.0 }).collect()).unwrap_or_default();
         self.leave_sketch(cx);
+        if !kept.is_empty() {
+            self.selection = kept;
+        }
         self.end_sketch_orient();
         let Some(e) = self.edit.take() else { return };
         self.ui.sub_dialog = None;

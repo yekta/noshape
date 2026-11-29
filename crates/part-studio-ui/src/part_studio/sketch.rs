@@ -2179,6 +2179,7 @@ impl PartStudioView {
         let Some(ed) = self.sketch.as_mut().filter(|ed| !ed.model_selection.is_empty()) else { return false };
         let refs = std::mem::take(&mut ed.model_selection);
         let (frame, wpp, cursor) = (ed.frame, ed.world_per_px, ed.cursor.unwrap_or_default());
+        let refs: Vec<Reference> = refs.into_iter().map(|r| self.used_source(r, cx)).collect();
         let Some(ctx) = self.context.clone() else { return true };
         let display = self.display.clone();
         let (mut changed, mut partly) = (false, false);
@@ -2205,8 +2206,18 @@ impl PartStudioView {
         self.use_reference(r, window, cx);
     }
 
+    /// What a Use of `r` uses: for the sketch's own used curve, its model edge again, a second copy (live
+    /// used22-use-twice), never the sketch itself.
+    fn used_source(&self, r: Reference, cx: &App) -> Reference {
+        match &r {
+            Reference::SketchEntity { sketch, entity } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch) => self.sketch_data(cx).and_then(|d| d.external_refs.get(entity).cloned()).unwrap_or(r),
+            _ => r,
+        }
+    }
+
     /// Use on `r` (the Use tool's click, or the right-clicked edge's menu row).
     fn use_reference(&mut self, r: Reference, window: &mut Window, cx: &mut Context<Self>) {
+        let r = self.used_source(r, cx);
         let Some(ed) = self.sketch.as_ref() else { return };
         let (frame, wpp, cursor) = (ed.frame, ed.world_per_px, ed.cursor.unwrap_or_default());
         let (changed, partly) = match self.context.clone() {

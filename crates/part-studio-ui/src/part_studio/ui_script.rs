@@ -193,8 +193,11 @@ impl PartStudioView {
                             } else if f.suppressed {
                                 "suppressed"
                             } else {
+                                let message = self.display.feature_state(f.id).and_then(|s| s.message.as_deref());
                                 match status {
                                     Some(FeatureStatus::Error) => "error",
+                                    // Live draws such a warning's row with its error class (used22-break-suppress).
+                                    Some(FeatureStatus::Warning) if super::row_reads_red(FeatureStatus::Warning, message) => "error",
                                     Some(FeatureStatus::Warning) => "warning",
                                     Some(FeatureStatus::Suppressed) => "suppressed",
                                     // An info feature's row too is drawn as an ok one (live plane-line-angle: no ns-list-item-info).
@@ -673,17 +676,17 @@ impl PartStudioView {
         }
         let mut constraints: Vec<String> = users.values().filter(|n| **n > 1).flat_map(|n| std::iter::repeat_n("COINCIDENT".to_string(), n - 1)).collect();
         // A used curve or point is Projected in live's model, and so is each model vertex a used curve ends on (maker-*:
-        // a face's outline of 8 curves, 16 PROJECTED and 8 COINCIDENT; sketch-used-*: 6 used points and a circle, 7).
-        let mut used_ends = std::collections::HashSet::new();
+        // a face's outline of 8 curves, 16 PROJECTED and 8 COINCIDENT; sketch-used-*: 6 used points and a circle, 7):
+        // each used end, less the ones COINCIDENT with another on the same vertex (used22-use-twice, -use-face-side).
+        let mut used_ends = Vec::new();
         for e in sk.entities().filter(|e| e.external && !e.reference_only && e.handle_of.is_none() && !(e.kind() == EntityKind::Point && owned.contains(&e.id)) && !text_box.contains(&e.id)) {
             constraints.push("PROJECTED".into());
-            // (By position: each used curve has end points of its own, Coincident with its neighbour's.)
-            let at = |p| sk.point(p).map(|q: DVec2| ((q.x * 1e8).round() as i64, (q.y * 1e8).round() as i64));
             if let Some((a, b)) = e.endpoints().filter(|(a, b)| a != b) {
-                used_ends.extend([at(a), at(b)].into_iter().flatten());
+                used_ends.extend([a, b]);
             }
         }
-        constraints.extend(std::iter::repeat_n("PROJECTED".to_string(), used_ends.len()));
+        let joined = sk.constraints().filter(|c| matches!(c.kind, K::Coincident { a, b } if used_ends.contains(&a) && used_ends.contains(&b))).count();
+        constraints.extend(std::iter::repeat_n("PROJECTED".to_string(), used_ends.len().saturating_sub(joined)));
         // Live's model holds an open spline's, Bezier's or conic's ends as points of their own, each Coincident with
         // it, and a Bezier's degree as a constraint (sketch-spline-menu-confirm, sketch-tool-bezier, sketch-tool-conic).
         // A slot's offset side ends on its caps' points (sketch-slot-on-spline: 9 COINCIDENT).

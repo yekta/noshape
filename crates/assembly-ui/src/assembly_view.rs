@@ -3400,6 +3400,9 @@ impl AssemblyView {
                     && let Some(agree) = noshape_ops::assembly::default_flip_primary(&self.result, &a, &b, &units)
                 {
                     dialog.update(cx, |d, cx| d.set_flip(agree, cx));
+                    if let Some(turn) = noshape_ops::assembly::default_reorient(&self.result, &a, &b, &units) {
+                        dialog.update(cx, |d, cx| d.set_reorient(turn, cx));
+                    }
                 }
                 let at = self.pointer;
                 if let Some(s) = &mut self.mate {

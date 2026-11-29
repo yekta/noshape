@@ -905,6 +905,11 @@ fn sketch_use_intersection_and_model_references() {
     let used = call(&mut ctx, "sketch_use", json!({ "sketch": s6, "references": [format!("implicit:center:{rim}")] }));
     let p = created(&used, "point");
     assert!(p.len() == 1 && p[0]["external"] == true && near(&p[0]["at"], 3.0, 15.0), "{used}");
+    // A sketch region used: its circle, linked to it, and no message (live used22-use-region).
+    let s7 = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top", "name": "Region" }))["sketch"].as_str().unwrap().to_string();
+    let used = call(&mut ctx, "sketch_use", json!({ "sketch": s7, "references": [disc] }));
+    let c = created(&used, "circle");
+    assert!(c.len() == 1 && c[0]["external"] == true && used["tool_message"].is_null(), "{used}");
     // The Front plane crosses the top face along a line at Z = 10.
     let s3 = call(&mut ctx, "sketch_create", json!({ "plane": "plane:front" }))["sketch"].as_str().unwrap().to_string();
     let inter = call(&mut ctx, "sketch_intersection", json!({ "sketch": s3, "face": top }));

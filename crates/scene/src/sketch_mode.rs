@@ -6910,7 +6910,8 @@ impl SketchEditor {
         // selected, nothing shown.)
         let centre = |id: EntityId| is_point(sk, id) && sk.entities().any(|e| e.center() == Some(id));
         let lone = |id: EntityId| is_point(sk, id) && sk.entity(id).is_some_and(|e| !e.external) && !sk.entities().any(|e| !is_point(sk, e.id) && e.point_refs().contains(&id));
-        let counted = |id: EntityId| centre(id) || lone(id) || (!is_point(sk, id) && sk.entity(id).is_some_and(|e| !e.external));
+        // (A used curve counts: live used22-box-construction, a used line made construction with q.)
+        let counted = |id: EntityId| centre(id) || lone(id) || (!is_point(sk, id) && sk.entity(id).is_some_and(|e| !e.reference_only));
         let mut shown = self.selection.iter().copied().chain(self.picks.iter().map(|p| p.0)).filter(|id| counted(*id)).peekable();
         shown.peek().is_some() && shown.all(|id| centre(id) || sk.entity(id).is_some_and(|e| e.construction))
     }
@@ -15013,6 +15014,16 @@ mod tests {
         assert!(!ed.construction_shown(&d.sketch), "Dimension shown, not Construction");
         ed.set_tool(Tool::Line);
         assert!(ed.construction_shown(&d.sketch), "the next line construction");
+        // (Live used22-box-construction: a used line made construction, selected, shows it too.)
+        while ed.tool != Tool::Select {
+            ed.cancel();
+        }
+        ed.construction = false;
+        let used = d.sketch.add_line(v(0.0, 0.02), v(0.02, 0.02));
+        d.sketch.entity_mut(used).unwrap().external = true;
+        d.sketch.set_construction(used, true).unwrap();
+        ed.selection = vec![used];
+        assert!(ed.construction_shown(&d.sketch), "a used construction line selected");
     }
 
     /// Live sketch-construction-mixed-selection: `q` on a solid and a construction line makes both construction; an
