@@ -52,7 +52,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
   REVOLVE-AXIS-REFILL-ADVANCES wait on live (REQUESTS 09:4x).
 - Live asked: 08:1x (preview shade, region tint), 09:4x (sticky, Remove ✓, advance), 10:0x (retake asm-insert-config-large-ok /
   place-twice-ok; Standard content default item for qa's ASM-STANDARD-CONTENT-DEFAULT-ITEM; contained Add messages).
-- NEXT: replay b19 again once it's on main (after the face handle); live answers; region tint when preview-shade-1129 comes.
+- LEAD 11-29 10:5x orders, in turn: (1) the region tint ✗ (PS-REGION-FIELD-PICKED-TINT: our Extrude preview's per-view shading vs
+  live's; live/psui/region-tint-1129/index.md; preview-shade-1129 asked in 08:1x); (2) live's answers to REQUESTS 08:1x / 09:4x / 10:0x
+  as they come; (3) the b19 replay once it's on main. Also: once the queue is through (4dc1cd14 QUEUED 10:42), run
+  cached_rows_stack_in_a_long_list once on the Mac at plain origin/main; main's macOS CI passed it at 04a67bf262, so if the Mac host
+  fails it too, make it deterministic (fixed window size and text metrics), P2, not a land blocker.
 
 ## STATE 11-29 08:1x (older)
 - Land: land.sh 08:1x QUEUED 55eb9e97 (log /root/psui-scratch/resp/land177.log) the whole stack: mass button 41708df123 + clippy
