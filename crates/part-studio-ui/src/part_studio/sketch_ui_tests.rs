@@ -1978,6 +1978,32 @@ fn model_picks_in_a_sketch_read_as_outside_it(cx: &mut TestAppContext) {
     assert_eq!(r.first().map(String::as_str), Some("Min dist 0.000"), "{r:?}");
 }
 
+/// Live esc-sketch-click-empty s19-22: a line on Top selected reads "Length"; with the Front plane beside it (the
+/// empty click adds it), the two measure together: "Parallel dist" 0.
+#[gpui::test]
+fn a_sketch_line_with_a_model_plane_reads_their_distance(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-mixed-readout", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x, y)); (p.x, p.y) };
+    let (a, b) = (at(cx, 0.0, 0.0), at(cx, 0.03, 0.0));
+    click(cx, window, &view, a);
+    click(cx, window, &view, b);
+    keys(cx, window, &["escape", "escape"]);
+    let mid = at(cx, 0.015, 0.0);
+    click(cx, window, &view, mid);
+    let readout = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        cx.run_until_parked();
+        draw(cx, window);
+        let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        state["measure"]["readout"].as_array().map(|r| r.iter().map(|r| format!("{} {}", r["name"].as_str().unwrap_or(""), r["value"].as_str().unwrap_or(""))).collect::<Vec<_>>()).unwrap_or_default()
+    };
+    let r = readout(cx);
+    assert!(r.len() == 1 && r[0].starts_with("Length "), "{r:?}");
+    cx.update(|cx| view.update(cx, |v, cx| { v.selection = vec![Reference::Plane(DatumPlane::Front)]; cx.notify(); }));
+    let r = readout(cx);
+    assert_eq!(r, ["Parallel dist 0.000"], "{r:?}");
+}
+
 /// Live sketch-delete-key-dimensioned s16: a line dimensioned (Enter, Esc, Esc), then clicked at its middle, is selected.
 #[gpui::test]
 fn a_dimensioned_line_clicked_after_the_tool_is_selected(cx: &mut TestAppContext) {

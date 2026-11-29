@@ -4720,11 +4720,60 @@ impl PartStudioView {
         out
     }
 
+    /// The geometry a mixed measurement is kept for: the model picks, the sketch picks' points and curves, the frame.
+    fn mixed_key(&self, cx: &App) -> Option<MixedKey> {
+        let ed = self.sketch.as_ref()?;
+        let picks = ed.readout_entities();
+        if self.selection.is_empty() || picks.is_empty() {
+            return None;
+        }
+        let data = self.sketch_data(cx)?;
+        let geo = picks.iter().map(|e| (data.sketch.point(*e), data.sketch.curve(*e))).collect();
+        Some((self.selection.clone(), geo, ed.frame))
+    }
+
+    /// In a sketch, its picks with model picks beside them (a line and the Front plane an empty click added) measured
+    /// together as outside a sketch (live esc-sketch-click-empty s22: "Parallel dist 0.000"); kept until the picks or
+    /// their geometry change. None without both kinds of pick.
+    pub(super) fn update_sketch_mixed_measure(&mut self, cx: &App) {
+        let Some(key) = self.mixed_key(cx) else { return self.ui.sketch_mixed_measure = None };
+        if self.ui.sketch_mixed_measure.as_ref().is_some_and(|(k, _)| *k == key) {
+            return;
+        }
+        let Some(ctx) = self.measure_context(&self.selection, cx) else { return self.ui.sketch_mixed_measure = None };
+        let frame = key.2;
+        let shapes: Vec<noshape_kernel::Shape> = key.1.iter().filter_map(|g| sketch_pick_shape(&frame, g)).collect();
+        let rows = noshape_model::regen::measure::measure_with(&ctx, &shapes, &self.selection);
+        let line = noshape_model::regen::measure::quick_line(&rows, key.0.len() + key.1.len());
+        let text = line.into_iter().map(|(label, m)| { let t = self.mixed_text(&m, cx); (label, t) }).collect();
+        self.ui.sketch_mixed_measure = Some((key, text));
+    }
+
+    /// The mixed measurement while it is current (`update_sketch_mixed_measure`).
+    pub(super) fn sketch_mixed_readout(&self, cx: &App) -> Option<Vec<(String, String)>> {
+        let key = self.mixed_key(cx)?;
+        self.ui.sketch_mixed_measure.as_ref().filter(|(k, _)| *k == key).map(|(_, rows)| rows.clone())
+    }
+
+    fn mixed_text(&self, m: &noshape_model::regen::measure::Measurement, cx: &App) -> String {
+        use noshape_model::regen::measure::Measurement as M;
+        let l = |x: f64| self.measure_fmt(Quantity::new(x, Dim::LENGTH), cx);
+        match *m {
+            M::Point(w) => format!("X {}  Y {}  Z {}", l(w.x), l(w.y), l(w.z)),
+            M::Length(x) | M::Radius(x) | M::Diameter(x) | M::Distance { distance: x, .. } => l(x),
+            M::Area(x) => self.measure_fmt(Quantity::new(x, Dim { length: 2, angle: 0 }), cx),
+            M::Volume(x) => self.measure_fmt(Quantity::new(x, Dim { length: 3, angle: 0 }), cx),
+            M::Angle(x) => self.measure_fmt(Quantity::new(x, Dim::ANGLE), cx),
+            M::Percent(x) => format!("{} %", noshape_units::to_fixed(x, 2)),
+        }
+    }
+
     pub(super) fn render_sketch_labels(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let pal = p();
         if self.sketch.is_none() {
             return Vec::new();
         }
+        self.update_sketch_mixed_measure(cx);
         // Made before `data` borrows `cx` (one dimension edits at a time).
         let mut var_popup = self.edit.as_ref().map(|e| e.dialog.clone()).and_then(|d| d.update(cx, |d, cx| d.external_create_variable_popup(DIM_BOX_FIELD, cx)));
         let Some(data) = self.sketch_data(cx) else { return Vec::new() };
@@ -4882,7 +4931,7 @@ impl PartStudioView {
         // ---- one-line measurement of the selection, left of the evaluation
         // tools at the bottom right (live: `Length: 1.003 in`, monospace value)
         // (the one element so far that doesn't follow the camera)
-        let readout = ed.selection_readout(&data, &units);
+        let readout = self.sketch_mixed_readout(cx).unwrap_or_else(|| ed.selection_readout(&data, &units));
         let fixed = usize::from(!readout.is_empty());
         if !readout.is_empty() {
             // Live psui/sketch-readouts: a circle or an arc alone leads with its tool's icon; the value as the model's
@@ -7213,6 +7262,26 @@ fn otf_error_tip(text: &str, dim: noshape_units::Dim, units: &noshape_units::Uni
 }
 
 #[cfg(test)]
+/// A sketch pick's point or curve and the measured key of it.
+pub(super) type MixedKey = (Vec<Reference>, Vec<(Option<DVec2>, Option<noshape_sketch::Curve2>)>, PlaneFrame);
+
+/// A sketch pick in the world, for measuring with model picks: a vertex, a line, a circle or an arc as itself, any
+/// other curve as a fine polyline.
+fn sketch_pick_shape(frame: &PlaneFrame, (point, curve): &(Option<DVec2>, Option<noshape_sketch::Curve2>)) -> Option<noshape_kernel::Shape> {
+    use noshape_sketch::Curve2;
+    if let Some(p) = point {
+        return noshape_kernel::make_vertex(frame.to_world(*p)).ok();
+    }
+    let w = |p: DVec2| frame.to_world(p);
+    match curve.as_ref()? {
+        Curve2::Line { a, b } => noshape_kernel::make_line(w(*a), w(*b)),
+        Curve2::Circle { center, radius } => noshape_kernel::make_circle(w(*center), frame.normal, *radius),
+        Curve2::Arc { center, radius, start_angle, end_angle } => noshape_kernel::make_arc(w(*center), frame.normal, frame.x, *radius, *start_angle, *end_angle),
+        c => noshape_kernel::make_polyline(&c.tessellate(1e-7).into_iter().map(w).collect::<Vec<_>>(), false),
+    }
+    .ok()
+}
+
 #[path = "sketch_ui_tests.rs"]
 mod ui_tests;
 

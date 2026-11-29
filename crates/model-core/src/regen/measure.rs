@@ -153,7 +153,13 @@ fn plane_face(f: &crate::display::PlaneFrame) -> Option<Shape> {
 /// Measurements for a selection (single entity properties, or pairwise
 /// distance/angle for two entities).
 pub fn measure(ctx: &Context, refs: &[Reference]) -> Vec<(String, Measurement)> {
-    let shapes: Vec<Vec<Shape>> = refs.iter().map(|r| resolve_shapes(ctx, r)).collect();
+    measure_with(ctx, &[], refs)
+}
+
+/// An open sketch's picks (`sketch`, as shapes) measured with the model picks `refs` (live esc-sketch-click-empty s22:
+/// a sketch line and the Front plane read "Parallel dist").
+pub fn measure_with(ctx: &Context, sketch: &[Shape], refs: &[Reference]) -> Vec<(String, Measurement)> {
+    let shapes: Vec<Vec<Shape>> = sketch.iter().map(|s| vec![s.clone()]).chain(refs.iter().map(|r| resolve_shapes(ctx, r))).collect();
     let rows = measure_shapes(&shapes);
     let is_plane = |r: &Reference| matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. });
     if !refs.iter().any(is_plane) {
@@ -163,15 +169,15 @@ pub fn measure(ctx: &Context, refs: &[Reference]) -> Vec<(String, Measurement)> 
     // never contributes an Area, Max dist, Length or Position: alone it has
     // no measurements, two crossing planes give only their angle, and the
     // Area / Length of a pair are the other entity's own.
-    if refs.len() == 1 {
+    if shapes.len() == 1 {
         return Vec::new();
     }
-    let own: Vec<&Shape> = refs.iter().zip(&shapes).filter(|(r, _)| !is_plane(r)).flat_map(|(_, s)| s.iter()).collect();
+    let own: Vec<&Shape> = sketch.iter().chain(refs.iter().zip(&shapes[sketch.len()..]).filter(|(r, _)| !is_plane(r)).flat_map(|(_, s)| s.iter())).collect();
     let faces: Vec<&&Shape> = own.iter().filter(|s| s.shape_type() == ShapeType::Face).collect();
     let edges: Vec<&&Shape> = own.iter().filter(|s| s.shape_type() == ShapeType::Edge).collect();
     let area: f64 = faces.iter().filter_map(|s| s.area().ok()).sum();
     let length: f64 = edges.iter().filter_map(|s| s.length().ok()).sum();
-    let crossing_planes = refs.iter().all(is_plane) && !rows.iter().any(|(l, _)| l == "Parallel dist");
+    let crossing_planes = sketch.is_empty() && refs.iter().all(is_plane) && !rows.iter().any(|(l, _)| l == "Parallel dist");
     // Live (parity-open-1120 ms3): a circle with a default plane reads Min dist and Center dist (on the plane, Face
     // tangent angle first): no Length, no Curvature deviation.
     let circles = !edges.is_empty() && faces.is_empty() && edges.iter().all(|e| matches!(e.edge_curve(), Ok(k::Curve::Circle { .. })));

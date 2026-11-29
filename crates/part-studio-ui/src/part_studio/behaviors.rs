@@ -526,6 +526,8 @@ pub struct UiState {
     pub measure_readout: Vec<serde_json::Value>,
     /// The summary's last answered line, shown while a changed selection is measured (live measure-mass-1118).
     pub measure_last_line: Option<Vec<(String, noshape_model::regen::measure::Measurement)>>,
+    /// In a sketch, its picks measured with the model picks beside them, by the picks' geometry (`sketch_mixed_measure`).
+    pub sketch_mixed_measure: Option<(super::sketch::MixedKey, Vec<(String, String)>)>,
     /// Summary bar values clicked to 5 decimals (live measure.json "value_click": a click toggles 3 / 5), for the
     /// selection they were clicked on.
     pub measure_precise: (Vec<Reference>, std::collections::BTreeSet<String>),
@@ -1047,6 +1049,7 @@ impl UiState {
             measure_panel_state: None,
             material_checked: Vec::new(),
             measure_last_line: None,
+            sketch_mixed_measure: None,
             measure_readout: Vec::new(),
             measure_precise: Default::default(),
             measure_text: None,
