@@ -252,9 +252,9 @@ pub struct FeatureDialog {
     /// "Vertices of Sketch N" row. Points clicked one by one keep a
     /// "Vertex of Sketch N" chip each (live qa5 P1-8).
     pub grouped_sketches: std::collections::HashSet<FeatureId>,
-    /// Sketches whose list rows filled a new feature's field: their regions
-    /// show as one "Faces of Sketch 1" row even when there is one region
-    /// (live EXTRUDE-SKETCH-ROW-CHIP: the row stands for the whole sketch).
+    /// Sketches whose list rows filled the field (or all of whose regions a reopened feature holds): only their regions
+    /// show as one "Faces of Sketch 1" row, even when there is one region (live EXTRUDE-SKETCH-ROW-CHIP: the row stands
+    /// for the whole sketch); regions clicked one by one keep a "Face of Sketch 1" chip each.
     pub whole_sketches: std::collections::HashSet<FeatureId>,
     /// Open `#` variable autofill list of a numeric field.
     completion: Option<crate::var_complete::VarCompletion>,
@@ -1924,8 +1924,7 @@ impl FeatureDialog {
     /// vertices picked whole as one "Faces of Sketch 1" / "Vertices of
     /// Sketch 1" row; each row's label, the picks it stands for, its reference.
     fn query_rows(&self, s: &ParamSpec, refs: &[Reference]) -> Vec<(String, Vec<usize>, Reference)> {
-        // Every region of a sketch shows as one "Faces of Sketch 1"
-        // row (Onshape, after clicking the sketch in the list).
+        // A sketch picked from its list row shows as one "Faces of Sketch 1" row (Onshape).
         let mut rows: Vec<(String, Vec<usize>, Reference)> = Vec::new();
         // A Mate connector's origin at a hovered face's vertex or edge midpoint reads as that vertex or edge (live
         // fc-1120 (7): "Vertex of Extrude 1"); it is stored on the face, the point its secondary. An edge's end reads as
@@ -1940,7 +1939,7 @@ impl FeatureDialog {
             if let Reference::SketchRegion { sketch, .. } = r {
                 let all: Vec<usize> = refs.iter().enumerate().filter(|(_, x)| matches!(x, Reference::SketchRegion { sketch: s2, .. } if s2 == sketch)).map(|(i, _)| i).collect();
                 let count = (self.sketch_region_count)(*sketch);
-                if (count >= 2 || self.whole_sketches.contains(sketch)) && all.len() == count {
+                if self.whole_sketches.contains(sketch) && all.len() == count {
                     if all[0] == k {
                         rows.push((format!("Faces of {}", (self.labeler)(&Reference::Sketch(*sketch))), all, Reference::Sketch(*sketch)));
                     }

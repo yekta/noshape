@@ -2475,6 +2475,9 @@ impl PartStudioView {
         let refs: Vec<Reference> = if filter.intersects(QueryFilter::FEATURE) {
             vec![Reference::Feature(id)]
         } else if let Some(sk) = sketch.filter(|_| filter.intersects(QueryFilter::SKETCH_REGION)) {
+            dialog.update(cx, |d, _| {
+                d.whole_sketches.insert(id);
+            });
             sk.regions.iter().filter(|r| !r.imprinted && !r.inner).map(|r| Reference::SketchRegion { sketch: id, key: r.key.clone() }).collect()
         } else if sketch.is_some() && filter.intersects(QueryFilter::SKETCH) {
             vec![Reference::Sketch(id)]
@@ -3306,8 +3309,7 @@ impl PartStudioView {
         let region_counts: std::collections::HashMap<FeatureId, usize> = self.display.sketches.iter().map(|s| (s.feature, s.regions.iter().filter(|r| !r.imprinted && !r.inner).count())).collect();
         let vertex_sets: std::collections::HashMap<FeatureId, Vec<Reference>> = self.display.sketches.iter().map(|s| (s.feature, sketch_points(s))).collect();
         let studio_view = cx.entity().downgrade();
-        let whole_sketches = std::mem::take(&mut self.ui.row_sketches);
-        let whole_sketches = if is_new { whole_sketches } else { Default::default() };
+        let row_sketches = std::mem::take(&mut self.ui.row_sketches);
         // Options ticked in an earlier, cancelled sketch dialog don't carry over.
         self.sketch_pending_options = None;
         dialog.update(cx, |d, cx| {
@@ -3319,6 +3321,7 @@ impl PartStudioView {
             d.later = later_refs;
             d.configured = configured;
             d.configurable_inputs = configurable_inputs;
+            let region_counts_open = region_counts.clone();
             d.sketch_region_count = Arc::new(move |id| region_counts.get(&id).copied().unwrap_or(0));
             // A reopened feature holding all of a sketch's vertices shows
             // them as "Vertices of Sketch N", as picked from its row.
@@ -3331,7 +3334,19 @@ impl PartStudioView {
                 vertex_sets.iter().filter(|(_, v)| v.len() >= 2 && v.iter().all(|r| picked.contains(r))).map(|(id, _)| *id).collect()
             };
             d.sketch_vertices = Arc::new(move |id| vertex_sets.get(&id).cloned().unwrap_or_default());
-            d.whole_sketches = whole_sketches;
+            // A reopened feature holding all of a sketch's regions shows them as "Faces of Sketch N", as picked from its
+            // row; in a new one only the rows' sketches do (regions clicked one by one keep a chip each: qa cell 60w).
+            d.whole_sketches = if is_new {
+                row_sketches
+            } else {
+                let mut picked_regions: std::collections::HashMap<FeatureId, usize> = std::collections::HashMap::new();
+                for r in &picked {
+                    if let Reference::SketchRegion { sketch, .. } = r {
+                        *picked_regions.entry(*sketch).or_default() += 1;
+                    }
+                }
+                picked_regions.into_iter().filter(|(id, n)| *n >= 2 && region_counts_open.get(id) == Some(n)).map(|(id, _)| id).collect()
+            };
             d.width = crate::part_studio_hooks::feature_dialog_width(&d.feature.type_id).map(|w| px(w as f32));
             d.variables = vars;
             d.final_available = later;

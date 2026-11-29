@@ -765,6 +765,12 @@ fn a_sketch_region_on_a_rim_face_wins_over_the_face(cx: &mut TestAppContext) {
     if !(picked.len() == 3 && picked.iter().all(|r| matches!(r, Reference::SketchRegion { sketch: s, .. } if *s == sketch))) {
         wrong.push(format!("the clicks on the opening, the rim and the outer ring put {picked:?} in the field, not three regions"));
     }
+    // All of the sketch's regions clicked one by one keep a chip each; only its list row makes one "Faces of" chip
+    // (qa cell 60w s13, live cell 62).
+    let chips = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).chip_labels("entities")).unwrap_or_default());
+    if chips != vec!["Face of Sketch 2".to_string(); 3] {
+        wrong.push(format!("the three clicked regions read {chips:?}, not three \"Face of Sketch 2\" chips"));
+    }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
