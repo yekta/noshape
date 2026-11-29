@@ -39,15 +39,20 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   kall-nightly.sh, from 11-30): 02:45 UTC via vibex8's slot (waits for T2), main's gate binary alone, budget 8000;
   one line a night in /root/bool-scratch/kall-nightly.log. Copy each result here.
 - QUEUED 4038c02f 19:3x (stage 2 + (a) + slabs speed-up d19be455b6/33cebb07e5, gate 33cebb07e5 clean, knurls 5/5 0).
-- SHELL 5 AFTER OUR SHELL 3 (P2 SHELL5-AFTER-SHELL3): 0ce6f4b9cf on bool-catch (worktree bool-spd3): by_offset needs a
-  cavity >= 1e-2 t^3 (OCCT's offset collapsed to 3.5e-16 mm3 and was taken); the pocket cuts each cavity piece alone, a
-  cut ours declines as "a non-manifold result" waits for a later round (quick_boolean ours_only), OCCT's after 3 rounds.
-  Mac: kernel 625/0, all 8 shellhang_shell5 T2s pass (new: shellhang_shell5_after_our_shell3_is_lives_part, input
-  tests/data/shell/shellhang-shell5-after-shell3-input.brep); GCC 13 ok. Ticket doc (Mac release CLI): Shell 2 Error
-  316 ms (live not captured), Shell 3 Ok 98 ms (live 40: at the bar), Shell 5 Error -> Ok 2.6 s (live 20 ms; by_quadrics
-  thin walls would close it), Part 2 172908.325 mm3 = live, 61 faces vs live 59 (open). Old input 1.37 -> 1.52 s.
-  GATING since 20:45 (unit bool-gate-0ce6f4b9cf-x8, /root/bool-hat-scratch/chain-0ce6f4b9cf.out). Clean -> knurls without
-  kall (kn8-rest.sh), land from bool-spd3, report. Tickets noted (uncommitted in bool-spd3 docs/TICKETS.md).
+- SHELL 5 AFTER OUR SHELL 3 (P2 SHELL5-AFTER-SHELL3): 0ce6f4b9cf + 9e0a91abe5 on bool-catch (worktree bool-spd3).
+  0ce6: by_offset needs a cavity >= 1e-2 t^3 (OCCT's offset collapsed to 3.5e-16 mm3 and was taken); the pocket cuts each
+  cavity piece alone, a cut ours declines as "a non-manifold result" waits for a later round (quick_boolean ours_only).
+  9e0a: by_slabs' unify merges planes 1e-10 rad apart (two walls' pieces our Boolean left 4.5e-12 apart: 61 -> live's 59
+  faces; T2 shellhang_shell5_after_our_shell3_is_lives_part asserts volume both ways + 59 faces). Mac: kernel 625/0 (0ce6),
+  shell T1s 37/0 + 8 shellhang_shell5 T2s (9e0a); GCC 13 ok (0ce6). Ticket doc (Mac release CLI): Shell 3 98 ms (live 40,
+  at the bar), Shell 5 Error -> Ok 2.6 s (live 20 ms; by_quadrics thin walls would close it), = live's part.
+  GATING 9e0a91abe5 since 21:08 (unit bool-gate-9e0a91abe5-x8, /root/bool-hat-scratch/chain-9e0a91abe5.out; the 0ce6
+  gate was stopped). Clean -> knurls without kall (kn8-rest.sh), land from bool-spd3, report. TICKETS edit for 9e0a
+  uncommitted in bool-spd3 (commit with the land).
+- SHELL 2 (lead 11-29 21:0x: correctness first): ours "Could not shell part with selections." (model-core: kernel result
+  unchanged). Shell 2 = the x = 60 end face of a 120 x 80 x 20 half part, 19.9 mm inward: walls overlap (19.9 + 19.9 > 20),
+  expected to fail in live too. REQUESTS "bool 11-29 21:0x" (input live-scratch/shellq/pre-shell2.x_t; made from a 700 copy
+  in /root/bool-scratch/shh2). If live builds it: next item, ahead of the impeller.
 - (b) SPEED COMMITS on bool-catch (worktree bool-spd3, on the queued 6d3fb9c2): d19be455b6 edge fillers in parallel
   (1.5 s -> 0.3 s), pocket openings via the removed faces' images through each cut's history (no BRepExtrema per face),
   slab boxes once, tool volumes in parallel, a piece's volume integrated only when the bound (cavity - slab) may be a
@@ -66,12 +71,14 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   Live's cavity is only ~2890 mm3 behind the openings: the rest is thinner than 2t and stays solid, so by_quadrics needs
   offsets trimmed by non-neighbour faces' offsets (general trimming). Fallback idea if that is too big: build only the
   slabs that can reach the cavity (lazy tools) to cut the 12.7 s.
-- IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
-  NOSHAPE_BOOL_MARCH=0, 260 ms with =1, live 96; same parity (27/48, first difference Fillet 3, not ours). The offset
-  face reaches our Boolean as a 1e-7 B-spline fit (rust_boolean.cpp offset_as_bspline), the pair's section is OCCT's
-  (occt_sections, 145 ms); the marcher's FAMILIES don't take it. Plan: FreeSurface::Offset {basis, d} (P = S + dN;
-  first derivatives from S's second; second by differences), Body side info face -> (basis, d), family "extrusion x
-  offset" marched by default for that family only; gate corpus + parity56 at 0 OCCT differences.
+- IMPELLER Boolean Flansch+Gehaeuse (Mac release 206-244 ms, live 96): recorded (Mac ~/noshape-host/bool-keep/imprec,
+  case 0c55d3c437a35827). 4 free pairs, extrusion x the offset face (offset -3 mm of a B-spline; our Body has the 1e-7 fit,
+  family "extrusion x nurbs", already in FAMILIES). OCCT: pair 0.3 x 1.2 133 ms (4 edges), 0.2 x 1.2 31 ms, others < 6 ms.
+  Ours on 0.3 x 1.2: Lost in the fit's midpoint step at (30.099, -27.000, 0.015) mm: the normals' sine falls to ~7e-5 at
+  z ~ 0 and the section turns back: the extrusion TOUCHES the offset there (OCCT's 4 edges: two curves through the point).
+  Tangent pairs are OCCT's by design (Fail::Tangent, lead 11-15). NOSHAPE_BOOL_MARCH=1 takes 2 pairs only: 227 ms. An
+  exact Offset FreeSurface would not help (fit within 1e-7). DECISION ASKED (lead 11-29 21:2x): singular-point marching
+  (days) or park. Worktree bool-offx (clean, at 0ce6f4b9cf) for it.
 - Inputs: dumps vibex8 ~/tmp/bool/shdump/shell-{0..4} (Mac ~/noshape-host/bool-keep/shdump): 0 Shell 2, 1 Shell 3 Part 3,
   2 Shell 3 Part 2, 3 Shell 4 (void, refused), 4 Shell 5. Made by /root/bool-scratch/mac-shdump.sh.
 ## SPEED SWEEP (lead 11-29 04:00: (1) every Boolean/Shell/Split/Draft/Rib/Thicken feature, Mac release vs live, fix gaps
