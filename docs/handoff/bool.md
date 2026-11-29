@@ -21,9 +21,11 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
 - STAGE 2 = 66edda2e20 on bool-catch (worktree bool-spd3; on top of stage 1; probes stripped from wip8): Part 3 by
   by_quadrics (183072.287 mm3 / 59 faces, 0.1 s vs 2 s slabs) + Part 2's corner branch "a flat rim's end with a step"
   (vsplit2) + trace way tie-break + closing-nowhere drops + connected shells + without_internal; case 2 still falls
-  back to slabs (right volume). GCC 13 (vibex9) OK, Mac kernel 622/0 OK. GATE RUNNING since 12:34: unit
-  bool-gate-66edda2e20-x8, out /root/bool-hat-scratch/chain-66edda2e20.out (VERDICT / CHAIN DONE rc). Then knurls
-  (kn8-rest.sh 66edda2e20 <corpora>, vibex8 slot), then land.sh (land steps in How to run) and report.
+  back to slabs (right volume). GCC 13 (vibex9) OK, Mac kernel 622/0 OK. GATE DONE 13:43: replay +0 -0, models
+  138 -> 138, shells 6 = 6, crate tests pass; CHECK only c2-impeller-loft f43 Fillet Flansch zum Stroemungskanal (after
+  first diff f27): main invalid 51/132/85 -> branch unchanged 48/124/80, 1.3 -> 5.1 s; cause the f11 Shell's edge march
+  order (wall volume 1e-11 relative), fragile fillet. DECISION ASKED (lead, 14:1x). Knurls: unit bool-kn8-66edda2e20
+  -> /root/bool-scratch/kn8-66edda2e20.out. Then land (land steps in How to run) and report.
 - STAGE 2b COMMITTED bd9c4c8fab on bool-catch (on stage 2 + handoff c10b77a5d5): Shell 3 PART 2 (case 2) by
   by_quadrics, 175798.2055 mm3 / 49 faces in 47 ms (slabs 175798.2064 / 49, 424 ms); case 1 still 183072.287 / 59.
   Fix: the removed floor's wall-end faces sit on NEW planes (owner was 0): owner now also by a removed face's plane
@@ -37,9 +39,11 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   3 has no inner skin there (thin), so the corner's offsets can't meet. Slabs: tools 4-6 s, the near-slab pocket fuse
   22.7 s OCCT, invalid (34 solids), then the 30 s cap. Tried (probe NOSHAPE_PROBE_SEQ_POCKET in bool-rib): the part
   minus slabs one by one, biggest first: ours declines "a non-manifold result", OCCT's cuts are garbage (175798 - 14141
-  -> 67057 in one solid, then empty): coincident slab/part faces. Slab route dead without a fused union. NEXT: thin
-  walls in by_quadrics: a corner whose offsets don't meet = the inner skin vanishes there; only faces whose offsets
-  bound live's pocket (behind (a)/(b), 2890 mm3, 59 faces) survive. Design first, then lead.
+  -> 67057 in one solid, then empty): coincident slab/part faces. Correction 14:1x: that probe misused the pocket tools (inside-out slabs, P
+  67009 mm3 at the first cut), so the slab route is not settled. DESIGN: (1) E_eps = part minus prisms of the kept faces at t+eps (eps 1 um),
+  cut one by one biggest first, bbox-pruned (no coincidences left: a t-thick wall's prism pokes out); (2) E = E_eps
+  offset back by eps through by_quadrics (faces on offsets out by eps, opening faces out by delta past the part);
+  (3) result = part minus E (generic cut). Prototype as probes in bool-rib on the Mac slot.
   Live: Part 2 59/163/98, 172908.326 mm3; Shell 3 40 ms, Shell 5 20 ms. without_internal (INTERNAL floor edge) in WIP:
   check the case 4 slabs time before landing it.
 - IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
