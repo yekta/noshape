@@ -64,7 +64,7 @@ spd15 r5 (qa-spd15r) recorded nothing (0/3: the app ran every step, no recording
 ## psui 11-29 09:4x: depth batch 19 feature dialogs (feat19-*, live "Depth batch 19")
 
 psui b19 on psui's branch (takes from live 6c496cf9c1, not yet on main): 27/48 takes match, 1129/1399 states. Step numbers are the take's.
-- [ ] P1 **FEAT-STICKY-FILLET-CHAMFER (psui)** (9 takes, step 1: feat19-fillet-* Radius live 2 / 20 / 0.3 / 10.14 mm vs ours 5 mm; chamfer
+- [x] fixed (psui 11-29 15:2x, vibex9 replay of the 12 seeded feat19 takes on d6b28a51's stack: every take matches through step 1's remembered values; 6/12 whole, first other diffs at steps 5-33: arrow-drag values, the chamfer flip's error state, radius-bad's dialog, zero-ok's focus text 10.1397 vs 10.14 (the seed's rounding), timings' title state) P1 **FEAT-STICKY-FILLET-CHAMFER (psui)** (9 takes, step 1: feat19-fillet-* Radius live 2 / 20 / 0.3 / 10.14 mm vs ours 5 mm; chamfer
   Distance live 1 mm, type "Distance and angle" vs ours 5 mm, Equal distance): live opens Fillet and Chamfer on the values the previous take
   left (10.14 mm is fillet-arrow-drag-face's drag), so they are remembered per user; Extrude's Depth and Shell's thickness are not. Ours
   always opens on the defaults. Which parameters and how long: asked in REQUESTS "psui 11-29 09:4x"; the replay needs the remembered value
