@@ -18,33 +18,26 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
 - spd5/6 LANDED (9ecb8f7565, 0a7714bbd2). Share on main d695ac4a31 in SCORE (887034f779, reported 11:1x).
 - STAGE 1 QUEUED 11:2x as 1f936472 (bool-catch, worktree bool-spd3: the catches, gate.sh unslotted builds, handoff).
   Gate 25caae55c2 clean: replay +0 -0, models 138 -> 138, shells 6 -> 6; knurls all 5 at 0; Mac kernel 622 pass.
-- STAGE 2 WIP (bool-rib, uncommitted; copy /root/bool-scratch/shellhang-wip7.diff, PROBE lines: strip all
-  before committing; GCC 13 check = kernel build on vibex9 with CC/CXX gcc-13 in its own target, lead 11-29, see How to run).
-  Shell 3 PART 3 (case 1) DONE in by_quadrics: 183072.287 mm3 (live .286), 59 faces (live 59/156/93), 111 ms (was 2 s
-  slabs). Fixes in shell.cpp's repair: (1) loop tracer closes only when back at the start on a periodic face too, never
-  back down the seam (countersink cone); (2) periodic offset edge direction from the edge's middle (quarter round's
-  hooked B-spline start -> 3/4 arcs); (3) repaired wall split into connected shells (enclosed void); (4) an untouched
-  face's inner wire made only of edges the repair dropped ("closing nowhere") is removed (the removed 46 mm2 chamfer
-  the cavity doesn't reach).
-  Shell 3 PART 2 (case 2, slabs 1.0 s release, right volume 175798.206 / 49 faces): new corner branch "a flat rim's end
-  with a step" (4 faces: rimt round f24 tangent to removed floor f7, groove slope f5 by f7, step f25 by f24): rim split
-  (vsplit) + one-tangent split (new vsplit2) sharing the first corner; solves (40, 15.57, -20), (40, 10.57, -15),
-  (52.73, 3.5, -7.93) as hand-computed. The wall then needs the repair (groove 2.34 mm deep < wall 5: floor f3' z -12.66
-  crosses f5', f24', f25'). WIP now /root/bool-scratch/shellhang-wip7.diff. Repair, done: trace direction tie-break
-  (both ways on the wall -> the way less far past the wall from both traced faces' meshes, bisection on mesh_within):
-  right at (48.05, 8.23, -12.66) (0.11 vs 0.87 mm) and (48.05, 3.5, -12.66) (1.65 vs 2.37). TRIED (in wip7, probably
-  revert): a trace's edge crossing within thickness/50 of the edge's end snapped to that vertex (f1' x=55 is tangent
-  to the round's r15 at z=0, the step trace hit it 60 um off). Snapping makes a triple at an EXISTING wall vertex, which
-  then spawns traces along existing/bogus edges (1-25 up to (55, 3.5, -7.93), 1-5 off the wall: "a new edge's end not
-  found"). Real picture: f5' (groove slope offset) is bogus for y < 8.23 (inside the cavity: the f3/f5 groove edge is
-  reflex, cavity = union), so corner 3 (52.73, 3.5, -7.93), the tangent bridge, e25' (z -7.93) and the vertex
-  (55, 3.5, -7.93) are all inside the cavity; the true f25' face is y 3.5, outside r15, above f3' (z -12.66), from x 48.05
-  to 55; its edge with f1' runs z -12.66 .. 0. NEXT: a trace ending at an existing wall vertex ends there (no new triple,
-  no traces from it), and the bogus old edges go as "closing nowhere" runs; or treat corner 3 as not a corner (its
-  f5' piece inside the union with f3') before the repair. If Part 2 stalls: land Part 3 alone as stage 2 (new corner
-  branch + tie-break fall back to slabs), Part 2 as 2b.
-  Run: cd bool-rib; NOSHAPE_RB_HOST=vibex8 rb.sh bash -c "export CASES='2' T=120 N=80; $(cat /root/bool-scratch/x8-shcase.sh)"
-  (log vibex8 ~/tmp/bool/shcase-2.log; NOSHAPE_PROBE_FACES=1 lists the input faces). Mac slot often held by psui/skasm.
+- STAGE 2 = 66edda2e20 on bool-catch (worktree bool-spd3; on top of stage 1; probes stripped from wip8): Part 3 by
+  by_quadrics (183072.287 mm3 / 59 faces, 0.1 s vs 2 s slabs) + Part 2's corner branch "a flat rim's end with a step"
+  (vsplit2) + trace way tie-break + closing-nowhere drops + connected shells + without_internal; case 2 still falls
+  back to slabs (right volume). GCC 13 (vibex9) OK, Mac kernel 622/0 OK. GATE RUNNING since 12:34: unit
+  bool-gate-66edda2e20-x8, out /root/bool-hat-scratch/chain-66edda2e20.out (VERDICT / CHAIN DONE rc). Then knurls
+  (kn8-rest.sh 66edda2e20 <corpora>, vibex8 slot), then land.sh (land steps in How to run) and report.
+- STAGE 2b WIP (bool-rib, uncommitted, PROBEs; copy /root/bool-scratch/shellhang-wip9.diff), Shell 3 PART 2 (case 2):
+  corners solve as hand-computed ((40, 15.57, -20), (40, 10.57, -15), (52.73, 3.5, -7.93)); snap reverted. Added:
+  (1) Triple.old/gone: a trace ends at an EXISTING wall corner (on both offsets) either by crossing an edge at its end or
+  by a corner lying within the step ("runs through the wall's corner"), add_old: no traces from it, and split_all drops
+  pieces on the `gone` face (the one whose offset it came past) from that corner; (2) new edges' orientation in the
+  face rebuild from either end's balance, chain-wise (all three new f25' edges were reversed); (3) IN TEST, unbuilt:
+  a removed face's several wall-end pieces as one (as_one: crossings over all of them, rebuilt together, others
+  replaced by nothing). With (1)+(2) every face rebuilds and joins; the wall then fails OCCT's interference check at
+  z -20: the slope's offset strip on the removed floor (rim y 15.57) overlaps the rings (r 11) round the two holes r 6 at
+  (+-20, 20.5); f5' and the holes' offsets cross above the floor too (ellipse arcs between the rim crossings at
+  x = +-20 +- 9.82, top at y 9.5, z -13.93). (3) is meant to find those crossings and merge the pieces; NEXT: build and
+  run case 2 (and case 1: must stay 183072.287 / 59), then strip PROBEs, gate as stage 2b.
+  Run: cd bool-rib; touch shell.cpp; NOSHAPE_RB_HOST=vibex8 rb.sh bash -c "export CASES='2 1' T=120 N=400; $(cat
+  /root/bool-scratch/x8-shcase.sh)" (log vibex8 ~/tmp/bool/shcase-<n>.log). Lead 13:2x: vibex8 / Mac slot free for runs.
 - STAGE 3 (Shell 5, case 4): corner at (29.83, 15.57, -20) faces 12/37/38 "offsets don't meet"; slabs fuse 9.6 s OCCT.
   Live: Part 2 59/163/98, 172908.326 mm3; Shell 3 40 ms, Shell 5 20 ms. without_internal (INTERNAL floor edge) in WIP:
   check the case 4 slabs time before landing it.
