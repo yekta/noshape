@@ -37,7 +37,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## STATE 11-29 05:0x (start here)
 - QUEUED 04:5x as 1ecf4bb9 (8 commits: TICKETS cleanup, config undo, PS matrix, s4c, handoff); stacked on it and queued
-  05:0x: 0d63faa961 origin in a mate field + this handoff. After they land with new SHAs: rebase --onto origin/main.
+  05:0x as a6dfbde5: 0d63faa961 origin in a mate field + handoff. Docs-only after it: s7e2 matrix close + this handoff. After they land with new SHAs: rebase --onto origin/main.
 - Next: replay config-undo-switch-a/-b (0774bbfc) and depth batch 18 (skdim18-*, live 92718028, behaviours "Depth batch
   18") once on main; tell qa to rerun the "qa to rerun" rows (batch 13 view cube / sketch Ctrl+click / Origin kind,
   folder rows, measure, related, text geometry, section prompt) once 1ecf4bb9 is on main.
@@ -50,9 +50,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
   #ffa90a ≈ live). 103 =, 0 ?, 3 ✗. PS probe deleted.
 - ASSEMBLY 4 CELLS (live asm-matrix-recheck-1128 + asm-rehover-pick-1129): s1f =; s4c fixed (e487b5d5ac: the square
   behind a selected mate's glyph opaque #d8d7c1, #e2ce8a sel+hovered; not a rim); origin field-hovered fixed (0d63faa961:
-  nothing lit, h.origin's hover flag only in context). Matrix 95 =, 1 ✗. s7e2 stays ✗: a front pick (20,0,5) filled
-  the whole part and turned #88b8d0 re-hovered, a top pick keeps yellow (ours); asked REQUESTS "psui 11-29 04:4x"
-  (files live/psui/asm-rehover-pick-1129b/). Ours keeps yellow (assembly_feel_tests ~1088).
+  nothing lit, h.origin's hover flag only in context). s7e2 = (live's retake, asm-rehover-pick-1129 "Retake": the
+  re-hovered pick keeps yellow; recheck (3)'s blue was Part 3's coplanar face). Matrix 96 =, 0 ✗, 2 L. ASM-PICK-LOOKS-1128 ticked.
 - After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
   sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
   the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related;
