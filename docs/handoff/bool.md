@@ -4,6 +4,22 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
+NOW (11-29 22:0x UTC, before a compaction):
+- SHELL 5 LAND: gate 9e0a91abe5 CHECK = clean (replay +0 -0, suite 139 = 139 (impeller's accepted f43-47 flip only),
+  shells 5 vs main 6 (b79e508bd50f0791 off SHELLS_KNOWN: b49fbfbf74), crates pass). Knurls running (background
+  kn8-rest.sh 9e0a91abe5 k10-25 k10-25-12 k25-15 k25-25 k25-71-12; outputs vibex8 ~/tmp/bool/kn8-9e0a91abe5/out-*;
+  "diff-lines 0" each = clean). If clean: land bool-catch from bool-spd3 (diff --stat, touch -c, land.sh), report lead.
+- BOOL-TOL4-DRAFT-VOLUME: parked P3 by the lead (TICKETS row has cause + fix (a)).
+- BOOL-DECLINE rows (TICKETS, uncommitted in bool-spd3: 15 GONE -> [x] verified 0.4.73, 4 STILL -> [x] fixed/OCCT's,
+  21 OTHER-OP -> P3 not reached). Commit them with the land. Last open P2: "a hyperbola unlike OCCT's sections" (seed
+  1860 step 7 mirror, still on green 159e1209). FIX IN PROGRESS, worktree bool-offx branch bool-tol4 (uncommitted;
+  brep_replay.rs probe hunks = PROBE, never commit; revert them with the probe-topo-args.diff hunks): ellipse_edge's
+  hyperbola branch takes OCCT's B-spline piece through both ends (GeomAPI_ProjectPointOnCurve) + the edge build and the
+  cylinder/cone pcurve branches accept it (cv kind 4 && B-spline). Case a9428017cd85aac6 (Mac
+  ~/noshape-host/bool-keep/rec1860, local /root/bool-scratch/rec1860): ours rust 91529.943684 vs OCCT 91529.943677 mm3,
+  valid, counts equal; history differs only by a 50 mm line edge on y = +-40: ours 50.000000, OCCT 50.000600 mm (and its
+  face 5.6e-6 mm2). NEXT: which is right (probe mac-hyp4.sh lists y=40 edges/vertices), then T1 + gate.
+
 Updated 11-29 16:15 UTC. Hosts by load (DECISIONS 11-19): read
 `ssh <h> cut -d" " -f1 /proc/loadavg` on vibex7 / vibex8 / vibe2 / vibex6 (crate tests only there); the Mac is back
 (lead 21:36: headless, ~/noshape-host only, 2 slots): builds + probes there (NOSHAPE_RB_HOST=mac from worktree
