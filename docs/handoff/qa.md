@@ -5,6 +5,12 @@ edits code. Standing instructions: /root/lead-scratch/prompt-qa.md. Rulings: doc
 docs/handoff/archive/qa.md. Scripts: /root/qa-scratch/bin (local), results under /root/qa-scratch. Docs commits from
 /root/projects/noshape-wt/qa (`git checkout -B agent/qa origin/main`, commit, `git push origin HEAD:main`).
 
+## TOP (11-29 02:0x, before a compaction): the 05:00 cut
+- Verdict on lead's dispatch: ci.yml run 46212345530 on main e5baa5cf60 (both P0 fixes: core conic 3372070404, psui Windows 80642d16).
+- Compat: unit qa-cand-e5ba (bin/cand-run.sh 0.4.74 46212345530; log compat/cand-e5ba.log, result compat/e5baa5cf.txt) runs candcompat-early on the run's Linux artifact (vibex7) as soon as it exists.
+- Verdict: timer qa-cut-0450 -> bin/cut-run-verdict.sh 46212345530 e5baa5cf: waits <= 40 min for the run, then cut-verdict.sh pinned (CUT_G); GO only if that run succeeded on all 3 platforms. Check the line in /tmp/lead/qa-alerts after 04:50 and tell the lead. qa-cut-0415 = interim on the green only.
+- Then: qa-re12, qa-asm6, qa-dep16, qa-ps3eb, qa-ps289 (score when done, file by owner), qa-spd15r 02:05 (bin/spd15-cmp.py speed/spd15/r5/out speed/spd15/labels5.json). Watcher wake.sh lists them all.
+
 ## RESUME 11-26 02:0x (account move; read this first)
 Units are local systemd units (`systemctl is-active <u>`; logs under /root/qa-scratch). Each needs a report to the lead (≤5 lines) when done.
 - qa-flow41 DONE 02:59 (out-flow41-1126; 87/84/85/90/92 on d0f06dafd, 93 on 349379a41) — no speed gaps: 84/85 drags settle 0.2-0.8 s (live 0.65-1.05; each drag changes 850-1730 px), dims 0.25-0.36 s; 87 rollback 0.26-0.57 s (live 0.96/1.34); 93 panel 581 ms (live 445), Add exploded 1034 (4210), Esc 407-495 (Done 976); 92 Insert panel first 82 / settled 1634 ms by gpui.present (live 317 / drawn 1706), its ✓ not measured: list_row "Part Studio 1" not shown after picking speed block (no list rows in the ui state). 90 INVALID again: doc_tab "Sub 6ed9b2" is off the tab bar (67 tabs), drags "outside the graphics area".
