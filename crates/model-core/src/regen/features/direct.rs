@@ -1214,6 +1214,60 @@ fn faces_through(images: &mut [Vec<u32>], h: &k::History, from: &Shape, to: &Sha
     }
 }
 
+/// A planar face's prism along `dir` to the template where a planar wall of the face leans off `dir`: the wall carried
+/// on in its own plane to the template, not walled square (Parasolid extends a replaced face's neighbours; live:
+/// c2-curve-pattern-composite's bars on the arc reach their leaning end caps' planes). The face grown across its leaning
+/// edges, swept past the plain prism's depth, cut by the leaning planes and split by the template: the cell under the
+/// face. None where every wall is square to `dir`, a wall isn't a plane, or the cell doesn't close under the template.
+fn prism_in_walls(shape: &Shape, fi: usize, face: &Shape, dir: DVec3, plain: &Shape, template: &Shape) -> Option<Shape> {
+    let ef = shape.edge_faces().ok()?;
+    let walls: BTreeSet<u32> = ef.iter().filter(|fs| fs.contains(&(fi as u32))).flatten().copied().filter(|&g| g != fi as u32).collect();
+    let mut planes = Vec::new();
+    for &w in &walls {
+        let f = shape.sub_shape(ShapeType::Face, w as usize).ok()?;
+        let k::Surface::Plane(_) = f.face_surface().ok()? else { return None };
+        let p = super::helpers_a::point_on_face(&f)?;
+        planes.push((p, f.normal_at_point(p).ok()?));
+    }
+    let (leaning, square): (Vec<_>, Vec<_>) = planes.into_iter().partition(|(_, w)| w.dot(dir).abs() >= 1e-9);
+    if leaning.is_empty() {
+        return None;
+    }
+    let p0 = super::helpers_a::point_on_face(face)?;
+    let reach = |s: &Shape| s.bounding_box(false).ok().map(|b| (0..8).map(|i| (DVec3::new([b.min.x, b.max.x][i & 1], [b.min.y, b.max.y][i >> 1 & 1], [b.min.z, b.max.z][i >> 2]) - p0).dot(dir)).fold(0.0, f64::max));
+    let depth = reach(plain)?;
+    let lean = leaning.iter().map(|(_, w)| { let c = w.dot(dir).abs().min(0.99); c / (1.0 - c * c).sqrt() }).fold(0.0, f64::max);
+    let margin = 1.5 * depth * lean + 1e-4;
+    let area = face.area().ok()?;
+    let mut big = [margin, -margin].into_iter().find_map(|d| {
+        let w = k::offset_wire_2d(face, d, k::JoinType::Intersection, false).ok()?;
+        k::make_face_from_wire(&w, true).ok().filter(|f| f.area().is_ok_and(|a| a > area))
+    })?;
+    let behind = |s: &Shape, p: DVec3, w: DVec3, faces: bool| -> Option<Shape> {
+        let plane = k::Plane { origin: p, x_dir: w.any_orthonormal_vector(), normal: w };
+        let r = k::split_by_plane(s, &plane).ok()?.shape;
+        let parts = if faces { r.faces() } else { r.solids() };
+        parts.into_iter().find(|t| t.centroid().is_ok_and(|q| (q - p).dot(w) < 0.0))
+    };
+    for &(p, w) in &square {
+        big = behind(&big, p, w, true)?;
+    }
+    let len = 1.5 * depth + 1e-4;
+    let mut col = k::extrude(&big, dir * len).ok()?.shape;
+    for &(p, w) in &leaning {
+        col = behind(&col, p, w, false)?;
+    }
+    let cells = k::split(std::slice::from_ref(&col), std::slice::from_ref(template), &k::BooleanOptions::default()).ok()?.shape.solids();
+    let probe = p0 + dir * 1e-6;
+    let tool = cells.into_iter().find(|c| matches!(c.classify_point(probe, 1e-9), Ok(k::PointClass::Inside)))?;
+    let v = tool.volume().ok()?;
+    let plain_v = plain.volume().ok()?;
+    if reach(&tool)? > len - 1e-6 || !tool.is_valid() || v < 0.5 * plain_v || v > 2.0 * plain_v {
+        return None;
+    }
+    Some(tool)
+}
+
 fn replace_with(ev: &mut EvalCtx, bi: usize, fi_name: &Name, template: &Shape, sense: f64) -> FResult<()> {
     let feature = ev.feature;
     let body = ev.ctx.bodies[bi].clone();
@@ -1267,9 +1321,10 @@ fn replace_with(ev: &mut EvalCtx, bi: usize, fi_name: &Name, template: &Shape, s
         return super::detail_a::reblend(ev, bi, &[fi], &blends, REPLACE_FAILED, |shape, fs| replace_by_prism(shape, fs, template));
     }
     let dir = if s > 0.0 { n } else { -n };
-    let prism = k::extrude_up_to(&face, dir, template, 0.0).map_err(kerr("Surface to replace with needs to extend size of faces."))?;
-    let tool_names: Vec<Name> = (0..prism.shape.count(ShapeType::Face) as u32).map(|i| Arc::new(TopoName::face(feature, Role::Generated(Arc::new(TopoName::Split { parent: fi_name.clone(), by: feature, ordinal: i as u16 }))))).collect();
-    let tool = crate::regen::eval::NamedShape::new(prism.shape, tool_names);
+    let plain = k::extrude_up_to(&face, dir, template, 0.0).map_err(kerr("Surface to replace with needs to extend size of faces."))?.shape;
+    let prism = prism_in_walls(&body.shape, fi, &face, dir, &plain, template).unwrap_or(plain);
+    let tool_names: Vec<Name> = (0..prism.count(ShapeType::Face) as u32).map(|i| Arc::new(TopoName::face(feature, Role::Generated(Arc::new(TopoName::Split { parent: fi_name.clone(), by: feature, ordinal: i as u16 }))))).collect();
+    let tool = crate::regen::eval::NamedShape::new(prism, tool_names);
     let op = if s > 0.0 { k::BooleanOp::Fuse } else { k::BooleanOp::Cut };
     let res = k::boolean(op, std::slice::from_ref(&body.shape), std::slice::from_ref(&tool.shape), &k::BooleanOptions::default())?;
     let names = ev.name_result(&[&body.shape_names(), &tool.names], &res.history, &res.shape, &BTreeMap::new(), None);

@@ -1292,6 +1292,34 @@ fn replace_face_extends_and_trims() {
     assert!(near(volume(&r, 0), mm(100.0) * mm(50.0) * mm(35.0), 1e-12));
 }
 
+/// A neighbour leaning off the replace direction is carried on in its own plane to the template, not walled square
+/// (live: c2-curve-pattern-composite's bars on the arc reach their leaning end caps' planes, box within 5 µm): the
+/// block's 5 mm end chamfer (x + z = 120 mm) meets the top raised to z = 35 at x = 85, and its cut down to z = 15 the
+/// chamfer goes.
+#[test]
+fn replace_face_carries_a_leaning_neighbour_on_to_the_template() {
+    for (z, expect) in [(35.0, 124375.0 + 50.0 * (1200.0 - 300.0)), (15.0, 100.0 * 50.0 * 15.0)] {
+        let mut s = block();
+        let r = s.ok();
+        let e = edge_near(&r, 0, DVec3::new(mm(100.0), mm(25.0), mm(25.0)));
+        s.add("chamfer", move |p| {
+            p.set("entities", q(e));
+            p.set("width", expr("5 mm"));
+        });
+        let pl = top_plane_at(&mut s, z);
+        let r = s.ok();
+        let top = face_at(&r, 0, DVec3::new(mm(47.5), mm(25.0), mm(25.0)));
+        s.add("replaceFace", move |p| {
+            p.set("replaceFaces", q(top));
+            p.set("templateFace", q(Reference::FeaturePlane(pl)));
+        });
+        let r = s.ok();
+        let v = expect * 1e-9;
+        assert!(near(volume(&r, 0), v, 1e-12), "replace to z = {z}: {} vs {v}", volume(&r, 0));
+        assert_eq!(r.context.bodies[0].shape.count(noshape_kernel::ShapeType::Face), if z > 25.0 { 7 } else { 6 }, "to z = {z}");
+    }
+}
+
 /// The block with a 60 x 30 mm pocket `depth` deep from its top, its floor's edges filleted r 3 mm.
 fn filleted_pocket(depth: f64) -> Studio {
     let mut s = block();
