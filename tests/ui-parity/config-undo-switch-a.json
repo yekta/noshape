@@ -1,0 +1,104 @@
+{
+ "name": "config-undo-switch-a",
+ "about": "config-blocks (nothing configured): Size \u2192 Large turns Undo on, but mod+Z and mod+Y pressed right after the pick (the focus still in the configuration select) do nothing: Size stays Large; then Size \u2192 Small and mod+Z twice: nothing either. The switch never changes the document (no microversion, no history entry)",
+ "area": "configurations",
+ "source": "live (psui 11-29 00:2x)",
+ "start": "config-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Size",
+    "pick": "Large"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "large"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "undo1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "redo1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Size",
+    "pick": "Small"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "small"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "undo-a"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "undo-b"
+  }
+ ]
+}
