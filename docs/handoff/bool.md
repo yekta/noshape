@@ -52,7 +52,13 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   part minus slabs one by one, biggest first, dropping pieces that reach no opening, fed into by_slabs' end: Shell 5 OK
   172903.191 mm3 / 83 faces in 7.5 s (live 172908.326 / 59 / 163 e / 98 v, area 72617.034, 20 ms); OCCT's pocket fuse
   still invalid (8.3 s, 24 solids). Dropped as solid: the 18 mm3 corner, 2.18 and 4.72 mm3 pieces. Open: 5.1 mm3 and 24
-  faces vs live; speed. DECISION ASKED 14:3x: land sequential pocket as correctness step or by_quadrics thin walls.
+  faces vs live; speed. LEAD 14:4x: (a) land the sequential pocket once it is live's part (volume in band, 59 faces:
+  merge the slab cuts' extra faces), then (b) by_quadrics thin walls at once (7.5 s vs 20 ms = speed P1).
+  Gap now (probe PROBE result/rface at by_slabs' end, list /root/bool-scratch/s5-faces.txt): area 72611.777 vs live
+  72617.034 mm2 (-5.26), volume -5.135 mm3, 83/246/157 vs 59/163/98. Extra faces: 5 on the opening (a)'s plane facing
+  out (n (0 -.7071 -.7071) d -3.8388) and 5 on it facing in (+, d 3.8388: pocket walls ON the opening plane, find why),
+  12 cylinder pieces, 4 cone, 2 type 6. NEXT: why same-plane faces stay apart after by_slabs' unify (slab seams'
+  edges kept?), and which pocket region live leaves solid (the 5 mm3).
   Live: Part 2 59/163/98, 172908.326 mm3; Shell 3 40 ms, Shell 5 20 ms. without_internal (INTERNAL floor edge) in WIP:
   check the case 4 slabs time before landing it.
 - IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
