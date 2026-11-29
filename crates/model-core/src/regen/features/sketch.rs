@@ -171,6 +171,8 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     // Live (clamp-guillem's Boceto 6): a WARNING, whatever was lost.
     if missing + lost > 0 {
         ev.warnings.push("Some external references are missing.".into());
+    } else if !data.dropped_refs.is_empty() {
+        ev.warnings.push("A constraint has missing references.".into());
     }
     // Expression-driven dimensions. The ones whose value changes are kept:
     // a single changed dimension solves like an edit in the sketch (only its

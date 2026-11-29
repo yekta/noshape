@@ -1278,7 +1278,8 @@ fn delete(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             .map(|(i, v)| v.as_str().and_then(parse_constraint_id).filter(|c| t.data.sketch.constraint(*c).is_some()).ok_or_else(|| OpError::param(&format!("constraints[{i}]"), "not a constraint of this sketch")))
             .collect::<Result<Vec<_>, _>>()?;
     }
-    if !ed.delete_selection(&mut t.data) {
+    let gone = crate::studio::missing_reference(od.doc(), doc::studio(od.doc(), tab)?);
+    if !crate::sketch_use::delete_selection(&mut ed, &mut t.data, gone) {
         return Err(OpError::invalid(ed.message.clone().unwrap_or_else(|| "nothing to delete".into())));
     }
     let (id, tab) = (t.id, t.tab);

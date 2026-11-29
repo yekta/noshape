@@ -363,6 +363,20 @@ pub const USE_FACE_PARTLY: &str = "Some of the face edges could not be used in t
 /// The Intersection tool on a face: its section with the sketch plane is
 /// added as fixed curves that stay linked to the face. Errors carry the
 /// message the tool shows.
+/// Deletes the sketch selection, keeping the model geometry of used curves deleted while it is missing (`gone`).
+pub fn delete_selection(ed: &mut SketchEditor, data: &mut SketchData, gone: impl Fn(&Reference) -> bool) -> bool {
+    let before = data.external_refs.clone();
+    if !ed.delete_selection(data) {
+        return false;
+    }
+    for (k, r) in before {
+        if !data.external_refs.contains_key(&k) && gone(&r) && !data.dropped_refs.contains(&r) {
+            data.dropped_refs.push(r);
+        }
+    }
+    true
+}
+
 pub fn intersect_face(ed: &mut SketchEditor, data: &mut SketchData, model: Model, r: &Reference) -> Result<(), String> {
     if !matches!(r, Reference::Face(_)) {
         return Err("Click a model face that crosses the sketch plane".into());

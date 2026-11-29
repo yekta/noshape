@@ -2370,7 +2370,9 @@ impl PartStudioView {
     }
 
     pub(super) fn sketch_delete(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.with_sketch(cx, |ed, data| ed.delete_selection(data)) == Some(true) {
+        let gone = self.studio(cx).map(|s| noshape_ops::studio::missing_reference(&self.doc.read(cx).session.doc, s));
+        let gone = move |r: &Reference| gone.as_ref().is_some_and(|g| g(r));
+        if self.with_sketch(cx, |ed, data| noshape_ops::sketch_use::delete_selection(ed, data, gone)) == Some(true) {
             self.regen_sync(window, cx);
         }
     }

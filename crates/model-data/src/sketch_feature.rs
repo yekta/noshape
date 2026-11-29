@@ -21,6 +21,10 @@ pub struct SketchData {
     /// a Trim or Split of a used curve cut off (live's `.orphan` points with USE_END).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub use_ends: BTreeMap<u32, bool>,
+    /// Model geometry of used curves deleted while it was missing: live keeps their constraints, so once it is back
+    /// the sketch reads "A constraint has missing references." (used22-delete-failed).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub dropped_refs: Vec<Reference>,
     /// Sketch text boxes. The box is construction geometry in the solver
     /// sketch; the glyph outlines are regenerated from it on evaluation.
     #[serde(default)]

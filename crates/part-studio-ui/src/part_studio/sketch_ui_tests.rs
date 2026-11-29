@@ -10808,6 +10808,64 @@ fn a_sketch_whose_used_edge_is_suppressed_reads_as_an_error_row(cx: &mut TestApp
     }
 }
 
+/// Live used22-delete-failed: Sketch 3 uses Extrude 2's top face; with Extrude 2 suppressed one of its failed lines is
+/// deleted; after Unsuppress Sketch 3 stays in error with "A constraint has missing references.".
+#[gpui::test]
+fn a_used_line_deleted_while_failed_leaves_the_sketch_in_error(cx: &mut TestAppContext) {
+    let block = |n: u32, x: f64, depth: &str| [
+        serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[x, 0], [x + 20.0, 20]] }] }),
+        serde_json::json!({ "type": "extrude", "name": format!("Extrude {n}"), "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": depth, "operationType": "NEW" } }),
+    ];
+    let features = [block(1, 0.0, "10 mm"), block(2, 40.0, "5 mm")].concat();
+    let start = serde_json::json!({ "units": "mm", "features": features });
+    let (window, view) = part_studio_from(cx, "used-delete-failed", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (window, view) = sketch_in(cx, window, view, Tool::Select);
+    let face = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.mesh.positions.iter().any(|p| p[0] > 0.05)).expect("Extrude 2's part");
+        let top = b.mesh.positions.iter().map(|p| p[2]).fold(f32::MIN, f32::max);
+        let flat_top = |i: usize| b.mesh.face_ranges.get(i).is_some_and(|&(first, count)| b.mesh.indices[first as usize..(first + count) as usize].iter().all(|&k| (b.mesh.positions[k as usize][2] - top).abs() < 1e-7));
+        b.face_refs.iter().enumerate().find(|(i, _)| flat_top(*i)).expect("the top face").1.clone()
+    });
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection = vec![face]));
+    keys(cx, window, &["u"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let sketch = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().feature);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    let extrude = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 2").unwrap().id);
+    let suppress = |cx: &mut TestAppContext, on: bool| {
+        cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![extrude], on, cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+    };
+    let row = |cx: &mut TestAppContext| {
+        let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        let state = st["features"]["rows"].as_array().and_then(|r| r.iter().find(|r| r["name"] == "Sketch 3")).and_then(|r| r["state"].as_str()).map(str::to_string);
+        (state, feedback::row_tooltip(cx, window, "Sketch 3"))
+    };
+    suppress(cx, true);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    let lines = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.external && e.kind() == noshape_sketch::EntityKind::Line).count());
+    assert_eq!(lines, 4, "the face's 4 used lines");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let line = v.sketch_data(cx).unwrap().sketch.entities().find(|e| e.external && e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+        v.sketch.as_mut().unwrap().selection = vec![line];
+    }));
+    keys(cx, window, &["delete"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    draw(cx, window);
+    let missing = "Sketch 3 did not regenerate properly: Some external references are missing.";
+    assert_eq!(row(cx), (Some("error".into()), Some(missing.into())), "(row, tooltip) still suppressed");
+    suppress(cx, false);
+    let constraint = "Sketch 3 did not regenerate properly: A constraint has missing references.";
+    assert_eq!(row(cx), (Some("error".into()), Some(constraint.into())), "(row, tooltip) after Unsuppress");
+}
+
 /// Live used22-use-twice: an edge used twice makes a second line on the first, its ends COINCIDENT with the first's,
 /// and the sketch stays fine (its title not red).
 #[gpui::test]
