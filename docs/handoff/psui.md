@@ -35,29 +35,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 03:2x (start here)
-- 3eb2766e and 28930f37 LANDED (main 97cae1ea81). drag16 QUEUED 03:0x as 238264f2 (8 commits: held sketch drag
-  state, Transform owning-part preselect, ours_from/ours_to, run.py box_selection_order, asm rel_px scaled 1.1205).
-  qa armed: qa-ps3eb, qa-ps289 (28930f37's 6 takes), qa-dep16 baseline / qa-dep16b after 238264f2 is green.
-- Committed after the queue (land with the next batch): TICKETS union cleanup (17 open copies + 1 repeat dropped),
-  UIP-ASM-INSTANCE-ORDER ticked (imp1 replay: no order diff; asm-free matches with the scaled drag).
-- drag16 score 19/35, 475/579 (+ asm-free now = 20/35). Left: 7 asm = ASM-MATE-FIRST-PICK-MOVES; sk rows filed for
-  skasm (TICKETS "psui 11-29 02:3x"); sk-dimension-text = live's import toast. Rescore:
-  `python3 tools/ui-parity/run.py --compare-only --out /root/psui-scratch/d16b $(cat /root/psui-scratch/drag16-names.txt)`.
-- LIVE ANSWERED (lead 03:2x: close the 4 asm ✗ cells, then open rows): live/psui/asm-matrix-recheck-1128/index.md
-  (1) s1f: after a drag's release the face under the still pointer is lit at 0.2 s (2463 px #ffc685), stays.
-  (2) s4c: selected mate's glyph hovered: the square's rim #d8d7c1 (92 px) -> #e2ce8a (102 px), same size.
-  (3) s7e2: top-level part's picked fill #e0b820 -> #88b8d0 when re-hovered (fixed or free); a part inside Sub keeps
-  its fill. CONFLICTS with mc-infer-1122 picked-asm (two parts, no mates: keeps yellow; test assembly_feel_tests ~1088
-  asserts it) -> asked live REQUESTS "psui 11-29 03:1x" (asm-rehover-pick-1129). Don't change until answered.
-  (4) field active, origin hovered: Part 1 (corner at the origin) brightens (#6088b8 -> #78a0c8), a pointer mark;
-  picked origin re-hovered: 397 px pointer mark only. Also live/psui/config-undo-1129 (CONFIG-SWITCH-UNDO-STEP) answered.
-- UNCOMMITTED PROBES (delete before committing; never land): assembly_hover_matrix_tests.rs `probe_recheck_1128`
-  (Mac ps161 -> /root/psui-scratch/resp/ps161.log, lines R1..R4 = ours for the 4 cells) and hover_matrix_tests.rs
-  `probe_free_origin_cells` (Mac ps160 -> resp/ps160.log: PS free origin rest/hovered/selected, cPlane hovered/picked vs
-  live #f7c082 / #f7a40c; the matrix `?` cell). Read both logs, fix the cells, turn probes into real tests.
-- CONFIG-SWITCH-UNDO-STEP: live answered (live/psui/config-undo-1129; REQUESTS "psui 11-29 00:2x": what Undo does after a switch; ours' config pick is
-  view state, config_panel.rs set_config_value). Batch 15 speed is qa's (spd15 probe no gaps; 5-rep run 02:05).
+## STATE 11-29 03:5x (start here)
+- drag16 QUEUED 03:0x as 238264f2 (not landed at 03:5x; qa-dep16b reruns it once green). Committed after it, NOT queued
+  (land next, read diff --stat, grep TICKETS for union duplicates): TICKETS union cleanup + UIP-ASM-INSTANCE-ORDER tick;
+  834c6939c9 config undo; c0157db45c PS matrix origin cell. The handoff goes last.
+- CONFIG-SWITCH-UNDO-STEP DONE (834c6939c9, Mac ps162 green: clippy, part-studio-ui/app-core/drawing-ui filters):
+  DocModel client_steps stack (push_client_change, ClientChange::Config, DocEvent::ConfigShown), config_panel.rs
+  switch_config / show_config; os_select binds Undo/Redo keys to NoAction in "OsSelect"; test
+  a_configuration_switch_is_an_undo_step_once_the_select_lets_go (test Workspace now runs doc Undo/Redo). Live takes
+  config-undo-switch-a/-b queued by live as 0774bbfc: replay them once on main.
+- PS matrix: origin picked in Plane's field = ✗ (red, core's PLANE-PICKED-VERTEX-RED; ps160: hovered #ffc685, selected
+  #ffa90a ≈ live). 103 =, 0 ?, 3 ✗. PS probe deleted.
+- ASSEMBLY 4 CELLS (live asm-matrix-recheck-1128; ours = Mac ps161, resp/ps161.log):
+  s1f = (ours re-lit in the first frames after release, 723 warm px; existing test). s4c FIXED UNCOMMITTED:
+  asm_scene MateGlyphLit {No, Hovered, Selected, SelectedHovered}, square rim #d8d7c1 selected / #e2ce8a sel+hovered
+  (assembly_view.rs hl match); test a_selected_mates_glyph_hovered_warms_its_squares_rim; Mac ps163 RUNNING
+  (resp/ps163.log; script resp/ps163.sh). If green: `python3 /root/psui-scratch/asm-matrix-edit.py` (from the worktree;
+  matrix 94 =, 2 ✗), tick s1f/s4c in TICKETS ASM-PICK-LOOKS-1128, commit "psui: a selected mate's glyph square ...".
+  If the count assert fails, read the printed counts (live 92/0/0/102) and adjust the rim width, not the bound.
+  s7e2 and origin-field-hovered stay ✗: one rule (a top-level part under the hover in a mate dialog lightens whole,
+  #6088b8 -> #78a0c8, picked fill -> #88b8d0) vs mc-infer-1122 (keeps yellow; assembly_feel_tests ~1088). Asked live:
+  REQUESTS "psui 11-29 03:1x" + add-on 03:5x (origin before/after picks). Don't change until answered. Live's ~400 px
+  warm/blue "pointer mark" = the mate dialog cursor.
 - After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
   sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
   the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related;
@@ -65,8 +64,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Origin selection: ui.origin_selected, select_origin(replace), scene OriginLook (Hovered/Selected #ffac12/Picked
   #ffc417); hidden ghost asm_scene::ghost_hidden; picked edge/corner via shader PICKED|SELECTED (#ffc20e) and
   ui.pick_on (the hovered edge shown when the inference snaps to its end); menus.rs close_context_menu_in + ui.menu_focus.
-- Hover matrix 92 of 98 (docs/parity/assembly-hover-matrix.md). Left ✗: origin field hovered, glyph sel+hover (s4c),
-  fixed field hovered (s7e2), sub during a drag (s1f vs FEEL-ASM-DRAG-LIT): asked live, REQUESTS "psui 11-28 22:3x".
 - qa rows: VIEW-CUBE-OUTLINE-TURNS-TO-HIDDEN-FACE and VIEW-CUBE-FACE-TWICE-OPPOSITE fixed in fa57c80da0, FL-FOLDER-SUPPRESS-STATE /
   UIP-FOLDER-EXPANDER-TARGET / FL-SUPPRESSED-MULTI-MENU in 41d8fa3996 (both queued): tell qa to rerun after the land.
   FL-DROP-ON-FOLDER-ROW waits on live (REQUESTS 18:1x).
