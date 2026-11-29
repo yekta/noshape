@@ -4,7 +4,7 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
-Updated 11-29 08:55 UTC. Hosts by load (DECISIONS 11-19): read
+Updated 11-29 10:27 UTC. Hosts by load (DECISIONS 11-19): read
 `ssh <h> cut -d" " -f1 /proc/loadavg` on vibex7 / vibex8 / vibe2 / vibex6 (crate tests only there); the Mac is back
 (lead 21:36: headless, ~/noshape-host only, 2 slots): builds + probes there (NOSHAPE_RB_HOST=mac from worktree
 bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates through ~/bin/slot, one per host, as systemd-run units
@@ -16,13 +16,24 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
 ## stages, each through the full gate (corpus + parity56 at 0 OCCT differences, knurls, Mac kernel tests):
 ## 1 the two OCCT-throw catches alone, 2 crossing inner walls (Shell 3), 3 thin walls as live's pocket (Shell 5)).
 - spd5/6 LANDED (9ecb8f7565, 0a7714bbd2), reported 08:55.
-- STAGE 1: branch bool-catch (worktree bool-spd3) a707e285a0: boolean_sections' apart proofs in try/catch
-  (Standard_Failure -> OCCT's section), refined_section's refit in try/catch (Standard_ConstructionError -> OCCT's
-  curve), boolean.cpp dedent. GCC 13 rc 0. Gate running: unit bool-chain-catch (chain-catch.sh, log
-  /root/bool-hat-scratch/chain-a707e285a0.out, knurls kn-a707e285a0.out); Mac kernel tests task -> mac-catch-k.out.
-  Land when all clean.
-- STAGE 2 (next): Shell 3 Part 3 by_quadrics "a hole in no outer loop" (~30 wall crossings on the countersink cone,
-  face 23) and Part 2 "a vertex not of three faces"; WIP of the earlier fixes in bool-rib (shellhang-wip4.diff).
+- STAGE 1: branch bool-catch (worktree bool-spd3), commits a707e285a0 (the catches: boolean_sections' "apart" proofs and
+  refined_section's refit in try/catch, plus the boolean.cpp dedent), 88af321bc1 (handoff) and 25caae55c2 (gate.sh builds without the
+  slot; lead 09:1x). GCC 13 rc 0; Mac kernel tests 622 pass. Gate 25caae55c2 (vibex8, 64 min): replay +0 -0 (differing 3 -> 3), models
+  138 -> 138, shells 6 -> 6. Knurls k10-25, k10-25-12, k25-15, k25-25 at 0 (vibex7, stopped there by the lead); k25-71-12
+  queued on vibex8 through the slot (unit bool-kn8-catch, out /root/bool-scratch/kn8-25caae55c2.out). LAND when that's 0
+  (land steps; it carries this handoff).
+- STAGE 2 WIP (bool-rib, uncommitted; copy /root/bool-scratch/shellhang-wip5.diff, has PROBE lines: grep PROBE). Shell 3
+  Part 3 (case 1) runs on vibex8: /root/bool-scratch/x8-shcase.sh via NOSHAPE_RB_HOST=vibex8 rb.sh (dumps ~/tmp/bool/shdump,
+  log ~/tmp/bool/shcase-1.log there). Fixed so far in shell.cpp: (1) the repair's loop tracer closes a loop only when it is back
+  at its start on a periodic face too (the countersink cone's rim); it never goes back down the seam it just came up;
+  (2) a periodic offset edge's direction comes from the edge's middle, not its first tangent (the quarter round's B-spline edges hook back at the start ->
+  3/4 arcs); (3) the repaired wall is split into connected shells (the cavity closes off from the 46 mm² chamfer: a
+  void, as slabs and live 183072.29 mm³). The repair now completes (21 ms). NEXT: the face on the removed chamfer's plane
+  has outer wire (59..60, -7..-39, -20..-19) and an inner wire from the offsets, (55/64, -9..-34, -24/-15), lying OUTSIDE
+  it (IntersectingWires): when the inner loop isn't inside, the face keeps only its outer wire (the cavity doesn't reach),
+  then check the volume against 183072.29 and the face counts. Then Part 2 (case 2: 4-face corner at (40, 8.5, -20), round f24
+  tangent to the REMOVED floor f7 (rimt) plus f5/f25: the rimt corner code takes only 3 faces), then Shell 5 (stage 3:
+  corner at (29.8, 15.6, -20) faces 12/37/38 "offsets don't meet").
 - Offset path (BRepOffset_MakeOffset) is no way out: case 4 gives a -0.02 mm3 scrap, case 2 no solid. Doc run with the
   WIP (Mac release): Shell 3 2273 ms, Shell 5 fails after 30 s (slabs; was 7-11 s without the INTERNAL strip).
 - Shell 3 Part 3 slabs (the fallback): tools 135 ms, slab fuse 1.24 s and common 0.24 s both OCCT because ours
@@ -35,7 +46,7 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   (occt_sections, 145 ms); the marcher's FAMILIES don't take it. Plan: FreeSurface::Offset {basis, d} (P = S + dN;
   first derivatives from S's second; second by differences), Body side info face -> (basis, d), family "extrusion x
   offset" marched by default for that family only; gate corpus + parity56 at 0 OCCT differences.
-- WIP now /root/bool-scratch/shellhang-wip4.diff (in bool-rib, uncommitted) (shell.cpp + rust_boolean.cpp + brep_bridge.rs + tests/shell.rs probe
+- WIP now /root/bool-scratch/shellhang-wip5.diff (in bool-rib, uncommitted) (shell.cpp + rust_boolean.cpp + brep_bridge.rs + tests/shell.rs probe
   mark + boolean.cpp dedent); PROBE lines throughout (grep PROBE before any commit).
 - Inputs: release CLI with NOSHAPE_DUMP_OPS=$K/shdump NOSHAPE_DUMP_ONLY=shell on a copy of the doc
   (/root/bool-scratch/mac-shdump.sh) -> Mac ~/noshape-host/bool-keep/shdump/shell-{0..4}.brep/.txt: 0 Shell 2 (19.9 mm,
@@ -139,7 +150,7 @@ wire-clip-imported 2.87 -> 3.42 s (+19 %): under the human-scale bar (>= 2x); lo
 ## Order (lead 11-21)
 P0 impeller speed (c2-impeller-loft, blend measures per feature); P1 asm's SPEED-ASM-OPEN (infento). Gates + knurls
 for every brep / Boolean / Shell land; list the corpora each gate ran. End a turn after each land.
-Knurls: /root/bool-scratch/kn-run.sh <host> <dir> (systemd unit) with k-main / k-br = the gate trees'
+Knurls (lead 11-29: vibex8 only, via slot): /root/bool-scratch/kn8-rest.sh <sha> <corpora> after the gate, with the gate trees
 all-96c035059fc28abb copied to ~/tmp/bool/<dir>; OCCT side ~/agents/bool-keep/knocc; delete the copies after.
 Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 15c2c6406).
 
