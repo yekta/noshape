@@ -1206,6 +1206,25 @@ fn edit_curve_elevates_a_line() {
     assert!(d.poles.iter().all(|p| p.y.abs() < 1e-12 && p.z.abs() < 1e-12) && (wire.shape.length().unwrap() - 0.04).abs() < 1e-9, "{d:?}");
 }
 
+/// A fit spline through vertices with no end directions is std's: centripetal parameters, natural ends (live's 5-point
+/// 3D fit spline to 4 digits); its length and start direction from an independent natural cubic at those parameters.
+#[test]
+fn a_fit_spline_without_end_directions_is_centripetal_with_natural_ends() {
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let pts: Vec<_> = [(0.0, 0.0), (10.0, 10.0), (20.0, -5.0), (30.0, 0.0), (40.0, 8.0)].iter().map(|(x, y)| sk.add_point(DVec2::new(*x, *y) * 1e-3)).collect();
+    let s = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+    t.add("fitSpline", &[("vertices", q(pts.iter().map(|p| Reference::SketchEntity { sketch: s, entity: p.0 }).collect()))]);
+    let res = t.ok();
+    let wire = res.context.bodies.iter().find(|b| b.kind == BodyKind::Wire).unwrap();
+    let e = wire.shape.edges()[0].clone();
+    let length = e.length().unwrap();
+    assert!((length - 58.013532e-3).abs() < 1e-8, "{} mm", length * 1e3);
+    let i = e.edge_info().unwrap();
+    let t0 = e.tangent_at(i.first_param).unwrap().normalize();
+    assert!((t0.y.atan2(t0.x).to_degrees() - 58.7913).abs() < 1e-3, "{t0:?}");
+}
+
 #[test]
 fn edit_curve_moves_control_points() {
     // std's editCurve runs on the FeatureScript host, as in the app.

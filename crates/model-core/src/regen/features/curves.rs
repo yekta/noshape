@@ -364,10 +364,14 @@ pub fn fit_spline(ev: &mut EvalCtx) -> FResult<()> {
             }
         }
         // Two vertices and no end directions: a line, as live's (asm-rack-pinion's Transform axis through two points).
+        // Open, std's centripetal parameters with natural ends (live 11-29, a 5-point 3D fit spline: 2.66825 mm and
+        // its end tangents to 4 digits; OCCT's interpolation made it 2.87926 mm, its start 12 deg off).
         if let [a, b] = pts.as_slice() {
             k::make_line(*a, *b)?
+        } else if closed {
+            k::make_interpolated_spline(&pts, &[], true)?
         } else {
-            k::make_interpolated_spline(&pts, &[], closed)?
+            fit_spline_edge(&pts, None, None)?
         }
     };
     add_wire_bodies(ev, vec![k::make_wire(&[edge])?])
