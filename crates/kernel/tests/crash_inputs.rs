@@ -127,6 +127,24 @@ fn replay_one() {
     kernel_profile_mark("replay");
 }
 
+/// A checked fillet of a valid part gives a valid solid or fails, never an invalid part: c2-impeller-loft's Fillet
+/// Flansch zum Stroemungskanal (r 0.8 on 4 edges) came out an invalid 51-face part, its retries' shape fixes having
+/// loosened the part they retried on. The capture is a parity model's, kept outside the repo:
+/// `NOSHAPE_FILLET_VALID_INPUT=<dir>/<name>` (a NOSHAPE_DUMP_OPS fillet capture of a valid part).
+#[test]
+#[ignore = "T2: needs NOSHAPE_FILLET_VALID_INPUT (a capture outside the repo)"]
+fn a_checked_fillet_of_a_valid_part_never_gives_an_invalid_one() {
+    let _ = set_working_scale(1000.0);
+    let Ok(name) = std::env::var("NOSHAPE_FILLET_VALID_INPUT") else { return };
+    let (s, edges, p) = load(&name);
+    assert!(s.is_valid(), "the capture's part is invalid");
+    let radii: Vec<f64> = p[p.iter().position(|x| x == "radii").unwrap() + 1..].iter().map(|x| x.parse().unwrap()).collect();
+    match fillet_checked(&s, &edges, &radii) {
+        Ok(r) => assert!(r.shape.is_valid() && r.shape.count(ShapeType::Solid) == 1, "an invalid part: {} faces", r.shape.count(ShapeType::Face)),
+        Err(e) => assert!(e.to_string().contains("fillet gave an invalid solid") || e.to_string().contains("fillet failed"), "{e}"),
+    }
+}
+
 /// qa's cli-draft-die Draft 5 (BLEND-RUST-DEFAULT-REGEN): a 0.1 mm chamfer face drafted 30° that OCCT's draft
 /// can't do, so the draft wedges do it. The same solid with OCCT's blends and with noshape's (another frame for
 /// the face's plane, other vertices at its 0.1 mm tolerance) gave no wedge on the first and +1.66 mm³ on the

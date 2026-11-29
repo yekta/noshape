@@ -6527,11 +6527,16 @@ static TopoDS_Shape necks_cut(const TopoDS_Shape& input, const TopoDS_Shape& r, 
 }
 
 // Remove faces narrower than `width` (slivers left by a blend that almost
-// consumes a face), composing the history.
-TopoDS_Shape without_slivers(const TopoDS_Shape& s, double width, HHist& h)
+// consumes a face), composing the history (from `input`).
+// On a copy: the fix widens the tolerances of edges and vertices the blend shares with its input, and the next retry
+// ran on an invalid part (c2-impeller-loft's Fillet Flansch zum Stroemungskanal, then kept as OCCT's invalid round).
+TopoDS_Shape without_slivers(const TopoDS_Shape& input, const TopoDS_Shape& s, double width, HHist& h)
 {
+  BRepBuilderAPI_Copy cp(s, true, false);
+  carry_kept_marks(s, [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{cp.ModifiedShape(x)}; });
+  HHist               step = new BRepTools_History(to_list(std::vector<TopoDS_Shape>{s}), cp);
   ShapeFix_FixSmallFace fx;
-  fx.Init(s);
+  fx.Init(cp.Shape());
   fx.SetPrecision(width);
   fx.SetMaxTolerance(width * 10);
   fx.Perform();
@@ -6540,8 +6545,9 @@ TopoDS_Shape without_slivers(const TopoDS_Shape& s, double width, HHist& h)
   {
     HHist rh = fx.Context()->History();
     if (!rh.IsNull())
-      merge_into(h, rh);
+      step->Merge(rh);
   }
+  h = h.IsNull() ? step : compose(input, h, step);
   return r;
 }
 
@@ -6556,7 +6562,10 @@ static TopoDS_Shape repaired(const TopoDS_Shape& input, const TopoDS_Shape& r, H
   BRepBndLib::Add(r, box);
   if (box.IsVoid())
     return {};
-  occ::handle<ShapeFix_Shape>     fix = new ShapeFix_Shape(r);
+  // (On a copy, as without_slivers: the fix changes edges and vertices `r` shares with `input`.)
+  BRepBuilderAPI_Copy             cp(r, true, false);
+  carry_kept_marks(r, [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{cp.ModifiedShape(x)}; });
+  occ::handle<ShapeFix_Shape>     fix = new ShapeFix_Shape(cp.Shape());
   occ::handle<ShapeBuild_ReShape> ctx = new ShapeBuild_ReShape;
   fix->SetContext(ctx);
   fix->SetMaxTolerance(1e-4 * std::sqrt(box.SquareExtent()));
@@ -6571,7 +6580,9 @@ static TopoDS_Shape repaired(const TopoDS_Shape& input, const TopoDS_Shape& r, H
   BRepGProp::VolumeProperties(s, p);
   if (p.Mass() <= 0 || !valid_shape(s))
     return {};
-  h = h.IsNull() ? ctx->History() : compose(input, h, ctx->History());
+  HHist step = new BRepTools_History(to_list(std::vector<TopoDS_Shape>{r}), cp);
+  step->Merge(ctx->History());
+  h = h.IsNull() ? step : compose(input, h, step);
   return s;
 }
 
@@ -6626,7 +6637,8 @@ std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const Bl
       if (build(1.0 - eps, r2, h2))
       {
         const double width = std::max(size * eps * 50, 1e-9);
-        TopoDS_Shape r3    = without_slivers(r2, width, h2);
+        HHist        h3    = h2;
+        TopoDS_Shape r3    = without_slivers(input, r2, width, h3);
         // A face this retry pinched to a neck: cut out, so the face is its pieces as live's, where that comes out valid
         // at the part's own scale (c2-fan-blade-sweep's 2e-10 m bridge, a self-overlapping face once scaled back). A
         // retry valid at the part's scale too is kept as it is, unless the cut lets a full round's two halves across a
@@ -6635,27 +6647,27 @@ std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const Bl
         if (valid_shape(r3))
         {
           const bool         as_is = valid_unscaled(r3);
-          HHist              hc    = h2;
+          HHist              hc    = h3;
           const TopoDS_Shape r4    = necks_cut(input, r3, width, hc);
           // (Nothing to cut and invalid at the part's scale: a retry's hair of an edge, below the part's tolerance,
           // crossing its wire (isaac's Fillet 4, a 1e-10 m edge): the next step.)
           if (r4.IsNull() && !as_is)
             continue;
           if (r4.IsNull())
-            return {r3, h2};
+            return {r3, h3};
           if (as_is)
           {
             TopoDS_Shape merged = r4;
             HHist        hm     = hc;
             merge_full_rounds(input, merged, hm);
             if (merged.IsSame(r4))
-              return {r3, h2};
+              return {r3, h3};
           }
           return {r4, hc};
         }
-        const TopoDS_Shape r4 = without_necks(r3, width, h2);
+        const TopoDS_Shape r4 = without_necks(r3, width, h3);
         if (!r4.IsSame(r3))
-          return {r4, h2};
+          return {r4, h3};
         if (valid_shape(r2))
           return {r2, h2};
       }

@@ -1,4 +1,13 @@
 # Core modelling (agent "core"): current state
+TOP (11-29 16:0x UTC, lead's f43 decision): c2-impeller-loft f43 kernel fix (checked_blend's without_slivers and
+ repaired now run on a copy; patch core-scratch/imp-slivers.patch) COMMITTED in core-sfa with T2
+ crash_inputs::a_checked_fillet_of_a_valid_part_never_gives_an_invalid_one (env NOSHAPE_FILLET_VALID_INPUT=vibex9
+ ~/tmp/core/imp4/d3/f, a corpus dump: NEVER in the repo). T2 passes with the fix, fails without ("an invalid part: 51
+ faces", core-scratch/t2f.out); Mac kernel 623/0. Waiting: A/B unit core-impab-1530 (chain-imp.out CHAINDONE,
+ imp-ab.diff; core-uip3 toggled by it). Clean -> touch -c, land.sh from core-sfa. Then (c) ~1 h: synthetic search
+ probe core-scratch/probe-search.rs (append to crash_inputs.rs as TMP, run on the no-fix kernel, look for "FOUND"
+ Ok-but-invalid results); none -> P3 TICKETS row (synthetic T1 for retry-damage) and next item (BSURF if live's
+ capture is in, else NEXT list). Delete vibex9 ~/tmp/core/imp4 when done.
 NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
  1 Replace face 871c634f4f LANDED (core-rfp removed). Ruled e5baa5cf60, Match tangent 96a8619d4f LANDED.
    Curve pattern aae6cd5496 (core-cpx) QUEUED 05:2x; after it lands rm core-cpx + vibex7 ~/agents/core-cpx.
@@ -34,9 +43,24 @@ NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
      param+quintic+old 2081.62 2015.73 6836.48 | arc+quintic+old 2089.11 2026.9 6869.05 | param+cubic+old 2078.2 2014.5 6797.77
    No combination fits all three: the Bottom patch needs live's capture (which sides held, its surface). Scripts
    core-uip3 .bs5.sh (parity save + fq.py) / .bs6.sh (8 combos); vibex9 ~/tmp/core/pbt (cli, save/ 600).
- 6 AFTER BSURF (lead 11-29 14:0x): c2-impeller-loft f43 "Fillet Flansch zum Stroemungskanal" fragile: bool's Shell stage 2
-   changes f11 Shell's wall by 1e-11 relative and f43 flips from main's invalid Part 1 to an unchanged part (1.3 -> 5.1 s).
-   Make it stable to tiny input changes and valid as live's. Repro: bool adds it to TICKETS IMPELLER-FILLET-FAILS-SLOWER.
+ 6 NOW (lead 11-29 14:0x, BSURF waits on live): c2-impeller-loft f43 "Fillet Flansch zum Stroemungskanal" fragile: bool's
+   Shell stage 2 changes f11's wall 1e-11 relative and f43 flips from main's invalid Part 1 (1.3 s) to Part 1 unchanged
+   (5.1 s). Repro: bool's sub-line in TICKETS IMPELLER-FILLET-FAILS-SLOWER. Live f43: one Part 1 106 -> 143 faces, OK;
+   ours upstream already differs (8 parts, Part 1 48 faces; zum Halter #29 cascade), so not face for face yet.
+   ROOT CAUSE (15:2x, the earlier "concave balls" reading was wrong): f43's input is valid (48 faces, 4 edges r 0.8:
+   edge 7 circle plane/cyl, 21+35 B-spline offset/offset 35 deg, 114 seam). kernel checked_blend at the working scale:
+   first build invalid; each retry's without_slivers (ShapeFix_FixSmallFace) and repaired (ShapeFix_Shape) changed
+   edges/vertices the result SHARES with the input in place, so the input went invalid and "an invalid input keeps
+   OCCT's result" returned the invalid 51-face round. FIX (uncommitted, core-uip3 + core-sfa features.cpp, patch
+   core-scratch/imp-slivers.patch): both fixes on a copy (history composed, kept marks carried). Replay (vibex9
+   ~/tmp/core/imp4/d3/f, valid input dump of f43) now: "fillet gave an invalid solid" (3.9 s), no invalid part.
+   RUNNING 15:30: A/B unit core-impab-1530 (core-scratch/chain-imp.sh -> imp-ab.diff, CHAINDONE in chain-imp.out);
+   Mac kernel tests from core-sfa with the patch (core-scratch/mk-imp.log, MKDONE). Then: commit "core: a checked
+   fillet's retries no longer loosen the part they retry on", land. Open: no synthetic T1 found yet (the input copy in
+   op_fillet hides it from callers); live's valid f43 needs our upstream (#29) first.
+ P0 11-29 14:4x CLOSED: lead's macOS loft failures (skasm tb56) not reproduced: both kernel_robustness loft tests pass
+   on the Mac from core-sfa (core-scratch/mlo.log); main's macOS CI passed with f405daa899 (lead). skasm's build stale.
+ QUEUED 04e8ffc1 14:1x: fillet tangent extension, fit spline, driven-pattern + handoff (land-sfa3.log EXIT 0).
  5 singularities Loft 3 Match tangent: PARKED in TICKETS LOFT-GUIDED-END-TANGENT (core-lmt, lands with 2) with the
    findings (core-scratch/blend*.py): default poles + Delta(u) f(v) + E(u) on pole column 1; split rule not found.
 
