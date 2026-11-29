@@ -11133,7 +11133,27 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     for (ShapeList::Iterator it(tools); it.More(); it.Next())
       by_volume.push_back({0.0, it.Value()});
     OSD_Parallel::For(0, (int)by_volume.size(), [&](int k) { by_volume[(size_t)k].first = volume_of(by_volume[(size_t)k].second); });
-    std::stable_sort(by_volume.begin(), by_volume.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+    // (Slabs with a free-form face last: our Boolean declines most of them, OCCT's took 0.9 s of shell-hang Shell 5's
+    // cuts on the whole cavity; by then it is small, or out of their reach.)
+    std::vector<bool> free_form(by_volume.size(), false);
+    for (size_t k = 0; k < by_volume.size(); ++k)
+      for (TopExp_Explorer fe(by_volume[k].second, TopAbs_FACE); fe.More() && !free_form[k]; fe.Next())
+      {
+        const GeomAbs_SurfaceType ty = BRepAdaptor_Surface(TopoDS::Face(fe.Current()), false).GetType();
+        free_form[k] = !(ty == GeomAbs_Plane || ty == GeomAbs_Cylinder || ty == GeomAbs_Cone || ty == GeomAbs_Sphere || ty == GeomAbs_Torus);
+      }
+    std::vector<size_t> order(by_volume.size());
+    for (size_t k = 0; k < order.size(); ++k)
+      order[k] = k;
+    std::stable_sort(order.begin(), order.end(), [&](size_t x, size_t y) {
+      return free_form[x] != free_form[y] ? free_form[y] : by_volume[x].first > by_volume[y].first;
+    });
+    {
+      std::vector<std::pair<double, TopoDS_Shape>> sorted;
+      for (size_t k : order)
+        sorted.push_back(by_volume[k]);
+      by_volume = sorted;
+    }
     std::vector<Bnd_Box> boxes(by_volume.size());
     for (size_t k = 0; k < by_volume.size(); ++k)
       BRepBndLib::Add(by_volume[k].second, boxes[k]);
