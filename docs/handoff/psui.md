@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-29 00:2x UTC (3eb2766e queued; measure + related fixes in the worktree). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-29 00:3x UTC (3eb2766e queued; 4 commits after it in the worktree). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -40,16 +40,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
   with skasm 7d6cb6bc in hover_matrix_tests.rs (both sides' tests kept), FL fixes, Unsuppressed, matrix, origin hover +
   selection, hidden ghost, pick looks, PS origin FEATURE, menu keyboard focus). Mac on the rebased tree: sketch_box +
   hover_matrix 243/243 (ps153), render cube 3/3. Needed on main by ~02:30 for the 05:00 cut; fix forward at once on fail.
-- IN WORKTREE after it (land once 3eb2766e is on main, so the queue doesn't get it twice):
+- IN WORKTREE after it (land once 3eb2766e is on main, so the queue doesn't get it twice; Mac-tested, clippy clean):
   96eac2b1c0 measure: a sketch pick + model picks measured together (model-core measure::measure_with; sketch.rs
   update_sketch_mixed_measure / sketch_mixed_readout cached on the picks' geometry; "Parallel dist" for a line + Front).
-  Uncommitted (Mac ps155 running): menus.rs model_picks() = selection + the sketch's model_selection (in the app a model
-  pick in a sketch joins ed.model_selection, NOT self.selection: skasm's 831f10fd readout only worked in its test);
-  related_features lights the feature of a dim pick's linked face and of model_selection (SKETCH-USED-RELATED-ROW-
-  HIGHLIGHT). Tests a_sketch_line_with_a_model_plane_reads_their_distance, a_model_face_picked_in_a_sketch_lights_its_feature.
+  0436cbe256 menus.rs model_picks() = selection + the sketch's model_selection (in the app a model pick in a sketch
+  joins ed.model_selection, NOT self.selection: skasm's 831f10fd readout only worked in its test); related_features
+  lights a dim pick's linked face's feature and model_selection's (SKETCH-USED-RELATED-ROW-HIGHLIGHT).
+  f9acb902d8 tickets: 11 union-merge open copies dropped. 3708975f81 text geometry "other"; Section view's prompt stays
+  after the plane pick until the next dialog click (SECTION-VIEW-PROMPT-TOAST).
+- CONFIG-SWITCH-UNDO-STEP waits on live (REQUESTS "psui 11-29 00:2x": what Undo does after a switch; ours' config pick is
+  view state, config_panel.rs set_config_value). Batch 15 speed is qa's (spd15 probe no gaps; 5-rep run 02:05).
 - After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
   sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
-  the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related).
+  the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related;
+  text geometry; section prompt).
 - Origin selection: ui.origin_selected, select_origin(replace), scene OriginLook (Hovered/Selected #ffac12/Picked
   #ffc417); hidden ghost asm_scene::ghost_hidden; picked edge/corner via shader PICKED|SELECTED (#ffc20e) and
   ui.pick_on (the hovered edge shown when the inference snaps to its end); menus.rs close_context_menu_in + ui.menu_focus.
