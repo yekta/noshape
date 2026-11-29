@@ -75,6 +75,10 @@ def remembered_export(seed):
         out["y_up"] = bool(seed["Export models oriented Y axis up"])
     if "Include hidden instances in export" in seed:
         out["hidden"] = bool(seed["Include hidden instances in export"])
+    if "Export unique parts as individual files" in seed:
+        out["individual"] = bool(seed["Export unique parts as individual files"])
+    if "Apply export rules to contents" in seed:
+        out["apply_rules"] = bool(seed["Apply export rules to contents"])
     if index(EXPORT_OPTIONS, seed.get("Options")) is not None:
         out["options"] = EXPORT_OPTIONS.index(seed["Options"])
     res = index(EXPORT_RESOLUTIONS, seed.get("Resolution"))

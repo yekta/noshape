@@ -460,6 +460,8 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
             let mut fields = vec![serde_json::json!({ "label": "File name", "kind": "input", "value": file.read(cx).value().to_string() })];
             fields.extend(rows.iter().map(|r| match r {
                 Row::Select { label, opts, cur, .. } => serde_json::json!({ "label": label, "kind": "select", "value": opts.get(*cur) }),
+                // Its "View export rules" link is part of the row (live export-parts-three-individual-files s11).
+                Row::Check { id: "ex-apply-rules", label, on, .. } => serde_json::json!({ "label": format!("{label} View export rules"), "kind": "checkbox", "value": on }),
                 Row::Check { label, on, .. } => serde_json::json!({ "label": label, "kind": "checkbox", "value": on }),
                 Row::Number { label, input, .. } => serde_json::json!({ "label": label, "kind": "input", "value": input.read(cx).value().to_string() }),
                 Row::Note(text) => serde_json::json!({ "kind": "note", "value": text }),
