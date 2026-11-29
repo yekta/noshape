@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-29 22:26 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-29 23:59 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,32 +32,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 22:4x (start here)
-- NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh.
-- hist25 replay done (6/20; local re-score with run.py edits 8/20; out /root/psui-scratch/h25a, re-scored copy h25a-c;
-  helper /root/psui-scratch/bin/stepdiff.py <name> <step> [paths], OUT=/LIVE= env). UNCOMMITTED in the worktree:
-  - crates/sketch/src/inference.rs: square_near skips Perpendicular when ctx.anchor_point is set and the start isn't on
-    the line (chain 15 px over a held edge = Vertical, hist25-chain-in-sketch) + test a_chain_near_a_held_line_is_vertical.
-  - part_studio/behaviors.rs std_edit_logic: !creating adds "operationType" to user_set (edit keeps New;
-    hist25-branch-undo-per-workspace, -ver-create-restore) + history_tests.rs an_edited_extrude_keeps_its_operation
-    (helper started(cx,name,start)).
-  - run.py: history-row tooltip "Change by <user> at <time>" (+ live Add→Insert feature), live's empty history right after
-    modal-ok masked, a start left panel (Where used) masked until live's changes (left_open), drag "to" sketch_point counts
-    as free click (camera offset tolerance).
-  - takes hist25-rb-dialog-open / -dlg-undo-pick: remembered fillet radius 4 mm.
-  - batch 26: Group row menu as live (Hide instances; shown: Hide other/all mates; Dynamic suppression; no Expand) in
-    assembly_behaviors.rs mate_menu; groups in ops set_unsuppressed_if + assembly eval.rs dynamic suppression; T1
-    assembly_ui_tests.rs a_groups_row_menu_is_lives.
-  RUNNING: T1 task ps224 (resp/ps224.sh -> ps224.log: sketch inference:: + part-studio-ui history::, cold debug build on
-  vibex9). NEXT: ps225.sh (assembly-ui group menu + history::) after it, then commit + land (small).
-- Live start artefacts (7 hist25 takes: REST-built Fillet 1 edge / Extrude 2 region break on upstream edits; ours keeps
-  them like a user pick): asked live in REQUESTS.md 22:21 for UI-picked starts + retakes. Tell the lead in the land report.
-- OPEN: hist25-branch-edit-merge step 41: our ✗ click (button:cancel) ran but Extrude 1's dialog stayed open while the
-  merge notice ("Merged V2 into Main…", 35 s) showed; rerun with NOSHAPE_UI_SHOTS to see what took the click.
-- asm26 replay QUEUED on vibex9 (bs2xc1eyo; resp/s26run.sh -> s26run.log, S26-DONE; out ~/tmp/psui/s26; takes staged in
-  ~/tmp/psui/s26src via --scenarios, binary = h25a's release build 21:03). Fix its diffs, T1 each.
-- Batch 27 (sel27-*, 31 takes, behaviours "Depth batch 27": double-click selects nothing, Select ▸ chains/loops, Select
-  other, box select window/crossing counts, Shift/Ctrl clicks, Fillet field entries): replay after batch 26, then fix.
+## STATE 11-29 23:59 (start here)
+- NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh (scripts resp/ps22*.sh; grep -v
+  "noshape-kernel@" before filtering, C++ warnings fill the log).
+- QUEUED d25b5374 (5 commits): hist25 part 2 (inference chain near a held edge = Vertical; edit keeps New; run.py history
+  masks) + batch 26 (Group row menu, groups' dynamic suppression, a mate's preview read as drawn: state "transform" = drawn,
+  "restTransform" = stored, run.py transforms_as_read picks by recorder version (live2 >= 2026-11-28.5 reads the page),
+  Insert opens with Undo off, ui_script "feature:X" falls back to mate:/instance: rows). Lead told at the land.
+- asm26 replay: 13/21 (from 4/21; out vibex9 ~/tmp/psui/s26, takes ~/tmp/psui/s26src, local copy /root/psui-scratch/s26;
+  stepdiff: OUT=/root/psui-scratch/s26 LIVE=/root/psui-scratch/s26src/live). Left:
+  - broken-fixed / -sketch-delete / -suppress s34/36: after Extrude 2 is suppressed/deleted in the Part Studio, live's
+    Part 2 <1> instance row is "error" (tooltip 'Fastened 1 has error: Failed to resolve the instance for mate.'); ours ok.
+  - hinge-limits-ok s28: mate row tooltip "Revolute 1 (Hidden) Revolute Offset Limits Simulation connection" (ours puts
+    the limit values in place of "Simulation connection").
+  - replicate-timed s14: Replicate 1 row hover tooltip "Replicate 1" (ours none).
+  - hinge-drag-to-max/-min, hinge-limits-edit: degenerate grab on the axis; live asked to retake (REQUESTS 22:50).
+- hist25: 7 takes wait for live's UI-picked starts (REQUESTS 22:21). OPEN branch-edit-merge s41 (✗ under the merge
+  notice): rerun with NOSHAPE_UI_SHOTS.
+- NEXT: batch 27 (sel27-*, 31 takes, on main as 2571952848, behaviours "Depth batch 27"): replay on vibex9 (one slot
+  ticket), fix, T1 each, small lands. Then the asm26 rows above.
 
 ## STATE 11-29 21:0x (older)
 - QUEUED 77220d18 (63 commits): the hand-rebased re-land + ab71f76ac8 Section face pick (sec24 6/6, 39/39; Mac section
