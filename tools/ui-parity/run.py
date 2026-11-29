@@ -1696,6 +1696,9 @@ def compare(live, ours, whole_document=True):
     toast_shown = {}
     # Ours' alerts by whether they first showed at a step live took a toast's lifetime or longer over.
     ours_slow, prev_t = {}, None
+    # The first step's toast shows from its action (section-view-spline-part-front: the Section view click's prompt, gone
+    # 8 s later at the plane pick's reading).
+    first_ti = steps[0].get("ti") if steps else None
     start_name = scenario_start(live.get("scenario")) if isinstance(live.get("scenario"), str) else None
     free_plan = str(live.get("recorded") or "9") < LIVE_PROFESSIONAL_FROM
     picker_read = str(live.get("recorded") or "9") >= PICKER_READ_SINCE
@@ -1853,7 +1856,7 @@ def compare(live, ours, whole_document=True):
         # A toast shows from the action that raised it: after the step before's reading (ver-protection-enable: live's
         # was gone 3.4 s after the reading that first showed it, 7.5 s after the step before).
         if isinstance((a or {}).get("message"), str) and t is not None:
-            toast_shown.setdefault(a["message"], prev_t if prev_t is not None else t)
+            toast_shown.setdefault(a["message"], prev_t if prev_t is not None else first_ti if first_ti is not None else t)
         if a is not None and a.get("message") is None and isinstance((b or {}).get("message"), str) and t is not None \
                 and t - toast_shown.get(b["message"], t) >= TOAST_MS:
             b = dict(b, message=None)

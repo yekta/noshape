@@ -143,8 +143,9 @@ impl PartStudioView {
         if self.ui.section.is_empty() && self.selection.is_empty() {
             self.ui.section = self.ui.section_last.clone();
         }
+        // An info bubble: gone by itself (live chk21-section-exclude: shown at 3.7 s, gone by 6.9 s without a pick).
         if self.ui.section.is_empty() {
-            self.message = Some((noshape_model::display::FeatureStatus::Info, SELECT_SECTION_PLANE.into()));
+            self.flash_info(SELECT_SECTION_PLANE.into(), cx);
         }
         let (include, items) = self.ui.section_parts.clone().unwrap_or((false, Vec::new()));
         let active = self.ui.section.len().saturating_sub(1);

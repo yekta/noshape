@@ -3413,7 +3413,7 @@ fn a_feature_started_over_the_section_dialog_accepts_it(cx: &mut TestAppContext)
 }
 
 /// Live section-view-exclude-part s1-3: Section view asks for a plane; the prompt stays after Front's pick and goes at
-/// the next click in the dialog (the Items field).
+/// the next click in the dialog (the Items field), or by itself as an info bubble (live chk21-section-exclude).
 #[gpui::test]
 fn the_section_plane_prompt_stays_until_the_next_click(cx: &mut TestAppContext) {
     let (window, view) = part_studio(cx, "section-prompt");
@@ -3428,9 +3428,17 @@ fn the_section_plane_prompt_stays_until_the_next_click(cx: &mut TestAppContext) 
             assert_eq!(prompt(v), ask, "kept after the plane's pick");
             v.on_section_action(crate::section_dialog::Action::ItemsActive(true), w, cx);
             assert_eq!(prompt(v), None, "gone at the next click");
+            v.close_section_dialog(false, w, cx);
+            v.ui.section.clear();
+            v.ui.section_last.clear();
+            v.open_section_dialog(w, cx);
+            assert_eq!(prompt(v), ask, "asked again");
         })
     })
     .unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_secs(5));
+    cx.run_until_parked();
+    cx.update(|cx| assert_eq!(view.read(cx).message, None, "gone by itself"));
 }
 
 /// Live 11-02: a section plane keeps its number when another is removed ("Section plane 2 (Front)" alone), a new one
