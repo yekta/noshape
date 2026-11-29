@@ -881,6 +881,13 @@ fn sketch_use_intersection_and_model_references() {
     let p = created(&used, "point");
     assert!(p.len() == 1 && p[0]["external"] == true && created(&used, "line").is_empty(), "{used}");
     assert!((num(&p[0]["at"][0]).abs() - 10.0).abs() < 1e-6 && (num(&p[0]["at"][1]).abs() - 10.0).abs() < 1e-6, "{used}");
+    // A side face, square to the sketch: its 2 edges along the plane, not the end-on ones, and live's message (used22).
+    let side = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, -1, 0] }))["faces"][0]["id"].as_str().unwrap().to_string();
+    let used = call(&mut ctx, "sketch_use", json!({ "sketch": s2, "references": [side] }));
+    let (lines, ends) = (created(&used, "line"), |l: &Value| [l["start_point"].clone(), l["end_point"].clone()]);
+    let loose = created(&used, "point").into_iter().filter(|p| !lines.iter().any(|l| ends(l).contains(&p["id"]))).count();
+    assert!(lines.len() == 2 && loose == 0, "{used}");
+    assert_eq!(used["tool_message"], "Some of the face edges could not be used in the sketch.", "{used}");
     // An edge's midpoint used: a point there, not the edge (live skasm use-mid-1128).
     let top_edge = call(&mut ctx, "query_entities", json!({ "kind": "edges", "curve": "line" }))["edges"].as_array().unwrap().iter().find(|e| num(&e["direction"][0]).abs() > 0.99 && (num(&e["start"][2]) - 10.0).abs() < 1e-6).unwrap()["id"].as_str().unwrap().to_string();
     let used = call(&mut ctx, "sketch_use", json!({ "sketch": s2, "references": [format!("implicit:midpoint:{top_edge}")] }));

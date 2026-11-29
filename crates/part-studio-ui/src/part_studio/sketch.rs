@@ -2181,12 +2181,18 @@ impl PartStudioView {
         let (frame, wpp, cursor) = (ed.frame, ed.world_per_px, ed.cursor.unwrap_or_default());
         let Some(ctx) = self.context.clone() else { return true };
         let display = self.display.clone();
-        let mut changed = false;
+        let (mut changed, mut partly) = (false, false);
+        let model = noshape_ops::sketch_use::Model { context: &ctx, display: &display, frame: &frame };
         for r in &refs {
-            changed |= self.with_sketch(cx, |_, data| noshape_ops::sketch_use::use_reference(data, noshape_ops::sketch_use::Model { context: &ctx, display: &display, frame: &frame }, wpp, cursor, r)) == Some(true);
+            let used = self.with_sketch(cx, |_, data| noshape_ops::sketch_use::use_reference(data, model, wpp, cursor, r)) == Some(true);
+            partly |= used && model.face_edges_left_out(r);
+            changed |= used;
         }
         if changed {
             self.regen_sync(window, cx);
+            if let Some(ed) = self.sketch.as_mut().filter(|_| partly) {
+                ed.message = Some(noshape_ops::sketch_use::USE_FACE_PARTLY.into());
+            }
         }
         self.refresh_scene(false, cx);
         cx.notify();
@@ -2203,15 +2209,20 @@ impl PartStudioView {
     fn use_reference(&mut self, r: Reference, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ed) = self.sketch.as_ref() else { return };
         let (frame, wpp, cursor) = (ed.frame, ed.world_per_px, ed.cursor.unwrap_or_default());
-        let changed = match self.context.clone() {
+        let (changed, partly) = match self.context.clone() {
             Some(ctx) => {
                 let display = self.display.clone();
-                self.with_sketch(cx, |_, data| noshape_ops::sketch_use::use_reference(data, noshape_ops::sketch_use::Model { context: &ctx, display: &display, frame: &frame }, wpp, cursor, &r)) == Some(true)
+                let model = noshape_ops::sketch_use::Model { context: &ctx, display: &display, frame: &frame };
+                let changed = self.with_sketch(cx, |_, data| noshape_ops::sketch_use::use_reference(data, model, wpp, cursor, &r)) == Some(true);
+                (changed, changed && model.face_edges_left_out(&r))
             }
-            None => false,
+            None => (false, false),
         };
         if changed {
             self.regen_sync(window, cx);
+            if let Some(ed) = self.sketch.as_mut().filter(|_| partly) {
+                ed.message = Some(noshape_ops::sketch_use::USE_FACE_PARTLY.into());
+            }
         } else if let Some(ed) = &mut self.sketch {
             ed.message = Some(noshape_ops::sketch_use::USE_FAILED.into());
         }

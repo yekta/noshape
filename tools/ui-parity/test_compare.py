@@ -24,6 +24,18 @@ assert run.first_difference({"sketch": {"entities": ["line", "spline"]}}, ours) 
 ours = {"sketch": {"geometry": [spline, {**line, "points": [[0.0, 0.0], [40.0, 0.0]]}]}}
 assert run.first_difference({"sketch": {"geometry": [line, spline]}}, ours) is None
 
+# An offset spline: live's control points (other count, up to 0.053 mm off the curve) against ours' fit points and curve.
+import math
+arc = lambda r, n: [[round(r * math.cos(math.pi / 2 * i / n), 4), round(r * math.sin(math.pi / 2 * i / n), 4)] for i in range(n + 1)]
+ours = {"kind": "spline", "points": arc(30.0, 4), "curve": arc(30.0, 400)}
+poles = lambda r: [[30.0, 0.0]] + arc(r, 40)[1:-1] + [[0.0, 30.0]]
+same = {"sketch": {"geometry": [{"kind": "spline", "points": poles(30.05)}]}}
+assert run.first_difference(same, {"sketch": {"geometry": [ours]}}) is None, run.first_difference(same, {"sketch": {"geometry": [ours]}})
+off = {"sketch": {"geometry": [{"kind": "spline", "points": poles(30.1)}]}}
+assert run.first_difference(off, {"sketch": {"geometry": [ours]}}) is not None, "0.1 mm off the curve differs"
+short = {"sketch": {"geometry": [{"kind": "spline", "points": [[30.0, 0.0]] + arc(30.0, 40)[1:-2] + [[1.0, 29.98]]}]}}
+assert run.first_difference(short, {"sketch": {"geometry": [ours]}}) is not None, "another end differs"
+
 # Live's click pixels (SKETCH-CLICK-ONE-PIXEL): a take from 11-26 14:05 on clicked its `at` (round(px)), per scenario
 # step; an older one gave Chrome the fractional pixel (the app floors its own projection).
 import json, tempfile

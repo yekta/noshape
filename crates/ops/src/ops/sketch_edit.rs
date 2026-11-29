@@ -658,6 +658,7 @@ fn use_refs(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let cursor = if bb.is_empty() { DVec2::ZERO } else { bb.center() };
     let (regen, frame) = (t.regen.clone(), t.frame);
     let model = sketch_use::Model { context: &regen.context, display: &regen.display, frame: &frame };
+    let mut partly = false;
     for (i, v) in a.array("references")?.iter().enumerate() {
         let r = refs::parse(v).map_err(|e| e.with_param(format!("references[{i}]")))?;
         if matches!(&r, noshape_model::reference::Reference::SketchEntity { sketch, .. } if *sketch == t.id) {
@@ -666,8 +667,12 @@ fn use_refs(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         if !sketch_use::use_reference(&mut t.data, model, WORLD_PER_PX, cursor, &r) {
             return Err(OpError::param(&format!("references[{i}]"), sketch_use::USE_FAILED));
         }
+        partly |= model.face_edges_left_out(&r);
     }
-    let ed = editor(&t);
+    let mut ed = editor(&t);
+    if partly {
+        ed.message = Some(sketch_use::USE_FACE_PARTLY.into());
+    }
     finish(od, t, &ed, true, &before)
 }
 

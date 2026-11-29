@@ -1055,6 +1055,10 @@ fn sketch_geometry(sk: &noshape_sketch::Sketch, owned: &std::collections::HashSe
                     g["major"] = json!(mm(*major));
                     g["minor"] = json!((minor * 1e7).round() / 1e4);
                 }
+                // The curve itself (to 1 µm): live records an offset spline's control points, ours its fit points.
+                Geometry::FitSpline { .. } | Geometry::BSpline { .. } => {
+                    g["curve"] = json!(sk.tessellate(e.id, 1e-6).into_iter().map(mm).collect::<Vec<_>>());
+                }
                 _ => {}
             }
             if e.external {

@@ -86,6 +86,19 @@ impl Model<'_> {
         self.face_edge_refs(r, true)
     }
 
+    /// Whether `r` is a straight edge seen end-on from the sketch (used alone, a point where it meets the plane).
+    pub fn end_on(&self, r: &Reference) -> bool {
+        self.shapes(r).first().and_then(|sh| sh.edge_info().ok()).is_some_and(|i| {
+            matches!(i.curve, noshape_kernel::Curve::Line { .. }) && (self.frame.to_local(i.end) - self.frame.to_local(i.start)).length() < 1e-9
+        })
+    }
+
+    /// Whether a Use of face `r` leaves out some of its outer edges: the ones seen end-on (live used22: a face square
+    /// to the sketch gives 2 lines and [`USE_FACE_PARTLY`]).
+    pub fn face_edges_left_out(&self, r: &Reference) -> bool {
+        matches!(r, Reference::Face(_)) && !self.curved_face(r) && self.outer_edge_refs(r).iter().any(|er| self.end_on(er))
+    }
+
     fn face_edge_refs(&self, r: &Reference, outer: bool) -> Vec<Reference> {
         let mut refs: Vec<Reference> = Vec::new();
         match r {
@@ -192,7 +205,7 @@ pub fn external_entity(data: &mut SketchData, model: Model, world_per_px: f64, c
             Made::Point(frame.to_local(p))
         } else if pierce {
             Made::Point(sk_feat::pierce_point(&sh, frame)?)
-        } else if sh.edge_info().is_ok_and(|i| matches!(i.curve, noshape_kernel::Curve::Line { .. }) && (frame.to_local(i.end) - frame.to_local(i.start)).length() < 1e-9) {
+        } else if model.end_on(r) {
             // Live (skasm plane-use-1125 (12)): a straight edge seen end-on is used as a point, where it meets the plane.
             Made::Point(sk_feat::pierce_point(&sh, frame)?)
         } else {
@@ -239,7 +252,8 @@ pub fn use_reference(data: &mut SketchData, model: Model, world_per_px: f64, cur
         Reference::Face(_) if model.curved_face(r) => external_entity(data, model, world_per_px, cursor, r, false, false).is_some(),
         Reference::Face(_) => {
             // Live (behaviours "Use (u) on the face projected only its 4 outer edges"): the outer loop, not the holes.
-            let made: Vec<EntityId> = model.outer_edge_refs(r).iter().filter_map(|er| external_entity(data, model, world_per_px, cursor, er, false, false)).collect();
+            // Its edges seen end-on are left out ([`Model::face_edges_left_out`]).
+            let made: Vec<EntityId> = model.outer_edge_refs(r).iter().filter(|er| !model.end_on(er)).filter_map(|er| external_entity(data, model, world_per_px, cursor, er, false, false)).collect();
             orient_loop(data, &made);
             join_loop_ends(data, &made);
             !made.is_empty()
@@ -307,6 +321,9 @@ fn join_loop_ends(data: &mut SketchData, curves: &[EntityId]) {
 
 /// What the Use tool reports when nothing could be used.
 pub const USE_FAILED: &str = "That geometry can't be used in this sketch";
+
+/// What the Use tool reports when a face's edges were used but not all of them (live used22).
+pub const USE_FACE_PARTLY: &str = "Some of the face edges could not be used in the sketch.";
 
 /// The Intersection tool on a face: its section with the sketch plane is
 /// added as fixed curves that stay linked to the face. Errors carry the

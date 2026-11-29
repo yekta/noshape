@@ -10496,6 +10496,11 @@ fn the_parity_state_lists_sketch_geometry(cx: &mut TestAppContext) {
     // (59.6, -60.6)), not the handles' offsets: (40, 60) and (40, -60) here.
     let near = |v: &serde_json::Value, x: f64, y: f64| (v[0].as_f64().unwrap() - x).abs() < 1e-3 && (v[1].as_f64().unwrap() - y).abs() < 1e-3;
     assert!(near(&d[0], 40.0, 60.0) && near(&d[1], 40.0, -60.0), "{spline}");
+    // Its curve to 1 µm too (live records an offset spline's control points, ours its fit points: compared as curves).
+    let curve = spline["curve"].as_array().expect("its curve");
+    assert!(curve.len() > 20 && near(&curve[0], 0.0, 50.0) && near(&curve[curve.len() - 1], 40.0, 50.0), "{spline}");
+    let off = |v: &serde_json::Value| (v[0].as_f64().unwrap() - 20.0).hypot(v[1].as_f64().unwrap() - 70.0);
+    assert!(curve.iter().any(|v| off(v) < 0.2), "through its middle fit point: {spline}");
     assert!(!geometry.iter().any(|g| g["kind"] == "construction line"), "its handle arms go with the spline: {geometry:?}");
 }
 

@@ -331,6 +331,35 @@ def same_position(path, k, a, b):
 GEOMETRY_TOL_MM = 0.01
 
 
+# Live records an offset spline (a slot's sides, an Offset) as the B-spline control points of Parasolid's fit, ~40 of
+# them, without knots; ours records the fit points it puts on the exact offset, and its `curve` (a ~1 um tessellation).
+# The two are compared as curves, both ways: live's points onto our curve, our curve onto live's control polygon. Live's
+# control points and polygon lie up to 0.053 mm off the exact offset (sketch-slot-on-spline, measured), hence the band.
+SPLINE_CURVE_TOL_MM = 0.06
+
+
+def same_spline_curve(x, y):
+    """Two records of one spline with other point counts: the same ends, and each within SPLINE_CURVE_TOL_MM of the
+    other's curve (ours' `curve`, live's control polygon)."""
+    ours, live = (x, y) if "curve" in x else (y, x)
+    curve, poles = ours.get("curve"), live.get("points")
+    if "spline" not in str(x.get("kind")) or not curve or not poles or len(curve) < 2 or len(poles) < 2:
+        return False
+    if any(math.dist(ours["points"][i], poles[i]) > GEOMETRY_TOL_MM for i in (0, -1)):
+        return False
+
+    def off(q, poly):
+        best = math.inf
+        for a, b in zip(poly, poly[1:]):
+            ax, ay = b[0] - a[0], b[1] - a[1]
+            ll = ax * ax + ay * ay
+            t = max(0.0, min(1.0, ((q[0] - a[0]) * ax + (q[1] - a[1]) * ay) / ll)) if ll else 0.0
+            best = min(best, math.dist(q, (a[0] + t * ax, a[1] + t * ay)))
+        return best
+
+    return all(off(q, curve) <= SPLINE_CURVE_TOL_MM for q in poles) and all(off(q, poles) <= SPLINE_CURVE_TOL_MM for q in curve)
+
+
 def same_geometry(path, k, a, b):
     """A sketch's entity geometry (UIS-STATE-GEOMETRY, sketch mm): each side's entities sorted by kind and points
     (to 0.1 mm), then the same kinds in order, each number within GEOMETRY_TOL_MM; compared where both sides record it."""
@@ -346,6 +375,8 @@ def same_geometry(path, k, a, b):
 
     def near(x, y):
         if isinstance(x, dict) and isinstance(y, dict):
+            if x.get("kind") == y.get("kind") and len(x.get("points") or []) != len(y.get("points") or []):
+                return same_spline_curve(x, y)
             return all(near(x[i], y[i]) for i in x if i in y) and x.get("kind") == y.get("kind")
         if isinstance(x, list) and isinstance(y, list):
             return len(x) == len(y) and all(near(i, j) for i, j in zip(x, y))
