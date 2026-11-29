@@ -4592,6 +4592,10 @@ impl SketchEditor {
                 let first = self.clicks.remove(0);
                 let (origin, height) = self.text_box_from(first.pos, click.pos);
                 self.pending_text = Some((origin, height));
+                // A new text opens with "Default text" and no flips; font, Bold and Italic stay (live text23-bold-italic).
+                self.text_string = "Default text".into();
+                self.text_flip_horizontal = false;
+                self.text_flip_vertical = false;
                 self.text_clicks = vec![first, click];
                 self.message = None;
                 EditOutcome::redraw()
@@ -6915,9 +6919,14 @@ impl SketchEditor {
         let centre = |id: EntityId| is_point(sk, id) && sk.entities().any(|e| e.center() == Some(id));
         let lone = |id: EntityId| is_point(sk, id) && sk.entity(id).is_some_and(|e| !e.external) && !sk.entities().any(|e| !is_point(sk, e.id) && e.point_refs().contains(&id));
         // (A used curve counts: live used22-box-construction, a used line made construction with q.)
-        let counted = |id: EntityId| centre(id) || lone(id) || (!is_point(sk, id) && sk.entity(id).is_some_and(|e| !e.reference_only));
+        // (A point of construction lines only, a text box's corner, counts: live text23-dim-corner, picked by Dimension.)
+        let construction_end = |id: EntityId| {
+            let mut owners = sk.entities().filter(|e| !is_point(sk, e.id) && e.point_refs().contains(&id)).peekable();
+            is_point(sk, id) && owners.peek().is_some() && owners.all(|e| e.construction)
+        };
+        let counted = |id: EntityId| centre(id) || lone(id) || construction_end(id) || (!is_point(sk, id) && sk.entity(id).is_some_and(|e| !e.reference_only));
         let mut shown = self.selection.iter().copied().chain(self.picks.iter().map(|p| p.0)).filter(|id| counted(*id)).peekable();
-        shown.peek().is_some() && shown.all(|id| centre(id) || sk.entity(id).is_some_and(|e| e.construction))
+        shown.peek().is_some() && shown.all(|id| centre(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.construction))
     }
 
     /// Apply a constraint tool to the current selection if it fits; a selection that more picks could complete
@@ -11624,6 +11633,14 @@ mod tests {
             ed.tool_up(&mut d, p);
             assert_eq!((ed.picks.len(), ed.construction_shown(&d.sketch)), (1, centre));
         }
+        // A point of construction lines only (a text box's corner) does too (live text23-dim-corner).
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        let a = d.sketch.add_line(v(0.0, 0.02), v(0.03, 0.02));
+        let corner = d.sketch.endpoints(a).unwrap().0;
+        d.sketch.set_construction(a, true).unwrap();
+        ed.tool_down(&mut d, v(0.0, 0.02), Some(corner), false, false);
+        ed.tool_up(&mut d, v(0.0, 0.02));
+        assert!(ed.construction_shown(&d.sketch), "a construction corner");
     }
 
     /// Live sketch-constraint-refusals (step 48): a lone point and a circle's centre selected show no Construction;
@@ -13413,6 +13430,23 @@ mod tests {
         assert!(ed.open_next_value_box(&d));
         assert_ne!(ed.dim_edit.as_ref().unwrap().constraint, first, "then distance 2");
         assert!(!ed.open_next_value_box(&d));
+    }
+
+    /// Live text23-bold-italic: the next Text opens with "Default text", Bold and Italic remembered, the flips off.
+    #[test]
+    fn a_new_text_opens_with_default_text_and_the_remembered_style() {
+        let (mut ed, mut d) = editor(Tool::Text);
+        click(&mut ed, &mut d, v(0.005, 0.01));
+        click(&mut ed, &mut d, v(0.035, 0.02));
+        ed.text_string = "BOLD".into();
+        (ed.text_bold, ed.text_italic, ed.text_flip_vertical) = (true, true, true);
+        assert!(ed.accept_text(&mut d).changed);
+        ed.set_tool(Tool::Text);
+        click(&mut ed, &mut d, v(0.005, 0.003));
+        click(&mut ed, &mut d, v(0.035, 0.012));
+        assert!(ed.text_dialog_open());
+        assert_eq!(ed.text_string, "Default text");
+        assert!(ed.text_bold && ed.text_italic && !ed.text_flip_vertical);
     }
 
     #[test]

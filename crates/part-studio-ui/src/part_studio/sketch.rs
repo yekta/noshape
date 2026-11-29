@@ -77,6 +77,14 @@ thread_local! {
     static IMAGE_PREVIEW: std::cell::RefCell<Option<(usize, noshape_render::ImageData, Option<noshape_render::ImageHandle>)>> = Default::default();
 }
 
+/// A letter of a text: a region bounded by glyph outlines only. One of its glyphs stands for the text (live text23-delete:
+/// a click inside a letter selects the text).
+pub(super) fn text_letter_glyph(key: &[u32]) -> Option<noshape_sketch::EntityId> {
+    let ents = key.get(1..).filter(|k| !k.is_empty())?;
+    let glyph = |k: &u32| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(k >> 1)).is_some();
+    ents.iter().all(glyph).then(|| noshape_sketch::EntityId(ents[0] >> 1))
+}
+
 fn remember_group_tool(tool: Tool) {
     for g in DRAW_TOOLS.iter().chain(USE_TOOLS).chain(EDIT_TOOLS).chain(INSERT_TOOLS) {
         if g.len() > 1 && g.contains(&tool) {
@@ -709,6 +717,7 @@ impl PartStudioView {
         let ed = self.sketch.as_ref()?;
         let e = match &self.hover {
             Some(Reference::SketchEntity { sketch, entity }) if *sketch == ed.feature => noshape_sketch::EntityId(*entity),
+            Some(Reference::SketchRegion { sketch, key }) if *sketch == ed.feature => text_letter_glyph(key)?,
             _ => return None,
         };
         // Text glyph outlines are derived geometry: they stand for their text
@@ -3231,9 +3240,15 @@ impl PartStudioView {
         }
         let text = self.sketch.as_ref()?.text_string.clone();
         let state = cx.new(|cx| TextareaState::new(window, cx).default_value(text));
-        let sub = cx.subscribe_in(&state, window, move |this: &mut Self, st, ev: &InputEvent, _, cx| {
+        let sub = cx.subscribe_in(&state, window, move |this: &mut Self, st, ev: &InputEvent, window, cx| {
             if let InputEvent::Change = ev {
-                let t = st.read(cx).value().to_string();
+                let mut t = st.read(cx).value().to_string();
+                // Input stops at 250 characters, new lines included (live text23-char-limit).
+                if let Some((cut, _)) = t.char_indices().nth(250) {
+                    t.truncate(cut);
+                    let kept = t.clone();
+                    st.update(cx, |s, cx| s.set_value(kept, window, cx));
+                }
                 this.set_sketch_text(&t, cx);
             }
         });
@@ -4218,6 +4233,18 @@ impl PartStudioView {
             }
             self.regen_sync(window, cx);
         }
+        cx.notify();
+    }
+
+    /// Edit text: the Text dialog again with text `id`'s content and style (live text23-edit-rclick).
+    fn edit_text_from_menu(&mut self, id: u32, cx: &mut Context<Self>) {
+        let Some(d) = self.sketch_data(cx) else { return };
+        if let Some(ed) = &mut self.sketch
+            && ed.begin_text_edit(&d, id)
+        {
+            ed.selection.clear();
+        }
+        self.refresh_scene(false, cx);
         cx.notify();
     }
 
@@ -6485,7 +6512,7 @@ impl PartStudioView {
         // Live (spline-image-1125): a selected spline's menu starts with Insert spline points (not a used one's: live
         // sketch-used-rclick-menu-spline s81); an image's (its edge selected, or nothing hit on the picture) has Edit
         // image and Switch to <its file tab> after Confirm.
-        let (spline_sel, image_menu) = self.sketch_data(cx).zip(self.sketch.as_ref()).map(|(d, ed)| {
+        let (spline_sel, image_menu, text_menu) = self.sketch_data(cx).zip(self.sketch.as_ref()).map(|(d, ed)| {
             let spline = n == 1
                 && !tool_active
                 && matches!(d.sketch.kind(ed.selection[0]), Some(noshape_sketch::EntityKind::FitSpline | noshape_sketch::EntityKind::BSpline))
@@ -6496,7 +6523,11 @@ impl PartStudioView {
                 let tab = self.doc.read(cx).session.doc.tabs.iter().find(|t| matches!(&t.content, noshape_model::document::TabContent::File(f) if f.file_name == name)).map(|t| (t.id, t.name.clone()));
                 Some((id, tab))
             });
-            (spline, image)
+            // A text right-clicked or selected alone: Edit text after Confirm (live text23-edit-rclick).
+            let text = ed.selection.iter().map(|e| d.text_of_entity(*e)).collect::<Option<std::collections::BTreeSet<_>>>()
+                .filter(|t| t.len() == 1 && !tool_active)
+                .and_then(|t| t.first().copied());
+            (spline, image, text)
         }).unwrap_or_default();
         if let Some(h) = added
             && let Some(ed) = &mut self.sketch
@@ -6565,6 +6596,9 @@ impl PartStudioView {
                 m = m.item(item("Insert spline points", Box::new(|this, _, cx| this.set_tool(Tool::SplinePoint, cx))));
             }
             m = m.item(item(&format!("Confirm {sketch_name}"), Box::new(|this, window, cx| this.accept_edit(false, window, cx))));
+            if let Some(id) = text_menu {
+                m = m.item(item("Edit text", Box::new(move |this, _, cx| this.edit_text_from_menu(id, cx))));
+            }
             if let Some((id, tab)) = image_menu.clone() {
                 m = m.item(item("Edit image", Box::new(move |this, _, cx| this.edit_image(id, cx))));
                 if let Some((tab, name)) = tab {

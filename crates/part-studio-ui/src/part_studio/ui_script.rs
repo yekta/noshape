@@ -789,6 +789,8 @@ impl PartStudioView {
             Reference::Plane(p) => ("PLANE", format!("{p:?}")),
             Reference::Origin => ("VERTEX", "Origin".to_string()),
             Reference::SketchEntity { sketch, .. } => ("SKETCH_ENTITY", feature_name(*sketch)),
+            // A letter of a text is the text's entity in live's selection (text23-emboss: 8 SKETCH_ENTITY).
+            Reference::SketchRegion { sketch, key } if super::sketch::text_letter_glyph(key).is_some() => ("SKETCH_ENTITY", feature_name(*sketch)),
             Reference::SketchRegion { sketch, .. } => ("FACE", feature_name(*sketch)),
             Reference::SketchRegionEdge { sketch, end: None, .. } => ("EDGE", feature_name(*sketch)),
             Reference::SketchRegionEdge { sketch, .. } | Reference::SketchCurveEnd { sketch, .. } => ("VERTEX", feature_name(*sketch)),

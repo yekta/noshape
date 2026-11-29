@@ -10842,6 +10842,19 @@ fn the_text_dialog_closes_with_one_esc_and_survives_a_canvas_click(cx: &mut Test
     assert!(cx.update(|cx| view.read(cx).sketch_data(cx).is_some_and(|d| d.texts.is_empty())), "nothing kept");
 }
 
+/// Live text23-char-limit: typing stops at 250 characters.
+#[gpui::test]
+fn the_text_dialog_stops_typing_at_250_characters(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "text-limit", Tool::Text);
+    click(cx, window, &view, (400., 300.));
+    click(cx, window, &view, (500., 340.));
+    keys(cx, window, &["a"; 252]);
+    let text = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.text_string.clone())).unwrap_or_default();
+    assert_eq!(text.chars().count(), 250);
+    let field = cx.update(|cx| view.read(cx).ui_ref().and_then(|u| u.text_area.as_ref().map(|t| t.0.read(cx).value().chars().count())));
+    assert_eq!(field, Some(250), "the field holds 250 too");
+}
+
 /// Live sketch-tools-1123 chamfer.md (qa SKT-CHAMFER-BOX-B): Enter on the first distance's box opens the second,
 /// focused, so the next keys type its value (4, then 6).
 #[gpui::test]
@@ -11993,4 +12006,42 @@ fn n_in_a_sketch_on_a_face_centres_the_view_on_the_face(cx: &mut TestAppContext)
     assert!(to.forward().distance(glam::DVec3::NEG_Z) < 1e-9, "normal to the face: {:?}", to.forward());
     assert!((to.target.x - 0.03).abs() < 1e-6 && (to.target.y - 0.02).abs() < 1e-6, "centred on the face: {:?}", to.target);
     assert!((to.target - before.target).dot(to.forward()).abs() < 1e-9, "only panned: {:?} -> {:?}", before.target, to.target);
+}
+
+/// Live text23-edit-rclick, text23-delete: inside a letter the text is what a click takes; its menu has Edit text after
+/// Confirm, which reopens the Text dialog with the text.
+#[gpui::test]
+fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-rclick", Tool::Select);
+    let (feature, key) = cx
+        .update_window(window, |_, _, cx| {
+            view.update(cx, |v, cx| {
+                let id = v.with_sketch(cx, |_, data| { let id = data.add_text("NOSHAPE", "Open Sans", false, false, DVec2::new(0.005, 0.01), 0.01).unwrap(); data.sketch.solve(); id }).unwrap();
+                (v.sketch.as_ref().unwrap().feature, vec![0, ((noshape_sketch::text::glyph_id_base(id)) << 1) | 1])
+            })
+        })
+        .unwrap();
+    cx
+        .update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                if let Some(ed) = &mut v.sketch {
+                    ed.cursor = Some(DVec2::new(0.02, 0.015));
+                }
+                v.hover = Some(Reference::SketchRegion { sketch: feature, key: key.clone() });
+                assert!(v.hovered_sketch_entity(cx).is_some(), "the letter stands for its text");
+                v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), None, w, cx);
+            })
+        })
+        .unwrap();
+    draw(cx, window);
+    let got: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).into_iter().filter(|l| l != "———").collect();
+    assert_eq!(got[..2], ["Confirm Sketch 1", "Edit text"], "{got:?}");
+    assert_eq!(got.last().map(String::as_str), Some("Delete sketch entity"), "{got:?}");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.close_context_menu(cx);
+        let id = v.sketch_data(cx).unwrap().texts[0].id;
+        v.edit_text_from_menu(id, cx);
+        let ed = v.sketch.as_ref().unwrap();
+        assert!(ed.text_dialog_open() && ed.text_string == "NOSHAPE", "{:?}", ed.text_string);
+    }));
 }
