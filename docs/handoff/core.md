@@ -12,43 +12,35 @@ NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
    selected features."; OCCT leaves NO edge there: faces share 2 vertices, midpoint on both). T1s in kernel_robustness;
    model 683/0; Mac release parity: no feature-pattern change. TICKETS row [x] in it. After land: rm core-fpb +
    vibex7 ~/agents/core-fpb. core-cpx LANDED 29c118a7 (removed).
- WORK (11-29 11:0x, worktree core-sfa on a4bf0762, UNCOMMITTED: fillet + fit spline):
-  (1) THICKEN-SINGULARITIES-SLOW QUEUED a4bf0762 (re-landed 10:5x after a handoff rebase conflict; land-sfa2.log).
-   T1 core::a_sheet_whose_crease_fades_out_thickens; Mac kernel 623/0; STEP-EXPORT-FACE-APPEARANCE row ticked in it.
-  (2) SPLINE-FILLET-ASM-R2-END: extend_supports()/tangent_extended() in features.cpp (fillet on a copy whose
-   extrusions of B-splines run on along their end tangents, curves restored after). vibex9 kernel 629/0, model 681/0,
-   e2e a_round_on_a_spline_edge_runs_on_along_its_tangents_as_live + depth batch (28328.533, 1e-3) pass; Mac kernel
-   623/0. Mac release A/B: new = core-full-new.sum (base b74ae38f+thicken), base = core-full-base.sum (75bc07a5,
-   running 11:0x). Diff with the sed normalisation; no fillet regressions -> commit + land. TICKETS row [x] written.
-  (3) FIT SPLINE (found via DRIVEN-PATTERN-SWEEP): live's Fit spline through vertices, no end directions = centripetal
-   + natural ends (5-pt 3D: L 2.66825, both tangents 4 digits); ours used OCCT's interpolation (2.87926). curves.rs
-   fit_spline open case -> fit_spline_edge(&pts, None, None); T1 engine::a_fit_spline_without_end_directions_is_
-   centripetal_with_natural_ends (scipy: 58.013532 mm, 58.7913 deg). Needs model full + Mac A/B vs fillet-new, own commit.
- DRIVEN-PATTERN-SWEEP (P1): re-take IN (live/core/sweep-offsquare2-1129.json; the first had the circle 1 mm off):
-   live keeps the off-square angle (caps 19.78 deg to both tangents). Our sweep along live's spline is exact
-   (V = A*L*cos): plane r.0254 0.0050888 vs live 0.0051935 (+2.06 %), square 0.0054081 (= A*L) vs 0.0054881 (+1.48 %,
-   > A*L: impossible for an exact sweep); x10 +0.17 %, x25.4 +0.09 %: live's approximation error, shrinking with size.
-   So the corpus's 0.0799 vs 0.07545 (25 um tube) = Parasolid's approximation; propose closing as live's shortcoming
-   (lead). Earlier: FINDING 09:3x: our Routing curve IS live's: centripetal + natural ends reproduce
-   live's TIGHT box exactly (z 0..2.0215, x 1.27008, y 1.270056; live.jsonl's index-8 box is the loose control-point
-   box; Sweep row tight). 40.0318 vs 40.04 = length measure only. Note refs points[60] = helix END (id JKE, z 1.524).
-   So the gap is the Sweep (trimEnds true, profile Sketch 4 on Plane 1 LINE_ANGLE 45 deg): profile normal
-   (0,.707,.707) vs path start tangent (-.034,.397,.917) = 21.7 deg; vol ours 0.07545 = A*L*cos21.7, live 0.07982 =
-   A*L*cos~10 (r 0.0254). Live capture asked: REQUESTS 11-29 09:3x -> live/core/sweep-offsquare-1129.json.
-   Scratch core-scratch/dps/{pts.json (corpus-derived, 600), fit.py}. Fix the ticket row's cause text when landing.
- 4 hunting-knife Fillet 8 (16/36/22 vs live 15/37/25): TICKETS HK-FILLET8-TIP-RING; capture IN
-   (live/core/hk-fillet8-1129.json): live's blend + 7 edges procedural; its 6 loft-side vertices sit on Loft 1's double
-   u knots (C1 breaks; 66x8 bicubic) u .02144 .07190 .38878 .61122 .92810 .97856; some double knots get none. OCCT splits the tip-ring blend at y=0 (edge vertex +
-   sphere seam); live one face, loft-side edge in 6. Scripts vibex7 ~/tmp/core/hk/{tip,kn}.py, lib/hkf.py (sig.pyc).
+ WORK (11-29 13:3x, worktree core-sfa, 4 commits on main f2f7e222):
+  Thicken LANDED 226dfdd8e3. The other 3 QUEUED 14:1x (land-sfa3.log).
+  0b7203ed fillet tangent extension (all tests + Mac A/B done); 5b9a49e7 Fit spline centripetal natural (model 684/0);
+   c67c87b5 parity LIVE_SCATTER driven-pattern (DRIVEN-PATTERN-SWEEP closed per lead).
+  A/B on vibex9 DONE 14:1x: clean (cov-edit-curve 2->6/8, driven-pattern 11->12/12; corpus 137->138 docs, 2258->2263); Mac kernel 623/0.
+  NEXT after they land: cleanups: core-lmt,
+   core-vlv, core-fpb worktrees + vibex7 ~/agents dirs, Mac ~/noshape-host/core-full-{base,new,fpb}.{log,sum},
+   core-mb.log once all landed.
+ 4 HK-FILLET8-TIP-RING PARKED (lead 12:3x agreed): live's Loft 1 is an exact u-periodic C1 66x8 skin, ours (loft_guided.cpp)
+   a closed 256x27 approximation, so OCCT splits the stripe at the closure + sphere seam; live's loft-side vertex rule
+   is NOT "curvature jump" (live/core/hk-loft1-kinks-1129.json: 8 jump knots, 6 vertices). Probes core-scratch/hk,
+   vibex9 ~/tmp/core/hk (model copy 600, tip.py, kstep.py; delete when done).
+ BSURF WAITING ON LIVE (REQUESTS 11-29 13:31 bsurf-held-bottom-1129). core-uip3 reset to c67c87b5 (clean code);
+   WIP with temporary NOSHAPE_BSX_{ARC,CUBIC,OLD} env switches in core-scratch/bs/bsurf-wip2.diff (switches REMOVE
+   before commit). The "plain Coons cross derivative in the support's plane" rule (matches live's captured Top side
+   derivatives to 3 digits) gives bridging 7/8 -> 8/8 but britatap 20/22 -> 15/22 (Bottom patch 13 mm2 low).
+   Patch face areas (Top, Bottom, bridging JNK); live 2084.38, ~2019.8 (base matched), 6953.75:
+     base (arc, cubic, old cross) 2084.63 2019.82 6837.3 | new (param, quintic, Coons) 2082.5 2006.36 6957.22
+     arc+quintic+Coons 2087.61 2008.95 6975.02 | arc+cubic+Coons 2087.43 2007.95 6919.52 | param+cubic+Coons 2080.59 2007.4 6892.18
+     param+quintic+old 2081.62 2015.73 6836.48 | arc+quintic+old 2089.11 2026.9 6869.05 | param+cubic+old 2078.2 2014.5 6797.77
+   No combination fits all three: the Bottom patch needs live's capture (which sides held, its surface). Scripts
+   core-uip3 .bs5.sh (parity save + fq.py) / .bs6.sh (8 combos); vibex9 ~/tmp/core/pbt (cli, save/ 600).
+ 6 AFTER BSURF (lead 11-29 14:0x): c2-impeller-loft f43 "Fillet Flansch zum Stroemungskanal" fragile: bool's Shell stage 2
+   changes f11 Shell's wall by 1e-11 relative and f43 flips from main's invalid Part 1 to an unchanged part (1.3 -> 5.1 s).
+   Make it stable to tiny input changes and valid as live's. Repro: bool adds it to TICKETS IMPELLER-FILLET-FAILS-SLOWER.
  5 singularities Loft 3 Match tangent: PARKED in TICKETS LOFT-GUIDED-END-TANGENT (core-lmt, lands with 2) with the
    findings (core-scratch/blend*.py): default poles + Delta(u) f(v) + E(u) on pole column 1; split rule not found.
-BSURF (Boundary held patches) 17:xx: per-face with the WIP kernel: britatap Bridge patch - Top 2079.95 (live 2084.38,
- was 2040.8); bridging JNK 6825.73 (live 6953.75). Kernel T1 surfacing::a_held_coons_patch_runs_its_sides_by_their_
- parameters (ruled-surface identity; passes WIP, fails HEAD 82 um); Mac kernel 621/0 model 675/0; g++-13 ok (vibex8).
- Gap = cross-derivative direction (ours T x N; live's = side end derivative at corners, hump inside: along/square 0.22
- at u .5). Rejected: chord into tangent plane, support iso dir. core-scratch/bs/*.py; NOSHAPE_DBG_COONS (REMOVE).
 
-Updated 11-29 10:1x UTC. HOST (lead 11-29 10:1x): core builds + parity on vibex9 (NOSHAPE_RB_HOST=vibex9 until rb-hosts lands; vibex7 = watcher). Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
+Updated 11-29 12:4x UTC. HOST (lead 11-29 10:1x): core builds + parity on vibex9 (NOSHAPE_RB_HOST=vibex9 until rb-hosts lands; vibex7 = watcher). Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here). Land NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh
 (vibe2 is the user's own server: only ~ngyekta and /opt/occt). Never kill a process tree from a computed pid.
 ## NOW (lead 11-27 10:5x, list approved; one land each with a corpus A/B, fix from the top)
