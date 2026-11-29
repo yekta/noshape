@@ -5,6 +5,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 11-29 11:1x: maker flow 24 (assembly explode / BOM / configuration) steps 20, 21, 25, 26 fail on green 334a434be (hm2/out-mf-1129)
+
+- [ ] P1 **UIS-ASM-CONFIG-ROW-MARK (psui)** (qa 11-29 11:1x, maker flows hm2/out-mf-1129/24-assembly-explode-bom-configuration, green 334a434be; failing since the 11-22 runs): live's flow 24 passes all steps; ours fails step 20 `{"config_row": "Large"}` and step 25 `{"config_row": "Default"}` with "config_row:Large is not shown", so steps 21 and 26 (menu "Switch to") fail too, and step 24's Suppress is never tested on Large (only Large's cell should be written). The assembly's Configuration panel rows (crates/assembly-ui/src/assembly_config.rs) have no `config_row:<name>` ui-script mark; the Part Studio's rows do (part-studio-ui config_panel.rs ~1784, UIS-CONFIG-ROW-MENU). The app's row menu itself works: asm ff55c3b19c, verified 11-22 with the pixel variant 24v-config-px (ASM-CONFIG-ROW-MENU). So this is P1, not P0: a maker's flow can't be checked end to end, but no maker step is shown to break. Fix: mark the assembly's rows as the Part Studio's; qa then re-scores flow 24 (steps 20-27, including Suppress writing only Large's cell).
+
 ## qa 11-29 10:0x: live's six assembly retakes (04820eba, qa-asm6) on green 098b93807: 1/6 scenarios, 47/77 states
 
 suites/uipasm6-1129. mistake-asm-import-step-ok-without-placing matches. The three import-step takes (insert-ok, fastened-top-to-spline-face-ok,
