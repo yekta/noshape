@@ -11926,9 +11926,9 @@ fn a_start_sketch_on_a_plane_feature() {
 #[test]
 fn the_depth_batch_starts_are_lives() {
     let starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
-    // spline-fillet-asm: live's evVolume 28328.628 (its 28329.612 was massproperties' nominal, ±0.08 %); within 0.1 mm³ only
-    // under SPLINE-FILLET-ASM-R2-END (docs/TICKETS.md: ours 28328.537); back to 1e-3 when fixed.
-    for (start, sketch, volume, tol) in [("ridge", "Sketch 1", 5520.0, 1e-3), ("up-to-next", "Sketch 2", 12000.0, 1e-3), ("pin-block-holes", "Sketch 3", 59287.611, 1e-3), ("spline-fillet-asm", "Sketch 1", 28328.628, 0.1)] {
+    // spline-fillet-asm: the exact solid's 28328.533 (live's faces to 5 digits, a_round_on_a_spline_edge_runs_on_along_its_
+    // tangents_as_live); live's evVolume read 28328.628, 3e-6 off it.
+    for (start, sketch, volume, tol) in [("ridge", "Sketch 1", 5520.0, 1e-3), ("up-to-next", "Sketch 2", 12000.0, 1e-3), ("pin-block-holes", "Sketch 3", 59287.611, 1e-3), ("spline-fillet-asm", "Sketch 1", 28328.533, 1e-3)] {
         let mut ctx = Ctx::new();
         let path = scratch(&format!("start-{start}.noshape"));
         noshape_ops::ui_parity::build_start(&mut ctx, &path, &starts[start]).unwrap();
@@ -12817,4 +12817,26 @@ fn a_rib_stops_at_every_selected_part() {
     // 8 mm × 2 mm by 36 mm across the pocket, less the boss's 8 mm × the r 3 circle's 2 mm wide strip, split at it.
     let strip = 8.0 * 2.0 * (8f64.sqrt() + 9.0 * (1.0f64 / 3.0).asin());
     assert!(ribs.len() == 2 && (ribs[0] - (128.0 - strip / 2.0)).abs() < 1e-3 && (ribs[1] - (448.0 - strip / 2.0)).abs() < 1e-3, "{parts}");
+}
+
+/// SPLINE-FILLET-ASM-R2-END (live 11-27, start spline-fillet-asm): the R2 round on the fit spline's top edge runs on past
+/// the spline's ends along its end tangents, as live's: its face 125.449 mm² and the top 1337.915 (an exact rolling ball
+/// over the spline's tangent lines gives 125.44899 and 1337.91536; OCCT's walk continued the spline's end span: 125.439,
+/// 1337.926).
+#[test]
+fn a_round_on_a_spline_edge_runs_on_along_its_tangents_as_live() {
+    let starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
+    let mut ctx = Ctx::new();
+    let path = scratch("start-spline-round.noshape");
+    noshape_ops::ui_parity::build_start(&mut ctx, &path, &starts["spline-fillet-asm"]).unwrap();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    let step = scratch("spline-round.step");
+    call(&mut ctx, "export_parts", json!({ "format": "STEP", "file": step.to_str().unwrap() }));
+    let back = noshape_kernel::read_step(&step, noshape_kernel::LengthUnit::Meter).expect("read STEP");
+    let part = back.iter().max_by(|a, b| a.shape.volume().unwrap().total_cmp(&b.shape.volume().unwrap())).unwrap();
+    let faces: Vec<(f64, glam::DVec3)> = part.shape.faces().iter().map(|f| (f.area().unwrap() * 1e6, f.centroid().unwrap() * 1e3)).collect();
+    let round = faces.iter().find(|(_, c)| c.x > 41.0 && c.z > 18.5 && c.z < 19.9).unwrap_or_else(|| panic!("{faces:?}")).0;
+    let top = faces.iter().find(|(_, c)| (c.z - 20.0).abs() < 1e-6).unwrap_or_else(|| panic!("{faces:?}")).0;
+    assert!((round - 125.449).abs() < 1e-3, "round {round}");
+    assert!((top - 1337.915).abs() < 1e-3, "top {top}");
 }

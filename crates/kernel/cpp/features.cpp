@@ -15,6 +15,7 @@
 #include <Precision.hxx>
 #include <ShapeFix_Edge.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
+#include <Geom_SurfaceOfLinearExtrusion.hxx>
 #include <ShapeUpgrade_ShapeDivideClosed.hxx>
 
 #include <BRepAdaptor_Surface.hxx>
@@ -9950,14 +9951,112 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_by_tools(const TopoDS_Shape
   }
 }
 
+// A non-rational B-spline curve run on past both ends along its end tangents by `len` (each line one Bezier span
+// whose speed is the end's: the curve's own parameters stay), or null.
+static occ::handle<Geom_BSplineCurve> tangent_extended(const occ::handle<Geom_BSplineCurve>& c, double len)
+{
+  if (c.IsNull() || c->IsRational() || c->IsPeriodic() || c->IsClosed())
+    return nullptr;
+  const int p = c->Degree(), n = c->NbPoles(), nk = c->NbKnots();
+  if (c->Multiplicity(1) != p + 1 || c->Multiplicity(nk) != p + 1)
+    return nullptr;
+  const double u0 = c->FirstParameter(), u1 = c->LastParameter();
+  gp_Pnt       a, b;
+  gp_Vec       da, db;
+  c->D1(u0, a, da);
+  c->D1(u1, b, db);
+  if (da.Magnitude() < 1e-12 || db.Magnitude() < 1e-12)
+    return nullptr;
+  NCollection_Array1<gp_Pnt> poles(1, n + 2 * p);
+  for (int i = 0; i < p; ++i)
+    poles(i + 1) = a.Translated(-da.Normalized() * len * double(p - i) / p);
+  for (int i = 1; i <= n; ++i)
+    poles(p + i) = c->Pole(i);
+  for (int i = 1; i <= p; ++i)
+    poles(p + n + i) = b.Translated(db.Normalized() * len * double(i) / p);
+  NCollection_Array1<double> knots(1, nk + 2);
+  NCollection_Array1<int>    mults(1, nk + 2);
+  knots(1)      = u0 - len / da.Magnitude();
+  mults(1)      = p + 1;
+  knots(nk + 2) = u1 + len / db.Magnitude();
+  mults(nk + 2) = p + 1;
+  for (int i = 1; i <= nk; ++i)
+  {
+    knots(i + 1) = c->Knot(i);
+    mults(i + 1) = i == 1 || i == nk ? p : c->Multiplicity(i);
+  }
+  return new Geom_BSplineCurve(poles, knots, mults, p);
+}
+
+// A copy of a shape whose extrusions of B-spline curves run on along their curves' end tangents, and those curves.
+struct ExtendedSupports
+{
+  TopoDS_Shape                                                                         copy;
+  HHist                                                                                hist;
+  std::vector<std::pair<occ::handle<Geom_SurfaceOfLinearExtrusion>, occ::handle<Geom_Curve>>> swapped;
+  // Each surface's own curve back (the blend done).
+  void restore() const
+  {
+    for (const auto& [x, c] : swapped)
+      x->SetBasisCurve(c);
+  }
+};
+
+// The copy of `s` whose faces beside `es` that extrude a B-spline run on by `len` past its ends (live, spline-fillet-asm:
+// an R2 round on a fit spline's top edge ends where the spline's tangent line puts it, its face and the top's areas an
+// exact rolling ball's; OCCT's walk past the face's end continues the curve's end span instead, the end 6 um off and
+// the round 0.010 mm2 short). False when there are none.
+static bool extend_supports(const TopoDS_Shape& s, const std::vector<TopoDS_Shape>& es, double len, ExtendedSupports& out)
+{
+  ShapeAncMap ef;
+  TopExp::MapShapesAndUniqueAncestors(s, TopAbs_EDGE, TopAbs_FACE, ef);
+  auto basis = [](const TopoDS_Face& f) -> occ::handle<Geom_BSplineCurve> {
+    TopLoc_Location l;
+    const auto      x = occ::down_cast<Geom_SurfaceOfLinearExtrusion>(BRep_Tool::Surface(f, l));
+    return x.IsNull() ? nullptr : occ::down_cast<Geom_BSplineCurve>(x->BasisCurve());
+  };
+  std::vector<TopoDS_Face> faces;
+  for (const TopoDS_Shape& e : es)
+    if (const int i = ef.FindIndex(e); i > 0)
+      for (ShapeList::Iterator it(ef(i)); it.More(); it.Next())
+        if (!tangent_extended(basis(TopoDS::Face(it.Value())), len).IsNull())
+          faces.push_back(TopoDS::Face(it.Value()));
+  if (faces.empty())
+    return false;
+  BRepBuilderAPI_Copy cp(s, true, false);
+  out.copy = cp.Shape();
+  out.hist = history_of({s}, cp);
+  for (const TopoDS_Face& f : faces)
+  {
+    TopLoc_Location l;
+    const auto      x = occ::down_cast<Geom_SurfaceOfLinearExtrusion>(BRep_Tool::Surface(TopoDS::Face(cp.ModifiedShape(f)), l));
+    if (x.IsNull() || std::any_of(out.swapped.begin(), out.swapped.end(), [&](const auto& w) { return w.first == x; }))
+      continue;
+    out.swapped.emplace_back(x, x->BasisCurve());
+    x->SetBasisCurve(tangent_extended(occ::down_cast<Geom_BSplineCurve>(x->BasisCurve()), len));
+  }
+  return true;
+}
+
 // BRepFilletAPI_MakeFillet on `es` (radii `rs`) of the input scaled by `sc`.
 static BlendBuild fillet_build(const Scaled& sc, const std::vector<TopoDS_Edge>& es,
                                const std::vector<double>& rs)
 {
   return [&sc, &es, &rs](double scale, TopoDS_Shape& out, HHist& h) {
+    std::vector<TopoDS_Shape> images;
+    double                    rmax = 0;
+    for (size_t i = 0; i < es.size(); ++i)
+    {
+      images.push_back(sc.image(es[i]));
+      rmax = std::max(rmax, rs[i] * scale * sc.factor);
+    }
+    ExtendedSupports ext;
+    const bool       extended = extend_supports(sc.shape, images, 10 * rmax, ext);
+    const TopoDS_Shape& base  = extended ? ext.copy : sc.shape;
+    auto img = [&](const TopoDS_Shape& e) { const TopoDS_Shape x = sc.image(e); return extended ? ext.hist->Modified(x).First() : x; };
     auto build = [&](BRepFilletAPI_MakeFillet& mk) {
       for (size_t i = 0; i < es.size(); ++i)
-        mk.Add(rs[i] * scale * sc.factor, TopoDS::Edge(sc.image(es[i])));
+        mk.Add(rs[i] * scale * sc.factor, TopoDS::Edge(img(es[i])));
       return build_fillet_bounded(mk);
     };
     // One lone edge's blend in several faces (ChFi3d's walk restarted part way at its default tolerances: the
@@ -9978,17 +10077,20 @@ static BlendBuild fillet_build(const Scaled& sc, const std::vector<TopoDS_Edge>&
         if (!lone(e))
           continue;
         int n = 0;
-        for (const TopoDS_Shape& f : mk.Generated(sc.image(e)))
+        for (const TopoDS_Shape& f : mk.Generated(img(e)))
           n += f.ShapeType() == TopAbs_FACE;
         if (n > 1)
           return true;
       }
       return false;
     };
-    BRepFilletAPI_MakeFillet mk0(sc.shape);
+    BRepFilletAPI_MakeFillet mk0(base);
     if (!build(mk0))
+    {
+      ext.restore();
       return false;
-    BRepFilletAPI_MakeFillet  mk1(sc.shape);
+    }
+    BRepFilletAPI_MakeFillet  mk1(base);
     BRepFilletAPI_MakeFillet* mkp = &mk0;
     if (split(mk0))
     {
@@ -9998,7 +10100,8 @@ static BlendBuild fillet_build(const Scaled& sc, const std::vector<TopoDS_Edge>&
     }
     BRepFilletAPI_MakeFillet& mk = *mkp;
     out = mk.Shape();
-    h   = history_of({sc.shape}, mk);
+    h   = extended ? compose(sc.shape, ext.hist, history_of({base}, mk)) : history_of({sc.shape}, mk);
+    ext.restore();
     // OCCT's patch where the loop runs over smaller corner fillets -> Parasolid's.
     HHist corners;
     out = exact_vertex_blends(out, corners);

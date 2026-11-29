@@ -12,21 +12,24 @@ NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
    selected features."; OCCT leaves NO edge there: faces share 2 vertices, midpoint on both). T1s in kernel_robustness;
    model 683/0; Mac release parity: no feature-pattern change. TICKETS row [x] in it. After land: rm core-fpb +
    vibex7 ~/agents/core-fpb. core-cpx LANDED 29c118a7 (removed).
- WORK (11-29 10:4x, worktree core-sfa from b74ae38f):
-  (1) THICKEN-SINGULARITIES-SLOW: LANDING 10:4x (land-sfa.log): has_fading_crease() (crease sharp at some samples,
-   tangent at others) skips the GeomAbs_Intersection join for the simple thicken. Singularities Thicken - Successful
-   367 ms dev (was 12.4 s), valid 11/25/16 at 30491.1 (was 12/28/18 30413.5; live 10/24/16 31142.6). T1 kernel
-   core::a_sheet_whose_crease_fades_out_thickens. Mac kernel 623/0. STEP-EXPORT-FACE-APPEARANCE row ticked in it.
-  (2) SPLINE-FILLET-ASM-R2-END: exact rolling ball (core-scratch/sfa/an.py) with the spline run on along its TANGENT past
-   the ends, trimmed by the end faces = live's faces to 5 digits (fillet 125.449, top 1337.915); exact volume 28328.533,
-   live's evVolume 28328.628 is 0.095 off; ours 28328.537. Our end = OCCT's polynomial continuation (x 36.882307 exact
-   match) vs tangent 36.875900. Prototype in core-sfa features.cpp: extend_supports()/tangent_extended() (copy, swap
-   the extrusion's basis curve for a tangent-extended one, fillet, restore). Then e2e expectation -> exact value
-   (independent check, DECISIONS 11-27) and per-face checks; Mac kernel tests + full parity A/B before land.
-  (2) fillet code saved: core-scratch/sfa/feat.diff (hunks 1,4-6 = fillet; 2-3 = thicken, landed) + e2e.full.rs.
- DRIVEN-PATTERN-SWEEP (P1): capture IN (live/core/sweep-offsquare-1129.json): at mm scale live fails every case
-   (SWEEP_SELF_INT); x10/x25.4 OK, keeps the profile's 19.78 deg off-square to the end; live's fit-spline start tangent
-   (-.0361,.4274,.9033) gives 19.78, ours 21.7. Earlier: FINDING 09:3x: our Routing curve IS live's: centripetal + natural ends reproduce
+ WORK (11-29 11:0x, worktree core-sfa on a4bf0762, UNCOMMITTED: fillet + fit spline):
+  (1) THICKEN-SINGULARITIES-SLOW QUEUED a4bf0762 (re-landed 10:5x after a handoff rebase conflict; land-sfa2.log).
+   T1 core::a_sheet_whose_crease_fades_out_thickens; Mac kernel 623/0; STEP-EXPORT-FACE-APPEARANCE row ticked in it.
+  (2) SPLINE-FILLET-ASM-R2-END: extend_supports()/tangent_extended() in features.cpp (fillet on a copy whose
+   extrusions of B-splines run on along their end tangents, curves restored after). vibex9 kernel 629/0, model 681/0,
+   e2e a_round_on_a_spline_edge_runs_on_along_its_tangents_as_live + depth batch (28328.533, 1e-3) pass; Mac kernel
+   623/0. Mac release A/B: new = core-full-new.sum (base b74ae38f+thicken), base = core-full-base.sum (75bc07a5,
+   running 11:0x). Diff with the sed normalisation; no fillet regressions -> commit + land. TICKETS row [x] written.
+  (3) FIT SPLINE (found via DRIVEN-PATTERN-SWEEP): live's Fit spline through vertices, no end directions = centripetal
+   + natural ends (5-pt 3D: L 2.66825, both tangents 4 digits); ours used OCCT's interpolation (2.87926). curves.rs
+   fit_spline open case -> fit_spline_edge(&pts, None, None); T1 engine::a_fit_spline_without_end_directions_is_
+   centripetal_with_natural_ends (scipy: 58.013532 mm, 58.7913 deg). Needs model full + Mac A/B vs fillet-new, own commit.
+ DRIVEN-PATTERN-SWEEP (P1): re-take IN (live/core/sweep-offsquare2-1129.json; the first had the circle 1 mm off):
+   live keeps the off-square angle (caps 19.78 deg to both tangents). Our sweep along live's spline is exact
+   (V = A*L*cos): plane r.0254 0.0050888 vs live 0.0051935 (+2.06 %), square 0.0054081 (= A*L) vs 0.0054881 (+1.48 %,
+   > A*L: impossible for an exact sweep); x10 +0.17 %, x25.4 +0.09 %: live's approximation error, shrinking with size.
+   So the corpus's 0.0799 vs 0.07545 (25 um tube) = Parasolid's approximation; propose closing as live's shortcoming
+   (lead). Earlier: FINDING 09:3x: our Routing curve IS live's: centripetal + natural ends reproduce
    live's TIGHT box exactly (z 0..2.0215, x 1.27008, y 1.270056; live.jsonl's index-8 box is the loose control-point
    box; Sweep row tight). 40.0318 vs 40.04 = length measure only. Note refs points[60] = helix END (id JKE, z 1.524).
    So the gap is the Sweep (trimEnds true, profile Sketch 4 on Plane 1 LINE_ANGLE 45 deg): profile normal
