@@ -213,6 +213,9 @@ impl Sketch {
         let arc1 = self.add_arc_between(c1, b1, a1)?;
         let top = self.add_line_between(a1, a0)?;
         let arc0 = self.add_arc_between(c0, a0, b0)?;
+        // Live stores a slot's caps clockwise (sketch-slot-typed-width: the start cap from its right side to its left).
+        self.set_clockwise(arc0, true);
+        self.set_clockwise(arc1, true);
         let axis = self.add_line_between(c0, c1)?;
         self.set_construction(axis, true)?;
         let mut out = ShapeIds {
@@ -340,9 +343,11 @@ impl Sketch {
                 let (eb, ea) = (self.add_point(p1 - n), self.add_point(p1 + n));
                 let (la, lb) = (self.add_point(p0 + n), self.add_point(p1 + n));
                 let (ra, rb) = (self.add_point(p0 - n), self.add_point(p1 - n));
-                // Caps run CCW: the start cap from the left side round the back.
+                // Caps run CCW: the start cap from the left side round the back (stored clockwise, as live).
                 let start_cap = self.add_arc_between(c0, sa, sb)?;
                 let end_cap = self.add_arc_between(c1, eb, ea)?;
+                self.set_clockwise(start_cap, true);
+                self.set_clockwise(end_cap, true);
                 let left = self.add_line_between(la, lb)?;
                 let right = self.add_line_between(ra, rb)?;
                 out.points = vec![c0, c1, sa, sb, eb, ea, la, lb, ra, rb];
@@ -376,6 +381,8 @@ impl Sketch {
                 // Caps run CCW round their centres, bulging away from the arc.
                 let cap_s = self.add_arc_between(c0, cis, cos)?;
                 let cap_e = self.add_arc_between(c1, coe, cie)?;
+                self.set_clockwise(cap_s, true);
+                self.set_clockwise(cap_e, true);
                 out.points = vec![c0, c1, oc, ic, os, is, oe, ie, cos, cis, coe, cie];
                 out.curves = vec![outer, cap_e, inner, cap_s];
                 for (a, b) in [(c0, start), (c1, end), (cos, os), (cis, is), (coe, oe), (cie, ie)] {
@@ -416,6 +423,8 @@ impl Sketch {
                 let (eb, ea) = (self.add_point(p1 - n1), self.add_point(p1 + n1));
                 let start_cap = self.add_arc_between(c0, sa, sb)?;
                 let end_cap = self.add_arc_between(c1, eb, ea)?;
+                self.set_clockwise(start_cap, true);
+                self.set_clockwise(end_cap, true);
                 out.points.extend([c0, c1, sa, sb, eb, ea]);
                 out.curves = vec![right, end_cap, left, start_cap];
                 for (a, b) in [(c0, start), (c1, end), (sa, la), (sb, ra), (eb, rb), (ea, lb)] {

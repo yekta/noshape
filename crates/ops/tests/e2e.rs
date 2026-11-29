@@ -258,11 +258,12 @@ fn sketch_extrude_fillet_pattern_export_render() {
     let kinds: Vec<&str> = st["constraints"].as_array().unwrap().iter().map(|c| c["type"].as_str().unwrap()).collect();
     assert_eq!(kinds, ["Perpendicular", "Parallel", "Parallel", "Horizontal", "Coincident"], "{kinds:?}");
     // Ø10 by a diameter dimension; the bottom line 50 mm via an expression.
-    let d = call(&mut ctx, "sketch_dimension", json!({ "sketch": sketch, "kind": "diameter", "entities": [circle_id], "value": "10 mm" }));
-    assert!(d["dimension"].as_str().unwrap().starts_with("dim:"));
+    // The length first: a sketch's first dimension scales it (live skdim18), here ×1; the diameter then scales nothing.
     let bottom = rect["created"].as_array().unwrap().iter().find(|e| e["type"] == "line" && num(&e["start"][1]) < -14.0 && num(&e["end"][1]) < -14.0).unwrap()["id"].as_str().unwrap().to_string();
     // (Sent in quotes, as agents do: the expression; MCP-QUOTED-VALUE.)
     call(&mut ctx, "sketch_dimension", json!({ "sketch": sketch, "kind": "length", "entities": [bottom], "value": "\"2 * 25 mm\"" }));
+    let d = call(&mut ctx, "sketch_dimension", json!({ "sketch": sketch, "kind": "diameter", "entities": [circle_id], "value": "10 mm" }));
+    assert!(d["dimension"].as_str().unwrap().starts_with("dim:"));
     let st = call(&mut ctx, "sketch_get", json!({ "sketch": sketch }));
     assert!(st["constraints"].as_array().unwrap().iter().any(|c| c["type"] == "Length" && c["value"] == "50"), "{st}");
     let regions = st["regions"].as_array().unwrap();

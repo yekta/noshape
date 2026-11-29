@@ -189,14 +189,16 @@ fn rim_z(ev: &EvalCtx, bi: usize, ei: usize, at: DVec3) -> Option<DVec3> {
 
 /// The X of a connector on a curved edge's point at parameter `u`: away from the centre of curvature (live
 /// asm-spline-fastened-block-to-spline-edge-ok and -fillet-edge-ok: +x at the spline's tip, whichever way the edge runs),
-/// the binormal (its plane's normal) where it doesn't bend there (fastened-top-to-spline-face: a natural spline's end +z).
-/// None on a line, which keeps the world X.
+/// the binormal (its plane's normal) at its ends and where it doesn't bend (fastened-top-to-spline-face: the imported
+/// spline's end +z, though it bends a little there). None on a line, which keeps the world X.
 pub fn edge_x(e: &k::Shape, info: &k::EdgeInfo, u: f64) -> Option<DVec3> {
     let bend = |u: f64| {
         let [_, d1, d2, _] = e.derivatives_at(u).ok()?;
         (d1.cross(d2).length() > 1e-6 * d1.length().powi(3)).then_some((d1, d2))
     };
-    if let Some((d1, d2)) = bend(u) {
+    let tol = 1e-6 * (info.last_param - info.first_param).abs();
+    let at_end = (u - info.first_param).abs() <= tol || (info.last_param - u).abs() <= tol;
+    if !at_end && let Some((d1, d2)) = bend(u) {
         return Some(d1 * (d1.dot(d2) / d1.length_squared()) - d2);
     }
     [0.5, 0.25, 0.75].iter().find_map(|f| {

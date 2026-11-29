@@ -112,6 +112,35 @@ fn length_edit_moves_both_ends_equally() {
     }
 }
 
+/// Live sketch-slot-typed-width, -on-rectangle-edge, -on-arc, -on-spline: a slot's caps are stored clockwise, the
+/// start cap from the centerline's right side (as drawn) to its left.
+#[test]
+fn slot_caps_are_stored_clockwise_from_the_right_side() {
+    for k in 0..3 {
+        let mut sk = Sketch::new();
+        let (s, dir) = match k {
+            0 => (sk.straight_slot(v(0.0, 0.0), v(30.0, 0.0), 20.0).unwrap(), v(1.0, 0.0)),
+            1 => {
+                let l = sk.add_line(v(0.0, 0.0), v(30.0, 0.0));
+                (sk.slot_around(l, 20.0).unwrap(), v(1.0, 0.0))
+            }
+            _ => {
+                let sp = sk.add_fit_spline(&[v(0.0, 0.0), v(30.0, 20.0), v(60.0, 0.0)]).unwrap();
+                (sk.slot_around(sp, 20.0).unwrap(), sk.curve(sp).unwrap().tangent(sk.curve(sp).unwrap().domain().0).normalize())
+            }
+        };
+        let caps: Vec<EntityId> = s.curves.iter().copied().filter(|c| sk.kind(*c) == Some(EntityKind::Arc)).collect();
+        assert_eq!(caps.len(), 2, "{k}");
+        assert!(caps.iter().all(|c| sk.entity(*c).unwrap().clockwise), "{k}");
+        let start_cap = caps.iter().find_map(|c| match sk.entity(*c).unwrap().geometry {
+            Geometry::Arc { center, end, .. } if sk.point(center).unwrap().length() < 1e-9 => Some(sk.point(end).unwrap()),
+            _ => None,
+        });
+        let from = start_cap.expect("a cap on the start");
+        assert!(dir.perp_dot(from) < -9.0, "{k}: from {from}, the right of {dir}");
+    }
+}
+
 #[test]
 fn slot_around_line_and_arc() {
     let mut sk = Sketch::new();

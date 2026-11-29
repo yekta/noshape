@@ -5595,6 +5595,9 @@ impl SketchEditor {
                 EditOutcome::redraw()
             }
             Some(DragState::Geometry { handle, .. }) => {
+                // A loose spline keeps its end derivatives through the drop too (live drag16-sk-spline-end s14: its end
+                // let go level with the Origin, HORIZONTAL added, the derivatives as drawn).
+                let spline_ends = data.sketch.loose_fit_spline_ends(handle);
                 // A point the drag couldn't move takes nothing from where the pointer let go (live drag16-sk-arc-center:
                 // a semicircle's centre held on its ends' midpoint, dragged off the axis: no HORIZONTAL added).
                 let stuck = |id: EntityId| drag_origin.as_ref().and_then(|o| o.point(id)).zip(data.sketch.point(id)).is_some_and(|(a, b)| a.distance(b) < self.world_per_px * 0.5);
@@ -5634,6 +5637,9 @@ impl SketchEditor {
                 self.drag_external = None;
                 if self.solve_on_drop {
                     data.sketch.solve();
+                }
+                for (s, (a, b)) in spline_ends {
+                    let _ = data.sketch.set_fit_spline_end_derivatives(s, a, b);
                 }
                 EditOutcome::changed()
             }
@@ -15368,7 +15374,8 @@ mod tests {
     }
 
     /// Live drag16-sk-spline-end s14-15: a spline drawn with the tool through (0, 10) (plumb over the Origin), (15, 20),
-    /// (30, 10), its end dragged to (40, 0): its end derivatives stay exactly as drawn.
+    /// (30, 10), its end dragged to (40, 0), let go just off level with the Origin: it lands on that level with a
+    /// HORIZONTAL, its end derivatives exactly as drawn.
     #[test]
     fn a_drawn_spline_keeps_its_end_derivatives_through_an_end_drag() {
         let mm = |x: f64, y: f64| v(x, y) * 1e-3;
@@ -15380,10 +15387,11 @@ mod tests {
         let s = d.sketch.entities().find(|e| e.kind() == EntityKind::FitSpline).map(|e| e.id).expect("the spline");
         let before = d.sketch.fit_spline_end_derivatives(s).unwrap();
         ed.set_tool(Tool::Select);
-        drag(&mut ed, &mut d, mm(30.0, 10.0), mm(40.0, 0.0));
+        drag(&mut ed, &mut d, mm(30.0, 10.0), mm(40.0, 0.0) + v(0.0, PX * 2.0));
         let after = d.sketch.fit_spline_end_derivatives(s).unwrap();
         let ks = d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>();
-        assert!(d.sketch.endpoints(s).and_then(|(_, e)| d.sketch.point(e)).is_some_and(|p| p.distance(mm(40.0, 0.0)) < 1e-6), "the end on the pointer: {ks:?}");
+        let end = d.sketch.endpoints(s).and_then(|(_, e)| d.sketch.point(e)).unwrap();
+        assert!(end.distance(mm(40.0, 0.0)) < 1e-9 && ks.iter().any(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. })), "level with the Origin: {end} {ks:?}");
         assert!(after.0.distance(before.0) < 1e-9 && after.1.distance(before.1) < 1e-9, "{before:?} -> {after:?}, {ks:?}");
     }
 

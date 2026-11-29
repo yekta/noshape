@@ -2053,6 +2053,12 @@ impl Sketch {
         report
     }
 
+    /// The end derivatives of the fit splines whose handles nothing but the spline holds, to put back with
+    /// [`Self::set_fit_spline_end_derivatives`] after an edit that moves their points (a drag's drop).
+    pub fn loose_fit_spline_ends(&self, dragged: DragHandle) -> Vec<(EntityId, (DVec2, DVec2))> {
+        self.loose_spline_ends(&[(dragged, DVec2::ZERO)])
+    }
+
     /// The end derivatives of the fit splines whose handles nothing but the spline holds, the drag not taking them:
     /// a drag keeps them, the handles placed for them (live drag16-sk-spline-end, -spline-point; sketch-drag-1125:
     /// "stored end derivatives unchanged, handles recomputed").

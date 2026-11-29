@@ -2684,6 +2684,34 @@ fn spline_face_inferences_are_its_edges_points() {
     }
 }
 
+/// Live asm-import-step-fastened-top-to-spline-face-ok s17 (slider-fillet-1128: Part 1 POINT at (40, 30, 0), x (0, 0, 1)):
+/// the imported spline bends at its end, and that end's connector still takes X along the curve's plane normal, +z, not
+/// away from its bend.
+#[test]
+fn a_bent_spline_end_connector_takes_x_along_the_plane_normal() {
+    use super::eval::inference_candidates;
+    let mut sk = noshape_sketch::Sketch::new();
+    let spline = sk.add_fit_spline(&[DVec2::new(0.04, 0.0), DVec2::new(0.052, 0.015), DVec2::new(0.04, 0.03)]).unwrap();
+    sk.set_fit_spline_end_derivatives(spline, DVec2::new(0.03, 0.03), DVec2::new(-0.03, 0.03)).unwrap();
+    let (a, b) = sk.endpoints(spline).unwrap();
+    let (c, d) = (sk.add_point(DVec2::new(0.0, 0.03)), sk.add_point(DVec2::ZERO));
+    for (p, q) in [(b, c), (c, d), (d, a)] {
+        sk.add_line_between(p, q).unwrap();
+    }
+    let f = doc_with(vec![extruded_studio(sk, "20 mm", true)]);
+    let mut ev = AssemblyEvaluator::new();
+    let (part, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let b = &r.context.bodies[0];
+    let bottom = (0..b.edges.len())
+        .find(|&i| b.shape.sub_shape(noshape_kernel::ShapeType::Edge, i).ok().and_then(|e| e.edge_info().ok()).is_some_and(|n| !matches!(n.curve, noshape_kernel::Curve::Line { .. }) && n.start.z.abs() < 1e-9 && n.end.z.abs() < 1e-9))
+        .map(|i| Reference::Edge((*b.edges[i]).clone()))
+        .expect("the spline's bottom edge");
+    let ends = inference_candidates(&r.context, Some(&part), &bottom, &UnitPrefs::default());
+    let show = || ends.iter().map(|p| (p.frame.origin * 1e3, p.frame.z(), p.frame.x())).collect::<Vec<_>>();
+    let end = ends.iter().find(|p| p.frame.origin.distance(DVec3::new(0.04, 0.03, 0.0)) < 1e-7).unwrap_or_else(|| panic!("{:#?}", show()));
+    assert!(end.frame.x().dot(DVec3::Z) > 1.0 - 1e-6, "{:#?}", show());
+}
+
 #[test]
 fn mate_reset_and_apply_limit_position() {
     let f = doc_with(vec![block_studio()]);
