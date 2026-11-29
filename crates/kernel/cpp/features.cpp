@@ -10876,12 +10876,18 @@ static bool fillet_square_corner(const TopoDS_Shape& s, const TopoDS_Edge& e, do
   }
   if (t1.IsNull() || t2.IsNull() || arc[0].IsNull() || arc[1].IsNull())
     return no(18);
-  // The fillet face's vertices, by position.
+  // The fillet face's vertices, by position: the nearest (a corner edge shorter than the search distance, a 0.05 mm
+  // plate's, has both ends' vertices within it).
   auto vertex_at = [&](const gp_Pnt& p) {
+    TopoDS_Vertex best;
+    double        nearest = 1000 * tol;
     for (TopExp_Explorer x(blend, TopAbs_VERTEX); x.More(); x.Next())
-      if (BRep_Tool::Pnt(TopoDS::Vertex(x.Current())).Distance(p) < 1000 * tol)
-        return TopoDS::Vertex(x.Current());
-    return TopoDS_Vertex();
+      if (const double dist = BRep_Tool::Pnt(TopoDS::Vertex(x.Current())).Distance(p); dist < nearest)
+      {
+        nearest = dist;
+        best    = TopoDS::Vertex(x.Current());
+      }
+    return best;
   };
   TopoDS_Edge na[2], nb[2];
   for (int i = 0; i < 2; ++i)

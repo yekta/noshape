@@ -513,6 +513,26 @@ fn a_square_corner_fillet_built_directly() {
     assert!(generated.iter().any(|(k, _)| *k == ShapeType::Face), "{generated:?}");
 }
 
+/// The direct square corner of an edge shorter than a tenth of a millimetre (a 0.05 mm plate's corner, a 0.05 mm
+/// pad's on a block) is a valid solid with the exact volume (it came out an invalid part, its two ends' tangent
+/// vertices taken for each other).
+#[test]
+fn a_square_corner_fillet_of_a_short_edge_is_valid() {
+    setup();
+    let h = 0.05;
+    let cut = (1.0 - std::f64::consts::FRAC_PI_4) * 9.0 * h;
+    let plate = bx([0.0; 3], [20.0, 20.0, h]);
+    let pad = fuse(&bx([0.0; 3], [20.0, 20.0, 10.0]), &bx([5.0, 5.0, 10.0], [15.0, 15.0, 10.0 + h])).unwrap().shape;
+    for (what, s, x, want, faces) in [("plate", plate, 20.0, 20.0 * 20.0 * h - cut, 7), ("pad", pad, 15.0, 4000.0 + 100.0 * h - cut, 12)] {
+        let edge = edges_where(&s, |i| (i.start.x - x * MM).abs() < 1e-9 && (i.end.x - x * MM).abs() < 1e-9 && (i.start.y - x * MM).abs() < 1e-9 && (i.end.y - x * MM).abs() < 1e-9);
+        assert_eq!(edge.len(), 1, "{what}");
+        let r = fillet_checked(&s, &edge, &[3.0 * MM]).unwrap().shape;
+        assert!(r.is_valid() && r.count(ShapeType::Solid) == 1, "{what}: an invalid part");
+        assert!((vol_mm3(&r) - want).abs() < 1e-6, "{what}: {} vs {want}", vol_mm3(&r));
+        assert_eq!(r.faces().len(), faces, "{what}");
+    }
+}
+
 
 /// noshape's own blends (crates/brep blend.rs) against OCCT's on whole loops of a plate's top: a hole's rim
 /// (convex), a boss's top rim (convex) and its base (concave), filleted and chamfered: the same faces, edges,
