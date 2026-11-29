@@ -1,0 +1,184 @@
+{
+ "name": "feat20-moveface-arrow-drag-then-type",
+ "about": "block: Move face Offset of the top face, the arrow dragged up 6 mm (Distance not round?), 3 typed, the arrow dragged again from (20,15,15) up 4 mm (from 3?), \u2713. Live: drag -> 11 mm, typed 3, drag -> 7.1 mm (continues from the typed value).",
+ "area": "part-studio",
+ "source": "live batch 20 (lead 11-29: the next feature dialogs makers use)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Move face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     17
+    ]
+   },
+   "to": {
+    "world": [
+     20,
+     15,
+     23
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "up6-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "up6"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "3"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     15
+    ]
+   },
+   "to": {
+    "world": [
+     20,
+     15,
+     19
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "up4-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "up4"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

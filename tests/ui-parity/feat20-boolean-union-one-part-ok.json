@@ -1,0 +1,85 @@
+{
+ "name": "feat20-boolean-union-one-part-ok",
+ "about": "overlap: Boolean Union of Part 1 alone: \u2713 clicked (disabled? in error?), the row hovered (wording). Live: \u2713 with one part commits Boolean 1 in error; no wording.",
+ "area": "part-studio",
+ "source": "live batch 20 (lead 11-29: the next feature dialogs makers use)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "p1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ok-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Boolean 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "row-hover"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}
