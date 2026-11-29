@@ -887,7 +887,7 @@ def click_placed_readouts(a, b, pixel):
     mm, [`pixel_on_plane`]): live's camera after Sketch on a plane sits at a
     sub-pixel offset of its own, so the same pixel lands up to a pixel away in the model. Within one screen pixel on
     the sketch plane per click (live's camera at that step; the larger axis where the plane is seen at a slant),
-    doubled for a measure between two clicks (all of these: lengths, distances, a diameter; an angle by the turn
+    doubled for a measure between two clicks (lengths, distances; a diameter twice that; an angle by the turn
     that gives its two shortest lines), ours reads as live's; a
     whole-mm value on either side (snapped or typed) stays exact (README "Comparison", lead 11-15, 11-16)."""
     ra = ((a or {}).get("measure") or {}).get("readout")
@@ -906,8 +906,12 @@ def click_placed_readouts(a, b, pixel):
             u, w = float(x.get("value")), float(y.get("value"))
         except (TypeError, ValueError):
             continue
-        free = all(abs(v - round(v)) > 0.0005 for v in (u, w))
-        within = 2 * pixel if x.get("units") == "mm" else turn
+        # (An angle between clicked lines may land whole on one side: live's normal view puts (20, 20) at (20.2393,
+        # 20.2393), 45.000; skdim18-matrix-angle.)
+        whole = [abs(v - round(v)) <= 0.0005 for v in (u, w)]
+        free = not any(whole) if x.get("units") == "mm" else not all(whole)
+        # (A diameter is two radii: twice a measure between two clicks; skdim18-matrix-circle-alone 11.565 / 12.116.)
+        within = (4 if x.get("name") == "Diameter" else 2) * pixel if x.get("units") == "mm" else turn
         if free and within and abs(u - w) <= within:
             y["value"] = x.get("value")
 
@@ -932,6 +936,9 @@ def click_placed_points(a, b, pixel):
         pa, pb = (x or {}).get("points"), (y or {}).get("points")
         if not (isinstance(pa, list) and isinstance(pb, list) and len(pa) == len(pb)):
             continue
+        # A circle's radius between two clicks, as a measure between them (skdim18-matrix-circle-alone: 5.7827 / 6.058).
+        if free(x.get("radius")) and free(y.get("radius")) and abs(x["radius"] - y["radius"]) <= 2 * pixel:
+            y["radius"] = x["radius"]
         ours = [list(q) if isinstance(q, list) else q for q in pb]
         for p, q in zip(pa, pb):
             if isinstance(p, list) and isinstance(q, list):
