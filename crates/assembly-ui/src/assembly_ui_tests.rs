@@ -1414,6 +1414,16 @@ fn assembly_mass_properties_dont_hold_up_the_frame(cx: &mut TestAppContext) {
     cx.update(|cx| assert!(view.read(cx).ui.mass_job.as_ref().is_some_and(|j| j.value.is_none()), "worked out in the frame"));
     draw(cx, window);
     cx.update(|cx| assert!(view.read(cx).ui.mass_job.as_ref().and_then(|j| j.value.clone()).and_then(|(m, _)| m).is_some(), "the values arrived"));
+    // The suite reads it as live's recorder (mass-properties-asm-two-instances): its 21 fields, the instances, the values.
+    draw(cx, window);
+    let state = cx.update(|cx| view.read(cx).ui_state(cx));
+    let d = state["dialog"].clone();
+    // Its Instances field takes picks without the keyboard (live: focus none).
+    assert_ne!(state["focus"]["label"], "Instances to measure", "{}", state["focus"]);
+    assert_eq!((d["title"].as_str(), d["tabs"][0]["selected"].as_bool(), d["fields"].as_array().map(Vec::len)), (Some("Mass and section properties"), Some(true), Some(21)), "{d}");
+    assert_eq!((d["fields"][0]["label"].as_str(), d["fields"][0]["items"].clone()), (Some("Instances to measure"), serde_json::json!(["Part 1 <1>"])), "{d}");
+    assert!(d["fields"][5]["label"] == "Volume" && d["fields"][5]["text"].as_str().is_some_and(|t| t.ends_with('³')), "{d}");
+    assert_eq!((d["fields"][3]["label"].as_str(), d["fields"][3]["state"].as_str(), d["ok"].as_str()), (Some("Mass"), Some("disabled"), Some("disabled")), "{d}");
 }
 
 /// Live asm-menu-switch-to-part-studio: an instance's Switch to Part Studio opens that Part Studio with its part

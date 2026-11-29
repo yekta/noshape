@@ -10,6 +10,7 @@
 
 use super::*;
 use gpui_kit::component::input::InputEvent;
+use serde_json::json;
 use noshape_model::assembly::analysis::{AssemblyMass, PartOverrides, assembly_mass_properties, face_section_properties};
 use noshape_model::assembly::eval::InstancePath;
 
@@ -27,6 +28,9 @@ pub type AsmMassValue = (Option<AssemblyMass>, Option<noshape_model::regen::meas
 // Shared with the Part Studio's Mass properties (noshape-app-core).
 pub use crate::properties_dialog::{mass_number as number, mass_unit};
 
+/// The warning bubble's text while a measured part has no material (live part-studio/82).
+pub const NO_MATERIAL: &str = "One or more parts do not have a material defined.";
+
 /// Mass properties dialog state.
 pub struct AsmMassUi {
     /// Face tab (else Part).
@@ -39,6 +43,8 @@ pub struct AsmMassUi {
     pub reference: Option<MateConnectorRef>,
     /// The "material not defined" warning was dismissed.
     pub warning_closed: bool,
+    /// That warning is shown (set as the dialog is drawn): the page's message.
+    pub warning_shown: bool,
     /// The assembly's Mass ☑ Override (top-level row) and its field.
     pub override_on: bool,
     pub override_input: Entity<InputState>,
@@ -95,7 +101,7 @@ impl AssemblyView {
                     cx.notify();
                 }
             });
-            self.ui.mass = Some(AsmMassUi { faces: false, face_picks: Vec::new(), connector_active: false, reference: None, warning_closed: false, override_on: stored.is_some(), override_input, _override_sub: sub, variance: false });
+            self.ui.mass = Some(AsmMassUi { faces: false, face_picks: Vec::new(), connector_active: false, reference: None, warning_closed: false, warning_shown: false, override_on: stored.is_some(), override_input, _override_sub: sub, variance: false });
         }
         cx.notify();
     }
@@ -312,6 +318,13 @@ impl AssemblyView {
         };
         // Live 737: a grey letter (14 px) with the axis-coloured arrow.
         let axis = |l: &'static str, c: u32, glyph: &'static str| h_flex().w(px(30.)).pl(px(5.)).gap(px(1.)).child(div().text_size(px(14.)).text_color(rgb(0x999999)).child(l)).child(div().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(rgb(c)).child(glyph));
+        let reference_names: Vec<String> = reference.iter().map(|r| format!("Mate connector of {}", self.result.node(&std::iter::once(r.instance).chain(r.path.iter().copied()).collect::<Vec<_>>()).map(|n| n.name.clone()).unwrap_or_default())).collect();
+        // As live's recorder reads the dialog (ui-parity mass-properties-asm-two-instances).
+        let mut state_fields = vec![
+            json!({ "label": if faces { "Faces to measure" } else { "Instances to measure" }, "kind": "query", "items": names.clone(), "active": !connector_active, "state": "ok" }),
+            json!({ "label": "Mate connector for reference frame", "kind": "query", "items": reference_names, "active": connector_active, "state": "ok" }),
+            json!({ "label": "Show calculation variance", "kind": "boolean", "checked": variance_on, "state": "ok" }),
+        ];
         let mut body = v_flex().w_full().child(h_flex().w_full().child(tab("amass-tab-part", "Part", false, cx)).child(tab("amass-tab-face", "Face", true, cx)));
         body = body
             .child(field(if faces { "Faces to measure" } else { "Instances to measure" }, names, !connector_active, missing).id("amass-measure").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -320,7 +333,7 @@ impl AssemblyView {
                 }
                 cx.notify();
             })))
-            .child(field("Mate connector for reference frame", reference.iter().map(|r| format!("Mate connector of {}", self.result.node(&std::iter::once(r.instance).chain(r.path.iter().copied()).collect::<Vec<_>>()).map(|n| n.name.clone()).unwrap_or_default())).collect(), connector_active, false).id("amass-reference").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(field("Mate connector for reference frame", reference_names, connector_active, false).id("amass-reference").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(m) = &mut this.ui.mass {
                     m.connector_active = true;
                 }
@@ -359,6 +372,15 @@ impl AssemblyView {
                 }
                 body = body.child(row);
             }
+            let n = |label: &str, text: String| json!({ "label": label, "kind": "number", "text": text, "focused": false, "state": "ok" });
+            let toggle = |label: String| json!({ "label": label, "kind": "toggle", "checked": false, "state": "ok" });
+            state_fields.extend([
+                n("Surface area", with_unit_opt(section.as_ref().map(|s| in_units(s.area, area_dim)), format!("{len_sym}²"))),
+                n("Perimeter", with_unit_opt(section.as_ref().map(|s| in_units(s.perimeter, noshape_units::Dim::LENGTH)), len_sym.to_string())),
+                toggle(format!("Area moment of inertia ({len_sym}⁴)")),
+            ]);
+            state_fields.extend([("Lxx", 0, 0), ("Lxy", 0, 1), ("Lyx", 1, 0), ("Lyy", 1, 1)].map(|(l, r, k)| n(l, v(m.map(|m| m[r][k] / f4)))));
+            state_fields.extend([toggle(format!("Polar moment of inertia ({len_sym}⁴)")), n("Lzz", v(section.as_ref().map(|s| s.polar / f4)))]);
             body = body.child(h_flex().h(px(29.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("Polar moment of inertia ({len_sym}⁴)")))).child(
                 h_flex().h(px(28.)).px(px(5.)).gap(px(8.)).child(
                     h_flex().w(px(200.)).gap(px(4.)).child(div().w(px(24.)).text_size(px(12.)).text_color(pal.text_muted).child("Lzz")).child(div().flex_1().h(px(22.)).flex().items_center().justify_end().border_b_1().border_color(pal.border).text_size(px(13.33)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
@@ -373,6 +395,18 @@ impl AssemblyView {
             let with_unit = |v: Option<String>, unit: String| v.map(|v| format!("{v} {unit}")).unwrap_or_default();
             let c = props.map(|p| p.center_of_mass).unwrap_or_default();
             let com = |v: f64| with_unit(have.then(|| in_units(v, length)), len_sym.to_string());
+            let mass_text = with_pm(with_unit(props.and_then(|p| p.mass).map(|m| number(m * mass_factor)), mass_sym.to_string()), var.as_ref().and_then(|v| v.mass).map(|b| b * mass_factor));
+            let volume_dim = noshape_units::Dim { length: 3, angle: 0 };
+            let area_dim = noshape_units::Dim { length: 2, angle: 0 };
+            let volume_text = with_pm(with_unit(props.map(|p| in_units(p.volume, volume_dim)), format!("{len_sym}³")), var.as_ref().map(|v| v.volume / units.si_factor(volume_dim)));
+            let area_text = with_pm(with_unit(props.map(|p| in_units(p.surface_area, area_dim)), format!("{len_sym}²")), var.as_ref().map(|v| v.surface_area / units.si_factor(area_dim)));
+            let com_texts = [c.x, c.y, c.z].map(|v| com(v));
+            let n = |label: serde_json::Value, text: String| json!({ "label": label, "kind": "number", "text": text, "focused": false, "state": "ok" });
+            let check = |label: String, checked: bool, enabled: bool| json!({ "label": label, "kind": "boolean", "checked": checked, "state": if enabled { "ok" } else { "disabled" } });
+            let typed_text = if overriding { override_input.read(cx).value().to_string() } else { mass_text.clone() };
+            state_fields.extend([check("Mass".into(), overriding, top_level), n(serde_json::Value::Null, typed_text), n(json!("Volume"), volume_text.clone()), n(json!("Surface area"), area_text.clone()), check("Center of mass".into(), false, false)]);
+            state_fields.extend(com_texts.iter().map(|t| n(json!(""), t.clone())));
+            state_fields.push(check(format!("Mass moments of inertia ({mass_sym} {len_sym}²)"), false, false));
             body = body
                 .child({
                     let check: AnyElement = if top_level {
@@ -397,14 +431,14 @@ impl AssemblyView {
                     let shown: AnyElement = if overriding {
                         gpui_kit::base::input::input_frame(div().flex_1().mr(px(5.)).h(px(24.)).border_b_1().border_color(pal.border).child(crate::os_ui::input_h(Input::new(&override_input).appearance(false).text_size(px(13.33)).px(px(3.)).text_right(), 23.)).into_any_element()).into_any_element()
                     } else {
-                        value(with_pm(with_unit(props.and_then(|p| p.mass).map(|m| number(m * mass_factor)), mass_sym.to_string()), var.as_ref().and_then(|v| v.mass).map(|b| b * mass_factor))).into_any_element()
+                        value(mass_text).into_any_element()
                     };
                     h_flex().h(px(29.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child("Mass")).child(check).child(shown)
                 })
-                .child(value_row("Volume", with_pm(with_unit(props.map(|p| in_units(p.volume, noshape_units::Dim { length: 3, angle: 0 })), format!("{len_sym}³")), var.as_ref().map(|v| v.volume / units.si_factor(noshape_units::Dim { length: 3, angle: 0 })))))
-                .child(value_row("Surface area", with_pm(with_unit(props.map(|p| in_units(p.surface_area, noshape_units::Dim { length: 2, angle: 0 })), format!("{len_sym}²")), var.as_ref().map(|v| v.surface_area / units.si_factor(noshape_units::Dim { length: 2, angle: 0 })))))
+                .child(value_row("Volume", volume_text))
+                .child(value_row("Surface area", area_text))
                 .child(h_flex().h(px(30.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child("Center of mass")).child(override_check("amass-com-override", false)))
-                .children([("X", 0xcd0000u32, "↘", c.x, 0), ("Y", 0x009400, "↗", c.y, 1), ("Z", 0x0000d0, "↑", c.z, 2)].into_iter().map(|(l, col, g, v, k)| h_flex().h(px(31.)).child(axis(l, col, g)).child(value(with_pm(com(v), var.as_ref().map(|b| b.center_of_mass[k] / units.si_factor(length)))))))
+                .children([("X", 0xcd0000u32, "↘", 0), ("Y", 0x009400, "↗", 1), ("Z", 0x0000d0, "↑", 2)].into_iter().map(|(l, col, g, k)| h_flex().h(px(31.)).child(axis(l, col, g)).child(value(with_pm(com_texts[k].clone(), var.as_ref().map(|b| b.center_of_mass[k] / units.si_factor(length)))))))
                 .child(h_flex().h(px(29.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("Mass moments of inertia ({mass_sym} {len_sym}²)"))).child(override_check("amass-moi-override", false)));
             let f = units.si_factor(length).powi(2);
             // With a reference connector: about its origin, in its axes (help).
@@ -421,14 +455,21 @@ impl AssemblyView {
             for (r, row_names) in labels.iter().enumerate() {
                 let mut row = h_flex().h(px(28.)).px(px(5.)).gap(px(8.));
                 for (k, n) in row_names.iter().enumerate() {
-                    row = row.child(h_flex().flex_1().gap(px(4.)).child(div().w(px(24.)).text_size(px(12.)).text_color(pal.text_muted).child(*n)).child(div().flex_1().h(px(22.)).flex().items_center().justify_end().border_b_1().border_color(pal.border).text_size(px(13.33)).text_color(pal.text).child(match ib(r, k).filter(|_| have) {
+                    let text = match ib(r, k).filter(|_| have) {
                         Some(b) => format!("{} {}", iv(grid[r][k]), crate::quantity_field::plus_minus(b)),
                         None => iv(grid[r][k]),
-                    })));
+                    };
+                    state_fields.push(json!({ "label": n, "kind": "number", "text": text, "focused": false, "state": "ok" }));
+                    row = row.child(h_flex().flex_1().gap(px(4.)).child(div().w(px(24.)).text_size(px(12.)).text_color(pal.text_muted).child(*n)).child(div().flex_1().h(px(22.)).flex().items_center().justify_end().border_b_1().border_color(pal.border).text_size(px(13.33)).text_color(pal.text).child(text)));
                 }
                 body = body.child(row);
             }
         }
+        self.ui.mass_state = Some(json!({
+            "title": "Mass and section properties", "titleState": if not_coplanar { "error" } else { "ok" }, "kind": "feature",
+            "tabs": [{ "label": "Part", "selected": !faces }, { "label": "Face", "selected": faces }],
+            "fields": state_fields, "error": null, "ok": if can_accept { "enabled" } else { "disabled" },
+        }));
         let help = super::props::help_dot();
         let mut out = vec![
             v_flex()
@@ -482,7 +523,11 @@ impl AssemblyView {
                 .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(help))
                 .into_any_element(),
         ];
-        if missing && !warning_closed && !overriding {
+        let warning_shown = missing && !warning_closed && !overriding;
+        if let Some(m) = &mut self.ui.mass {
+            m.warning_shown = warning_shown;
+        }
+        if warning_shown {
             // Live (part-studio/82): a yellow warning bubble under the toolbar.
             out.push(
                 div()
@@ -495,7 +540,7 @@ impl AssemblyView {
                     .child(crate::os_ui::message_bubble(
                         "amass-warning",
                         crate::ui::AlertKind::Warning,
-                        div().child("One or more parts do not have a material defined."),
+                        div().child(NO_MATERIAL),
                         cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(m) = &mut this.ui.mass {
                                 m.warning_closed = true;

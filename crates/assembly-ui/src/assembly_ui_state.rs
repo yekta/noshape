@@ -447,8 +447,9 @@ impl AssemblyView {
         let active_field = || {
             // (A dialog with only ✕, Interference detection or Animate mate, keeps no field focused: live.)
             dialog.as_ref().filter(|d| d["kind"] == "feature" && d.get("ok").is_some()).and_then(|d| {
-                // (Origin of new Part Studio's field takes picks without the keyboard: live asm-create-part-studio-in-context.)
-                let f = d["fields"].as_array()?.iter().find(|f| f["kind"] == "query" && f["active"] == true && d["title"] != "Origin of new Part Studio" && d["title"] != "Replace instance")?;
+                // (Origin of new Part Studio's field takes picks without the keyboard: live asm-create-part-studio-in-context;
+                // nor does Mass and section properties' Instances field: live mass-properties-asm-two-instances.)
+                let f = d["fields"].as_array()?.iter().find(|f| f["kind"] == "query" && f["active"] == true && d["title"] != "Origin of new Part Studio" && d["title"] != "Replace instance" && d["title"] != "Mass and section properties")?;
                 Some(json!({ "kind": "field", "label": f["label"], "dialog": d["title"] }))
             })
         };
@@ -539,6 +540,8 @@ impl AssemblyView {
         // The Insert dialog's ✕ bubble (live mistake-asm-import-step-insert-cancel s11).
         let page = page.or_else(|| self.ui.insert_restore.as_ref().map(|_| "Assembly insertion has been cancelled. Restore × Close".to_string()));
         let page = page.or_else(|| self.panel_info_and_toast(cx));
+        // Mass and section properties' no-material bubble (live mass-properties-asm-two-instances s3).
+        let page = page.or_else(|| self.ui.mass.as_ref().filter(|m| m.warning_shown).map(|_| super::mass::NO_MATERIAL.to_string()));
         let message = match (modal.as_ref().and_then(|d| d["info"].as_str()), page) {
             (Some(info), Some(m)) => Some(format!("{info} / {m}")),
             (Some(info), None) => Some(info.to_string()),
@@ -945,6 +948,9 @@ impl AssemblyView {
         }
         if let Some(p) = self.section_props(cx) {
             out.push(crate::section_dialog::state(&p));
+        }
+        if let Some(m) = self.ui.mass_state.as_ref().filter(|_| self.ui.mass.is_some()) {
+            out.push(m.clone());
         }
         // Interference detection and Animate mate: ✕-only dialogs (no "ok"), live asm-root-menu-check-interference /
         // asm-mate-menu-animate.

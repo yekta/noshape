@@ -3211,6 +3211,8 @@ impl AssemblyView {
     fn render_evaluation_tools(&self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let btn = |id: &'static str, icon: &'static str, on: bool, cx: &App| crate::ui::icon_button(id, icon, 30., on, cx);
+        // Their tooltips above them, as the Part Studio's (the parity suite clicks them by it: "button:Mass properties").
+        let tip = |id: &'static str, b: Button, text: &'static str| crate::ui::with_tip(div().id(id).child(b), text, crate::ui::TipSide::Above);
         h_flex()
             .id("asm-eval-tools")
             .occlude()
@@ -3222,11 +3224,11 @@ impl AssemblyView {
             .gap(px(5.))
             .bg(crate::theme::with_alpha(pal.panel, 0.75))
             .children(self.selection_readout(cx))
-            .child(btn("asm-eval-measure", "measure", self.ui.measure.is_some(), cx).tooltip("Show measure details ([)").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx))))
+            .child(tip("asm-eval-measure-tip", btn("asm-eval-measure", "measure", self.ui.measure.is_some(), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx))), "Show measure details ([)"))
             // Live: Show analysis tools opens the tool list; Display mass and
             // section properties toggles the Mass properties dialog.
-            .child(btn("asm-eval-analysis", "analysis-tools", false, cx).tooltip("Show analysis tools").on_click(cx.listener(|this, ev: &ClickEvent, window, cx| this.open_analysis_menu(ev.position(), window, cx))))
-            .child(btn("asm-eval-mass", "mass-properties", self.ui.mass.is_some(), cx).tooltip("Display mass and section properties").on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_mass(window, cx))))
+            .child(tip("asm-eval-analysis-tip", btn("asm-eval-analysis", "analysis-tools", false, cx).on_click(cx.listener(|this, ev: &ClickEvent, window, cx| this.open_analysis_menu(ev.position(), window, cx))), "Show analysis tools"))
+            .child(tip("asm-eval-mass-tip", btn("asm-eval-mass", "mass-properties", self.ui.mass.is_some(), cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_mass(window, cx))), "Display mass and section properties"))
             .into_any_element()
     }
 

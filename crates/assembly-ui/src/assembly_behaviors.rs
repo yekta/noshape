@@ -572,6 +572,8 @@ pub struct AsmUi {
     pub value_edit: Option<(MateId, usize, Entity<InputState>, Subscription)>,
     /// Mass and section properties dialog.
     pub mass: Option<super::mass::AsmMassUi>,
+    /// That dialog as live's recorder reads it, set as it is drawn.
+    pub mass_state: Option<serde_json::Value>,
     /// A "Derived mirror" node's dialog (its Edit…).
     pub derived_mirror: Option<super::panels::DerivedMirrorDialog>,
     /// Its values, worked out off the UI thread (`crate::bg_job`): the selected instances' mass properties and
