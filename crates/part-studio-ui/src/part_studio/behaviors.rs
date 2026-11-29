@@ -442,6 +442,8 @@ pub struct UiState {
     /// A message the open dialog made ('New assembly context … created.' for its pick, a field's Configure), cleared
     /// when the dialog closes.
     pub context_note: Option<String>,
+    /// A field configured in the open dialog: its "… added to <input>" toast, taken away with the column on cancel.
+    pub configure_note: Option<String>,
     /// The regeneration's coarse (preview) display and its sequence number, cached with its full one.
     pub preview_for_cache: Option<(u64, std::sync::Arc<noshape_model::display::StudioDisplay>)>,
     pub after_regen: Option<super::cached_open::Deferred>,
@@ -1009,6 +1011,7 @@ impl UiState {
             cfg_note: None,
             known_contexts: None,
             context_note: None,
+            configure_note: None,
             preview_for_cache: None,
             after_regen: None,
             cad_export_file: None,

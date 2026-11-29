@@ -3412,6 +3412,7 @@ impl PartStudioView {
         let Some(e) = self.edit.take() else { return };
         self.ui.sub_dialog = None;
         self.clear_context_note();
+        self.ui.configure_note = None;
         // Nothing stays selected after a feature is accepted (Onshape).
         self.selected_features.clear();
         self.ui.query_hover = None;
@@ -3488,6 +3489,11 @@ impl PartStudioView {
         self.ui.query_hover = None;
         self.ui.sub_dialog = None;
         self.clear_context_note();
+        if let Some(n) = self.ui.configure_note.take()
+            && self.message.as_ref().is_some_and(|(_, m)| *m == n)
+        {
+            self.message = None;
+        }
         if self.edit.take().is_some() {
             // The dialog's own background work goes with it: nothing it delivers late is applied, and std's editing
             // logic doesn't start a held preview (user P1 11-05: the spinner kept on after Esc).

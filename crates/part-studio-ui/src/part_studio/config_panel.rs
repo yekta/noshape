@@ -3389,8 +3389,8 @@ impl PartStudioView {
         if on {
             self.add_configured(feature.id, param, &input, cx);
             let text = format!("{} {label} added to {input_name}", feature.name);
-            // Gone once the dialog closes (live ui-parity config-depth-configure: none after ✓).
-            self.ui.context_note = Some(text.clone());
+            // It stays after ✓ (live config-depth-configure retake 11-29) and goes with Esc, which takes the column away.
+            self.ui.configure_note = Some(text.clone());
             self.flash_for(noshape_model::display::FeatureStatus::Info, text, std::time::Duration::from_millis(6700), cx);
         } else {
             let (fid, p) = (feature.id, param.to_string());

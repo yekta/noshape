@@ -8920,6 +8920,23 @@ fn a_point_dragged_onto_a_model_edge_lands_on_it(cx: &mut TestAppContext) {
     assert!(off < 1e-6, "on the edge: {off} m off");
 }
 
+/// Live config-depth-configure (retake 11-29): Depth › Configure, then ✓: the info toast "Extrude 1 Depth added to
+/// Configuration" stays after the dialog closes.
+#[gpui::test]
+fn the_configured_toast_stays_after_the_dialog_is_accepted(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "cfg-ok", &[("width", "30 mm")]);
+    view.update(cx, |v, cx| v.add_config_input("List", cx));
+    let id = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "assignVariable")).map(|f| f.id)).expect("the variable");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    view.update(cx, |v, cx| v.configure_dialog_param("lengthValue", true, cx));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_open_dialog(w, cx))).unwrap();
+    draw(cx, window);
+    let toast = cx.update(|cx| view.read(cx).message.clone().map(|(s, t)| (s == noshape_model::display::FeatureStatus::Info, t)));
+    assert!(cx.update(|cx| view.read(cx).edit.is_none()), "the dialog closed");
+    assert!(toast.as_ref().is_some_and(|(info, t)| *info && t.ends_with(" added to Configuration")), "the toast after ✓: {toast:?}");
+}
+
 /// Live2 config.json (configureParameter): a field configured in an open dialog (right-click › Configure) adds its
 /// column, but the dialog must be committed: Esc takes the configured column away again (a Variable's value here).
 #[gpui::test]
