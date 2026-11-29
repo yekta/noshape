@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-29 04:4x UTC (drag16 + config undo + s4c queued). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-29 05:0x UTC (1ecf4bb9 + origin fix queued). History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -35,10 +35,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 04:4x (start here)
-- drag16 QUEUED 03:0x as 238264f2 (still pending at 04:4x; qa-dep16b reruns it once green). Stacked on it and QUEUED
-  04:4x: TICKETS union cleanup + UIP-ASM-INSTANCE-ORDER tick; 834c6939c9 config undo; c0157db45c PS matrix origin cell;
-  2a83193c6e s4c glyph square; this handoff. After they land with new SHAs: rebase --onto origin/main.
+## STATE 11-29 05:0x (start here)
+- QUEUED 04:5x as 1ecf4bb9 (8 commits: TICKETS cleanup, config undo, PS matrix, s4c, handoff); stacked on it and queued
+  05:0x: 0d63faa961 origin in a mate field + this handoff. After they land with new SHAs: rebase --onto origin/main.
+- Next: replay config-undo-switch-a/-b (0774bbfc) and depth batch 18 (skdim18-*, live 92718028, behaviours "Depth batch
+  18") once on main; tell qa to rerun the "qa to rerun" rows (batch 13 view cube / sketch Ctrl+click / Origin kind,
+  folder rows, measure, related, text geometry, section prompt) once 1ecf4bb9 is on main.
 - CONFIG-SWITCH-UNDO-STEP DONE (834c6939c9, Mac ps162 green: clippy, part-studio-ui/app-core/drawing-ui filters):
   DocModel client_steps stack (push_client_change, ClientChange::Config, DocEvent::ConfigShown), config_panel.rs
   switch_config / show_config; os_select binds Undo/Redo keys to NoAction in "OsSelect"; test
@@ -46,15 +48,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
   config-undo-switch-a/-b queued by live as 0774bbfc: replay them once on main.
 - PS matrix: origin picked in Plane's field = ✗ (red, core's PLANE-PICKED-VERTEX-RED; ps160: hovered #ffc685, selected
   #ffa90a ≈ live). 103 =, 0 ?, 3 ✗. PS probe deleted.
-- ASSEMBLY 4 CELLS (live asm-matrix-recheck-1128; read raw/an-rr.json + the PNGs by script): s1f = (no change);
-  s4c FIXED 2a83193c6e: the square behind a selected mate's glyph is opaque #d8d7c1, #e2ce8a selected+hovered (live's
-  colour fills the square between glyph and edge; NOT a rim: a 1 px AA rim blends into the yellow at ~#e2ce8a). Test
-  a_selected_mates_glyph_hovered_warms_its_square counts 13-15.5 px in the glyph's plane (lead: near-zero other colour
-  kept, never relative). Mac ps167 green. Matrix 94 =, 2 ✗.
-  s7e2 and origin-field-hovered stay ✗ (lead 04:3x: read the recheck first; done): recheck (3) whole-part fill turns
-  #88b8d0 on re-hover vs mc-infer-1122 picked-asm (face-only fill, keeps yellow; assembly_feel_tests ~1088, qa-verified);
-  (4) origin: Part 1 (corner at the origin) lightens whole, ours lights the origin. Exact takes are in REQUESTS
-  "psui 11-29 03:1x" + add-on 03:5x (files live/psui/asm-rehover-pick-1129/). Don't change until answered.
+- ASSEMBLY 4 CELLS (live asm-matrix-recheck-1128 + asm-rehover-pick-1129): s1f =; s4c fixed (e487b5d5ac: the square
+  behind a selected mate's glyph opaque #d8d7c1, #e2ce8a sel+hovered; not a rim); origin field-hovered fixed (0d63faa961:
+  nothing lit, h.origin's hover flag only in context). Matrix 95 =, 1 ✗. s7e2 stays ✗: a front pick (20,0,5) filled
+  the whole part and turned #88b8d0 re-hovered, a top pick keeps yellow (ours); asked REQUESTS "psui 11-29 04:4x"
+  (files live/psui/asm-rehover-pick-1129b/). Ours keeps yellow (assembly_feel_tests ~1088).
 - After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
   sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
   the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related;
