@@ -12229,8 +12229,8 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
   }
   if (facets.source.empty())
     res = without_strips(res, hist);
-    if (op == 0)
-      res = without_slits(res, hist);
+  if (op == 0)
+    res = without_slits(res, hist);
   res = remesh_facets(res, facets, hist);
   const KernelTimer timer("boolean.result");
   return make_result(inputs, res, hist.get(), &srcs);

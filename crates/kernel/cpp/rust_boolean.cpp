@@ -88,6 +88,7 @@
 #include <IntTools_Curve.hxx>
 #include <IntTools_FaceFace.hxx>
 #include <OSD_Parallel.hxx>
+#include <Standard_ConstructionError.hxx>
 #include <Standard_Failure.hxx>
 #include <array>
 #include <algorithm>
@@ -6129,7 +6130,20 @@ static bool boolean_sections(const TopoDS_Face& fa, const TopoDS_Face& fb, std::
   // (Only with a free-form face: OCCT's sections of planes, cylinders, cones and spheres are analytic and quick (a plate's
   // holes paid the exact boxes for nothing).)
   const auto free_form = [](const TopoDS_Face& f) { return BRepAdaptor_Surface(f, false).GetType() > GeomAbs_Sphere; };
-  return (free_form(fa) || free_form(fb)) && (resting_on_plane(fa, fb, out, exact) || apart_across_slab(fa, fb, exact) || apart_round_axis(fa, fb) || apart_from_round(fa, fb) || hulls_apart(fa, fb));
+  if (!free_form(fa) && !free_form(fb))
+    return false;
+  if (resting_on_plane(fa, fb, out, exact))
+    return true;
+  // (A proof of "apart" that can't be built proves nothing: OCCT's section then. c2 shell-hang Shell 3: two slabs'
+  // extrusion faces whose hull OCCT wouldn't make, a construction error that declined the whole slab fuse, 1.1 s.)
+  try
+  {
+    return apart_across_slab(fa, fb, exact) || apart_round_axis(fa, fb) || apart_from_round(fa, fb) || hulls_apart(fa, fb);
+  }
+  catch (const Standard_Failure&)
+  {
+    return false;
+  }
 }
 
 // The point of `s` nearest `p` from `uv` by Newton's steps, on a bound where the step passes one that isn't a period's
@@ -6241,16 +6255,25 @@ static IntTools_Curve refined_section(const IntTools_Curve& ic, const TopoDS_Fac
       if (k > 0 && !(prm->Value(k + 1) > prm->Value(k)))
         return ic;
     }
-    GeomAPI_Interpolate   f3(pts, prm, false, 1e-12);
-    Geom2dAPI_Interpolate fa2(ua, prm, false, 1e-12), fb2(ub, prm, false, 1e-12);
-    f3.Perform();
-    fa2.Perform();
-    fb2.Perform();
-    if (!f3.IsDone() || !fa2.IsDone() || !fb2.IsDone())
+    // (Points the fits take as one, 1e-12 apart, throw: the section as OCCT has it. c2 shell-hang Shell 3's slab
+    // fuse, two extrusion faces' section with its points on one bunched in parameter.)
+    try
+    {
+      GeomAPI_Interpolate   f3(pts, prm, false, 1e-12);
+      Geom2dAPI_Interpolate fa2(ua, prm, false, 1e-12), fb2(ub, prm, false, 1e-12);
+      f3.Perform();
+      fa2.Perform();
+      fb2.Perform();
+      if (!f3.IsDone() || !fa2.IsDone() || !fb2.IsDone())
+        return ic;
+      nc = f3.Curve();
+      na = fa2.Curve();
+      nb = fb2.Curve();
+    }
+    catch (const Standard_ConstructionError&)
+    {
       return ic;
-    nc = f3.Curve();
-    na = fa2.Curve();
-    nb = fb2.Curve();
+    }
     tol = 0;
     std::vector<double> off(static_cast<size_t>(m - 1));
     for (int k = 0; k + 1 < m; ++k)
