@@ -6,11 +6,9 @@ docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive
 
 NOW (11-29 22:1x UTC; Mac BLOCKED by the lead until 11-30 10:00 UTC: probes + kernel tests on vibex8/vibex9, the
 macOS pre-land check waived till then):
-- SHELL 5 LAND: gate 9e0a91abe5 clean (replay +0 -0, suite 139 = 139 (impeller's accepted f43-47 flip only), shells 5
-  vs main 6 (b79e508bd50f0791 off SHELLS_KNOWN: b49fbfbf74), crates pass). Knurls (kn8-rest.sh; vibex8
-  ~/tmp/bool/kn8-9e0a91abe5/out-*): k10-25, k10-25-12, k25-15 equal; k25-25, k25-71-12 running. All "diff-lines 0" ->
-  land bool-catch from bool-spd3 (diff --stat, touch -c, land.sh), report lead. Stages 2/3 + slabs speed-up are on main
-  (rebased as 7b958a7151 .. 7da0df9189): land.sh drops them.
+- SHELL 5 LANDING 11-29 22:2x (bool-catch rebuilt on origin/main: the 13 unlanded commits cherry-picked, range-diff
+  identical; old tip kept as branch bool-catch-pre, delete once landed): gate 9e0a91abe5 clean (replay +0 -0, suite
+  139 = 139 (impeller's accepted f43-47 flip), shells 5 vs main 6, crates pass), knurls 5/5 diff-lines 0.
 - HYPERBOLA (last open BOOL-DECLINE P2, "a hyperbola unlike OCCT's sections", seed 1860 step 7): FIX in worktree bool-offx
   branch bool-tol4 (uncommitted): ellipse_edge takes OCCT's B-spline piece through both ends (GeomAPI_ProjectPointOnCurve),
   the edge build and the cylinder/cone pcurves accept it (cv kind 4 && B-spline). T1
