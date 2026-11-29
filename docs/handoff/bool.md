@@ -4,7 +4,7 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
-Updated 11-29 13:41 UTC. Hosts by load (DECISIONS 11-19): read
+Updated 11-29 16:15 UTC. Hosts by load (DECISIONS 11-19): read
 `ssh <h> cut -d" " -f1 /proc/loadavg` on vibex7 / vibex8 / vibe2 / vibex6 (crate tests only there); the Mac is back
 (lead 21:36: headless, ~/noshape-host only, 2 slots): builds + probes there (NOSHAPE_RB_HOST=mac from worktree
 bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates through ~/bin/slot, one per host, as systemd-run units
@@ -15,59 +15,24 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
 ## SHELL-HANG (lead 11-29 08:5x decision (a): general trimming in by_quadrics, BEFORE the impeller section; land in
 ## stages, each through the full gate (corpus + parity56 at 0 OCCT differences, knurls, Mac kernel tests):
 ## 1 the two OCCT-throw catches alone, 2 crossing inner walls (Shell 3), 3 thin walls as live's pocket (Shell 5)).
-- spd5/6 LANDED (9ecb8f7565, 0a7714bbd2). Share on main d695ac4a31 in SCORE (887034f779, reported 11:1x).
-- STAGE 1 QUEUED 11:2x as 1f936472 (bool-catch, worktree bool-spd3: the catches, gate.sh unslotted builds, handoff).
-  Gate 25caae55c2 clean: replay +0 -0, models 138 -> 138, shells 6 -> 6; knurls all 5 at 0; Mac kernel 622 pass.
-- STAGE 2 = 66edda2e20 on bool-catch (worktree bool-spd3; on top of stage 1; probes stripped from wip8): Part 3 by
-  by_quadrics (183072.287 mm3 / 59 faces, 0.1 s vs 2 s slabs) + Part 2's corner branch "a flat rim's end with a step"
-  (vsplit2) + trace way tie-break + closing-nowhere drops + connected shells + without_internal; case 2 still falls
-  back to slabs (right volume). GCC 13 (vibex9) OK, Mac kernel 622/0 OK. GATE DONE 13:43: replay +0 -0, models
-  138 -> 138, shells 6 = 6, crate tests pass; CHECK only c2-impeller-loft f43 Fillet Flansch zum Stroemungskanal (after
-  first diff f27): main invalid 51/132/85 -> branch unchanged 48/124/80, 1.3 -> 5.1 s; cause the f11 Shell's edge march
-  order (wall volume 1e-11 relative), fragile fillet. DECISION ASKED (lead, 14:1x). Knurls: unit bool-kn8-66edda2e20
-  -> all 6 at 0 (14:2x). Lead 14:1x: land 2 + 2b with the flip noted (TICKETS sub-line 7853f12ffb, core told).
-  FIX fca6075dc4 (in stage 2's without_internal: TopoDS_Iterator(F, false, false) children re-added under a REVERSED
-  face came out reversed: Shell 5's base 67009 mm3 instead of 175798) + T1 e70ea11ae0 (edges_inside_faces_...).
-  GCC 13 OK, Mac kernel 623/0. GATE fca6075dc4 DONE 15:25: replay +0 -0, models 138 -> 138, shells 6 = 6, crate tests pass; CHECK only
-  the impeller (main invalid f43-47, branch none: the accepted flip). Knurls queued (kn8-fca6075dc4.out). Then land the stack (land steps) and report. Pre-fix fail check: worktree
-  bool-chk (delete after: git worktree remove + its rb target).
-- STAGE 2b COMMITTED bd9c4c8fab on bool-catch (on stage 2 + handoff c10b77a5d5): Shell 3 PART 2 (case 2) by
-  by_quadrics, 175798.2055 mm3 / 49 faces in 47 ms (slabs 175798.2064 / 49, 424 ms); case 1 still 183072.287 / 59.
-  Fix: the removed floor's wall-end faces sit on NEW planes (owner was 0): owner now also by a removed face's plane
-  (non-part faces only), so as_one merges them (face of 7 from 3 loops), crossings 5-7-18/19 at x +-10.166 / +-29.834,
-  y 15.571; a rim's corner on a part face's edge is skipped, not a fail. Also (1) old-corner ends, (2) both-end
-  orientation, from wip9. Probes stripped (WIP + probes stays in bool-rib uncommitted). GCC 13 vibex9 OK (target
-  deleted); Mac kernel from bool-spd3 OK (all 622/0 + small binaries). Stage 2 gate still replaying at 13:41. NEXT: after stage 2's gate + knurls, gate bd9c4c8fab (gate-chain-own.sh, one gate at a time), knurls, land.
-- STAGE 3 (Shell 5, case 4): corner at (29.83, 15.57, -20) faces 12/37/38 "offsets don't meet"; slabs fuse 9.6 s OCCT.
-  Input = our Part 2 after Shell 3 (175798.206 / 49), 3 mm, removed (a) 1475.65 mm2 slope and (b) 282.84 mm2 corner.
-  With 2b: by_quadrics stops at that corner (planes 12, 38 and the hole ring's cylinder 37): a 5 mm wall shelled by
-  3 has no inner skin there (thin), so the corner's offsets can't meet. Slabs: tools 4-6 s, the near-slab pocket fuse
-  22.7 s OCCT, invalid (34 solids), then the 30 s cap. Tried (probe NOSHAPE_PROBE_SEQ_POCKET in bool-rib): the part
-  minus slabs one by one, biggest first: ours declines "a non-manifold result", OCCT's cuts are garbage (175798 - 14141
-  -> 67057 in one solid, then empty): coincident slab/part faces. Correction 14:1x: that probe misused the pocket tools (inside-out slabs, P
-  67009 mm3 at the first cut), so the slab route is not settled. DESIGN: (1) E_eps = part minus prisms of the kept faces at t+eps (eps 1 um),
-  cut one by one biggest first, bbox-pruned (no coincidences left: a t-thick wall's prism pokes out); (2) E = E_eps
-  offset back by eps through by_quadrics (faces on offsets out by eps, opening faces out by delta past the part);
-  (3) result = part minus E (generic cut). PROTOTYPE (bool-rib probes, NOSHAPE_PROBE_SEQ_POCKET, with the fix): the
-  part minus slabs one by one, biggest first, dropping pieces that reach no opening, fed into by_slabs' end: Shell 5 OK
-  172903.191 mm3 / 83 faces in 7.5 s (live 172908.326 / 59 / 163 e / 98 v, area 72617.034, 20 ms); OCCT's pocket fuse
-  still invalid (8.3 s, 24 solids). Dropped as solid: the 18 mm3 corner, 2.18 and 4.72 mm3 pieces. Open: 5.1 mm3 and 24
-  faces vs live; speed. LEAD 14:4x: (a) land the sequential pocket once it is live's part (volume in band, 59 faces:
-  merge the slab cuts' extra faces), then (b) by_quadrics thin walls at once (7.5 s vs 20 ms = speed P1).
-  LIVE FILE (live 11-29 14:55): live/bool/shell5-1129/ (STEP metre, x_t, part2-faces.json: 47 planes + 12 cylinders, no
-  cones/splines). Probe test probe_live_diff (bool-rib, uncommitted; NOSHAPE_DIFF_A ours.brep, _B live STEP) on vibex8
-  (~/agents/bool-keep/{shdump/shell-4,seqdump/live5.step}; script /root/bool-scratch/x8-s5diff.sh): ours-live 28.15 mm3
-  = 4 x 4.83 beside the bosses (x +-11.7..16.1, +-23.9..28.3; y -11.6..-9.1, z 14.5..17) + 2 x 4.0 + 0.85 at x +-56;
-  live-ours 33.29 = 2 x 16.64 on the bosses (x 15.3..24.7, y -12.3..-8.3, z 13.7..16.8). (The old "zero-thickness skin"
-  was a probe bug: indirect planes' normals.) CAUSES: (1) the boss r11 (2059.5) meets opening (a) along a CONCAVE edge:
-  the along-a-removed-face filler refuses un < 0, so the boss wall stops at its slab's ruled side (B-spline) instead of
-  (a)'s plane (live keeps the triangle E, E+nf d, its hit on (a)'s plane); (2) the concave fillers boss/ceiling (cones,
-  tools 86/89) and wall/ceiling at x +-55 aren't clipped behind the opening plane (clip_behind_openings is slabs only).
-  A/B: NOSHAPE_PROBE_CONCAVE_RM / NOSHAPE_PROBE_CLIP_FILL in bool-rib (x8-s5ab.sh). Pre-fix T1 check: FAILS without the
-  fix (done). The check worktree is removed; its rb target dir (~/agents/bool-chk) wasn't on vibe2: find it, delete it.
-  Mac slot busy (psui) 14:5x-15:2x: Shell 5 runs moved to vibex8 (seq pocket 22.8 s there vs 7.5 s Mac).
-  Live: Part 2 59/163/98, 172908.326 mm3; Shell 3 40 ms, Shell 5 20 ms. without_internal (INTERNAL floor edge) in WIP:
-  check the case 4 slabs time before landing it.
+- STAGE 1 on main (f9ce46d105). STAGE 2 + 2b + fix fca6075dc4 + T1 QUEUED 16:14 as 58922036 (bool-catch, worktree
+  bool-spd3). Gate fca6075dc4 clean (replay +0 -0, models 138 = 138, shells 6 = 6, crates pass; CHECK only the accepted
+  impeller f43 flip, TICKETS 7853f12ffb); knurls all 6 at 0. Reported to the lead.
+- STAGE 3 (Shell 5, case 4; lead 16:1x: production code, T1, gate, land; quote a RELEASE time without probe flags; if
+  still > ~5 s, (b) by_quadrics thin walls straight after, ahead of everything). bool-rib probes (uncommitted PROBE code
+  in shell.cpp) give LIVE'S PART EXACTLY: 172908.3258 mm3 (live 172908.3258), 59 faces = 47 planes + 12 cylinders, diff
+  vs live STEP 0 both ways; 26.7 s on vibex8 (seq pocket ~22 s). Flags, all needed together:
+  SEQ_POCKET (part minus slabs one by one, biggest first, dropping pieces that reach no opening, then minus pocket P);
+  CONCAVE_RM + CONCAVE_EXACT + CONCAVE_WIDE (the along-a-removed-face filler also for concave edges, un < 0: wide quad
+  {E-uk-s/4, E-uk+1.5s, E+uL+1.5s, E+uL-s/4}, k=|d|/4, L=min(2a+2|d|,20|d|), trimmed by the half-space in front of the
+  removed plane); CLIP_FILL + CLIP_FRONT (fillers clipped behind openings, only when the filler edge's midpoint is in
+  front of the removed plane); EXTEND_ENDS (filler edges ending on a removed planar face, midpoint in front: swept 2|d|
+  on past that end, then trimmed by that plane's front half-space); SEQ_DROPIN (final cut drops solids whose inner point
+  is IN P: check if still needed). Script /root/bool-scratch/x8-s5c2.sh (vibex8 ~/agents/bool-keep/{shdump/shell-4,
+  seqdump/live5.step}); probe test probe_live_diff (bool-rib tests/shell.rs, uncommitted). Live file
+  live/bool/shell5-1129/ (STEP metre, x_t, faces json; live 59 f / 163 e / 98 v, Shell 5 20 ms).
+  NEXT: production code (no env), T1 (live volume band + 59 faces), kernel tests, GCC 13 vibex9, gate (vibex8 slot),
+  knurls, land.
 - IMPELLER PARKED until (a) is done (lead 08:5x). Boolean Flansch+Gehaeuse (Mac release, 11-29 08:50): 240 ms with
   NOSHAPE_BOOL_MARCH=0, 260 ms with =1, live 96; same parity (27/48, first difference Fillet 3, not ours). The offset
   face reaches our Boolean as a 1e-7 B-spline fit (rust_boolean.cpp offset_as_bspline), the pair's section is OCCT's
