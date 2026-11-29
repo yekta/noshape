@@ -924,6 +924,23 @@ fn shellhang_shell5_is_lives_part() {
     assert_eq!(r.count(ShapeType::Face), 59);
 }
 
+/// shell-hang Shell 5 in the document: our Part 2 after Shell 3 as by_quadrics builds it now (faces 18 and 31 removed,
+/// 3 mm in). OCCT's offset collapses to 3.5e-16 mm³ (was taken, the Shell failing); the slabs' cuts leave the cavity
+/// touching itself along an edge, which ours declines until later slabs cut it away (7.7 -> 2.7 s on a Mac). Live's
+/// part; 61 faces against live's 59 (open).
+#[test]
+#[ignore = "T2: 20 s"]
+fn shellhang_shell5_after_our_shell3_is_lives_part() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("shellhang-shell5-after-shell3-input.brep")).unwrap();
+    let all = s.faces();
+    let _ = set_working_scale(1000.0);
+    let r = shell_solid(&s, &[all[18].clone(), all[31].clone()], 0.003, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    let live = read_step(&dir.join("shellhang-shell5-part2-live.step"), LengthUnit::Meter).unwrap().remove(0).shape;
+    let (a, b) = (vol(&cut(&live, &r).unwrap().shape) * 1e9, vol(&cut(&r, &live).unwrap().shape) * 1e9);
+    assert!(a < 1e-3 && b < 1e-3, "live - ours {a} mm³, ours - live {b} mm³ (ours {} mm³)", vol(&r) * 1e9);
+}
+
 /// A user's twisted hexagon vase (11-02): a loft through five regular hexagons on parallel planes, circumradii
 /// 35 / 45 / 40 / 28 / 35 mm at z 0 / 30 / 60 / 90 / 120, each turned 15° more; six B-spline sides with sharp edges
 /// between them, the two hexagon caps.

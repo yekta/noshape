@@ -8404,7 +8404,7 @@ void rust_boolean_keep(const OcShape& out)
 namespace noshape {
 
 bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bool parallel, TopoDS_Shape& out,
-                   occ::handle<BRepTools_History>& hist, bool slab_union)
+                   occ::handle<BRepTools_History>& hist, bool slab_union, bool ours_only)
 {
   const auto                t0 = std::chrono::steady_clock::now();
   std::vector<TopoDS_Shape> all;
@@ -8436,7 +8436,7 @@ bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bo
     else if (std::getenv("NOSHAPE_SHELL_DEBUG"))
       std::fprintf(stderr, "quick_boolean: op %d of %d shapes: noshape's declined: %s\n", (int)op, (int)all.size(), rust_last_decline().c_str());
     // (NOSHAPE_BOOL_FALLBACK=0: a failed Boolean, as OCCT's failing; its caller goes on as it does then.)
-    if (!done && brep_no_fallback())
+    if (!done && (brep_no_fallback() || ours_only))
       return false;
   }
   if (!done)

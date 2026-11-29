@@ -537,7 +537,9 @@ bool by_offset(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
   // (catches self-intersecting offsets that BRepCheck accepts).
   // (The inner first: an offset that came out empty fails without the others.)
   const double vi = volume_of(inner);
-  if (!(vi > 0))
+  // (Under a hundredth of a wall's cube, by_slabs' sliver: an offset collapsed to nothing, 3.5e-16 mm3 on shell-hang
+  // Shell 5 after our Shell 3.)
+  if (!(vi > 1e-2 * t * t * t))
     return no("the offset is empty");
   const double vo = volume_of(outer), vr = volume_of(r);
   lap("volumes");
@@ -11157,100 +11159,131 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     std::vector<Bnd_Box> boxes(by_volume.size());
     for (size_t k = 0; k < by_volume.size(); ++k)
       BRepBndLib::Add(by_volume[k].second, boxes[k]);
-    TopoDS_Shape      cavity = solid;
-    HHist             ch     = new BRepTools_History();
+    HHist ch = new BRepTools_History();
     // The removed faces' pieces on the cavity, followed through each cut's history: a piece opens where one bounds
     // it (as reaches_opening tells it, without a distance per face: 1.2 s of shell-hang Shell 5's pocket).
     ShapeIMap open_faces;
     for (const TopoDS_Shape& f : removed)
       open_faces.Add(f);
-    bool              followed = true;
-    // A lower bound of the cavity's volume; slivers between slabs, a hundredth of a wall's cube, are no pocket.
-    const double sliver = 1e-2 * t * t * t;
-    double       low    = rough_volume_of(solid) * (1 - 1e-2);
-    std::vector<bool> done(by_volume.size(), false);
-    bool              ok = true;
-    for (bool again = true; again && ok;)
+    bool followed = true;
+    // The cavity's pieces, each cut on its own by the slabs that reach its box: pieces that touch along an edge make
+    // one input non-manifold, which our Boolean declines (69 of shell-hang Shell 5's cuts after our Shell 3, 8.7 s
+    // in OCCT's). Each with a lower bound of its volume; slivers between slabs, a hundredth of a wall's cube, are no
+    // pocket.
+    struct Piece
     {
-      again = false;
-      Bnd_Box cb;
-      BRepBndLib::Add(cavity, cb);
-      for (size_t k = 0; k < by_volume.size() && ok; ++k)
+      TopoDS_Shape shape;
+      Bnd_Box      box;
+      double       low;
+    };
+    const double       sliver = 1e-2 * t * t * t;
+    std::vector<Piece> cavity(1, Piece{solid, Bnd_Box(), rough_volume_of(solid) * (1 - 1e-2)});
+    BRepBndLib::Add(solid, cavity[0].box);
+    bool ok = true;
+    // A slab whose cut ours declines as non-manifold (the cavity left touching itself along an edge, which every
+    // later cut then shares: 69 of shell-hang Shell 5's cuts after our Shell 3, 7.5 s in OCCT's) waits for a later
+    // round, the slabs after it cutting that edge away; OCCT's cuts what is left once a round frees none (three
+    // rounds at most).
+    std::vector<size_t> pending(by_volume.size());
+    for (size_t k = 0; k < pending.size(); ++k)
+      pending[k] = k;
+    for (int round = 0; ok && !pending.empty(); ++round)
+    {
+      const bool          last = round >= 3;
+      std::vector<size_t> waiting;
+      for (size_t k : pending)
       {
-        if (done[k] || boxes[k].IsOut(cb))
-          continue;
-        done[k] = true;
-        ShapeList a1, a2;
-        a1.Append(cavity);
-        a2.Append(by_volume[k].second);
-        TopoDS_Shape out;
-        HHist        oh;
-        ok = quick_boolean(1, a1, a2, false, out, oh);
         if (!ok)
           break;
-        followed = followed && !oh.IsNull();
-        ShapeIMap next_open;
-        for (int q = 1; followed && q <= open_faces.Extent(); ++q)
+        std::vector<Piece> next;
+        const size_t reached = (size_t)std::count_if(cavity.begin(), cavity.end(), [&](const Piece& pc) { return !boxes[k].IsOut(pc.box); });
+        for (Piece& pc : cavity)
         {
-          if (oh->IsRemoved(open_faces(q)))
+          if (!ok || boxes[k].IsOut(pc.box))
+          {
+            next.push_back(std::move(pc));
             continue;
-          const ShapeList& m = oh->Modified(open_faces(q));
-          if (m.IsEmpty())
-            next_open.Add(open_faces(q));
-          for (ShapeList::Iterator mi(m); mi.More(); mi.Next())
-            next_open.Add(mi.Value());
-        }
-        const auto opens_now = [&](const TopoDS_Shape& piece) {
-          if (!followed)
-            return reaches_opening(piece);
-          for (TopExp_Explorer ff(piece, TopAbs_FACE); ff.More(); ff.Next())
-            if (next_open.Contains(ff.Current()))
-              return true;
-          return false;
-        };
-        BRep_Builder    bb;
-        TopoDS_Compound keep;
-        bb.MakeCompound(keep);
-        int    n = 0, pieces = 0;
-        double kept_low = 0;
-        for (TopExp_Explorer e(out, TopAbs_SOLID); e.More(); e.Next())
-          ++pieces;
-        // (One piece left holds at least the cavity's volume less the slab's: integrated only when that may be a sliver,
-        // 0.7 s of shell-hang Shell 5's pocket.)
-        const auto big_enough = [&](const TopoDS_Shape& piece) {
-          if (pieces == 1 && low - by_volume[k].first >= sliver)
-            return kept_low += low - by_volume[k].first, true;
-          const double v = rough_volume_of(piece);
-          if (v < sliver)
+          }
+          ShapeList a1, a2;
+          a1.Append(pc.shape);
+          a2.Append(by_volume[k].second);
+          TopoDS_Shape out;
+          HHist        oh;
+          const bool   may_wait = !last && reached == 1;
+          ok = quick_boolean(1, a1, a2, false, out, oh, false, may_wait);
+          if (!ok && may_wait && rust_last_decline() == "a non-manifold result")
+          {
+            ok = true;
+            waiting.push_back(k);
+            next.push_back(std::move(pc));
+            continue;
+          }
+          if (!ok && may_wait)
+            ok = quick_boolean(1, a1, a2, false, out, oh);
+          if (!ok)
+            break;
+          followed = followed && !oh.IsNull();
+          ShapeIMap next_open;
+          for (int q = 1; followed && q <= open_faces.Extent(); ++q)
+          {
+            if (oh->IsRemoved(open_faces(q)))
+              continue;
+            const ShapeList& m = oh->Modified(open_faces(q));
+            if (m.IsEmpty())
+              next_open.Add(open_faces(q));
+            for (ShapeList::Iterator mi(m); mi.More(); mi.Next())
+              next_open.Add(mi.Value());
+          }
+          const auto opens_now = [&](const TopoDS_Shape& piece) {
+            if (!followed)
+              return reaches_opening(piece);
+            for (TopExp_Explorer ff(piece, TopAbs_FACE); ff.More(); ff.Next())
+              if (next_open.Contains(ff.Current()))
+                return true;
             return false;
-          kept_low += v * (1 - 1e-2);
-          return true;
-        };
-        for (TopExp_Explorer e(out, TopAbs_SOLID); e.More(); e.Next())
-          if (opens_now(e.Current()) && big_enough(e.Current()))
-            bb.Add(keep, e.Current()), ++n;
-        if (n == 0 && followed)
+          };
+          int pieces = 0;
           for (TopExp_Explorer e(out, TopAbs_SOLID); e.More(); e.Next())
-            if (reaches_opening(e.Current()) && big_enough(e.Current()))
-              bb.Add(keep, e.Current()), ++n, followed = false;
-        ok = n > 0;
-        if (!ok)
-          break;
-        open_faces = next_open;
-        low        = kept_low;
-        if (!oh.IsNull())
-          ch->Merge(oh);
-        cavity = keep;
-        cb     = Bnd_Box();
-        BRepBndLib::Add(cavity, cb);
-        again = true;
+            ++pieces;
+          // (One piece left holds at least its volume less the slab's: integrated only when that may be a sliver,
+          // 0.7 s of shell-hang Shell 5's pocket.)
+          const auto low_of = [&](const TopoDS_Shape& piece) {
+            if (pieces == 1 && pc.low - by_volume[k].first >= sliver)
+              return pc.low - by_volume[k].first;
+            return rough_volume_of(piece) * (1 - 1e-2);
+          };
+          const auto keep = [&](const TopoDS_Shape& piece, double low) {
+            Piece kept{piece, Bnd_Box(), low};
+            BRepBndLib::Add(piece, kept.box);
+            next.push_back(std::move(kept));
+          };
+          size_t had = next.size();
+          for (TopExp_Explorer e(out, TopAbs_SOLID); e.More(); e.Next())
+            if (opens_now(e.Current()))
+              if (const double low = low_of(e.Current()); low >= sliver * (1 - 1e-2))
+                keep(e.Current(), low);
+          if (next.size() == had && followed)
+            for (TopExp_Explorer e(out, TopAbs_SOLID); e.More(); e.Next())
+              if (reaches_opening(e.Current()))
+                if (const double low = low_of(e.Current()); low >= sliver * (1 - 1e-2))
+                  keep(e.Current(), low), followed = false;
+          open_faces = next_open;
+          if (!oh.IsNull())
+            ch->Merge(oh);
+        }
+        cavity = std::move(next);
+        ok = ok && !cavity.empty();
       }
+      // (None freed: the rest in OCCT's.)
+      if (waiting.size() == pending.size())
+        round = 2;
+      pending = std::move(waiting);
     }
     lap("pocket one by one");
     ShapeList a1, a2;
     a1.Append(solid);
-    for (TopExp_Explorer e(cavity, TopAbs_SOLID); ok && e.More(); e.Next())
-      a2.Append(e.Current());
+    for (size_t i = 0; ok && i < cavity.size(); ++i)
+      a2.Append(cavity[i].shape);
     TopoDS_Shape cut;
     HHist        h;
     if (ok && quick_boolean(1, a1, a2, false, cut, h))
