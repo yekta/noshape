@@ -703,6 +703,8 @@ pub(crate) mod ffi {
             conditions: &[f64],
             path: &OcShape,
             path_count: i32,
+            start_faces: &OcShapeList,
+            end_faces: &OcShapeList,
         ) -> Result<OpOut>;
         fn op_loft_tool(sections: &OcShapeList, closed: bool, start_points: &[f64]) -> Result<OpOut>;
         fn set_working_scale(k: f64) -> Result<()>;

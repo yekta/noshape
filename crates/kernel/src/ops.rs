@@ -273,6 +273,11 @@ pub struct LoftOptions {
     /// column, 3 × the first step = (0.9 (c·n)² + 0.1 |c|²) / |c| instead of 0.9 (c·n) + 0.1 |c|.
     #[serde(default)]
     pub squared_start_rule: bool,
+    /// The faces a Match tangent / curvature start / end profile meets.
+    #[serde(skip)]
+    pub start_faces: Vec<Shape>,
+    #[serde(skip)]
+    pub end_faces: Vec<Shape>,
 }
 
 /// A loft end condition (Onshape's start / end profile condition) with its
@@ -290,6 +295,9 @@ pub enum LoftEnd {
     AlongDirection(f64, DVec3),
     /// Normal to direction: leaves in the plane normal to the direction.
     AcrossDirection(f64, DVec3),
+    /// Match tangent (true: Match curvature; between two profiles only, else as tangent): leaves in the tangent plane of
+    /// the face it meets (`LoftOptions::start_faces` / `end_faces`), square to the profile.
+    Match(f64, bool),
 }
 
 impl LoftEnd {
@@ -302,6 +310,7 @@ impl LoftEnd {
             LoftEnd::Tangent(m) => (2.0, m, DVec3::ZERO),
             LoftEnd::AlongDirection(m, d) => (1.0, m, d),
             LoftEnd::AcrossDirection(m, d) => (2.0, m, d),
+            LoftEnd::Match(m, curvature) => (if curvature { 4.0 } else { 3.0 }, m, DVec3::ZERO),
         };
         [k, m, v.x, v.y, v.z]
     }
@@ -331,7 +340,7 @@ pub fn loft(sections: &[Shape], opts: &LoftOptions) -> Result<OpResult> {
         Some((p, n)) => (p.clone(), *n as i32),
         None => (Shape::default(), 0),
     };
-    op(ffi::op_loft(&l, opts.solid, opts.ruled, opts.closed, &pts, &conditions, path.raw(), count))
+    op(ffi::op_loft(&l, opts.solid, opts.ruled, opts.closed, &pts, &conditions, path.raw(), count, &vec_to_list(&opts.start_faces), &vec_to_list(&opts.end_faces)))
 }
 
 /// A solid lofted through closed sections for a blend's tool: ThruSections' own surfaces (not the Loft feature's), its

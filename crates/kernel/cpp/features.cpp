@@ -2410,7 +2410,8 @@ OpOut op_pipe_shell(const OcShapeList& profiles, const OcShape& spine, const Swe
 
 // Loft end conditions at the start and at the end (loft.fs
 // createProfileConditions): kind 0 free, 1 along the vector, 2 in the plane
-// normal to it; the magnitude; the vector (null: the profile's plane normal).
+// normal to it, 3 Match tangent, 4 Match curvature to the faces; the magnitude; the vector (null: the
+// profile's plane normal).
 struct LoftEnds
 {
   int    start     = 0;
@@ -2422,7 +2423,54 @@ struct LoftEnds
   // A loft made before Onshape's rule change (its FeatureScript version): the start step per pole column is
   // (0.9 (c·n)² + 0.1 |c|²) / |c| (live 2228 / 2317: c2-impeller-loft's Loft Gehäuse at V255), not 0.9 (c·n) + 0.1 |c|.
   bool squared_rule = false;
+  // Match tangent / curvature: the faces the start / end profile meets.
+  TopoDS_Shape start_faces, end_faces;
 };
+
+// Match tangent at a section point: square to the section's tangent `t`, in the tangent plane of the face nearest the
+// point (within `tol`), pointing along the loft (`along`); null if none is near. `normal` and `curvature`: the face's
+// unit normal there and its normal curvature along the direction (signed along `normal`).
+static gp_Vec match_tangent_dir(const TopoDS_Shape& faces, const gp_Pnt& p, const gp_Vec& t, const gp_Vec& along, double tol,
+                                gp_Vec& normal, double& curvature)
+{
+  double best = tol;
+  gp_Vec out;
+  for (TopExp_Explorer ex(faces, TopAbs_FACE); ex.More(); ex.Next())
+  {
+    const TopoDS_Face& f = TopoDS::Face(ex.Current());
+    Bnd_Box            box;
+    BRepBndLib::Add(f, box);
+    box.Enlarge(tol);
+    if (box.IsOut(p))
+      continue;
+    occ::handle<Geom_Surface>  surf = BRep_Tool::Surface(f);
+    GeomAPI_ProjectPointOnSurf proj(p, surf);
+    if (!proj.IsDone() || proj.NbPoints() == 0 || proj.LowerDistance() > best)
+      continue;
+    double u, v;
+    proj.LowerDistanceParameters(u, v);
+    GeomLProp_SLProps props(surf, u, v, 2, 1e-9);
+    if (!props.IsNormalDefined())
+      continue;
+    gp_Vec d = gp_Vec(props.Normal()).Crossed(t);
+    if (d.Magnitude() < 1e-12)
+      continue;
+    d.Normalize();
+    if (d.Dot(along) < 0)
+      d.Reverse();
+    best = proj.LowerDistance(), out = d, normal = gp_Vec(props.Normal()), curvature = 0;
+    if (props.IsCurvatureDefined() && !props.IsUmbilic())
+    {
+      gp_Dir      dmax, dmin;
+      props.CurvatureDirections(dmax, dmin);
+      const double c = d.Dot(gp_Vec(dmax));
+      curvature = props.MaxCurvature() * c * c + props.MinCurvature() * (1 - c * c);
+    }
+    else if (props.IsCurvatureDefined())
+      curvature = props.MeanCurvature();
+  }
+  return out;
+}
 
 // Natural cubic spline through rows R[k] (each `dim` doubles) at parameters
 // t[k], as piecewise Bezier poles: 3 (n - 1) + 1 of them. A non-empty `d0` /
@@ -3041,9 +3089,9 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
     return true;
   };
   gp_Vec n0, n1;
-  if (ends.start != 0 && !normal_of(0, 1, ends.start_dir, n0))
+  if ((ends.start == 1 || ends.start == 2) && !normal_of(0, 1, ends.start_dir, n0))
     return false;
-  if (ends.end != 0 && !normal_of(n - 1, n - 2, ends.end_dir, n1))
+  if ((ends.end == 1 || ends.end == 2) && !normal_of(n - 1, n - 2, ends.end_dir, n1))
     return false;
   struct Update
   {
@@ -3118,7 +3166,7 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
     }
     // A Normal condition's smoothstep needs cubic rows (polygon sides are
     // lines).
-    if ((ends.start == 1 || ends.end == 1) && rows[0]->Degree() < 3)
+    if ((ends.start == 1 || ends.end == 1 || ends.start >= 3 || ends.end >= 3) && rows[0]->Degree() < 3)
       for (auto& r : rows)
         r->IncreaseDegree(3);
     sides.push_back({f, u0, u1, v0, v1, rows});
@@ -3233,11 +3281,6 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
       const gp_Vec d(rows[a]->Value(u), rows[b]->Value(u));
       return 0.9 * std::abs(d.Dot(nrm)) + 0.1 * d.Magnitude();
     };
-    double ra0 = 0, ra1 = 0, rb0 = 0, rb1 = 0;
-    if (ends.start == 1)
-      ra0 = corner(0, 1, n0, u0), ra1 = corner(0, 1, n0, u1);
-    if (ends.end == 1)
-      rb0 = corner(n - 1, n - 2, n1, u0), rb1 = corner(n - 1, n - 2, n1, u1);
     // Smoothstep 3s² − 2s³ in the rows' polar form at pole j's knots.
     const NCollection_Array1<double>& flat = rows[0]->KnotSequence();
     const int                         deg  = rows[0]->Degree();
@@ -3260,6 +3303,45 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
         g += flat(flat.Lower() + j - 1 + i);
       return g / deg;
     };
+    // Match tangent: the faces' direction per pole column; one direction along the whole side (a plane square to it)
+    // is a Normal condition along it.
+    int                 ks = ends.start, ke = ends.end;
+    gp_Vec              nrm0 = n0, nrm1 = n1;
+    std::vector<gp_Vec> dir0, dir1;
+    // Match curvature: per pole column the face's normal and its curvature along the column.
+    std::vector<std::pair<gp_Vec, double>> bend0, bend1;
+    auto match = [&](int a, int b, const TopoDS_Shape& adjacent, int& kind, gp_Vec& nrm, std::vector<gp_Vec>& dirs,
+                     std::vector<std::pair<gp_Vec, double>>& bend) {
+      if (kind < 3)
+        return true;
+      for (int j = 1; j <= rows[a]->NbPoles(); ++j)
+      {
+        gp_Pnt       p;
+        gp_Vec       dt, nf;
+        double       kf = 0;
+        rows[a]->D1(greville(j), p, dt);
+        // Along the loft's parameter at both ends, as the Normal conditions' vectors.
+        const gp_Vec along = gp_Vec(p, rows[b]->Value(greville(j))) * (b > a ? 1.0 : -1.0);
+        const gp_Vec d     = match_tangent_dir(adjacent, p, dt, along, 1e-4 * size, nf, kf);
+        if (d.Magnitude() == 0)
+          return false;
+        dirs.push_back(d);
+        if (kind == 4)
+          bend.emplace_back(nf, kf);
+      }
+      kind = 1, nrm = dirs[0];
+      for (const gp_Vec& d : dirs)
+        if (d.Angle(dirs[0]) > 1e-9)
+          kind = 3;
+      return true;
+    };
+    if (!match(0, 1, ends.start_faces, ks, nrm0, dir0, bend0) || !match(n - 1, n - 2, ends.end_faces, ke, nrm1, dir1, bend1))
+      return false;
+    double ra0 = 0, ra1 = 0, rb0 = 0, rb1 = 0;
+    if (ks == 1)
+      ra0 = corner(0, 1, nrm0, u0), ra1 = corner(0, 1, nrm0, u1);
+    if (ke == 1)
+      rb0 = corner(n - 1, n - 2, nrm1, u0), rb1 = corner(n - 1, n - 2, nrm1, u1);
     // The condition's own section straight (a square's side): the corner rule above, as live's faces of degree 1 along
     // it (10-24, 2276 (A)); curved: per pole column (2276 (G), and 2318's impeller face from a curved section to a
     // straight one, each row to 1e-3 mm).
@@ -3277,15 +3359,16 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
     // The rule along the face: 0.9 (c·n) + 0.1 |c| of the chord c between the sections at each u (live 2228's face to
     // 1e-5 at every u, not only at its poles), as the poles of a curve on the rows' knots through it at their Greville
     // parameters. Rational rows: the rule's value per pole.
-    auto steps = [&](int a, int b, const gp_Vec& nrm) {
+    auto steps = [&](int a, int b, const gp_Vec& n_all, const std::vector<gp_Vec>& dirs) {
       std::vector<double> f((size_t)nu);
       for (int j = 1; j <= nu; ++j)
       {
-        const gp_Vec on(rows[a]->Value(greville(j)), rows[b]->Value(greville(j)));
+        const gp_Vec& nrm = dirs.empty() ? n_all : dirs[(size_t)j - 1];
+        const gp_Vec  on(rows[a]->Value(greville(j)), rows[b]->Value(greville(j)));
         const double along = std::abs(on.Dot(nrm)), len = on.Magnitude();
         f[(size_t)j - 1] = ends.squared_rule && len > 0 ? (0.9 * along * along + 0.1 * len * len) / len : 0.9 * along + 0.1 * len;
       }
-      if (homogeneous || std::getenv("NOSHAPE_LOFT_STEP_PER_POLE"))
+      if (homogeneous || !dirs.empty() || std::getenv("NOSHAPE_LOFT_STEP_PER_POLE"))
         return f;
       NCollection_Array1<double> g(1, nu);
       NCollection_Array1<int>    contact(1, nu);
@@ -3296,8 +3379,8 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
       BSplCLib::Interpolate(deg, flat, g, contact, 1, poles[0], bad);
       return bad ? f : poles;
     };
-    const std::vector<double> step0 = ends.start == 1 ? steps(0, 1, n0) : std::vector<double>();
-    const std::vector<double> step1 = ends.end == 1 ? steps(n - 1, n - 2, n1) : std::vector<double>();
+    const std::vector<double> step0 = ks == 1 || ks == 3 ? steps(0, 1, nrm0, dir0) : std::vector<double>();
+    const std::vector<double> step1 = ke == 1 || ke == 3 ? steps(n - 1, n - 2, nrm1, dir1) : std::vector<double>();
     std::vector<double> t(n);
     for (int k = 0; k < n; ++k)
       t[k] = v0 + (v1 - v0) * (len[n - 1] > 0 ? len[k] / len[n - 1] : double(k) / (n - 1));
@@ -3323,7 +3406,9 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
         if (kind == 0)
           return d;
         gp_Vec v;
-        if (kind == 1 && !straight(rows[a]))
+        if (kind == 3)
+          v = (a == 0 ? dir0 : dir1)[(size_t)j - 1] * (mag * (a == 0 ? step0 : step1)[(size_t)j - 1]);
+        else if (kind == 1 && !straight(rows[a]))
         {
           // Live's per pole column (2276 (G): a circle lofted to one on a perpendicular plane, the start step changing
           // round it): 0.9 (c·n) + 0.1 |c| for the chord c between the sections' points at the pole's Greville
@@ -3345,8 +3430,8 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
       };
       const auto seam = periodic ? periodic_seam_derivative(R, t) : std::vector<double>();
       const auto col  = periodic ? natural_bezier(R, t, seam, seam)
-                                 : natural_bezier(R, t, clamp(ends.start, ends.start_mag, n0, ra0, ra1, 0, 1),
-                                                  clamp(ends.end, ends.end_mag, n1, rb0, rb1, n - 1, n - 2));
+                                 : natural_bezier(R, t, clamp(ks, ends.start_mag, nrm0, ra0, ra1, 0, 1),
+                                                  clamp(ke, ends.end_mag, nrm1, rb0, rb1, n - 1, n - 2));
       for (int i = 0; i < nv; ++i)
       {
         const double w = col[i][3];
@@ -3373,6 +3458,24 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
     for (int k = 2; k < n; ++k)
       if (!ns->RemoveVKnot(k, 1, 1e-9 * size))
         ns->RemoveVKnot(k, 2, 1e-9 * size);
+    // Match curvature between two profiles (live c2-opt-loft-continuity Loft 1, every pole to 1e-6 mm): the cubic raised
+    // to degree 5, then the pole next but one to the end set for the face's normal curvature along the column:
+    // P3 = 2 P4 - P5 + 5/4 k |P5 - P4|^2 N (C'' = k |C'|^2 N; collinear and evenly spaced at a plane).
+    if (n == 2 && !homogeneous && (!bend0.empty() || !bend1.empty()))
+    {
+      ns->IncreaseDegree(ns->UDegree(), 5);
+      const int last = ns->NbVPoles();
+      auto      bend = [&](const std::vector<std::pair<gp_Vec, double>>& b, int e, int s) {
+        for (int j = 1; j <= (int)b.size() && j <= ns->NbUPoles(); ++j)
+        {
+          const gp_XYZ p5 = ns->Pole(j, e).XYZ(), p4 = ns->Pole(j, e + s).XYZ();
+          const double q  = (p5 - p4).SquareModulus();
+          ns->SetPole(j, e + 2 * s, gp_Pnt(2 * p4 - p5 + b[(size_t)j - 1].first.XYZ() * (1.25 * b[(size_t)j - 1].second * q)));
+        }
+      };
+      bend(bend0, 1, 1);
+      bend(bend1, last, -1);
+    }
     faces.push_back({f, ns});
     // Seams (u = const, parameter v): their curves become the new surface's iso-lines.
     for (TopExp_Explorer ee(f, TopAbs_EDGE); ee.More(); ee.Next())
@@ -5553,7 +5656,7 @@ static void straight_edges_as_lines(const TopoDS_Shape& result, const OcShapeLis
 
 OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
               rust::Slice<const double> start_points, rust::Slice<const double> conditions, const OcShape& path,
-              int32_t path_count)
+              int32_t path_count, const OcShapeList& start_faces, const OcShapeList& end_faces)
 {
   LoftEnds ends;
   if (conditions.size() >= 10)
@@ -5561,6 +5664,16 @@ OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
     const auto& c = conditions;
     ends = {(int)c[0], c[1], gp_Vec(c[2], c[3], c[4]), (int)c[5], c[6], gp_Vec(c[7], c[8], c[9]), conditions.size() > 10 && c[10] != 0};
   }
+  auto compound = [](const OcShapeList& l) {
+    TopoDS_Compound c;
+    BRep_Builder    b;
+    b.MakeCompound(c);
+    for (const auto& s : l.items)
+      if (!s.IsNull())
+        b.Add(c, s);
+    return c;
+  };
+  ends.start_faces = compound(start_faces), ends.end_faces = compound(end_faces);
   OpOut out = loft_impl(sections, solid, ruled, closed, start_points, ends, true, path.shape, path_count);
   if (std::getenv("NOSHAPE_LOFT_SPLINE_EDGES") == nullptr)
     straight_edges_as_lines(out.shape->shape, sections);

@@ -355,9 +355,10 @@ fn closed_path_from(path: &Shape, plane: &k::Plane, normal: DVec3, profile_at: D
 /// A loft end condition as loft.fs createProfileConditions builds it, from
 /// `vals` (the feature's parameters or a Boundary surface profile row) and
 /// ids [condition, magnitude, direction]. The profile's plane is its own
-/// or else its sketch's (`sketch_normal`). Match tangent / curvature aren't
-/// applied yet (a warning).
-pub(super) fn loft_end(ev: &mut EvalCtx, vals: &ParamValues, ids: [&str; 3], profile: &Shape, sketch_normal: Option<DVec3>, which: &str) -> FResult<k::LoftEnd> {
+/// or else its sketch's (`sketch_normal`). Match tangent / curvature need the
+/// adjacent faces' id (`adjacent`: the faces come from `match_faces`); without
+/// one they aren't applied (a warning).
+pub(super) fn loft_end(ev: &mut EvalCtx, vals: &ParamValues, ids: [&str; 3], adjacent: Option<&str>, profile: &Shape, sketch_normal: Option<DVec3>, which: &str) -> FResult<k::LoftEnd> {
     let [cond, mag, dir] = ids;
     let kind = vals.enum_(cond).to_string();
     let m = |ev: &EvalCtx| ev.eval_num_in(vals, mag, crate::params::NumKind::Real);
@@ -374,6 +375,9 @@ pub(super) fn loft_end(ev: &mut EvalCtx, vals: &ParamValues, ids: [&str; 3], pro
             let Some(d) = d else { return err(format!("Select direction for {which} profile tangency.")) };
             if kind == "TANGENT_DIRECTION" { k::LoftEnd::AlongDirection(m(ev)?, d) } else { k::LoftEnd::AcrossDirection(m(ev)?, d) }
         }
+        "MATCH_TANGENT" | "MATCH_CURVATURE" if adjacent.is_some() => {
+            k::LoftEnd::Match(m(ev)?, kind == "MATCH_CURVATURE")
+        }
         "MATCH_TANGENT" | "MATCH_CURVATURE" => {
             if !ev.warnings.iter().any(|w| w.starts_with("Match tangent")) {
                 ev.warnings.push("Match tangent / Match curvature conditions are not supported yet and were ignored".into());
@@ -382,6 +386,38 @@ pub(super) fn loft_end(ev: &mut EvalCtx, vals: &ParamValues, ids: [&str; 3], pro
         }
         _ => k::LoftEnd::Free,
     })
+}
+
+/// The faces a Match tangent / curvature end meets: the adjacent faces chosen, or else (loft.fs) the faces next to the
+/// profile's (`profile`) edges. None: the end is left free (a warning).
+fn match_faces(ev: &mut EvalCtx, end: &mut k::LoftEnd, id: &str, profile: &[Reference]) -> FResult<Vec<Shape>> {
+    if !matches!(end, k::LoftEnd::Match(..)) {
+        return Ok(Vec::new());
+    }
+    let mut faces: Vec<Shape> = ev.resolve_faces(ev.query(id)).iter().map(|&(bi, fi)| ev.face_shape(bi, fi)).collect::<FResult<_>>()?;
+    if faces.is_empty() {
+        for (bi, fi) in ev.resolve_faces(profile) {
+            let shape = &ev.ctx.bodies[bi].shape;
+            for a in shape.adjacent_faces(fi).unwrap_or_default() {
+                faces.push(shape.sub_shape(ShapeType::Face, a)?);
+            }
+        }
+        for (bi, ei) in ev.resolve_edges(profile) {
+            let shape = &ev.ctx.bodies[bi].shape;
+            if let Some(fs) = shape.edge_faces().ok().and_then(|ef| ef.get(ei).cloned()) {
+                for f in fs {
+                    faces.push(shape.sub_shape(ShapeType::Face, f as usize)?);
+                }
+            }
+        }
+    }
+    if faces.is_empty() {
+        *end = k::LoftEnd::Free;
+        if !ev.warnings.iter().any(|w| w.starts_with("Match tangent")) {
+            ev.warnings.push("Match tangent / Match curvature conditions are not supported yet and were ignored".into());
+        }
+    }
+    Ok(faces)
 }
 
 /// Onshape's LOFT_GUIDE_INTERSECT ("All guides should intersect each
@@ -1301,8 +1337,8 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
         let vals = ev.params;
         let normal = |s: &Section| s.profile.as_ref().map(|p| p.frame.normal).or(s.point_normal);
         let (first, last) = (&sections[0], &sections[sections.len() - 1]);
-        let start = loft_end(ev, vals, ["startCondition", "startMagnitude", "startDirection"], &first.shape, normal(first), "start")?;
-        let end = loft_end(ev, vals, ["endCondition", "endMagnitude", "endDirection"], &last.shape, normal(last), "end")?;
+        let start = loft_end(ev, vals, ["startCondition", "startMagnitude", "startDirection"], None, &first.shape, normal(first), "start")?;
+        let end = loft_end(ev, vals, ["endCondition", "endMagnitude", "endDirection"], None, &last.shape, normal(last), "end")?;
         guides_leave_within(&first.shape, &guides, start)?;
         guides_leave_within(&last.shape, &guides, end)?;
         // From an open profile to a point between two guides from its ends (live core q-singularity-loft-1119,
@@ -1374,8 +1410,17 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
     let vals = ev.params;
     let normal = |s: &Section| s.profile.as_ref().map(|p| p.frame.normal).or(s.point_normal);
     let (first, last) = (&sections[0], &sections[sections.len() - 1]);
-    opts.start = loft_end(ev, vals, ["startCondition", "startMagnitude", "startDirection"], &first.shape, normal(first), "start")?;
-    opts.end = loft_end(ev, vals, ["endCondition", "endMagnitude", "endDirection"], &last.shape, normal(last), "end")?;
+    opts.start = loft_end(ev, vals, ["startCondition", "startMagnitude", "startDirection"], Some("adjacentFacesStart"), &first.shape, normal(first), "start")?;
+    opts.end = loft_end(ev, vals, ["endCondition", "endMagnitude", "endDirection"], Some("adjacentFacesEnd"), &last.shape, normal(last), "end")?;
+    let (sheet, wire) = (ev.params.array("sheetProfilesArray"), ev.params.array("wireProfilesArray"));
+    let (items, profile_id) = if sheet.is_empty() { (wire, "wireProfileEntities") } else { (sheet, "sheetProfileEntities") };
+    let profile_refs = |i: Option<&ParamValues>| i.map(|v| v.query(profile_id).to_vec()).unwrap_or_default();
+    let (first_refs, last_refs) = (profile_refs(items.first()), profile_refs(items.last()));
+    opts.start_faces = match_faces(ev, &mut opts.start, "adjacentFacesStart", &first_refs)?;
+    opts.end_faces = match_faces(ev, &mut opts.end, "adjacentFacesEnd", &last_refs)?;
+    if sections.len() > 2 && [opts.start, opts.end].iter().any(|e| matches!(e, k::LoftEnd::Match(_, true))) {
+        ev.warnings.push("Match curvature conditions across more than two profiles are applied as Match tangent".into());
+    }
     opts.squared_start_rule = feature_version(ev.params.text("asVersion")).is_some_and(|v| v < LOFT_START_RULE_VERSION);
     // loft.fs Path (live "psb (10-24 f)"): the loft runs through Section
     // count sections taken along the path; it needn't touch the profiles.

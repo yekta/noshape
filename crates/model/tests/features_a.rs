@@ -4650,3 +4650,43 @@ fn a_split_part_two_extrudes_made_keeps_its_pieces_ids() {
     assert!(ids.iter().any(|(id, z)| *id == boss && (z - 10.0).abs() < 1e-6), "piece 0 is the boss, as v0.4.71 made it: {ids:?}");
     assert!(ids.iter().any(|(id, z)| *id == BodyId { feature: split, index: 1 } && z.abs() < 1e-6), "{ids:?}");
 }
+
+/// A loft from a 20 mm block's top face to a 20 mm square 20 mm above it and 10 mm along x, Match tangent / Match
+/// curvature to the block's sides at the start and Normal to profile at the end (live c2-opt-loft-continuity Loft 1,
+/// the same pair mirrored: Match tangent to vertical faces is Normal to profile there): Match tangent's side edges are
+/// that cubic, 22.744284 mm; Match curvature's are degree 5, straight at the block, 23.004309 mm.
+#[test]
+fn a_loft_matches_tangent_and_curvature_to_a_blocks_sides() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.02, 0.02, "10 mm");
+    let pl = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("30 mm"))]);
+    let s = t.sketch(Reference::FeaturePlane(pl), rect(0.01, 0.0, 0.03, 0.02));
+    let square = t.regions(s)[0].clone();
+    let res = t.ok();
+    let block = &res.context.bodies[0];
+    let top = face_with_normal(block, DVec3::Z);
+    let sides = [DVec3::X, -DVec3::X, DVec3::Y, -DVec3::Y].into_iter().map(|n| face_with_normal(block, n)).collect();
+    let item = |r: Reference| {
+        let mut v = ParamValues::default();
+        v.set("sheetProfileEntities", q(vec![r]));
+        v
+    };
+    let loft = t.add("loft", &[
+        ("sheetProfilesArray", ParamValue::Array(vec![item(top), item(square)])),
+        ("startCondition", en("MATCH_TANGENT")),
+        ("adjacentFacesStart", q(sides)),
+        ("startMagnitude", e("1")),
+        ("endCondition", en("NORMAL_TO_PROFILE")),
+        ("endMagnitude", e("1")),
+    ]);
+    let side_edges = |t: &mut T| -> Vec<f64> {
+        let r = t.ok();
+        let body = r.context.bodies.iter().find(|b| b.id.feature == loft).expect("the loft's body");
+        body.shape.edges().iter().filter_map(|e| e.edge_info().ok()).filter(|i| (i.start.z - i.end.z).abs() > 1e-9).map(|i| i.length * 1e3).collect()
+    };
+    let l = side_edges(&mut t);
+    assert!(l.len() == 4 && l.iter().all(|l| (l - 22.744284).abs() < 1e-5), "Match tangent: {l:?}");
+    t.set(loft, "startCondition", en("MATCH_CURVATURE"));
+    let l = side_edges(&mut t);
+    assert!(l.len() == 4 && l.iter().all(|l| (l - 23.004309).abs() < 1e-5), "Match curvature: {l:?}");
+}

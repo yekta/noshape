@@ -1018,8 +1018,8 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
         }
         let mut opts = k::LoftOptions::default();
         if let ([first, last], [s0, s1]) = (items.as_slice(), sections.as_slice()) {
-            opts.start = super::solid_a::loft_end(ev, first, ids, s0, sketch_normal(ev, first), "start")?;
-            opts.end = super::solid_a::loft_end(ev, last, ids, s1, sketch_normal(ev, last), "end")?;
+            opts.start = super::solid_a::loft_end(ev, first, ids, None, s0, sketch_normal(ev, first), "start")?;
+            opts.end = super::solid_a::loft_end(ev, last, ids, None, s1, sketch_normal(ev, last), "end")?;
         }
         k::loft(&sections, &opts).map_err(|_| FeatureError::new(BSURF_FAILED))?.shape
     };
