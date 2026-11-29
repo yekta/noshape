@@ -11176,6 +11176,39 @@ fn a_point_under_a_hovered_label_takes_the_hover(cx: &mut TestAppContext) {
     assert_eq!(lit(cx), (Some(corner), None), "the corner, the label hovered after the pick");
 }
 
+/// Qa SKETCH-CLICK-DIMENSIONED-LINE (live sketch-delete-key-dimensioned s17): a click on a line where its length's
+/// label lies over it selects the line, as a point under a label takes the press (ours selected the label).
+#[gpui::test]
+fn a_line_under_a_dimension_label_takes_the_hover_and_the_click(cx: &mut TestAppContext) {
+    let RectWithWidth { window, view, width, .. } = rect_with_width(cx, "line-under-label");
+    let (feature, line) = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let ends = |e: &noshape_sketch::Entity| e.endpoints().and_then(|(a, b)| Some((d.sketch.point(a)?, d.sketch.point(b)?)));
+        let bottom = d.sketch.entities().filter_map(|e| Some((e.id, ends(e)?))).filter(|(_, (a, b))| (a.y - b.y).abs() < 1e-9).min_by(|x, y| x.1.0.y.total_cmp(&y.1.0.y));
+        (v.sketch.as_ref().unwrap().feature, bottom.map(|(id, _)| id).expect("the bottom line"))
+    });
+    let pick = cx.update(|cx| view.read(cx).built.as_ref().unwrap().picks.ids_for(&Reference::SketchEntity { sketch: feature, entity: line.0 }).first().copied()).expect("the line's pick");
+    let at = on_screen(cx, &view, DVec2::new(0.03, 0.008));
+    let event = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(at));
+            v.on_viewport_event(&vp, &ev, w, cx);
+        })).unwrap();
+        draw(cx, window);
+    };
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.hover, ed.hover_constraint)).unwrap());
+    event(cx, ViewportEvent::LabelHover(Some(super::dim_label_hit(width))));
+    assert_eq!(lit(cx), (None, Some(width)), "the label lit");
+    event(cx, ViewportEvent::Hover(Some(pick)));
+    assert_eq!(lit(cx), (Some(line), None), "the line lit under the label");
+    event(cx, ViewportEvent::LabelDown { id: super::dim_label_hit(width), button: gpui_kit::MouseButton::Left, click_count: 1, modifiers: Modifiers::default() });
+    event(cx, ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 });
+    event(cx, ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() });
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone()), vec![line], "the line selected");
+}
+
 /// Qa SKETCH-MIRROR-PRESELECTED-CLICK (live mistake-sketch-mirror-no-line s11-s13): a circle selected, the sketch Mirror,
 /// a click on the circle itself: live's pick passes over it (no mirror line) to the Front plane behind, and mirrors the
 /// circle about the horizontal axis at once, nothing left selected. Ours took the circle and did nothing. (The GPU's

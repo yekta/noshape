@@ -690,10 +690,11 @@ impl PartStudioView {
         (on, row)
     }
 
-    /// A sketch point lit under the pointer takes a press over a dimension's label: the press drags the point it
-    /// shows lit (live speed-1125 S50: the rectangle's corner dragged under the width's label).
-    fn point_lit_over_label(&self, cx: &App) -> bool {
-        self.hovered_sketch_entity(cx).is_some_and(|e| self.sketch_data(cx).is_some_and(|d| d.sketch.point(e).is_some()))
+    /// Sketch geometry lit under the pointer takes a press over a dimension's label: the press drags or selects what it
+    /// shows lit (live speed-1125 S50: the rectangle's corner dragged under the width's label; sketch-delete-key-dimensioned
+    /// s17: the line under its length's label selected).
+    fn geometry_lit_over_label(&self, cx: &App) -> bool {
+        self.hovered_sketch_entity(cx).is_some()
     }
 
     /// A used curve lies on the model edge the GPU picks: the menu takes the curve under the cursor, as a click does
@@ -1219,9 +1220,10 @@ impl PartStudioView {
     }
 
     /// Pick `id` is a point of the open sketch.
-    fn picked_sketch_point(&self, id: Option<u32>, cx: &App) -> bool {
+    /// The sketch's own geometry (a point or a curve) picked under the pointer.
+    fn picked_sketch_geometry(&self, id: Option<u32>, cx: &App) -> bool {
         let Some(Reference::SketchEntity { entity, .. }) = id.and_then(|i| self.built.as_ref()?.picks.get(i)).map(|t| &t.reference) else { return false };
-        self.sketch_data(cx).is_some_and(|d| d.sketch.point(noshape_sketch::EntityId(*entity)).is_some())
+        self.sketch_data(cx).is_some_and(|d| d.sketch.entity(noshape_sketch::EntityId(*entity)).is_some())
     }
 
     /// Nothing under the pointer hovers until it moves (an entity just mirrored, a chain ended by Esc).
@@ -1265,14 +1267,15 @@ impl PartStudioView {
                 _ => {}
             }
         }
-        // A sketch point under a dimension's label takes the hover from it, and gives it back when the pointer leaves the
-        // point still on the label (live speed-1125 S50: the corner under the width's label lit and dragged).
+        // Sketch geometry under a dimension's label takes the hover from it, and gives it back when the pointer leaves it still
+        // on the label (live speed-1125 S50: the corner under the width's label lit and dragged; sketch-delete-key-dimensioned
+        // s17: the line under its length's label selected).
         if let Some(label) = self.ui_ref().and_then(|u| u.label_hover).filter(|_| !row && tile.is_none()) {
-            let point = own && self.picked_sketch_point(*id, cx);
+            let geometry = own && self.picked_sketch_geometry(*id, cx);
             if let Some(ed) = &mut self.sketch {
-                if point && ed.hover_constraint == Some(label) {
+                if geometry && ed.hover_constraint == Some(label) {
                     ed.hover_constraint = None;
-                } else if !point && ed.hover_constraint.is_none() {
+                } else if !geometry && ed.hover_constraint.is_none() {
                     ed.hover_constraint = Some(label);
                     ed.hover = None;
                 }
@@ -1439,10 +1442,10 @@ impl PartStudioView {
             ViewportEvent::LabelHover(id) => {
                 let new = id.and_then(dim_label_of);
                 let prev = self.ui_mut().and_then(|u| std::mem::replace(&mut u.label_hover, new));
-                let point = new.is_some() && self.picked_sketch_point(self.ui.sketch_gpu_hover.and_then(|(_, id)| id), cx);
+                let geometry = new.is_some() && self.picked_sketch_geometry(self.ui.sketch_gpu_hover.and_then(|(_, id)| id), cx);
                 if let Some(ed) = &mut self.sketch {
                     let hover = match new {
-                        Some(_) if point => ed.hover_constraint,
+                        Some(_) if geometry => ed.hover_constraint,
                         Some(c) => Some(c),
                         None if prev.is_some() && ed.hover_constraint == prev => None,
                         None => ed.hover_constraint,
@@ -1470,7 +1473,7 @@ impl PartStudioView {
                     }
                     // The press goes on to the editor too, which turns it
                     // into a label drag / selection.
-                    MouseButton::Left if self.point_lit_over_label(cx) => {
+                    MouseButton::Left if self.geometry_lit_over_label(cx) => {
                         if let Some(ed) = &mut self.sketch {
                             ed.hover_constraint = None;
                         }
@@ -5257,13 +5260,13 @@ impl PartStudioView {
                     .whitespace_nowrap()
                     .children(dim_label_parts(text))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
-                        // (Kept as the frame's labels keep theirs: a sketch point picked under it takes the hover, below.)
+                        // (Kept as the frame's labels keep theirs: sketch geometry picked under it takes the hover, below.)
                         if let Some(u) = this.ui_mut() {
                             u.label_hover = if *h { Some(cid) } else { u.label_hover.filter(|c| *c != cid) };
                         }
-                        let point = *h && this.picked_sketch_point(this.ui.sketch_gpu_hover.and_then(|(_, id)| id), cx);
+                        let geometry = *h && this.picked_sketch_geometry(this.ui.sketch_gpu_hover.and_then(|(_, id)| id), cx);
                         if let Some(ed) = &mut this.sketch {
-                            let new = if point { ed.hover_constraint } else if *h { Some(cid) } else if ed.hover_constraint == Some(cid) { None } else { ed.hover_constraint };
+                            let new = if geometry { ed.hover_constraint } else if *h { Some(cid) } else if ed.hover_constraint == Some(cid) { None } else { ed.hover_constraint };
                             if new != ed.hover_constraint {
                                 ed.hover_constraint = new;
                                 if new.is_some() {
@@ -5283,7 +5286,7 @@ impl PartStudioView {
                     .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, window, cx| {
                         // Not consumed: the viewport receives the press too and the
                         // editor turns it into a label drag / selection.
-                        if this.point_lit_over_label(cx) {
+                        if this.geometry_lit_over_label(cx) {
                             if let Some(ed) = &mut this.sketch {
                                 ed.hover_constraint = None;
                             }
