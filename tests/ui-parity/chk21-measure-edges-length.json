@@ -1,0 +1,110 @@
+{
+ "name": "chk21-measure-edges-length",
+ "about": "block: [, the two parallel top edges picked off their midpoints (12,0,10) + (28,30,10): distance. Live: Parallel dist 30.000mm (0, 30, 0), Max dist 50.000mm (40, 30, 0), Min dist 30.000mm, Length 80.000mm (the sum); Max distance alone leaves Max dist 50.000mm.",
+ "area": "part-studio",
+ "source": "live batch 21 (lead 11-29: checking a part as makers do)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     12,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     28,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edges"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Show all",
+    "pick": "Max distance"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "max"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Max distance",
+    "pick": "Show all"
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

@@ -1,0 +1,1661 @@
+{
+ "scenario": "chk21-measure-face",
+ "recorded": "2026-11-29T12:06:06.519Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "6ae9669c0805fd316608acd3",
+  "start": "block",
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 355.772,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 24796,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 28119,
+   "te": 28119
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      20,
+      15,
+      10
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 28120,
+   "tmove": 28169,
+   "moves": 1,
+   "hover": [
+    "JHK"
+   ],
+   "tdown": 29474,
+   "at": [
+    1363,
+    482
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1200.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 31504,
+   "te": 31504
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 31504,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1200.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 34141,
+   "te": 34141
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "key",
+    "key": "["
+   },
+   "ok": true,
+   "ti": 34141,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Extrude 1",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Area:",
+      "1200.000",
+      "2"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Extrude 1 / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Area:1200.000mm2",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Area",
+        "value": "1200.000",
+        "units": "mm2"
+       }
+      ]
+     }
+    }
+   },
+   "t": 39193,
+   "te": 39193,
+   "liveTiming": {
+    "tag": "meas-open-face",
+    "t0": 1795953982040,
+    "t1": 1795953982239,
+    "n": 3,
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 39193,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Extrude 1",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Area:",
+      "1200.000",
+      "2"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Extrude 1 / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Area:1200.000mm2",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Area",
+        "value": "1200.000",
+        "units": "mm2"
+       }
+      ]
+     }
+    }
+   },
+   "t": 43576,
+   "te": 43577
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 43577,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Extrude 1",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Area:",
+      "1200.000",
+      "2"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Extrude 1 / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Area:1200.000mm2",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Area",
+        "value": "1200.000",
+        "units": "mm2"
+       }
+      ]
+     }
+    }
+   },
+   "t": 46594,
+   "te": 46594
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "shot",
+    "name": "face"
+   },
+   "ok": true,
+   "ti": 46594,
+   "shot": "/root/live-scratch/uipshots/chk21-measure-face-face.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Extrude 1",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Area:",
+      "1200.000",
+      "2"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Extrude 1 / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Area:1200.000mm2",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Area",
+        "value": "1200.000",
+        "units": "mm2"
+       }
+      ]
+     }
+    }
+   },
+   "t": 48630,
+   "te": 48630,
+   "liveRead": [
+    {
+     "read": "panel",
+     "result": {
+      "selects": [
+       {
+        "select": [
+         "Show all",
+         "Position",
+         "Center position",
+         "Min distance",
+         "Max distance",
+         "Length",
+         "Diameter",
+         "Radius",
+         "Angle",
+         "Face tangent angle",
+         "Curvature deviation",
+         "Surface area"
+        ],
+        "value": "Show all",
+        "near": "Measure type: Show all Position Center position Min distance"
+       },
+       {
+        "select": [
+         "Centimeter",
+         "Foot",
+         "Inch",
+         "Meter",
+         "Millimeter",
+         "Yard"
+        ],
+        "value": "Millimeter",
+        "near": "Length unit: Centimeter Foot Inch Meter Millimeter Yard"
+       },
+       {
+        "select": [
+         "Degree",
+         "Radian"
+        ],
+        "value": "Degree",
+        "near": "Angle unit: Degree Radian"
+       }
+      ],
+      "panels": [
+       {
+        "cls": "panel-content-pane",
+        "text": "Where used Search where a part, assembly, or Feature Studio is used. Right-click on a part, assembly, or Feature Studio tab and select Where used from the context menu. Learn more about where used."
+       },
+       {
+        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
+        "text": "Features (6) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Parts (1) Part 1"
+       },
+       {
+        "cls": "panel-content-pane os-row-splitter-container",
+        "text": "Features (6) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Parts (1) Part 1"
+       },
+       {
+        "cls": "left-panel-header",
+        "text": "Features (6)"
+       },
+       {
+        "cls": "measure-details dialog info-panel os-col",
+        "text": "Measure Select entities to measure Face of Extrude 1 \u00d7 Measure type: Show all Position Center position Min distance Max distance Length Diameter Radius Angle Face tangent angle Curvature deviation Surface area Length unit: Centimeter Foot Inch Meter Millimeter Yard Angle unit: Degree Radian Reference coordinate system Area:1200.000mm2"
+       },
+       {
+        "cls": "measure-content",
+        "text": "Select entities to measure Face of Extrude 1 \u00d7 Measure type: Show all Position Center position Min distance Max distance Length Diameter Radius Angle Face tangent angle Curvature deviation Surface area Length unit: Centimeter Foot Inch Meter Millimeter Yard Angle unit: Degree Radian Reference coordinate system Area:1200.000mm2"
+       },
+       {
+        "cls": "measure-type ns-feature-parameter ns-select-control",
+        "text": "Measure type: Show all Position Center position Min distance Max distance Length Diameter Radius Angle Face tangent angle Curvature deviation Surface area"
+       },
+       {
+        "cls": "measure-dialog-dropdown measurement-type-selector ns-enum-va",
+        "text": "Show all Position Center position Min distance Max distance Length Diameter Radius Angle Face tangent angle Curvature deviation Surface area"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 50451,
+   "pointer": {
+    "at": [
+     1363,
+     482
+    ],
+    "hover": [
+     "JHK"
+    ],
+    "element": "canvas#canvas"
+   },
+   "tdown": 50456,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1200.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 53892,
+   "te": 53892
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 53892,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1200.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 56526,
+   "te": 56526
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "key",
+    "key": "["
+   },
+   "ok": true,
+   "ti": 56526,
+   "pointer": {
+    "at": [
+     1363,
+     482
+    ],
+    "hover": [
+     "JHK"
+    ],
+    "element": "canvas#canvas"
+   },
+   "tdown": 56533,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Extrude 1",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Area:",
+      "1200.000",
+      "2"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Extrude 1 / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Area:1200.000mm2",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Area",
+        "value": "1200.000",
+        "units": "mm2"
+       }
+      ]
+     }
+    }
+   },
+   "t": 58526,
+   "te": 58526
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 58527,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Extrude 1",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Area:",
+      "1200.000",
+      "2"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Extrude 1 / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Area:1200.000mm2",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Area",
+        "value": "1200.000",
+        "units": "mm2"
+       }
+      ]
+     }
+    }
+   },
+   "t": 61147,
+   "te": 61147
+  }
+ ],
+ "t0_epoch_ms": 1795953947390
+}

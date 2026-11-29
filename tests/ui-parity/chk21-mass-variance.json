@@ -1,0 +1,59 @@
+{
+ "name": "chk21-mass-variance",
+ "about": "block: Part 1, Mass properties, Show calculation variance ticked: values read. Live: values gain a variance: \"12000 mm\u00b3 \u00b1 5.241e-1 mm\u00b3\", \"3800 mm\u00b2 \u00b1 2.289e-2 mm\u00b2\".",
+ "area": "part-studio",
+ "source": "live batch 21 (lead 11-29: checking a part as makers do)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show calculation variance"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "var"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

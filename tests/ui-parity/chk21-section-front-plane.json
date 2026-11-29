@@ -1,0 +1,57 @@
+{
+ "name": "chk21-section-front-plane",
+ "about": "block: Section view, Front plane picked from the list: view + dialog; Escape. Live: \"Select a plane, planar face, cylinder, cone, or mate connector.\" until the pick; Front from the list gives Section plane 1 (Front).",
+ "area": "part-studio",
+ "source": "live batch 21 (lead 11-29: checking a part as makers do)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Section view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "front"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "name": "chk21-isolate",
+ "about": "overlap: Part 2 \u203a Isolate\u2026 (timed): dialog + view; Show internal geometry ticked; Escape: view back. Live: the Isolate dialog holds Transparency controls (slider) with Show internal geometry and Select transparent geometry (both off), Component controls (slider) and Expand: connectivity / Expand: distance (distance chosen); the other part turns see-through (first change 508 ms, settled 655 ms); Escape restores the view.",
+ "area": "part-studio",
+ "source": "live batch 21 (lead 11-29: checking a part as makers do)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Isolate\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "iso"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show internal geometry"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "internal"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

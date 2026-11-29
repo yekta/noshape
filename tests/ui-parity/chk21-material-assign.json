@@ -1,0 +1,126 @@
+{
+ "name": "chk21-material-assign",
+ "about": "block: Part 1 \u203a Assign material\u2026: the material box opened (read), \"Aluminum\" typed (read), Enter (read), \u2713; then Part 1 \u203a Mass properties read. Live: the library list starts \"- None -\" (Density 0.000e+0 lb/in3), then 300 Series Stainless Steel (2.836e-1 lb/in3)\u2026; typing Aluminum filters to Aluminum, Aluminum - 1060\u2026 (9.754e-2 lb/in3); Enter shows its properties (Density 0.098 lb/in\u00b3, Poisson's ratio 0.33, Young's modulus 68900000000 Pa, tensile yield 27600000, ultimate 68900000). After \u2713 Mass properties reads Mass 0.071 lb, Center of mass 20 / 15 / 5 mm, Lxx 5.952, Lyy 10.119, Lzz 14.881 lb mm\u00b2.",
+ "area": "part-studio",
+ "source": "live batch 21 (lead 11-29: checking a part as makers do)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Assign material\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Select box activate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "type",
+   "text": "Aluminum"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "mass"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

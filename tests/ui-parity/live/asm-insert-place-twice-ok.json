@@ -1,6 +1,6 @@
 {
  "scenario": "asm-insert-place-twice-ok",
- "recorded": "2026-11-27T04:02:47.791Z",
+ "recorded": "2026-11-29T11:18:47.194Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,15 +9,15 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-18.1"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "b7f75efe02c0c9aa838e17cd",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "7ba2948a30e57e4e72052313",
   "start": "two-blocks",
-  "startElement": "30e13e13ac6a0443bcc154be",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "317e795226610383f0988709",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -160,9 +160,9 @@
     -21.243,
     37.495
    ],
-   "width_mm": 93.746,
-   "height_mm": 64.287,
-   "mmPerPixel": 0.072559,
+   "width_mm": 108.335,
+   "height_mm": 57.373,
+   "mmPerPixel": 0.064755,
    "orthographic": true
   },
   "measure": null
@@ -175,13 +175,13 @@
     "key": "i"
    },
    "ok": true,
-   "ti": 26319,
+   "ti": 25360,
    "pointer": {
     "at": null,
     "hover": [],
     "element": null
    },
-   "tdown": 26327,
+   "tdown": 25369,
    "state": {
     "focus": {
      "kind": "none"
@@ -193,7 +193,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -213,17 +213,17 @@
       "live2 2233 case r10",
       "live2 2233 case r50",
       "Part Studio 1",
-      "Part Studio 1 Copy 1",
       "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
-      "start block-broken",
-      "start block-fillet"
+      "start block Copy 2",
+      "start block Copy 3",
+      "start block-broken"
      ],
      "fields": [
       {
-       "label": "Name: A \u2192 Z",
+       "label": "Name: A → Z",
        "kind": "input",
        "value": ""
       }
@@ -234,7 +234,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / q flat ops / Sketch audit 1969 / start b",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
       "inserted": 0,
       "inputs": [
        {
@@ -378,15 +378,15 @@
       -21.243,
       37.495
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 29052,
-   "te": 29052
+   "t": 27873,
+   "te": 27873
   },
   {
    "step": 2,
@@ -396,7 +396,7 @@
     "ms": 4000
    },
    "ok": true,
-   "ti": 29053,
+   "ti": 27873,
    "state": {
     "focus": {
      "kind": "none"
@@ -408,7 +408,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -428,17 +428,17 @@
       "live2 2233 case r10",
       "live2 2233 case r50",
       "Part Studio 1",
-      "Part Studio 1 Copy 1",
       "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
-      "start block-broken",
-      "start block-fillet"
+      "start block Copy 2",
+      "start block Copy 3",
+      "start block-broken"
      ],
      "fields": [
       {
-       "label": "Name: A \u2192 Z",
+       "label": "Name: A → Z",
        "kind": "input",
        "value": ""
       }
@@ -449,7 +449,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / q flat ops / Sketch audit 1969 / start b",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
       "inserted": 0,
       "inputs": [
        {
@@ -593,15 +593,15 @@
       -21.243,
       37.495
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 35411,
-   "te": 35411
+   "t": 33791,
+   "te": 33791
   },
   {
    "step": 3,
@@ -612,12 +612,12 @@
     }
    },
    "ok": true,
-   "ti": 35411,
-   "tdown": 35578,
-   "tmove": 41668,
+   "ti": 33791,
+   "tdown": 33928,
+   "tmove": 39994,
    "moves": 1,
    "at": [
-    832,
+    451,
     421
    ],
    "state": {
@@ -631,7 +631,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
@@ -642,7 +642,7 @@
      ],
      "fields": [
       {
-       "label": "Name: A \u2192 Z",
+       "label": "Name: A → Z",
        "kind": "input",
        "value": "start two-blocks"
       }
@@ -653,7 +653,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -670,7 +670,7 @@
       {
        "kind": "INSTANCE",
        "owner": null,
-       "id": "M533m/7tcr6Qxpg4y"
+       "id": "MLDuG4cp1Nza2/A7m"
       }
      ]
     },
@@ -743,6 +743,28 @@
     "sketch": null,
     "assembly": {
      "instances": [
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
       {
        "name": "Part 2 <1>",
        "fixed": false,
@@ -812,15 +834,15 @@
       -21.243,
       37.495
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 44321,
-   "te": 44321
+   "t": 42258,
+   "te": 42259
   },
   {
    "step": 4,
@@ -831,10 +853,10 @@
     }
    },
    "ok": true,
-   "ti": 44321,
-   "tmove": 44355,
+   "ti": 42259,
+   "tmove": 42304,
    "moves": 1,
-   "tdown": 44668,
+   "tdown": 42654,
    "at": [
     1560,
     960
@@ -850,7 +872,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
@@ -861,7 +883,7 @@
      ],
      "fields": [
       {
-       "label": "Name: A \u2192 Z",
+       "label": "Name: A → Z",
        "kind": "input",
        "value": "start two-blocks"
       }
@@ -872,7 +894,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -957,6 +979,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0.747398,
+        0,
+        1,
+        0,
+        18.585119,
+        0,
+        0,
+        1,
+        -23.39136,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 2 <1>",
        "fixed": false,
        "transform": [
@@ -1021,19 +1065,19 @@
       6.34
      ],
      "eye_mm": [
-      63.321,
-      -20.392,
-      36.928
+      63.522,
+      -20.742,
+      37.161
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 47004,
-   "te": 47004
+   "t": 44631,
+   "te": 44631
   },
   {
    "step": 5,
@@ -1042,7 +1086,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 47004,
+   "ti": 44631,
    "state": {
     "focus": {
      "kind": "none"
@@ -1054,7 +1098,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
@@ -1065,7 +1109,7 @@
      ],
      "fields": [
       {
-       "label": "Name: A \u2192 Z",
+       "label": "Name: A → Z",
        "kind": "input",
        "value": "start two-blocks"
       }
@@ -1076,7 +1120,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -1161,6 +1205,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0.747398,
+        0,
+        1,
+        0,
+        18.585119,
+        0,
+        0,
+        1,
+        -23.39136,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 2 <1>",
        "fixed": false,
        "transform": [
@@ -1225,19 +1291,19 @@
       6.34
      ],
      "eye_mm": [
-      63.321,
-      -20.392,
-      36.928
+      63.522,
+      -20.742,
+      37.161
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 51782,
-   "te": 51782
+   "t": 49064,
+   "te": 49064
   },
   {
    "step": 6,
@@ -1248,10 +1314,10 @@
     }
    },
    "ok": true,
-   "ti": 51782,
-   "tmove": 51815,
+   "ti": 49064,
+   "tmove": 49099,
    "moves": 1,
-   "tdown": 52217,
+   "tdown": 49494,
    "at": [
     1560,
     960
@@ -1267,7 +1333,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
@@ -1278,7 +1344,7 @@
      ],
      "fields": [
       {
-       "label": "Name: A \u2192 Z",
+       "label": "Name: A → Z",
        "kind": "input",
        "value": "start two-blocks"
       }
@@ -1289,7 +1355,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -1380,6 +1446,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0.747398,
+        0,
+        1,
+        0,
+        18.585119,
+        0,
+        0,
+        1,
+        -23.39136,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 2 <1>",
        "fixed": false,
        "transform": [
@@ -1444,19 +1532,19 @@
       6.34
      ],
      "eye_mm": [
-      63.321,
-      -20.392,
-      36.928
+      63.522,
+      -20.742,
+      37.161
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 54698,
-   "te": 54698
+   "t": 51474,
+   "te": 51474
   },
   {
    "step": 7,
@@ -1465,7 +1553,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 54698,
+   "ti": 51474,
    "state": {
     "focus": {
      "kind": "none"
@@ -1477,7 +1565,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
@@ -1488,7 +1576,7 @@
      ],
      "fields": [
       {
-       "label": "Name: A \u2192 Z",
+       "label": "Name: A → Z",
        "kind": "input",
        "value": "start two-blocks"
       }
@@ -1499,7 +1587,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -1590,6 +1678,28 @@
     "assembly": {
      "instances": [
       {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0.747398,
+        0,
+        1,
+        0,
+        18.585119,
+        0,
+        0,
+        1,
+        -23.39136,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
        "name": "Part 2 <1>",
        "fixed": false,
        "transform": [
@@ -1654,19 +1764,19 @@
       6.34
      ],
      "eye_mm": [
-      63.321,
-      -20.392,
-      36.928
+      63.522,
+      -20.742,
+      37.161
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 59541,
-   "te": 59541
+   "t": 55859,
+   "te": 55860
   },
   {
    "step": 8,
@@ -1677,12 +1787,12 @@
     }
    },
    "ok": true,
-   "ti": 59541,
-   "tmove": 59594,
+   "ti": 55860,
+   "tmove": 55910,
    "moves": 1,
-   "tdown": 59904,
+   "tdown": 56209,
    "at": [
-    885,
+    504,
     93
    ],
    "state": {
@@ -1773,15 +1883,15 @@
         1,
         0,
         0,
-        -7.135778,
+        0.747398,
         0,
         1,
         0,
-        12.046836,
+        18.585119,
         0,
         0,
         1,
-        -26.371756,
+        -23.39136,
         0,
         0,
         0,
@@ -1853,19 +1963,19 @@
       6.34
      ],
      "eye_mm": [
-      63.321,
-      -20.392,
-      36.928
+      63.522,
+      -20.742,
+      37.161
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 62265,
-   "te": 62265
+   "t": 58212,
+   "te": 58212
   },
   {
    "step": 9,
@@ -1874,7 +1984,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 62265,
+   "ti": 58212,
    "state": {
     "focus": {
      "kind": "none"
@@ -1963,15 +2073,15 @@
         1,
         0,
         0,
-        -7.135778,
+        0.747398,
         0,
         1,
         0,
-        12.046836,
+        18.585119,
         0,
         0,
         1,
-        -26.371756,
+        -23.39136,
         0,
         0,
         0,
@@ -2043,20 +2153,20 @@
       6.34
      ],
      "eye_mm": [
-      63.321,
-      -20.392,
-      36.928
+      63.522,
+      -20.742,
+      37.161
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 67020,
-   "te": 67020
+   "t": 62646,
+   "te": 62646
   }
  ],
- "t0_epoch_ms": 1795752147184
+ "t0_epoch_ms": 1795951107302
 }

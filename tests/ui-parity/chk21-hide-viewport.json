@@ -1,0 +1,70 @@
+{
+ "name": "chk21-hide-viewport",
+ "about": "overlap: Part 2 right-clicked in the view (its top face): the menu read; Hide; Show all. Live: the menu on a part's face starts Edit Extrude 2\u2026 \u00b7 Edit Sketch 2\u2026 \u00b7 Show dimensions \u00b7 Show dependencies of Extrude 2\u2026 \u00b7 New sketch\u2026 \u00b7 Offset plane\u2026 \u00b7 Extrude\u2026 \u00b7 Revolve\u2026, then Hide Part 2 \u00b7 Hide other parts \u00b7 Hide all parts \u00b7 Isolate\u2026 \u00b7 Make transparent\u2026 \u00b7 Section view\u2026 \u00b7 Copy Part 2 \u00b7 Create Drawing of Part 2\u2026 \u00b7 Export as DXF/DWG\u2026 \u00b7 Export\u2026 \u00b7 Where used for Part 2\u2026 \u00b7 Select \u00b7 Select other\u2026 \u00b7 Add comment \u00b7 Zoom to fit \u00b7 Zoom to selection \u00b7 View normal to \u00b7 Delete Part 2\u2026 \u00b7 Delete Extrude 2 \u00b7 Assign material for Part 2\u2026 \u00b7 Edit appearance for Part 2\u2026 \u00b7 Add appearance to face\u2026 The recorder has no hidden-part state: compare the shots.",
+ "area": "part-studio",
+ "source": "live batch 21 (lead 11-29: checking a part as makers do)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hidden"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show all"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

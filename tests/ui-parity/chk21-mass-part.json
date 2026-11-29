@@ -1,0 +1,49 @@
+{
+ "name": "chk21-mass-part",
+ "about": "block: Part 1 selected, Mass properties (timed): the dialog read. Live: \"One or more parts do not have a material defined.\" shows; Mass, Center of mass and inertia stay blank; Volume 12000 mm\u00b3, Surface area 3800 mm\u00b2. Opened in 344 ms (settled 719 ms).",
+ "area": "part-studio",
+ "source": "live batch 21 (lead 11-29: checking a part as makers do)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "mass"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}
