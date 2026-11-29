@@ -2439,6 +2439,9 @@ impl PartStudioView {
                     let shown = if picked { five.clone().unwrap_or_default() } else { num.clone() };
                     let number = crate::ui::measure_value(shown).when(picked, |d| d.bg(gpui_kit::rgb(0x3367d1)).text_color(gpui_kit::rgb(0xffffff)));
                     let pick_view = view_rows.clone();
+                    // The runner's value, as the readout's (qa UIS-MEASURE-PANEL-VALUE-MARK, maker flow 36): an axis row
+                    // under its measurement's name.
+                    let mark = if axis.is_some() { format!("measure_value:{parent} {k}") } else { format!("measure_value:{k}") };
                     let value = h_flex()
                         .gap(px(2.))
                         .child(match five {
@@ -2465,7 +2468,8 @@ impl PartStudioView {
                                 .into_any_element(),
                             None => number.into_any_element(),
                         })
-                        .child(div().text_size(px(12.)).child(unit));
+                        .child(div().text_size(px(12.)).child(unit))
+                        .map(|d| crate::ui_script::mark(d, move || mark));
                     // Live (part-studio/82): labels, values and units all `#666`.
                     // The (x) 9 px from the panel's edge.
                     let row = h_flex().min_h(px(26.)).pl(px(4.)).pr(px(9.)).gap(px(4.)).text_size(px(12.)).text_color(pal.text_muted).when(picked, |d| d.bg(gpui_kit::rgb(0xdef1fb)));
