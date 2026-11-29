@@ -18,7 +18,7 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
 - spd5/6 LANDED (9ecb8f7565, 0a7714bbd2). Share on main d695ac4a31 in SCORE (887034f779, reported 11:1x).
 - STAGE 1 QUEUED 11:2x as 1f936472 (bool-catch, worktree bool-spd3: the catches, gate.sh unslotted builds, handoff).
   Gate 25caae55c2 clean: replay +0 -0, models 138 -> 138, shells 6 -> 6; knurls all 5 at 0; Mac kernel 622 pass.
-- STAGE 2 WIP (bool-rib, uncommitted; copy /root/bool-scratch/shellhang-wip6.diff, 947 lines, 53 PROBE lines: strip all
+- STAGE 2 WIP (bool-rib, uncommitted; copy /root/bool-scratch/shellhang-wip7.diff, PROBE lines: strip all
   before committing; GCC 13 check = kernel build on vibex9 with CC/CXX gcc-13 in its own target, lead 11-29, see How to run).
   Shell 3 PART 3 (case 1) DONE in by_quadrics: 183072.287 mm3 (live .286), 59 faces (live 59/156/93), 111 ms (was 2 s
   slabs). Fixes in shell.cpp's repair: (1) loop tracer closes only when back at the start on a periodic face too, never
@@ -30,13 +30,19 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   with a step" (4 faces: rimt round f24 tangent to removed floor f7, groove slope f5 by f7, step f25 by f24): rim split
   (vsplit) + one-tangent split (new vsplit2) sharing the first corner; solves (40, 15.57, -20), (40, 10.57, -15),
   (52.73, 3.5, -7.93) as hand-computed. The wall then needs the repair (groove 2.34 mm deep < wall 5: floor f3' z -12.66
-  crosses f5', f24', f25'). Repair trace direction: tie-break added (both ways on the wall -> the way within the wall of
-  both faces' meshes) gets 3-24 from (48.05, 8.23, -12.66) to (48.05, 3.5, -12.66); NEXT stop: trace 3-25 there, both
-  ways "on the wall" (+x is right: f25' face = y 3.5 outside the r15 disc). Cause: on_wall_in is distance-based, the wall
-  is sharp offsets; at the reflex edge f24/f25 they disagree (points on f25' are 5.8+ mm from f25 itself). Needs a
-  sharp-model test (e.g. foot on c's face or its extension across reflex edges) or a topological rule at the crossing
-  (three faces: the half-curves of the cavity's corner). If Part 2 stalls: land Part 3 alone as stage 2 (the new
-  corner branch and tie-break fall back to slabs where they don't finish), Part 2 as 2b.
+  crosses f5', f24', f25'). WIP now /root/bool-scratch/shellhang-wip7.diff. Repair, done: trace direction tie-break
+  (both ways on the wall -> the way less far past the wall from both traced faces' meshes, bisection on mesh_within):
+  right at (48.05, 8.23, -12.66) (0.11 vs 0.87 mm) and (48.05, 3.5, -12.66) (1.65 vs 2.37). TRIED (in wip7, probably
+  revert): a trace's edge crossing within thickness/50 of the edge's end snapped to that vertex (f1' x=55 is tangent
+  to the round's r15 at z=0, the step trace hit it 60 um off). Snapping makes a triple at an EXISTING wall vertex, which
+  then spawns traces along existing/bogus edges (1-25 up to (55, 3.5, -7.93), 1-5 off the wall: "a new edge's end not
+  found"). Real picture: f5' (groove slope offset) is bogus for y < 8.23 (inside the cavity: the f3/f5 groove edge is
+  reflex, cavity = union), so corner 3 (52.73, 3.5, -7.93), the tangent bridge, e25' (z -7.93) and the vertex
+  (55, 3.5, -7.93) are all inside the cavity; the true f25' face is y 3.5, outside r15, above f3' (z -12.66), from x 48.05
+  to 55; its edge with f1' runs z -12.66 .. 0. NEXT: a trace ending at an existing wall vertex ends there (no new triple,
+  no traces from it), and the bogus old edges go as "closing nowhere" runs; or treat corner 3 as not a corner (its
+  f5' piece inside the union with f3') before the repair. If Part 2 stalls: land Part 3 alone as stage 2 (new corner
+  branch + tie-break fall back to slabs), Part 2 as 2b.
   Run: cd bool-rib; NOSHAPE_RB_HOST=vibex8 rb.sh bash -c "export CASES='2' T=120 N=80; $(cat /root/bool-scratch/x8-shcase.sh)"
   (log vibex8 ~/tmp/bool/shcase-2.log; NOSHAPE_PROBE_FACES=1 lists the input faces). Mac slot often held by psui/skasm.
 - STAGE 3 (Shell 5, case 4): corner at (29.83, 15.57, -20) faces 12/37/38 "offsets don't meet"; slabs fuse 9.6 s OCCT.
