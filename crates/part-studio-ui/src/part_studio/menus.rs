@@ -1276,7 +1276,17 @@ impl PartStudioView {
     /// In a sketch with only model entities selected (the Origin, a plane), their readout as outside it (live
     /// sketch-key-l-twice s11-12: the Origin reads "Point" X Y Z, with the Front plane "Min dist").
     pub(super) fn sketch_model_readout(&self) -> bool {
-        self.sketch.as_ref().is_some_and(|ed| ed.selection.is_empty()) && !self.selection.is_empty()
+        self.sketch.as_ref().is_some_and(|ed| ed.selection.is_empty()) && !self.model_picks().is_empty()
+    }
+
+    /// The model entities picked: the selection, and in a sketch those picked into it (`model_selection`: the Origin, a
+    /// plane, a part's face).
+    pub(super) fn model_picks(&self) -> Vec<noshape_model::reference::Reference> {
+        let mut out = self.selection.clone();
+        if let Some(ed) = &self.sketch {
+            out.extend(ed.model_selection.iter().filter(|r| !self.selection.contains(r)).cloned());
+        }
+        out
     }
 
     /// Interference detection's dialog is open (it hides the bottom-right readout; the other analysis tools don't).
@@ -1301,7 +1311,7 @@ impl PartStudioView {
         } else if self.show_mass && self.ui.mass_ref_active {
             return None;
         } else {
-            let sel = self.selection.clone();
+            let sel = self.model_picks();
             let sel_count = sel.len();
             let ctx = self.measure_context(&sel, cx)?;
             // Live (measure-mass-1118): the old text stays until the measurement arrives (two big imported parts take
@@ -1495,7 +1505,7 @@ impl PartStudioView {
         // Live (ui-mass/07): Mass properties keeps the readout for its reference field's connector, else none while
         // it is open (measure-mass-1118); a pinned Measure panel replaces it.
         let mass_ref = mass_on && self.ui.mass_ref_active;
-        let readout = if !measure_on && (self.edit.is_none() || self.sketch_model_readout()) && (mass_ref || (!mass_on && !self.selection.is_empty())) {
+        let readout = if !measure_on && (self.edit.is_none() || self.sketch_model_readout()) && (mass_ref || (!mass_on && !self.model_picks().is_empty())) {
             self.selection_readout(cx)
         } else {
             // (The state's readout goes with it: a dialog's OK clears the selection, live's measure is then null.) The

@@ -1999,9 +1999,30 @@ fn a_sketch_line_with_a_model_plane_reads_their_distance(cx: &mut TestAppContext
     };
     let r = readout(cx);
     assert!(r.len() == 1 && r[0].starts_with("Length "), "{r:?}");
-    cx.update(|cx| view.update(cx, |v, cx| { v.selection = vec![Reference::Plane(DatumPlane::Front)]; cx.notify(); }));
+    // (A model pick in a sketch joins its `model_selection`, as the click does.)
+    cx.update(|cx| view.update(cx, |v, cx| { v.sketch.as_mut().unwrap().model_selection = vec![Reference::Plane(DatumPlane::Front)]; cx.notify(); }));
     let r = readout(cx);
     assert_eq!(r, ["Parallel dist 0.000"], "{r:?}");
+}
+
+/// Live sketch-hover-used-states s34: in a sketch, a part's face picked (there by the Dimension tool) marks the row of
+/// the feature that made it related, as outside a sketch; the Origin picked alone reads "Point" (sketch-key-l-twice
+/// s12) through the same model picks.
+#[gpui::test]
+fn a_model_face_picked_in_a_sketch_lights_its_feature(cx: &mut TestAppContext) {
+    let (window, view, top, _) = block_part(cx, "sketch-face-related");
+    let maker = top.depends_on().expect("the face's feature");
+    view.update(cx, |v, _| v.selection.clear());
+    let (window, view) = sketch_in(cx, window, view, Tool::Select);
+    assert!(!cx.update(|cx| view.read(cx).related_features(cx).contains(&maker)));
+    cx.update(|cx| view.update(cx, |v, cx| { v.sketch.as_mut().unwrap().model_selection = vec![top.clone()]; cx.notify(); }));
+    assert!(cx.update(|cx| view.read(cx).related_features(cx).contains(&maker)), "the picked face's feature lit");
+    cx.update(|cx| view.update(cx, |v, cx| { v.sketch.as_mut().unwrap().model_selection = vec![Reference::Origin]; cx.notify(); }));
+    draw(cx, window);
+    cx.run_until_parked();
+    draw(cx, window);
+    let r = cx.update(|cx| view.read(cx).ui.measure_readout.iter().map(|r| r["name"].as_str().unwrap_or("").to_string()).collect::<Vec<_>>());
+    assert_eq!(r.first().map(String::as_str), Some("Point"), "{r:?}");
 }
 
 /// Live sketch-delete-key-dimensioned s16: a line dimensioned (Enter, Esc, Esc), then clicked at its middle, is selected.

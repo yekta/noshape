@@ -4723,13 +4723,13 @@ impl PartStudioView {
     /// The geometry a mixed measurement is kept for: the model picks, the sketch picks' points and curves, the frame.
     fn mixed_key(&self, cx: &App) -> Option<MixedKey> {
         let ed = self.sketch.as_ref()?;
-        let picks = ed.readout_entities();
-        if self.selection.is_empty() || picks.is_empty() {
+        let (picks, model) = (ed.readout_entities(), self.model_picks());
+        if model.is_empty() || picks.is_empty() {
             return None;
         }
         let data = self.sketch_data(cx)?;
         let geo = picks.iter().map(|e| (data.sketch.point(*e), data.sketch.curve(*e))).collect();
-        Some((self.selection.clone(), geo, ed.frame))
+        Some((model, geo, ed.frame))
     }
 
     /// In a sketch, its picks with model picks beside them (a line and the Front plane an empty click added) measured
@@ -4740,10 +4740,10 @@ impl PartStudioView {
         if self.ui.sketch_mixed_measure.as_ref().is_some_and(|(k, _)| *k == key) {
             return;
         }
-        let Some(ctx) = self.measure_context(&self.selection, cx) else { return self.ui.sketch_mixed_measure = None };
+        let Some(ctx) = self.measure_context(&key.0, cx) else { return self.ui.sketch_mixed_measure = None };
         let frame = key.2;
         let shapes: Vec<noshape_kernel::Shape> = key.1.iter().filter_map(|g| sketch_pick_shape(&frame, g)).collect();
-        let rows = noshape_model::regen::measure::measure_with(&ctx, &shapes, &self.selection);
+        let rows = noshape_model::regen::measure::measure_with(&ctx, &shapes, &key.0);
         let line = noshape_model::regen::measure::quick_line(&rows, key.0.len() + key.1.len());
         let text = line.into_iter().map(|(label, m)| { let t = self.mixed_text(&m, cx); (label, t) }).collect();
         self.ui.sketch_mixed_measure = Some((key, text));
