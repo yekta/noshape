@@ -159,6 +159,7 @@ suites/uipdep11-1128. Ours already matches live's batch-11 findings for Delete w
   intersection join, which ran 3.4 s (Mac release) to fail there, for the simple thicken: 367 ms dev on vibex9, a valid
   11/25/16 solid at 30491.1 mm3 (closer to live's 10/24/16, 31142.6; Loft 3 under it still differs); T1 kernel
   core::a_sheet_whose_crease_fades_out_thickens) P1 **THICKEN-SINGULARITIES-SLOW (core)** (c2-surf-workshop-singularities' "Thicken - Successful", the loft sheet
+- [x] (psui 11-29 03:1x imp1 replay: asm-import-step-hover-blend-face, -select-top-and-blend, -into-asm compare their instances by name (run.py placed_alike), no order difference left; only s7's import toast, ASM-IMPORT-TOAST-TIMING) P3 **UIP-ASM-INSTANCE-ORDER (psui: run.py)** (psui ps125 11-28: asm-import-step-* from s8): live lists the assembly's instances in REST order (Part 3, Blend block, Part 2, Part 1), ours in list order; compare them as a set by name. The import toast "uip-blend-block.step has been imported. Open document" (s7) is null in ours (dx if the toast is missing, psui if the runner misses it).
 - [ ] P1 **THICKEN-SINGULARITIES-SLOW (core)** (c2-surf-workshop-singularities' "Thicken - Successful", the loft sheet
   Surface 3 thickened: ours 12.4 s for a valid 12/28/18-face solid at 30413.5 mm3, live 10/24/16 at 31142.6 and 3.1 s for
   the whole document; seen 11-28 once the parity translator picked the sheet live thickens).
