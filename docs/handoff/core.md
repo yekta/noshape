@@ -1,13 +1,16 @@
 # Core modelling (agent "core"): current state
-TOP (11-29 16:0x UTC, lead's f43 decision): c2-impeller-loft f43 kernel fix (checked_blend's without_slivers and
- repaired now run on a copy; patch core-scratch/imp-slivers.patch) COMMITTED in core-sfa with T2
- crash_inputs::a_checked_fillet_of_a_valid_part_never_gives_an_invalid_one (env NOSHAPE_FILLET_VALID_INPUT=vibex9
- ~/tmp/core/imp4/d3/f, a corpus dump: NEVER in the repo). T2 passes with the fix, fails without ("an invalid part: 51
- faces", core-scratch/t2f.out); Mac kernel 623/0. Waiting: A/B unit core-impab-1530 (chain-imp.out CHAINDONE,
- imp-ab.diff; core-uip3 toggled by it). Clean -> touch -c, land.sh from core-sfa. Then (c) ~1 h: synthetic search
- probe core-scratch/probe-search.rs (append to crash_inputs.rs as TMP, run on the no-fix kernel, look for "FOUND"
- Ok-but-invalid results); none -> P3 TICKETS row (synthetic T1 for retry-damage) and next item (BSURF if live's
- capture is in, else NEXT list). Delete vibex9 ~/tmp/core/imp4 when done.
+TOP (11-29 16:20 UTC): two kernel commits in core-sfa, NOT yet landed:
+ befaa9d607 f43 (checked_blend's without_slivers/repaired on a copy) + T2
+   crash_inputs::a_checked_fillet_of_a_valid_part_never_gives_an_invalid_one (env NOSHAPE_FILLET_VALID_INPUT=vibex9
+   ~/tmp/core/imp4/d3/f, corpus dump, NEVER in the repo): T2 pass withfix / fail nofix; Mac 623/0.
+ 106b2a477e (c)'s find: fillet_square_corner's vertex_at took the FIRST vertex within 1000*tol (0.1 mm), so a corner
+   edge < 0.1 mm (thin plate / pad) came out an invalid part; now the nearest. T1 blend::a_square_corner_fillet_of_a_
+   short_edge_is_valid (fails without). blend 71/0. Synthetic search (core-scratch/probe-search{,2}.rs): no retry-damage
+   case found (input never damaged, 48 Ok-invalid all square-corner, 0 after the fix) -> retry-damage stays T2-only.
+ Waiting: A/B core-impab-1530 (imp-ab.diff, base vs f43), then core-sqcab-1619 (sqc-ab.diff, f43 vs f43+sqc);
+   Mac kernel with both: core-mk2-1619 (mk-sqc.log, MKDONE). All clean -> touch -c, land.sh from core-sfa.
+   After: delete vibex9 ~/tmp/core/imp4; core-uip3 git checkout features.cpp. Next item: BSURF if live's capture is
+   in, else NEXT list.
 NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
  1 Replace face 871c634f4f LANDED (core-rfp removed). Ruled e5baa5cf60, Match tangent 96a8619d4f LANDED.
    Curve pattern aae6cd5496 (core-cpx) QUEUED 05:2x; after it lands rm core-cpx + vibex7 ~/agents/core-cpx.
