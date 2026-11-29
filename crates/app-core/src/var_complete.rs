@@ -130,10 +130,11 @@ pub fn word_entries(text: &str, cursor: usize, variables: &[&str], dim: Option<D
     }
     let end = cursor + text[cursor..].chars().take_while(|&c| ident(c)).map(char::len_utf8).sum::<usize>();
     let needle = before[start..].to_ascii_lowercase();
-    // A unit being typed after a number ("45 mm"): live also lists the functions starting with its first letter,
-    // after the matches (live vs-value-chip: mm, max(, min()).
+    // After a number, the default unit ("45 mm") or a word matching nothing ("1abc"): live also lists the functions
+    // starting with its first letter, after the matches (live vs-value-chip: mm, max(, min(; sketch-dim-sel: abs();
+    // any other unit only itself (skdim18-typed-unit-cm: cm).
     let after_number = before[..start].trim_end().ends_with(|c: char| c.is_ascii_digit() || c == '.');
-    let first_letter = |e: &Entry| (after_number && matches!(e, Entry::Function(..)) && e.name().to_ascii_lowercase().starts_with(&needle[..1])).then_some(2);
+    let default_unit = matches!(needle.as_str(), "mm" | "deg") && units_for(dim).contains(&needle.as_str());
     // Variables by Onshape's word-prefix rule, alphabetical (live: "fancontrol" finds #fan_control_board_depth);
     // then the functions, units and constants: at the start, then at a camelCase word, each alphabetical.
     let mut vars: Vec<&str> = variables.iter().copied().filter(|v| words_match(v, &needle)).collect();
@@ -141,6 +142,8 @@ pub fn word_entries(text: &str, cursor: usize, variables: &[&str], dim: Option<D
     let mut all: Vec<Entry> = FUNCTIONS.iter().map(|(n, a)| Entry::Function(n, a)).collect();
     all.extend(units_for(dim).iter().map(|u| Entry::Unit(u)));
     all.extend(CONSTANTS.iter().map(|c| Entry::Constant(c)));
+    let unmatched = vars.is_empty() && all.iter().all(|e| match_rank(e.name(), &needle).is_none());
+    let first_letter = |e: &Entry| (after_number && (default_unit || unmatched) && matches!(e, Entry::Function(..)) && e.name().to_ascii_lowercase().starts_with(&needle[..1])).then_some(2);
     let mut ranked: Vec<(u8, String, usize, Entry)> = all.into_iter().enumerate().filter_map(|(i, e)| Some((match_rank(e.name(), &needle).or_else(|| first_letter(&e))?, e.name().to_ascii_lowercase(), i, e))).collect();
     ranked.sort_by(|a, b| (a.0, &a.1, a.2).cmp(&(b.0, &b.1, b.2)));
     let entries: Vec<Entry> = vars.into_iter().map(|v| Entry::Variable(v.to_string())).chain(ranked.into_iter().map(|r| r.3)).collect();
@@ -453,6 +456,9 @@ mod tests {
         assert_eq!(shown("1 m", len, &w), ["m", "max(x,y)", "min(x,y)", "mm"]);
         assert_eq!(shown("45 mm", len, &w), ["mm", "max(x,y)", "min(x,y)"]);
         assert_eq!(shown("40 mm + 5 mm", len, &w), ["mm", "max(x,y)", "min(x,y)"]);
+        assert_eq!(shown("3 cm", len, &w), ["cm"]);
+        assert_eq!(shown("0.1 ft", len, &w), ["ft"]);
+        assert_eq!(shown("0.5 rad", Some(Dim::ANGLE), &w), ["rad"]);
         assert!(shown("1 d", len, &w).is_empty());
         assert_eq!(shown("c", len, &w), ["ceil(x)", "ceil(x,unit)", "clamp(x,min,max)", "cm", "cos(angle)"]);
         assert_eq!(shown("a", len, &w), ["abs(x)", "acos(x)", "asin(x)", "atan(x)", "atan2(y,x)"]);
