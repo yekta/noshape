@@ -36,10 +36,19 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   them in turn under the slot) already hits earlyoom, so kall is OUT of per-land gates; nightly on vibex8 after T2,
   result noted here. It will OOM there too unless OCCT's knurl cut honours NOSHAPE_BOOLEAN_MEMORY_MB (16000 set, RSS
   26 GB): look at that budget before the first nightly.
-- (b) IN PROGRESS (WIP diff /root/bool-scratch/thin-wip.diff, uncommitted in bool-spd3): slabs faster, same result:
-  edge fillers in parallel (1.5 s -> 0.3 s), pocket's openings by the removed faces' images through each cut's history
-  (no BRepExtrema per face), slab boxes once, a piece's volume integrated only when the lower bound (cavity - slab)
-  may be a sliver. Shell 5 Mac release 5.0 s -> 2.4 s, 172908.3258 / 59 faces; T1 + T2 pass. Left: 101 cuts 1.5 s.
+- (b) SPEED COMMITS on bool-catch (worktree bool-spd3, on the queued 6d3fb9c2): d19be455b6 edge fillers in parallel
+  (1.5 s -> 0.3 s), pocket openings via the removed faces' images through each cut's history (no BRepExtrema per face),
+  slab boxes once, tool volumes in parallel, a piece's volume integrated only when the bound (cavity - slab) may be a
+  sliver; 33cebb07e5 free-form slabs cut last (our Boolean declined 11 cuts -> 2; OCCT's fallbacks were 0.9 s).
+  Shell 5 Mac release 5.0 -> 1.4 s (tools 0.4, pocket 1.2), 172908.3258 / 59 faces, T1 + T2 pass. d19: Mac kernel
+  640/0, GCC 13 ok. GATE 33cebb07e5 RUNNING since 18:11 (unit bool-gate-33cebb07e5-x8, chain-33cebb07e5.out; the
+  gate worktree bool-tube had been pruned: recreated detached). Knurls after it WITHOUT kall (lead 18:0x). Tried and
+  dropped: several slabs per cut (batch 4: 1.8 s but volumes move in the last digits; 16: 7 s).
+  Left in the cuts: ~95 of our Boolean's cuts at ~7-10 ms, each converting the 200-face cavity both ways.
+  RUNNING AT COMPACTION (18:1x): gate above; Mac kernel tests of 33cebb07e5 (rb.sh mac-spd-k.sh -> 
+  /root/bool-scratch/mac-33c-k.out). When both are clean: knurls via kn8-rest.sh WITHOUT kall, then land.sh the
+  stack (bool-spd3), report to the lead. Next idea for the cuts: keep the cavity in our Boolean's own form across the
+  cuts (no OCCT round trip per cut); sample first (mac-s5s.sh: macOS sample of the pocket).
 - (b) NEXT, ahead of everything (lead 16:1x: release > ~5 s): by_quadrics thin walls. It stops at the corner (29.83,
   15.57, -20): quadrics faces 12 (plane z=-20, the floor, kept), 37 (cylinder centre x 20 y ~21, area 2316) and 38
   (plane, slanted, 753 mm2): "a corner's offsets don't meet" (shell.cpp ~5992; quadrics index = Rust faces() index + 1).
