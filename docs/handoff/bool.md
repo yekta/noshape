@@ -12,6 +12,32 @@ bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates throu
 only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `systemctl stop <unit>`. Agent ids: only
 /root/lead-scratch/roster.md (read before messaging).
 
+## SPEED SWEEP (lead 11-29 04:00: (1) every Boolean/Shell/Split/Draft/Rib/Thicken feature, Mac release vs live, fix gaps
+## >= 100 ms and >= 2x; (2) then correctness: open parity diffs in the family, P2 first, then held P3s whose cause is ours)
+- LANDED c7615902 (fc5). QUEUED c05a1d51 (spd4). GATING since 03:06 (systemd bool-chain-spd5, chain-spd5.sh; verdict in
+  /root/bool-hat-scratch/chain-63449ad6ef.out, chain-seq.out): 63449ad6ef = branch bool-spd6 in worktree bool-rib
+  (standoffs unify check e5115d78b4 + result check 63449ad6ef) + handoff 2f4fe0d257 on top. Mac pre-land done: brep 68/0,
+  kernel 622/0; GCC 13 ok. If clean: land bool-spd6 from bool-rib (diff --stat, touch -c, land.sh).
+- Corpus per-feature run (sweep2.log, all 223 docs in one NOSHAPE_PARITY_ONLY list) inflates times ~1.5x: re-measure alone.
+  Family gaps >= 100 ms and >= 2x, Mac release alone (ours / live ms):
+  - c2-impeller-loft Boolean Flansch+Gehäuse 241 / 96: one OCCT IntTools_FaceFace pair, offset surface (B-spline basis) x
+    surface of extrusion, 145 ms in sections_ahead; rest 92. B-spline approximation of the offset: faster but different
+    sections (6 lines vs 5, 4 um; another pair 2 vs 0): not a drop-in. Needs our own offset section: decision for lead.
+  - c2-impeller-loft Shell Gehäuse 129 / 29 (at the bar): by_quadrics laps offsets 11, corners 8, edges 17, faces 25,
+    check 4, self-interference 34-40 (BOPAlgo_CheckerSI level 4), volumes 6, runs 15.
+  - Ticket doc /root/qa-scratch/tickets/cli-shell-hang-pre.noshape (P1 SHELL-HANG-SPEED, P2 SHELL5-AFTER-SHELL3; live
+    shell5-1121.json): Shell 3 1940-2266 / 40 (slabs 414 + 1797 ms, two parts), Shell 5 fails in 6.4-7.1 s / live OK 20 ms
+    (slabs fail), Shell 2 Error 320-428 ms. Quadrics fails at once: "the wall is invalid" (BRepCheck 22/32 on the wall),
+    "a corner's offset far from it" (vertex at -0.06 0.041 -0.0107 offset to z 25 m), "a vertex not of three faces",
+    "an edge not between two faces"; offset fails 10-65 ms. NEXT: why quadrics fails on Parts 2/3 (the biggest gap).
+  - Below the bar alone: parting-line Draft 1 88/21, Split 3 68/31, Shell 1 47/13; standoffs, gamma (table above).
+  - Other gaps are not bool's: impeller/knifehandle Fillets, Delete face 2, Chamfers, loft-paths Mirror 1, screws Move face 3.
+- Correctness: corpus docs whose first difference is in the family: c2-fan-blade-sweep Boolean 2 (P3 FAN-OFFSET-SLIVER),
+  c2-gamma / c2-wire-clip Boolean 2 (P3 GAMMA-2UM-ROUND-SNAP). Open bool P2s: SHELL5-AFTER-SHELL3, BOOL-TOL4-DRAFT-VOLUME,
+  BOOL-DECLINE fuzz rows. User docs: no live timings (skip for speed).
+- Mac scripts: mac-sweep2.sh, mac-imp.sh (ops binary = largest all-*: ls -S), mac-impshell.sh (NOSHAPE_SHELL_DEBUG=1),
+  mac-shh2.sh / mac-shh3.sh (release CLI batch on a copy). Notes /root/bool-scratch/speed-notes.md.
+
 ## SPEED (lead 11-29 03:00: gamma B2 done; speed numbers from release builds only; work only on gaps >= 100 ms and >= 2x)
 - LANDED c7615902 (fc5ac55ede, fuse strip/tolerance re-checks). QUEUED c05a1d51 (spd4: de85093cdd unify second
   cylinder-group pass + 57037c6012 parting-line draft rails RemoveKnot; gate 03:01 clean, knurls 5/5 0).
