@@ -32,18 +32,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 20:2x (start here)
-- QUEUED ab71f76a (62 commits, carries 8c4936c4): the hand-rebased re-land (skasm's 896d2a9901 dropped; Mac scene + psui 834/0 +
-  asm-ui + app-core green, ps219) + ab71f76ac8 Section face pick (a face pick on an edge goes through the half-px-up ray: sec24
-  replay 6/6 scenarios 39/39 incl. pick-edge "Top"; Mac section 15/15). Lead told.
-- SKETCH-USED-BOX-SELECT: all 6 used22 takes match through the box; they differ only after ✓ (live keeps the sketch's selection).
-  skasm's 4d54a86d8a (main 19:15, after qa's green 295071c38) does that, with a T1: my duplicate dropped. Needs qa's rescore.
+## STATE 11-29 21:0x (start here)
+- QUEUED 77220d18 (63 commits): the hand-rebased re-land + ab71f76ac8 Section face pick (sec24 6/6, 39/39; Mac section
+  15/15) + 2c9ca0bc90 batch 25 part 1: toolbar Undo/Redo in a feature dialog = the dialog's history (undo_redo_state, shared
+  with ui_script's `undo`; undo_redo_actions buttons now marked button:Undo/Redo); rollback bar: drop_rollback (no roll with
+  a dialog open), Esc while held ends the drag (ui.rollback_held + capture Cancel). T1s history_tests.rs (3) + 3 list matrix
+  rows, Mac green. ab71f76a was being checked at 20:4x (77220d18 re-queues the same commits on top). Lead told.
+- SKETCH-USED-BOX-SELECT: diffs only after ✓; skasm's 4d54a86d8a (main 19:15, after qa's green) fixes it; my copy dropped.
+- Batch 25 rest: field mod+z, pick undo, tooltips, restore/switch forgetting undo (session.forget_undo / switch_branch) look
+  right in code. hist25 replay RUNNING (vibex9, resp/h25arun.sh -> h25arun.log, prints H25A-DONE; out ~/tmp/psui/h25a on
+  vibex9, run.log there has the diffs). Fix what it shows, T1 each, small lands. Panel timing (live 457/948 open, 418 close)
+  is live latency: ours must be <= live (release build).
+- NEXT: batch 26 (asm26-*, 21 takes, behaviours.md "Depth batch 26": Insert, Fastened inference, hinge/slider limits,
+  Replicate/Group menus, free drag Esc, broken mate tooltips): replay as its own slot ticket, then fix.
 - After the land: tick FLOW-REGION-UNDER-FACE-PICK fixed row, UIS-ASM-CONFIG-ROW-MARK, UIS-MEASURE-PANEL-VALUE-MARK,
   REVOLVE-AXIS-REFILL-ADVANCES, EXTRUDE-REMOVE-MISS-OK; tell qa to re-score flows 24/36 + wf 32 s42 (P0) and the section takes.
-- NEXT (lead 20:2x): batch 25 history findings (behaviours.md "Depth batch 25"): edit dialogs disable Undo/Redo; mod+z in a
-  new-feature dialog undoes the last pick; rollback bar moves on release as an undo step, Escape while held cancels, no drag with a
-  dialog open; restore + workspace switch clear Undo/Redo; Undo/Redo tooltip text; history panel open/close timing. T1 each (Mac),
-  small lands; replay hist25 once on main. Then batch 26's assembly rows.
 
 ## STATE 11-29 14:5x (older)
 - RE-LAND (P1): 10141891 / a6dfbde5 / 1ecf4bb9 FAILED 14:12 (rebase conflict with skasm's queued cad81cb6 in
