@@ -21,6 +21,12 @@ only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `syst
   joined edges along (same_region: same surface + location, each one's edges the other's or along them), and the
   change's bounds use a 1 % volume (BRepGProp eps 1e-2, x0.98) instead of every face's exact integral: Boolean 1
   usd.check 84 -> 26 ms (feature 248 -> 169 ms), Boolean 2 135 -> 72 ms; doc 32/32. Mac kernel 622/0, GCC 13 ok.
+- MAC PRE-LAND done for spd4 + spd5 (HEAD ee0da3810d, 11-29 02:00): brep 68/0, kernel 622/0 (release). After the
+  spd4 gate (bool-chain-spd4; knurls 5/5 0 at 01:05): land.sh spd4, then gate spd5 (chain-spd.sh pattern), land.
+- Gamma unify after fc5+de85 (~1.0 s, vibex7 loaded): usd 359 (build 166, check 124), cylinder groups 2 passes 245
+  (whole-part BRepBuilderAPI_Copy 45 each, ReShape flush x4 53, changed_faces_valid 28, search ~75), seams 85, bands 70,
+  usd2 52, check 51, merge_planar 41. spd5's same_region does nothing for gamma. No single big item; idea: group merge
+  without the whole-part copy (copyGeom=false broke the coaxial test, 40 vs 36). Notes /root/bool-scratch/speed-notes.md.
 - Standoffs left: brep (our Boolean) 90-145 ms dev per Boolean / Revolve 2 (Mac release common 84 ms), spread over
   intervals_on, classification (inside_with / ray_state), face_pair, arrange::regions: no single hot spot.
 - DRAFT KNOT FIT: tried, doesn't pay. Far rail by GeomAPI_PointsToBSpline on the same parameters: degree <= 8 at 1e-5
