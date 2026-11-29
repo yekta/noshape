@@ -139,6 +139,10 @@ take's placement) carries the same control by name for ours, which runs `ours_on
 
     {"do": "click", "on": {"px": [959, 433]}, "ours_on": {"dropdown": "Precision"}}
 
+A drag aimed at window pixels of live's graphics area takes `ours_from` / `ours_to` the same way: the spot as a
+`{"world": [x, y, z]}` model point on live's view, from the take's camera (psui 11-29, drag16 box selects and Transform
+arrows: live's graphics area starts at x 627, ours at 246, so the same window pixel is another spot of the model).
+
 ### steps
 - `{"do": "click" | "dblclick" | "rclick" | "hover", "on": TARGET}`; `hover` waits `ms` (default 1500); a click may
   carry `"mods": "shift" | "mod" | "alt"`, held during the click.

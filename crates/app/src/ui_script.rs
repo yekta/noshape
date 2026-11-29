@@ -238,11 +238,14 @@ fn keystroke_for(key: &str, mac: bool) -> Option<Keystroke> {
     Some(ks)
 }
 
-/// A step as ours runs it: its `ours_on` target in place of `on` (a live take that clicks a screen point, `px`, where
-/// ours has the control by name: tests/ui-parity/README.md).
+/// A step as ours runs it: its `ours_on` / `ours_from` / `ours_to` targets in place of `on` / `from` / `to` (a live
+/// take that aims at a screen point, `px`, where ours has the control by name or the spot as a model point:
+/// tests/ui-parity/README.md).
 fn ours_step(mut step: Value) -> Value {
-    if let Some(on) = step.get("ours_on").cloned() {
-        step["on"] = on;
+    for (ours, key) in [("ours_on", "on"), ("ours_from", "from"), ("ours_to", "to")] {
+        if let Some(t) = step.get(ours).cloned() {
+            step[key] = t;
+        }
     }
     step
 }
