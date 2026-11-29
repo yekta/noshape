@@ -3777,3 +3777,85 @@ Context rule (lead 03:05): sed -n ranges ≤60 lines and grep only; never cat sh
 - Open, mine: linear-pattern-second-direction-ok s16 field Distance#1 (after the focus rule); mirror s8 focus text.
 - qa verified RUNNER-UNLABELLED-FIELD-INDEX on c444ac1d5 (flow 70, 0 runner errors).
 
+## STATE 11-29 05:0x (older)
+- QUEUED 04:5x as 1ecf4bb9 (8 commits: TICKETS cleanup, config undo, PS matrix, s4c, handoff); stacked on it and queued
+  05:0x as a6dfbde5: 0d63faa961 origin in a mate field + handoff. Docs-only after it: s7e2 matrix close + this handoff. After they land with new SHAs: rebase --onto origin/main.
+- config-undo-switch-a/-b replayed 05:2x on the branch (vibe2): 2/2, 44/44 states.
+- LEAD ORDER 05:2x (after compaction): (1) the Part Studio hover matrix's remaining non-= cells (3 ✗: vertex / origin
+  picked in Plane's field = core's PLANE-PICKED-VERTEX-RED; region picked in Extrude's field = PS-REGION-FIELD-PICKED-TINT,
+  live REQUESTS 17:3x unanswered; 8 L), (2) the oldest open psui P1/P2 rows in TICKETS, tests on the Mac, (3) replay
+  batch 18 when 92718028 is on main, (4) batch 19 (feature dialogs) from live is psui's.
+- Then: depth batch 18 (skdim18-*, live 92718028, behaviours "Depth batch
+  18") once on main; tell qa to rerun the "qa to rerun" rows (batch 13 view cube / sketch Ctrl+click / Origin kind,
+  folder rows, measure, related, text geometry, section prompt) once 1ecf4bb9 is on main.
+- CONFIG-SWITCH-UNDO-STEP DONE (834c6939c9, Mac ps162 green: clippy, part-studio-ui/app-core/drawing-ui filters):
+  DocModel client_steps stack (push_client_change, ClientChange::Config, DocEvent::ConfigShown), config_panel.rs
+  switch_config / show_config; os_select binds Undo/Redo keys to NoAction in "OsSelect"; test
+  a_configuration_switch_is_an_undo_step_once_the_select_lets_go (test Workspace now runs doc Undo/Redo). Live takes
+  config-undo-switch-a/-b queued by live as 0774bbfc: replay them once on main.
+- PS matrix: origin picked in Plane's field = ✗ (red, core's PLANE-PICKED-VERTEX-RED; ps160: hovered #ffc685, selected
+  #ffa90a ≈ live). 103 =, 0 ?, 3 ✗. PS probe deleted.
+- ASSEMBLY 4 CELLS (live asm-matrix-recheck-1128 + asm-rehover-pick-1129): s1f =; s4c fixed (e487b5d5ac: the square
+  behind a selected mate's glyph opaque #d8d7c1, #e2ce8a sel+hovered; not a rim); origin field-hovered fixed (0d63faa961:
+  nothing lit, h.origin's hover flag only in context). s7e2 = (live's retake, asm-rehover-pick-1129 "Retake": the
+  re-hovered pick keeps yellow; recheck (3)'s blue was Part 3's coplanar face). Matrix 96 =, 0 ✗, 2 L. ASM-PICK-LOOKS-1128 ticked.
+- After the lands: check main CI Windows (gh run list --workflow ci.yml --branch main; gh run view <id> --log-failed):
+  sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live should pass; the conic round failure is core's. Tell qa to rerun
+  the rows ticked "qa to rerun" (batch 13 view cube / sketch Ctrl+click / Origin kind; folder rows; measure; related;
+  text geometry; section prompt).
+- Origin selection: ui.origin_selected, select_origin(replace), scene OriginLook (Hovered/Selected #ffac12/Picked
+  #ffc417); hidden ghost asm_scene::ghost_hidden; picked edge/corner via shader PICKED|SELECTED (#ffc20e) and
+  ui.pick_on (the hovered edge shown when the inference snaps to its end); menus.rs close_context_menu_in + ui.menu_focus.
+- qa rows: VIEW-CUBE-OUTLINE-TURNS-TO-HIDDEN-FACE and VIEW-CUBE-FACE-TWICE-OPPOSITE fixed in fa57c80da0, FL-FOLDER-SUPPRESS-STATE /
+  UIP-FOLDER-EXPANDER-TARGET / FL-SUPPRESSED-MULTI-MENU in 41d8fa3996 (both queued): tell qa to rerun after the land.
+  FL-DROP-ON-FOLDER-ROW waits on live (REQUESTS 18:1x).
+- New rows from qa (20:2x, 20:4x), after the matrix: P2 SKETCH-USED-RELATED-ROW-HIGHLIGHT (a used edge clicked in
+  Sketch 2 marks Extrude 1's row related in live), P2 CONFIG-SUPPRESSION-COLUMN-UNSUPPRESSED (live column "Extrude 2 ›
+  Unsuppressed", boxes checked = unsuppressed; ours "Suppressed", inverted), P3 SKETCH-TEXT-GEOMETRY-STATE,
+  CONFIG-SWITCH-UNDO-STEP, SECTION-VIEW-PROMPT-TOAST, SKETCH-STATE-UNDER-CREATE-VARIABLE. qa replays a6ff91f6 (fl-* +
+  asm-standard-content-edit-instance) on d50fa66e7.
+- Live batch 15 (speed of maker actions, behaviours "Depth batch 15", live/speed-1128): later, compare ours (face hover
+  150-190 ms first, Extrude/Fillet pick→preview, ✓ commit, rollback, tab open) with part-studio-ui latency_tests; a
+  ≥100 ms and ≥2× gap is a P0.
+- fl-folder-drag-feature-in: live's drop onto the collapsed folder row changed nothing, ours puts Sketch 3 in
+  (behaviours 14515 says in). No code; asked live (REQUESTS "psui 11-28 18:1x"). Compare a take with
+  /root/psui-scratch/cmp.py <take> <steps> <keys> (from the worktree) after
+  `ssh vibe2 'cat ~/tmp/psui/ps122/a/<take>.json' > /root/psui-scratch/resp/<take>.ours.json` (quote the ~).
+- PS-REGION-FIELD-PICKED-TINT (P2 ✗, next once live answers REQUESTS "psui 11-28 17:3x"): region picked in Extrude's
+  field from Bottom: ours #91acbd → #a5a791 (warm selected tint over the face; behaviors.rs "Any other feature's
+  picked face under its preview takes a warm tint"), live #93aec0 → #758289. Test parked in
+  /root/psui-scratch/region_field_picked_from_bottom.rs. Matrix `?` left: origin in Plane's field.
+- Batch 13: right-drag takes wait on live's retakes (REQUESTS "psui 11-28 16:4x"). SKETCH-START-ON-AXIS-EXTRA-VERTICAL
+  (skasm) and PS-ORIGIN-ROW-REPORTS-VERTEX (psui P3, report-only) filed.
+- Open psui P2s left: PS-REGION-FIELD-PICKED-TINT and SKETCH-DIM-CIRCLE-RIM-TOP, both waiting on live.
+- Live still to answer: asm-mate-connector-realign retake.
+- Open rows waiting on live: Apply export rules (05:3x/06:0x), Realign retake (09:3x), SKETCH-DIM-CIRCLE-RIM-TOP
+  (11-27 20:4x), SECTION-VIEW-EDGE-PIXEL-SIDE. PICK-FACE-OVER-NEAR-EDGE needs renderer depth, P3.
+- Section view (fd74228711): dialog fields are ui-script `field:` targets; a Parts list row goes into Items when
+  active (selected till ✓), ignored with Section planes active; T1 a_part_row_goes_into_the_section_dialogs_items_field.
+  ps78: section-view-exclude-part, -include-tab-part 7/8 (s2 hint: live 09:2x: a pick within ~0.6 s keeps it; a take race); SECTION-VIEW-NEXT-FIELD ticked.
+- ps79 (to-verify rows): 12/17; ticked SWEEP-PART-FACE-PROFILE-ADD, MEASURE-READOUT-SKETCH-REGION,
+  FULL-ROUND-EMPTY-FIELDS-RED, LOFT-PROFILE-PICK-SKETCH-REGION, ASM-DIALOG-FLIP-TOGGLE-NAME. The other 5 (09:3x):
+  pattern boss takes = core's evaluator: FEATURE-PATTERN-BOSS-NOREAPPLY (core) filed; Sweep thin s7 (Trim ends on: ours
+  sweeps, live fails) = SWEEP-THIN-EDGE-NO-TRIM's kept difference (parity rule); asm-mate-connector-realign s4 = an odd
+  11-14 take (every other take focuses the revealed query field, as ours): retake in REQUESTS 11-28 09:3x.
+- 10:1x: EXPORT-REMEMBERED-START done in the runner (per-format "STL"/"STEP" seed blocks, export toast copy name; ps82
+  5/6, the 6th = Apply export rules). DIALOG-TAB-CLICK-KEEPS-FIELD-FOCUS verified (ps79). PICK-FACE-OVER-NEAR-EDGE: f558a0cb64
+  on main; split-face-ok s7 still picks the edge (our edge end shows ~1.3 px into Part 2 under the edge depth bias, the
+  rounded click lands 5.0 px off); a strict reach breaks live's 5 px hold (render test): renderer-depth fix, P3, open.
+- Crate tests now on the Mac slot (NOSHAPE_RB_HOST=mac, /root/psui-scratch/resp/ps75.sh pattern); replays on vibe2.
+- 4562f16f's content: Export remembers individual files; Measure panel reported to ui-parity; no-material notice once
+  per measured set; flash_seq toast timers (ps68 rerun 30/30, 124/124; tickets ticked).
+- ps69 maker set: 7/13 match; the 6 that differ all have TICKETS rows (SKETCH-COINCIDENT-FREE-LINE-SLIDES,
+  SKETCH-TANGENT-ARC-SPAN (skasm), SKETCH-DIM-CIRCLE-RIM-TOP (psui, waits REQUESTS 11-27 20:4x), UIP-COMPARE-*,
+  extrude-offset-ring recorder owner). Nothing new.
+- Export left open: Apply export rules live off (REQUESTS 05:3x/06:0x), EXPORT-REMEMBERED-START (Millimeter),
+  export-step-spline-part s4 derived tolerances (same remembered class), import toast timing (REQUESTS 04:1x).
+- Verified before: ps55 config 7/19; ps56 33/50 681/828; ps57 export 30/38; ps60 custom-deviation, chordal-zero,
+  file-name-blank, stl-download match. Left for live: REQUESTS "psui 11-28 01:5x", "04:1x", "05:3x";
+  EXPORT-REMEMBERED-START (Units Meter vs live's remembered Millimeter).
+- Diff per state: scp 'vibe2:tmp/psui/psNN/a/*.json' /root/psui-scratch/psNN/, then
+  `python3 /root/psui-scratch/bin/alldiffs.py /root/psui-scratch/psNN <names…>`.
+- Commit-order lesson: cherry-picking TICKETS commits onto a newer main union-merges qa's rows twice: grep each ticked
+  id's count before land.sh.
+- Open (not live-backed): redo of the step before a Properties rename loses the rename; ask live before changing.
