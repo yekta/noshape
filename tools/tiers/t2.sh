@@ -10,6 +10,9 @@ export OCCT_ROOT=${OCCT_ROOT:-/root/occt}
 # ~/.config/noshape: a fresh dir per run, so parallel runs (the watcher, two land checks on vibe3) never share them (10-29).
 [ -n "${NOSHAPE_CONFIG_DIR:-}" ] || { NOSHAPE_CONFIG_DIR=$(mktemp -d -t noshape-config-XXXXXX); export NOSHAPE_CONFIG_DIR; }
 PY=$(command -v python3 || command -v python)
-mapfile -t names < <("$PY" tools/tiers/t2-names.py . | tr -d "\r")
+# macOS runs bash 3.2, which has no mapfile (its T2 run died on it and printed "no T2 tests").
+list=$("$PY" tools/tiers/t2-names.py . | tr -d "\r") || { echo "t2-names.py failed"; exit 1; }
+names=()
+while IFS= read -r n; do [ -n "$n" ] && names+=("$n"); done <<< "$list"
 [ ${#names[@]} -eq 0 ] && { echo "no T2 tests"; exit 0; }
 exec cargo test --workspace --no-fail-fast "$@" -- --ignored --exact "${names[@]}"
