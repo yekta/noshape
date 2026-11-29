@@ -2924,7 +2924,7 @@ fn darkest(crop: &[[u8; 3]], r: f64) -> [u8; 3] {
 }
 
 // A dimension's line in sketch edit (live sk-hover-matrix-1123 DL-N / DL-SS, raw/mx): black, hovered #9c7611 at its core;
-// selected #6f5610, the same under the pointer (no hover tint).
+// selected #6f5610, the same under the pointer (no hover tint); a 1 px antialiased line.
 #[gpui::test]
 fn sk_a_dimension_line_is_lives_gold_hovered_and_selected(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -2977,7 +2977,10 @@ fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], p
     assert!(cx.update(|cx| m.view.read(cx).sketch.as_ref().is_some_and(|ed| ed.hover_constraint.is_some())), "the dimension hovered");
     m.pointer.click(cx, &m.view, at);
     m.park(cx);
-    let selected = darkest(&m.crop(cx, at), 3.0);
+    let selected_crop = m.crop(cx, at);
+    let selected = darkest(&selected_crop, 3.0);
+    // Slanted in iso, the selected line is mostly soft gold, as live's leader (qa flow 32 step 42: 93 px near #836f35).
+    let soft = selected_crop.iter().filter(|c| close(**c, 0x836f35, 14)).count();
     approach(cx, m, at);
     let both = darkest(&m.crop(cx, at), 3.0);
     // An extension line lights it too (live DE-N #aa8b38).
@@ -3001,6 +3004,7 @@ fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], p
     let want = [0x000000, 0x9c7611, 0x6f5610, 0x6f5610];
     assert!(got.iter().zip(want).all(|(c, w)| close(*c, w, 8)), "line core before, hovered, selected, both: {got:02x?} at {mid:?} mm, {segs:?}");
     assert!(ext_hovered.is_some() && ext_lit[0] > 0x80 && ext_lit[0] > ext_lit[1] && ext_lit[1] > ext_lit[2], "the extension line hovered: {ext_hovered:?} {ext_lit:02x?}");
+    assert!(soft >= 15, "the selected slanted line's soft gold px {soft} (a hard 1.5 px line: about 1)");
 }
 
 /// Sketch 2's targets of live sk-hover-matrix-1124: its point, line end, line, arc, circle, circle region, circle centre

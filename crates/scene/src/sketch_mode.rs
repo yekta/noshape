@@ -8022,11 +8022,11 @@ impl SketchEditor {
             } else {
                 pick(vc::DIM_DRIVEN, vd::DIM_DRIVEN)
             });
-            // Live (sketch/17, 24): ~1.1 px of ink; selected too (workflow 32 step 42: its leader's core (112,86,17), 1 px,
-            // and small arrowheads). Our line AA puts about width − 0.4 px of ink down.
-            let width = 1.5;
+            // Live (sketch/17, 24): ~1 px of ink, antialiased; selected too (workflow 32 step 42: the selected leader and
+            // arrows mostly (131,111,53), a few core pixels at the full (112,86,17); sk-hover-matrix-1123 DL-SS: #705610 at
+            // its darkest). 1.25 wide keeps a full pixel on a slanted line (the blend is linear, so partial coverage reads light).
             for s in &g.segments {
-                lines.segments.push(LineSegment { a: w(s[0]), b: w(s[1]), color, pick_id: 0, width, style: on_top, dash_from: 0.0 });
+                lines.segments.push(LineSegment { a: w(s[0]), b: w(s[1]), color, pick_id: 0, width: 1.25, style: on_top | LineSegment::SMOOTH, dash_from: 0.0 });
             }
         }
         for (pts, color, width) in wide {
