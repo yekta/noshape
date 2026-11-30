@@ -1,0 +1,73 @@
+{
+ "name": "asm43-suppress",
+ "about": "two-blocks: the Part 2 <1> row \u203a Suppress: rows and occurrences; drag Part 1 face; the row's menu \u203a Unsuppress",
+ "area": "assembly",
+ "source": "live batch 43 (lead 11-30: sub-assemblies, Suppress/Hide/Isolate, Measure, Section view, Explode, Gear ratio 1 retake)",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Suppress"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "suppressed"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "row-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Unsuppress"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "unsuppressed"
+  }
+ ]
+}

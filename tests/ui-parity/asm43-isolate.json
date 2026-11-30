@@ -1,0 +1,70 @@
+{
+ "name": "asm43-isolate",
+ "about": "two-blocks: right-click Part 2 \u203a Isolate\u2026: the dialog (isolate mode, no \u2713) and the occurrences while it is open; Escape: occurrences; Escape again",
+ "area": "assembly",
+ "source": "live batch 43 (lead 11-30: sub-assemblies, Suppress/Hide/Isolate, Measure, Section view, Explode, Gear ratio 1 retake)",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Isolate\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "escaped2"
+  }
+ ]
+}

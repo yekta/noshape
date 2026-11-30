@@ -1,0 +1,6482 @@
+{
+ "what": "live Onshape results of batch 43 (everyday assembly flows: Hide/Show, Hide other instances, Suppress/Unsuppress, Isolate, Measure between two parts, Section view, exploded views with typed and edited steps, Gear relation at ratio 1 driven by drags, a sub-assembly made by Move to new subassembly and dragged, Edit in context): at each shot of each take, every instance transform (rotation rows and translation in mm, assembly coordinates), the instance list rows with hidden/suppressed state, the open dialog's fields, the measure readout, the selection, the right-click menu opened before the shot (items and the chosen one), and after some shots the viewer occurrences with their visibility (occurrences), the list rows' text colours (rows) and titled controls (controls)",
+ "recorded": "2026-11-30 16:32–17:10 UTC",
+ "takes": "tests/ui-parity/asm43-*.json (+ live/)",
+ "notes": [
+  "two-blocks: Part 1 0..40 x 0..40 x 0..20 (fixed), Part 2 60..80 x 0..20 x 0..10 (free). doc-two-blocks: the same Part Studio in a fresh document with an empty Assembly 1; Insert of the whole Part Studio 1 puts Part 1 <1> and Part 2 <1> at the identity.",
+  "Nested occurrences (inside a sub-assembly) are named by the viewer's ids (\"nested <sub>.<part>\").",
+  "Held drags are shot while the mouse is down and after release."
+ ],
+ "results": {
+  "asm43-hide-show": {
+   "about": "two-blocks: right-click Part 2 › Hide: rows and occurrences; the Part 2 <1> row's menu, Show; Part 1 › Hide other instances; the Part 2 row's menu",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "hidden",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1> (hidden)",
+      "Mate features (0)"
+     ],
+     "menu": {
+      "items": [
+       "Hide",
+       "Hide other instances",
+       "Hide all instances",
+       "Show center of mass",
+       "Isolate…",
+       "Make transparent…",
+       "Section view…",
+       "Suppress Part 2 <1>",
+       "Fix",
+       "Use best available tessellation",
+       "Copy Part 2 <1>",
+       "Create Drawing of Part 2…",
+       "Create Drawing of start two-blocks asm Copy 7…",
+       "Export…",
+       "Edit in context",
+       "Find in instance list",
+       "Add mate connector to instance origin…",
+       "Replace Part 2 <1>…",
+       "Switch to start two-blocks",
+       "Where used for Part 2…",
+       "Select other…",
+       "Add comment",
+       "Zoom to fit",
+       "Zoom to selection",
+       "View normal to",
+       "Delete Part 2 <1>"
+      ],
+      "chosen": "Hide"
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": false,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "row-menu",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1> (hidden)",
+      "Mate features (0)"
+     ],
+     "menu": {
+      "items": [
+       "Properties…",
+       "Instance properties…",
+       "Show",
+       "Show all instances",
+       "Show center of mass",
+       "Isolate…",
+       "Make transparent…",
+       "Suppress",
+       "Dynamic suppression",
+       "Fix",
+       "Use best available tessellation",
+       "Edit in context",
+       "Add mate connector to instance origin…",
+       "Replace instances…",
+       "Switch to start two-blocks",
+       "Copy Part 2 <1>",
+       "Move to new subassembly",
+       "Change to version…",
+       "Export…",
+       "Where used…",
+       "Create task…",
+       "Add comment",
+       "Zoom to selection",
+       "Create Drawing of Part 2…",
+       "Add selection to folder…",
+       "Create empty subassembly",
+       "Delete"
+      ]
+     }
+    },
+    {
+     "at": "shown",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "others-hidden",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1> (hidden)",
+      "Mate features (0)"
+     ],
+     "menu": {
+      "items": [
+       "Hide",
+       "Hide other instances",
+       "Hide all instances",
+       "Show center of mass",
+       "Isolate…",
+       "Make transparent…",
+       "Section view…",
+       "Suppress Part 1 <1>",
+       "Unfix",
+       "Use best available tessellation",
+       "Copy Part 1 <1>",
+       "Create Drawing of Part 1…",
+       "Create Drawing of start two-blocks asm Copy 7…",
+       "Export…",
+       "Edit in context",
+       "Find in instance list",
+       "Add mate connector to instance origin…",
+       "Replace Part 1 <1>…",
+       "Switch to start two-blocks",
+       "Where used for Part 1…",
+       "Select other…",
+       "Add comment",
+       "Zoom to fit",
+       "Zoom to selection",
+       "View normal to",
+       "Delete Part 1 <1>"
+      ],
+      "chosen": "Hide other instances"
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": false,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "row-menu2",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1> (hidden)",
+      "Mate features (0)"
+     ],
+     "menu": {
+      "items": [
+       "Properties…",
+       "Instance properties…",
+       "Show",
+       "Show all instances",
+       "Show center of mass",
+       "Isolate…",
+       "Make transparent…",
+       "Suppress",
+       "Dynamic suppression",
+       "Fix",
+       "Use best available tessellation",
+       "Edit in context",
+       "Add mate connector to instance origin…",
+       "Replace instances…",
+       "Switch to start two-blocks",
+       "Copy Part 2 <1>",
+       "Move to new subassembly",
+       "Change to version…",
+       "Export…",
+       "Where used…",
+       "Create task…",
+       "Add comment",
+       "Zoom to selection",
+       "Create Drawing of Part 2…",
+       "Add selection to folder…",
+       "Create empty subassembly",
+       "Delete"
+      ]
+     }
+    }
+   ]
+  },
+  "asm43-suppress": {
+   "about": "two-blocks: the Part 2 <1> row › Suppress: rows and occurrences; drag Part 1 face; the row's menu › Unsuppress",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "suppressed",
+     "instances": {
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1> (suppressed)",
+      "Mate features (0)"
+     ],
+     "menu": {
+      "items": [
+       "Properties…",
+       "Instance properties…",
+       "Hide",
+       "Hide other instances",
+       "Hide all instances",
+       "Show center of mass",
+       "Isolate…",
+       "Make transparent…",
+       "Suppress",
+       "Dynamic suppression",
+       "Fix",
+       "Use best available tessellation",
+       "Edit in context",
+       "Add mate connector to instance origin…",
+       "Replace instances…",
+       "Switch to start two-blocks",
+       "Copy Part 2 <1>",
+       "Move to new subassembly",
+       "Change to version…",
+       "Export…",
+       "Where used…",
+       "Create task…",
+       "Add comment",
+       "Zoom to selection",
+       "Create Drawing of Part 2…",
+       "Add selection to folder…",
+       "Create empty subassembly",
+       "Delete"
+      ],
+      "chosen": "Suppress"
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "row-menu",
+     "instances": {
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1> (suppressed)",
+      "Mate features (0)"
+     ],
+     "menu": {
+      "items": [
+       "Properties…",
+       "Instance properties…",
+       "Hide",
+       "Hide other instances",
+       "Hide all instances",
+       "Unsuppress",
+       "Dynamic suppression",
+       "Fix",
+       "Use best available tessellation",
+       "Add mate connector to instance origin…",
+       "Switch to start two-blocks",
+       "Copy Part 2 <1>",
+       "Move to new subassembly",
+       "Change to version…",
+       "Where used…",
+       "Create task…",
+       "Add comment",
+       "Create Drawing of Part 2…",
+       "Add selection to folder…",
+       "Create empty subassembly",
+       "Delete"
+      ]
+     }
+    },
+    {
+     "at": "unsuppressed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm43-isolate": {
+   "about": "two-blocks: right-click Part 2 › Isolate…: the dialog (isolate mode, no ✓) and the occurrences while it is open; Escape: occurrences; Escape again",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "dialog",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "dialog": {
+      "title": "Isolate",
+      "fields": []
+     },
+     "menu": {
+      "items": [
+       "Hide",
+       "Hide other instances",
+       "Hide all instances",
+       "Show center of mass",
+       "Isolate…",
+       "Make transparent…",
+       "Section view…",
+       "Suppress Part 2 <1>",
+       "Fix",
+       "Use best available tessellation",
+       "Copy Part 2 <1>",
+       "Create Drawing of Part 2…",
+       "Create Drawing of start two-blocks asm Copy 7…",
+       "Export…",
+       "Edit in context",
+       "Find in instance list",
+       "Add mate connector to instance origin…",
+       "Replace Part 2 <1>…",
+       "Switch to start two-blocks",
+       "Where used for Part 2…",
+       "Select other…",
+       "Add comment",
+       "Zoom to fit",
+       "Zoom to selection",
+       "View normal to",
+       "Delete Part 2 <1>"
+      ],
+      "chosen": "Isolate…"
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "selects": [
+      {
+       "select": [
+        "Expand: connectivity",
+        "Expand: distance"
+       ],
+       "value": "Expand: distance",
+       "near": "Expand: connectivity Expand: distance"
+      }
+     ],
+     "controls": [
+      "Create Part Studio in context",
+      "Display mass and section properties",
+      "Display states",
+      "Exploded views"
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": true,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "escaped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "escaped2",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm43-measure": {
+   "about": "two-blocks: Part 1 top + Part 2 top selected: the measure readout; a click on empty space; Part 1's x=40 face + Part 2's x=80 face; empty; Part 1's top x=40 edge + Part 2's top x=80 edge; empty; Part 1's top face + Part 2's top x=80 edge",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "tops",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "measure": [
+      [
+       "Parallel dist",
+       "10.000",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "FACE",
+       "Part 1",
+       null
+      ],
+      [
+       "FACE",
+       "Part 2",
+       null
+      ]
+     ]
+    },
+    {
+     "at": "tops-escaped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "measure": [
+      [
+       "Parallel dist",
+       "10.000",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "FACE",
+       "Part 1",
+       null
+      ],
+      [
+       "FACE",
+       "Part 2",
+       null
+      ]
+     ]
+    },
+    {
+     "at": "cleared",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ]
+    },
+    {
+     "at": "sides",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "measure": [
+      [
+       "Parallel dist",
+       "40.000",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "FACE",
+       "Part 1",
+       null
+      ],
+      [
+       "FACE",
+       "Part 2",
+       null
+      ]
+     ]
+    },
+    {
+     "at": "edges",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "measure": [
+      [
+       "Parallel dist",
+       "41.231",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       null,
+       "Extrude 1",
+       "Part 1"
+      ],
+      [
+       null,
+       "Extrude 2",
+       "Part 2"
+      ]
+     ]
+    },
+    {
+     "at": "face-edge",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "measure": [
+      [
+       "Parallel dist",
+       "10.000",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "FACE",
+       "Part 1",
+       null
+      ],
+      [
+       null,
+       "Extrude 2",
+       "Part 2"
+      ]
+     ]
+    }
+   ]
+  },
+  "asm43-section": {
+   "about": "two-blocks: right-click Part 2 › Section view…: the dialog; ✓: the view; right-click Part 1's top: the menu; Escape",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "dialog",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "dialog": {
+      "title": "Section view",
+      "fields": [
+       [
+        "Section planes",
+        "query",
+        [
+         "Section plane 1 (Top)"
+        ]
+       ],
+       [
+        "Items to exclude",
+        "query",
+        []
+       ]
+      ]
+     },
+     "menu": {
+      "items": [
+       "Hide",
+       "Hide other instances",
+       "Hide all instances",
+       "Show center of mass",
+       "Isolate…",
+       "Make transparent…",
+       "Section view…",
+       "Suppress Part 2 <1>",
+       "Fix",
+       "Use best available tessellation",
+       "Copy Part 2 <1>",
+       "Create Drawing of Part 2…",
+       "Create Drawing of start two-blocks asm Copy 7…",
+       "Export…",
+       "Edit in context",
+       "Find in instance list",
+       "Add mate connector to instance origin…",
+       "Replace Part 2 <1>…",
+       "Switch to start two-blocks",
+       "Where used for Part 2…",
+       "Select other…",
+       "Add comment",
+       "Zoom to fit",
+       "Zoom to selection",
+       "View normal to",
+       "Delete Part 2 <1>"
+      ],
+      "chosen": "Section view…"
+     }
+    },
+    {
+     "at": "sectioned",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "menu",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "menu": {
+      "items": [
+       "Show all",
+       "Edit section view…",
+       "Turn off section view",
+       "Create Drawing of start two-blocks asm Copy 7…",
+       "Zoom to fit",
+       "Isometric",
+       "View normal to section plane"
+      ]
+     }
+    },
+    {
+     "at": "escaped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ]
+    }
+   ]
+  },
+  "asm43-explode-step": {
+   "about": "two-blocks: Exploded views › Add exploded view; click Part 2's top; drag the triad's Z shaft 80 px up: held, released (the step dialog); Distance 30, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ],
+     "message": "Build steps by dragging components Select components in the graphics area or the instance list, then drag or rotate them using the triad manipulator."
+    },
+    {
+     "at": "triad-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        6.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ],
+     "message": "Build steps by dragging components Select components in the graphics area or the instance list, then drag or rotate them using the triad manipulator."
+    },
+    {
+     "at": "step-dialog",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        6.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "dialog": {
+      "title": "Explode step",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Translation"
+       ],
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Specify direction",
+        "boolean",
+        false
+       ],
+       [
+        "Distance",
+        "number",
+        "6 mm"
+       ],
+       [
+        "Explode lines",
+        "boolean",
+        true
+       ],
+       [
+        "Edges, vertices, or faces",
+        "query",
+        []
+       ]
+      ]
+     },
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "typed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "dialog": {
+      "title": "Explode step 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Translation"
+       ],
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Specify direction",
+        "boolean",
+        false
+       ],
+       [
+        "Distance",
+        "number",
+        "30 mm"
+       ],
+       [
+        "Explode lines",
+        "boolean",
+        true
+       ],
+       [
+        "Edges, vertices, or faces",
+        "query",
+        []
+       ]
+      ]
+     },
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "step1",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 7",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Explode 1",
+       "rgb(22, 81, 176)"
+      ],
+      [
+       "Explode step 1",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        30
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm43-explode-edit": {
+   "about": "two-blocks: an explode step of Part 2 (Distance 30, ✓); the Explode step 1 row double-clicked: Distance 15, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ],
+     "message": "Build steps by dragging components Select components in the graphics area or the instance list, then drag or rotate them using the triad manipulator."
+    },
+    {
+     "at": "triad-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        6.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ],
+     "message": "Build steps by dragging components Select components in the graphics area or the instance list, then drag or rotate them using the triad manipulator."
+    },
+    {
+     "at": "step-dialog",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        6.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "dialog": {
+      "title": "Explode step",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Translation"
+       ],
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Specify direction",
+        "boolean",
+        false
+       ],
+       [
+        "Distance",
+        "number",
+        "6 mm"
+       ],
+       [
+        "Explode lines",
+        "boolean",
+        true
+       ],
+       [
+        "Edges, vertices, or faces",
+        "query",
+        []
+       ]
+      ]
+     },
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "typed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "dialog": {
+      "title": "Explode step 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Translation"
+       ],
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Specify direction",
+        "boolean",
+        false
+       ],
+       [
+        "Distance",
+        "number",
+        "30 mm"
+       ],
+       [
+        "Explode lines",
+        "boolean",
+        true
+       ],
+       [
+        "Edges, vertices, or faces",
+        "query",
+        []
+       ]
+      ]
+     },
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "step1",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Explode 1",
+       "rgb(22, 81, 176)"
+      ],
+      [
+       "Explode step 1",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        30
+       ]
+      }
+     ]
+    },
+    {
+     "at": "edit",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "dialog": {
+      "title": "Explode step 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Translation"
+       ],
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Specify direction",
+        "boolean",
+        false
+       ],
+       [
+        "Distance",
+        "number",
+        "30 mm"
+       ],
+       [
+        "Explode lines",
+        "boolean",
+        true
+       ],
+       [
+        "Edges, vertices, or faces",
+        "query",
+        []
+       ]
+      ]
+     },
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "edited",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        15.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "dialog": {
+      "title": "Explode step 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Translation"
+       ],
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Specify direction",
+        "boolean",
+        false
+       ],
+       [
+        "Distance",
+        "number",
+        "15 mm"
+       ],
+       [
+        "Explode lines",
+        "boolean",
+        true
+       ],
+       [
+        "Edges, vertices, or faces",
+        "query",
+        []
+       ]
+      ]
+     },
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        15.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Explode 1",
+       "rgb(22, 81, 176)"
+      ],
+      [
+       "Explode step 1",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        15
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm43-gear-ratio1": {
+   "about": "two-blocks: the two Revolutes, Gear relation at the default ratio 1, ✓; turn Part 2 <1> from its upturned bottom (as in batch 42), then the other way, then turn Part 2 <2>, then drag Part 2 <1>'s side face",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "insert-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (1)",
+      "Revolute 1 (hidden)"
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (1)",
+      "Revolute 1 (hidden)"
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     },
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "dropped",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (1)",
+      "Revolute 1 (hidden)"
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (1)",
+      "Revolute 1 (hidden)"
+     ]
+    },
+    {
+     "at": "rel-picked",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ],
+     "dialog": {
+      "title": "Gear 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Gear"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "⟳ - z - Revolute 2"
+        ]
+       ],
+       [
+        "Relation ratio",
+        "number",
+        "1"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     },
+     "selection": [
+      [
+       "FEATURE",
+       "Revolute 1",
+       null
+      ],
+      [
+       "FEATURE",
+       "Revolute 2",
+       null
+      ]
+     ]
+    },
+    {
+     "at": "ratio1",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ],
+     "dialog": {
+      "title": "Gear 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Gear"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "⟳ - z - Revolute 2"
+        ]
+       ],
+       [
+        "Relation ratio",
+        "number",
+        "1"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     },
+     "selection": [
+      [
+       "FEATURE",
+       "Revolute 1",
+       null
+      ],
+      [
+       "FEATURE",
+       "Revolute 2",
+       null
+      ]
+     ]
+    },
+    {
+     "at": "related",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (3)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 2",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Gear 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "turn-a-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ]
+    },
+    {
+     "at": "turn-a-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ]
+    },
+    {
+     "at": "turn-b-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         -0.0664,
+         0.9978,
+         0.0
+        ],
+        [
+         0.9978,
+         0.0664,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        14.67,
+        -60.509
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.9978,
+         0.0664,
+         0.0
+        ],
+        [
+         0.0664,
+         0.9978,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        89.182,
+        5.374,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ]
+    },
+    {
+     "at": "turn-b-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         -0.0664,
+         0.9978,
+         0.0
+        ],
+        [
+         0.9978,
+         0.0664,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        14.67,
+        -60.509
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.9978,
+         0.0664,
+         0.0
+        ],
+        [
+         0.0664,
+         0.9978,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        89.182,
+        5.374,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ]
+    },
+    {
+     "at": "turn2-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         -0.3215,
+         0.9469,
+         0.0
+        ],
+        [
+         0.9469,
+         0.3215,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        33.034,
+        -59.499
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.9469,
+         0.3215,
+         0.0
+        ],
+        [
+         0.3215,
+         0.9469,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        83.069,
+        -11.973,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ]
+    },
+    {
+     "at": "turn2-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         -0.3215,
+         0.9469,
+         0.0
+        ],
+        [
+         0.9469,
+         0.3215,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        33.034,
+        -59.499
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.9469,
+         0.3215,
+         0.0
+        ],
+        [
+         0.3215,
+         0.9469,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        83.069,
+        -11.973,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ]
+    },
+    {
+     "at": "side-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.7594,
+         0.6506,
+         0.0
+        ],
+        [
+         0.6506,
+         -0.7594,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        -39.665,
+        -27.948
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.6506,
+         -0.7594,
+         0.0
+        ],
+        [
+         -0.7594,
+         0.6506,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        73.136,
+        66.653,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ]
+    },
+    {
+     "at": "side-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.7594,
+         0.6506,
+         0.0
+        ],
+        [
+         0.6506,
+         -0.7594,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        -39.665,
+        -27.948
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.6506,
+         -0.7594,
+         0.0
+        ],
+        [
+         -0.7594,
+         0.6506,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        73.136,
+        66.653,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "list": [
+      "start two-blocks asm Copy 3",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Part 2 <2>",
+      "Mate features (3)",
+      "Revolute 1 (hidden)",
+      "Revolute 2 (hidden)",
+      "Gear 1"
+     ]
+    }
+   ]
+  },
+  "asm43-sub-move": {
+   "about": "doc-two-blocks (whole document): Assembly 1, Insert Part Studio 1 (both parts), ✓; the Part 2 <1> row › Move to new subassembly; drag the sub-assembly's part; Insert, the Assemblies tab, Assembly 2, click in the view, ✓",
+   "start": "doc-two-blocks",
+   "after": [
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ],
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "rows": [
+      [
+       "Assembly 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "sub",
+     "instances": {
+      "Assembly 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Assembly 2 <1>",
+      "Mate features (0)"
+     ],
+     "menu": {
+      "items": [
+       "Properties…",
+       "Instance properties…",
+       "Hide",
+       "Hide other instances",
+       "Hide all instances",
+       "Show center of mass",
+       "Isolate…",
+       "Make transparent…",
+       "Suppress",
+       "Dynamic suppression",
+       "Fix",
+       "Use best available tessellation",
+       "Edit in context",
+       "Add mate connector to instance origin…",
+       "Replace instances…",
+       "Switch to Part Studio 1",
+       "Copy Part 2 <1>",
+       "Move to new subassembly",
+       "Change to version…",
+       "Export…",
+       "Where used…",
+       "Create task…",
+       "Add comment",
+       "Zoom to selection",
+       "Create Drawing of Part 2…",
+       "Add selection to folder…",
+       "Create empty subassembly",
+       "Delete"
+      ],
+      "chosen": "Move to new subassembly"
+     },
+     "rows": [
+      [
+       "Assembly 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Assembly 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "nested MkngdCg+6ICFDheu9.MnTwVwCvil9ulAqX2",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Assembly 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "sub-drag-held",
+     "instances": {
+      "Assembly 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Assembly 2 <1>",
+      "Mate features (0)"
+     ]
+    },
+    {
+     "at": "sub-drag-released",
+     "instances": {
+      "Assembly 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Assembly 2 <1>",
+      "Mate features (0)"
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "nested MkngdCg+6ICFDheu9.MnTwVwCvil9ulAqX2",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        5.758,
+        5.568,
+        3.365
+       ]
+      },
+      {
+       "name": "Assembly 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "insert2",
+     "instances": {
+      "Assembly 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Assembly 2 <1>",
+      "Mate features (0)"
+     ]
+    },
+    {
+     "at": "sub-pending",
+     "instances": {
+      "Assembly 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Assembly 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Assembly 2 <1>",
+      "Assembly 2 <2>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "sub-dropped",
+     "instances": {
+      "Assembly 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Assembly 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Assembly 2 <1>",
+      "Assembly 2 <2>",
+      "Mate features (0)"
+     ]
+    },
+    {
+     "at": "inserted2",
+     "instances": {
+      "Assembly 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Assembly 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Assembly 2 <1>",
+      "Assembly 2 <2>",
+      "Mate features (0)"
+     ],
+     "rows": [
+      [
+       "Assembly 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Assembly 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Assembly 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "nested MkngdCg+6ICFDheu9.MnTwVwCvil9ulAqX2",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        5.758,
+        5.568,
+        3.365
+       ]
+      },
+      {
+       "name": "Assembly 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Assembly 2 <2>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      {
+       "name": "nested MYr2WVccc5LWwwYh/.MnTwVwCvil9ulAqX2",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm43-incontext": {
+   "about": "doc-two-blocks (whole document): Assembly 1, Insert Part Studio 1, ✓; the Part 2 <1> row › Edit in context: what opens; the Assembly 1 tab again",
+   "start": "doc-two-blocks",
+   "after": [
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ],
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "rows": [
+      [
+       "Assembly 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "in-context",
+     "list": [
+      "Sketch 1 (hidden)",
+      "Extrude 1",
+      "Sketch 2 (hidden)",
+      "Extrude 2"
+     ],
+     "selection": [
+      [
+       "BODY",
+       "Part 2",
+       null
+      ]
+     ],
+     "menu": {
+      "items": [
+       "Properties…",
+       "Instance properties…",
+       "Hide",
+       "Hide other instances",
+       "Hide all instances",
+       "Show center of mass",
+       "Isolate…",
+       "Make transparent…",
+       "Suppress",
+       "Dynamic suppression",
+       "Fix",
+       "Use best available tessellation",
+       "Edit in context",
+       "Add mate connector to instance origin…",
+       "Replace instances…",
+       "Switch to Part Studio 1",
+       "Copy Part 2 <1>",
+       "Move to new subassembly",
+       "Change to version…",
+       "Export…",
+       "Where used…",
+       "Create task…",
+       "Add comment",
+       "Zoom to selection",
+       "Create Drawing of Part 2…",
+       "Add selection to folder…",
+       "Create empty subassembly",
+       "Delete"
+      ],
+      "chosen": "Edit in context"
+     },
+     "controls": [
+      "Display mass and section properties",
+      "Exit context"
+     ]
+    },
+    {
+     "at": "back",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "rows": [
+      [
+       "Assembly 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm43-incontext-update": {
+   "about": "doc-two-blocks (whole document): Assembly 1, Insert Part Studio 1, ✓; Part 2 <1> › Edit in context; Escape; a click on empty space; Plane, Part 1's top (world 20,20,20), ✓; Exit context",
+   "start": "doc-two-blocks",
+   "after": [
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "selection": [
+      [
+       "INSTANCE",
+       null,
+       null
+      ],
+      [
+       "INSTANCE",
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "list": [
+      "Assembly 1",
+      "Origin",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)"
+     ],
+     "rows": [
+      [
+       "Assembly 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": [
+      {
+       "name": "Part 1 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "visible": true,
+       "isolated": false,
+       "translation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "in-context",
+     "list": [
+      "Sketch 1 (hidden)",
+      "Extrude 1",
+      "Sketch 2 (hidden)",
+      "Extrude 2"
+     ],
+     "selection": [
+      [
+       "BODY",
+       "Part 2",
+       null
+      ]
+     ],
+     "menu": {
+      "items": [
+       "Properties…",
+       "Instance properties…",
+       "Hide",
+       "Hide other instances",
+       "Hide all instances",
+       "Show center of mass",
+       "Isolate…",
+       "Make transparent…",
+       "Suppress",
+       "Dynamic suppression",
+       "Fix",
+       "Use best available tessellation",
+       "Edit in context",
+       "Add mate connector to instance origin…",
+       "Replace instances…",
+       "Switch to Part Studio 1",
+       "Copy Part 2 <1>",
+       "Move to new subassembly",
+       "Change to version…",
+       "Export…",
+       "Where used…",
+       "Create task…",
+       "Add comment",
+       "Zoom to selection",
+       "Create Drawing of Part 2…",
+       "Add selection to folder…",
+       "Create empty subassembly",
+       "Delete"
+      ],
+      "chosen": "Edit in context"
+     }
+    },
+    {
+     "at": "cleared",
+     "list": [
+      "Sketch 1 (hidden)",
+      "Extrude 1",
+      "Sketch 2 (hidden)",
+      "Extrude 2"
+     ]
+    },
+    {
+     "at": "plane",
+     "list": [
+      "Sketch 1 (hidden)",
+      "Extrude 1",
+      "Sketch 2 (hidden)",
+      "Extrude 2",
+      "Plane 1"
+     ],
+     "dialog": {
+      "title": "Plane 1",
+      "fields": [
+       [
+        "Entities",
+        "query",
+        [
+         "Face of Extrude 1"
+        ]
+       ],
+       [
+        null,
+        "enum",
+        "Offset"
+       ],
+       [
+        "Offset distance",
+        "number",
+        "25 mm"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Flip normal",
+        "boolean",
+        false
+       ]
+      ]
+     },
+     "selection": [
+      [
+       "FACE",
+       "Part 1",
+       null
+      ]
+     ]
+    },
+    {
+     "at": "planed",
+     "list": [
+      "Sketch 1 (hidden)",
+      "Extrude 1",
+      "Sketch 2 (hidden)",
+      "Extrude 2",
+      "Plane 1"
+     ],
+     "rows": [
+      [
+       "Sketch 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Extrude 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Sketch 2",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Extrude 2",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Plane 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "controls": [
+      "Display mass and section properties",
+      "Exit context"
+     ]
+    },
+    {
+     "at": "exited",
+     "list": [
+      "Sketch 1 (hidden)",
+      "Extrude 1",
+      "Sketch 2 (hidden)",
+      "Extrude 2",
+      "Plane 1"
+     ],
+     "rows": [
+      [
+       "Sketch 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Extrude 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Sketch 2",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Extrude 2",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Plane 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "occurrences": []
+    }
+   ]
+  }
+ }
+}
