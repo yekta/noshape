@@ -1,6 +1,6 @@
 {
  "scenario": "hist25-ver-history-entries",
- "recorded": "2026-11-29T19:02:17.748Z",
+ "recorded": "2026-11-30T00:24:42.439Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,11 +12,11 @@
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
  },
  "live": {
-  "document": "2f56063106c649fe784bebd6",
-  "workspace": "57a480459be32907e98750a4",
-  "element": "aa44037f1f7633f5d4b84401",
+  "document": "0c5a3891e0a85a2834b71832",
+  "workspace": "c96b7a041ec6ef17efb71584",
+  "element": "72a900fc6b9b267b0d74adad",
   "start": "doc-versions",
-  "startElement": "aa44037f1f7633f5d4b84401",
+  "startElement": "72a900fc6b9b267b0d74adad",
   "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
@@ -78,7 +78,7 @@
   ],
   "partsHeading": "Parts (2)",
   "undo": {
-   "undo": false,
+   "undo": true,
    "redo": false
   },
   "message": null,
@@ -146,10 +146,10 @@
     }
    },
    "ok": true,
-   "ti": 19581,
-   "tmove": 19953,
+   "ti": 47128,
+   "tmove": 47565,
    "moves": 1,
-   "tdown": 20252,
+   "tdown": 47888,
    "at": [
     70,
     339
@@ -339,8 +339,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 51871,
-   "te": 51871
+   "t": 79524,
+   "te": 79524
   },
   {
    "step": 2,
@@ -350,7 +350,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 51871,
+   "ti": 79524,
    "state": {
     "focus": {
      "kind": "none"
@@ -536,8 +536,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 84878,
-   "te": 84878
+   "t": 112558,
+   "te": 112558
   },
   {
    "step": 3,
@@ -557,7 +557,7 @@
     }
    },
    "ok": true,
-   "ti": 84878,
+   "ti": 112558,
    "dragPx": [
     [
      1173,
@@ -570,10 +570,10 @@
      "canvas"
     ]
    ],
-   "tmove": 84946,
+   "tmove": 112649,
    "moves": 16,
-   "tdown": 85273,
-   "tup": 87925,
+   "tdown": 112986,
+   "tup": 116306,
    "state": {
     "focus": {
      "kind": "none"
@@ -759,8 +759,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 118923,
-   "te": 118923
+   "t": 147442,
+   "te": 147442
   },
   {
    "step": 4,
@@ -770,7 +770,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 118923,
+   "ti": 147442,
    "state": {
     "focus": {
      "kind": "none"
@@ -956,8 +956,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 151203,
-   "te": 151203
+   "t": 179713,
+   "te": 179713
   },
   {
    "step": 5,
@@ -966,7 +966,7 @@
     "name": "moved"
    },
    "ok": true,
-   "ti": 151204,
+   "ti": 179713,
    "shot": "/root/live-scratch/uipshots/hist25-ver-history-entries-moved.png",
    "state": {
     "focus": {
@@ -1153,8 +1153,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 182546,
-   "te": 182546,
+   "t": 211121,
+   "te": 211121,
    "liveRead": [
     {
      "read": "deep",
@@ -1221,10 +1221,10 @@
     }
    },
    "ok": true,
-   "ti": 213543,
-   "tmove": 213592,
+   "ti": 242315,
+   "tmove": 242389,
    "moves": 1,
-   "tdown": 213993,
+   "tdown": 242907,
    "at": [
     424,
     93
@@ -1267,25 +1267,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": false
@@ -1345,8 +1346,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 216071,
-   "te": 216071
+   "t": 245164,
+   "te": 245164
   },
   {
    "step": 7,
@@ -1355,7 +1356,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 216071,
+   "ti": 245164,
    "state": {
     "focus": {
      "kind": "none"
@@ -1394,25 +1395,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": false
@@ -1472,8 +1474,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 220364,
-   "te": 220364
+   "t": 249521,
+   "te": 249521
   },
   {
    "step": 8,
@@ -1483,7 +1485,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 220364,
+   "ti": 249521,
    "state": {
     "focus": {
      "kind": "none"
@@ -1522,25 +1524,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": false
@@ -1600,8 +1603,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 223678,
-   "te": 223678
+   "t": 252867,
+   "te": 252867
   },
   {
    "step": 9,
@@ -1612,10 +1615,10 @@
     }
    },
    "ok": true,
-   "ti": 223678,
-   "tmove": 224028,
+   "ti": 252867,
+   "tmove": 253217,
    "moves": 1,
-   "tdown": 224338,
+   "tdown": 253524,
    "at": [
     70,
     365
@@ -1629,7 +1632,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -1666,10 +1669,10 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Unknown of"
+        "Faces of Sketch 2"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": null,
@@ -1727,7 +1730,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -1764,10 +1767,10 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Unknown of"
+         "Faces of Sketch 2"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": null,
@@ -1826,8 +1829,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1854,26 +1863,27 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": false,
      "redo": false
@@ -1933,8 +1943,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 226516,
-   "te": 226516
+   "t": 256399,
+   "te": 256399
   },
   {
    "step": 10,
@@ -1944,7 +1954,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 226517,
+   "ti": 256399,
    "state": {
     "focus": {
      "kind": "field",
@@ -1954,7 +1964,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -1991,10 +2001,10 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Unknown of"
+        "Faces of Sketch 2"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": null,
@@ -2052,7 +2062,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -2089,10 +2099,10 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Unknown of"
+         "Faces of Sketch 2"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": null,
@@ -2151,8 +2161,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2179,26 +2195,27 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": false,
      "redo": false
@@ -2258,8 +2275,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 229879,
-   "te": 229879
+   "t": 259788,
+   "te": 259788
   },
   {
    "step": 11,
@@ -2270,10 +2287,10 @@
     }
    },
    "ok": true,
-   "ti": 229879,
-   "tmove": 229919,
+   "ti": 259788,
+   "tmove": 259827,
    "moves": 1,
-   "tdown": 230271,
+   "tdown": 260190,
    "at": [
     359,
     257
@@ -2293,7 +2310,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -2330,10 +2347,10 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Unknown of"
+        "Faces of Sketch 2"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": null,
@@ -2391,7 +2408,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -2428,10 +2445,10 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Unknown of"
+         "Faces of Sketch 2"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": null,
@@ -2490,8 +2507,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2518,26 +2541,27 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": false,
      "redo": false
@@ -2597,8 +2621,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 232150,
-   "te": 232150
+   "t": 262089,
+   "te": 262089
   },
   {
    "step": 12,
@@ -2607,13 +2631,15 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 232150,
+   "ti": 262089,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [],
+    "hover": [
+     "F2AhrRxCIMu841L_1"
+    ],
     "element": "input.os-param-number.dropdown-source"
    },
    "state": {
@@ -2631,7 +2657,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -2668,10 +2694,10 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Unknown of"
+        "Faces of Sketch 2"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": null,
@@ -2729,7 +2755,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -2766,10 +2792,10 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Unknown of"
+         "Faces of Sketch 2"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": null,
@@ -2828,8 +2854,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2856,26 +2888,27 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": false,
      "redo": false
@@ -2935,8 +2968,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 234113,
-   "te": 234113
+   "t": 264047,
+   "te": 264047
   },
   {
    "step": 13,
@@ -2945,8 +2978,8 @@
     "text": "15"
    },
    "ok": true,
-   "ti": 234113,
-   "tdown": 234113,
+   "ti": 264047,
+   "tdown": 264047,
    "state": {
     "focus": {
      "kind": "field",
@@ -2962,7 +2995,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -2999,10 +3032,10 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Unknown of"
+        "Faces of Sketch 2"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": null,
@@ -3060,7 +3093,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -3097,10 +3130,10 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Unknown of"
+         "Faces of Sketch 2"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": null,
@@ -3159,8 +3192,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3187,26 +3226,27 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": false,
      "redo": false
@@ -3266,8 +3306,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 236263,
-   "te": 236263
+   "t": 266137,
+   "te": 266137
   },
   {
    "step": 14,
@@ -3276,16 +3316,18 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 236263,
+   "ti": 266137,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [],
+    "hover": [
+     "F2AhrRxCIMu841L_1"
+    ],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 236270,
+   "tdown": 266143,
    "state": {
     "focus": {
      "kind": "field",
@@ -3301,7 +3343,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -3338,10 +3380,10 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Unknown of"
+        "Faces of Sketch 2"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": null,
@@ -3399,7 +3441,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -3436,10 +3478,10 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Unknown of"
+         "Faces of Sketch 2"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": null,
@@ -3498,8 +3540,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3526,26 +3574,27 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": false
@@ -3605,8 +3654,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 238201,
-   "te": 238201
+   "t": 268198,
+   "te": 268198
   },
   {
    "step": 15,
@@ -3615,7 +3664,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 238201,
+   "ti": 268198,
    "state": {
     "focus": {
      "kind": "field",
@@ -3631,7 +3680,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -3668,10 +3717,10 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Unknown of"
+        "Faces of Sketch 2"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": null,
@@ -3729,7 +3778,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -3766,10 +3815,10 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Unknown of"
+         "Faces of Sketch 2"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": null,
@@ -3828,8 +3877,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3856,26 +3911,27 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": false
@@ -3935,8 +3991,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 242584,
-   "te": 242584
+   "t": 272606,
+   "te": 272606
   },
   {
    "step": 16,
@@ -3946,7 +4002,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 242584,
+   "ti": 272606,
    "state": {
     "focus": {
      "kind": "field",
@@ -3962,7 +4018,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -3999,10 +4055,10 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Unknown of"
+        "Faces of Sketch 2"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": null,
@@ -4060,7 +4116,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -4097,10 +4153,10 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Unknown of"
+         "Faces of Sketch 2"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": null,
@@ -4159,8 +4215,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -4187,26 +4249,27 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": false
@@ -4266,8 +4329,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 245929,
-   "te": 245929
+   "t": 275981,
+   "te": 275981
   },
   {
    "step": 17,
@@ -4278,10 +4341,10 @@
     }
    },
    "ok": true,
-   "ti": 245929,
-   "tmove": 245973,
+   "ti": 275981,
+   "tmove": 276040,
    "moves": 1,
-   "tdown": 246315,
+   "tdown": 276430,
    "at": [
     424,
     93
@@ -4324,25 +4387,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": false
@@ -4402,8 +4466,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 248325,
-   "te": 248325
+   "t": 278458,
+   "te": 278458
   },
   {
    "step": 18,
@@ -4412,7 +4476,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 248325,
+   "ti": 278458,
    "state": {
     "focus": {
      "kind": "none"
@@ -4451,25 +4515,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": false
@@ -4529,8 +4594,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 252650,
-   "te": 252650
+   "t": 282798,
+   "te": 282798
   },
   {
    "step": 19,
@@ -4540,7 +4605,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 252650,
+   "ti": 282798,
    "state": {
     "focus": {
      "kind": "none"
@@ -4579,25 +4644,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": false
@@ -4657,8 +4723,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 255970,
-   "te": 255970
+   "t": 286144,
+   "te": 286144
   },
   {
    "step": 20,
@@ -4667,16 +4733,18 @@
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 255970,
+   "ti": 286144,
    "pointer": {
     "at": [
      424,
      93
     ],
-    "hover": [],
+    "hover": [
+     "F2AhrRxCIMu841L_1"
+    ],
     "element": "canvas#canvas"
    },
-   "tdown": 255977,
+   "tdown": 286150,
    "state": {
     "focus": {
      "kind": "none"
@@ -4715,25 +4783,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": true
@@ -4793,8 +4862,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 257840,
-   "te": 257840
+   "t": 288041,
+   "te": 288041
   },
   {
    "step": 21,
@@ -4803,7 +4872,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 257840,
+   "ti": 288041,
    "state": {
     "focus": {
      "kind": "none"
@@ -4842,25 +4911,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": true
@@ -4920,8 +4990,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 262146,
-   "te": 262147
+   "t": 292372,
+   "te": 292372
   },
   {
    "step": 22,
@@ -4931,7 +5001,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 262147,
+   "ti": 292372,
    "state": {
     "focus": {
      "kind": "none"
@@ -4970,25 +5040,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": true
@@ -5048,8 +5119,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 265470,
-   "te": 265470
+   "t": 295714,
+   "te": 295714
   },
   {
    "step": 23,
@@ -5060,10 +5131,10 @@
     }
    },
    "ok": true,
-   "ti": 265470,
-   "tmove": 265514,
+   "ti": 295714,
+   "tmove": 295756,
    "moves": 1,
-   "tdown": 265826,
+   "tdown": 296146,
    "at": [
     20,
     57
@@ -5106,25 +5177,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": true
@@ -5200,8 +5272,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 267936,
-   "te": 267936
+   "t": 298261,
+   "te": 298261
   },
   {
    "step": 24,
@@ -5211,7 +5283,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 267936,
+   "ti": 298261,
    "state": {
     "focus": {
      "kind": "none"
@@ -5250,25 +5322,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": true
@@ -5344,8 +5417,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 272256,
-   "te": 272256
+   "t": 302550,
+   "te": 302550
   },
   {
    "step": 25,
@@ -5354,7 +5427,7 @@
     "name": "entries"
    },
    "ok": true,
-   "ti": 272256,
+   "ti": 302550,
    "shot": "/root/live-scratch/uipshots/hist25-ver-history-entries-entries.png",
    "state": {
     "focus": {
@@ -5394,25 +5467,26 @@
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
     },
     "parts": [
-     "Part 1"
+     "Part 1",
+     "Part 2"
     ],
-    "partsHeading": "Parts (1)",
+    "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
      "redo": true
@@ -5488,8 +5562,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 274300,
-   "te": 274300,
+   "t": 304597,
+   "te": 304597,
    "liveRead": [
     {
      "read": "deep",
@@ -5510,7 +5584,7 @@
       },
       {
        "cls": "document-panel model-flyout-versions-history",
-       "text": "Versions and history | Name | Modified | Main |  Show changes\u2026 | Loopelf Loopelf | 7:06 PM Today | V1 |  Show changes\u2026 | Loopelf Loopelf | 7:01 PM Today | Start | Loopelf Loopelf | 7:01 PM Today | Workspace | Version | Change | Release candidate | Release | Contains obsoletion | Automatic version | Right-click on a row to perform actions",
+       "text": "Versions and history | Name | Modified | Main |  Show changes\u2026 | Loopelf Loopelf | 12:29 AM Today | V1 |  Show changes\u2026 | Loopelf Loopelf | 12:24 AM Today | Start | Loopelf Loopelf | 12:24 AM Today | Workspace | Version | Change | Release candidate | Release | Contains obsoletion | Automatic version | Right-click on a row to perform actions",
        "inputs": [
         {
          "l": "Search history",
@@ -5531,5 +5605,1418 @@
    ]
   }
  ],
- "t0_epoch_ms": 1795978923825
+ "t0_epoch_ms": 1795998267320,
+ "livePrestep": [
+  {
+   "step": 1,
+   "do": {
+    "do": "dblclick",
+    "on": {
+     "feature": "Extrude 2"
+    }
+   },
+   "ok": true,
+   "ti": 20299,
+   "tmove": 20664,
+   "moves": 1,
+   "tdown": 20946,
+   "at": [
+    70,
+    365
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 2"
+    },
+    "dialog": {
+     "title": "Extrude 2",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Unknown of Sketch 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 2",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Unknown of Sketch 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 23741,
+   "te": 23741
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 23741,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 2"
+    },
+    "dialog": {
+     "title": "Extrude 2",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Unknown of Sketch 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 2",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Unknown of Sketch 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 28088,
+   "te": 28088
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000
+   },
+   "ok": true,
+   "ti": 28088,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 2"
+    },
+    "dialog": {
+     "title": "Extrude 2",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Unknown of Sketch 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 2",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Unknown of Sketch 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 30945,
+   "te": 30945,
+   "liveRead": [
+    {
+     "read": "repick-ext2",
+     "result": [
+      [
+       "Unknown of Sketch 2"
+      ],
+      [],
+      [
+       "Faces of Sketch 2"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 36963,
+   "tmove": 37028,
+   "moves": 1,
+   "tdown": 37413,
+   "at": [
+    424,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 39435,
+   "te": 39435
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 39435,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 43806,
+   "te": 43806
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 43806,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 47128,
+   "te": 47128
+  }
+ ]
 }

@@ -1,6 +1,6 @@
 {
  "name": "asm26-hinge-limits-edit",
- "about": "two-blocks: the limited hinge, dragged to a stop; edit Revolute 1 (double-click): the dialog with limits; max 30 typed (the part moves while open?), \u2713. Live: dragged to 76\u00b0, the Revolute 1 dialog opens with the part still at 76\u00b0; typing max 30 snaps the part back to 0\u00b0 (not to 30\u00b0) while the dialog is open; \u2713 keeps 0\u00b0.",
+ "about": "two-blocks: the limited hinge, dragged to a stop; edit Revolute 1 (double-click): the dialog with limits; max 30 typed (the part moves while open?), \u2713. Live (retaken 11-30, grab at face (78, 2, 0)): the drag turns Part 2 to 3.85\u00b0; the Revolute 1 dialog opens with the part still there; typing max 30 leaves the part at 0\u00b0 (the digits pass through a max of 3, below 3.85\u00b0, so this does not show whether a value inside the new limits is kept); \u2713 keeps 0\u00b0.",
  "area": "assembly",
  "source": "live batch 26 (lead 11-29: a maker's first assembly)",
  "start": "two-blocks",
@@ -147,8 +147,8 @@
    "do": "drag",
    "from": {
     "face": [
-     70,
-     10,
+     78,
+     2,
      0
     ],
     "instance": "Part 2 <1>"

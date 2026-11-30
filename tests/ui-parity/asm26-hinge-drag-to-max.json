@@ -1,6 +1,6 @@
 {
  "name": "asm26-hinge-drag-to-max",
- "about": "two-blocks: the limited hinge (-45 / 90); drag Part 2 by its upturned bottom far to one side: held (stops at a limit?), released. Live: a 320 px drag turns Part 2 to 77\u00b0 (world -77.4\u00b0) while held; it is not clamped at 90 here; release leaves it there.",
+ "about": "two-blocks: the limited hinge (-45 / 90); drag Part 2 by its upturned bottom far to one side: held (stops at a limit?), released. Live (retaken 11-30 with the grab off the hinge axis, face (78, 2, 0)): the drag from screen (984, 152) to (1304, 32) (320, -120 px) turns Part 2 by only 3.85\u00b0 (world z -3.85\u00b0) while held; release leaves it there.",
  "area": "assembly",
  "source": "live batch 26 (lead 11-29: a maker's first assembly)",
  "start": "two-blocks",
@@ -147,8 +147,8 @@
    "do": "drag",
    "from": {
     "face": [
-     70,
-     10,
+     78,
+     2,
      0
     ],
     "instance": "Part 2 <1>"

@@ -1,6 +1,6 @@
 {
  "name": "asm26-hinge-drag-to-min",
- "about": "two-blocks: the limited hinge (-45 / 90); drag Part 2 far the other way: held, released; then a small drag back: held, released. Live: the drag the other way stops at the -45 limit (world +45.0\u00b0) while held and after release; the small drag back turns it to -18\u00b0 (held = released).",
+ "about": "two-blocks: the limited hinge (-45 / 90); drag Part 2 far the other way: held, released; then a small drag back: held, released. Live (retaken 11-30, grab at face (78, 2, 0)): the drag from (994, 191) to (674, 311) stops at the -45 limit (world +45.0\u00b0) while held and after release; the small drag back from (922, 144) to (982, 124) turns it to -26.99\u00b0 (world +26.99\u00b0), held = released.",
  "area": "assembly",
  "source": "live batch 26 (lead 11-29: a maker's first assembly)",
  "start": "two-blocks",
@@ -147,8 +147,8 @@
    "do": "drag",
    "from": {
     "face": [
-     70,
-     10,
+     78,
+     2,
      0
     ],
     "instance": "Part 2 <1>"
@@ -195,8 +195,8 @@
    "do": "drag",
    "from": {
     "face": [
-     70,
-     10,
+     78,
+     2,
      0
     ],
     "instance": "Part 2 <1>"
