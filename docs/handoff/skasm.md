@@ -17,35 +17,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   40d9e3689f origin/main): git rebase origin/main; the one conflict (~l.789, pointer moves before a click): keep psui's
   `let moves = if target.get("menu").is_some() && live_jump() { 1 } else { 3 };` (psui's menu comment; mine was 3 for all,
   dropping the 8 for sketch points); touch -c, then land.sh once for everything (my branch was rebased on af2b7b92 at 08:00).
-- 11-30 08:45 IN FLIGHT (uncommitted, sk31 replay vibex9 ~/tmp/skasm/uip-sk31, ours' states /root/tmp/skasm/sk31o/):
-  sk31 5/9, 681/739 after (1). (1) tools/ui-parity/run.py: a live step with no "state" (batch 31 approach hovers) is
-  skipped (was 1/9: dialog null). (2) busy-edge-hv s65: a press-drag line's release snaps onto model edges (ps-ui
-  ToolDrag/ToolUp + link_external_snaps refactor of ToolDown's links; editor press_released_at + release_inferred);
-  T1 sketch_ui_tests a_press_dragged_line_released_on_a_model_edge_lands_on_it (passes vibex8). (3) busy-drag-free-rect
-  s61 / time-drags s63: a point dropped OnCurve is dragged onto the curve first (Sketch::drag), the curve stays (scene T1
-  a_corner_dropped_on_a_free_line_goes_onto_it_and_the_line_stays). Full ps-ui + scene run on vibex8 ->
-  /root/tmp/skasm/pss2.log (bin/psscene.sh); green -> commit, part of the re-land. (4) OPEN busy-drag-dim-onedge s73 (end
-  dragged off the face edge: live +COINCIDENT at (40,24.09)): asked live REQUESTS 'skasm 11-30 08:41 dim-onedge-drop-1130'.
-  Then: replay text23-* (38 takes, 2 parts of 19, /root/tmp/skasm/t23.list, bin/uipr2.sh on vibex9), hist25-*.
-- 11-30 land29 (after land28): sk28 trim-drag-through-undo s40 FIXED: each piece a trim drag removes is its own undo step
-  (editor trimmed_pieces + ps-ui checkpoint_trimmed_pieces; T1 each_piece_a_trim_drag_removes_is_its_own_undo_step).
-  vibex8: ps-ui 601/0, scene lib 308/0.
-- NEXT when live's batch 33 lands (after 31; docs/parity/sketch-solid-live-1130.json): (a) the first dimension in an
-  undimensioned sketch scales the whole sketch about its middle (20 mm base -> 20x15; two circles grow and move apart):
-  check against batch 18 scaling (ours: about the origin when tied to it); (b) a preselected sketch takes all 3 regions of
-  overlapping circles but only the outer frame of nested rectangles.
-- NEXT (core of the user's sketch feel) when live's batch 34 lands (after 32+33; 14 takes, docs/parity/sketch-solver-live-1130.json
-  per-entity positions after each ✓): first dimension scales the whole sketch (about its middle / the origin corner / a
-  Fixed corner; a circle's diameter scales a line too); later/edited dims move only what they constrain (top/right side,
-  bottom/left holds); drags: free corner follows, height-only -> only width follows, fully defined -> nothing, edge drag
-  moves only that edge, a dimensioned line's end drag translates the line; over-define: "Sketch could not be solved."
-  while typing, WARNING after ✓, geometry unchanged, conflicting dimension kept.
-- NEXT with batch 34: live batch 35 (6184d1f4e9, docs/parity/sketch-constraints-live-1130.json): constraints on free
-  geometry: pick order never matters; Coincident/Midpoint on a free slanted line moves the whole line; a point onto a level
-  line moves the line, not the point; Equal: the smaller changes; Tangent: the circle moves along the line's normal;
-  Horizontal turns a free line about its middle; deleting a dimension moves nothing; tangent-arc drags keep the line
-  level (end drag stretches, start drag lifts the whole line, arc drag grows r about a fixed centre).
-  (Mac: lead cleared ~/noshape-host/agents/skasm/target 11-30: first build after 10:00 UTC is from scratch.)
+- 11-30 09:2x COMMITTED, not queued (go with the re-land above; all T1s green on vibex8: ps-ui 602/0, scene 311/0,
+  sketch 47+200/0):
+  5b76cdf983 sk31: run.py skips live steps with no "state"; a press-drag line's release snaps onto model edges (ps-ui
+  link_external_snaps, editor press_released_at/release_inferred); a point dropped OnCurve goes onto the curve, the curve
+  stays. sk31 was 5/9 before these. OPEN busy-drag-dim-onedge s73: asked live REQUESTS 'dim-onedge-drop-1130'.
+  99278f8cc5 batch 34: first dimension scales about one Fixed point; a circle's rim counts in the box; a first distance
+  origin->line scales about the origin across the line, the box middle along it.
+  aadb6337aa batch 35: Equal changes the BIGGER of two lines/circles in either pick order (live data; the heads-up said
+  "smaller"), a level line's own Horizontal no longer blocks it.
+  59cada3689 batch 35: a bare line's end Coincident with a free line's end, or Midpoint of a line, carries the whole line.
+  8e4c3471fe batch 35: a drag holds arcs' free ends (Sketch::drag_weights still), so a tangent arc's centre/radius give.
+  Probed and already as live: Horizontal (about the middle), Tangent line-circle (circle along the normal, both orders),
+  point Coincident onto a level line (the line comes up), tangent-arc end/arc drags, over-define message.
+- NEXT: replay batches 34+35 (29 takes, not on main yet: extracted to ~/tmp/skasm/sk3435 on vibex9 with starts.json,
+  list /root/tmp/skasm/sk3435.list; uipr2.sh <name> --scenarios /home/ngyekta/tmp/skasm/sk3435 <takes>), after
+  text23 part 1 (t23a, queued in vibex9's slot 08:51, log /root/tmp/skasm/t23a.log), part 2, then hist25-*.
+- NEXT batch 33 (docs/parity/sketch-solid-live-1130.json, efbaa269da): a preselected sketch takes all 3 regions of
+  overlapping circles but only the outer frame of nested rectangles; check first-dimension scaling there too.
 - 11-30 land28 QUEUED 329a7181 (carries land27 0cc9cd32; reported): solver far_ends_kept (sk28 trim-click-drag-undo s30).
 - 11-30 batch 31 (sk31-*, live queued d1ba6eff, not on main yet: replay sk31 on vibex9 once it is). live's winners:
   python3 skasm-scratch/bin/infs.py <take> (liveRead getInference). land26 QUEUED: ui_script 3-move approach (sk28 p2
