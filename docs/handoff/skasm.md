@@ -83,6 +83,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   sketch_mode a_picked_circle_centre_shows_construction. Mac: sketch all green, scene 313/0, ps-ui lib 602/0.
   Replay s3637d (vibex9) queued: first try had '~' quoted (must be /home/ngyekta/tmp/skasm/sk3637): rerun.
   psui watch for 61373759 running (bg until-loop, 14:28).
+  Sketch T2s on the Mac (skign.sh): 8/9; live_fuzz::write_batch fails only on macOS libm last digits (dirX ...264 vs
+  ...222, exact compare of the generated batch): not the solver; Linux-only as the nightly runs it.
   Open: trim-dimensioned-line s53
   after Trim live has 2 points + 2 COINCIDENT (ours 1 COINCIDENT): re-check after the midpoint fix; replay s3637 again
   after commit.
