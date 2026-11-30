@@ -1006,6 +1006,18 @@ impl Viewport {
         self.drag == Drag::Box
     }
 
+    /// Esc while a box is held: the box goes and the release selects nothing (live sel27-box-escape-held).
+    pub fn cancel_box(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.drag != Drag::Box {
+            return false;
+        }
+        self.drag = Drag::None;
+        self.box_rect = None;
+        self.end_box_preview(cx);
+        cx.notify();
+        true
+    }
+
     /// The pointer there, as a move would put it, without picking (a view's tests that send its events themselves).
     pub fn place_pointer(&mut self, p: DVec2) {
         self.last_pos = p;

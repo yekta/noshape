@@ -214,7 +214,25 @@ def live_pointer_from(live):
             continue
         out += [last] * (n - len(out))
         out[n - 1] = last
-        last = xy((s.get("pointer") or {}).get("at") if isinstance(s.get("pointer"), dict) else None) or xy(s.get("at")) or last
+        timed = (s.get("liveTiming") or {}).get("at") if isinstance(s.get("liveTiming"), dict) else None
+        last = xy((s.get("pointer") or {}).get("at") if isinstance(s.get("pointer"), dict) else None) or xy(s.get("at")) or xy(timed) or last
+    return out
+
+
+def live_jumps(live):
+    """Per scenario step (numbered from 1), whether live's recorder jumped the pointer straight to it: a timed step
+    (`liveTiming`, no `moves`) clicks where it measures, without the moves on the way (sel27-select-menu-face-chain s5:
+    from Select ▸ to its submenu's row without crossing the main menu's rows, which closes the submenu)."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return []
+    out = []
+    for s in d.get("steps") or []:
+        n = s.get("step")
+        if isinstance(n, int) and n >= 1 and isinstance(s.get("liveTiming"), dict) and "moves" not in s:
+            out += [False] * (n - len(out))
+            out[n - 1] = True
     return out
 
 
@@ -226,6 +244,9 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     start = live_pointer_from(live) if live else None
     if start and any(start):
         env["NOSHAPE_UI_LIVE_FROM"] = json.dumps(start)
+    jumps = live_jumps(live) if live else []
+    if any(jumps):
+        env["NOSHAPE_UI_LIVE_JUMP"] = json.dumps(jumps)
     if whole:
         env["NOSHAPE_UI_CLICKS_ROUND"] = "1"
         env["NOSHAPE_UI_LIVE_AT"] = json.dumps(at)
@@ -1047,6 +1068,18 @@ def cloud_menu(a, b):
     la, lb = (a or {}).get("list"), (b or {}).get("list")
     if isinstance(la, dict) and la.pop("moved", False) and isinstance(lb, dict):
         lb["highlighted"] = la.get("highlighted")
+
+
+def select_submenu_unread(a, b):
+    """Select ▸ open over the graphics area's menu: live's recorder (since 11-29) reads its menu with the Select row
+    highlighted, ours the submenu (sel27-select-menu-top-face s3; the 11-12 takes read the submenu, as ours). Ours'
+    submenu stands for that reading."""
+    la, lb = (a or {}).get("list"), (b or {}).get("list")
+    if not (isinstance(la, dict) and isinstance(lb, dict) and la.get("kind") == lb.get("kind") == "context-menu"):
+        return
+    rows, hl = la.get("rows") or [], la.get("highlighted")
+    if isinstance(hl, int) and 0 <= hl < len(rows) and rows[hl] == "Select" and (lb.get("rows") or [None])[-1] == "Create selection…":
+        b["list"] = la
 
 
 def drawing_menu_hover(a, b):
@@ -2227,6 +2260,7 @@ def compare(live, ours, whole_document=True):
         click_placed_readouts(a, b, pixel)
         click_placed_points(a, b, pixel)
         cloud_menu(a, b)
+        select_submenu_unread(a, b)
         drawing_menu_hover(a, b)
         menu_badges(a, b)
         d = first_difference(a, b)

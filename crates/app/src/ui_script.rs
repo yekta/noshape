@@ -40,6 +40,12 @@ fn live_from() -> Option<Point<Pixels>> {
     let a = from.get(STEP.load(std::sync::atomic::Ordering::Relaxed))?;
     Some(point(px(a.get(0)?.as_f64()? as f32), px(a.get(1)?.as_f64()? as f32)))
 }
+/// Whether live's recorder jumped the pointer straight to this step's target (run.py `live_jumps`: a timed step).
+fn live_jump() -> bool {
+    static JUMP: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
+    let jump = JUMP.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_JUMP").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
+    jump.get(STEP.load(std::sync::atomic::Ordering::Relaxed)).and_then(Value::as_bool).unwrap_or(false)
+}
 fn live_click(p: Point<Pixels>) -> Option<Point<Pixels>> {
     static AT: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
     let at = AT.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_AT").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
@@ -257,7 +263,7 @@ fn modifiers(step: &Value) -> Modifiers {
             "shift" => m.shift = true,
             "alt" => m.alt = true,
             "mod" if cfg!(target_os = "macos") => m.platform = true,
-            "mod" => m.control = true,
+            "mod" | "ctrl" => m.control = true,
             _ => {}
         }
     }
@@ -779,7 +785,9 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         // A hover where the pointer already rests (an earlier click there, which hid its tooltip)
                         // comes from just outside, so the target sees the pointer arrive (vs-value-decimals).
                         let from = if what == "hover" && from == at { at - point(px(0.), px(40.)) } else { from };
-                        let moves = if target.get("sketch_point").is_some() { 8 } else { 3 };
+                        // A menu row live's recorder jumped to (a timed step) is reached in one move: the moves on the
+                        // way would cross the main menu's rows and close the submenu (sel27-select-menu-face-chain s5).
+                        let moves = if target.get("menu").is_some() && live_jump() { 1 } else if target.get("sketch_point").is_some() { 8 } else { 3 };
                         for k in 1..=moves {
                             let p = from + (at - from) * (k as f32 / moves as f32);
                             let mv = PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: None, modifiers: Modifiers::default() });

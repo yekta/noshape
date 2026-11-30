@@ -5852,6 +5852,35 @@ fn a_face_double_clicked_shows_its_features_sketch(cx: &mut TestAppContext) {
 }
 
 
+/// Live sel27-dbl-face-fillet-sides: a fillet face double-clicked lights no row (Fillet 1 has no sketch to show) and
+/// ends unselected.
+#[gpui::test]
+fn a_fillet_face_double_clicked_lights_no_row(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dblclick-fillet-face", Some(starts["maker-plate"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).built.is_some());
+    let at = std::rc::Rc::new(std::cell::Cell::new(std::time::Instant::now()));
+    let clock = at.clone();
+    cx.update(|cx| view.read(cx).viewport.clone().update(cx, |v, _| v.set_clock(move || clock.get())));
+    let pick = cx.update(|cx| {
+        let v = view.read(cx);
+        let fillet = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Fillet 1").map(|f| f.id)).expect("Fillet 1");
+        let b = v.built.as_ref().expect("the scene");
+        (1..20_000).find(|i| b.picks.get(*i).is_some_and(|t| matches!(t.reference, Reference::Face(_)) && v.creating_feature(&t.reference, cx) == Some(fillet)))
+    });
+    assert!(pick.is_some(), "a face of Fillet 1 in the scene");
+    for _ in 0..2 {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        at.set(at.get() + std::time::Duration::from_millis(200));
+    }
+    assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx).len(), view.read(cx).selection.len())), (0, 0), "(related rows, selected)");
+}
+
 /// Live (analysis-deviation; behaviours "psui (Deviation analysis panel, in full)"): a face preselected opens Deviation
 /// analysis on its Surface tab, the face as the Source, read-only Max / Min, "Max and min location" on, "Absolute
 /// values" off, then Scale; reopened over an edge it opens on Curve with both chains empty.

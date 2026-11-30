@@ -2881,12 +2881,13 @@ impl PartStudioView {
                         }
                     }
                     // A part face double-clicked: its second click deselects it as a click does, and the face's feature
-                    // and that feature's sketch stay lit in the list (live 1957 (4), behaviours 4644).
+                    // and that feature's sketch stay lit in the list (live 1957 (4), behaviours 4644); a face of a
+                    // feature made from no sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face).
                     Some(t) if dbl && t.kind == PickKind::Face && !self.show_mass && self.sketch.is_none() => {
                         let made = self.creating_feature(&t.reference, cx);
                         let sketch = made.and_then(|f| self.studio(cx).and_then(|s| s.feature(f).and_then(|g| noshape_model::interaction::source_sketch(&s.features, g))));
                         self.pick(t, cx);
-                        self.ui.dblclick_related = Some((made.into_iter().chain(sketch).collect(), self.selection.clone()));
+                        self.ui.dblclick_related = sketch.map(|sk| (made.into_iter().chain([sk]).collect(), self.selection.clone()));
                         self.refresh_scene(false, cx);
                         cx.notify();
                     }
@@ -8287,6 +8288,11 @@ impl Render for PartStudioView {
                 this.ui.rollback_drop_row = None;
                 cx.stop_propagation();
                 cx.notify();
+            }))
+            .capture_action(cx.listener(|this, _: &Cancel, _, cx| {
+                if this.viewport.update(cx, |v, cx| v.cancel_box(cx)) {
+                    cx.stop_propagation();
+                }
             }))
             .capture_action(cx.listener(|this, _: &Cancel, _, cx| {
                 if let Some(f) = this.ui.flashed.take()

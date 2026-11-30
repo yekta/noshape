@@ -359,6 +359,46 @@ fn box_select_takes_what_live_takes(cx: &mut TestAppContext) {
     }
 }
 
+/// Live sel27-box-escape-held: Esc while a box round the block is held takes the box away, and the release selects
+/// nothing.
+#[gpui::test]
+fn esc_while_a_box_is_held_cancels_it(cx: &mut TestAppContext) {
+    let (window, view, _top, _) = block_part(cx, "box-escape-held");
+    cx.update_window(window, |_, w, cx| {
+        let focus = view.read(cx).focus.clone();
+        w.focus(&focus, cx);
+    })
+    .unwrap();
+    let (a, b) = cx.update(|cx| {
+        let v = view.read(cx);
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let vp = v.viewport.read(cx);
+        let s: Vec<DVec2> = body.mesh.positions.iter().filter_map(|q| vp.project(glam::DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64))).collect();
+        (s.iter().fold(DVec2::splat(f64::MAX), |m, p| m.min(*p)) - DVec2::splat(30.0), s.iter().fold(DVec2::splat(f64::MIN), |m, p| m.max(*p)) + DVec2::splat(30.0))
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+    let position = pointer.window_point(cx, a);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false });
+    // (Past the 50 ms a left press needs to become a drag.)
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    for i in 1..=4 {
+        let win = pointer.window_point(cx, a + (b - a) * (i as f64 / 4.0));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, Some(button), modifiers);
+        draw(cx, window);
+    }
+    let boxing = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).viewport.read(cx).box_drag());
+    assert!(boxing(cx), "the box is held");
+    cx.update_window(window, |_, w, cx| w.dispatch_action(Box::new(crate::actions::Cancel), cx)).unwrap();
+    draw(cx, window);
+    assert!(!boxing(cx), "Esc takes the box away");
+    let position = pointer.window_point(cx, b);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 });
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| view.read(cx).selection.len()), 0, "the release selects nothing");
+}
+
 /// User P0 11-17, out of sketch mode: a part in the default iso view with the default planes behind and through it.
 /// Under the real pointer every face's middle lights the part (never a plane behind it), a top corner 5 px
 /// out to the side lights its vertex (live/feel/3d.json: a vertex lights at 7 px level), and beside the part a plane

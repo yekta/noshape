@@ -64,3 +64,21 @@ for live_msg, ours in (("start spline-fillet-asm Copy 1 - Part 1 is being prepar
     st = {"message": live_msg}
     run.normalize_live(st)
     assert st["message"] == ours + " is being prepared for export. You will receive a notification with its status.", st
+
+# Select ▸ open: live's recorder reads its menu with the Select row highlighted, ours the submenu; any other row stays.
+menu = {"kind": "context-menu", "rows": ["Edit Extrude 1…", "Select", "Select other…"], "highlighted": 1, "disabled": []}
+sub = {"kind": "context-menu", "rows": ["Protrusion faces", "Create selection…"], "highlighted": None, "disabled": []}
+a, b = {"list": dict(menu)}, {"list": dict(sub)}
+run.select_submenu_unread(a, b)
+assert b["list"] == menu, b
+a, b = {"list": dict(menu, highlighted=2)}, {"list": dict(sub)}
+run.select_submenu_unread(a, b)
+assert b["list"] == sub, b
+
+# A timed step (liveTiming, no moves) is a jump; a step with its moves is not.
+import json, tempfile
+with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+    json.dump({"steps": [{"step": 1, "moves": 1, "at": [1, 2]}, {"step": 3, "liveTiming": {"at": [5, 6]}}]}, f)
+assert run.live_jumps(f.name) == [False, False, True], run.live_jumps(f.name)
+assert run.live_pointer_from(f.name)[3:] == [] and run.live_pointer_from(f.name)[2] == [1, 2], run.live_pointer_from(f.name)
+Path(f.name).unlink()
