@@ -39,7 +39,7 @@ NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
      arc+quintic+Coons 2087.61 2008.95 6975.02 | arc+cubic+Coons 2087.43 2007.95 6919.52 | param+cubic+Coons 2080.59 2007.4 6892.18
      param+quintic+old 2081.62 2015.73 6836.48 | arc+quintic+old 2089.11 2026.9 6869.05 | param+cubic+old 2078.2 2014.5 6797.77
    No combination fits all three: the Bottom patch needs live's capture (which sides held, its surface). Scripts
-   core-uip3 .bs5.sh (parity save + fq.py) / .bs6.sh (8 combos); vibex9 ~/tmp/core/pbt (cli, save/ 600).
+   core-scratch/bs/.bs5.sh (parity save + fq.py) / .bs6.sh (8 combos); vibex9 ~/tmp/core/pbt (cli, save/ 600).
  6 f43 "Fillet Flansch zum Stroemungskanal": LANDED (d771f0b1); notes moved to the archive.
  5 singularities Loft 3 Match tangent: PARKED in TICKETS LOFT-GUIDED-END-TANGENT (core-lmt, lands with 2) with the
    findings (core-scratch/blend*.py): default poles + Delta(u) f(v) + E(u) on pole column 1; split rule not found.
