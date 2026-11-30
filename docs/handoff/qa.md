@@ -53,7 +53,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
     sketch" x100, "B6" x100, Loft open/close, rollback to B6 and back, "Body draft edges" -x100 to the top, the T src edit, then
     scroll1/scrollspin from the top (81 steps). Dry run 3 (bin/spd30-dry3.sh, unit name qa-spd30dry2 so qa-spd30rel waits for it)
     -> speed/spd30/dry3 DONE 21:37 (green 695d6afa0, no wheel timing yet): dlgopen/dlgclose/rbtop/rbback now run; 7 steps from the
-    early edit on failed (T src not shown: 100 notches up from row 101 don't reach the top). Fixed 21:5x: up-wheels on B1/M1/D4/CP face
+    early edit on failed (T src not shown: 100 notches up from row 101 don't reach the top). Fixed 21:4x: up-wheels on B1/M1/D4/CP face
     base/CP seed/T dst 2 after it (an off-view row fails only its unlabelled step); cov2 87 steps, sc + labels regenerated before
     qa-spd30rel's copy (its release build of 101ffc6f81 started 21:38). No dry run 4 (qa-speed worktree busy): 02:00 run is the check.
   - WHEEL FIX: DONE 17:17. psui's 0fb5c72415 on main has the same wheel timing (interval_ms, timed at the last notch): qa's
