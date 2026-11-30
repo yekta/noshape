@@ -6848,7 +6848,9 @@ impl SketchEditor {
             return None;
         }
         let clip = data.sketch.extract(&ids);
-        serde_json::to_string(&serde_json::json!({ "noshape_sketch_entities": clip })).ok()
+        // A copied dimension keeps its typed expression (live sk39-paste-dimensioned-line: "30 mm" on both).
+        let exprs: std::collections::BTreeMap<u32, ExprValue> = clip.constraints().filter_map(|c| Some((c.id.0, data.dimension_exprs.get(&c.id.0)?.clone()))).collect();
+        serde_json::to_string(&serde_json::json!({ "noshape_sketch_entities": clip, "dimension_exprs": exprs })).ok()
     }
 
     /// Paste sketch entities from clipboard JSON; the pasted entities are
@@ -6856,6 +6858,7 @@ impl SketchEditor {
     pub fn paste_clipboard(&mut self, data: &mut SketchData, text: &str) -> bool {
         let Ok(v) = serde_json::from_str::<serde_json::Value>(text) else { return false };
         let Some(clip) = v.get("noshape_sketch_entities").and_then(|c| serde_json::from_value::<Sketch>(c.clone()).ok()) else { return false };
+        let exprs: std::collections::BTreeMap<u32, ExprValue> = v.get("dimension_exprs").and_then(|e| serde_json::from_value(e.clone()).ok()).unwrap_or_default();
         // Live (behaviours "qa (2026-10-26, P2 sketch) Copy/paste inside a
         // sketch"): the copy lands centred on the pointer, selected, with
         // the Transform tool on it, and nothing is said.
@@ -6864,7 +6867,7 @@ impl SketchEditor {
             Some(c) if !b.is_empty() => c - b.center(),
             _ => DVec2::ZERO,
         };
-        if !self.paste_entities(data, &clip, offset) {
+        if !self.paste_entities(data, &clip, offset, &exprs) {
             return false;
         }
         let pasted = std::mem::take(&mut self.selection);
@@ -6897,11 +6900,17 @@ impl SketchEditor {
     }
 
     /// Paste sketch entities (copied with [`Sketch::extract`]) moved by
-    /// `offset`; the pasted entities become the selection.
-    pub fn paste_entities(&mut self, data: &mut SketchData, clip: &Sketch, offset: DVec2) -> bool {
-        let created = data.sketch.paste(clip, offset);
+    /// `offset`, their dimensions keeping `exprs` (by the clip's constraint ids); the pasted entities become the
+    /// selection.
+    pub fn paste_entities(&mut self, data: &mut SketchData, clip: &Sketch, offset: DVec2, exprs: &std::collections::BTreeMap<u32, ExprValue>) -> bool {
+        let (created, constraints) = data.sketch.paste_mapped(clip, offset);
         if created.is_empty() {
             return false;
+        }
+        for (from, to) in constraints {
+            if let Some(e) = exprs.get(&from.0) {
+                data.dimension_exprs.insert(to.0, e.clone());
+            }
         }
         data.sketch.solve();
         self.selection = created;
@@ -16658,6 +16667,17 @@ mod tests {
         assert!((b.center() - v(0.1, 0.05)).length() < 1e-9, "bbox centre on the pointer: {:?}", b.center());
         assert_eq!((ed.selection.len(), ed.tool, d.sketch.constraints().count()), (4, Tool::Transform, 2 * before), "(selected, tool, constraints doubled)");
         assert!((ed.pattern_center - v(0.08, 0.035)).length() < 1e-9, "the triad on the copy's lowest-left corner: {}", ed.pattern_center);
+        // Live sk39-paste-dimensioned-line s51: a dimensioned line's copy keeps its dimension's expression ("30 mm").
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+        let dim = d.sketch.add_constraint(ConstraintKind::Length { curve: l, value: 0.03 }).unwrap();
+        d.dimension_exprs.insert(dim.0, ExprValue::new("30 mm"));
+        ed.selection = vec![l];
+        let clip = ed.copy_selection(&d).unwrap();
+        ed.pointer_move(&mut d, v(0.05, 0.03), false, false);
+        assert!(ed.paste_clipboard(&mut d, &clip));
+        let exprs: Vec<String> = d.sketch.constraints().filter_map(|c| d.dimension_exprs.get(&c.id.0)).map(|e| e.text.clone()).collect();
+        assert_eq!(exprs, ["30 mm", "30 mm"]);
     }
 
     /// Live (feel round 2 R6, cov2-copypaste): the pasted copy follows the pointer, its triad with it; a click

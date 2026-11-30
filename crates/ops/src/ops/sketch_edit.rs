@@ -595,6 +595,7 @@ fn copy_entities(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let mut src = target(od, tab, a)?;
     let ids = a.array("entities")?.iter().enumerate().map(|(i, v)| parse_entity(v, &mut src, false, false).map_err(|e| e.with_param(format!("entities[{i}]")))).collect::<Result<Vec<_>, _>>()?;
     let clip = src.data.sketch.extract(&ids);
+    let exprs = src.data.dimension_exprs.clone();
     let dest = match a.opt_str("to_tab")? {
         Some(_) if a.get("to").is_none() => return Err(OpError::param("to", "required with `to_tab`: the sketch to paste into")),
         Some(k) => {
@@ -617,7 +618,7 @@ fn copy_entities(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     };
     let before = existing(&t);
     let mut ed = editor(&t);
-    if !ed.paste_entities(&mut t.data, &clip, offset) {
+    if !ed.paste_entities(&mut t.data, &clip, offset, &exprs) {
         return Err(OpError::param("entities", "nothing to copy (no curves of the sketch)"));
     }
     let (id, tab) = (t.id, t.tab);

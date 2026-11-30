@@ -462,6 +462,12 @@ impl Sketch {
     /// `offset` (Paste sketch entities). Returns the new non-point entities
     /// (or the points when only points were pasted).
     pub fn paste(&mut self, other: &Sketch, offset: DVec2) -> Vec<EntityId> {
+        self.paste_mapped(other, offset).0
+    }
+
+    /// [`Sketch::paste`], also returning each pasted constraint's new id by its id in `other`.
+    pub fn paste_mapped(&mut self, other: &Sketch, offset: DVec2) -> (Vec<EntityId>, std::collections::HashMap<ConstraintId, ConstraintId>) {
+        let mut constraints = std::collections::HashMap::new();
         let mut map: std::collections::HashMap<EntityId, EntityId> = std::collections::HashMap::new();
         let mut created = Vec::new();
         let mut points = Vec::new();
@@ -508,14 +514,13 @@ impl Sketch {
             for (from, to) in &map {
                 k.replace_entity(*from, *to);
             }
-            if let ConstraintKind::Fix { .. } = k {
-                // A fix re-anchors at the pasted position.
-                let _ = self.add_constraint(k);
-                continue;
+            // A fix re-anchors at the pasted position.
+            let added = if let ConstraintKind::Fix { .. } = k { self.add_constraint(k) } else { self.add_constraint_ext(k, c.driving) };
+            if let Ok(id) = added {
+                constraints.insert(c.id, id);
             }
-            let _ = self.add_constraint_ext(k, c.driving);
         }
-        if created.is_empty() { points } else { created }
+        (if created.is_empty() { points } else { created }, constraints)
     }
 
     pub fn add_point(&mut self, p: DVec2) -> EntityId {
