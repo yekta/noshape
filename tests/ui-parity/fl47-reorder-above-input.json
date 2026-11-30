@@ -1,0 +1,165 @@
+{
+ "name": "fl47-reorder-above-input",
+ "about": "boss-block: Extrude 2 dragged onto the top edge of Sketch 2 (its input): row states, tooltips; mod+z; Sketch 2 dragged onto the top edge of Extrude 1 (the feature of its face): states; mod+z",
+ "area": "part-studio",
+ "source": "live batch 47 (lead 11-30: feature-list and part-list operations in a Part Studio: rename, suppress, reorder, delete with dependents, copy/paste between Part Studios, folders, hide/show/isolate, delete part)",
+ "start": "boss-block",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Extrude 2"
+   },
+   "to": {
+    "feature": "Sketch 2",
+    "edge": "top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 2"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "e2-above-s2"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo1"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Sketch 2"
+   },
+   "to": {
+    "feature": "Extrude 1",
+    "edge": "top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 2"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "s2-above-e1"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo2"
+  }
+ ],
+ "feature_tree": true
+}

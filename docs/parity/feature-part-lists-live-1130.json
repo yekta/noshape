@@ -1,0 +1,3698 @@
+{
+ "what": "live Onshape results of batch 47: feature-list and part-list operations in a Part Studio (rename a feature and a part, suppress a feature others depend on, drag a feature above its inputs, delete a feature with dependents, copy/paste features and sketches between Part Studios, feature-list folders, hide/show/isolate parts, delete part), with the list rows, error marks, tooltips and parts after every step",
+ "recorded": "2026-11-30",
+ "takes": "tests/ui-parity/fl47-*, pl47-*, cp47-*.json (+ live/)",
+ "notes": [
+  "Rename (boss-block): a feature row's menu › Rename edits the name in the row; the typed name + Enter renames it (Extrude 2 → Boss, Sketch 2 → Boss sketch; the API's feature names follow). A part row's menu › Rename, Base + Enter renames Part 1 to Base in the Parts list. Escape during a rename keeps the old name (Boss stays after Nope was typed).",
+  "Menus: an Extrude row: Rename, Edit…, Edit Sketch 2…, Show dimensions, Add selection to folder…, Suppress, Dynamic suppression, Add comment, Zoom to selection, Show dependencies…, Add appearance to feature…, Delete. A (hidden) sketch row: Rename, Edit…, Copy sketch, Show dimensions, Add selection to folder…, Show, Show all sketches, Create Drawing of Sketch 2…, Export as DXF/DWG…, Section view…, Suppress, Dynamic suppression, Add comment, Zoom to selection, View normal to, Show dependencies…, Roll to here, Edit sketch appearance…, Delete. A feature row has no Copy. A Part Studio part row: Rename, Properties…, Assign material…, Edit appearance…, Copy here…, Copy Part 1, Create Drawing of Part 1…, Export…, Where used…, Create task…, Hide (with two parts also Hide other parts, Hide all parts), Isolate…, Make transparent…, Add comment, Zoom to selection, Delete…",
+  "Suppress a parent (boss-block): Extrude 1 › Suppress: its row shows suppressed (tooltip \"Extrude 1 (Suppressed)\"), Extrude 2 turns red (tooltip \"Extrude 2 did not regenerate properly: No merge scope selected.\"), Sketch 2 on the block's top is not marked (tooltip \"Sketch 2 (Hidden) is not fully defined\"), Parts (0) and the API has no parts. Unsuppress brings Part 1 back at 12502.655 mm³.",
+  "Sketch 2 › Suppress: tooltip \"Sketch 2 (Suppressed)\"; Extrude 2 turns red with \"Extrude 2 did not regenerate properly: Select face or sketch region to extrude. 1 missing selection\"; Part 1 stays as the bare block, 12000 mm³. Unsuppress restores 12502.655 mm³.",
+  "Delete with dependents: a feature row's menu › Delete removes the row at once, with no confirmation dialog. Deleting Extrude 1 gives the same marks as suppressing it: Extrude 2 red with \"No merge scope selected.\", Sketch 2 unmarked, Parts (0). Deleting Sketch 2 turns Extrude 2 red with \"Select face or sketch region to extrude. 1 missing selection\", and Part 1 stays 12000 mm³. Ctrl+Z restores each delete.",
+  "Drag reorder (a drop on a row's top edge): Extrude 2 dropped above Sketch 2 is accepted. The order is then Sketch 1, Extrude 1, Extrude 2, Sketch 2. Extrude 2 turns red with \"Select face or sketch region to extrude. 1 missing selection\" and Sketch 2's tooltip becomes \"Sketch 2 is not fully defined\" (no \"(Hidden)\"). Part 1 is 12000 mm³. Ctrl+Z restores the order. Sketch 2 dropped above Extrude 1 is accepted with no red rows and the volume unchanged (12502.655 mm³). A drop on a row's middle moved nothing (the first pass).",
+  "Folders: with Sketch 2 and Extrude 2 selected (click, shift-click) the row menu is Add selection to folder…, Hide other sketches, Hide all sketches, Section view…, Suppress, Dynamic suppression, Clear selection, Edit sketch appearance…, Add appearance to feature…, Delete. Add selection to folder… opens a \"Folder name\" dialog (field Folder name = \"New folder\"). Boss + Enter: the recorder's row list shows Sketch 1, Extrude 1, Boss (2) in place of the two rows; clicking the folder row twice didn't change that list. The folder's menu: Rename, Add selection to folder…, Suppress, Dynamic suppression, Clear selection, Expand, Collapse, Delete, Unpack folder. Suppress from it: the folder row shows suppressed (tooltip \"Boss (Suppressed)\") and the part drops to 12000 mm³ (the boss is gone); the menu then has Unsuppress, which restores 12502.655. Unpack folder puts Sketch 2 and Extrude 2 back as rows.",
+  "Hide/show/isolate (doc-pin-block: Part 1 block 32000 mm³, Part 2 pin 2356.194 mm³): Part 2 › Hide gives its Parts row the class ns-list-item-hidden. A hidden part's menu has Show and Show all parts where a shown part has Hide, Hide other parts and Hide all parts. Show clears it. Part 1 › Isolate… opens an \"Isolate\" dialog (Transparency controls, Show internal geometry, Select transparent geometry, Component controls, Expand: connectivity); the Parts rows don't change; Escape closes it. Part 1 › Hide other parts hides Part 2. Part 2 › Show all parts shows both. The Parts (2) header's menu has only \"Show parts list properties\". The API volumes don't change at any step.",
+  "Delete part (doc-pin-block): Part 2 row › Delete… opens a \"Delete part 1\" feature dialog (an \"Entities to delete\" field) and adds a \"Delete part 1\" row at the end of the list. The Parts list already shows Part 1 alone while the dialog is open. OK commits it: the API has the block (32000 mm³) only. A double-click on the row reopens the same dialog. Part 1 › Delete… adds \"Delete part 2\" and leaves Parts (0) and no API parts. Ctrl+Z removes Delete part 2 and brings Part 1 back.",
+  "Sketch copy between Part Studios (doc-tabs): Part Studio 1's Sketch 1 row › Copy sketch, then in the empty Part Studio 2 the Top plane row's menu (Rename, Paste sketch, New sketch…, Offset plane…, Size to Part Studio, Hide, Hide other planes, Hide all planes, Section view…, Add comment, Zoom to selection, …) › Paste sketch adds a row \"Sketch 1\" (tooltip \"Sketch 1 is not fully defined\"), no parts. Ctrl+Z removes it. Front › Paste sketch again adds \"Sketch 1\" too. Part Studio 1 is unchanged (12000 mm³).",
+  "Copy/paste of features between Part Studios isn't recorded: a feature row's menu has no Copy, and Ctrl+C / Ctrl+V sent over CDP (as plain keys and as the browser's copy/paste commands) pasted nothing into Part Studio 2. Whether live pastes features this way is still open."
+ ],
+ "takesData": {
+  "fl47-rename-feature-part": {
+   "about": "boss-block (Sketch 1 + Extrude 1 block, Sketch 2 on its top face + Extrude 2 boss): Extrude 2 › Rename Boss; Sketch 2 › Rename Boss sketch; Part 1 row › Rename Base; Escape mid-rename leaves the name?; rows and parts after each",
+   "start": "boss-block",
+   "after": [
+    {
+     "at": "start",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "feature-renamed",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Boss",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Edit Sketch 2…",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies…",
+      "Add appearance to feature…",
+      "Delete"
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Boss",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "sketch-renamed",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Boss sketch",
+       "ok"
+      ],
+      [
+       "Boss",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Copy sketch",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Show",
+      "Show all sketches",
+      "Create Drawing of Sketch 2…",
+      "Export as DXF/DWG…",
+      "Section view…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "View normal to",
+      "Show dependencies…",
+      "Roll to here",
+      "Edit sketch appearance…",
+      "Delete"
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Boss sketch",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Boss",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "part-menu",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Boss sketch",
+       "ok"
+      ],
+      [
+       "Boss",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 1",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ]
+    },
+    {
+     "at": "part-renamed",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Boss sketch",
+       "ok"
+      ],
+      [
+       "Boss",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Base"
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Boss sketch",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Boss",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Base"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "escaped",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Boss sketch",
+       "ok"
+      ],
+      [
+       "Boss",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Base"
+     ],
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Edit Boss sketch…",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies…",
+      "Add appearance to feature…",
+      "Delete"
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Boss sketch",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Boss",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Base"
+        ]
+       }
+      },
+      "err": null
+     }
+    }
+   ]
+  },
+  "fl47-suppress-parent": {
+   "about": "boss-block: Extrude 1 › Suppress (Sketch 2 on its face and Extrude 2 after it: row states, tooltips, parts); Extrude 1 › Unsuppress; Sketch 2 › Suppress (Extrude 2's state); Unsuppress",
+   "start": "boss-block",
+   "after": [
+    {
+     "at": "e1-suppressed",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "suppressed"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "error"
+      ]
+     ],
+     "parts": [],
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Edit Sketch 1…",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies…",
+      "Roll to here",
+      "Add appearance to feature…",
+      "Delete"
+     ],
+     "errorMarked": [
+      [
+       "os-list-item ns-list-item-error ns-user-feature",
+       "Extrude 2"
+      ]
+     ],
+     "tooltips": [
+      {
+       "tip": "Extrude 1 (Suppressed)",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Extrude 2",
+         "os-list-item ns-list-item-error ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      },
+      {
+       "tip": "Sketch 2 (Hidden) is not fully defined",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Extrude 2",
+         "os-list-item ns-list-item-error ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      },
+      {
+       "tip": "Extrude 2 did not regenerate properly: No merge scope selected.",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Extrude 2",
+         "os-list-item ns-list-item-error ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          "suppressed"
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": []
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "e1-back",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Add selection to folder…",
+      "Unsuppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Roll to here",
+      "Delete"
+     ],
+     "errorMarked": [],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "s2-suppressed",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "suppressed"
+      ],
+      [
+       "Extrude 2",
+       "error"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Copy sketch",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Show",
+      "Show all sketches",
+      "Create Drawing of Sketch 2…",
+      "Export as DXF/DWG…",
+      "Section view…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "View normal to",
+      "Show dependencies…",
+      "Roll to here",
+      "Edit sketch appearance…",
+      "Delete"
+     ],
+     "errorMarked": [
+      [
+       "os-list-item ns-list-item-error ns-user-feature",
+       "Extrude 2"
+      ]
+     ],
+     "tooltips": [
+      {
+       "tip": "Sketch 2 (Suppressed)",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Extrude 2",
+         "os-list-item ns-list-item-error ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      },
+      {
+       "tip": "Extrude 2 did not regenerate properly: Select face or sketch region to extrude. 1 missing selection",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Extrude 2",
+         "os-list-item ns-list-item-error ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          "suppressed"
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "s2-back",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Add selection to folder…",
+      "Hide other sketches",
+      "Hide all sketches",
+      "Section view…",
+      "Unsuppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Roll to here",
+      "Delete"
+     ],
+     "errorMarked": [],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    }
+   ]
+  },
+  "fl47-reorder-above-input": {
+   "about": "boss-block: Extrude 2 dragged onto the top edge of Sketch 2 (its input): row states, tooltips; mod+z; Sketch 2 dragged onto the top edge of Extrude 1 (the feature of its face): states; mod+z",
+   "start": "boss-block",
+   "after": [
+    {
+     "at": "e2-above-s2",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "error"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "errorMarked": [
+      [
+       "os-list-item ns-list-item-error ns-user-feature",
+       "Extrude 2"
+      ]
+     ],
+     "tooltips": [
+      {
+       "tip": "Sketch 2 is not fully defined",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Extrude 2",
+         "os-list-item ns-list-item-error ns-user-feature"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      },
+      {
+       "tip": "Extrude 2 did not regenerate properly: Select face or sketch region to extrude. 1 missing selection",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Extrude 2",
+         "os-list-item ns-list-item-error ns-user-feature"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "undo1",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "errorMarked": [],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "s2-above-e1",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "errorMarked": [],
+     "tooltips": [
+      {
+       "tip": null,
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ]
+       ],
+       "dialogMessages": []
+      },
+      {
+       "tip": "Extrude 1 <- Sketch 1",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ]
+       ],
+       "dialogMessages": []
+      },
+      {
+       "tip": "Extrude 2 <- Sketch 2",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "undo2",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "errorMarked": [],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    }
+   ]
+  },
+  "fl47-delete-with-dependents": {
+   "about": "boss-block: Extrude 1 › Delete (a dialog?; what turns red: Sketch 2, Extrude 2; tooltips; parts); mod+z; Sketch 2 › Delete (Extrude 2's state and tooltip); mod+z",
+   "start": "boss-block",
+   "after": [
+    {
+     "at": "e1-delete",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "error"
+      ]
+     ],
+     "parts": [],
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Edit Sketch 1…",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies…",
+      "Roll to here",
+      "Add appearance to feature…",
+      "Delete"
+     ]
+    },
+    {
+     "at": "e1-deleted",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "error"
+      ]
+     ],
+     "parts": [],
+     "errorMarked": [
+      [
+       "os-list-item ns-list-item-error ns-user-feature",
+       "Extrude 2"
+      ]
+     ],
+     "tooltips": [
+      {
+       "tip": "Sketch 2 (Hidden) is not fully defined",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Extrude 2",
+         "os-list-item ns-list-item-error ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      },
+      {
+       "tip": "Extrude 2 did not regenerate properly: No merge scope selected.",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Extrude 2",
+         "os-list-item ns-list-item-error ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": []
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "undo1",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "errorMarked": [],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "s2-deleted",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "error"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Copy sketch",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Show",
+      "Show all sketches",
+      "Create Drawing of Sketch 2…",
+      "Export as DXF/DWG…",
+      "Section view…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "View normal to",
+      "Show dependencies…",
+      "Roll to here",
+      "Edit sketch appearance…",
+      "Delete"
+     ],
+     "errorMarked": [
+      [
+       "os-list-item ns-list-item-error ns-user-feature",
+       "Extrude 2"
+      ]
+     ],
+     "tooltips": [
+      {
+       "tip": "Extrude 2 did not regenerate properly: Select face or sketch region to extrude. 1 missing selection",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Extrude 2",
+         "os-list-item ns-list-item-error ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "undo2",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "errorMarked": [],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    }
+   ]
+  },
+  "fl47-folders": {
+   "about": "boss-block: Sketch 2 then shift-click Extrude 2; right-click › Add selection to folder… (the name field), Boss typed, Enter: the folder row; folder clicked (collapsed?) and again; folder › menu; Suppress from the folder's menu (if there); folder › Unpack folder",
+   "start": "boss-block",
+   "after": [
+    {
+     "at": "menu",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Add selection to folder…",
+      "Hide other sketches",
+      "Hide all sketches",
+      "Section view…",
+      "Suppress",
+      "Dynamic suppression",
+      "Clear selection",
+      "Edit sketch appearance…",
+      "Add appearance to feature…",
+      "Delete"
+     ]
+    },
+    {
+     "at": "name",
+     "dialog": {
+      "title": "Folder name",
+      "fields": [
+       [
+        "Folder name",
+        "New folder"
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "ns-dialog",
+       "text": "Folder name",
+       "inputs": [
+        [
+         "",
+         "New folder"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "folder",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Boss (2)",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "ns-dialog",
+       "text": "Folder name",
+       "inputs": [
+        [
+         "",
+         "New folder"
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "folder-click",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Boss (2)",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "folder-click2",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Boss (2)",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "folder-menu",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Boss (2)",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Clear selection",
+      "Expand",
+      "Collapse",
+      "Delete",
+      "Unpack folder"
+     ]
+    },
+    {
+     "at": "folder-suppressed",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Boss (2)",
+       "suppressed"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "errorMarked": [],
+     "tooltips": [
+      {
+       "tip": "Boss (Suppressed)",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "folder-unsuppressed",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Boss (2)",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Add selection to folder…",
+      "Unsuppress",
+      "Dynamic suppression",
+      "Expand",
+      "Collapse",
+      "Delete",
+      "Unpack folder"
+     ],
+     "errorMarked": [],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "unpacked",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Expand",
+      "Collapse",
+      "Delete",
+      "Unpack folder"
+     ],
+     "state": {
+      "activeTab": [
+       "start boss-block Copy 1"
+      ],
+      "tabCount": 80,
+      "studios": {
+       "start boss-block Copy 1": {
+        "volumes": [
+         12502.655
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    }
+   ]
+  },
+  "pl47-hide-show-isolate": {
+   "about": "doc-pin-block Part Studio (Part 1 block, Part 2 pin): Part 2 row › Hide (row classes); Part 2 › Show; Part 1 › Isolate… (the Isolate dialog, rows); Escape; Part 1 › Hide other parts; Part 2 (hidden) › Show all parts; the Parts header's menu",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "start",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "partrows": [
+      {
+       "heading": "Parts (2)",
+       "rows": [
+        [
+         "Part 1",
+         ""
+        ],
+        [
+         "Part 2",
+         ""
+        ]
+       ],
+       "bars": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 1"
+      ],
+      "tabCount": 2,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "part-menu",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 2",
+      "Create Drawing of Part 2…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ]
+    },
+    {
+     "at": "p2-hidden",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "partrows": [
+      {
+       "heading": "Parts (2)",
+       "rows": [
+        [
+         "Part 1",
+         ""
+        ],
+        [
+         "Part 2",
+         "ns-list-item-hidden"
+        ]
+       ],
+       "bars": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 1"
+      ],
+      "tabCount": 2,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "hidden-menu",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 2",
+      "Create Drawing of Part 2…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Show",
+      "Show all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ]
+    },
+    {
+     "at": "p2-shown",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "partrows": [
+      {
+       "heading": "Parts (2)",
+       "rows": [
+        [
+         "Part 1",
+         ""
+        ],
+        [
+         "Part 2",
+         ""
+        ]
+       ],
+       "bars": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 1"
+      ],
+      "tabCount": 2,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "p1-isolated",
+     "dialog": {
+      "title": "Isolate",
+      "fields": [],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 1",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ],
+     "partrows": [
+      {
+       "heading": "Parts (2)",
+       "rows": [
+        [
+         "Part 1",
+         ""
+        ],
+        [
+         "Part 2",
+         ""
+        ]
+       ],
+       "bars": [
+        [
+         "isolate-dialog ns-dialog ns-dialog-style-only",
+         "Isolate Transparency controls Show internal geometry Select transparent geometry Component controls Expand: connectivity"
+        ],
+        [
+         "feature-dialog-wrapper feature-dialog-main isolate-dialog-wr",
+         "Isolate Transparency controls Show internal geometry Select transparent geometry Component controls Expand: connectivity"
+        ],
+        [
+         "btn-close ns-dialog-button-close-isolate-dialog",
+         ""
+        ],
+        [
+         "isolate-dialog-slider-title",
+         "Transparency controls"
+        ],
+        [
+         "ns-isolate-translucency-slider-container-simplified",
+         ""
+        ],
+        [
+         "ns-isolate-slider ns-isolate-translucency-slider active os-t",
+         ""
+        ],
+        [
+         "isolate-dialog-slider-title",
+         "Component controls"
+        ],
+        [
+         "isolate-type",
+         "Expand: connectivity Expand: distance"
+        ],
+        [
+         "ns-isolate-connectivity-slider-container",
+         ""
+        ],
+        [
+         "ns-isolate-proximity-slider-container",
+         ""
+        ],
+        [
+         "ns-isolate-slider active os-tooltip-bottom noUi-target",
+         ""
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 1"
+      ],
+      "tabCount": 2,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "isolate-escaped",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "isolate-dialog",
+       "text": "Isolate | Transparency controls | Show internal geometry | Select transparent geometry | Component controls | Expand: connectivity | Expand: distance",
+       "inputs": [
+        [
+         "Show internal geometry",
+         true
+        ],
+        [
+         "som",
+         true
+        ],
+        [
+         "Expand: connectivity Expand: distance",
+         "qProximity"
+        ]
+       ]
+      }
+     ],
+     "partrows": [
+      {
+       "heading": "Parts (2)",
+       "rows": [
+        [
+         "Part 1",
+         ""
+        ],
+        [
+         "Part 2",
+         ""
+        ]
+       ],
+       "bars": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 1"
+      ],
+      "tabCount": 2,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "others-hidden",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 1",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ],
+     "partrows": [
+      {
+       "heading": "Parts (2)",
+       "rows": [
+        [
+         "Part 1",
+         ""
+        ],
+        [
+         "Part 2",
+         "ns-list-item-hidden"
+        ]
+       ],
+       "bars": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 1"
+      ],
+      "tabCount": 2,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "hidden2-menu",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 2",
+      "Create Drawing of Part 2…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Show",
+      "Show all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ]
+    },
+    {
+     "at": "all-shown",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "partrows": [
+      {
+       "heading": "Parts (2)",
+       "rows": [
+        [
+         "Part 1",
+         ""
+        ],
+        [
+         "Part 2",
+         ""
+        ]
+       ],
+       "bars": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 1"
+      ],
+      "tabCount": 2,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "(after the last shot)",
+     "menu": [
+      "Show parts list properties"
+     ]
+    }
+   ]
+  },
+  "pl47-delete-part": {
+   "about": "doc-pin-block Part Studio: Part 2 row › Delete…: the Delete part dialog and row; OK (rows, parts, volumes); the feature double-clicked (its dialog); Escape; Part 1 › Delete…, OK; mod+z",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "delete-dialog",
+     "dialog": {
+      "title": "Delete part 1",
+      "fields": [
+       [
+        null,
+        null
+       ],
+       [
+        "Entities to delete",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 2",
+      "Create Drawing of Part 2…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Delete part 1 | Delete composite parts | Entities to delete | Part 2 | ×",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "p2-deleted",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Delete part 1 | Delete composite parts | Entities to delete | Part 2 | ×",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ]
+       ]
+      }
+     ],
+     "errorMarked": [],
+     "tooltips": [
+      {
+       "tip": "Delete part 1",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 1"
+      ],
+      "tabCount": 2,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Delete part 1",
+          "deleteBodies",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "edit-dialog",
+     "dialog": {
+      "title": "Delete part 1",
+      "fields": [
+       [
+        null,
+        null
+       ],
+       [
+        "Entities to delete",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Delete part 1 | Delete composite parts | Entities to delete | Part 2 | ×",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "delete2-dialog",
+     "dialog": {
+      "title": "Delete part 2",
+      "fields": [
+       [
+        null,
+        null
+       ],
+       [
+        "Entities to delete",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Delete part 1",
+       "ok"
+      ],
+      [
+       "Delete part 2",
+       "ok"
+      ]
+     ],
+     "parts": [],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Delete part 1 | Delete composite parts | Entities to delete | Part 2 | ×",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ]
+       ]
+      }
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 1",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ]
+    },
+    {
+     "at": "p1-deleted",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Delete part 1",
+       "ok"
+      ],
+      [
+       "Delete part 2",
+       "ok"
+      ]
+     ],
+     "parts": [],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Delete part 2 | Delete composite parts | Entities to delete | Part 1 | ×",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ]
+       ]
+      }
+     ],
+     "errorMarked": [],
+     "tooltips": [
+      {
+       "tip": "Delete part 2",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ],
+        [
+         "Sketch 2",
+         "os-list-item ns-user-feature ns-list-item-hidden"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 1"
+      ],
+      "tabCount": 2,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Delete part 1",
+          "deleteBodies",
+          "",
+          ""
+         ],
+         [
+          "Delete part 2",
+          "deleteBodies",
+          "",
+          ""
+         ]
+        ],
+        "parts": []
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "undo",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "errorMarked": [],
+     "state": {
+      "activeTab": [
+       "Part Studio 1"
+      ],
+      "tabCount": 2,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Delete part 1",
+          "deleteBodies",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      },
+      "err": null
+     }
+    }
+   ]
+  },
+  "cp47-copy-paste-sketch": {
+   "about": "doc-tabs (Part Studio 1: Sketch 1 + Extrude 1 box 40x30x10; Part Studio 2 empty): Part Studio 1 Sketch 1 › Copy sketch; Part Studio 2 Top › Paste sketch (the new row, its tooltip); mod+z; Front › Paste sketch again",
+   "start": "doc-tabs",
+   "after": [
+    {
+     "at": "s1-menu",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Copy sketch",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Show",
+      "Create Drawing of Sketch 1…",
+      "Export as DXF/DWG…",
+      "Section view…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "View normal to",
+      "Show dependencies…",
+      "Roll to here",
+      "Edit sketch appearance…",
+      "Delete"
+     ]
+    },
+    {
+     "at": "top-menu",
+     "features": [],
+     "parts": [],
+     "menu": [
+      "Rename",
+      "Paste sketch",
+      "New sketch…",
+      "Offset plane…",
+      "Size to Part Studio",
+      "Hide",
+      "Hide other planes",
+      "Hide all planes",
+      "Section view…",
+      "Add comment",
+      "Zoom to selection",
+      "View normal to",
+      "Show dependencies…"
+     ]
+    },
+    {
+     "at": "s1-pasted",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ]
+     ],
+     "parts": [],
+     "errorMarked": [],
+     "tooltips": [
+      {
+       "tip": "Sketch 1 is not fully defined",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item related-highlight ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 2"
+      ],
+      "tabCount": 6,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ]
+        ],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "undo",
+     "features": [],
+     "parts": [],
+     "errorMarked": [],
+     "state": {
+      "activeTab": [
+       "Part Studio 2"
+      ],
+      "tabCount": 6,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      },
+      "err": null
+     }
+    },
+    {
+     "at": "front-pasted",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ]
+     ],
+     "parts": [],
+     "menu": [
+      "Rename",
+      "Paste sketch",
+      "New sketch…",
+      "Offset plane…",
+      "Size to Part Studio",
+      "Hide",
+      "Hide other planes",
+      "Hide all planes",
+      "Section view…",
+      "Add comment",
+      "Zoom to selection",
+      "View normal to",
+      "Show dependencies…"
+     ],
+     "errorMarked": [],
+     "tooltips": [
+      {
+       "tip": "Sketch 1 is not fully defined",
+       "markedRows": [
+        [
+         "Sketch 1",
+         "os-list-item related-highlight ns-user-feature"
+        ]
+       ],
+       "dialogMessages": []
+      }
+     ],
+     "state": {
+      "activeTab": [
+       "Part Studio 2"
+      ],
+      "tabCount": 6,
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ]
+        ],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      },
+      "err": null
+     }
+    }
+   ]
+  }
+ }
+}

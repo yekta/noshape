@@ -1,6 +1,6 @@
 {
  "scenario": "app44-appearance",
- "recorded": "2026-11-30T17:45:56.841Z",
+ "recorded": "2026-11-30T23:25:57.162Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
  },
  "live": {
-  "document": "0fa8bee6933bc06ae81a826b",
-  "workspace": "722706bb9f9eeb611b26d971",
-  "element": "30bff4d9db1bb5b7026bf50b",
+  "document": "2a44c2118ab128b006c33095",
+  "workspace": "5d45554e610285a80f8aab47",
+  "element": "5ca055469f3883d7af28f9f4",
   "start": "doc-pin-block",
-  "startElement": "30bff4d9db1bb5b7026bf50b",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "5ca055469f3883d7af28f9f4",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -146,10 +146,10 @@
     }
    },
    "ok": true,
-   "ti": 20594,
-   "tmove": 20975,
+   "ti": 21887,
+   "tmove": 22268,
    "moves": 1,
-   "tdown": 21278,
+   "tdown": 22575,
    "at": [
     112,
     691
@@ -295,8 +295,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 23359,
-   "te": 23360
+   "t": 24621,
+   "te": 24621
   },
   {
    "step": 2,
@@ -306,7 +306,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 23360,
+   "ti": 24621,
    "state": {
     "focus": {
      "kind": "none"
@@ -448,8 +448,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 26416,
-   "te": 26416,
+   "t": 27745,
+   "te": 27745,
    "liveRead": [
     {
      "read": "menu2",
@@ -494,10 +494,10 @@
     }
    },
    "ok": true,
-   "ti": 28304,
-   "tmove": 28380,
+   "ti": 29665,
+   "tmove": 29729,
    "moves": 2,
-   "tdown": 29421,
+   "tdown": 30772,
    "at": [
     214,
     359
@@ -690,8 +690,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 31528,
-   "te": 31528
+   "t": 32860,
+   "te": 32860
   },
   {
    "step": 4,
@@ -701,7 +701,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 31528,
+   "ti": 32860,
    "state": {
     "focus": {
      "kind": "field",
@@ -890,8 +890,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 35176,
-   "te": 35176,
+   "t": 36542,
+   "te": 36542,
    "liveRead": [
     {
      "read": "panel",
@@ -934,7 +934,7 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 37024,
+   "ti": 38412,
    "shot": "/root/live-scratch/uipshots/app44-appearance-open.png",
    "state": {
     "focus": {
@@ -1124,8 +1124,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 39058,
-   "te": 39058,
+   "t": 40435,
+   "te": 40435,
    "liveRead": [
     {
      "read": "deep",
@@ -1207,19 +1207,25 @@
     }
    },
    "ok": true,
-   "ti": 40900,
-   "tdown": 40909,
+   "ti": 42260,
+   "tmove": 42295,
+   "moves": 1,
+   "tdown": 42589,
+   "at": [
+    283,
+    818
+   ],
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": null,
-     "text": "255",
+     "text": "9DCFED",
      "selection": [
-      0,
+      3,
       3
      ],
-     "all": true
+     "all": false
     },
     "dialog": {
      "title": "Appearance",
@@ -1243,22 +1249,22 @@
       {
        "label": "#",
        "kind": "number",
-       "text": "FF0000"
+       "text": "9DCFED"
       },
       {
        "label": "R",
        "kind": "number",
-       "text": "255"
+       "text": "157"
       },
       {
        "label": "G",
        "kind": "number",
-       "text": "0"
+       "text": "207"
       },
       {
        "label": "B",
        "kind": "number",
-       "text": "0"
+       "text": "237"
       },
       {
        "label": "Tessellation quality",
@@ -1277,7 +1283,7 @@
       "tabs": [],
       "fields": [],
       "error": null,
-      "ok": "enabled"
+      "ok": "disabled"
      }
     ],
     "panels": null,
@@ -1397,14 +1403,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 43837,
-   "te": 43837,
-   "liveSet": {
-    "field": "#",
-    "before": "9DCFED",
-    "typed": "FF0000",
-    "after": "FF0000"
-   }
+   "t": 44428,
+   "te": 44428
   },
   {
    "step": 7,
@@ -1413,17 +1413,24 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 40900,
-   "tdown": 40909,
+   "ti": 44428,
+   "pointer": {
+    "at": [
+     283,
+     817
+    ],
+    "hover": [],
+    "element": "input#hex-input.appearance-input.name-text"
+   },
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": null,
-     "text": "255",
+     "text": "9DCFED",
      "selection": [
       0,
-      3
+      6
      ],
      "all": true
     },
@@ -1449,22 +1456,22 @@
       {
        "label": "#",
        "kind": "number",
-       "text": "FF0000"
+       "text": "9DCFED"
       },
       {
        "label": "R",
        "kind": "number",
-       "text": "255"
+       "text": "157"
       },
       {
        "label": "G",
        "kind": "number",
-       "text": "0"
+       "text": "207"
       },
       {
        "label": "B",
        "kind": "number",
-       "text": "0"
+       "text": "237"
       },
       {
        "label": "Tessellation quality",
@@ -1483,7 +1490,7 @@
       "tabs": [],
       "fields": [],
       "error": null,
-      "ok": "enabled"
+      "ok": "disabled"
      }
     ],
     "panels": null,
@@ -1603,14 +1610,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 43837,
-   "te": 43837,
-   "liveSet": {
-    "field": "#",
-    "before": "9DCFED",
-    "typed": "FF0000",
-    "after": "FF0000"
-   }
+   "t": 46276,
+   "te": 46276
   },
   {
    "step": 8,
@@ -1619,19 +1620,19 @@
     "text": "FF0000"
    },
    "ok": true,
-   "ti": 40900,
-   "tdown": 40909,
+   "ti": 46276,
+   "tdown": 46276,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": null,
-     "text": "255",
+     "text": "FF0000",
      "selection": [
-      0,
-      3
+      6,
+      6
      ],
-     "all": true
+     "all": false
     },
     "dialog": {
      "title": "Appearance",
@@ -1809,14 +1810,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 43837,
-   "te": 43837,
-   "liveSet": {
-    "field": "#",
-    "before": "9DCFED",
-    "typed": "FF0000",
-    "after": "FF0000"
-   }
+   "t": 48729,
+   "te": 48729
   },
   {
    "step": 9,
@@ -1825,8 +1820,16 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 40900,
-   "tdown": 40909,
+   "ti": 48729,
+   "pointer": {
+    "at": [
+     283,
+     817
+    ],
+    "hover": [],
+    "element": "input#hex-input.appearance-input.name-text"
+   },
+   "tdown": 48734,
    "state": {
     "focus": {
      "kind": "field",
@@ -2015,14 +2018,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 43837,
-   "te": 43837,
-   "liveSet": {
-    "field": "#",
-    "before": "9DCFED",
-    "typed": "FF0000",
-    "after": "FF0000"
-   }
+   "t": 50595,
+   "te": 50595
   },
   {
    "step": 10,
@@ -2032,7 +2029,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 43837,
+   "ti": 50595,
    "state": {
     "focus": {
      "kind": "field",
@@ -2221,8 +2218,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 46566,
-   "te": 46566
+   "t": 53358,
+   "te": 53358
   },
   {
    "step": 11,
@@ -2233,19 +2230,25 @@
     }
    },
    "ok": true,
-   "ti": 46566,
-   "tdown": 46574,
+   "ti": 53358,
+   "tmove": 53418,
+   "moves": 1,
+   "tdown": 53725,
+   "at": [
+    437,
+    791
+   ],
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": null,
-     "text": "FF0000",
+     "text": "1.00",
      "selection": [
-      0,
-      6
+      2,
+      2
      ],
-     "all": true
+     "all": false
     },
     "dialog": {
      "title": "Appearance",
@@ -2264,7 +2267,7 @@
       {
        "label": "A",
        "kind": "number",
-       "text": "0.5"
+       "text": "1.00"
       },
       {
        "label": "#",
@@ -2423,14 +2426,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 49437,
-   "te": 49437,
-   "liveSet": {
-    "field": "A",
-    "before": "1.00",
-    "typed": "0.5",
-    "after": "0.5"
-   }
+   "t": 55613,
+   "te": 55613
   },
   {
    "step": 12,
@@ -2439,17 +2436,24 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 46566,
-   "tdown": 46574,
+   "ti": 55613,
+   "pointer": {
+    "at": [
+     437,
+     790
+    ],
+    "hover": [],
+    "element": "input#alpha-input.appearance-input.name-text"
+   },
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": null,
-     "text": "FF0000",
+     "text": "1.00",
      "selection": [
       0,
-      6
+      4
      ],
      "all": true
     },
@@ -2470,7 +2474,7 @@
       {
        "label": "A",
        "kind": "number",
-       "text": "0.5"
+       "text": "1.00"
       },
       {
        "label": "#",
@@ -2629,14 +2633,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 49437,
-   "te": 49437,
-   "liveSet": {
-    "field": "A",
-    "before": "1.00",
-    "typed": "0.5",
-    "after": "0.5"
-   }
+   "t": 57480,
+   "te": 57480
   },
   {
    "step": 13,
@@ -2645,19 +2643,19 @@
     "text": "0.5"
    },
    "ok": true,
-   "ti": 46566,
-   "tdown": 46574,
+   "ti": 57480,
+   "tdown": 57480,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": null,
-     "text": "FF0000",
+     "text": "0.5",
      "selection": [
-      0,
-      6
+      3,
+      3
      ],
-     "all": true
+     "all": false
     },
     "dialog": {
      "title": "Appearance",
@@ -2835,14 +2833,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 49437,
-   "te": 49437,
-   "liveSet": {
-    "field": "A",
-    "before": "1.00",
-    "typed": "0.5",
-    "after": "0.5"
-   }
+   "t": 59678,
+   "te": 59678
   },
   {
    "step": 14,
@@ -2851,8 +2843,16 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 46566,
-   "tdown": 46574,
+   "ti": 59678,
+   "pointer": {
+    "at": [
+     437,
+     790
+    ],
+    "hover": [],
+    "element": "input#alpha-input.appearance-input.name-text"
+   },
+   "tdown": 59682,
    "state": {
     "focus": {
      "kind": "field",
@@ -3041,14 +3041,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 49437,
-   "te": 49437,
-   "liveSet": {
-    "field": "A",
-    "before": "1.00",
-    "typed": "0.5",
-    "after": "0.5"
-   }
+   "t": 61548,
+   "te": 61548
   },
   {
    "step": 15,
@@ -3058,7 +3052,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 49437,
+   "ti": 61548,
    "state": {
     "focus": {
      "kind": "field",
@@ -3247,8 +3241,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 52165,
-   "te": 52165,
+   "t": 64322,
+   "te": 64322,
    "liveRead": [
     {
      "read": "panel",
@@ -3291,7 +3285,7 @@
     "name": "alpha"
    },
    "ok": true,
-   "ti": 54019,
+   "ti": 66180,
    "shot": "/root/live-scratch/uipshots/app44-appearance-alpha.png",
    "state": {
     "focus": {
@@ -3481,8 +3475,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 56091,
-   "te": 56091,
+   "t": 68257,
+   "te": 68257,
    "liveRead": [
     {
      "read": "deep",
@@ -3565,7 +3559,7 @@
     }
    },
    "ok": true,
-   "ti": 57925,
+   "ti": 70144,
    "state": {
     "focus": {
      "kind": "field",
@@ -3754,8 +3748,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 59779,
-   "te": 59779,
+   "t": 72129,
+   "te": 72129,
    "liveSet": {
     "label": "Tessellation quality",
     "miss": true
@@ -3769,7 +3763,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 59779,
+   "ti": 72129,
    "state": {
     "focus": {
      "kind": "field",
@@ -3958,8 +3952,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 62529,
-   "te": 62529,
+   "t": 74952,
+   "te": 74952,
    "liveRead": [
     {
      "read": "panel",
@@ -4002,7 +3996,7 @@
     "name": "tess"
    },
    "ok": true,
-   "ti": 64369,
+   "ti": 77003,
    "shot": "/root/live-scratch/uipshots/app44-appearance-tess.png",
    "state": {
     "focus": {
@@ -4192,8 +4186,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 66425,
-   "te": 66426,
+   "t": 79395,
+   "te": 79395,
    "liveRead": [
     {
      "read": "deep",
@@ -4275,10 +4269,10 @@
     }
    },
    "ok": true,
-   "ti": 68248,
-   "tmove": 68296,
+   "ti": 82267,
+   "tmove": 82370,
    "moves": 1,
-   "tdown": 68618,
+   "tdown": 82662,
    "at": [
     419,
     574
@@ -4345,7 +4339,7 @@
      "undo": true,
      "redo": false
     },
-    "message": null,
+    "message": "uip-blend-block.step has been imported. Open document \u00d7 Close",
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -4400,8 +4394,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 70509,
-   "te": 70509
+   "t": 84626,
+   "te": 84626
   },
   {
    "step": 21,
@@ -4411,7 +4405,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 70509,
+   "ti": 84626,
    "state": {
     "focus": {
      "kind": "none"
@@ -4529,8 +4523,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 75323,
-   "te": 75323,
+   "t": 89495,
+   "te": 89495,
    "liveRead": [
     {
      "read": "partsapi",
@@ -4538,7 +4532,7 @@
       "parts": [
        {
         "name": "Part 1",
-        "el": "30bff4d9db1bb5b7026bf50b",
+        "el": "5ca055469f3883d7af28f9f4",
         "appearance": {
          "color": {
           "red": 255,
@@ -4551,7 +4545,7 @@
        },
        {
         "name": "Part 2",
-        "el": "30bff4d9db1bb5b7026bf50b",
+        "el": "5ca055469f3883d7af28f9f4",
         "appearance": {
          "color": {
           "red": 165,
@@ -4591,7 +4585,7 @@
     "name": "done"
    },
    "ok": true,
-   "ti": 77564,
+   "ti": 91769,
    "shot": "/root/live-scratch/uipshots/app44-appearance-done.png",
    "state": {
     "focus": {
@@ -4710,8 +4704,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 79577,
-   "te": 79577,
+   "t": 93835,
+   "te": 93835,
    "liveRead": [
     {
      "read": "deep",
@@ -4749,10 +4743,10 @@
     }
    },
    "ok": true,
-   "ti": 81421,
-   "tmove": 81764,
+   "ti": 95718,
+   "tmove": 96072,
    "moves": 1,
-   "tdown": 82066,
+   "tdown": 96361,
    "at": [
     112,
     691
@@ -4898,8 +4892,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 84135,
-   "te": 84135
+   "t": 98352,
+   "te": 98352
   },
   {
    "step": 24,
@@ -4909,7 +4903,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 84135,
+   "ti": 98352,
    "state": {
     "focus": {
      "kind": "none"
@@ -5051,8 +5045,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 87181,
-   "te": 87181
+   "t": 101396,
+   "te": 101396
   },
   {
    "step": 25,
@@ -5063,10 +5057,10 @@
     }
    },
    "ok": true,
-   "ti": 87181,
-   "tmove": 87238,
+   "ti": 101396,
+   "tmove": 101453,
    "moves": 2,
-   "tdown": 88285,
+   "tdown": 102499,
    "at": [
     214,
     359
@@ -5259,8 +5253,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 90299,
-   "te": 90299
+   "t": 104540,
+   "te": 104540
   },
   {
    "step": 26,
@@ -5270,7 +5264,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 90299,
+   "ti": 104540,
    "state": {
     "focus": {
      "kind": "field",
@@ -5459,8 +5453,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 93961,
-   "te": 93961,
+   "t": 108209,
+   "te": 108209,
    "liveRead": [
     {
      "read": "panel",
@@ -5503,7 +5497,7 @@
     "name": "reopened"
    },
    "ok": true,
-   "ti": 95820,
+   "ti": 110051,
    "shot": "/root/live-scratch/uipshots/app44-appearance-reopened.png",
    "state": {
     "focus": {
@@ -5693,8 +5687,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 97830,
-   "te": 97830,
+   "t": 112109,
+   "te": 112109,
    "liveRead": [
     {
      "read": "deep",
@@ -5774,7 +5768,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 99663,
+   "ti": 113951,
    "pointer": {
     "at": [
      214,
@@ -5783,7 +5777,7 @@
     "hover": [],
     "element": "span.os-list-item-name"
    },
-   "tdown": 99668,
+   "tdown": 113955,
    "state": {
     "focus": {
      "kind": "none"
@@ -5901,8 +5895,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 103077,
-   "te": 103077
+   "t": 117369,
+   "te": 117369
   },
   {
    "step": 29,
@@ -5912,7 +5906,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 103077,
+   "ti": 117369,
    "state": {
     "focus": {
      "kind": "none"
@@ -6030,9 +6024,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 105900,
-   "te": 105900
+   "t": 120167,
+   "te": 120167
   }
  ],
- "t0_epoch_ms": 1796060736405
+ "t0_epoch_ms": 1796081135440
 }
