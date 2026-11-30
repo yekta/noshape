@@ -1423,8 +1423,8 @@ impl<'a> EvalCtx<'a> {
             }
             // Parasolid refuses a cut leaving faces that meet along an edge from both sides (live Bo3: a cylinder tangent to
             // the block's face, by Boolean or Extrude Remove); the parts stay as they were. Before the unify, which can
-            // merge the cylinder's halves across that edge.
-            if op != k::BooleanOp::Fuse && target.kind == BodyKind::Solid && non_manifold(&res.shape) && !non_manifold(&target.shape) {
+            // merge the cylinder's halves across that edge. A union too: two crescents Added touch along lines (live b33).
+            if target.kind == BodyKind::Solid && non_manifold(&res.shape) && !non_manifold(&target.shape) {
                 return Err(FeatureError::new("Boolean operation would result in non-manifold body.".to_string()));
             }
             let mut args: Vec<ShapeNames> = vec![target.shape_names()];

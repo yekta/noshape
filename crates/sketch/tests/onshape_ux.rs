@@ -1245,6 +1245,51 @@ fn a_sketchs_first_radius_scales_all_of_it() {
     assert!(!sk.scale_for_edit(d), "a fillet's radius scales nothing");
 }
 
+/// Live b33-dim-boss-zero-width: a corner rectangle's bottom side, the sketch's first dimension, 19.91 -> 0 scales
+/// nothing: the side's start stays and the rectangle collapses onto its left side (x 10.1326).
+#[test]
+fn a_first_dimension_of_zero_keeps_the_lines_start() {
+    let mut sk = Sketch::new();
+    let (x0, x1, y0, y1) = (10.1326, 30.0423, 10.0437, 19.9986);
+    let lines = [sk.add_line(v(x0, y0), v(x1, y0)), sk.add_line(v(x1, y0), v(x1, y1)), sk.add_line(v(x1, y1), v(x0, y1)), sk.add_line(v(x0, y1), v(x0, y0))];
+    for i in 0..4 {
+        let (_, e) = sk.endpoints(lines[i]).unwrap();
+        let (s, _) = sk.endpoints(lines[(i + 1) % 4]).unwrap();
+        sk.add_constraint(ConstraintKind::Coincident { a: e, b: s }).unwrap();
+    }
+    for (i, l) in lines.into_iter().enumerate() {
+        sk.add_constraint(if i % 2 == 0 { ConstraintKind::Horizontal { a: l, b: None } } else { ConstraintKind::Vertical { a: l, b: None } }).unwrap();
+    }
+    let d = sk.add_constraint(ConstraintKind::Length { curve: lines[0], value: x1 - x0 }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 0.0).unwrap();
+    assert!(!sk.scale_for_edit(d));
+    assert!(sk.solve_with(&sk.dimension_edit_options(d)).is_solved());
+    let (s, e) = sk.endpoints(lines[0]).unwrap();
+    let (rs, re) = sk.endpoints(lines[1]).unwrap();
+    for (p, want) in [(s, v(x0, y0)), (e, v(x0, y0)), (rs, v(x0, y0)), (re, v(x0, y1))] {
+        assert!((sk.point(p).unwrap() - want).length() < 1e-6, "{:?}, live {want:?}", sk.point(p));
+    }
+}
+
+/// Live b33-dim-circle-grows-into-other: circles r5 at (70,15) and r4 at (90,15), the first's diameter 10 -> 40 the
+/// sketch's first dimension: both ×4 about the middle of the circles' box (x 65..94), not of their centres.
+#[test]
+fn a_first_dimension_scales_circles_about_their_extents_box() {
+    let mut sk = Sketch::new();
+    let a = sk.add_circle(v(70.0, 15.0), 5.0);
+    let b = sk.add_circle(v(90.0, 15.0), 4.0);
+    let d = sk.add_constraint(ConstraintKind::Diameter { curve: a, value: 10.0 }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 40.0).unwrap();
+    assert!(sk.scale_for_edit(d));
+    assert!(sk.solve_with(&sk.dimension_edit_options(d)).is_solved());
+    for (c, want, r) in [(a, v(41.5, 15.0), 20.0), (b, v(121.5, 15.0), 16.0)] {
+        let Some(Geometry::Circle { center, radius }) = sk.entity(c).map(|e| e.geometry.clone()) else { panic!() };
+        assert!((sk.point(center).unwrap() - want).length() < 1e-6 && (radius - r).abs() < 1e-6, "{:?} r {radius}, want {want:?} r {r}", sk.point(center));
+    }
+}
+
 /// Live (coincident.json, 11-17): a circle or ellipse made coincident with a point that can't move (a model vertex, a
 /// Fixed point) translates the shortest way with its size kept; with a free point the point moves onto it (the
 /// regeneration's solve).

@@ -2700,6 +2700,23 @@ fn a_cut_tangent_to_a_face_fails_as_non_manifold() {
     assert!((v - 48000.0).abs() < 1e-6, "{v}");
 }
 
+/// Live b33-reg-face-circles-add-unpick-lens: two overlapping circles' crescents (the lens left out) Added onto a block
+/// meet along two lines; Onshape refuses the non-manifold part and the block stays (12000 mm³).
+#[test]
+fn crescents_added_touching_along_lines_fail_as_non_manifold() {
+    let mut t = T::new();
+    t.block(40.0, 30.0, 10.0);
+    let (s, regions) = t.sketch(&[], &[((15.0, 15.0), 6.0), ((25.0, 15.0), 6.0)]);
+    let r = t.regen();
+    let big: Vec<Vec<u32>> = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().filter(|g| g.area > 50e-6).map(|g| g.key.clone()).collect();
+    assert_eq!(big.len(), 2, "two crescents");
+    let crescents: Vec<Reference> = regions.into_iter().filter(|r| matches!(r, Reference::SketchRegion { key, .. } if big.contains(key))).collect();
+    let x = t.add("extrude", &[("entities", q(crescents)), ("depth", e("15 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let (st, msg, v) = status(&mut t, x);
+    assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Boolean operation would result in non-manifold body.")));
+    assert!((v - 12000.0).abs() < 1e-6, "{v}");
+}
+
 /// qa5 SF2: two adjacent sketch regions extruded together are one part
 /// without a seam (live: 8000 mm³, 6 faces).
 #[test]

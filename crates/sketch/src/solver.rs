@@ -1487,6 +1487,17 @@ impl Sketch {
                 return opts;
             }
         }
+        // A sketch's first dimension set to 0 scales nothing (a ×0): the line's start stays, the rest follows its end onto
+        // it (live b33-dim-boss-zero-width: a rectangle's bottom side 19.91 -> 0 leaves the boss's left side where it was).
+        if let ConstraintKind::Length { curve, value } = c.kind
+            && value.abs() < 1e-12
+            && !self.constraints().any(|k| k.driving && k.id != cid && k.kind.is_dimension())
+            && let Some((start, _)) = self.endpoints(curve).filter(|_| self.kind(curve) == Some(EntityKind::Line))
+        {
+            opts.light = self.entities().map(|e| e.id).collect();
+            opts.still = vec![start];
+            return opts;
+        }
         let (ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. }) = c.kind else { return opts };
         let Some(Geometry::Arc { start, end, .. }) = self.entity(curve).map(|e| &e.geometry) else { return opts };
         let (start, end) = (*start, *end);
@@ -1615,6 +1626,16 @@ impl Sketch {
         for p in pts.iter().filter_map(|p| self.point(*p)) {
             lo = lo.min(p);
             hi = hi.max(p);
+        }
+        // A circle's box is its extent, not its centre (live b33-dim-circle-grows-into-other: r5 and r4 circles scale
+        // about the middle of x 65..94, not of their centres).
+        for x in set.iter().filter_map(|e| self.entity(*e)) {
+            if let Geometry::Circle { center, radius } = x.geometry
+                && let Some(c) = self.point(center)
+            {
+                lo = lo.min(c - DVec2::splat(radius));
+                hi = hi.max(c + DVec2::splat(radius));
+            }
         }
         if !lo.is_finite() {
             return false;
