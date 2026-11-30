@@ -47,7 +47,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
     spd15-rel.sh, score with a spd30-cmp.py (pattern spd15-cmp.py; live medians from the JSON, hover idle minus its hold),
     rows by owner (psui UI/viewport, core regen).
 - RUNNING / ARMED (score each when done, rows by owner; wake.sh lists them): qa-mf39 (39 + 69 + 71 rerun on vibex9; 69 DONE
-  08:35: 85 steps, SAME as 11-25 (step 77 fails as before); 71 next: file 71's s14 Hole-diameter field only if it repeats),
+  08:35: 85 steps, SAME as 11-25 (step 77 fails as before); 71 rerun 11:48 failed s14 again: the CELL's fault (bare {"field": ""}; psui bc72425089 made a Hole's unlabelled boxes
+  field #n) -> hm2/wf/71 now index 0 (bak hm2/71-*.bak-1130), qa-mf71 (bin/mf71.sh) reruns it after MF39C-DONE; no row),
   qa-mf39c (39 with capped waits, after MF39-DONE); uip.lock queue on vibex9: dep16b, dep19, dep20, dep21, hole17, lv0774, ps289,
   skdim18, skdim18b, ver2 (rows via verify1129/rows2.json); armed on presence in green: qa-dep2324, qa-dep25, qa-dep26,
   qa-dep2728, qa-dep29 (tmp/dep29-files.txt blobs), qa-dep31 (sk31), qa-b30wait. Score uip suites with bin/uipsteps.py.
