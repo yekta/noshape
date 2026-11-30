@@ -2123,6 +2123,49 @@ fn a_model_face_picked_in_a_sketch_lights_its_feature(cx: &mut TestAppContext) {
     assert_eq!(r.first().map(String::as_str), Some("Point"), "{r:?}");
 }
 
+/// Live sk36-use-edge-dim-line-then-resize s26: a part's top edge taken into a sketch on Top (by a tool, as reference
+/// geometry) and a line beside it measure as the edge itself, above the sketch: "Parallel dist" 18.117 for a line
+/// 15.107 off an edge 10 up (the dimension between them is 15.107).
+#[gpui::test]
+fn a_model_edge_taken_into_a_sketch_measures_as_itself(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "sketch-edge-3d-readout");
+    let (edge, (x0, x1), y0, h) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        // The part's face away from the sketch plane, and its edge along x farthest out in y.
+        let top = b.mesh.edges.iter().flat_map(|e| e.iter().map(|p| p[2])).max_by(|a, b| a.abs().total_cmp(&b.abs())).expect("edges");
+        let along_x = |e: &&Vec<[f32; 3]>| e.len() > 1 && e.iter().all(|p| (p[2] - top).abs() < 1e-7 && (p[1] - e[0][1]).abs() < 1e-7);
+        let (i, e) = b.mesh.edges.iter().enumerate().filter(|(_, e)| along_x(e)).max_by(|a, b| a.1[0][1].total_cmp(&b.1[0][1])).expect("a top edge along x");
+        let xs = e.iter().map(|p| p[0] as f64).fold((f64::MAX, f64::MIN), |(lo, hi), x| (lo.min(x), hi.max(x)));
+        (b.edge_refs[i].clone(), xs, e[0][1] as f64, top as f64)
+    });
+    view.update(cx, |v, _| v.selection.clear());
+    let (window, view) = sketch_in(cx, window, view, Tool::Line);
+    let (len, y) = (x1 - x0, y0 + 0.3 * (x1 - x0));
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x, y)); (p.x, p.y) };
+    let (a, b) = (at(cx, x0 + 0.2 * len, y), at(cx, x0 + 0.8 * len, y));
+    click(cx, window, &view, a);
+    click(cx, window, &view, b);
+    keys(cx, window, &["escape", "escape"]);
+    let (line, y1) = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).expect("the sketch");
+        let (id, a) = d.sketch.entities().find_map(|e| match d.sketch.curve(e.id) { Some(noshape_sketch::Curve2::Line { a, .. }) => Some((e.id, a)), _ => None }).expect("the line");
+        (id, view.read(cx).sketch.as_ref().unwrap().frame.to_world(a).y)
+    });
+    let taken = cx.update(|cx| view.update(cx, |v, cx| v.external_entity(&edge, false, true, cx))).expect("the edge taken in");
+    cx.update(|cx| view.update(cx, |v, cx| { v.sketch.as_mut().unwrap().selection = vec![taken, line]; cx.notify(); }));
+    draw(cx, window);
+    cx.run_until_parked();
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let r = state["measure"]["readout"].as_array().cloned().unwrap_or_default();
+    let first = |k: &str| r.first().and_then(|x| x[k].as_str()).unwrap_or("").to_string();
+    assert_eq!(first("name"), "Parallel dist", "{r:?}");
+    let want = ((y1 - y0).powi(2) + h * h).sqrt() * 1e3;
+    let got: f64 = first("value").parse().unwrap_or(f64::NAN);
+    assert!((got - want).abs() < 2e-3 && h.abs() > 1e-3, "{got} mm, want {want} (the edge {h} m off the sketch)");
+}
+
 /// Live sketch-delete-key-dimensioned s16: a line dimensioned (Enter, Esc, Esc), then clicked at its middle, is selected.
 #[gpui::test]
 fn a_dimensioned_line_clicked_after_the_tool_is_selected(cx: &mut TestAppContext) {

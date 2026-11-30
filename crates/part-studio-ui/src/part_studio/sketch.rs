@@ -4954,11 +4954,25 @@ impl PartStudioView {
     /// The geometry a mixed measurement is kept for: the model picks, the sketch picks' points and curves, the frame.
     fn mixed_key(&self, cx: &App) -> Option<MixedKey> {
         let ed = self.sketch.as_ref()?;
-        let (picks, model) = (ed.readout_entities(), self.model_picks());
-        if model.is_empty() || picks.is_empty() {
+        let (mut picks, mut model) = (ed.readout_entities(), self.model_picks());
+        let data = self.sketch_data(cx)?;
+        // A model edge or vertex a tool picked measures as itself, not its projection (live
+        // sk36-use-edge-dim-line-then-resize s26: an edge 10 mm above the sketch and a line, "Parallel dist" 18.117).
+        let linked = |e: &noshape_sketch::EntityId| {
+            data.sketch.entity(*e).filter(|x| x.reference_only).and_then(|_| data.external_refs.get(&e.0)).filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_))).cloned()
+        };
+        let moved: Vec<Reference> = picks.iter().filter_map(linked).collect();
+        picks.retain(|e| linked(e).is_none());
+        let any_moved = !moved.is_empty();
+        for r in moved {
+            if !model.contains(&r) {
+                model.push(r);
+            }
+        }
+        // (Two model picks alone, one of them taken in by a tool, measure together.)
+        if model.is_empty() || (picks.is_empty() && !(any_moved && model.len() > 1)) {
             return None;
         }
-        let data = self.sketch_data(cx)?;
         let geo = picks.iter().map(|e| (data.sketch.point(*e), data.sketch.curve(*e))).collect();
         Some((model, geo, ed.frame))
     }
