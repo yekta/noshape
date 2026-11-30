@@ -8991,6 +8991,54 @@ fn a_line_ending_on_a_lit_model_edge_lands_on_it(cx: &mut TestAppContext) {
     assert!(perpendicular, "the direction inferred kept");
 }
 
+/// Live sk31-busy-edge-hv s65: a line drawn by press-drag-release, released 2 px past the face's model edge with the
+/// edge lit, ends on the edge, COINCIDENT with its used curve (ours dropped the edge at the release).
+#[gpui::test]
+fn a_press_dragged_line_released_on_a_model_edge_lands_on_it(cx: &mut TestAppContext) {
+    let (window, view, _edge, pick, a, b) = sketch_on_top_face(cx, "press-line-onto-model-edge", Tool::Line);
+    let along = (b - a).normalize();
+    let inward = {
+        let n = along.perp();
+        if (block_centre(cx, &view) - a).dot(n) > 0.0 { n } else { -n }
+    };
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    // (30 px along from the edge's midpoint, which would take the end as a point.)
+    let mid = (a + b) * 0.5 + along * 30.0 * wpp;
+    let start = on_screen(cx, &view, mid + inward * 40.0 * wpp + along * 20.0 * wpp);
+    let target = on_screen(cx, &view, mid - inward * 2.0 * wpp);
+    let m = Modifiers::default();
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(start));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: start, modifiers: m }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: start, modifiers: m, click_count: 1 }, w, cx);
+            for k in 1..=6 {
+                let at = start + (target - start) * (k as f64 / 6.0);
+                vp.update(cx, |vp, _| vp.place_pointer(at));
+                v.on_viewport_event(&vp, &ViewportEvent::ToolDrag { position: at }, w, cx);
+            }
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(pick)), w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: target, modifiers: m }, w, cx);
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    let (lines, off, on_edge) = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        let drawn: Vec<_> = data.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line && !e.external && !e.construction).map(|e| e.id).collect();
+        let (_, end) = data.sketch.endpoints(drawn[0]).unwrap();
+        let q = data.sketch.point(end).unwrap();
+        let off = (q - a).perp_dot(along).abs();
+        let on_edge = data.sketch.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Coincident { a: x, b: y } if (x == end && data.sketch.entity(y).is_some_and(|e| e.external)) || (y == end && data.sketch.entity(x).is_some_and(|e| e.external))));
+        (drawn.len(), off, on_edge)
+    });
+    assert_eq!(lines, 1, "one line drawn");
+    // (Against the display mesh's f32 edge.)
+    assert!(off < 1e-6, "the end is on the edge: {off} m off");
+    assert!(on_edge, "coincident with the edge's used curve");
+}
+
 /// Live workflow 05 step 11 and lenbox-1122 E (behaviours "skasm length box side"): a line drawn level toward a lit
 /// model edge, the pointer on the edge's midpoint 2 px off the level: live shows horizontal and vertical (no diamond) and
 /// ends the line on the level straight across from the midpoint, HORIZONTAL and VERTICAL to the edge's midpoint, not

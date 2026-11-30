@@ -905,6 +905,8 @@ pub struct SketchEditor {
     woken_edge_mid: Option<(noshape_model::reference::Reference, DVec2, Option<EntityId>)>,
     /// Press position of a drawing tool (press-drag-release placement).
     press: Option<DVec2>,
+    /// The host inferred a press-drag's release with its model snaps (`press_released_at`): the release keeps it.
+    pub release_inferred: bool,
     /// A press on the Line chain's last point: released there it ends the chain, dragged it keeps the rubber band.
     chain_end_press: Option<DVec2>,
     /// Line tool temporarily drawing a tangent arc (Shift+A or hovering
@@ -1634,6 +1636,7 @@ impl SketchEditor {
             offset_flip: false,
             offset_out: false,
             toast: None,
+            release_inferred: false,
             trimmed_pieces: Vec::new(),
             refusal: None,
             offset_pending: None,
@@ -2306,6 +2309,11 @@ impl SketchEditor {
     /// Geometry is being dragged (past the press): live hides the glyphs and the regions' fill until the release.
     pub fn geometry_dragging(&self) -> bool {
         matches!(self.drag, Some(DragState::Geometry { .. }))
+    }
+
+    /// A drawing tool's press dragged this far: released at `p` it places the next point.
+    pub fn press_released_at(&self, p: DVec2) -> bool {
+        self.tool.draws() && self.drag.is_none() && self.press.is_some_and(|s| (p - s).length() > self.world_per_px * 4.0)
     }
 
     /// A trim drag is in progress.
@@ -5574,6 +5582,7 @@ impl SketchEditor {
     }
 
     fn tool_up_inner(&mut self, data: &mut SketchData, p: DVec2) -> EditOutcome {
+        let inferred = std::mem::take(&mut self.release_inferred);
         // A fillet / chamfer press dragged from its corner and released makes it at the dragged size (a click only
         // previews); released red, nothing is made (live sketch-tools-1123).
         if let Some(start) = self.corner_pressed.take()
@@ -5605,7 +5614,9 @@ impl SketchEditor {
             let tool = self.tool;
             let tangent = self.tangent_mode;
             self.cursor = Some(p);
-            self.inference = self.infer(&data.sketch, p, self.shift_held);
+            if !inferred {
+                self.inference = self.infer(&data.sketch, p, self.shift_held);
+            }
             self.take_vertex_snap(data);
             let (pos, inference) = self.snapped().unwrap_or((p, None));
             let inference = self.link_woken_mids(&mut data.sketch, inference);
@@ -5677,6 +5688,9 @@ impl SketchEditor {
                         let _ = data.sketch.set_point(id, at);
                         data.sketch.add_constraint(ConstraintKind::Midpoint { point: id, curve: target }).is_ok()
                     } else {
+                        // The dragged geometry goes onto the curve; the curve stays (live sk31-busy-drag-free-rect s61: a
+                        // rectangle's corner dropped on a free upright, the upright where it was).
+                        let _ = data.sketch.drag(&[(DragHandle::Point(id), at)]);
                         data.sketch.add_constraint(ConstraintKind::Coincident { a: id, b: target }).is_ok()
                     };
                     if ok {
@@ -17021,6 +17035,33 @@ mod tests {
         let (a, b) = if a.y < b.y { (a, b) } else { (b, a) };
         let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
         assert!(a.distance(mm(25.0, -10.0)) < 1e-6 && b.distance(mm(25.0, 15.0)) < 1e-6, "{a:?} {b:?} {kinds:?}");
+    }
+
+    /// Live sk31-busy-drag-free-rect s61: a rectangle's corner dragged to 0.4 mm short of a free upright and released
+    /// lands on it, COINCIDENT; the upright stays where it was (ours moved both to meet between).
+    #[test]
+    fn a_corner_dropped_on_a_free_line_goes_onto_it_and_the_line_stays() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, mm(33.0, 10.0));
+        click(&mut ed, &mut d, mm(33.0, 24.0));
+        ed.cancel();
+        ed.set_tool(Tool::CornerRect);
+        click(&mut ed, &mut d, mm(22.0, 12.0));
+        click(&mut ed, &mut d, mm(30.0, 17.0));
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        let upright = d.sketch.entities().find(|e| e.kind() == EntityKind::Line && d.sketch.endpoints(e.id).is_some_and(|(a, _)| d.sketch.point(a).is_some_and(|p| (p.x - 33e-3).abs() < 1e-9))).map(|e| e.id).unwrap();
+        let corner = d.sketch.entities().find(|e| e.kind() == EntityKind::Point && d.sketch.point(e.id).is_some_and(|p| p.distance(mm(30.0, 17.0)) < 1e-9)).map(|e| e.id).unwrap();
+        let coincidents = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Coincident { .. })).count();
+        let before = coincidents(&d);
+        drag(&mut ed, &mut d, mm(30.0, 17.0), mm(32.6, 19.0));
+        let (a, b) = d.sketch.endpoints(upright).unwrap();
+        let (a, b) = (d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap());
+        let q = d.sketch.point(corner).unwrap();
+        assert_eq!(coincidents(&d), before + 1, "the corner on the upright");
+        assert!(a.distance(mm(33.0, 10.0)) < 1e-9 && b.distance(mm(33.0, 24.0)) < 1e-9, "the upright stays: {a:?} {b:?}");
+        assert!((q.x - 33e-3).abs() < 1e-9 && (q.y - 19e-3).abs() < 1e-6, "the corner on it: {q:?}");
     }
 }
 

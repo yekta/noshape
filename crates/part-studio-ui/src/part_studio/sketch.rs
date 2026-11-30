@@ -701,6 +701,32 @@ impl PartStudioView {
         }
     }
 
+    /// A drawing tool's snap onto model geometry uses it: a model edge's centre, the edge itself, a woken edge.
+    fn link_external_snaps(&mut self, cx: &mut Context<Self>) {
+        // A snap onto a circular model edge's centre uses the circle, the new point concentric with it.
+        if let Some(ExternalSnap::Centre { reference, .. }) = self.sketch.as_ref().filter(|s| s.tool.draws()).and_then(|s| s.external_snap.clone())
+            && let Some(id) = self.external_entity(&reference, false, true, cx)
+            && let Some(ed) = &mut self.sketch
+        {
+            ed.link_centre_snap(id);
+        }
+        // A snap onto a model edge links the new point to it.
+        if let Some(ExternalSnap::Edge { reference, .. }) = self.sketch.as_ref().filter(|s| s.tool.draws()).and_then(|s| s.external_snap.clone())
+            && let Some(id) = self.external_entity(&reference, false, true, cx)
+            && let Some(ed) = &mut self.sketch
+        {
+            ed.link_edge_snap(id);
+        }
+        // A perpendicular to a woken model edge uses the edge (live sketch-gaps 1c).
+        if let Some(r) = self.sketch.as_ref().filter(|s| s.tool.draws()).and_then(|s| s.needs_woken_edge().cloned())
+            && let Some(id) = self.external_entity(&r, false, true, cx)
+            && let Some(data) = self.sketch_data(cx)
+            && let Some(ed) = &mut self.sketch
+        {
+            ed.link_woken_edge(&data.sketch, id);
+        }
+    }
+
     /// Each piece a trim drag trims is an undo step of its own (live sk28-trim-drag-through-undo s40), not the gesture.
     fn checkpoint_trimmed_pieces(&mut self, cx: &mut Context<Self>) {
         let Some(ed) = &mut self.sketch else { return };
@@ -1861,28 +1887,7 @@ impl PartStudioView {
                         }
                     }
                 }
-                // A snap onto a circular model edge's centre uses the circle, the new point concentric with it.
-                if let Some(ExternalSnap::Centre { reference, .. }) = self.sketch.as_ref().filter(|s| s.tool.draws()).and_then(|s| s.external_snap.clone())
-                    && let Some(id) = self.external_entity(&reference, false, true, cx)
-                    && let Some(ed) = &mut self.sketch
-                {
-                    ed.link_centre_snap(id);
-                }
-                // A snap onto a model edge links the new point to it.
-                if let Some(ExternalSnap::Edge { reference, .. }) = self.sketch.as_ref().filter(|s| s.tool.draws()).and_then(|s| s.external_snap.clone())
-                    && let Some(id) = self.external_entity(&reference, false, true, cx)
-                    && let Some(ed) = &mut self.sketch
-                {
-                    ed.link_edge_snap(id);
-                }
-                // A perpendicular to a woken model edge uses the edge (live sketch-gaps 1c).
-                if let Some(r) = self.sketch.as_ref().filter(|s| s.tool.draws()).and_then(|s| s.needs_woken_edge().cloned())
-                    && let Some(id) = self.external_entity(&r, false, true, cx)
-                    && let Some(data) = self.sketch_data(cx)
-                    && let Some(ed) = &mut self.sketch
-                {
-                    ed.link_woken_edge(&data.sketch, id);
-                }
+                self.link_external_snaps(cx);
                 // A click in the canvas with a value box open drops the typed value and does what it does (live2 11-17
                 // value-box: mid-chain it places the next point, the segment keeping no dimension).
                 if self.ui_ref().is_some_and(|u| u.otf_input.is_some()) {
@@ -1933,6 +1938,15 @@ impl PartStudioView {
                     if changed {
                         self.checkpoint_trimmed_pieces(cx);
                     }
+                }
+                // A press-drawn line's end snaps onto model edges as a moved pointer's does (live sk31-busy-edge-hv s65).
+                if self.sketch.as_ref().is_some_and(|ed| ed.press_released_at(p))
+                    && !window.modifiers().shift
+                    && let Some(snap) = self.model_snap(p, self.viewport.read(cx))
+                    && let Some(ed) = &mut self.sketch
+                {
+                    ed.apply_external_snap(snap);
+                    self.refresh_scene(false, cx);
                 }
                 self.sync_sketch_dragging(cx);
                 if let Some(h) = self.sketch.as_ref().and_then(|ed| ed.xf_arrow_dragged()) {
@@ -1987,6 +2001,22 @@ impl PartStudioView {
                 let solve_later = self.sketch_solves_slowly(cx) && self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging());
                 if let Some(ed) = &mut self.sketch {
                     ed.solve_on_drop = !solve_later;
+                }
+                // A press-drag's release is its next click, model snaps included (live sk31-busy-edge-hv s65: the end on the
+                // face's edge, COINCIDENT).
+                if self.sketch.as_ref().is_some_and(|ed| ed.press_released_at(p)) {
+                    let (shift, alt) = (modifiers.shift, modifiers.alt);
+                    self.with_sketch(cx, |ed, data| ed.pointer_move(data, p, shift, alt));
+                    if !shift
+                        && let Some(snap) = self.model_snap(p, self.viewport.read(cx))
+                        && let Some(ed) = &mut self.sketch
+                    {
+                        ed.apply_external_snap(snap);
+                    }
+                    self.link_external_snaps(cx);
+                    if let Some(ed) = &mut self.sketch {
+                        ed.release_inferred = true;
+                    }
                 }
                 if let Some(out) = self.with_sketch(cx, |ed, data| ed.tool_up(data, p)) {
                     if solve_later {

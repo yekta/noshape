@@ -1842,6 +1842,9 @@ def compare(live, ours, whole_document=True):
     for s in steps:
         if s.get("step") in loading:
             continue
+        # A step live's recorder didn't read (batch 31's approach hovers, read at the hover they lead to): nothing to compare.
+        if "state" not in s:
+            continue
         # Live's page died before the read ("Error: page.evaluate: Target crashed", asm-cylindrical-limits): nothing read.
         if str((s.get("state") or {}).get("error") or "").startswith("Error: page.evaluate"):
             continue
