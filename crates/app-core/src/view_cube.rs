@@ -219,7 +219,7 @@ pub fn view_cube<V: 'static>(menu: AnyElement, hooks: CubeHooks<V>, viewport: DV
                 // Anything but the cube and its arrows is the graphics area's.
                 let Some(cell) = widget_hit(rot, local(e.position, o)) else { return };
                 cx.stop_propagation();
-                DRAGS.with_borrow_mut(|d| d.entry(id).or_default().press = Some((e.position, 0.0, cell, e.modifiers, std::time::Instant::now())));
+                DRAGS.with_borrow_mut(|d| d.entry(id).or_default().press = Some((e.position, 0.0, cell, e.modifiers, cx.background_executor().now())));
                 cx.notify();
             }),
         )
@@ -229,7 +229,7 @@ pub fn view_cube<V: 'static>(menu: AnyElement, hooks: CubeHooks<V>, viewport: DV
                 let press = DRAGS.with_borrow_mut(|d| d.entry(id).or_default().press.take());
                 if let Some((_, dist, cell, modifiers, at)) = press {
                     cx.stop_propagation();
-                    if dist <= CLICK_TOLERANCE && at.elapsed() < CLICK_HOLD {
+                    if dist <= CLICK_TOLERANCE && cx.background_executor().now().saturating_duration_since(at) < CLICK_HOLD {
                         act(this, cell, modifiers, cx);
                     }
                     cx.notify();
