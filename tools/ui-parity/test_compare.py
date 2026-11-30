@@ -75,6 +75,15 @@ a, b = {"list": dict(menu, highlighted=2)}, {"list": dict(sub)}
 run.select_submenu_unread(a, b)
 assert b["list"] == sub, b
 
+# Select other: the same rows in another order match when the first row is live's; another first row or set doesn't.
+live_rows = ["Face of Extrude 2", "Part 1", "Edge of Extrude 2", "Front plane"]
+for rows, same in [(["Face of Extrude 2", "Front plane", "Edge of Extrude 2", "Part 1"], True),
+                   (["Part 1", "Face of Extrude 2", "Edge of Extrude 2", "Front plane"], False),
+                   (["Face of Extrude 2", "Part 1", "Front plane"], False)]:
+    a, b = {"list": {"kind": "select-other", "rows": live_rows}}, {"list": {"kind": "select-other", "rows": rows}}
+    run.select_other_as_set(a, b)
+    assert (b["list"]["rows"] == live_rows) == same, (rows, b)
+
 # A timed step (liveTiming, no moves) is a jump; a step with its moves is not.
 import json, tempfile
 with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:

@@ -1082,6 +1082,18 @@ def select_submenu_unread(a, b):
         b["list"] = la
 
 
+def select_other_as_set(a, b):
+    """Select other's list compares as a set with live's first entry first: live's order of the rest varies at the
+    same pixel (sel27-other-key-boss and sel27-other-twice-cycles at the boss face, 1107,487; also -keeps-pick,
+    -rclick-overlap), its first entry doesn't (lead 11-30)."""
+    la, lb = (a or {}).get("list"), (b or {}).get("list")
+    if not (isinstance(la, dict) and isinstance(lb, dict) and la.get("kind") == lb.get("kind") == "select-other"):
+        return
+    ra, rb = la.get("rows") or [], lb.get("rows") or []
+    if ra and rb and ra[0] == rb[0] and sorted(ra) == sorted(rb):
+        lb["rows"] = ra
+
+
 def drawing_menu_hover(a, b):
     """A drawing panel's list (Graebert's "<control>_Menu"): live's recorder never reads its hovered row (32 of 32
     readings -1, drw-gtol-type-list s5 after a drag down its rows), so ours' isn't compared."""
@@ -2261,6 +2273,7 @@ def compare(live, ours, whole_document=True):
         click_placed_points(a, b, pixel)
         cloud_menu(a, b)
         select_submenu_unread(a, b)
+        select_other_as_set(a, b)
         drawing_menu_hover(a, b)
         menu_badges(a, b)
         d = first_difference(a, b)
