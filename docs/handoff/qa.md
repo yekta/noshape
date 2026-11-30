@@ -40,6 +40,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
     input over the bar (cov2 hover 178/152, click 83/87, rollback to B6 31; STEP hover 677/718, click 106/118; wheels 9-17):
     don't file those. psui's rest (10:0x): Loft open 22/92, close 22/79, rollback up 21/99, back 25/80 (live 560/1800, 60/1420, 690/940, 580/1660): batch 30 single inputs all done, none over the bar; the 02:00 run scores the drags/spins after_ms + earlyvalue/earlyok. rbback in gen-spd30 = rel_px [0, 400] (the Loft
     row is off view after the rollback; psui's rollback_to it failed).
+  - The scenario dir needs a starts.json ({}; gen-spd30 writes it): the first dry run died on it at 11:52 (out in dry-1).
   - Dry run (unit qa-spd30dry, bin/spd30-dry.sh, green 175bc6c4 binary on vibex9, display 512) -> speed/spd30/dry: check every
     step resolves and both finish under the 180 s watchdog; fix targets (Parts list rows shown? feature rows off view?).
   - Wheel timing: qa fc628c7ea7 (wheel timed from its last notch, interval_ms) QUEUED with e60bfe0b (#2 at 08:4x). The scored
@@ -49,6 +50,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
 - RUNNING / ARMED (score each when done, rows by owner; wake.sh lists them): qa-mf39 (39 + 69 + 71 rerun on vibex9; 69 DONE
   08:35: 85 steps, SAME as 11-25 (step 77 fails as before); 71 rerun 11:48 failed s14 again: the CELL's fault (bare {"field": ""}; psui bc72425089 made a Hole's unlabelled boxes
   field #n) -> hm2/wf/71 now index 0 (bak hm2/71-*.bak-1130), qa-mf71 (bin/mf71.sh) reruns it after MF39C-DONE; no row),
+  39c's first run (11:52) never started its app ('log.txt: No such file or directory' in ~/tmp/qa/out-mf-1129/39c-*, cause
+  unknown) -> qa-mf39d (bin/mf39d.sh) after MF71-DONE; if it repeats, look at vibex9 ~/tmp/qa pruning.
   qa-mf39c (39 with capped waits, after MF39-DONE); uip.lock queue on vibex9: dep16b, dep19, dep20, dep21, hole17, lv0774, ps289,
   skdim18, skdim18b, ver2 (rows via verify1129/rows2.json); armed on presence in green: qa-dep2324, qa-dep25, qa-dep26,
   qa-dep2728, qa-dep29 (tmp/dep29-files.txt blobs), qa-dep31 (sk31), qa-b30wait. Score uip suites with bin/uipsteps.py.
