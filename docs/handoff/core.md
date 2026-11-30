@@ -1,6 +1,19 @@
 # Core modelling (agent "core"): current state
-TOP (11-30 05:4x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
- 1 THICKEN-SINGULARITIES-SLOW TICKED 11-30 06:1x (release: 337-355 ms vs live ~350; 226dfdd8e3). NEXT: next open core P1/P2.
+TOP (11-30 06:5x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
+ 1 THICKEN-SINGULARITIES-SLOW TICKED 11-30 06:1x (release, 3 runs: Thicken 337-355 ms vs live ~350; doc 1.37-1.49 s vs
+   3.07; 226dfdd8e3; the solid still differs via LOFT-GUIDED-END-TANGENT). Landed 175bc6c40c.
+   IN FLIGHT: MANUALBLEND-BOUNDARY1 (P1). Re-measured on main: Boundary surface 1 still errors; first diff Sweep 2 -1.9 mm2
+   (0.023 %, upstream Loft 1/Plane 3 as the 11-24 note). Split 1 differs for real: (a) OCCT's cut on the loft's big piece
+   stops at the tube tool's seam (vertex (-59.85, 16.18, 14.88)): 5 edges, live 4; (b) sheet piece ORDER: live names each
+   sheet's small piece first (loft small S1, loft big S2, sweep small S3, sweep big S4), ours big first (no live capture
+   of the sheet rule; the solid rule in split.rs first_held can't decide a 1-face sheet).
+   WIP in core-sfa (uncommitted): split.rs: sheet pieces get k::join_target_seam_splits(piece, tool) (tangent mode)
+   when it drops edges; T1 features_b::a_sheet_split_by_a_tube_keeps_each_cut_one_edge (strip z=2x through an R10 tube:
+   3 pieces x 4 edges) PASSES with the fix. Running: core-sp2 (core-scratch/sp2.out, SP2DONE): T1 without the fix
+   (want FAIL), then manualblend parity with the fix (DIFFERING). NEXT: read sp2; if the T1 fails without the fix,
+   run model features_b + split T1s, A/B corpus (Split-using docs), land; then (b) ask live for a sheet split-order
+   capture (REQUESTS) before changing the order. Probe tools: vibex9 ~/tmp/core/mb (cli, save/ 600), lib/parts2.py,
+   lib/verts.py; parity-derived: never in the repo.
  2 HALTER #29 PARKED as P2 IMPELLER-HALTER-F29-MITRE (lead 11-30 04:1x: ~2 h cap; TICKETS has the findings): extended
    rolling-ball loft with >= 24 sections + walls at all 3 junctions fuses: 49 faces (live 39), +2.57 mm3 (live +2.48).
    Left: rounds 59/55 poke 0.24 mm out through plane x 0 at their free end (6 faces), exposed walls at +-0.279 (4).
