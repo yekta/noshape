@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-11-30 08:5x)
+# QA handoff (agent qa; current state only, updated 2026-11-30 12:10)
 
 qa tests releases and greens against the last release and live, times speed, files tickets in docs/TICKETS.md, and never
 edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISIONS.md (read first). History (all before
@@ -23,10 +23,12 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
 - CUT TIMERS: qa-cut-1545 / -0345 = cut-auto.sh check (newest 3-platform green, pick in compat/cut-pick); qa-cut-1650 / -0450 =
   verdict (cut-verdict.sh; falls back to the pick when the newest green has no check). Log compat/cut-auto.log. Last: GO 04:55
   on c386948008 vs v0.4.76. Expected compat alerts in compat/accepted.txt (c2-impeller-loft f43 pair, lead 11-30 06:0x).
-- HAND DRILL (bool P0 ASM-HAND-DRILL-UNIFY-CONNECTORS): bool's Split fix re-queued as 8109f52e. qa-drillrs
-  (bin/drillrescore.sh, log tmp/drillrescore.log, DRILLRESCORE-DONE) waits for a green holding its subject ("bool: Split merges
-  the cut with the part's face on its plane only into a valid solid"), then hand drill + isaac-ball alone on vibex8 (worktree
-  qa-bisect, ~/qa-asmbisect/step-one.sh). 67/67 -> verify the row.
+- HAND DRILL (bool P0 ASM-HAND-DRILL-UNIFY-CONNECTORS): bool's Split fix is on main as 2fa6ed43a9 (in green 781893ec90). qa-drillrs
+  (debug ops build, vibex8) 12:06: hand drill 42/67 mates (Balls 1-6 / Pin slot / Cylindrical 1-6 lose connectors, 9 Part Studio
+  Fillet/Chamfer/Extrude errors), NOT bool's 67/67 (bool measures RELEASE on vibex9). Same harness gave 67/67 at the bisect's good
+  commits. Lead told 12:08. qa-drillrel (bin/drillrel.sh, vibex8 step-one-rel.sh, log tmp/drillrel.log, DRILLREL-DONE) reruns it on a
+  release build of 781893ec90: 67 = debug/release split (row to bool), 42 = fix doesn't hold (row to bool). Then rm vibex8 qa-bisect
+  target/release (target dirs < 20 GB).
 - ISAAC BALL 9: broke at bool f06939ddf6; bool sends the fix sha -> rescore asm-isaac-ball on it (same step-one.sh;
   11-27 126/129, now 125/129).
 - BATCH 30 (live docs/parity/speed-live-1130.json, copy tmp/speed-live-1130.json; psui times the UI side: read its findings
@@ -43,7 +45,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   - The scenario dir needs a starts.json ({}; gen-spd30 writes it): the first dry run died on it at 11:52 (out in dry-1).
   - Dry run (unit qa-spd30dry, bin/spd30-dry.sh, green 175bc6c4 binary on vibex9, display 512) -> speed/spd30/dry: check every
     step resolves and both finish under the 180 s watchdog; fix targets (Parts list rows shown? feature rows off view?).
-  - LAND FAILED (lead 11:5x): at 11:02 the land queue failed f15b7af4 and aff6da9b (rebase conflict in crates/app/src/ui_script.rs
+  - LAND FAILED (lead 11:5x; unit qa-wait07148 exits when 07148c8797 is on main, the watcher wakes on it): at 11:02 the land queue failed f15b7af4 and aff6da9b (rebase conflict in crates/app/src/ui_script.rs
     with psui's 07148c87, the `drawn` timing). Once 07148c87 is on main: rebase the wheel fix (fc628c7ea7: wheel timed from its
     last notch, interval_ms) onto it, resolve ui_script.rs keeping both (the fix is kept on local branch qa-wheel-1130 = 3cd5000738; handoffs landed without it), clippy, land.sh again. The batch 30 scored run needs the
     wheel fix on main (and in a release build).
