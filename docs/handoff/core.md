@@ -1,36 +1,32 @@
 # Core modelling (agent "core"): current state
-TOP (11-29 23:4x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
- 1 HAND-DRILL P0 (lead 22:5x; cause routed to bool: qa's bisect ccf1a1ed4d good, fd7f64569e bad -> f06939ddf6 or
-   fd7f64569e). Mine (6b61012db4, ccbc496800) are after the first bad 70464cfa7c. Main bff427f286: 57/67 mates
-   (Pin slot 1-5, Cylindrical 1-5); differences e53bba F3/F1/E6/E4/Ch1, 9fbc05 F1, 0d1e01 Ch1, 7ed710 F1 + Sweep 2 /
-   Extrude 8/9/10 Info "tools and targets do not intersect" (I first told the lead 7ed710 matched: corrected).
-   RUNNING in worktree core-hl (vibex9, .asm.sh <tag>; TMPDBG_FEATCOUNT print added by core-scratch/featcount.py:
-   "FEATCOUNT id name status msg [(f,e,v) per solid]"; saved docs ~/tmp/core/asm/save-<tag>, logs ~/tmp/core/asm/<tag>.log,
-   mode 700/600): unit core-asmg (8c1284bce, out core-scratch/asm-good.out), then chain core-asmchain
-   (core-scratch/asmchain.sh: main2 = origin/main, rev = main with 6b61012db4+ccbc496800 reverted; outs asm-main2.out,
-   asm-rev.out, CHAINDONE in asmchain.out). Then: diff FEATCOUNT good vs main2 for the failing fillets/chamfers (body
-   counts before each) -> send straight to bool (lead's order); main2 vs rev = whether mine change 7ed710's body -> lead.
-   After: rm core-hl worktree (+ vibex9 ~/agents/core-hl, ~/tmp/core/asm).
- 2 FILLET 3 FIXED, land pending: commit db598ccac5 in core-uip3 (detached, rebased on bff427f286): kernel
-   k::mark_kept_ends (ffi mark_kept_edges gains `edge`), merge_planar's line join honours kept ends (boolean.cpp
-   ~1220), blend_section marks the ends of edges between two of the run-on tool's Generated faces; T1
-   blend::kept_ends_hold_a_vertex_through_a_unify (fails without). Impeller 29/48 (was 27; first diff now f29).
-   Kernel tests vibex9 633/0 (worktree core-f3m). Suite A/B RUNNING unit core-f3ab (core-scratch/f3ab.sh: f3base then
-   f3fix; vibex9 ~/tmp/core/full-f3{base,fix}.sum; F3ABDONE in core-scratch/f3ab.out); diff normalised (custom
-   hashes, "reopened and regenerated" tails). Clean -> land.sh from core-uip3 (git diff --name-only origin/main |
-   xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2), handoff, tell lead. Dropped: merge_on_surfaces change
-   (core-scratch/mg-dropped.patch).
- 3 HALTER #29 (after 1): f29 fails "Failed to fillet selections."; probe worktree core-f3m (TMPDBG prints in detail.rs
-   fillet_in + blend_section junction/tangency; .hl<N>.sh -> vibex9 ~/tmp/core/hl/hl<N>.txt). Our tip now x 0.085
-   (live 0.097; blend's 1.502 note stale). OCCT crashes (signal 11); fb2 cliff "no cliff fillet fits"; fb4 rolling
-   balls decline concave; fb5 concave balls: edge 59's loft invalid ("tool inside out"). CAUSE: junction() takes
-   tangency_ball where the two non-common faces meet at 70 deg (dot 0.342 / 0.371; its doc's tangency precondition
-   unchecked) and the edge order differs by side: -y ball (7,-1.372,-42.429), +y (5.684,2.562,-43.900); centre
-   junction off the mirror plane (y +1.12). WIP in core-f3m: tangency_ball None unless the faces are tangent at q; new
-   three_face_ball (Newton on the 3 supports) at such junctions, each asking edge its own feet (junction gains
-   `asker`). Probe RUNNING unit core-hl5 (core-scratch/hl5.out, HL5DONE): want mirror-symmetric junction balls and
-   f29 built (live 39/107/69). blend's WIP blend-halter3 (old main, 16 conflicts) NOT ported; reference only.
- Cleanups: vibex9 ~/tmp/core/imp4, ~/tmp/core/f3, full-imerge.*, full-isqc.*; core-f3m after Halter.
+TOP (11-30 01:5x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
+ 1 HALTER #29 (c2-impeller-loft f29 "Fillet Stevenrohr zum Halter"; live 39/111/73, vol +2.48 mm3 over f28): NEXT.
+   Probe worktree core-f3m (vibex9; scripts .hl<N>.sh -> vibex9 ~/tmp/core/hl/hl<N>.txt, mode 600; all TMPDBG code
+   in detail.rs + blend_section.rs + kernel tests/blend.rs tmpdbg_fuse MUST be stripped before commit).
+   Chain [59,60,56,55], concave R2: 59 [15,30], 60 [15,29], 56 [14,29], 55 [14,28]; 29 = plane x 5; 14/15 = Fillet 3's
+   faces meeting at a CONVEX ridge y 0 (z -43.902). Done in WIP: tangency_ball None unless faces tangent at q;
+   three_face_ball (Newton on the 3 supports) at 70-degree junctions -> symmetric balls; live HAS a vertex at our ball's
+   foot (7,+-0.634,-44.544) and the centre foot (5,0,-41.68). Each edge ends on its own feet -> 2 gaps at the centre
+   ("rounds' Booleans left the part open"). mitre_at(): such ends -> free ends, stations extended linearly past the
+   vertex by TMPDBG_PAST*r (0.3: no solid; 0.7: open; 1.2: Boolean fails; scratch fuse of the 0.7 dump is 1 valid
+   solid but 65 faces vs live's 39 -> extensions stand out). Live's edges: centre rounds meet in the y 0 plane
+   ((5,0,-41.68)->(7,0,-43.90)); at the +-0.279 junctions along a curved edge (union-like, off the plane by 0.75 mm).
+   RULE being probed (hl10, unit core-hl10, core-scratch/hl10.out, HL10DONE; P 0.7 and 1.2): at a mitred end whose
+   two other faces meet CONVEX (is_convex probe at q + nc*0.05r), trim each round by trim_by_walls with the plane
+   through q, normal nb-na (keeps its own face's side); concave ends keep the union. Read hl10: want f29 built,
+   39 faces. Then: decide extension length (no env), T1 (synthetic: two concave rounds meeting at a convex ridge),
+   suite A/B, land. Live f28->f29 face diff: vibex9 ~/parity/models/c2-impeller-loft/live.jsonl rows 28/29.
+ 2 FILLET 3 QUEUED df641a1b (11-30 00:4x; land-f3.log EXIT 0): kernel k::mark_kept_ends + merge_planar honours kept
+   ends + blend_section marks run-on tool edge ends; T1 blend::kept_ends_hold_a_vertex_through_a_unify. Suite A/B
+   clean (only impeller 27->29/48; 2263->2265). After land: rm core-uip3 worktree + vibex9 ~/agents/core-uip3,
+   ~/tmp/core/full-f3{base,fix}.sum.
+ 3 WRAP-SURFACE-PER-PIECE from skasm (lead 11-30 01:5x): in my queue after Halter; details from skasm/lead (no TICKETS
+   row found yet).
+ HAND DRILL DONE for me: my 6b61012db4+ccbc496800 reverted -> still 57/67; bool traced it to its 1f997fb0ec (invalid
+   merged chuck lets 7ed710 Chamfer 1 build a sliver) with a 67/67 fix candidate. HOLD any 7ed710 change until bool
+   confirms. FEATCOUNT logs core-scratch/fc-{good,main2}.log (600; delete once bool lands). core-hl removed.
+ Cleanups: vibex9 ~/tmp/core/imp4, ~/tmp/core/f3, full-imerge.*, full-isqc.*, ~/tmp/core/hl (after Halter);
+   core-f3m after Halter.
 NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
  2 Loft LANDED (1fed70d890): rm core-lmt + vibex7 dirs. Residual LOFT-DIRECTION-MIDSIDE (TICKETS).
  3 manualblend 48f801aacc (core-vlv) QUEUED 08:3x (land-vlv.log EXIT 0; first try fetch race). Valve speed + FL-EDIT
