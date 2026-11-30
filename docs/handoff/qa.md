@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-11-30 12:10)
+# QA handoff (agent qa; current state only, updated 2026-11-30 12:55)
 
 qa tests releases and greens against the last release and live, times speed, files tickets in docs/TICKETS.md, and never
 edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISIONS.md (read first). History (all before
@@ -23,12 +23,10 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
 - CUT TIMERS: qa-cut-1545 / -0345 = cut-auto.sh check (newest 3-platform green, pick in compat/cut-pick); qa-cut-1650 / -0450 =
   verdict (cut-verdict.sh; falls back to the pick when the newest green has no check). Log compat/cut-auto.log. Last: GO 04:55
   on c386948008 vs v0.4.76. Expected compat alerts in compat/accepted.txt (c2-impeller-loft f43 pair, lead 11-30 06:0x).
-- HAND DRILL (bool P0 ASM-HAND-DRILL-UNIFY-CONNECTORS): bool's Split fix is on main as 2fa6ed43a9 (in green 781893ec90). qa-drillrs
-  (debug ops build, vibex8) 12:06: hand drill 42/67 mates (Balls 1-6 / Pin slot / Cylindrical 1-6 lose connectors, 9 Part Studio
-  Fillet/Chamfer/Extrude errors), NOT bool's 67/67 (bool measures RELEASE on vibex9). Same harness gave 67/67 at the bisect's good
-  commits. Lead told 12:08. qa-drillrel (bin/drillrel.sh, vibex8 step-one-rel.sh, log tmp/drillrel.log, DRILLREL-DONE) reruns it on a
-  release build of 781893ec90: 67 = debug/release split (row to bool), 42 = fix doesn't hold (row to bool). Then rm vibex8 qa-bisect
-  target/release (target dirs < 20 GB).
+- HAND DRILL: DONE 12:50. Release ops build of 781893ec90 (has bool's 2fa6ed43a9) 67/67 -> ASM-HAND-DRILL-UNIFY-CONNECTORS [x]
+  (3c171ec1b9). Debug build of the same commit 42/67 (+9 Part Studio fillet/chamfer errors): P1 ASM-HAND-DRILL-DEBUG-BUILD (bool),
+  bool + lead told. Rescore when bool names a fix: bin/drillrescore.sh pattern (debug, vibex8 step-one.sh) + bin/drillrel.sh <sha>
+  (release, step-one-rel.sh; rm vibex8 ~/agents/qa-bisect/target/release after: 8.8 GB).
 - ISAAC BALL 9: broke at bool f06939ddf6; bool sends the fix sha -> rescore asm-isaac-ball on it (same step-one.sh;
   11-27 126/129, now 125/129).
 - BATCH 30 (live docs/parity/speed-live-1130.json, copy tmp/speed-live-1130.json; psui times the UI side: read its findings
