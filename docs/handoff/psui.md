@@ -51,14 +51,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
   select_other_as_set; live's order varies at one pixel: other-key-boss vs other-twice-cycles). Left after it (s27):
   other-keeps-pick first row (ours Edge of Extrude 1 at the edge pixel, live Face of Extrude 1: a depth tie), and
   other-rclick-overlap set (live 11 rows: +2 Edge of Extrude 2, a 3rd Face of Extrude 2; ours 8). Look after the re-replay.
-- RUNNING batch 29 replay (lead 02:3x: batch 29 = my area now, before batch 27 polish): vibex9 resp/s29r.sh ->
-  resp/s29r.log (S29-DONE), scenarios+live copied from live's uncommitted files in
-  /root/.local/share/motile/worktrees/noshape/776dfea9/tests/ui-parity/*29-* to vibex9 ~/tmp/psui/s29src (+starts.json;
-  first try failed without it), out ~/tmp/psui/s29, binary 00:14. Behaviours.md line 50885 "Depth batch 29": S/M/L config
-  table, Configure (column "Extrude 1 › Depth", "#width › Value", "Extrude 2 › Unsuppressed"), row-only errors, Variable
-  table, "#" autocomplete in sketch dims, Variable Studio (row menu Delete/Move up/Move down, "(#count) mm" in a length
-  field: ours canonicalises "(#n) mm" to "#n mm", units tests.rs:468 — check), assembly Change configuration… dialog.
-  Fix each diff, T1 each, small lands. Replay cfg29 again once live's f1cd3fd9 (retakes + batch 29) lands.
+- QUEUED 675c7963 (lead P0 03:1x): Windows CI nav matrix "a triangle click turns as its arrow key": the view cube timed
+  a click's hold on the wall clock (490 ms); now the executor's clock (view_cube.rs). Carries 9c4f6b0d + 380b9922.
+- Batch 29 replay (03:2x, binary 00:14; vibex9 ~/tmp/psui/s29, scenarios copied from live's uncommitted f1cd3fd9): 6/17,
+  562/700. Fixed (landing 04:0x): Variable table follows the open dialog's draft (var29-variable-table-edit s34;
+  variable_table::with_draft, PartStudioView::variable_rows); the panel's shown row reads as typed (5 cfg29 takes s7).
+  Left: 3 fillet takes need "remembered" radius (cfg29-suppress-breaks-fillet 4 mm, err29-var-fillet-too-big and
+  var29-expr-depth-fillet-edit 2 mm) once f1cd3fd9 is on main; cfg29-asm-change-configuration (our start names the
+  assembly TAB "start config-blocks asm", live clicks "Assembly 1") and cfg29-suppress-sml (timed pick leaves live's
+  dropdown open two reads): both asked in live REQUESTS 03:45. Replay cfg29 again after f1cd3fd9 lands.
 - AFTER live's f1cd3fd9 lands: rescore asm26 (3 hinge drags) and hist25 (7 UI-picked starts).
 - OPEN hist25 branch-edit-merge s41 (✗ under the merge notice): rerun with NOSHAPE_UI_SHOTS.
 
