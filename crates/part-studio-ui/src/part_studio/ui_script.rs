@@ -500,7 +500,7 @@ impl PartStudioView {
         let ed = self.sketch.as_ref()?;
         let data = self.sketch_data(cx)?;
         let units = self.doc.read(cx).session.doc.settings.units;
-        let all = self.sketch_mixed_readout(cx).unwrap_or_else(|| ed.selection_readout(&data, &units));
+        let all = self.sketch_mixed_readout(cx).or_else(|| self.sketch_text_readout(cx)).unwrap_or_else(|| ed.selection_readout(&data, &units));
         let split = |t: String| t.rsplit_once(' ').map(|(v, u)| (v.to_string(), u.to_string())).unwrap_or((t, String::new()));
         if all.len() > 1 {
             let readout: Vec<Value> = all.into_iter().map(|(name, text)| { let (value, units) = split(text); json!({ "name": name, "value": value, "units": units }) }).collect();

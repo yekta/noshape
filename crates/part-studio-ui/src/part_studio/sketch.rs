@@ -4839,6 +4839,21 @@ impl PartStudioView {
         self.ui.sketch_mixed_measure.as_ref().filter(|(k, _)| *k == key).map(|(_, rows)| rows.clone())
     }
 
+    /// A selected text measures as its letters' area (live text23-hover-select s24: "Area 46.430 mm2").
+    pub(super) fn sketch_text_readout(&self, cx: &App) -> Option<Vec<(String, String)>> {
+        let ed = self.sketch.as_ref()?;
+        let data = self.sketch_data(cx)?;
+        let picks = ed.readout_entities();
+        let t = data.text_of_entity(*picks.first()?)?;
+        if picks.iter().any(|e| data.text_of_entity(*e) != Some(t)) {
+            return None;
+        }
+        let shown = self.display.sketches.iter().find(|s| s.feature == ed.feature)?;
+        let of_text = |key: &[u32]| key.len() > 1 && key[1..].iter().all(|k| data.text_of_entity(noshape_sketch::EntityId(k >> 1)) == Some(t));
+        let area: f64 = shown.regions.iter().filter(|r| !r.imprinted && of_text(&r.key)).map(|r| r.area.abs()).sum();
+        (area > 0.0).then(|| vec![("Area".to_string(), self.measure_fmt(Quantity::new(area, Dim { length: 2, angle: 0 }), cx))])
+    }
+
     fn mixed_text(&self, m: &noshape_model::regen::measure::Measurement, cx: &App) -> String {
         use noshape_model::regen::measure::Measurement as M;
         let l = |x: f64| self.measure_fmt(Quantity::new(x, Dim::LENGTH), cx);
@@ -5015,7 +5030,7 @@ impl PartStudioView {
         // ---- one-line measurement of the selection, left of the evaluation
         // tools at the bottom right (live: `Length: 1.003 in`, monospace value)
         // (the one element so far that doesn't follow the camera)
-        let readout = self.sketch_mixed_readout(cx).unwrap_or_else(|| ed.selection_readout(&data, &units));
+        let readout = self.sketch_mixed_readout(cx).or_else(|| self.sketch_text_readout(cx)).unwrap_or_else(|| ed.selection_readout(&data, &units));
         let fixed = usize::from(!readout.is_empty());
         if !readout.is_empty() {
             // Live psui/sketch-readouts: a circle or an arc alone leads with its tool's icon; the value as the model's
