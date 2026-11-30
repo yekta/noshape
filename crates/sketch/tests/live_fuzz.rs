@@ -2136,6 +2136,16 @@ fn batch_size(n: usize) -> usize {
     if n >= 3 { 40 } else { 20 }
 }
 
+/// Equal JSON, numbers within 1e-12 (m): each OS's libm rounds the generator's trigonometry differently in the last digit.
+fn same_within(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => (x.as_f64().unwrap_or(f64::NAN) - y.as_f64().unwrap_or(f64::NAN)).abs() <= 1e-12,
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(x, y)| same_within(x, y)),
+        (Value::Object(x), Value::Object(y)) => x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| same_within(v, w))),
+        _ => a == b,
+    }
+}
+
 /// Batch `n` (20 seeds from `first`): written when LIVE_FUZZ_WRITE is set,
 /// else checked unchanged.
 fn check_batch(n: usize, first: u64, rich: bool) {
@@ -2160,7 +2170,7 @@ fn check_batch(n: usize, first: u64, rich: bool) {
         o
     };
     for (x, y) in b["cases"].as_array().unwrap().iter().zip(stored["cases"].as_array().unwrap()) {
-        assert_eq!(sent(x), sent(y), "{}: the generator changed", x["case"]);
+        assert!(same_within(&sent(x), &sent(y)), "{}: the generator changed", x["case"]);
     }
     let count = b["cases"].as_array().unwrap().len();
     let solved = b["cases"].as_array().unwrap().iter().filter(|c| c["ours"]["status"] == "solved").count();
