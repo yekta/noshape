@@ -820,6 +820,8 @@ pub struct SketchEditor {
     /// A paste follows the pointer (live feel round 2 R6): where the pointer last moved the copy to; the next click
     /// places it and leaves the tool.
     pub paste_follow: Option<DVec2>,
+    /// The last paste's entities: while exactly they are selected the readout is their total length (live sk39-paste-*).
+    pasted: Vec<EntityId>,
     pub xf_offset: DVec2,
     pub xf_angle: f64,
     pub xf_scale: f64,
@@ -1681,6 +1683,7 @@ impl SketchEditor {
             pattern_center: DVec2::ZERO,
             xf_center_pinned: false,
             paste_follow: None,
+            pasted: Vec::new(),
             xf_offset: DVec2::ZERO,
             xf_angle: 0.0,
             xf_scale: 1.0,
@@ -4739,6 +4742,10 @@ impl SketchEditor {
         let len = |v: f64| format!("{} {}", noshape_units::to_fixed(v / units.si_factor(Dim::LENGTH), units.length_precision), units.length.symbol());
         let one = |label: &str, text: String| vec![(label.to_string(), text)];
         let sel: Vec<EntityId> = self.readout_entities().into_iter().filter(|e| sk.entity(*e).is_some()).collect();
+        // Live sk39-paste-free-rect s34: a pasted rectangle reads "Length 100.233", its four sides' total.
+        if sel.len() > 1 && sel == self.pasted {
+            return one("Length", len(sel.iter().filter_map(|e| sk.curve(*e)).map(|c| c.length()).sum()));
+        }
         match sel.as_slice() {
             [e] => {
                 if let Some(p) = sk.point(*e) {
@@ -6874,7 +6881,8 @@ impl SketchEditor {
         if self.tool != Tool::Transform {
             self.set_tool(Tool::Transform);
         }
-        self.selection = pasted;
+        self.selection = pasted.clone();
+        self.pasted = pasted;
         // The Transform triad on the copy (qa: it stayed on the original).
         self.follow_transform_selection(&data.sketch);
         self.paste_follow = self.cursor.filter(|_| !b.is_empty());
@@ -16667,6 +16675,11 @@ mod tests {
         assert!((b.center() - v(0.1, 0.05)).length() < 1e-9, "bbox centre on the pointer: {:?}", b.center());
         assert_eq!((ed.selection.len(), ed.tool, d.sketch.constraints().count()), (4, Tool::Transform, 2 * before), "(selected, tool, constraints doubled)");
         assert!((ed.pattern_center - v(0.08, 0.035)).length() < 1e-9, "the triad on the copy's lowest-left corner: {}", ed.pattern_center);
+        // Live sk39-paste-free-rect s34: the pasted sides' total length; the originals picked by hand read nothing.
+        let readout = |ed: &SketchEditor, d: &SketchData| ed.selection_readout(d, &UnitPrefs::default());
+        assert_eq!(readout(&ed, &d), vec![("Length".to_string(), "140.000 mm".to_string())]);
+        ed.selection = r.curves.clone();
+        assert!(readout(&ed, &d).is_empty(), "{:?}", readout(&ed, &d));
         // Live sk39-paste-dimensioned-line s51: a dimensioned line's copy keeps its dimension's expression ("30 mm").
         let (mut ed, mut d) = editor(Tool::Select);
         let l = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
