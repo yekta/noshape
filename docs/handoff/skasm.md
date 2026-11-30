@@ -11,12 +11,16 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
   restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
-- sk28 part 1 (vibex9, uip-sk28p1, copies /root/skasm-scratch/sk28): 6/13, 400/474. To fix (after the P0):
-  four-corners s21 (a click while the fillet value box is focused only blurs it, nothing selected; next click selects;
-  sketch.rs ~1720 click path), line-circle s21 (2nd pick on a circle not touching the line clears the selection, no
-  fillet), crossing-lines s20 (two crossing lines' arms: sel 2, fillet the quadrant, ours sel 0), chamfer-corner s23
-  (first Escape keeps the box focused; then a drag of the side selects it), chamfer-two-lines s24, chamfer-value-box s22,
-  circular-pattern-drag-after s27 (not looked at). sk28 part 2 RUNNING vibex9 (log sk28p2.log). t23x waits on vibex8.
+- sk28 part 1 (6/13, 400/474): fixes UNCOMMITTED in the worktree (04:1x), tests green on vibex8 except one to rerun:
+  four-corners s21: dim box margin 229x57 (sketch.rs dim-box-margin + leave_dim_box), test a_click_on_the_dimension_boxs_margin;
+  chamfer typed-drag s23: Escape on a chamfer's first box -> second (dim_box_escape, scene has_next_value_box);
+  line-circle s21: two picked curves that can't fillet clear the selection (scene corner_click);
+  chamfer-two-lines s24: chamfer_picked drops the sharp point (sketch tools.rs); chamfer-value-box s22: chamfer leg
+  edit moves its far end (solver dimension_edit_options); circular-pattern-drag s27: drag_weights holds pattern centres.
+  NEXT: rerun sketch `--test all tools::a_circular` (test now uses circular_pattern_linked_groups), then commit + land,
+  replay sk28 part 1 (crossing-lines s20 didn't reproduce in a UI test: check the replay). Scripts: skasm-scratch/bin/sk28t.sh,
+  sk28t2.sh. sk28 part 2 still waiting for a vibex9 slot (bq7xkam1a, /root/tmp/skasm/sk28p2.log).
+- t23x: font-orbitron match; box-select s22 sel live 2/ours 1; hover-select s24 measure readout 46.43 vs 232.695: open.
 - 11-29 17:5x QUEUED cb8ef5b6 (land14, ~/tmp/skasm/land14.log; one commit rebased onto main: the 5 older branch commits were already on main): batch 22 Use fixes + mated-frame default turn + spline-end test (expects X (-1,-1), our frame was right). Mac: asm 183/0, ps-ui 582/0, ops 526/0, scene ok. The 62 used22 take files moved to /root/skasm-scratch/used22-takes/ (list.txt; put back when 147a6fd4 is on main).
 - land15 (after land14): line-from-used-end: a line drawn from a used curve's end shares its point; ui_script counts that shared point as live's COINCIDENT (T1 a_line_from_a_used_end_along_a_model_edge_ends_on_it; the edge end's link was always there). Mac tb70: ps-ui 583/0, clippy clean. Next: replay batch 22 again once 147a6fd4 is on main (put the 62 takes back), then "A constraint has missing references." (delete-failed + unsuppress).
 - land16: used22-delete-failed: a used curve deleted while its model geometry is missing is kept in SketchData.dropped_refs (ops sketch_use::delete_selection, app + op); regen then says "A constraint has missing references." once nothing is missing (T1 a_used_line_deleted_while_failed_leaves_the_sketch_in_error). Open: live's ✓ kept the errored sketch open in delete-failed/hover-failed but closed it in box-failed/break-open (recorder? check on replay).
