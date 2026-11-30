@@ -32,7 +32,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-30 02:0x (start here)
+## STATE 11-30 02:56 (start here)
+- NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh (scripts resp/ps2*.sh; grep -v
+  "noshape-kernel@" before filtering).
+- QUEUED 5bfcdd19 (carries d25b5374): hist25 part 2, batch 26, asm26 rows. Not on main at 02:5x.
+  WHEN d25b5374 LANDS (lead 02:4x): replay ~5 old-recorder mate takes (recorded before live's page-read switch) to
+  confirm their REST transforms still match, plus asm26-fastened-infer-face / -hole (should pass with it). skasm dropped
+  its overlapping change for mine.
+- QUEUED 9c4f6b0d (03:00, resp/land271.log; was f4a6a1c85d): batch 27 fixes. Esc cancels a held box
+  (Viewport::cancel_box + Part Studio capture Cancel); a double-clicked face lights its feature+sketch only when the
+  feature has a source sketch (fillet face: nothing); ui_script: a menu row whose live step was timed (liveTiming, no
+  moves: run.py live_jumps -> NOSHAPE_UI_LIVE_JUMP) is reached in one move (3 moves crossed the main menu and closed
+  Select ▸); "mods": "ctrl" now sets control; run.py select_submenu_unread (live's 11-29 recorder reads Select ▸ open as
+  its menu with Select highlighted); live_pointer_from uses liveTiming.at; the 6 sel27 Fillet scenarios carry
+  remembered fillet radius 4 mm. T1s esc_while_a_box_is_held_cancels_it, a_fillet_face_double_clicked_lights_no_row
+  (+ test_compare.py rules). Not yet replayed: rebuild + replay sel27 (resp/s27r.sh; s27 baseline 11/31, 211/394).
+- OPEN sel27 Select other order (other-twice-cycles, other-keeps-pick, other-key-boss, other-rclick-overlap): live's two
+  takes at the SAME pixel (boss-block face [10,-4,15], at 1107,487) list different orders -> live unstable; tell the lead
+  (decision: compare as a set / retake?). ours: interaction::entities_along_ray + planes, part row after its nearest face
+  (behaviors.rs start_select_other).
+- RUNNING batch 29 replay (lead 02:3x: batch 29 = my area now, before batch 27 polish): vibex9 resp/s29r.sh ->
+  resp/s29r.log (S29-DONE), scenarios+live copied from live's uncommitted files in
+  /root/.local/share/motile/worktrees/noshape/776dfea9/tests/ui-parity/*29-* to vibex9 ~/tmp/psui/s29src (+starts.json;
+  first try failed without it), out ~/tmp/psui/s29, binary 00:14. Behaviours.md line 50885 "Depth batch 29": S/M/L config
+  table, Configure (column "Extrude 1 › Depth", "#width › Value", "Extrude 2 › Unsuppressed"), row-only errors, Variable
+  table, "#" autocomplete in sketch dims, Variable Studio (row menu Delete/Move up/Move down, "(#count) mm" in a length
+  field: ours canonicalises "(#n) mm" to "#n mm", units tests.rs:468 — check), assembly Change configuration… dialog.
+  Fix each diff, T1 each, small lands. Replay cfg29 again once live's f1cd3fd9 (retakes + batch 29) lands.
+- AFTER live's f1cd3fd9 lands: rescore asm26 (3 hinge drags) and hist25 (7 UI-picked starts).
+- OPEN hist25 branch-edit-merge s41 (✗ under the merge notice): rerun with NOSHAPE_UI_SHOTS.
+
+## STATE 11-30 02:0x (older)
 - NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh (scripts resp/ps22*.sh; grep -v
   "noshape-kernel@" before filtering, C++ warnings fill the log).
 - QUEUED 5bfcdd19 (7 commits, carries d25b5374): hist25 part 2, batch 26 (Group menu, preview read as drawn via run.py
@@ -191,24 +221,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   - open: delete-horizontal-glyph (px click (1361,543) misses our glyph: rerun with shots and find ours); matrix-circle-circle
     (live's box shows 25.05823 centre distance while the dimension is 32.768: likely a live defect → ask the lead).
 - Then batch 19 (feat19-*, 48 takes, behaviours "Depth batch 19") is psui's.
-
-## STATE 11-29 06:1x (older)
-- Branch rebased 06:0x onto origin/main a4110b479e (batch 18 on main); the queued 1ecf4bb9/a6dfbde5/10141891 work is in it, not yet
-  on main. Unqueued on top: 02e690badd TICKETS dedupe (dropped 5 open copies left beside newer rows: EXTRUDE-PRESELECTED-SKETCH-FILLS-HOLE,
-  SKETCH-DRAG-FILLS-HOVER, PS-PARTS-ROW-TOOLTIP-PITCH, IMP-FACE-APPEARANCE-ROWS, ERR-MISSING-SELECTION; the P0
-  FEEL-DIM-SELECTED-REF-LINE-YELLOW row marked "to verify by qa's wf32v step 42") and 41708df123 ASM-MASS-PROPERTIES-BUTTON
-  (assembly bottom-right buttons wrapped in crate::ui::with_tip, so "button:Mass properties" resolves; ui.mass_state = the
-  dialog as live's recorder reads it, 21 fields, in other_dialogs; no-material bubble -> page message via AsmMassUi.warning_shown;
-  its Instances field not the focus). Mac ps170 green (clippy, assembly-ui `mass` 3/3). vibe2 replay mass2: dialog matched,
-  only message/focus differed (both fixed after). Untick ASM-MASS-PROPERTIES-BUTTON once b18 shows the scenario matching.
-- RUNNING 06:0x: vibe2 replay of mass-properties-asm-two-instances + batch 18 (38 skdim18-*, names /root/psui-scratch/b18-names.txt),
-  log /root/psui-scratch/resp/b18.log, out vibe2:/home/ngyekta/tmp/psui/b18. Next: triage batch 18 diffs (behaviours "Depth
-  batch 18"), file tickets / fix psui's, then land everything (read diff --stat, TICKETS duplicates first).
-- Waiting: PS matrix ✗ vertex/origin picked in Plane's field = core's PLANE-PICKED-VERTEX-RED; region in Extrude's field = live
-  REQUESTS "psui 11-28 17:3x" (unanswered); the 8 L cells asked in REQUESTS "psui 11-29 05:3x" (transparent spline/silhouette,
-  rolled-back silhouette/plane/origin/connector/region, a plane in a field). FL-DROP-ON-FOLDER-ROW (18:1x), SKETCH-DIM-CIRCLE-RIM-TOP
-  (11-27 20:4x), SKETCH-ISO-ORIGIN-ALIGN (11-27 16:22) all wait on live. P3s left: SECTION-VIEW-EDGE-PIXEL-SIDE (sub-pixel tie),
-  PICK-FACE-OVER-NEAR-EDGE (renderer depth), ASM-INSERT-EMPTY-PLACEMENT (kept: Parasolid box). Batch 19 (feat19-*) recording: psui's.
 
 ## EARLIER
 - sketch-tool-insert-image s3: retake asked (REQUESTS "psui 11-27 15:42").
