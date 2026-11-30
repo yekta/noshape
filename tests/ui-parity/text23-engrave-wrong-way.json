@@ -1,6 +1,6 @@
 {
  "name": "text23-engrave-wrong-way",
- "about": "Extrude Remove 1 mm with the direction flipped away from the part: the error, then \u2713 state. Live: Remove flipped away from the part: 'Selected tools and targets do not intersect.'; \u2713 keeps the dialog open with the message.",
+ "about": "Extrude Remove 1 mm with the direction flipped away from the part: the error, then \u2713 state. Live: Remove flipped away from the part: 'Selected tools and targets do not intersect.'; \u2713 commits at once (Extrude 2 OK, Part 1 unchanged, the message gone). Retaken 11-30: the first take's \u2713 at (805, 93) landed on the info bubble (x 789\u20131130, y 85\u2013114), which kept the dialog open; now \u2713 sits at (424, 93). A circle instead of the text, the default depth or a 5 s wait before \u2713 behave the same (eng30-*).",
  "area": "part-studio",
  "source": "live batch 23 (lead 11-29: sketch Text, makers' favourite)",
  "start": "block",
