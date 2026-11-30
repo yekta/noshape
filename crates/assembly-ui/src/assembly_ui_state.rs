@@ -164,10 +164,12 @@ impl AssemblyView {
         let mut rows: Vec<Value> = vec![row(&tab, "ok", root, false, false, false), row("Origin", "ok", origin_picked, false, false, false)];
         let mut placed_groups: HashSet<MateId> = HashSet::new();
         let pattern_state = |id: MateId| if self.result.pattern_errors.iter().any(|(p, _)| *p == id) { "error" } else { "ok" };
+        // The pattern whose dialog is open: its row selected and edited (live asm42-linear-pattern-edit-later s28).
+        let pattern_edited = |id: MateId| self.pattern.as_ref().is_some_and(|p| p.editing == Some(id));
         for i in &asm.instances {
             if let Some(p) = asm.generated_by(i.id) {
                 if placed_groups.insert(p.id) {
-                    rows.push(row(&p.name, pattern_state(p.id), false, false, false, false));
+                    rows.push(row(&p.name, pattern_state(p.id), pattern_edited(p.id), pattern_edited(p.id), false, false));
                 }
                 continue;
             }
@@ -201,7 +203,7 @@ impl AssemblyView {
         }
         // Patterns with no copies go last, as the list draws them (live mistake-asm-replicate-no-other-hole).
         for p in asm.patterns.iter().filter(|p| !placed_groups.contains(&p.id)) {
-            rows.push(row(&p.name, if p.suppressed { "suppressed" } else { pattern_state(p.id) }, false, false, false, false));
+            rows.push(row(&p.name, if p.suppressed { "suppressed" } else { pattern_state(p.id) }, pattern_edited(p.id), pattern_edited(p.id), false, false));
         }
         if let Some(p) = self.pattern.as_ref().filter(|p| p.editing.is_none()) {
             let ok = self.pattern_from_session(p, cx).is_ok() && !super::panels::mirror_pending(p) && !matches!(p.preview, Some(Err(_)));
@@ -216,12 +218,14 @@ impl AssemblyView {
         let mut items: Vec<(MateId, Value)> = asm.connectors.iter().map(|c| (c.id, row(&c.name, if connector_failed(c.id) { "error" } else { "ok" }, mate_selected(c.id) || in_dialog.contains(&c.id), false, mate_selected(c.id), c.hidden))).collect();
         items.extend(asm.mates.iter().filter(|m| asm.mate_generated_by(m.id).is_none()).map(|m| (m.id, row(&m.name, mate_state(m), mate_selected(m.id), editing == Some(m.id), mate_selected(m.id), m.hidden || !self.show_mates))));
         items.extend(asm.relations.iter().map(|r| (r.id, row(&r.name, "ok", mate_selected(r.id), false, mate_selected(r.id), false))));
-        items.extend(asm.groups.iter().map(|g| (g.id, row(&g.name, "ok", mate_selected(g.id), false, mate_selected(g.id), g.hidden || !self.show_mates))));
+        // A group holding two instances a mate joins is red (live asm41-hinge-then-group s17).
+        items.extend(asm.groups.iter().map(|g| (g.id, row(&g.name, if mated_pair(asm, &g.instances) { "error" } else { "ok" }, mate_selected(g.id), false, mate_selected(g.id), g.hidden || !self.show_mates))));
         items.sort_by_key(|(id, _)| id.0);
         // A new mate's row while its dialog is open: selected, red until both connectors are picked.
         let new_mate = self.mate.as_ref().filter(|m| m.editing.is_none()).map(|m| m.dialog.read(cx)).filter(|d| !asm.mates.iter().any(|m| m.id == d.id));
-        // Live: related (with the folder) once a connector is picked.
-        let picked = new_mate.is_some_and(|d| d.a.is_some() || d.b.is_some());
+        // Live: related (with the folder) once a connector is picked; a Tangent's picked faces never relate it
+        // (asm41-tangent s3).
+        let picked = new_mate.is_some_and(|d| (d.a.is_some() || d.b.is_some()) && d.mate_type() != MateType::Tangent);
         if let Some(d) = new_mate {
             // Red as the list draws it (its regeneration error too: live errors-1123 mates, a Tangent that fights).
             let ok = d.a.is_some() && d.b.is_some() && !d.same_instance() && d.regen_error(cx).is_none();
@@ -236,7 +240,7 @@ impl AssemblyView {
             items.push((m.id, row(&m.name, if m.on.is_some() && m.pending_error().is_none() && !connector_failed(m.id) { "ok" } else { "error" }, true, true, false, false)));
         }
         if let Some((_, members)) = self.ui.group.as_ref().filter(|g| g.0.is_none()) {
-            let ok = !members.is_empty() || !self.ui.group_patterns.is_empty();
+            let ok = (!members.is_empty() || !self.ui.group_patterns.is_empty()) && !mated_pair(asm, members);
             items.push((MateId(u64::MAX - 1), row(&asm.next_feature_name("Group"), if ok { "ok" } else { "error" }, true, true, false, !self.show_mates)));
         }
         let folder_related = self.selected_mate.is_some_and(|id| asm.mates.iter().any(|m| m.id == id)) || picked || self.ui.np_driver.is_some() || editing.is_some();
@@ -306,9 +310,10 @@ impl AssemblyView {
         // What the open Insert dialog inserted is listed from the row's click, a second copy of a part too (live's
         // recorder reading the page: mistake-asm-import-step-insert-cancel s8, asm-insert-spline-part-ok s3 "Part 1 <2>",
         // asm-insert-place-twice-ok s3 retaken 11-29).
-        // One on the pointer is at identity there until the drop, a repeat too (live asm-insert-place-twice-ok s2-s3).
+        // One on the pointer is at identity there until the pointer moves over the graphics area (live
+        // asm-insert-place-twice-ok s3), then where it follows the pointer (asm41-insert-drop-fastened s6).
         let identity = Placement { translation: [0.0; 3], rotation: [0.0, 0.0, 0.0, 1.0] };
-        let on_pointer = |i: &noshape_model::assembly::Instance| self.placing.as_ref().is_some_and(|ids| ids.contains(&i.id)).then_some(&identity);
+        let on_pointer = |i: &noshape_model::assembly::Instance| (!self.ui.place_moved && self.placing.as_ref().is_some_and(|ids| ids.contains(&i.id))).then_some(&identity);
         let instances: Vec<Value> = asm
             .instances
             .iter()
@@ -325,9 +330,12 @@ impl AssemblyView {
         // As live's REST gives them: the mateType enum ("PIN_SLOT") and the feature status ("OK"; a suppressed mate's
         // too, asm-mate-menu-suppress).
         // (The mate being edited is committed as it was: OK while its dialog is red, live mistake-asm-mate-one-connector s8.)
+        // (A mate a group holds both ends of stays OK there, its row red: live asm41-hinge-then-group s17.)
+        let grouped = |m: &Mate| asm.groups.iter().any(|g| !g.suppressed && [m.a.instance, m.b.instance].iter().all(|i| g.instances.contains(i)));
         let rest_status = |m: &Mate| match mate_state(m) {
             "suppressed" => "OK".to_string(),
             "error" if edit_failing && editing == Some(m.id) => "OK".to_string(),
+            "error" if grouped(m) => "OK".to_string(),
             s => s.to_uppercase(),
         };
         // Occurrences inside subassemblies, as live's REST lists them ("Sub <1> > Part 2 <1>"), placed in the world.
@@ -849,13 +857,16 @@ impl AssemblyView {
                 Some(g) => asm.and_then(|a| a.groups.iter().find(|x| x.id == *g).map(|x| x.name.clone())).unwrap_or_else(|| "Group".into()),
                 None => asm.map(|a| a.next_feature_name("Group")).unwrap_or_else(|| "Group 1".into()),
             };
-            // Live (asm-group-two-instances): ✓ on from the first member.
+            // Live (asm-group-two-instances): ✓ on from the first member; the title red once two members are mated
+            // (asm41-hinge-then-group s16).
             let complete = !ids.is_empty() || !self.ui.group_patterns.is_empty();
-            out.push(dialog(title, complete, complete, vec![query("Instances", ids.iter().filter_map(|i| names.get(i).cloned()).collect(), true, false)]));
+            let clean = asm.as_ref().is_none_or(|a| !mated_pair(a, ids));
+            out.push(dialog(title, complete && clean, complete, vec![query("Instances", ids.iter().filter_map(|i| names.get(i).cloned()).collect(), true, false)]));
         }
         if let Some(r) = &self.relation {
             let mates: Vec<String> = [r.a, r.b].into_iter().flatten().map(mate_name).collect();
-            let complete = r.a.is_some() && r.b.is_some();
+            // A Screw takes one mate (live asm42-screw-typed s17).
+            let complete = r.a.is_some() && (r.b.is_some() || r.kind == RelationType::Screw);
             let fields = vec![
                 choice(noshape_ops::assembly::relation_name(r.kind)),
                 query("Mate(s)", mates, true, false),
@@ -1023,4 +1034,9 @@ impl AssemblyView {
         }
         out
     }
+}
+
+/// Two of `ids` are joined by a mate that isn't suppressed.
+fn mated_pair(asm: &noshape_model::assembly::Assembly, ids: &[InstanceId]) -> bool {
+    asm.mates.iter().any(|m| !m.suppressed && m.a.instance != m.b.instance && ids.contains(&m.a.instance) && ids.contains(&m.b.instance))
 }

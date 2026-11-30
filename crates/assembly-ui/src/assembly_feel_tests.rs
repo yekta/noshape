@@ -743,6 +743,22 @@ fn a_relation_dialogs_mates_light_their_parts(cx: &mut TestAppContext) {
     assert!(lit(cx).is_empty(), "the field emptied: nothing lit");
 }
 
+/// Live asm42-screw-typed s17: a Screw relation's dialog is complete with its one mate (title no longer red).
+#[gpui::test]
+fn a_screw_relations_dialog_is_complete_with_one_mate(cx: &mut TestAppContext) {
+    let (window, view) = mated_blocks(cx, "screw-one-mate");
+    let id = cx.update(|cx| view.read(cx).result.mates[0].id);
+    let title = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["dialog"]["titleState"].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selected_mate = None;
+        v.open_relation(noshape_model::assembly::RelationType::Screw, None, w, cx);
+    }))
+    .unwrap();
+    assert_eq!(title(cx), "error", "no mate yet");
+    cx.update(|cx| view.update(cx, |v, cx| v.pick_relation_mate(id, cx)));
+    assert_eq!(title(cx), "ok", "its one mate");
+}
+
 /// Interaction-feel "Mate row hover": a hovered mate row lights both its parts and shows its glyph in the frame it
 /// arrives; off the row both go (the flyout's rows: `a_mate_rows_flyout_shows_the_type_alone_until_a_parameter_is_set`).
 #[gpui::test]

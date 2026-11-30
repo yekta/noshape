@@ -1584,7 +1584,7 @@ impl Assembly {
                 let mid = MateId(self.next_id());
                 let mut m = sm.clone();
                 m.id = mid;
-                m.name = self.next_feature_name(sm.mate_type.name());
+                // (Named as the seed's: live asm42-replicate-dissolve s14 lists "Revolute 1" three times.)
                 // The seed side moves to the copy; the target side to the matched geometry.
                 for c in std::iter::once(&mut m.a).chain(std::iter::once(&mut m.b)).chain(m.extra.iter_mut()) {
                     if c.instance == seed {

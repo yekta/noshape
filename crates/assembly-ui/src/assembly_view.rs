@@ -1383,7 +1383,8 @@ impl AssemblyView {
             return Vec::new();
         }
         let mut tops = self.selected_mate.map(|id| self.mate_instances(id, cx)).unwrap_or_default();
-        tops.extend(self.selected.iter().copied().filter(|t| self.picked_inside(*t)));
+        // (Not while a pattern's dialog is open: its seed's row is selected alone, live asm42-linear-pattern-edit-later s28.)
+        tops.extend(self.selected.iter().copied().filter(|t| self.pattern.is_none() && self.picked_inside(*t)));
         tops.extend(self.mate_dialog_connectors(cx).into_iter().map(|(_, owner)| owner));
         tops
     }

@@ -1237,6 +1237,30 @@ fn a_replicates_own_mates_are_not_among_the_assemblys_mates(cx: &mut TestAppCont
     let names: Vec<&str> = state["assembly"]["mates"].as_array().unwrap().iter().filter_map(|m| m["name"].as_str()).collect();
     assert_eq!(names, ["Fastened 1"], "{}", state["assembly"]);
     assert_eq!(state["assembly"]["instances"].as_array().map(Vec::len), Some(3), "the copy is there: {}", state["assembly"]);
+    // The copy's own mate is named as the seed's: a dissolved Replicate lists both as "Fastened 1" (live
+    // asm42-replicate-dissolve s14).
+    let all: Vec<String> = cx.update(|cx| view.read(cx).assembly(cx).unwrap().mates.iter().map(|m| m.name.clone()).collect());
+    assert_eq!(all, ["Fastened 1", "Fastened 1"]);
+}
+
+/// Live asm42-linear-pattern-edit-later s28: an edited pattern's row is selected and edited; its seed's row is selected,
+/// not related.
+#[gpui::test]
+fn an_edited_patterns_row_is_selected_and_its_seed_not_related(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "pattern-edit-rows");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let pat = v.assembly(cx).unwrap().patterns[0].clone();
+            v.open_pattern_edit(pat, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    cx.run_until_parked();
+    let rows = cx.update(|cx| view.read(cx).ui_state(cx)["features"]["rows"].clone());
+    let flags = |name: &str| rows.as_array().unwrap().iter().find(|r| r["name"] == name).map(|r| (r["selected"].clone(), r["editing"].clone(), r["related"].clone()));
+    assert_eq!(flags("Linear pattern 1"), Some((json!(true), json!(true), json!(false))), "{rows}");
+    assert_eq!(flags("Part 2 <1>").map(|f| f.2), Some(json!(false)), "{rows}");
 }
 
 /// An open Replicate dialog settles: its preview is evaluated again only while its matches change (every result asked
@@ -3433,6 +3457,11 @@ fn a_copy_of_an_inserted_part_is_listed_from_its_rows_click(cx: &mut TestAppCont
     });
     let last = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].as_array().and_then(|a| a.last().cloned())).unwrap();
     assert_eq!(last(cx)["transform"][3], 0.0, "{}", last(cx));
+    // Once the pointer has moved over the graphics area, where it follows the pointer (live asm41-insert-drop-fastened s6).
+    let moved = |on: bool, cx: &mut TestAppContext| cx.update(|cx| view.update(cx, |v, _| v.ui.place_moved = on));
+    moved(true, cx);
+    assert!((last(cx)["transform"][3].as_f64().unwrap() - 5.0).abs() < 1e-9, "{}", last(cx));
+    moved(false, cx);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_placing(true, w, cx))).unwrap();
     assert_eq!(listed(cx), before + 1, "placed");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
@@ -3839,6 +3868,9 @@ fn a_tangent_with_one_entity_picked_is_made_in_error(cx: &mut TestAppContext) {
     .unwrap();
     cx.run_until_parked();
     assert!(cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.read(cx).can_accept(cx)), "✓ enabled after one pick");
+    // Unlike a connector pick, the face leaves Tangent 1's row and the folder unrelated (live asm41-tangent s3).
+    let related: Vec<(String, bool)> = cx.update(|cx| view.read(cx).ui_state(cx)["features"]["rows"].as_array().unwrap().iter().filter(|r| r["related"] == true).map(|r| (r["name"].as_str().unwrap().to_string(), true)).collect());
+    assert!(related.is_empty(), "{related:?}");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_mate(w, cx))).unwrap();
     cx.run_until_parked();
     cx.executor().advance_clock(std::time::Duration::from_millis(100));
@@ -4205,8 +4237,18 @@ fn the_group_dialog_shows_its_errors_as_it_opens_and_ok_clears_the_selection(cx:
     // Live2 recheck-1119 (4): the new group's own row red bold with its "!" while the dialog is open.
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     assert!(vcx.debug_bounds("group-new error").is_some(), "Group 1's row in error (grey: {})", vcx.debug_bounds("group-new").is_some());
+    // Live asm41-hinge-then-group s16-s17: the dialog's title red with ✓ on, the Group's row red, Revolute 1 OK in REST.
+    let state = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx));
+    let row = |st: &serde_json::Value, name: &str| st["features"]["rows"].as_array().unwrap().iter().find(|r| r["name"] == name).map(|r| r["state"].clone());
+    let st = state(cx);
+    assert_eq!((st["dialog"]["titleState"].as_str(), st["dialog"]["ok"].as_str()), (Some("error"), Some("enabled")), "{}", st["dialog"]);
+    assert_eq!(row(&st, "Group 1"), Some(json!("error")), "the open group's row");
     cx.update(|cx| view.update(cx, |v, cx| v.accept_group(cx)));
     settle(cx);
+    let st = state(cx);
+    assert_eq!(row(&st, "Group 1"), Some(json!("error")), "the group's row");
+    assert_eq!(row(&st, "Revolute 1"), Some(json!("error")), "the mate's row");
+    assert_eq!(st["assembly"]["mates"][0]["status"], "OK", "{}", st["assembly"]["mates"]);
     cx.update(|cx| {
         let v = view.read(cx);
         assert!(v.selected.is_empty(), "✓ clears the selection");

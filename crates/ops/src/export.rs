@@ -567,7 +567,7 @@ pub fn write_export(s: &ExportSettings, path: &std::path::Path, parts: Vec<(Stri
         let mut entries: Vec<(&str, &[u8])> = vec![(urdf_name.as_str(), urdf.as_bytes())];
         entries.extend(names.iter().zip(&meshes).map(|(n, (_, b))| (n.as_str(), b.as_slice())));
         let out = path.with_extension("zip");
-        std::fs::write(&out, stored_zip(&entries))?;
+        std::fs::write(&out, zip_files(&entries))?;
         return Ok(out);
     }
     // Live (exchange batch 3, 11-20): a zip even of one part, its entries "<tab> - <part>.<ext>".
@@ -576,7 +576,7 @@ pub fn write_export(s: &ExportSettings, path: &std::path::Path, parts: Vec<(Stri
         let files = files_of(s, s.format.ext(), Some(&tab))?;
         let entries: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (n.as_str(), b.as_slice())).collect();
         let out = path.with_extension("zip");
-        std::fs::write(&out, stored_zip(&entries))?;
+        std::fs::write(&out, zip_files(&entries))?;
         return Ok(out);
     }
     // OBJ: a zip of `<name>.obj` and its `<name>.mtl`, as live downloads it.
@@ -587,7 +587,7 @@ pub fn write_export(s: &ExportSettings, path: &std::path::Path, parts: Vec<(Stri
         let (obj, mtl) = obj_and_mtl(&meshes, &stem);
         let (on, mn) = (format!("{stem}.obj"), format!("{stem}.mtl"));
         let out = path.with_extension("zip");
-        std::fs::write(&out, stored_zip(&[(on.as_str(), obj.as_bytes()), (mn.as_str(), mtl.as_bytes())]))?;
+        std::fs::write(&out, zip_files(&[(on.as_str(), obj.as_bytes()), (mn.as_str(), mtl.as_bytes())]))?;
         return Ok(out);
     }
     write_parts(s, path, &parts)?;
@@ -596,7 +596,7 @@ pub fn write_export(s: &ExportSettings, path: &std::path::Path, parts: Vec<(Stri
         let files = with_mesh_file(path, &name)?;
         let entries: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (n.as_str(), b.as_slice())).collect();
         let out = path.with_extension("zip");
-        std::fs::write(&out, stored_zip(&entries))?;
+        std::fs::write(&out, zip_files(&entries))?;
         return Ok(out);
     }
     Ok(path.to_path_buf())
@@ -838,7 +838,7 @@ fn write_urdf_assembly(s: &ExportSettings, path: &std::path::Path, a: &AssemblyE
     entries.extend(mesh_names.iter().zip(&meshes).map(|(n, (_, b))| (n.as_str(), b.as_slice())));
     entries.push((un.as_str(), urdf.as_bytes()));
     let out = path.with_extension("zip");
-    std::fs::write(&out, stored_zip(&entries))?;
+    std::fs::write(&out, zip_files(&entries))?;
     Ok(out)
 }
 
@@ -1276,7 +1276,7 @@ fn draco_mesh(positions: &[[f32; 3]], normals: &[[f32; 3]], uvs: &[[f32; 2]], in
 }
 
 /// 3MF: the core-spec package (a zip with the content types, the root
-/// relationship and the model XML, in millimeters), stored uncompressed.
+/// relationship and the model XML, in millimeters), deflated.
 fn three_mf(meshes: &[(String, k::Tessellation, [f32; 4])]) -> Vec<u8> {
     use std::fmt::Write as _;
     // As live's (samples/l30-export/…-live.3mf): metres, the parts'
@@ -1308,7 +1308,7 @@ fn three_mf(meshes: &[(String, k::Tessellation, [f32; 4])]) -> Vec<u8> {
     model.push_str("</build>\n</model>\n");
     let types = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/></Types>";
     let rels = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Target=\"/3D/3dmodel.model\" Id=\"rel0\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/></Relationships>";
-    stored_zip(&[("[Content_Types].xml", types.as_bytes()), ("_rels/.rels", rels.as_bytes()), ("3D/3dmodel.model", model.as_bytes())])
+    zip_files(&[("[Content_Types].xml", types.as_bytes()), ("_rels/.rels", rels.as_bytes()), ("3D/3dmodel.model", model.as_bytes())])
 }
 
 pub(crate) fn base64(data: &[u8]) -> String {
@@ -1327,10 +1327,11 @@ fn xml_escape(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
-/// A zip archive with the files stored (no compression), dated now (UTC).
-pub(crate) fn stored_zip(files: &[(&str, &[u8])]) -> Vec<u8> {
+/// A zip archive with the files deflated (live's export zips and 3MF packages are: exp44-stl-individual-yup 2580 B for
+/// two STLs of 12 KB), dated now (UTC).
+pub(crate) fn zip_files(files: &[(&str, &[u8])]) -> Vec<u8> {
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    stored_zip_at(files, dos_time(secs))
+    zip_files_at(files, dos_time(secs))
 }
 
 /// MS-DOS (time, date) of a Unix time: 2-second steps, years from 1980.
@@ -1354,11 +1355,12 @@ fn dos_time(unix: u64) -> (u16, u16) {
     (time, date)
 }
 
-fn stored_zip_at(files: &[(&str, &[u8])], (time, date): (u16, u16)) -> Vec<u8> {
+fn zip_files_at(files: &[(&str, &[u8])], (time, date): (u16, u16)) -> Vec<u8> {
     let mut out = Vec::new();
     let mut central = Vec::new();
-    for (name, data) in files {
-        let crc = crc32(data);
+    for (name, raw) in files {
+        let crc = crc32(raw);
+        let data = miniz_oxide::deflate::compress_to_vec(raw, 6);
         let off = out.len() as u32;
         let header = |sig: u32, central_dir: bool| {
             let mut h = Vec::new();
@@ -1368,12 +1370,12 @@ fn stored_zip_at(files: &[(&str, &[u8])], (time, date): (u16, u16)) -> Vec<u8> {
             }
             h.extend_from_slice(&20u16.to_le_bytes()); // version needed
             h.extend_from_slice(&0u16.to_le_bytes()); // flags
-            h.extend_from_slice(&0u16.to_le_bytes()); // stored
+            h.extend_from_slice(&8u16.to_le_bytes()); // deflated
             h.extend_from_slice(&time.to_le_bytes());
             h.extend_from_slice(&date.to_le_bytes());
             h.extend_from_slice(&crc.to_le_bytes());
             h.extend_from_slice(&(data.len() as u32).to_le_bytes());
-            h.extend_from_slice(&(data.len() as u32).to_le_bytes());
+            h.extend_from_slice(&(raw.len() as u32).to_le_bytes());
             h.extend_from_slice(&(name.len() as u16).to_le_bytes());
             h.extend_from_slice(&0u16.to_le_bytes()); // extra
             if central_dir {
@@ -1385,7 +1387,7 @@ fn stored_zip_at(files: &[(&str, &[u8])], (time, date): (u16, u16)) -> Vec<u8> {
             h
         };
         out.extend(header(0x0403_4b50, false));
-        out.extend_from_slice(data);
+        out.extend_from_slice(&data);
         central.extend(header(0x0201_4b50, true));
     }
     let cd_off = out.len() as u32;
@@ -1821,17 +1823,23 @@ mod tests {
         let (time, date) = super::dos_time(1_793_105_671);
         assert_eq!((date >> 9, (date >> 5) & 15, date & 31), (46, 10, 27));
         assert_eq!((time >> 11, (time >> 5) & 63, (time & 31) * 2), (12, 54, 30));
-        let z = super::stored_zip_at(&[("a.txt", b"hi")], (time, date));
+        let z = super::zip_files_at(&[("a.txt", b"hi")], (time, date));
         assert_eq!(&z[10..14], &[time.to_le_bytes(), date.to_le_bytes()].concat()[..]);
     }
 
     #[test]
-    fn stored_zip_has_end_record() {
-        let z = super::stored_zip(&[("a.txt", b"hello")]);
+    fn a_zip_holds_its_files_deflated() {
+        let text = "solid Mesh\n".repeat(200);
+        let z = super::zip_files(&[("a.stl", text.as_bytes())]);
         assert_eq!(&z[..4], &[0x50, 0x4b, 0x03, 0x04]);
         assert_eq!(&z[z.len() - 22..z.len() - 18], &[0x50, 0x4b, 0x05, 0x06]);
+        let u = |at: usize| u32::from_le_bytes(z[at..at + 4].try_into().unwrap()) as usize;
+        let (method, csize, usize_) = (u16::from_le_bytes([z[8], z[9]]), u(18), u(22));
+        assert_eq!((method, usize_), (8, text.len()));
+        assert!(csize < text.len() / 10, "{csize}");
+        assert_eq!(miniz_oxide::inflate::decompress_to_vec(&z[30 + 5..30 + 5 + csize]).unwrap(), text.as_bytes());
         // Local header 30 + name + data, central entry 46 + name, end record 22.
-        assert_eq!(z.len(), 30 + 5 + 5 + 46 + 5 + 22);
+        assert_eq!(z.len(), 30 + 5 + csize + 46 + 5 + 22);
     }
 
     /// Live's exportSolidOptions: each format keeps its own version, units

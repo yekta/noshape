@@ -1066,7 +1066,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("noshape-xt-zip-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let zip = dir.join("Part Studio 1.zip");
-        std::fs::write(&zip, crate::export::stored_zip(&[("Part Studio 1.x_t", &xt), ("Part Studio 1.xmm_txt", &xmm)])).unwrap();
+        std::fs::write(&zip, crate::export::zip_files(&[("Part Studio 1.x_t", &xt), ("Part Studio 1.xmm_txt", &xmm)])).unwrap();
         let (inputs, errors) = super::read_inputs(std::slice::from_ref(&zip), &super::ImportChoice::default(), false, &noshape_units::UnitPrefs::default());
         let _ = std::fs::remove_dir_all(&dir);
         assert!(errors.is_empty(), "{errors:?}");
