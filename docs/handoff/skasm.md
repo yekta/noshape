@@ -11,10 +11,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
   restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
-- 11-30 17:5x QUEUED 10900234 (land30, 29 commits: re-land onto psui's chain, rebased --onto main from 6d0c48809b;
+- 11-30 17:41 QUEUED 10900234 (land30, 29 commits: re-land onto psui's chain, rebased --onto main from 6d0c48809b;
   includes mirror-drag first-pass fix, split-rect follow_one_axis, used-edge toolbar, live-fuzz 1e-12, used-edge 3-D
   readout). Mac pre-land: sketch green, scene 313/0, ps-ui 613/0. Lead told. If it FAILS: fix forward, land.sh again.
-- 11-30 19:0x COMMITTED, not landed (on top of 10900234): sk38 fixes (a) sketch readout Angle of two lines = from
+- 11-30 18:41 COMMITTED (e8ccc04aaa), not landed (on top of 10900234): sk38 fixes (a) sketch readout Angle of two lines = from
   where they meet toward each middle (sketch_mode.rs selection_readout; live sk38-angle-on-horizontal s32 126.807,
   T1 in selection_readout_matches_the_live_status_line); (b) solver.rs scale_for_edit: an Angle whose first line is
   free but for the corner turns that line exactly about the corner, length kept (free_angle_corner /
