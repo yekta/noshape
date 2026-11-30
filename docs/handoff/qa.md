@@ -31,9 +31,11 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   3 rows in compat/accepted.txt (bak .bak-1130); live REQUESTS mirror-line-touch-1130 to confirm (read live's answer).
   Compat baseline is v0.4.78 since 19:35 (qa-relbase done: release CLI SHA256 ok -> vibex8 ~/qa-rel/0.4.78; qa-compat-loop runs
   compat-loop3.sh 0.4.78, out compat/loop3-0478.out; cut-check reads 0.4.78 from it; last-checked e6ace2bc).
-- HAND DRILL NEXT (lead 23:4x): when bool's ThreadScopes fix 9b8cd8334d (match by its subject on main; the sha changes in the
-  queue) lands, rescore debug (bin/drillrescore.sh pattern) AND release (bin/drillrel.sh <sha>): expect 67/67 on both. Same
-  qa-bisect worktree as qa-isaacrel: run after it (or wait while it is active). Not armed yet.
+- HAND DRILL NEXT (lead 23:4x): ARMED 23:57 as qa-drill9b (bin/drill9b.sh, log tmp/drill9b.log, ends DRILL9B-DONE): waits for
+  bool's ThreadScopes fix (9b8cd8334d in bool2; subject "bool: a recovered kernel fault no longer leaves a unify's keep map") on
+  main, then for qa-isaacrel (same qa-bisect worktree), then asm-hand-drill-pinslot release then debug on vibex8; expect 67/67 on
+  both; logs tmp/drill9b-{rel,dbg}-asm-hand-drill-pinslot.log; removes vibex8 qa-bisect target after. qa-isaacrel: bool's
+  e8c9da7289 on main, release run started 23:33 (expect 126/129 mates, BOM 60/62; Ball 9 stays open).
 - HAND DRILL: DONE 12:50. Release ops build of 781893ec90 (has bool's 2fa6ed43a9) 67/67 -> ASM-HAND-DRILL-UNIFY-CONNECTORS [x]
   (3c171ec1b9). Debug build of the same commit 42/67 (+9 Part Studio fillet/chamfer errors): P1 ASM-HAND-DRILL-DEBUG-BUILD (bool),
   bool + lead told. Rescore when bool names a fix: bin/drillrescore.sh pattern (debug, vibex8 step-one.sh) + bin/drillrel.sh <sha>
