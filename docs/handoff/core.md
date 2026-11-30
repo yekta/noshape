@@ -1,11 +1,8 @@
 # Core modelling (agent "core"): current state
 TOP (11-30 16:1x UTC):
- 0 NOW b33-dim-boss-zero-width (lead): batch 33 landed 64fceb4f22 (replay 12/15; psui's: edit-pick-crescent,
-   rect-in-rect-unpick-inner chips). Fix IN TEST in worktree core-b33 (detached on main, uncommitted):
-   model-core interaction::sketch_picks_exist (non-region picks count; regions rebuilt only when a picked region lost
-   a curve or one shrank to nothing) + ops studio.rs sync_sketch_visibility; T1 sketch_visibility_tests::
-   a_sketch_shows_while_its_extrudes_region_is_gone. Run .t4.sh (ops studio:: + clippy), then .b33.sh replay (73 other
-   error states unchanged, s56 Sketch 2 shown), commit, land.
+ 0 b33-dim-boss-zero-width fix QUEUED 5719fb89 (orig 72ac6e3248; interaction::sketch_picks_exist + ops
+   sync_sketch_visibility; T1 a_sketch_shows_while_its_extrudes_region_is_gone). b33 replay 13/15, 748/756 (left: psui's
+   "Face of"/"Faces of" chips). Once landed: rm vibex9 ~/agents/core-b33 target. Next: lead's queue.
  1 Manualblend: Split 1 fix + importer LANDED (7338ee7aa7, 492a06754b). Sweep 2 PARKED as P2 MANUALBLEND-SWEEP1-FIT
    (TICKETS; tighter sweep tol changes nothing). Revert core-bs1's TMPPROBE/ICCMP probe, rm worktree core-bs1.
    Sheet split ORDER: waiting on live REQUESTS sheet-split-piece-order-1130; change only with the capture.
