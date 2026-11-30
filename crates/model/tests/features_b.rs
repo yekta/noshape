@@ -2280,6 +2280,38 @@ fn split_of_a_sheet_by_a_tube_keeps_one_side() {
     assert!(near(got[0], disc, 1e-6) && near(got[1], 0.01 - disc, 1e-6), "{got:?}");
 }
 
+/// A sheet split by a tube is cut along one edge per crossing, as Parasolid's, also where the tube's seam crosses the cut
+/// (c2-surf-workshop-manualblend's Split 1: OCCT's cut stopped at the seam, the loft's piece 5 edges, live's 4). A
+/// 10 mm strip on the plane z = 2x through an upright R10 tube: three pieces of 4 edges each.
+#[test]
+fn a_sheet_split_by_a_tube_keeps_each_cut_one_edge() {
+    let mut s = Studio::new();
+    sheet_of(&mut s, DatumPlane::Front, (-0.03, -0.06), (0.03, 0.06), "10 mm", true, false);
+    let mut sk = noshape_sketch::Sketch::new();
+    let c = sk.add_circle(DVec2::ZERO, 0.01).0;
+    let sk = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    s.add("extrude", move |p| {
+        p.set("bodyType", ParamValue::Enum("SURFACE".into()));
+        p.set("surfaceEntities", ParamValue::Query(vec![Reference::SketchEntity { sketch: sk, entity: c }]));
+        p.set("depth", expr("60 mm"));
+        p.set("symmetric", ParamValue::Bool(true));
+    });
+    let r = s.ok();
+    let ids: Vec<BodyId> = r.context.bodies.iter().map(|b| b.id.clone()).collect();
+    let whole = r.context.bodies[0].shape.area().unwrap();
+    s.add("splitPart", move |p| {
+        p.set("splitType", ParamValue::Enum("PART".into()));
+        p.set("targets", ParamValue::Query(vec![Reference::Body(ids[0].clone())]));
+        p.set("tool", ParamValue::Query(vec![Reference::Body(ids[1].clone())]));
+    });
+    let r = s.ok();
+    let pieces: Vec<_> = r.context.bodies.iter().filter(|b| b.kind == BodyKind::Surface).collect();
+    let edges: Vec<usize> = pieces.iter().map(|b| b.shape.edges().len()).collect();
+    let area: f64 = pieces.iter().map(|b| b.shape.area().unwrap()).sum();
+    assert_eq!(edges, [4, 4, 4], "{edges:?}");
+    assert!(near(area, whole, 1e-6), "{area} {whole}");
+}
+
 /// Profiles held tangent to the sheets they bound give the Coons patch blended across them (c2-surf-workshop-britatap's
 /// Bridge patch - Top): a 20 mm wide S-bridge from a flat sheet at z 0 to one at z 10 mm, whose V profiles are the edges
 /// of the S's own extrusion, is that extrusion, level with both sheets along their edges.

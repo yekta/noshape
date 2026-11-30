@@ -647,7 +647,8 @@ static bool tangent_at(const TopoDS_Edge& a, const TopoDS_Edge& b, const TopoDS_
     return d.Magnitude() > 1e-12;
   };
   gp_Vec da, db;
-  return dir(a, da) && dir(b, db) && da.IsParallel(db, 1e-6);
+  // 1e-4: a section's B-spline halves meet a few µrad apart (manualblend's Split 1: 6e-6).
+  return dir(a, da) && dir(b, db) && da.IsParallel(db, 1e-4);
 }
 
 static TopoDS_Shape join_target_seam_splits(const TopoDS_Shape& sheet, const TopoDS_Shape& target, HHist& hist, bool tangent_lines)

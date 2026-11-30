@@ -332,6 +332,20 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
             .into_iter()
             .filter(|p| !p.shape.is_null())
             .map(|p| {
+                // A sheet's cut is one edge per tool face, as Parasolid's: OCCT's stops where a periodic tool's seam
+                // crosses it (c2-surf-workshop-manualblend's Split 1 by a tube: the loft's piece 4 edges, as live's).
+                let p = match target.kind {
+                    BodyKind::Surface => {
+                        let j = k::join_target_seam_splits(&p.shape, &tool.shape)?;
+                        if j.shape.count(ShapeType::Edge) >= p.shape.count(ShapeType::Edge) {
+                            p
+                        } else {
+                            let names = ev.name_result(&[&p.names], &j.history, &j.shape, &BTreeMap::new(), None);
+                            NamedShape { names: names_for(&j.shape, names), shape: j.shape }
+                        }
+                    }
+                    _ => p,
+                };
                 if let Some(pl) = &face_plane {
                     let off = |s: &Shape| s.faces().iter().filter(|f| !on_plane(f, pl)).count();
                     if p.shape.faces().iter().filter(|f| on_plane(f, pl)).count() < 2 {
