@@ -7,7 +7,7 @@ use crate::constraints::ConstraintKind;
 use crate::entities::EntityKind;
 use crate::ids::EntityId;
 use crate::sketch::Sketch;
-use crate::solver::{solve_held, DragHandle, DragTarget, SolveOptions};
+use crate::solver::{run, solve_held, DragHandle, DragTarget, SolveOptions, SolveReport};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
@@ -205,6 +205,31 @@ impl Sketch {
         if !solve_held(self, &alone, &[]) {
             *self = solved;
         }
+    }
+
+    /// A plain drag that falls short of its pointer (the constraints don't reach it) settles from the start onto where
+    /// it got by least change, when that moves the rest less (live sk28-split-point-drag s22: a split line's point
+    /// dragged off its axis, the far end stays).
+    pub(crate) fn settle_short_drag(&mut self, start: &Sketch, opts: &SolveOptions, targets: &[DragTarget], report: SolveReport) -> SolveReport {
+        if !report.drag_solved || self.targets_met(targets) {
+            return report;
+        }
+        let near: Option<Vec<DragTarget>> = targets.iter().map(|t| match *t {
+            DragTarget::Coord { point, comp, .. } => self.point(point).map(|p| DragTarget::Coord { point, comp, value: if comp == 0 { p.x } else { p.y } }),
+            DragTarget::Own { .. } => None,
+        }).collect();
+        let Some(near) = near else { return report };
+        let mut settled = start.clone();
+        let r = run(&mut settled, opts, &near);
+        if !(r.drag_solved && settled.targets_met(&near)) {
+            return report;
+        }
+        let moved = |x: &Sketch| x.entities().filter(|e| e.kind() == EntityKind::Point).filter_map(|e| Some((x.point(e.id)? - start.point(e.id)?).length())).sum::<f64>();
+        if moved(&settled) + 1e-9 < moved(self) {
+            *self = settled;
+            return r;
+        }
+        report
     }
 
     pub(crate) fn targets_met(&self, targets: &[DragTarget]) -> bool {

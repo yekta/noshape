@@ -5122,6 +5122,15 @@ impl SketchEditor {
         self.cursor = Some(p);
         match self.drag.clone()? {
             DragState::Pending { entity, start } if !self.below_drag_start(p - start) => {
+                // The Origin, or a point held on it, isn't dragged: the drag box-selects (live sk28-offset-loop-drag
+                // s29-s32).
+                let on_origin = |q: EntityId| is_origin(sk, q) || sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a == q && is_origin(sk, b)) || (b == q && is_origin(sk, a))));
+                if is_point(sk, entity) && on_origin(entity) {
+                    self.drag = Some(DragState::Box { start });
+                    self.box_end = Some(p);
+                    self.box_remove = false;
+                    return None;
+                }
                 // (A spline's handle arm drags its handle: the tip follows, the spline's end stays.)
                 let tip = sk.entity(entity).filter(|e| sk.is_spline_arm(e.id)).and_then(|e| e.endpoints()).map(|(_, tip)| tip);
                 let handle = match tip {
@@ -5673,7 +5682,8 @@ impl SketchEditor {
                     // sketch-mirror-preselected-batch: a line and a circle boxed, 2 selected); a lone point is one.
                     let owned: std::collections::HashSet<EntityId> = data.sketch.entities().filter(|e| e.kind() != EntityKind::Point).flat_map(|e| e.point_refs()).collect();
                     for e in data.sketch.entities() {
-                        if owned.contains(&e.id) {
+                        // (Nor is the Origin: live sk28-offset-loop-drag s32, a box from it picked its two lines.)
+                        if owned.contains(&e.id) || is_origin(&data.sketch, e.id) {
                             continue;
                         }
                         let Some(pts) = self.screen_outline(&data.sketch, e.id) else { continue };
@@ -13096,6 +13106,26 @@ mod tests {
         assert_eq!(d.sketch.entity_count(), 1, "no merge with Shift held");
     }
 
+    /// Live (sk28-offset-loop-drag s29-s32): a drag from a corner held on the Origin moves nothing and box-selects
+    /// the two lines at it.
+    #[test]
+    fn a_drag_from_a_corner_on_the_origin_box_selects() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        for p in [v(0.0, 0.0), v(0.04, 0.0), v(0.04, 0.03), v(0.0, 0.03), v(0.0, 0.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        ed.set_tool(Tool::Select);
+        ed.selection.clear();
+        let lines: Vec<EntityId> = d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).collect();
+        assert_eq!(lines.len(), 4);
+        drag(&mut ed, &mut d, v(0.0, 0.0), v(-0.005, -0.005));
+        let at_origin: Vec<EntityId> = lines.iter().copied().filter(|l| d.sketch.distance_to(*l, DVec2::ZERO).is_some_and(|x| x < 1e-9)).collect();
+        assert_eq!(at_origin.len(), 2, "the corner stays on the Origin");
+        let mut picked = ed.selection.clone();
+        picked.sort();
+        assert_eq!(picked, at_origin, "the box selects the two lines at the corner");
+    }
+
     #[test]
     fn expression_detection_and_value_text() {
         for t in ["10*3", "#d", "#w / 2", "sin(30 deg) * 10", "(3)"] {
@@ -15962,6 +15992,25 @@ mod tests {
             assert_eq!(midpoints(&d), mids, "MIDPOINT of the ends at the middle only");
             assert!(matches!(d.sketch.solve().status, noshape_sketch::SolveStatus::Solved), "consistent");
         }
+    }
+
+    /// Live sk28-split-point-drag s19-s22: the split point of a horizontal line from the Origin dragged straight up
+    /// stays near its place and the far end stays put.
+    #[test]
+    fn a_split_lines_point_dragged_off_it_leaves_the_far_end() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.03, 0.0));
+        ed.set_tool(Tool::Split);
+        click(&mut ed, &mut d, v(0.01, 0.0));
+        assert_eq!(count(&d, EntityKind::Line), 2, "split in two");
+        ed.set_tool(Tool::Select);
+        ed.selection.clear();
+        drag(&mut ed, &mut d, v(0.01, 0.0), v(0.01, 0.008));
+        let ends: Vec<DVec2> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).filter_map(|e| d.sketch.endpoints(e.id)).flat_map(|(a, b)| [d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap()]).collect();
+        assert!(ends.iter().any(|q| (*q - v(0.03, 0.0)).length() < 1e-6), "the far end stays: {ends:?}");
+        assert!(ends.iter().all(|q| q.y.abs() < 1e-9), "the pieces stay on the axis: {ends:?}");
+        assert!(ends.iter().any(|q| (*q - v(0.01, 0.0)).length() < 5e-4), "the split point stays near 10 mm: {ends:?}");
     }
 
     /// Live sketch-split-circle s8: Split on a circle asks "Select a second point to split closed curve." (ours refused);

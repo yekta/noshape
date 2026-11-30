@@ -846,3 +846,29 @@ fn a_circular_patterns_centre_stays_when_its_seed_is_dragged() {
     assert!(at.length() < 1e-9, "the centre stays: {at}");
     assert!((sk.point(seed).unwrap() - v(0.03, 0.0)).length() < 1e-9, "the seed at the pointer");
 }
+
+/// Live sk28-split-point-drag s19-s22: a horizontal line from the Origin split at 10 mm, its split point dragged
+/// 8 mm straight up: the point stays near 10 mm and the far end at 30 mm.
+#[test]
+fn a_split_lines_point_dragged_off_the_axis_leaves_the_far_end() {
+    let mut sk = Sketch::new();
+    let l = sk.add_line(v(0.0, 0.0), v(0.03, 0.0));
+    let o = sk.use_external_point(v(0.0, 0.0));
+    let (s, _) = sk.endpoints(l).unwrap();
+    sk.add_constraint(ConstraintKind::Coincident { a: s, b: o }).unwrap();
+    sk.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+    let res = sk.split(l, v(0.01, 0.0)).unwrap();
+    let p = res.created[0];
+    let far = |sk: &Sketch| sk.entities().filter(|e| e.kind() == EntityKind::Line).filter_map(|e| sk.endpoints(e.id)).map(|(_, b)| sk.point(b).unwrap()).fold(0.0_f64, |m, q| m.max(q.x));
+    let start = sk.clone();
+    for k in 1..=4 {
+        let to = v(0.01, 0.002 * k as f64);
+        if k == 1 {
+            sk.begin_drag(&[(DragHandle::Point(p), to)]);
+        }
+        sk.restore_geometry(&start);
+        sk.drag(&[(DragHandle::Point(p), to)]);
+    }
+    assert!((far(&sk) - 0.03).abs() < 1e-6, "the far end stays at 30 mm: {}", far(&sk));
+    assert!((sk.point(p).unwrap() - v(0.01, 0.0)).length() < 5e-4, "the point stays near 10 mm: {:?}", sk.point(p));
+}

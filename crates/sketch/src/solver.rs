@@ -2173,7 +2173,8 @@ impl Sketch {
         }
         let start = self.clone();
         let report = if opts.light.is_empty() {
-            run(self, &opts, &targets)
+            let r = run(self, &opts, &targets);
+            self.settle_short_drag(&start, &opts, &targets, r)
         } else {
             if !(solve_held(self, &opts, &targets) && self.targets_met(&targets)) && !opts.still.is_empty() {
                 self.keep_far(&start, handles, &opts, &targets);
