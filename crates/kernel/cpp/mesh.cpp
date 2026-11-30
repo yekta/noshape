@@ -13,6 +13,8 @@
 #include <BRepMesh_Context.hxx>
 #include <BRepMesh_FaceDiscret.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
+#include <BRepMesh_EdgeDiscret.hxx>
+#include <BRepMesh_ModelPreProcessor.hxx>
 #include <BRepTools.hxx>
 #include <TopExp_Explorer.hxx>
 #include <BRepMesh_MeshAlgoFactory.hxx>
@@ -50,6 +52,8 @@
 #include <atomic>
 #include <NCollection_DataMap.hxx>
 #include <TopoDS_Compound.hxx>
+#include <TopoDS.hxx>
+#include <gp_Circ.hxx>
 #include <BRep_Builder.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <Geom_Line.hxx>
@@ -1039,6 +1043,154 @@ private:
   occ::handle<IMeshTools_MeshAlgo> myFallback, myPlain;
 };
 
+// The circle of a planar face bounded by one wire of circular arcs about one centre (a disk: a pin's cap), else false.
+bool disk_circle(const TopoDS_Face& F, gp_Circ& circ)
+{
+  if (BRepAdaptor_Surface(F, false).GetType() != GeomAbs_Plane)
+    return false;
+  int wires = 0;
+  for (TopExp_Explorer w(F, TopAbs_WIRE); w.More(); w.Next())
+    ++wires;
+  if (wires != 1)
+    return false;
+  bool first = true;
+  for (TopExp_Explorer e(F, TopAbs_EDGE); e.More(); e.Next())
+  {
+    BRepAdaptor_Curve C(TopoDS::Edge(e.Current()));
+    if (C.GetType() != GeomAbs_Circle)
+      return false;
+    const gp_Circ c   = C.Circle();
+    const double  tol = 1e-9 * std::max(1.0, c.Radius());
+    if (first)
+      circ = c;
+    else if (c.Location().Distance(circ.Location()) > tol || std::abs(c.Radius() - circ.Radius()) > tol)
+      return false;
+    first = false;
+  }
+  return !first;
+}
+
+// An export's planar disk (`disk_circle`) as live's facetter caps a pin: a fan about its centre (batch 44
+// doc-pin-block: the R5 pin's file 4n triangles and 2n + 2 vertices); any other face as `fallback`.
+class FanCapAlgo : public IMeshTools_MeshAlgo
+{
+public:
+  explicit FanCapAlgo(const occ::handle<IMeshTools_MeshAlgo>& fallback) : myFallback(fallback) {}
+
+  void Perform(const IMeshData::IFaceHandle& f, const IMeshTools_Parameters& prm, const Message_ProgressRange& range) override
+  {
+    bool done = false;
+    try
+    {
+      done = fan(f);
+    }
+    catch (const Standard_Failure&)
+    {
+    }
+    if (!done)
+      myFallback->Perform(f, prm, range);
+  }
+
+private:
+  static bool fan(const IMeshData::IFaceHandle& f)
+  {
+    gp_Circ c;
+    if (!disk_circle(f->GetFace(), c))
+      return false;
+    std::vector<cdt::Pt>          uv;
+    std::vector<gp_Pnt>           xyz;
+    std::vector<std::vector<int>> rings;
+    if (!face_rings(f, false, uv, xyz, rings) || rings.size() != 1 || rings[0].size() < 3)
+      return false;
+    const std::vector<int>& r = rings[0];
+    // The centre as the rim's mean (its points equally spaced), in the rim's own frames.
+    cdt::Pt mid{0.0, 0.0};
+    gp_XYZ  at(0.0, 0.0, 0.0);
+    double  area = 0.0;
+    for (size_t i = 0; i < r.size(); ++i)
+    {
+      const cdt::Pt& a = uv[(size_t)r[i]];
+      const cdt::Pt& b = uv[(size_t)r[(i + 1) % r.size()]];
+      mid.x += a.x / (double)r.size();
+      mid.y += a.y / (double)r.size();
+      at += xyz[(size_t)r[i]].XYZ() / (double)r.size();
+      area += a.x * b.y - b.x * a.y;
+    }
+    const int centre = (int)uv.size();
+    uv.push_back(mid);
+    xyz.push_back(gp_Pnt(at));
+    std::vector<int> tris;
+    for (size_t i = 0; i < r.size(); ++i)
+    {
+      const int a = r[i];
+      const int b = r[(i + 1) % r.size()];
+      tris.insert(tris.end(), {centre, area > 0.0 ? a : b, area > 0.0 ? b : a});
+    }
+    write_face(f, uv, xyz, tris);
+    return true;
+  }
+
+  occ::handle<IMeshTools_MeshAlgo> myFallback;
+};
+
+// An export's BRepMesh pre-processing, then each full circle bounding a planar disk (`disk_circle`) in an even number
+// of equal segments, its count rounded up as live's facetter splits a pin's rim (batch 44 doc-pin-block: 30 at
+// Coarse, where a hole's rim keeps 29, live 2994).
+class EvenDiskRims : public IMeshTools_ModelAlgo
+{
+protected:
+  bool performInternal(const occ::handle<IMeshData_Model>& model, const IMeshTools_Parameters& prm, const Message_ProgressRange& range) override
+  {
+    if (!myBase->Perform(model, prm, range))
+      return false;
+    for (int e = 0; e < model->EdgesNb(); ++e)
+    {
+      try
+      {
+        even(model->GetEdge(e));
+      }
+      catch (const Standard_Failure&)
+      {
+      }
+    }
+    return true;
+  }
+
+private:
+  static void even(const IMeshData::IEdgeHandle& E)
+  {
+    const IMeshData::ICurveHandle& C = E->GetCurve();
+    const int                      n = C->ParametersNb() - 1;
+    if (n < 3 || n % 2 == 0 || E->IsFree() || E->GetDegenerated())
+      return;
+    BRepAdaptor_Curve A(E->GetEdge());
+    const double      t0 = A.FirstParameter();
+    const double      t1 = A.LastParameter();
+    if (A.GetType() != GeomAbs_Circle || std::abs(t1 - t0 - 2.0 * std::acos(-1.0)) > 1e-9)
+      return;
+    bool disk = false;
+    for (int i = 0; i < E->PCurvesNb() && !disk; ++i)
+    {
+      gp_Circ c;
+      const IMeshData::IFaceHandle F(E->GetPCurve(i)->GetFace());
+      disk = disk_circle(F->GetFace(), c);
+    }
+    if (!disk)
+      return;
+    C->Clear(false);
+    for (int i = 0; i < E->PCurvesNb(); ++i)
+      E->GetPCurve(i)->Clear(false);
+    for (int k = 0; k <= n + 1; ++k)
+    {
+      const double t = t0 + (t1 - t0) * k / (n + 1);
+      C->AddPoint(A.Value(t), t);
+    }
+    BRepMesh_EdgeDiscret::Tessellate2d(E, true);
+  }
+
+  occ::handle<IMeshTools_ModelAlgo> myBase{new BRepMesh_ModelPreProcessor()};
+};
+
 // The export path (`exact`): spheres, tori, revolved circles, B-spline faces and extruded curves on their grids (an
 // extruded curve's node insertion zig-zagged its normals across the face: a user's printed STEP tab, lead 11-10);
 // every other face as the display meshes it.
@@ -1052,6 +1204,8 @@ public:
     if (type == GeomAbs_Torus || type == GeomAbs_Sphere || type == GeomAbs_SurfaceOfRevolution || type == GeomAbs_BSplineSurface ||
         type == GeomAbs_BezierSurface || type == GeomAbs_SurfaceOfExtrusion)
       return new GridAlgo(new BRepMesh_DelaunayNodeInsertionMeshAlgo<ExportGridSplitter, BRepMesh_DelaunayBaseMeshAlgo>(), myOwn->GetAlgo(type, prm));
+    if (type == GeomAbs_Plane)
+      return new FanCapAlgo(myOwn->GetAlgo(type, prm));
     return myOwn->GetAlgo(type, prm);
   }
 
@@ -1405,6 +1559,8 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
     ctx->SetFaceDiscret(new BRepMesh_FaceDiscret(exact ? occ::handle<IMeshTools_MeshAlgoFactory>(new ExportAlgoFactory(fallbacks)) : occ::handle<IMeshTools_MeshAlgoFactory>(new PlanarCdtAlgoFactory(fallbacks))));
     if (std::getenv("NOSHAPE_MESH_BREPMESH_POST") == nullptr)
       ctx->SetPostProcessor(new DisplayPostProcessor());
+    if (exact)
+      ctx->SetPreProcessor(new EvenDiskRims());
     lap = std::make_unique<KernelTimer>("mesh.cache");
     // The faces the cache has (absolute deflections; no mesh faces, whose
     // triangulation is their geometry): only the others are meshed, alone,

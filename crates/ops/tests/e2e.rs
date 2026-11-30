@@ -11783,6 +11783,50 @@ fn stl_presets_facet_as_onshapes() {
     assert_eq!(metres, medium, "Medium in metres is the millimetres' mesh scaled (live 3052)");
 }
 
+/// A pin's export mesh as live's (batch 44 doc-pin-block, export-import-live-1130.json): its R5 rim in an even number of
+/// segments and each cap a fan about its centre, so 4n triangles: Coarse 30 (a hole's rim keeps 29), Medium 58, Fine
+/// 144, Custom 0.01 mm / 2° / 0.1 mm 180; the block 12; the files' boxes as live's.
+#[test]
+fn a_pins_export_mesh_has_fan_caps_and_even_rims() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "pin_block_mesh.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-20, -20], [20, 20]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "20 mm", "operationType": "NEW" } }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[60, 0], [65, 0]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "30 mm", "operationType": "NEW" } }));
+    let stl = |ctx: &mut Ctx, resolution: &str, custom: Option<(f64, f64, f64)>| -> (usize, [f32; 6]) {
+        let file = scratch(&format!("pin_block_{resolution}.stl"));
+        let mut args = json!({ "format": "STL", "file": file.to_str().unwrap(), "units": "Millimeter", "resolution": resolution });
+        if let Some((c, a, w)) = custom {
+            (args["chordal_tolerance"], args["angular_deviation"], args["min_facet_width"]) = (json!(c), json!(a), json!(w));
+        }
+        call(ctx, "export_parts", args);
+        let b = std::fs::read(&file).unwrap();
+        let n = u32::from_le_bytes(b[80..84].try_into().unwrap()) as usize;
+        let mut bx = [f32::MAX, f32::MAX, f32::MAX, f32::MIN, f32::MIN, f32::MIN];
+        for i in 0..n {
+            for j in 0..3 {
+                for m in 0..3 {
+                    let o = 84 + i * 50 + 12 + j * 12 + 4 * m;
+                    let v = f32::from_le_bytes(b[o..o + 4].try_into().unwrap());
+                    (bx[m], bx[m + 3]) = (bx[m].min(v), bx[m + 3].max(v));
+                }
+            }
+        }
+        (n, bx)
+    };
+    let (coarse, bx) = stl(&mut ctx, "coarse", None);
+    assert_eq!(coarse, 12 + 4 * 30, "Coarse: live 132");
+    let live = [-20.0, -20.0, 0.0, 65.0, 20.0, 30.0];
+    assert!(bx.iter().zip(live).all(|(a, b)| (a - b).abs() < 1e-3), "the box {bx:?}, live {live:?}");
+    assert_eq!(stl(&mut ctx, "medium", None).0, 12 + 4 * 58, "Medium: the 3MF's pin 232 triangles");
+    assert_eq!(stl(&mut ctx, "fine", None).0, 12 + 4 * 144, "Fine: the pin's file 576");
+    assert_eq!(stl(&mut ctx, "custom", Some((0.01, 2.0, 0.1))).0, 12 + 4 * 180, "Custom typed: live 732");
+}
+
 /// 3MF and OBJ facet as live's, with STL's faceter and no minimum facet width (c2-housing-draft: live's 3MF shares
 /// 317 of its STL's 460 Coarse vertices; 1258 / 2340 / 6188 triangles, ours were 2160 / 4332 / 11512): the R5 rim
 /// in 29 / 58 / 144 segments at Coarse / Medium / Fine.
