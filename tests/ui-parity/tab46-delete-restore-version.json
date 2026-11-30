@@ -1,0 +1,141 @@
+{
+ "name": "tab46-delete-restore-version",
+ "about": "doc-tabs: Create version\u2026 Create (V1); Part Studio 2 \u203a Delete; Versions and history (the rows); V1 \u203a Restore to Main\u2026 (the dialog), OK: Part Studio 2 back? (tabs from the API)",
+ "area": "studios",
+ "source": "live batch 46 (lead 11-30: the Checkbox suppression retry, versions and branches as a maker uses them, tab operations and a Derived Part Studio edited at the source)",
+ "start": "doc-tabs",
+ "config_data": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Create version\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "create-dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Create"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "v1"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part Studio 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "history"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "history_row": "V1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "restore-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Restore to Main\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "restore-dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 6000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "restored"
+  }
+ ]
+}

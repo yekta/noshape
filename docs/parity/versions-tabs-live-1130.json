@@ -1,0 +1,6056 @@
+{
+ "what": "live Onshape results of batch 46: a Checkbox configuration input driving a suppression (the click that ticks its table cell), versions and branches as a maker uses them (create a version, keep editing, view it, branch, edit, merge back, restore) with tabs, features and volumes at each step from the API, tab rename / duplicate / delete / undo / reorder, a Derived Part Studio edited at its source",
+ "recorded": "2026-11-30 21:31-22:11 UTC",
+ "takes": "tests/ui-parity/ver46-*, tab46-*, der46-*, cfg46-*.json (+ live/)",
+ "notes": [
+  "Checkbox input driving a suppression: in Extrude 2's Configure suppression table for Pin (columns Value | Extrude 2 › Unsuppressed, rows false then true, both cells ticked at first), a click on the false row's box (label.os-param-checkbox centre) unticks it; the API then gives Part 2 only for Pin=true (Small/Large with Pin=false: Part 1 32000 mm³ alone).",
+  "The Pin box in the Configurations list right after the input is added: a 1 px splitter (x 40..240, y 153) lies across its row (y 140..167), so clicks on the box, its label or its text hit the splitter and nothing switches. With the splitter dragged 120 px down, a click on the Pin text switches it: Extrude 2 shows suppressed and the list Parts (1); clicked again: Parts (2). The page URL gets no configuration parameter.",
+  "Create version… from Main: dialog 'Create version from Main', Name prefilled with the next name (V2 after V1; V1 in a document without versions), Description empty; in a document with a Feature Studio also 'Publish custom features and tables' (unticked).",
+  "A version clicked in Versions and history opens view only: the navbar shows the version name and 'Versions are view only. Viewing V2. Return to Main'; the version's geometry is the one at version time (Extrude 2 Depth 5: 392.699 mm³ while Main has 30: 2356.194). Double-clicking Extrude 2 there opens its dialog (title Extrude 2). Main clicked: back to Main's state.",
+  "V1 › Branch to create workspace…: dialog 'Create workspace from V1', Name B1 prefilled (typed Fixture kept), Description, 'Open new workspace' ticked; Create opens the new workspace at V1's state (Extrude 1 only, 12000 mm³).",
+  "Merging a workspace whose edits touch other features than Main's: dialog 'Merging changes into Main from Fixture' with 'Merge changes from both'; Merge keeps both edits (Fixture's Extrude 1 Depth 15 -> 18000 mm³ and Main's Extrude 2 Depth 30 -> 2356.194 mm³) and shows 'Merged Fixture into Main. Revert to before this merge'.",
+  "A branch that added a tab (Plate) merged into a Main that edited Part Studio 1 since V1: the dialog offers 'Keep Main' and 'Replace with B1'; Merge with the defaults gives Main the Plate tab (after Part Studio 1) and keeps Main's Extrude 2.",
+  "V1 › Restore to Main…: dialog 'Restoring changes into Main from V1' with 'Replace with V1'; OK puts Main back to V1 (Extrude 2 gone, 12000 mm³); the toolbar Undo clicked 4 s later left the restored state (API still Extrude 1 only).",
+  "Versions keep the tabs of their time: V1 opened while a newer tab (Jig) was active shows only Part Studio 1 and Assembly 1 and the message 'Can't open tab. The tab does not exist in this document version.'; V2 (made before the rename) shows the tab as Part Studio 2; switching to Main while a branch-only tab is active shows 'Can't open tab. The tab does not exist in this document workspace.'",
+  "Tabs: Rename to Bracket renames in place; Duplicate adds 'Bracket Copy 1' right after it (the active tab stays); Delete removes a tab with no confirmation, and neither mod+z nor the toolbar Undo brings it back; deleting the active tab (Part Studio 2) activates the tab to its left (Assembly 1). Restoring a version made before the delete brings the tab back in its place.",
+  "Tab drag: Variable Studio 1 dropped on Part Studio 1's left edge landed after Part Studio 1 (order Part Studio 1, Variable Studio 1, Assembly 1, ...); Feature Studio 1 dropped on Variable Studio 1's left edge landed after Variable Studio 1.",
+  "Derived in a new Part Studio: the dialog has Part Studio (Select Part Studio…), Preserve active sheet metal models, Locations, Placement (Base origin), Include mate connectors, Include properties; Select Part Studio… opens a list with Part Studio 1; picked and ✓: Derived 1 brings both parts (32000 and 2356.194 mm³). Source edits flow through: Extrude 2 Depth 40 in Part Studio 1 -> 3141.593 mm³ in Part Studio 2; Extrude 2 suppressed -> Part Studio 2 has Part 1 only (32000 mm³)."
+ ],
+ "takesData": {
+  "ver46-version-keep-editing-view": {
+   "about": "doc-versions (V1 = the 40x30x10 box; Main adds Sketch 2 + Extrude 2, a r5 pin 20 mm): Extrude 2 Depth 5 ✓; Create version… (the dialog), Create (V2); Extrude 2 Depth 30 ✓; Versions and history: V2 clicked (view only: tabs, navbar, features, volumes; Extrude 2 double-clicked there); Main clicked: back, Depth 30",
+   "start": "doc-versions",
+   "after": [
+    {
+     "at": "start",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "dc0bedd0fffd7ce8add15a29",
+       "e": "8b9e5093740dd7dcdf9a0aed"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:31:10 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "depth5",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "dc0bedd0fffd7ce8add15a29",
+       "e": "8b9e5093740dd7dcdf9a0aed"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:31:10 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         392.699,
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "create-dialog",
+     "dialog": {
+      "title": "Create version from Main",
+      "fields": [
+       [
+        "Name",
+        "V2"
+       ],
+       [
+        "Description",
+        ""
+       ]
+      ],
+      "buttons": [
+       "Create",
+       "Create version and edit properties",
+       "Cancel"
+      ]
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "v2-made",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "modal",
+       "text": "Create version from Main | Name:  | Description: (Maximum of 10000 characters) | Note: Merging feature changes is only supported for Part Studio and Assembly tabs | Create | Create version and edit properties | Cancel",
+       "inputs": [
+        [
+         "Name",
+         "V2"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "dc0bedd0fffd7ce8add15a29",
+       "e": "8b9e5093740dd7dcdf9a0aed"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:31:10 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         392.699,
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "depth30",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "dc0bedd0fffd7ce8add15a29",
+       "e": "8b9e5093740dd7dcdf9a0aed"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:31:10 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "history",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "v2-view",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "state": {
+      "url": {
+       "wvm": "v",
+       "id": "7ab2e5c47af59f6a4d9689b0",
+       "e": "8b9e5093740dd7dcdf9a0aed"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:31:10 V2 0 0 0",
+        "V2",
+        "Versions are view only. Viewing V2. Return to Main"
+       ],
+       "viewOnly": [
+        "Versions are view only. Viewing V2."
+       ]
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         392.699,
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "v2-dbl",
+     "dialog": {
+      "title": "Extrude 2",
+      "fields": [
+       [
+        "Faces and sketch regions to extrude",
+        null
+       ],
+       [
+        null,
+        null
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        null
+       ],
+       [
+        "Depth",
+        null
+       ],
+       [
+        "Direction",
+        null
+       ],
+       [
+        "Starting offset",
+        null
+       ],
+       [
+        "Symmetric",
+        null
+       ],
+       [
+        "Draft",
+        null
+       ],
+       [
+        "Second end position",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "main-back",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 2 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 2 | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "5 mm"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "dc0bedd0fffd7ce8add15a29",
+       "e": "8b9e5093740dd7dcdf9a0aed"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:31:10 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  "ver46-branch-edit-merge": {
+   "about": "doc-versions: Versions and history: V1 › Branch to create workspace… (the dialog; name Fixture typed), Create: the branch's tabs/features; Extrude 1 Depth 15 ✓ on Fixture; Main: Extrude 2 Depth 30 ✓; Fixture row › Merge into current workspace… (the dialog), Merge: Main's features and volumes, the history",
+   "start": "doc-versions",
+   "after": [
+    {
+     "at": "branch-dialog",
+     "dialog": {
+      "title": "Create workspace from V1",
+      "fields": [
+       [
+        "Name",
+        "B1"
+       ],
+       [
+        "Description",
+        ""
+       ],
+       [
+        "Open new workspace",
+        true
+       ]
+      ],
+      "buttons": [
+       "Create",
+       "Create workspace and edit properties",
+       "Cancel"
+      ]
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Open",
+      "Open in new browser tab",
+      "Branch to create workspace…",
+      "Copy link",
+      "Compare",
+      "View in repair",
+      "Restore to Main…",
+      "Properties…",
+      "Publish FeatureScript…"
+     ]
+    },
+    {
+     "at": "fixture",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "modal",
+       "text": "Create workspace from V1 | Name:  | Description: (Maximum of 10000 characters) |  Open new workspace | Note: Merging feature changes is only supported for Part Studio and Assembly tabs | Create | Create workspace and edit properties | Cancel",
+       "inputs": [
+        [
+         "Name",
+         "B1"
+        ],
+        [
+         "Description",
+         ""
+        ],
+        [
+         "Open new workspace",
+         true
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "8fdad60c16eb6059c6c6c485",
+       "e": "da9b77e78d14392702b53800"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:35:27 Fixture 0 0 0",
+        "Fixture"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "fixture-edited",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "8fdad60c16eb6059c6c6c485",
+       "e": "da9b77e78d14392702b53800"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:35:27 Fixture 0 0 0",
+        "Fixture"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         18000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "main",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "7da5e92af2f7eb1193b32c19",
+       "e": "da9b77e78d14392702b53800"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:35:27 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "main-edited",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "7da5e92af2f7eb1193b32c19",
+       "e": "da9b77e78d14392702b53800"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:35:27 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "merge-menu",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Open",
+      "Open in new browser tab",
+      "Copy link",
+      "Compare",
+      "Merge into current workspace…",
+      "Workspace protection…",
+      "Properties…",
+      "Delete"
+     ]
+    },
+    {
+     "at": "merge-dialog",
+     "dialog": {
+      "title": "Merging changes into Main from Fixture",
+      "fields": [
+       [
+        "Merge changes from both",
+        ""
+       ]
+      ],
+      "buttons": [
+       "Merge",
+       "Cancel"
+      ]
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "merged",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "message": "Merged Fixture into Main. Revert to before this merge × Close",
+     "dialogInputs": [
+      {
+       "dialog": "modal",
+       "text": "Merging changes into | Main | from | Fixture | Overall merge strategy | Keep | Main | 1 tab has changes | Compare with base | Merge changes | Combine all changes to 1 tab | Replace with | Fixture | 1 tab has changes | Compare with base | Tabs | 1 tab has changes | Changes in | Main | Changes in | Fixture | Tab merge strategy | Part Studio 1 | Edited | Edited |  Merge changes from both | 1 tab has no changes | Assembly 1 | Merge | Cancel",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "7da5e92af2f7eb1193b32c19",
+       "e": "da9b77e78d14392702b53800"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:35:27 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         18000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "history-after",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "message": "Merged Fixture into Main. Revert to before this merge × Close"
+    }
+   ]
+  },
+  "ver46-restore-version": {
+   "about": "doc-versions: Extrude 1 Depth 25 ✓; Versions and history: V1 › Restore to Main… (the confirm text), OK: Main's features (Extrude 2?), volumes, history rows; Undo: back?",
+   "start": "doc-versions",
+   "after": [
+    {
+     "at": "edited",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "bd78062b0bba7ee50d08f7e1",
+       "e": "dec0c77fce392c7415e34061"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:40:05 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         30000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "restore-menu",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Open",
+      "Open in new browser tab",
+      "Branch to create workspace…",
+      "Copy link",
+      "Compare",
+      "View in repair",
+      "Restore to Main…",
+      "Properties…",
+      "Publish FeatureScript…"
+     ]
+    },
+    {
+     "at": "restore-dialog",
+     "dialog": {
+      "title": "Restoring changes into Main from V1",
+      "fields": [
+       [
+        "Replace with V1",
+        ""
+       ]
+      ],
+      "buttons": [
+       "Restore",
+       "Cancel"
+      ]
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "restored",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "modal",
+       "text": "Restoring changes into | Main | from | V1 | Overall restore strategy | Keep | Main | No changes | Replace with | V1 | 1 change  | Tabs | 1 tab has changes | Changes in | Main | Tab restore strategy | Part Studio 1 | Edited |  Replace with V1 | 1 tab has no changes | Assembly 1 | Restore | Cancel",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "bd78062b0bba7ee50d08f7e1",
+       "e": "dec0c77fce392c7415e34061"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:40:05 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "history",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "undone",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "bd78062b0bba7ee50d08f7e1",
+       "e": "dec0c77fce392c7415e34061"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:40:05 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  "ver46-version-tabs": {
+   "about": "doc-versions: Insert new tab › Create Part Studio (Part Studio 2); Create version (V2); Part Studio 2 renamed Jig; V1 opened: tabs; V2 opened: tabs (Part Studio 2 name kept?); Main: tabs; V1 › Branch (B) Create: tabs",
+   "start": "doc-versions",
+   "after": [
+    {
+     "at": "ps2",
+     "features": [],
+     "parts": [],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "562270d2e7d8aff341eb8996",
+       "e": "97395a740cb898c14bfdcf05"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Part Studio 2",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:47:13 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Part Studio 2",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "renamed",
+     "features": [],
+     "parts": [],
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Create task…"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "562270d2e7d8aff341eb8996",
+       "e": "97395a740cb898c14bfdcf05"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Jig",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:47:13 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Jig",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       },
+       "Jig": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "v1",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "message": "Can't open tab. The tab does not exist in this document version. × Close",
+     "state": {
+      "url": {
+       "wvm": "v",
+       "id": "7b3b2422af6640367cacc1fa",
+       "e": "5d4ef416f42553a9bbcf5293"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:47:13 V1 0 0 0",
+        "V1",
+        "Versions are view only. Viewing V1. Return to Main"
+       ],
+       "viewOnly": [
+        "Versions are view only. Viewing V1."
+       ]
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "v2",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "state": {
+      "url": {
+       "wvm": "v",
+       "id": "ca49d456e9c24eb9e300a860",
+       "e": "5d4ef416f42553a9bbcf5293"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Part Studio 2",
+         ""
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:47:13 V2 0 0 0",
+        "V2",
+        "Versions are view only. Viewing V2. Return to Main"
+       ],
+       "viewOnly": [
+        "Versions are view only. Viewing V2."
+       ]
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Part Studio 2",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "main",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "562270d2e7d8aff341eb8996",
+       "e": "5d4ef416f42553a9bbcf5293"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Jig",
+         ""
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:47:13 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Jig",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       },
+       "Jig": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "branch",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Open",
+      "Open in new browser tab",
+      "Branch to create workspace…",
+      "Copy link",
+      "Compare",
+      "View in repair",
+      "Restore to Main…",
+      "Properties…",
+      "Publish FeatureScript…"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "8897a3cfb4ec7b9832ec96f7",
+       "e": "5d4ef416f42553a9bbcf5293"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T21:47:13 B1 0 0 0",
+        "B1"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  "ver46-branch-tab-merge": {
+   "about": "doc-versions: V1 › Branch to create workspace… Create (B1); Insert new tab › Create Part Studio on B1, renamed Plate; Main (tabs); B1 › Merge into current workspace… (the dialog), Merge: Main's tabs and Part Studio 1 (Extrude 2 kept?)",
+   "start": "doc-versions",
+   "after": [
+    {
+     "at": "b1",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Open",
+      "Open in new browser tab",
+      "Branch to create workspace…",
+      "Copy link",
+      "Compare",
+      "View in repair",
+      "Restore to Main…",
+      "Properties…",
+      "Publish FeatureScript…"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "0dc8b37f3db5abdd067e8aee",
+       "e": "63019eef3663523514fdf3ac"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T22:03:07 B1 0 0 0",
+        "B1"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "b1-tab",
+     "features": [],
+     "parts": [],
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Create task…"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "0dc8b37f3db5abdd067e8aee",
+       "e": "3ef8e1e24bf12bdd45b7be1f"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Plate",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T22:03:07 B1 0 0 0",
+        "B1"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Plate",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Plate": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "main",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "message": "Can't open tab. The tab does not exist in this document workspace. × Close",
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "bc712c8a9550aef8264c1232",
+       "e": "63019eef3663523514fdf3ac"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T22:03:07 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "merge-dialog",
+     "dialog": {
+      "title": "Merging changes into Main from B1",
+      "fields": [
+       [
+        "Keep Main",
+        ""
+       ],
+       [
+        "Replace with B1",
+        ""
+       ]
+      ],
+      "buttons": [
+       "Merge",
+       "Cancel"
+      ]
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "message": "Can't open tab. The tab does not exist in this document workspace. × Close",
+     "menu": [
+      "Open",
+      "Open in new browser tab",
+      "Copy link",
+      "Compare",
+      "Merge into current workspace…",
+      "Workspace protection…",
+      "Properties…",
+      "Delete"
+     ]
+    },
+    {
+     "at": "merged",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "message": "Merged B1 into Main. Revert to before this merge × Close",
+     "dialogInputs": [
+      {
+       "dialog": "modal",
+       "text": "Merging changes into | Main | from | B1 | Overall merge strategy | Keep | Main | 1 tab has changes | Compare with base | Merge changes | Combine all changes to 2 tabs | Replace with | B1 | 1 tab has changes | Compare with base | Tabs | 2 tabs have changes | Changes in | Main | Changes in | B1 | Tab merge strategy | Part Studio 1 | Edited | No changes |  Keep Main | Plate | New tab |  Replace with B1 | 1 tab has no changes | Assembly 1 | Merge | Cancel",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "Select box focus",
+         ""
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "bc712c8a9550aef8264c1232",
+       "e": "63019eef3663523514fdf3ac"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Plate",
+         ""
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-11-30T22:03:07 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Plate",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       },
+       "Plate": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "tab46-rename-duplicate-delete-undo": {
+   "about": "doc-tabs (Part Studio 1, Part Studio 2, Variable Studio 1, Feature Studio 1, Folder 1 › Part Studio 3): Part Studio 2 › Rename Bracket; › Duplicate; Bracket Copy 1 › Delete; mod+z; toolbar Undo; Versions and history: the rows (tab tabs from the API each step)",
+   "start": "doc-tabs",
+   "after": [
+    {
+     "at": "start",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "e1397cbe227a90d45c088cd8",
+       "e": "7dfb093382636607b00dc146"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ],
+        [
+         "Part Studio 2",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T21:31:09 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Part Studio 2",
+        "PARTSTUDIO"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "renamed",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "e1397cbe227a90d45c088cd8",
+       "e": "7dfb093382636607b00dc146"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ],
+        [
+         "Bracket",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T21:31:09 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Bracket",
+        "PARTSTUDIO"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Bracket": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "duplicated",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "e1397cbe227a90d45c088cd8",
+       "e": "7dfb093382636607b00dc146"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ],
+        [
+         "Bracket",
+         ""
+        ],
+        [
+         "Bracket Copy 1",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T21:31:09 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Bracket",
+        "PARTSTUDIO"
+       ],
+       [
+        "Bracket Copy 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Bracket": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Bracket Copy 1": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "deleted",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "e1397cbe227a90d45c088cd8",
+       "e": "7dfb093382636607b00dc146"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ],
+        [
+         "Bracket",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T21:31:09 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Bracket",
+        "PARTSTUDIO"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Bracket": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "mod-z",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "e1397cbe227a90d45c088cd8",
+       "e": "7dfb093382636607b00dc146"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ],
+        [
+         "Bracket",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T21:31:09 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Bracket",
+        "PARTSTUDIO"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Bracket": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "undo-button",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "e1397cbe227a90d45c088cd8",
+       "e": "7dfb093382636607b00dc146"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ],
+        [
+         "Bracket",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T21:31:09 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Bracket",
+        "PARTSTUDIO"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          null,
+          null,
+          "",
+          ""
+         ],
+         [
+          null,
+          null,
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Bracket": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "history",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    }
+   ]
+  },
+  "tab46-delete-active-reorder": {
+   "about": "doc-tabs: Part Studio 2 opened, its tab › Delete (the active one: which tab opens); Variable Studio 1 dragged before Part Studio 1; Feature Studio 1 dragged before Variable Studio 1: the tab order (DOM and API)",
+   "start": "doc-tabs",
+   "after": [
+    {
+     "at": "ps2-open",
+     "features": [],
+     "parts": [],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "55f44bfdf39e87a363b468ee",
+       "e": "853ad7d52ad781a4cdc52fc8"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Assembly 1",
+         ""
+        ],
+        [
+         "Part Studio 2",
+         "active"
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T21:35:01 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Part Studio 2",
+        "PARTSTUDIO"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "deleted",
+     "features": [
+      [
+       "Assembly 1",
+       "ok"
+      ],
+      [
+       "Mate features (0)",
+       "ok"
+      ]
+     ],
+     "parts": [],
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Create task…"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "55f44bfdf39e87a363b468ee",
+       "e": "5aba5ce6c65d5fd307704248"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Assembly 1",
+         "active"
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T21:35:01 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "vs-first",
+     "features": [
+      [
+       "Assembly 1",
+       "ok"
+      ],
+      [
+       "Mate features (0)",
+       "ok"
+      ]
+     ],
+     "parts": [],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "55f44bfdf39e87a363b468ee",
+       "e": "5aba5ce6c65d5fd307704248"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Assembly 1",
+         "active"
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T21:35:01 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "fs-first",
+     "features": [
+      [
+       "Assembly 1",
+       "ok"
+      ],
+      [
+       "Mate features (0)",
+       "ok"
+      ]
+     ],
+     "parts": [],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "55f44bfdf39e87a363b468ee",
+       "e": "5aba5ce6c65d5fd307704248"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Assembly 1",
+         "active"
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T21:35:01 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "tab46-delete-restore-version": {
+   "about": "doc-tabs: Create version… Create (V1); Part Studio 2 › Delete; Versions and history (the rows); V1 › Restore to Main… (the dialog), OK: Part Studio 2 back? (tabs from the API)",
+   "start": "doc-tabs",
+   "after": [
+    {
+     "at": "create-dialog",
+     "dialog": {
+      "title": "Create version from Main",
+      "fields": [
+       [
+        "Name",
+        "V1"
+       ],
+       [
+        "Description",
+        ""
+       ],
+       [
+        "Publish custom features and tables",
+        false
+       ]
+      ],
+      "buttons": [
+       "Create",
+       "Create version and edit properties",
+       "Cancel"
+      ]
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "v1",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "modal",
+       "text": "Create version from Main | Name:  | Description: (Maximum of 10000 characters) | Note: Merging feature changes is only supported for Part Studio and Assembly tabs |  Publish custom features and tables Allow searches for published FeatureScript to find custom features and tables defined in this version  | Create | Create version and edit properties | Cancel",
+       "inputs": [
+        [
+         "Name",
+         "V1"
+        ],
+        [
+         "Description",
+         ""
+        ],
+        [
+         "Publish custom features and tables",
+         false
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "e40affc9e4466ac31962e13b",
+       "e": "18ef64ddb69d3d24d837ebbb"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ],
+        [
+         "Part Studio 2",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T22:03:06 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Part Studio 2",
+        "PARTSTUDIO"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "deleted",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "e40affc9e4466ac31962e13b",
+       "e": "18ef64ddb69d3d24d837ebbb"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T22:03:06 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "history",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "restore-menu",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "menu": [
+      "Open",
+      "Open in new browser tab",
+      "Branch to create workspace…",
+      "Copy link",
+      "Compare",
+      "View in repair",
+      "Restore to Main…",
+      "Properties…",
+      "Publish FeatureScript…"
+     ]
+    },
+    {
+     "at": "restore-dialog",
+     "dialog": {
+      "title": "Restoring changes into Main from V1",
+      "fields": [
+       [
+        "Replace with V1",
+        ""
+       ]
+      ],
+      "buttons": [
+       "Restore",
+       "Cancel"
+      ]
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "restored",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "modal",
+       "text": "Restoring changes into | Main | from | V1 | Overall restore strategy | Keep | Main | No changes | Replace with | V1 | 1 change  | Tabs | 1 tab has changes | Changes in | Main | Tab restore strategy | Part Studio 2 | Deleted tab |  Replace with V1 | 5 tabs have no changes | Part Studio 1 | Assembly 1 | Variable Studio 1 | Feature Studio 1 | Part Studio 3 | Restore | Cancel",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "e40affc9e4466ac31962e13b",
+       "e": "18ef64ddb69d3d24d837ebbb"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ],
+        [
+         "Part Studio 2",
+         ""
+        ],
+        [
+         "Variable Studio 1",
+         ""
+        ],
+        [
+         "Feature Studio 1",
+         ""
+        ],
+        [
+         "Folder 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-tabs 2026-11-30T22:03:06 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "Part Studio 2",
+        "PARTSTUDIO"
+       ],
+       [
+        "Variable Studio 1",
+        "VARIABLESTUDIO"
+       ],
+       [
+        "Feature Studio 1",
+        "FEATURESTUDIO"
+       ],
+       [
+        "Part Studio 3",
+        "PARTSTUDIO"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       },
+       "Part Studio 3": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "der46-derived-edit-source": {
+   "about": "doc-pin-block (Part Studio 1: Part 1 block 40x40x20, Part 2 r5 pin z0..30): Insert new tab › Create Part Studio; Derived tool: Select Part Studio… clicked, Part Studio 1 picked (probe), ✓: parts, volumes; Part Studio 1 Extrude 2 Depth 40 ✓; Part Studio 2: the Derived updated?; Part Studio 1 Extrude 2 suppressed; Part Studio 2: the Derived's parts",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "ps2",
+     "features": [],
+     "parts": [],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "4f058c392b59480f0ffcd85c",
+       "e": "e0abe5b2e48f7b40e47fe08b"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Part Studio 2",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-pin-block 2026-11-30T21:57:32 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Part Studio 2",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [],
+        "features": [],
+        "parts": []
+       }
+      }
+     }
+    },
+    {
+     "at": "chooser",
+     "dialog": {
+      "title": "Derived 1",
+      "fields": [
+       [
+        "Part Studio",
+        null
+       ],
+       [
+        "Preserve active sheet metal models",
+        null
+       ],
+       [
+        "Locations",
+        null
+       ],
+       [
+        "Placement",
+        null
+       ],
+       [
+        "Include mate connectors",
+        null
+       ],
+       [
+        "Include properties",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Derived 1",
+       "error"
+      ]
+     ],
+     "parts": []
+    },
+    {
+     "at": "picked",
+     "dialog": {
+      "title": null,
+      "fields": [
+       [
+        "Search entities or features",
+        null
+       ],
+       [
+        "Part Studio 1",
+        null
+       ],
+       [
+        "Part 1",
+        null
+       ],
+       [
+        "Part 2",
+        null
+       ],
+       [
+        "Sketch 1",
+        null
+       ],
+       [
+        "Sketch 2",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Derived 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Derived 1 | Part Studio | Select Part Studio… | Preserve active sheet metal models | Locations | Placement | Base origin | Include mate connectors | Include properties",
+       "inputs": [
+        [
+         "Preserve active sheet metal models",
+         false
+        ],
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "Include mate connectors",
+         true
+        ],
+        [
+         "Include properties",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "derived",
+     "features": [
+      [
+       "Derived 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Derived 1 | Part Studio | Part Studio 1 | Preserve active sheet metal models | Locations | Placement | Base origin | Include mate connectors | Include properties",
+       "inputs": [
+        [
+         "Preserve active sheet metal models",
+         false
+        ],
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "Include mate connectors",
+         true
+        ],
+        [
+         "Include properties",
+         true
+        ]
+       ]
+      },
+      {
+       "dialog": "ns-dialog",
+       "text": "Select Part Studio | Current document | Other documents | live2 uip doc-pin-block 2026-11-30T21:57:32 |  Main | Part Studio 1 | Part 1 | Part 2 | Sketch 1 | Sketch 2",
+       "inputs": [
+        [
+         "Search entities or features",
+         ""
+        ]
+       ]
+      }
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "4f058c392b59480f0ffcd85c",
+       "e": "e0abe5b2e48f7b40e47fe08b"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Part Studio 2",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-pin-block 2026-11-30T21:57:32 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Part Studio 2",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         2356.194,
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [
+         32000,
+         2356.194
+        ],
+        "features": [
+         [
+          "Derived 1",
+          "importDerived",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "after-edit",
+     "features": [
+      [
+       "Derived 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "4f058c392b59480f0ffcd85c",
+       "e": "e0abe5b2e48f7b40e47fe08b"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Part Studio 2",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-pin-block 2026-11-30T21:57:32 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Part Studio 2",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         3141.593,
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [
+         32000,
+         3141.593
+        ],
+        "features": [
+         [
+          "Derived 1",
+          "importDerived",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "after-suppress",
+     "features": [
+      [
+       "Derived 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "state": {
+      "url": {
+       "wvm": "w",
+       "id": "4f058c392b59480f0ffcd85c",
+       "e": "e0abe5b2e48f7b40e47fe08b"
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         ""
+        ],
+        [
+         "Part Studio 2",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-pin-block 2026-11-30T21:57:32 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": []
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Part Studio 2",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         32000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          "suppressed"
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       },
+       "Part Studio 2": {
+        "volumes": [
+         32000
+        ],
+        "features": [
+         [
+          "Derived 1",
+          "importDerived",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "at": "derived-reopened",
+     "dialog": {
+      "title": "Derived 1",
+      "fields": [
+       [
+        "Part Studio",
+        null
+       ],
+       [
+        "Preserve active sheet metal models",
+        null
+       ],
+       [
+        "Locations",
+        null
+       ],
+       [
+        "Placement",
+        null
+       ],
+       [
+        "Include mate connectors",
+        null
+       ],
+       [
+        "Include properties",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Derived 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "(after the last shot)",
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Derived 1 | Part Studio | Part Studio 1 | Preserve active sheet metal models | Locations | Placement | Base origin | Include mate connectors | Include properties",
+       "inputs": [
+        [
+         "Preserve active sheet metal models",
+         false
+        ],
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "Include mate connectors",
+         true
+        ],
+        [
+         "Include properties",
+         true
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "cfg46-pin-suppression": {
+   "about": "config-blocks (Part 1 40x40x20 by Extrude 1, Part 2 20x20x10 by Extrude 2; List Size: Small, Large): Add configuration input ▾ › Checkbox Pin; Extrude 2 › Configure suppression › Pin; the Pin table's false row, Extrude 2 › Unsuppressed box clicked: unticked?; every combination's volumes (API); the Pin box in the Configurations list clicked (probe of the click that switches it): parts",
+   "start": "config-blocks",
+   "after": [
+    {
+     "at": "pin-made",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ],
+     "message": "No features are configured / No features are configured"
+    },
+    {
+     "at": "suppr",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ],
+     "message": "No features are configured",
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Edit Sketch 2…",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Configure suppression",
+      "Size",
+      "Pin",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies…",
+      "Add appearance to feature…",
+      "Delete"
+     ],
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small",
+       "No features are configured",
+       "Default: true"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Small",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Small"
+        ],
+        [
+         "input",
+         "checkbox",
+         true,
+         "Pin"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "at": "cell",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": false,
+       "rows": []
+      }
+     ],
+     "message": "No features are configured",
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small",
+       "No features are configured",
+       "Default: true"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Small",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Small"
+        ],
+        [
+         "input",
+         "checkbox",
+         true,
+         "Pin"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     },
+     "configurationActions": [
+      [
+       "cfgvols",
+       {
+        "url": null,
+        "params": [
+         {
+          "name": "Size",
+          "id": "List_DJtaOXgeu1q2kQ",
+          "kind": "Enum",
+          "options": [
+           "Small",
+           "Large"
+          ]
+         },
+         {
+          "name": "Pin",
+          "id": "Pin",
+          "kind": "Boolean",
+          "options": [
+           "true",
+           "false"
+          ]
+         }
+        ],
+        "configured": 2,
+        "combos": [
+         {
+          "config": {
+           "Size": "Small",
+           "Pin": "true"
+          },
+          "parts": [
+           [
+            "Part 2",
+            4000
+           ],
+           [
+            "Part 1",
+            32000
+           ]
+          ]
+         },
+         {
+          "config": {
+           "Size": "Small",
+           "Pin": "false"
+          },
+          "parts": [
+           [
+            "Part 1",
+            32000
+           ]
+          ]
+         },
+         {
+          "config": {
+           "Size": "Large",
+           "Pin": "true"
+          },
+          "parts": [
+           [
+            "Part 2",
+            4000
+           ],
+           [
+            "Part 1",
+            32000
+           ]
+          ]
+         },
+         {
+          "config": {
+           "Size": "Large",
+           "Pin": "false"
+          },
+          "parts": [
+           [
+            "Part 1",
+            32000
+           ]
+          ]
+         }
+        ],
+        "featureConfig": [
+         {
+          "name": "Extrude 2",
+          "params": []
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "at": "pin-switched",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ],
+     "message": "No features are configured",
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 2",
+         4000
+        ],
+        [
+         "Part 1",
+         32000
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "cfg46-pin-switch": {
+   "about": "config-blocks: Checkbox input Pin; Extrude 2 › Configure suppression › Pin; the false row's Extrude 2 box unticked; the splitter over the Configurations list's Pin box dragged down (probe), then Pin clicked: parts and volumes; Pin clicked again",
+   "start": "config-blocks",
+   "after": [
+    {
+     "at": "cell",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": false,
+       "rows": []
+      }
+     ],
+     "message": "No features are configured",
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Edit Sketch 2…",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Configure suppression",
+      "Size",
+      "Pin",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies…",
+      "Add appearance to feature…",
+      "Delete"
+     ],
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small",
+       "No features are configured",
+       "Default: true"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Small",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Small"
+        ],
+        [
+         "input",
+         "checkbox",
+         true,
+         "Pin"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "at": "split",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ],
+     "message": "No features are configured"
+    },
+    {
+     "at": "pin-off",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "suppressed"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": false,
+       "rows": []
+      }
+     ],
+     "message": "No features are configured",
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 2",
+         4000
+        ],
+        [
+         "Part 1",
+         32000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "pin-on",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ],
+     "message": "No features are configured",
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 2",
+         4000
+        ],
+        [
+         "Part 1",
+         32000
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

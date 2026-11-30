@@ -1,0 +1,109 @@
+{
+ "name": "tab46-delete-active-reorder",
+ "about": "doc-tabs: Part Studio 2 opened, its tab \u203a Delete (the active one: which tab opens); Variable Studio 1 dragged before Part Studio 1; Feature Studio 1 dragged before Variable Studio 1: the tab order (DOM and API)",
+ "area": "studios",
+ "source": "live batch 46 (lead 11-30: the Checkbox suppression retry, versions and branches as a maker uses them, tab operations and a Derived Part Studio edited at the source)",
+ "start": "doc-tabs",
+ "config_data": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ps2-open"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part Studio 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "doc_tab": "Variable Studio 1"
+   },
+   "to": {
+    "doc_tab": "Part Studio 1",
+    "edge": "left"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "vs-first"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "doc_tab": "Feature Studio 1"
+   },
+   "to": {
+    "doc_tab": "Variable Studio 1",
+    "edge": "left"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "fs-first"
+  }
+ ]
+}

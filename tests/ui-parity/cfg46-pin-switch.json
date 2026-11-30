@@ -1,0 +1,162 @@
+{
+ "name": "cfg46-pin-switch",
+ "about": "config-blocks: Checkbox input Pin; Extrude 2 \u203a Configure suppression \u203a Pin; the false row's Extrude 2 box unticked; the splitter over the Configurations list's Pin box dragged down (probe), then Pin clicked: parts and volumes; Pin clicked again",
+ "area": "part-studio",
+ "source": "live batch 46 (lead 11-30: the Checkbox suppression retry, versions and branches as a maker uses them, tab operations and a Derived Part Studio edited at the source)",
+ "start": "config-blocks",
+ "config_data": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Checkbox"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "type",
+   "text": "Pin"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configure suppression"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Pin"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_cell": "false:Extrude 2",
+    "input": "Pin"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "cell"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     140,
+     154
+    ]
+   },
+   "to": {
+    "px": [
+     140,
+     274
+    ]
+   }
+  },
+  {
+   "do": "shot",
+   "name": "split"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Pin"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "pin-off"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Pin"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "pin-on"
+  }
+ ]
+}
