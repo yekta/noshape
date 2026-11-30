@@ -1,0 +1,869 @@
+{
+ "what": "Live Onshape click-to-result timings per action on a big Part Studio (116 features) and a big imported STEP (148 parts), batch 30, for timing Noshape on the same actions",
+ "recorded": "2026-11-30 03:00-03:44 UTC, live Onshape in Chrome (CDP), 5 runs per action, medians",
+ "method": "CDP screencast at 960x496 (about 30 frames/s); ROI pixel diffs, graphics area (220,45)-(885,470) or the left list (0,45)-(220,470). first_ms = first changed frame after the input; settle_ms = last changed frame (result done). For drags and spins also: steady_ms = median interval between changed frames while the input runs, fps = changed frames per second while it runs, after_ms = settle after the last input event (release / last notch).",
+ "software_rendering": "Live ran in headless-class Chrome with SwiftShader (software WebGL, no GPU) on a shared server. Frame rates and drag lengths are bound by software rendering and are far below live on a GPU desktop: Chrome handles one pointer event per frame, so the 60-move drags took 10-55 s instead of about 1 s. Use first/settle of the single-input actions (hover, select, one notch, dialog, rollback, edit) as the comparable numbers; fps/steady only as a floor for live, not a target.",
+ "notes": [
+  "first_ms varies run to run by up to a few hundred ms (when the input lands in the frame cycle of software rendering); per_run_first_settle keeps each run.",
+  "Hover settle (about 1 s) is the last pixel change after the highlight, including its fade-in and the pointer coming to rest; the highlight itself is visible at first_ms.",
+  "The STEP edge click: one run of five showed no change (runs_without_change); the medians are of the other four.",
+  "Each action starts from the same state: hover and select from empty space with nothing selected, view actions after Shift+7 and F, the rollback runs paired (up, then back), the early edit alternating 12 mm and 10 mm."
+ ],
+ "models": {
+  "cov2": {
+   "name": "corpus c2-cov2-transform-curvepattern-split-moveface-draft-loft",
+   "source": "parity models c2-cov2-transform-curvepattern-split-moveface-draft-loft (live: our own copy, restored to its start microversion after the run)",
+   "features": 116,
+   "view": "isometric, zoom to fit (Shift+7, F) before each view action"
+  },
+  "step": {
+   "name": "imported STEP asm-xdev board",
+   "source": "parity models asm-xdev-subs/studios/foreign/8bf0237f68d19914af3307ae.stp (27.6 MB), imported into a new Part Studio with Flatten assemblies (one Import feature)",
+   "features": 1,
+   "parts": 148,
+   "faces": 4902,
+   "view": "isometric, zoom to fit (Shift+7, F) before each view action"
+  }
+ },
+ "actions": [
+  {
+   "key": "hoverface",
+   "action": "Hover a face: highlight appears",
+   "input": "pointer moved onto a face (cov2: T src top face at (10,-90,10) mm; STEP: face at (0.70,-0.40,1.6) mm) from empty space",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 220,
+     "settle_ms": 1090,
+     "per_run_first_settle": [
+      [
+       598,
+       1142
+      ],
+      [
+       221,
+       1087
+      ],
+      [
+       488,
+       1100
+      ],
+      [
+       70,
+       1066
+      ],
+      [
+       42,
+       1002
+      ]
+     ]
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 740,
+     "settle_ms": 1260,
+     "per_run_first_settle": [
+      [
+       739,
+       1216
+      ],
+      [
+       777,
+       1261
+      ],
+      [
+       732,
+       1287
+      ],
+      [
+       200,
+       1345
+      ],
+      [
+       762,
+       1259
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "hoveredge",
+   "action": "Hover an edge: highlight appears",
+   "input": "pointer moved onto an edge (cov2: (10,-100,10) mm; STEP: (31.45,-0.40,1.6) mm) from empty space",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 290,
+     "settle_ms": 930,
+     "per_run_first_settle": [
+      [
+       348,
+       946
+      ],
+      [
+       293,
+       928
+      ],
+      [
+       280,
+       912
+      ],
+      [
+       320,
+       900
+      ],
+      [
+       40,
+       926
+      ]
+     ]
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 720,
+     "settle_ms": 1290,
+     "per_run_first_settle": [
+      [
+       774,
+       1324
+      ],
+      [
+       725,
+       1326
+      ],
+      [
+       715,
+       1288
+      ],
+      [
+       693,
+       1238
+      ],
+      [
+       718,
+       1262
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "selface",
+   "action": "Click a face: selected",
+   "input": "click on the face with the pointer already resting on it (highlight shown); Escape between runs",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 380,
+     "settle_ms": 560,
+     "per_run_first_settle": [
+      [
+       59,
+       561
+      ],
+      [
+       367,
+       690
+      ],
+      [
+       419,
+       419
+      ],
+      [
+       380,
+       664
+      ],
+      [
+       468,
+       468
+      ]
+     ]
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 1990,
+     "settle_ms": 1990,
+     "per_run_first_settle": [
+      [
+       2346,
+       2346
+      ],
+      [
+       698,
+       698
+      ],
+      [
+       1994,
+       1994
+      ],
+      [
+       240,
+       1159
+      ],
+      [
+       2028,
+       2028
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "seledge",
+   "action": "Click an edge: selected",
+   "input": "click on the edge with the pointer already resting on it; Escape between runs",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 350,
+     "settle_ms": 610,
+     "per_run_first_settle": [
+      [
+       430,
+       712
+      ],
+      [
+       22,
+       441
+      ],
+      [
+       348,
+       606
+      ],
+      [
+       420,
+       420
+      ],
+      [
+       130,
+       842
+      ]
+     ]
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 430.0,
+     "settle_ms": 2300.0,
+     "per_run_first_settle": [
+      [
+       25,
+       2381
+      ],
+      [
+       801,
+       2345
+      ],
+      [
+       null,
+       null
+      ],
+      [
+       57,
+       2259
+      ],
+      [
+       2105,
+       2105
+      ]
+     ],
+     "runs_without_change": 1
+    }
+   }
+  },
+  {
+   "key": "rotate",
+   "action": "Rotate: right-drag",
+   "input": "right-button drag 320x90 px in 60 moves sent 16 ms apart",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 100,
+     "settle_ms": 11220,
+     "per_run_first_settle": [
+      [
+       288,
+       10921
+      ],
+      [
+       122,
+       11223
+      ],
+      [
+       89,
+       10924
+      ],
+      [
+       85,
+       11480
+      ],
+      [
+       96,
+       11358
+      ]
+     ],
+     "steady_ms": 160,
+     "fps": 5.8,
+     "after_ms": 1110
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 420,
+     "settle_ms": 42860,
+     "per_run_first_settle": [
+      [
+       28,
+       42863
+      ],
+      [
+       434,
+       54104
+      ],
+      [
+       614,
+       55511
+      ],
+      [
+       413,
+       40535
+      ],
+      [
+       424,
+       41346
+      ]
+     ],
+     "steady_ms": 490.0,
+     "fps": 1.5,
+     "after_ms": 3230
+    }
+   }
+  },
+  {
+   "key": "pan",
+   "action": "Pan: middle-drag",
+   "input": "middle-button drag 260x110 px in 60 moves sent 16 ms apart",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 100,
+     "settle_ms": 12030,
+     "per_run_first_settle": [
+      [
+       71,
+       12074
+      ],
+      [
+       103,
+       11661
+      ],
+      [
+       117,
+       12536
+      ],
+      [
+       104,
+       12028
+      ],
+      [
+       118,
+       11939
+      ]
+     ],
+     "steady_ms": 180,
+     "fps": 5.5,
+     "after_ms": 1320
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 410,
+     "settle_ms": 23500,
+     "per_run_first_settle": [
+      [
+       409,
+       23191
+      ],
+      [
+       453,
+       23505
+      ],
+      [
+       494,
+       37403
+      ],
+      [
+       374,
+       23591
+      ],
+      [
+       124,
+       23424
+      ]
+     ],
+     "steady_ms": 360,
+     "fps": 2.8,
+     "after_ms": 2460
+    }
+   }
+  },
+  {
+   "key": "zoom1",
+   "action": "Zoom: one wheel notch",
+   "input": "one wheel notch (120) over the model",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 250,
+     "settle_ms": 830,
+     "per_run_first_settle": [
+      [
+       205,
+       811
+      ],
+      [
+       202,
+       820
+      ],
+      [
+       313,
+       1162
+      ],
+      [
+       277,
+       830
+      ],
+      [
+       247,
+       1043
+      ]
+     ]
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 280,
+     "settle_ms": 1550,
+     "per_run_first_settle": [
+      [
+       396,
+       1414
+      ],
+      [
+       123,
+       1550
+      ],
+      [
+       281,
+       1667
+      ],
+      [
+       45,
+       1656
+      ],
+      [
+       407,
+       1472
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "zoomspin",
+   "action": "Zoom: 15 wheel notches",
+   "input": "15 wheel notches, 8 in then 7 out, sent 16 ms apart",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 240,
+     "settle_ms": 4370,
+     "per_run_first_settle": [
+      [
+       239,
+       4645
+      ],
+      [
+       254,
+       4165
+      ],
+      [
+       236,
+       4374
+      ],
+      [
+       253,
+       4414
+      ],
+      [
+       216,
+       3980
+      ]
+     ],
+     "steady_ms": 200,
+     "fps": 4.1,
+     "after_ms": 750
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 410,
+     "settle_ms": 10530,
+     "per_run_first_settle": [
+      [
+       434,
+       12799
+      ],
+      [
+       410,
+       8948
+      ],
+      [
+       369,
+       11344
+      ],
+      [
+       445,
+       9172
+      ],
+      [
+       407,
+       10532
+      ]
+     ],
+     "steady_ms": 680.0,
+     "fps": 1.5,
+     "after_ms": 750
+    }
+   }
+  },
+  {
+   "key": "scroll1",
+   "action": "Feature list: one wheel notch (STEP: the Parts list)",
+   "input": "one wheel notch over the list; cov2 scrolls the 116-feature list, STEP the expanded Parts (148) list",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 40,
+     "settle_ms": 470,
+     "per_run_first_settle": [
+      [
+       43,
+       433
+      ],
+      [
+       43,
+       445
+      ],
+      [
+       47,
+       506
+      ],
+      [
+       42,
+       767
+      ],
+      [
+       47,
+       470
+      ]
+     ]
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 40,
+     "settle_ms": 930,
+     "per_run_first_settle": [
+      [
+       42,
+       988
+      ],
+      [
+       44,
+       926
+      ],
+      [
+       48,
+       909
+      ],
+      [
+       28,
+       880
+      ],
+      [
+       17,
+       962
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "scrollspin",
+   "action": "Feature list: 15 wheel notches (STEP: the Parts list)",
+   "input": "15 wheel notches over the list sent 16 ms apart",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 40,
+     "settle_ms": 4740,
+     "per_run_first_settle": [
+      [
+       42,
+       4736
+      ],
+      [
+       45,
+       4345
+      ],
+      [
+       52,
+       5253
+      ],
+      [
+       48,
+       5584
+      ],
+      [
+       23,
+       4606
+      ]
+     ],
+     "steady_ms": 50.0,
+     "fps": 9.2,
+     "after_ms": 720
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 30,
+     "settle_ms": 13490,
+     "per_run_first_settle": [
+      [
+       48,
+       12951
+      ],
+      [
+       27,
+       15124
+      ],
+      [
+       23,
+       13132
+      ],
+      [
+       46,
+       13490
+      ],
+      [
+       24,
+       13589
+      ]
+     ],
+     "steady_ms": 60.0,
+     "fps": 2.7,
+     "after_ms": 1380
+    }
+   }
+  },
+  {
+   "key": "dlgopen",
+   "action": "Open a big dialog: double-click the feature",
+   "input": "double-click 'Loft normal direction match tangent' in the list -> Loft dialog with its profiles and options",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 560,
+     "settle_ms": 1800,
+     "per_run_first_settle": [
+      [
+       730,
+       1817
+      ],
+      [
+       71,
+       1855
+      ],
+      [
+       555,
+       1647
+      ],
+      [
+       93,
+       1804
+      ],
+      [
+       564,
+       1599
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "dlgclose",
+   "action": "Close the big dialog: Escape",
+   "input": "Escape with the Loft dialog open (no change)",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 60,
+     "settle_ms": 1420,
+     "per_run_first_settle": [
+      [
+       27,
+       1417
+      ],
+      [
+       58,
+       1442
+      ],
+      [
+       116,
+       1480
+      ],
+      [
+       732,
+       1391
+      ],
+      [
+       18,
+       1281
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "rbtop",
+   "action": "Rollback bar dragged up 14 rows",
+   "input": "drag the rollback bar from the end to above 'Body draft edges' (373 px up) and release",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 690,
+     "settle_ms": 940,
+     "per_run_first_settle": [
+      [
+       637,
+       1293
+      ],
+      [
+       766,
+       994
+      ],
+      [
+       569,
+       833
+      ],
+      [
+       693,
+       924
+      ],
+      [
+       713,
+       937
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "rbback",
+   "action": "Rollback bar dragged back to the end",
+   "input": "drag the rollback bar from there back to its start position at the end and release",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 580,
+     "settle_ms": 1660,
+     "per_run_first_settle": [
+      [
+       722,
+       1748
+      ],
+      [
+       579,
+       1653
+      ],
+      [
+       560,
+       1655
+      ],
+      [
+       549,
+       2034
+      ],
+      [
+       575,
+       1603
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "earlyvalue",
+   "action": "Early feature edit: new value -> preview",
+   "input": "with the early Extrude 'T src' (feature 2 of 116) open, type Depth 12 mm (then 10 mm) and Tab; settle is the preview",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 420,
+     "settle_ms": 420,
+     "per_run_first_settle": [
+      [
+       426,
+       426
+      ],
+      [
+       420,
+       420
+      ],
+      [
+       389,
+       389
+      ],
+      [
+       353,
+       353
+      ],
+      [
+       498,
+       498
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "earlyok",
+   "action": "Early feature edit: ✓ -> whole model regenerated",
+   "input": "click ✓; settle is the last change after the 115 later features regenerate",
+   "results": {
+    "cov2": {
+     "runs": 5,
+     "first_ms": 280,
+     "settle_ms": 3990,
+     "per_run_first_settle": [
+      [
+       288,
+       4868
+      ],
+      [
+       258,
+       3987
+      ],
+      [
+       313,
+       3988
+      ],
+      [
+       278,
+       3430
+      ],
+      [
+       250,
+       3200
+      ]
+     ]
+    }
+   }
+  }
+ ]
+}
