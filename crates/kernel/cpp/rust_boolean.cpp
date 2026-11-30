@@ -1695,15 +1695,26 @@ const char* ellipse_pcurve(const EllEdge& x, const TopoDS_Face& src, const TopoD
       bb.UpdateEdge(e, adjusted, s, loc, BRep_Tool::Tolerance(e));
       return nullptr;
     }
-  // (On a third face, a piece a few tolerances long merged with that face's (three knurl faces' curves into one
-  // vertex): its curve there projected, as for a new edge.)
-  if (!x.curve.IsNull() && BRep_Tool::Pnt(TopExp::FirstVertex(e)).Distance(BRep_Tool::Pnt(TopExp::LastVertex(e))) <= 100 * BRep_Tool::Tolerance(e) + 1e-5)
+  // (On a third face (a piece a few tolerances long merged with that face's: three knurl faces' curves into one
+  // vertex; or lying on it, shfall 11018c66): its curve there projected, as for a new edge, where the projection
+  // keeps within the edge's tolerance of it.)
+  if (!x.curve.IsNull())
   {
     try
     {
+      const double tol = BRep_Tool::Tolerance(e);
       BOPTools_AlgoTools2D::BuildPCurveForEdgeOnFace(e, TopoDS::Face(src.Oriented(TopAbs_FORWARD)));
-      double a, z;
-      if (!BRep_Tool::CurveOnSurface(e, s, loc, a, z).IsNull())
+      double a = 0, z = 0, c0 = 0, c1 = 0;
+      const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, s, loc, a, z);
+      const occ::handle<Geom_Curve>   c3 = BRep_Tool::Curve(e, c0, c1);
+      bool                            ok = !pc.IsNull() && !c3.IsNull();
+      for (int i = 0; ok && i <= 16; ++i)
+      {
+        const double   t = a + (z - a) * i / 16.0;
+        const gp_Pnt2d q = pc->Value(t);
+        ok = s->Value(q.X(), q.Y()).Transformed(loc.Transformation()).Distance(c3->Value(t)) <= tol + 1e-7;
+      }
+      if (ok)
         return nullptr;
     }
     catch (const Standard_Failure&)

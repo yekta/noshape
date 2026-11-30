@@ -3835,3 +3835,34 @@ fn impeller_cut_declines_before_the_sections() {
 fn a_cones_hyperbola_takes_occts_approximated_section() {
     as_recorded("a9428017cd85aac6");
 }
+
+/// A box fused with a prism, a tilted cylinder through the prism's bottom and a wider slab whose bottom is coplanar
+/// with the prism's: the cylinder's ellipse on the prism's bottom lies on the slab's, its curve there projected
+/// (shfall's fuses declined "an ellipse on another face"). noshape's Boolean takes it, valid and as OCCT's.
+#[test]
+fn an_ellipse_on_a_coplanar_face_of_another_argument() {
+    let _ = k::set_working_scale(1000.0);
+    let prism = k::make_box_corners(DVec3::new(0.035, 0.0, 0.0), DVec3::new(0.06, 0.04, 0.03)).unwrap();
+    let slab = k::make_box_corners(DVec3::ZERO, DVec3::new(0.06, 0.04, 0.0125)).unwrap();
+    let object = k::make_box_corners(DVec3::new(0.0, 0.0, 0.0125), DVec3::new(0.025, 0.04, 0.03)).unwrap();
+    let axis = DVec3::new(0.5, 0.0, 0.75f64.sqrt());
+    for x in [0.035, 0.0475] {
+        let cylinder = k::make_cylinder(&k::Plane::new(DVec3::new(x, 0.02, 0.0) - axis * 0.01, axis, axis.cross(DVec3::Y).normalize()), 0.01, 0.03, TAU).unwrap();
+        let tools = [prism.clone(), cylinder, slab.clone()];
+        let run = |rust: bool| {
+            k::set_rust_boolean(Some(rust));
+            let r = k::boolean(k::BooleanOp::Fuse, std::slice::from_ref(&object), &tools, &k::BooleanOptions::default()).expect("the fuse");
+            let path = k::last_boolean_path();
+            k::set_rust_boolean(None);
+            (r, path)
+        };
+        let ((ours, path), (occt, _)) = (run(true), run(false));
+        assert_eq!(path, "rust", "{}", k::last_rust_decline());
+        assert!(ours.shape.is_valid());
+        // (Within the edges' tolerance band: the projected curve keeps within 0.4 um of the ellipse.)
+        let (vo, vc) = (ours.shape.volume().unwrap(), occt.shape.volume().unwrap());
+        assert!((vo - vc).abs() <= 1e-6 * vc, "at x {x}: ours {vo:e}, OCCT's {vc:e}");
+        assert_eq!(ours.shape.count(k::ShapeType::Face), occt.shape.count(k::ShapeType::Face));
+        assert_eq!(ours.shape.count(k::ShapeType::Edge), occt.shape.count(k::ShapeType::Edge));
+    }
+}
