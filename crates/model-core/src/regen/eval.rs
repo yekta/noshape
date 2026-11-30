@@ -59,6 +59,8 @@ pub const KERNEL_FAILURE: &str = "Geometry operation failed: ";
 /// Onshape's infos for an Add / Remove that leaves its merge scope as it was.
 pub const NO_GEOMETRY_CHANGE: &str = "Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.";
 pub const TOOLS_MISS_TARGETS: &str = "Selected tools and targets do not intersect.";
+/// Live's info for an Intersect whose tools only touch the parts in its merge scope (they go).
+pub const TOUCHING_INTERSECT: &str = "The parts either do not intersect or are totally contained.";
 
 pub fn err_at<T>(faulty: &[&'static str], m: impl Into<String>) -> FResult<T> {
     Err(FeatureError { faulty: faulty.to_vec(), ..FeatureError::new(m) })
@@ -1210,7 +1212,17 @@ impl<'a> EvalCtx<'a> {
                 // volumes for every boolean measured each body twice per
                 // feature, REGEN-SPEED).
                 let before: Vec<Arc<Body>> = if kind == BodyKind::Solid && op != "INTERSECT" { targets.iter().map(|&i| self.ctx.bodies[i].clone()).collect() } else { Vec::new() };
+                // An Intersect's parts that all go, the tools only touching them: live's info (b32-ext-intersect-overlap,
+                // a flipped extrude on the part's bottom face).
+                let intersected: Vec<Arc<Body>> = if kind == BodyKind::Solid && op == "INTERSECT" { targets.iter().map(|&i| self.ctx.bodies[i].clone()).collect() } else { Vec::new() };
+                let tool_shapes: Vec<Shape> = if intersected.is_empty() { Vec::new() } else { tools.iter().map(|t| t.shape.clone()).collect() };
                 self.boolean_into_with(&targets, tools, bop, &opts)?;
+                if !intersected.is_empty()
+                    && intersected.iter().all(|old| !self.ctx.bodies.iter().any(|b| b.id == old.id))
+                    && intersected.iter().any(|old| tool_shapes.iter().any(|t| k::touching(&old.shape, t, 1e-9).unwrap_or(false)))
+                {
+                    self.infos.push(TOUCHING_INTERSECT.into());
+                }
                 // Every part in the merge scope as it was: Onshape's infos
                 // (live oracle_p1 E9/E11/E12: a tool inside the part or apart
                 // from it, the latter kept as its own part; E13: a cut that

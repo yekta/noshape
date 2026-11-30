@@ -3800,6 +3800,34 @@ fn remove_that_misses_the_part_reports_the_info() {
     }
 }
 
+/// Live b32-ext-intersect-overlap: Extrude › Intersect of a rectangle on Top, Merge scope Part 1 (a block on Top), going
+/// down from the block's bottom face: it only touches the block, which goes, with live's info "The parts either do not
+/// intersect or are totally contained." (Part 2, outside the scope, stays); going up it cuts the block down.
+#[test]
+fn intersect_only_touching_its_scope_part_removes_it_with_the_info() {
+    let mut t = T::new();
+    let (_, block) = t.block(0.0, 0.0, 0.04, 0.03, "10 mm");
+    t.block(0.03, 0.01, 0.05, 0.02, "15 mm");
+    let s = t.sketch(Reference::Plane(DatumPlane::Top), rect(0.02, 0.005, 0.045, 0.025));
+    let r = t.regions(s)[0].clone();
+    let x = t.extrude(r, "12 mm", "INTERSECT");
+    t.set(x, "defaultScope", b(false));
+    t.set(x, "booleanScope", q(vec![body_ref(&BodyId { feature: block, index: 0 })]));
+    for (opposite, status, message, volumes) in [
+        (true, FeatureStatus::Info, Some("The parts either do not intersect or are totally contained."), vec![3000.0]),
+        (false, FeatureStatus::Ok, None, vec![3000.0, 4000.0]),
+    ] {
+        t.set(x, "oppositeDirection", b(opposite));
+        let res = t.regen();
+        let st = res.display.features.iter().find(|f| f.id == x).unwrap();
+        assert_eq!((st.status, st.message.as_deref()), (status, message), "opposite {opposite}");
+        let mut got: Vec<f64> = solids(&res.context).iter().map(|b| b.shape.volume().unwrap() * 1e9).collect();
+        got.sort_by(f64::total_cmp);
+        assert_eq!(got.len(), volumes.len(), "opposite {opposite}: {got:?}");
+        assert!(got.iter().zip(&volumes).all(|(g, v)| (g - v).abs() < 1e-3), "opposite {opposite}: {got:?}");
+    }
+}
+
 /// qa5 boolean set (workflow-booleans "Extrude Remove, Merge with all"): a
 /// Remove going down from Top, under a block and a cylinder whose bottom
 /// circle the tool's sides touch tangentially, misses everything: live's info

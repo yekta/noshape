@@ -5,17 +5,14 @@ use noshape_kernel as k;
 use crate::params::NumKind;
 use noshape_units::Dim;
 
-/// Onshape's note for a Boolean that changes nothing (live qa5 BOOL1).
-use crate::regen::eval::NO_GEOMETRY_CHANGE;
+/// Onshape's notes for a Boolean that changes nothing (live qa5 BOOL1) or whose parts only touch.
+use crate::regen::eval::{NO_GEOMETRY_CHANGE, TOUCHING_INTERSECT};
 
 /// The steps of work OCCT's face offset of an offset Subtract's tool may take (k::with_work: the same cut on every
 /// machine, where its 2 s deadline offset a tool on a fast one and not on a slow one). NOSHAPE_WORK_TRACE=1 prints them.
 const OFFSET_WORK: u64 = 200_000;
 /// The most points k::offset_solid marches along one face's edges.
 const OFFSET_FACE_BUDGET: u32 = 20_000;
-
-/// Live's info for an Intersect of parts that only touch.
-const TOUCHING_INTERSECT: &str = "The parts either do not intersect or are totally contained.";
 
 pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
     let tools_idx = ev.resolve_bodies(ev.query("tools"));
