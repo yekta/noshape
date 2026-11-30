@@ -1878,6 +1878,33 @@ fn a_split_at_a_threaded_rods_end_keeps_its_cut_apart_from_an_invalid_piece() {
     assert!((parts[0].1 - 2.261).abs() < 0.01 && (parts[1].1 - 1100.146).abs() < 0.1, "{parts:?}");
 }
 
+/// A Subtract whose tool's hole lies 1.6 um off the part's (asm-isaac-ball's a04711 Extrude 23, its holes um apart from
+/// earlier features): the crescent left between the two holes, at most 1.6 um thick, is not a part; the block's top,
+/// past the tool, is the one part left.
+#[test]
+fn a_subtract_leaves_no_crescent_between_holes_um_apart() {
+    use noshape_kernel as k;
+    let _ = k::set_working_scale(1000.0);
+    let hole = |y: f64| k::make_cylinder(&k::Plane::new(DVec3::new(-0.002, y, 0.005), DVec3::X, DVec3::Y), 0.0016, 0.024, std::f64::consts::TAU).unwrap();
+    let cut = |a: k::Shape, b: k::Shape| k::boolean(k::BooleanOp::Cut, &[a], &[b], &Default::default()).unwrap().shape;
+    let part = cut(k::make_box_corners(DVec3::ZERO, DVec3::new(0.02, 0.015, 0.01)).unwrap(), hole(0.005));
+    let tool = cut(k::make_box_corners(DVec3::new(-0.001, -0.001, -0.001), DVec3::new(0.021, 0.01, 0.011)).unwrap(), hole(0.005 + 1.6e-6));
+    let brep = String::from_utf8(k::Shape::compound(&[part, tool]).to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let (a, b) = (r.context.bodies[0].id.clone(), r.context.bodies[1].id.clone());
+    s.add("booleanBodies", move |p| {
+        p.set("operationType", ParamValue::Enum("SUBTRACTION".into()));
+        p.set("targets", ParamValue::Query(vec![Reference::Body(a)]));
+        p.set("tools", ParamValue::Query(vec![Reference::Body(b)]));
+    });
+    let r = s.ok();
+    let parts: Vec<(usize, f64)> = r.context.bodies.iter().map(|b| (b.shape.faces().len(), b.shape.volume().unwrap() * 1e9)).collect();
+    assert_eq!(parts.len(), 1, "the block's top only: {parts:?}");
+    assert!((parts[0].1 - 1000.0).abs() < 1e-3 && parts[0].0 == 6, "{parts:?}");
+}
+
 /// Split part by a trimmed face that reaches only part way through the part (psui's ui-parity
 /// mistake-split-trim-to-face-partial): nothing splits, only a slit could be cut, so the feature fails as live's ("Tool
 /// entity cannot split the selected part/face."); a face that misses the part is live's info.

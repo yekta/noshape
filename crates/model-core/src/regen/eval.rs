@@ -1216,6 +1216,7 @@ impl<'a> EvalCtx<'a> {
                 // a flipped extrude on the part's bottom face).
                 let intersected: Vec<Arc<Body>> = if kind == BodyKind::Solid && op == "INTERSECT" { targets.iter().map(|&i| self.ctx.bodies[i].clone()).collect() } else { Vec::new() };
                 let tool_shapes: Vec<Shape> = if intersected.is_empty() { Vec::new() } else { tools.iter().map(|t| t.shape.clone()).collect() };
+                let added = (!before.is_empty() && op == "ADD").then(|| (tools.clone(), self.ctx.bodies.len()));
                 self.boolean_into_with(&targets, tools, bop, &opts)?;
                 if !intersected.is_empty()
                     && intersected.iter().all(|old| !self.ctx.bodies.iter().any(|b| b.id == old.id))
@@ -1238,6 +1239,26 @@ impl<'a> EvalCtx<'a> {
                         // imprint.
                         Some(i) if unchanged(&old.shape, &self.ctx.bodies[i].shape) => self.ctx.bodies[i] = old.clone(),
                         _ => all_as_before = false,
+                    }
+                }
+                // An Add that changed nothing: OCCT can lose a tool's part outside a part whose edges are some um off
+                // its faces (asm-isaac-ball's a04711 Extrude 14: a box half outside found inside; Extrude 16: a notch it
+                // fills): fused again with the parts' tolerance, kept only when that adds volume.
+                if let Some((tools, _)) = added.filter(|(t, n)| all_as_before && t.len() <= 8 && self.ctx.bodies.len() == *n) {
+                    let saved = self.ctx.bodies.clone();
+                    let fuzzy = before.iter().map(|b| b.shape.max_edge_tolerance()).chain(tools.iter().map(|t| t.shape.max_edge_tolerance())).fold(0.0, f64::max);
+                    let fuzzy = (2.0 * fuzzy).clamp(1e-5, 1e-4);
+                    let tool_volume: f64 = tools.iter().map(|t| t.shape.volume().unwrap_or(0.0)).sum();
+                    let volume = |bodies: &[Arc<Body>]| -> f64 { bodies.iter().map(|b| b.shape.volume().unwrap_or(0.0)).sum() };
+                    let was = volume(&before);
+                    let grew = self.boolean_into_with(&targets, tools, bop, &k::BooleanOptions { fuzzy, ..opts }).is_ok() && {
+                        let now: Vec<Arc<Body>> = self.ctx.bodies.iter().filter(|b| before.iter().any(|o| o.id == b.id)).cloned().collect();
+                        now.len() == before.len() && volume(&now) - was > 1e-4 * tool_volume
+                    };
+                    if grew {
+                        all_as_before = false;
+                    } else {
+                        self.ctx.bodies = saved;
                     }
                 }
                 if all_as_before {
@@ -1446,7 +1467,16 @@ impl<'a> EvalCtx<'a> {
                 log::info!(target: "perf", "boolean_into: naming {:.1} ms, unify {:.1} ms, naming the unified {:.1} ms", (t_named0 - t_bool).as_secs_f64() * 1e3, (t_unified - t_named0).as_secs_f64() * 1e3, (t0.elapsed() - t_unified).as_secs_f64() * 1e3);
             }
             let t_named = t0.elapsed();
-            let pieces = split_solids(&res.shape, &face_names, Some(self.feature));
+            let mut pieces = split_solids(&res.shape, &face_names, Some(self.feature));
+            // A cut's piece under 2 um thick on average is what um-off tools leave of the part, not a part (asm-isaac-ball's
+            // a04711 Extrude 23: a crescent between two r1.6 holes 1.6 um apart, not in live).
+            if op == k::BooleanOp::Cut && target.kind == BodyKind::Solid {
+                let target_volume = target.shape.volume().unwrap_or(0.0);
+                let kept: Vec<NamedShape> = pieces.iter().filter(|p| p.shape.count(ShapeType::Face) > 16 || !is_film(&p.shape, target_volume)).cloned().collect();
+                if !kept.is_empty() || tools_engulf(&target.shape, &near_shapes) {
+                    pieces = kept;
+                }
+            }
             if perf {
                 log::info!(target: "perf", "boolean_into {:?} × {} tools: kernel {:.1} ms, naming + unify {:.1} ms, split {:.1} ms", op, near.len(), t_bool.as_secs_f64() * 1e3, (t_named - t_bool).as_secs_f64() * 1e3, (t0.elapsed() - t_named).as_secs_f64() * 1e3);
             }
@@ -2244,6 +2274,12 @@ fn same_edges(a: &Shape, b: &Shape, tol: f64) -> bool {
         let hit = (from..pa.len()).take_while(|&j| pa[j].0 <= l + tol).find(|&j| !used[j] && pa[j].1.distance(*s) <= tol && pa[j].2.distance(*e) <= tol);
         hit.map(|j| used[j] = true).is_some()
     })
+}
+
+/// A solid under 2 um thick on average (volume over area under 1 um) and under 1e-4 of `of_volume`.
+fn is_film(solid: &Shape, of_volume: f64) -> bool {
+    let (Ok(v), Ok(a)) = (solid.volume(), solid.area()) else { return false };
+    v.abs() < 1e-4 * of_volume.abs() && v.abs() < 1e-6 * a
 }
 
 /// Whether the tools can account for a cut that leaves nothing of `target`
