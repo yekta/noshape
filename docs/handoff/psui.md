@@ -47,10 +47,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   its menu with Select highlighted); live_pointer_from uses liveTiming.at; the 6 sel27 Fillet scenarios carry
   remembered fillet radius 4 mm. T1s esc_while_a_box_is_held_cancels_it, a_fillet_face_double_clicked_lights_no_row
   (+ test_compare.py rules). Not yet replayed: rebuild + replay sel27 (resp/s27r.sh; s27 baseline 11/31, 211/394).
-- OPEN sel27 Select other order (other-twice-cycles, other-keeps-pick, other-key-boss, other-rclick-overlap): live's two
-  takes at the SAME pixel (boss-block face [10,-4,15], at 1107,487) list different orders -> live unstable; tell the lead
-  (decision: compare as a set / retake?). ours: interaction::entities_along_ray + planes, part row after its nearest face
-  (behaviors.rs start_select_other).
+- QUEUED 380b9922 (lead 03:0x decision): Select other lists compare as a set with live's first row first (run.py
+  select_other_as_set; live's order varies at one pixel: other-key-boss vs other-twice-cycles). Left after it (s27):
+  other-keeps-pick first row (ours Edge of Extrude 1 at the edge pixel, live Face of Extrude 1: a depth tie), and
+  other-rclick-overlap set (live 11 rows: +2 Edge of Extrude 2, a 3rd Face of Extrude 2; ours 8). Look after the re-replay.
 - RUNNING batch 29 replay (lead 02:3x: batch 29 = my area now, before batch 27 polish): vibex9 resp/s29r.sh ->
   resp/s29r.log (S29-DONE), scenarios+live copied from live's uncommitted files in
   /root/.local/share/motile/worktrees/noshape/776dfea9/tests/ui-parity/*29-* to vibex9 ~/tmp/psui/s29src (+starts.json;
