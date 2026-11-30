@@ -16979,6 +16979,37 @@ mod tests {
             assert!(sk31_vertical_on(&ed, centre, circle) && i.position.distance(sk31(15.0, 25.0)) < 1e-9, "{at:?}: {i:?}");
         }
     }
+
+    /// Live sk28-trim-click-drag-undo s30: a line (0,0)-(40,0) trimmed at (30,0) back to the vertical through (20,±10)
+    /// (PERPENDICULAR to it); the vertical's top end dragged to (25,15) moves the line across with the pointer, its
+    /// bottom end staying at y -10 (live -9.782 throughout; ours went 0.96 mm down).
+    #[test]
+    fn a_trimmed_crossings_upright_dragged_by_its_end_keeps_its_other_end_level() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        for (a, b) in [(mm(0.0, 0.0), mm(40.0, 0.0)), (mm(20.0, -10.0), mm(20.0, 10.0))] {
+            click(&mut ed, &mut d, a);
+            click(&mut ed, &mut d, b);
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+        }
+        let n = |d: &SketchData| d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).count();
+        assert_eq!(n(&d), 2, "drawn");
+        ed.set_tool(Tool::Trim);
+        click(&mut ed, &mut d, mm(30.0, 0.0));
+        assert_eq!(n(&d), 2, "trimmed");
+        ed.set_tool(Tool::Select);
+        let lines: Vec<_> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).collect();
+        let low = |l: &EntityId| d.sketch.endpoints(*l).is_some_and(|(a, b)| [a, b].iter().any(|q| d.sketch.point(*q).is_some_and(|p| p.y < -1e-3)));
+        let ends: Vec<_> = lines.iter().map(|l| d.sketch.endpoints(*l).map(|(a, b)| (d.sketch.point(a), d.sketch.point(b)))).collect();
+        let upright = *lines.iter().find(|l| low(l)).unwrap_or_else(|| panic!("{ends:?}"));
+        drag(&mut ed, &mut d, mm(20.0, 10.0), mm(25.0, 15.0));
+        let (a, b) = d.sketch.endpoints(upright).unwrap();
+        let (a, b) = (d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap());
+        let (a, b) = if a.y < b.y { (a, b) } else { (b, a) };
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(a.distance(mm(25.0, -10.0)) < 1e-6 && b.distance(mm(25.0, 15.0)) < 1e-6, "{a:?} {b:?} {kinds:?}");
+    }
 }
 
 #[cfg(test)]

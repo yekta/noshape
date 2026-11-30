@@ -2152,6 +2152,55 @@ impl Sketch {
         r
     }
 
+    /// A dragged line end's far end moves only as far as the constraints make it: each coordinate of it the solve
+    /// moved stays at its start where that still solves (live sk28-trim-click-drag-undo s30: a trimmed line's upright,
+    /// its top dragged across, slides across with its bottom at its height). A rectangle's corner keeps the drag as it
+    /// was: its neighbours can't hold the coordinate they moved in.
+    fn far_ends_kept(&self, start: &Sketch, handles: &[(DragHandle, DVec2)], opts: &SolveOptions, targets: &[DragTarget]) -> Option<(Sketch, SolveReport)> {
+        let dragged: Vec<EntityId> = handles.iter().filter_map(|(h, _)| match *h {
+            DragHandle::Point(p) => Some(p),
+            DragHandle::Entity { .. } => None,
+        }).collect();
+        if dragged.is_empty() || !self.targets_met(targets) {
+            return None;
+        }
+        let far: Vec<EntityId> = start
+            .entities()
+            .filter(|e| e.kind() == EntityKind::Line)
+            .filter_map(|e| start.endpoints(e.id))
+            .filter_map(|(a, b)| if dragged.contains(&a) { Some(b) } else if dragged.contains(&b) { Some(a) } else { None })
+            .filter(|q| !dragged.contains(q))
+            .collect();
+        let moved: Vec<(EntityId, u8, f64)> = far
+            .iter()
+            .filter_map(|q| Some((*q, start.point(*q)?, self.point(*q)?)))
+            .flat_map(|(q, a, b)| [(q, 0, a.x, b.x), (q, 1, a.y, b.y)])
+            .filter(|(.., a, b)| (a - b).abs() > 1e-9)
+            .map(|(q, comp, a, _)| (q, comp, a))
+            .collect();
+        if moved.is_empty() {
+            return None;
+        }
+        let mut held = targets.to_vec();
+        let mut best = None;
+        for (point, comp, value) in moved {
+            held.push(DragTarget::Coord { point, comp, value });
+            let mut s = start.clone();
+            let r = if opts.light.is_empty() {
+                run(&mut s, opts, &held)
+            } else {
+                solve_held(&mut s, opts, &held);
+                run_weighted(&mut s, opts, &held, true)
+            };
+            if r.drag_solved && s.targets_met(&held) && s.collapsed_lines(start).is_empty() {
+                best = Some((s, r));
+            } else {
+                held.pop();
+            }
+        }
+        best
+    }
+
     fn drag_leaving(&mut self, handles: &[(DragHandle, DVec2)], unheld: Vec<ConstraintId>) -> SolveReport {
         let lives = self.lives_drag(handles);
         let handles = lives.as_deref().unwrap_or(handles);
@@ -2195,6 +2244,10 @@ impl Sketch {
             return SolveReport { drag_solved: false, ..report };
         }
         if report.drag_solved {
+            if let Some((kept, r)) = self.far_ends_kept(&start, handles, &opts, &targets) {
+                *self = kept;
+                return r;
+            }
             return report;
         }
         // Live fc-1120 (2): where the dimension hold can't reach the pointer, dimensioned curves keep their sizes and

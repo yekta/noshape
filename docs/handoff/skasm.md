@@ -29,7 +29,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   asked live: REQUESTS 'skasm 11-30 03:59 offset-circle-hover-1130'); trim-drag-through-undo s23: live's recorder
   (live2-scratch/uip/run.mjs) moves 3 steps to every click, then 8 more ON the point; our ui_script took 8 on the way and
   woke the bottom line's midpoint -> ui_script now 3 (uncommitted; replay sk28p2b on vibex9 ~/tmp/skasm/sk28p2b.log, then
-  part 1 again with it). trim-click-drag-undo s30: dragged line's far end moved 1 mm (live fixed): check in sk28p2b
+  part 1 again with it). trim-click-drag-undo s30 FIXED (land28: solver far_ends_kept, T1 a_trimmed_crossings_upright_*)
   (settle_short_drag may cover it). offset-box-ui s25: live's Tab from focus none focused a button, Enter then committed
   AND opened an empty Measure panel: asked live REQUESTS 'skasm 11-30 04:29 offset-tab-focus-1130'. Replay sk28 part 1
   again after the lands
