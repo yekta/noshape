@@ -138,6 +138,15 @@ fn configured_values(ps: &PartStudio, mut rows: Vec<VarRow>, values: &ConfigValu
     rows
 }
 
+/// `rows` with `draft`, an open Variable dialog's feature, in place of its committed self: the table follows the value
+/// the dialog applied before ✓ (live var29-variable-table-edit: #width 20 mm on Enter).
+pub fn with_draft(mut rows: Vec<VarRow>, draft: &Feature) -> Vec<VarRow> {
+    for r in rows.iter_mut().filter(|r| r.feature == draft.id) {
+        r.value = value_text(draft, &r.kind);
+    }
+    rows
+}
+
 /// The add row's name: a taken one gets `_0`, `_1`, … (live: `height` when
 /// `height` exists is created as `height_0`, with the info "Renamed some new
 /// variables to avoid name conflicts.").

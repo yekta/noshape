@@ -1088,6 +1088,16 @@ impl PartStudioView {
         Vec::new()
     }
 
+    /// The Variable table's rows: the active ones in the shown configuration, an open dialog's draft applied.
+    pub(super) fn variable_rows(&self, cx: &App) -> Vec<noshape_model::variable_table::VarRow> {
+        let Some(studio) = self.studio(cx) else { return Vec::new() };
+        let rows = noshape_model::variable_table::active_rows_in(studio, &self.current_config(studio));
+        match &self.edit {
+            Some(e) => noshape_model::variable_table::with_draft(rows, &e.dialog.read(cx).feature),
+            None => rows,
+        }
+    }
+
     pub(super) fn current_config(&self, studio: &PartStudio) -> noshape_model::configuration::ConfigValues {
         let mut v = studio.configuration.defaults();
         for (k, val) in &self.config_values.0 {

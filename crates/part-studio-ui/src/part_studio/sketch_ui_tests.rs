@@ -12269,3 +12269,53 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
         assert!(ed.text_dialog_open() && ed.text_string == "NOSHAPE", "{:?}", ed.text_string);
     }));
 }
+
+/// Live cfg29-sml-depth-switch s7: the shown row being renamed in the Configuration panel reads as typed ("Small" before
+/// Enter), as its row does.
+#[gpui::test]
+fn a_shown_row_being_renamed_reads_as_typed(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "cfg-rename-shown", &[("width", "30 mm")]);
+    let key = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mut input = String::new();
+            v.edit_config("Add configuration input", cx, |ps| input = noshape_ops::config::add_input(ps, "List"));
+            v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations);
+            match v.studio(cx).and_then(|s| s.configuration.inputs.iter().find(|i| i.id == input)).map(|i| &i.kind) {
+                Some(noshape_model::configuration::ConfigInputKind::List { options, .. }) => format!("opt-{input}-{}", options[0].id),
+                _ => String::new(),
+            }
+        })
+    });
+    view.update(cx, |v, cx| {
+        v.ui.cfg_editing = Some(key.clone());
+        cx.notify();
+    });
+    draw(cx, window);
+    let st = cx.update(|cx| view.read(cx).panel_inputs.get(&key).map(|e| e.0.clone())).expect("the row's Name input");
+    cx.update_window(window, |_, w, cx| {
+        st.update(cx, |s, cx| s.set_value("Small", w, cx));
+    })
+    .unwrap();
+    let cfg = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["variables"]["configuration"][0].clone()).unwrap();
+    assert_eq!((cfg["shown"].as_str(), cfg["default"].as_str()), (Some("Small"), Some("Default")), "{cfg}");
+}
+
+/// Live var29-variable-table-edit s34: with #width's dialog open and 20 mm applied (Enter), the Variable table already
+/// shows 20 mm; the committed variable is still 30 mm.
+#[gpui::test]
+fn the_variable_table_follows_an_open_variable_dialog(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "var-table-draft", &[("width", "30 mm")]);
+    let id = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "assignVariable")).map(|f| f.id)).expect("the variable");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Variables);
+        v.edit_feature(id, w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the variable's dialog");
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("lengthValue", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("20 mm")), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let shown = cx.update(|cx| view.read(cx).variable_rows(cx).into_iter().map(|r| r.value).collect::<Vec<_>>());
+    assert_eq!(shown, ["20 mm"], "the table");
+    assert_eq!(var_values(cx, &view), [("width".to_string(), "30 mm".to_string())], "committed");
+}

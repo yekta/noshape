@@ -376,7 +376,9 @@ impl PartStudioView {
                                 values.push(json!([]));
                             }
                             let columns: Vec<String> = columns.iter().map(|(_, c)| header(c)).collect();
-                            json!({ "kind": "list", "default": name(default), "shown": shown.as_deref().and_then(name), "rows": rows, "columns": columns, "values": values })
+                            // The shown row being renamed reads as typed too (live cfg29-sml-depth-switch s7: "Small" before Enter).
+                            let shown = shown.as_deref().and_then(|id| options.iter().find(|o| o.id == id)).map(row_name);
+                            json!({ "kind": "list", "default": name(default), "shown": shown, "rows": rows, "columns": columns, "values": values })
                         }
                         K::Checkbox { default } => json!({ "kind": "checkbox", "default": default, "shown": shown.map(|v| v == "true"), "rows": [] }),
                         // (Live's panel shows a variable's default, whatever the box holds: config-variable-input-change.)
@@ -416,9 +418,7 @@ impl PartStudioView {
         let rows: Vec<Value> = match self.ui.var_folded {
             true => Vec::new(),
             false => self
-                .studio(cx)
-                .map(|s| noshape_model::variable_table::active_rows_in(s, &self.current_config(s)))
-                .unwrap_or_default()
+                .variable_rows(cx)
                 .into_iter()
                 .map(|r| json!({ "name": r.name, "type": kind(&r.kind), "value": noshape_units::localize(&r.value), "description": r.description }))
                 .collect(),

@@ -595,7 +595,7 @@ impl PartStudioView {
         // The Part Studio's own variables are its Variable features (Help
         // PartStudio__variable_table); every cell edits them.
         // Only the variables before the rollback bar (live 10-20 o).
-        let var_rows = self.studio(cx).map(|s| noshape_model::variable_table::active_rows_in(s, &self.current_config(s))).unwrap_or_default();
+        let var_rows = self.variable_rows(cx);
         let count = var_rows.len();
         // Configure is offered only with a List or Checkbox input (live 1717).
         let configurable = self.studio(cx).is_some_and(|s| s.configuration.inputs.iter().any(|i| matches!(i.kind, ConfigInputKind::List { .. } | ConfigInputKind::Checkbox { .. })));
