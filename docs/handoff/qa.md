@@ -32,8 +32,9 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   (3c171ec1b9). Debug build of the same commit 42/67 (+9 Part Studio fillet/chamfer errors): P1 ASM-HAND-DRILL-DEBUG-BUILD (bool),
   bool + lead told. Rescore when bool names a fix: bin/drillrescore.sh pattern (debug, vibex8 step-one.sh) + bin/drillrel.sh <sha>
   (release, step-one-rel.sh; rm vibex8 ~/agents/qa-bisect/target/release after: 8.8 GB).
-- ISAAC BALL 9: broke at bool f06939ddf6; bool sends the fix sha -> rescore asm-isaac-ball on it (same step-one.sh;
-  11-27 126/129, now 125/129).
+- ISAAC BALL 9: broke at bool f06939ddf6; debug 125/129. bool 20:0x queued 29227417 (Extrude 14/16/23 fixed; bool: mates 125 -> 126,
+  BOM 60/62; Ball 9 still fails at Extrude 26: keep its row open). qa-isaacrel (bin/isaacrel.sh, tmp/isaacrel.log, ISAACREL-DONE)
+  waits for its subject "bool: an Add that changed nothing is fused again" on main, then asm-isaac-ball on a release ops build (vibex8).
 - BATCH 30 (live docs/parity/speed-live-1130.json, copy tmp/speed-live-1130.json; psui times the UI side: read its findings
   first, no duplicates):
   - Scenarios: bin/gen-spd30.py speed/spd30/sc 5 /home/ngyekta/agents/qa-keep/spd30 -> spd30-{cov2,step}-r1..5 + speed/spd30/labels.json
