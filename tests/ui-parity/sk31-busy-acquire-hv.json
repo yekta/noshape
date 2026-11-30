@@ -1,0 +1,511 @@
+{
+ "name": "sk31-busy-acquire-hv",
+ "about": "block top face sketch, the same busy sketch; Line from (3,27): first hover the circle centre (15,20) and L1's end (25,5) for 1.2 s each (acquire them), then sweep around (25,20) where their horizontal and vertical alignments cross, click at (25,20); Line again from (3,27): acquire L1's end (25,5), sweep along the face's top edge y 30 from x 23 to 27 (vertical alignment vs on-edge). Live: after resting 1.2 s on the circle centre (coincident shown) and then on L1's end, a sweep from (24,19) to (26,21) gives one two-component inference at (25.06,20.18): vertical through L1's end \u2229 horizontal through the centre. It stays the same at every step (\u00b11 mm) and the click lands there. With only L1's end acquired, the top edge gives the edge \u2229 the vertical through L1's end at (25.06,30) from x 24 to 26, and the plain edge at 23 and 27. (Drawn points sit up to 0.2 mm off the clicked mm because clicks land on whole pixels.)",
+ "area": "skasm",
+ "source": "live batch 31 (lead 11-30: sketch feel on a busy face)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     5
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     16.5,
+     7
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     16.5,
+     13
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     20
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     33,
+     10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     33,
+     24
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "busy"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     3,
+     27
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     20
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "acq-centre"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25,
+     5
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "acq-end"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24.0,
+     19.0
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hv-0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24.5,
+     19.5
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hv-1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     20.0
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hv-2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.5,
+     20.5
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hv-3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26.0,
+     21.0
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hv-4"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25,
+     20
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "hv-click"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     3,
+     27
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25,
+     5
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "acq-end2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     23,
+     30
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "edgev-0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24,
+     30
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "edgev-1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24.5,
+     30
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "edgev-2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25,
+     30
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "edgev-3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.5,
+     30
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "edgev-4"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26,
+     30
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "edgev-5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     27,
+     30
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "edgev-6"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
