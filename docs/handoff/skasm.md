@@ -11,6 +11,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
   restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
+- 11-30 08:45 RE-LAND FIRST: at 07:27 the land queue FAILED all my queued chains (land22-29: c72dc516, 2e27f189,
+  3e55a282, 07bb994a, e5cc8634, 8a0daed5, 0cc9cd32, 329a7181, 20c4c90c) on a rebase conflict in crates/app/src/ui_script.rs
+  with psui 9fe4f65b; psui requeued its chain as 40d9e3689f. Once 40d9e3689f is on main (git merge-base --is-ancestor
+  40d9e3689f origin/main): git rebase origin/main; the one conflict (~l.789, pointer moves before a click): keep psui's
+  `let moves = if target.get("menu").is_some() && live_jump() { 1 } else { 3 };` (psui's menu comment; mine was 3 for all,
+  dropping the 8 for sketch points); touch -c, then land.sh once for everything (my branch was rebased on af2b7b92 at 08:00).
+- 11-30 08:45 IN FLIGHT (uncommitted, sk31 replay vibex9 ~/tmp/skasm/uip-sk31, ours' states /root/tmp/skasm/sk31o/):
+  sk31 5/9, 681/739 after (1). (1) tools/ui-parity/run.py: a live step with no "state" (batch 31 approach hovers) is
+  skipped (was 1/9: dialog null). (2) busy-edge-hv s65: a press-drag line's release snaps onto model edges (ps-ui
+  ToolDrag/ToolUp + link_external_snaps refactor of ToolDown's links; editor press_released_at + release_inferred);
+  T1 sketch_ui_tests a_press_dragged_line_released_on_a_model_edge_lands_on_it (passes vibex8). (3) busy-drag-free-rect
+  s61 / time-drags s63: a point dropped OnCurve is dragged onto the curve first (Sketch::drag), the curve stays (scene T1
+  a_corner_dropped_on_a_free_line_goes_onto_it_and_the_line_stays). Full ps-ui + scene run on vibex8 ->
+  /root/tmp/skasm/pss2.log (bin/psscene.sh); green -> commit, part of the re-land. (4) OPEN busy-drag-dim-onedge s73 (end
+  dragged off the face edge: live +COINCIDENT at (40,24.09)): asked live REQUESTS 'skasm 11-30 08:41 dim-onedge-drop-1130'.
+  Then: replay text23-* (38 takes, 2 parts of 19, /root/tmp/skasm/t23.list, bin/uipr2.sh on vibex9), hist25-*.
 - 11-30 land29 (after land28): sk28 trim-drag-through-undo s40 FIXED: each piece a trim drag removes is its own undo step
   (editor trimmed_pieces + ps-ui checkpoint_trimmed_pieces; T1 each_piece_a_trim_drag_removes_is_its_own_undo_step).
   vibex8: ps-ui 601/0, scene lib 308/0.
