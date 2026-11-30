@@ -40,9 +40,10 @@ fn chamfer_corner_cuts_both_lines_and_keeps_virtual_sharp() {
     let r = sk.chamfer_corner(b, 2.0, 3.0).unwrap();
     assert!(sk.solve().is_solved());
     let new_line = r.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Line) && !sk.entity(*e).unwrap().construction).unwrap();
+    // (clockwise about the corner: live sk37-chamfer-defined-corner)
     let (p, q) = sk.endpoints(new_line).unwrap();
-    assert!((sk.point(p).unwrap() - v(8.0, 0.0)).length() < 1e-9);
-    assert!((sk.point(q).unwrap() - v(10.0, 3.0)).length() < 1e-9);
+    assert!((sk.point(p).unwrap() - v(10.0, 3.0)).length() < 1e-9);
+    assert!((sk.point(q).unwrap() - v(8.0, 0.0)).length() < 1e-9);
     // the original lines now end at the chamfer
     assert!((sk.curve(l1).unwrap().end_point() - v(8.0, 0.0)).length() < 1e-9);
     assert!((sk.curve(l2).unwrap().start_point() - v(10.0, 3.0)).length() < 1e-9);

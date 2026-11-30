@@ -69,6 +69,11 @@ pub struct InferenceContext {
     /// (the agent API's headless editor, tests).
     #[serde(default)]
     pub screen: Option<crate::geom::ScreenMetric>,
+    /// Entities with ids below this were in the sketch when it was opened (a re-entered sketch): unless woken since,
+    /// a line of theirs gives no Perpendicular to a start near it (live sk36-trim-rect-top-dims s58: Vertical 28 px
+    /// off a rectangle's bottom midpoint).
+    #[serde(default)]
+    pub opened_below: Option<u32>,
 }
 
 /// Placeholder id for the sketch origin in inference constraints.
@@ -88,6 +93,7 @@ impl Default for InferenceContext {
             woken: Vec::new(),
             woken_at: Vec::new(),
             screen: None,
+            opened_below: None,
         }
     }
 }
@@ -491,6 +497,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if excluded(sk, ctx, w) || t.x.abs() <= 1.0 - 1e-12 || !direction_held(sk, w) {
                         return false;
                     }
+                    if ctx.opened_below.is_some_and(|n| w.0 < n) && !ctx.woken.contains(&w) && !starts_on(w) {
+                        return false;
+                    }
                     let on = 1e-9 * (1.0 + a.length());
                     let mid = (la + lb) * 0.5 - a;
                     if mid.length() <= on {
@@ -787,6 +796,14 @@ mod tests {
         ] {
             assert_eq!(up(x, y), kind, "{take}");
         }
+        // Live sk36-trim-rect-top-dims s58: in a re-entered sketch, a line from before it was opened gives Vertical 28 px
+        // off its midpoint until woken.
+        let reentered = |woken: Vec<EntityId>| {
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(60.5, -28.0)), snap_radius: 7.5, woken, opened_below: Some(held.0 + 1), ..Default::default() };
+            infer(&sk, v(60.51, 70.0), &ctx).into_iter().next().unwrap().kind
+        };
+        assert_eq!(reentered(Vec::new()), InferenceKind::Vertical);
+        assert_eq!(reentered(vec![held]), InferenceKind::Perpendicular);
         // Live workflows-1122 22 s10: across a held vertical line, started 15.5 px off it and 27.7 px off its
         // midpoint: Horizontal.
         let mut sk = Sketch::new();

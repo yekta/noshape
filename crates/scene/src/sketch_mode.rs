@@ -894,6 +894,9 @@ pub struct SketchEditor {
     /// Lines whose midpoint a snap landed on while drawing, the newest first ([`WOKEN_MIDS`]; live align-mid-1118: it
     /// gives alignment, the click making a point there, MIDPOINT on the line).
     pub woken_mids: Vec<EntityId>,
+    /// The first entity id made since the sketch was opened ([`InferenceContext::opened_below`]); None in a headless
+    /// editor.
+    pub opened_below: Option<u32>,
     /// The point snapped onto at the last move (at a tool's start, the one hovered): a point wakes when the pointer
     /// arrives on it, not while it stays (live ui-parity revolve-dialog-axis, sketch-mirror-undo-midway: the corner the
     /// pointer rests on when Line starts gives no alignment).
@@ -1712,6 +1715,7 @@ impl SketchEditor {
             otf_typing: false,
             woken: Vec::new(),
             woken_mids: Vec::new(),
+            opened_below: None,
             snapped_point: None,
             no_point_snap: false,
             edge_acquiring: None,
@@ -2017,6 +2021,7 @@ impl SketchEditor {
             woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).collect(),
             woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.arc_centre_anchor()).collect(),
             screen: self.screen_metric(),
+            opened_below: self.opened_below,
         };
         let mut all = noshape_sketch::infer(sk, p, &ctx);
         // A sketch point on the Origin is taken before the Origin (live sk2-1121 3pt-circle-on-points: the circle
@@ -2051,6 +2056,26 @@ impl SketchEditor {
             all.sort_by(|x, y| x.priority.cmp(&y.priority).then(x.distance.total_cmp(&y.distance)));
         }
         let mut best = all.first().cloned();
+        let point_like = |i: &Inference| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant);
+        // A crossing exactly on a midpoint or another point is that point (live sk36-trim-dimensioned-line s16: a
+        // vertical line drawn through a level line's midpoint snaps onto it, waking it).
+        if let Some(b) = best.as_ref().filter(|b| !point_like(b))
+            && let Some(q) = all.iter().find(|i| point_like(i) && i.priority <= b.priority && (i.position - b.position).length() <= 1e-9)
+        {
+            best = Some(q.clone());
+        }
+        // A direction through the anchor along a woken midpoint's alignment is that alignment (same live take: the end
+        // VERTICAL with a point at the midpoint, the line not VERTICAL on its own).
+        let woken_mid = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(e) | AutoConstraint::VerticalWith(e) if WOKEN_MIDS.contains(e)));
+        if let Some(b) = best.as_ref().filter(|b| matches!(b.kind, InferenceKind::Horizontal | InferenceKind::Vertical))
+            && let Some(a) = all.iter().find(|i| {
+                matches!((b.kind, i.kind), (InferenceKind::Vertical, InferenceKind::AlignVertical) | (InferenceKind::Horizontal, InferenceKind::AlignHorizontal))
+                    && (i.position - b.position).length() <= 1e-9
+                    && woken_mid(i)
+            })
+        {
+            best = Some(a.clone());
+        }
         // Two zones crossing near the pointer: the end where they cross, both constraints (live2 combo: a direction
         // or an alignment and a curve; a direction and an alignment; two directions through the anchor meet only
         // there, two alignments are AlignBoth, a direction and another line's extension give nothing); the crossing
@@ -2060,7 +2085,6 @@ impl SketchEditor {
         // An acquired point's alignment crossing a curve or another alignment is one inference that beats a midpoint
         // or a quadrant (not an end or a centre) and ranks with the points (live sk31-busy-mid-end-tan: L1 crossing the
         // vertical through L3's end over L1's midpoint; sk31-busy-acquire-hv: it sticks over the edge's ±1 mm).
-        let point_like = |i: &Inference| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant);
         let aligned = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_)));
         let on_mid = best.as_ref().is_some_and(|b| matches!(b.kind, InferenceKind::Midpoint | InferenceKind::Quadrant));
         if best.as_ref().is_some_and(|b| !point_like(b) || on_mid) {
@@ -13962,6 +13986,30 @@ mod tests {
             let (m, e) = (d.sketch.point(q).unwrap(), d.sketch.point(end).unwrap());
             assert!((m.y - e.y).abs() < 1e-9, "the new end follows the midpoint's level: {m} {e}");
         }
+    }
+
+    /// Live sk36-trim-dimensioned-line s16: a line drawn up through a level line's midpoint, passing over it, ends
+    /// aligned with it rather than vertical on its own: a point at the midpoint, MIDPOINT on the line, the new end
+    /// VERTICAL with it (2 VERTICAL in all with the first line's start on the origin's vertical).
+    #[test]
+    fn a_line_drawn_through_a_passed_midpoint_aligns_with_it() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        let l = d.sketch.add_line(v(10.0 * PX, 36.5 * PX), v(156.0 * PX, 36.5 * PX));
+        click(&mut ed, &mut d, v(83.0 * PX, -20.0 * PX));
+        for y in [31.0, 60.0] {
+            ed.pointer_move(&mut d, v(83.0 * PX, y * PX), false, false);
+        }
+        let at = v(83.0 * PX, 91.0 * PX);
+        ed.pointer_move(&mut d, at, false, false);
+        click(&mut ed, &mut d, at);
+        let q = d.sketch.constraints().find_map(|c| match c.kind {
+            ConstraintKind::Midpoint { point, curve } if curve == l => Some(point),
+            _ => None,
+        });
+        let q = q.expect("a point at the midpoint, MIDPOINT on the line");
+        let aligned = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(b) } if a == q || b == q));
+        let own = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { b: None, .. })).count();
+        assert!(aligned && own == 0, "the end vertical with the midpoint, not the line on its own: {:?}", d.sketch.constraints().map(|c| &c.kind).collect::<Vec<_>>());
     }
 
     /// Live (feel retaken 11-18, dragged line end): no alignment with points the drag hasn't snapped onto; once it has

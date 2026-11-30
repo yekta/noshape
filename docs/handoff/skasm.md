@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-11-30 11:54 UTC. Read docs/DECISIONS.md
+Updated 2026-11-30 13:03 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -40,8 +40,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   1; what are live's 2? needs a live capture); off-face s27 (whole-text Extrude: live 8 SKETCH_ENTITY + 1 FACE region,
   ours 9 letter regions); pin-use-face s10 (Use on a cylinder face from Front: live 2 SILHOUETTED lines x=+-5, ours 6
   PROJECTED: silhouette Use is missing); dim-corner s26 (origin click picks a block EDGE in live, ours the VERTEX).
-- 11-30 11:5x sk36/37 replay: scratch /root/tmp/skasm/sk3637 (+ vibex9 ~/tmp/skasm/sk3637, list sk3637.list, 26);
-  mirror-line-then-dim matches; the rest running as s3637b (log /root/tmp/skasm/s3637b.log) after vibex9's disk filled.
+- RE-LAND: psui re-queued as 07148c87 (40d9e368 will never land). Watch task bmi7cdp5i waits for main to show
+  "psui: handoff: batch 29 diffs fixed"; then rebase + land as in the recipe above (all queued commits + the batch
+  36/37 commit below).
+- 11-30 12:56 sk36/37 replay s3637b DONE (vibex9; ours copied to /root/tmp/skasm/o3637, live in
+  /root/tmp/skasm/sk3637/live; viewer python3 /root/skasm-scratch/bin/sd.py <take> <step>): 8/25, 1525/1760.
+  COMMITTED 13:03 (not landed; Mac bi9w0bors: sketch 247/0, scene 313/0, ps-ui 602/0, no own-crate warnings):
+  - mod.rs DraftHistory::can(): no `|| self.dragging` (Undo on only at a held drag's release; T1 extended:
+    a_held_drag_reads_the_sketch_as_pressed_until_the_release).
+  - sketch_mode.rs inference: a crossing exactly on a point-like inference becomes that point; a Vertical/Horizontal
+    direction along a woken midpoint's alignment becomes the alignment (sk36-trim-dimensioned-line s16: point +
+    MIDPOINT + VERTICAL end-to-point). T1 a_line_drawn_through_a_passed_midpoint_aligns_with_it.
+  - inference.rs InferenceContext.opened_below + SketchEditor.opened_below (set in sketch.rs where the editor is
+    made, from Sketch::max_entity_id, now pub): lines from before a re-entered sketch, unwoken, give no Perpendicular
+    (sk36-trim-rect-top-dims s58). T1 in square_to_a_held_line_from_near_it_is_perpendicular.
+  - sketch.rs: opening a sketch drops its own SketchEntity/SketchRegion refs from self.selection (stale readout,
+    sk37-construction-* s57/s71).
+  - behaviors.rs related_features: a Dimension-tool pick of a used (sourced) entity doesn't light the sketch
+    (sk36-use-edge-dim-line-then-resize s25).
+  - tools.rs chamfer: the line runs clockwise about the corner (sk37-chamfer-defined-corner; ONE live sample);
+    onshape_ux.rs chamfer_corner test's end order flipped.
+  Not ours / artefacts (tell lead): split-dimensioned-line s29, construction-dimensioned-line s29 = live runner's
+  1 px click offset (DECISIONS 11-26) surviving a first-dimension scale (live's y lands whole: 10.0508*40/40.2033 =
+  10); run.py click_placed_points only forgives free-vs-free. offset-rect-then-width-edit s42 = live read before its
+  solve returned (right one step later).
+  Open: linear-pattern-rect-then-dim s26: ours "Min dist 4.957" (a point picked: top-right corner ~8 px from the
+  (15,7.5) click? pick_impl prefers points within radius) vs live "Perp lines angle"; trim-dimensioned-line s53
+  after Trim live has 2 points + 2 COINCIDENT (ours 1 COINCIDENT): re-check after the midpoint fix; replay s3637 again
+  after commit.
 - NEXT: replay batches 33-35 (33 now on main 781893ec90; 34-36 queued as cfff62aa: once on main use main's takes,
   else ~/tmp/skasm/sk3435 on vibex9 with starts.json: uipr2.sh <name> --scenarios /home/ngyekta/tmp/skasm/sk3435 <takes>;
   lists /root/tmp/skasm/sk3435.list (29), b33.list (15)), then hist25-*.

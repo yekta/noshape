@@ -167,7 +167,8 @@ impl Sketch {
         self.constraints.get_mut(&id)
     }
 
-    pub(crate) fn max_entity_id(&self) -> u32 {
+    /// The id the next entity added gets (every id so far is below it).
+    pub fn max_entity_id(&self) -> u32 {
         self.next_entity
     }
 

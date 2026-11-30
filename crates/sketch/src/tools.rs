@@ -715,7 +715,9 @@ impl Sketch {
             res.modified.push(id);
             self.drop_shape_constraints(id, &mut res);
         }
-        let line = self.add_line_between(pa, pb)?;
+        // The chamfer line runs clockwise about the corner, against a fillet's arc (live sk37-chamfer-defined-corner:
+        // (25, 20) to (30, 15) at a rectangle's top right).
+        let line = if ua.perp_dot(ub) > 0.0 { self.add_line_between(pa, pb)? } else { self.add_line_between(pb, pa)? };
         res.created.push(line);
         // The old corner stays as the virtual sharp, a point (live sketch-chamfer-too-large: kind "point").
         if self.users_of_point(corner).is_empty() {

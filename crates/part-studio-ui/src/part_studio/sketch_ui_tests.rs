@@ -2012,7 +2012,8 @@ fn a_sketch_line_with_a_model_plane_reads_their_distance(cx: &mut TestAppContext
 }
 
 /// Live drag16-sk-line-end-free: while a line's end is held mid-drag the sketch's geometry still reads as before the
-/// press (the drag preview is only drawn); the release moves it.
+/// press (the drag preview is only drawn); the release moves it. Undo stays as before the press until the release (live
+/// sk37-fillet-free-rect-then-drag s49, in a re-entered sketch).
 #[gpui::test]
 fn a_held_drag_reads_the_sketch_as_pressed_until_the_release(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "sketch-held-drag", Tool::Line);
@@ -2029,6 +2030,11 @@ fn a_held_drag_reads_the_sketch_as_pressed_until_the_release(cx: &mut TestAppCon
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
         draw(cx, window);
     };
+    view.update(cx, |v, _| {
+        let h = &mut v.edit.as_mut().unwrap().history;
+        h.undo.clear();
+        h.redo.clear();
+    });
     send(cx, ViewportEvent::PointerMove { position: b, modifiers: Modifiers::default() });
     send(cx, ViewportEvent::ToolDown { position: b, modifiers: Modifiers::default(), click_count: 1 });
     for k in 1..=4 {
@@ -2036,7 +2042,9 @@ fn a_held_drag_reads_the_sketch_as_pressed_until_the_release(cx: &mut TestAppCon
     }
     assert!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().geometry_dragging()), "the end is dragged");
     assert_eq!(geometry(cx), before, "held: the sketch as pressed");
+    assert_eq!(cx.update(|cx| view.read(cx).draft_history_state()), (false, false), "held: Undo still off");
     send(cx, ViewportEvent::ToolUp { position: to, modifiers: Modifiers::default() });
+    assert_eq!(cx.update(|cx| view.read(cx).draft_history_state()), (true, false), "released: Undo on");
     let after = geometry(cx);
     assert_ne!(after, before, "released: the end moved");
     assert_eq!(after[0]["points"][0], before[0]["points"][0], "the other end stays");

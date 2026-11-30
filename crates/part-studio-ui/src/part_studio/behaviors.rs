@@ -1543,7 +1543,8 @@ impl PartStudioView {
             // sketch-hover-used-states s34: Extrude 1).
             taken_from = ed.selection.iter().chain(&dim_picks).filter_map(source).chain(ed.model_selection.iter().cloned()).collect();
             let origin = |e: &noshape_sketch::EntityId| data.as_ref().is_some_and(|d| crate::sketch_mode::is_origin(&d.sketch, *e));
-            if own || !ed.selected_regions.is_empty() || dim_picks.iter().any(|e| !origin(e)) {
+            // (A used edge the Dimension tool picked lights only its feature: live sk36-use-edge-dim-line-then-resize s25.)
+            if own || !ed.selected_regions.is_empty() || dim_picks.iter().any(|e| !origin(e) && source(e).is_none()) {
                 out.insert(ed.feature);
             }
         }

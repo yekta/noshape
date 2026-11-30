@@ -458,6 +458,14 @@ impl PartStudioView {
                         self.ui.regen_for_arms = true;
                     }
                 }
+                // Lines from before it was opened give no Perpendicular until woken (live sk36-trim-rect-top-dims s58).
+                let opened_below = self.sketch_data(cx).map(|d| d.sketch.max_entity_id());
+                if let Some(ed) = &mut self.sketch {
+                    ed.opened_below = opened_below;
+                }
+                // Its own entities picked outside it are let go: the sketch's selection starts empty (live
+                // sk37-construction-circle-diameter s57: no readout).
+                self.selection.retain(|r| !matches!(r, Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } if *sketch == id));
                 let length = self.doc.read(cx).session.doc.settings.units.length;
                 let pending = self.sketch_pending_options.take();
                 if let Some(ed) = &mut self.sketch {

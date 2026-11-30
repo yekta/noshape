@@ -352,10 +352,10 @@ impl DraftHistory {
         Some(next)
     }
 
-    /// (Undo, Redo) would do something (a change mid-gesture isn't recorded
-    /// yet but undoes too).
+    /// (Undo, Redo) would do something; a held drag turns Undo on only at its release (live
+    /// sk37-fillet-free-rect-then-drag s49).
     pub fn can(&self) -> (bool, bool) {
-        (!self.undo.is_empty() || self.dragging, !self.redo.is_empty())
+        (!self.undo.is_empty(), !self.redo.is_empty())
     }
 }
 
