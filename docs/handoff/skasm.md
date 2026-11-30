@@ -89,7 +89,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   after Trim live has 2 points + 2 COINCIDENT (ours 1 COINCIDENT): re-check after the midpoint fix; replay s3637 again
   after commit.
 - NEXT (live 14:5x): batch 38 on main (31abcf439e + 5e37bbf156: 13 sk38-* takes, pattern counts/spacing on labels, ellipses,
-  slots, angular dims): replay after the re-land (main's takes then). Batches 39 (sk39) + 40 (asm40) queued as 0939b1b5.
+  slots, angular dims) and batch 39 on main (555affc356: sk39-* polygon counts, splines, Transform, paste): replay both after
+  the re-land, main's takes. asm40-*/41/42 are assembly (not mine).
 - NEXT: replay batches 33-35 (33 now on main 781893ec90; 34-36 queued as cfff62aa: once on main use main's takes,
   else ~/tmp/skasm/sk3435 on vibex9 with starts.json: uipr2.sh <name> --scenarios /home/ngyekta/tmp/skasm/sk3435 <takes>;
   lists /root/tmp/skasm/sk3435.list (29), b33.list (15)), then hist25-*.
