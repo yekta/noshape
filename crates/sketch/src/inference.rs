@@ -508,6 +508,10 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     // sketch-coincident-constraint, 12 px off the line, 25 px off its end); started on it anywhere,
                     // Perpendicular (live inference-1866 (d): 3, 6 and 12 mm off the midpoint).
                     let to_segment = la + t * (a - la).dot(t).clamp(0.0, (lb - la).length()) - a;
+                    // Started on a point off it (a chain's joint), Vertical (live hist25-chain-in-sketch s6: 18 px off).
+                    if ctx.anchor_point.is_some() && to_segment.length() > on {
+                        return false;
+                    }
                     seen(to_segment) / px <= PERPENDICULAR_LINE_REACH_PX || seen(mid) / px <= PERPENDICULAR_MID_REACH_PX
                 })
             };

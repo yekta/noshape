@@ -10858,6 +10858,27 @@ mod tests {
         assert_eq!(count(&d, EntityKind::Line), 2, "completed segments remain");
     }
 
+    /// Live hist25-chain-in-sketch s6 (0.275 mm/px): inside the held 40 x 30 rectangle, a chain (5, 4.6) -> (15, 4.6)
+    /// -> (15, 12) is Horizontal then Vertical: its joint, 17 px off the held bottom edge, takes no Perpendicular to it.
+    #[test]
+    fn a_chain_square_to_its_level_segment_is_vertical() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 2.75e-4;
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let corners = [mm(0.0, 0.0), mm(40.0, 0.0), mm(40.0, 30.0), mm(0.0, 30.0)];
+        for i in 0..4 {
+            let l = d.sketch.add_line(corners[i], corners[(i + 1) % 4]);
+            let kind = if i % 2 == 0 { ConstraintKind::Horizontal { a: l, b: None } } else { ConstraintKind::Vertical { a: l, b: None } };
+            d.sketch.add_constraint(kind).unwrap();
+        }
+        for p in [mm(5.27, 4.63), mm(15.38, 4.63), mm(15.38, 11.65)] {
+            click(&mut ed, &mut d, p);
+        }
+        let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+        assert_eq!(kinds.iter().filter(|k| **k == "Vertical").count(), 3, "{kinds:?}");
+        assert!(!kinds.contains(&"Perpendicular"), "{kinds:?}");
+    }
+
     /// Live (feel round 2 R1, cov2-lastpoint): a second click on the chain's last point ends the chain, no
     /// zero-length line; the tool stays and the next click starts a new line.
     #[test]
