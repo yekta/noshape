@@ -13242,6 +13242,80 @@ bool split_by_edges_on_faces(const TopoDS_Shape& shape, const std::vector<TopoDS
 }
 } // namespace
 
+namespace
+{
+// A split's new edges whose 2D curves on a periodic face lie whole periods off their neighbours' ends (a thread's
+// crest band, many turns long in u, cut at its end: the cut's curve 11 turns away on one build, not on another),
+// moved back onto them; kept only where the result checks valid then.
+TopoDS_Shape with_shifted_curves_back(const TopoDS_Shape& res, const std::vector<TopoDS_Shape>& inputs)
+{
+  ShapeIMap old;
+  for (const TopoDS_Shape& x : inputs)
+    TopExp::MapShapes(x, TopAbs_EDGE, old);
+  struct Moved
+  {
+    TopoDS_Edge             e;
+    TopoDS_Face             f;
+    Handle(Geom2d_Curve)    was;
+  };
+  std::vector<Moved> moved;
+  BRep_Builder       bb;
+  for (TopExp_Explorer fe(res, TopAbs_FACE); fe.More(); fe.Next())
+  {
+    const TopoDS_Face          f   = TopoDS::Face(fe.Current());
+    const Handle(Geom_Surface) srf = BRep_Tool::Surface(f);
+    if (srf.IsNull() || !srf->IsUPeriodic())
+      continue;
+    const double period = srf->UPeriod();
+    for (TopExp_Explorer we(f, TopAbs_WIRE); we.More(); we.Next())
+    {
+      std::vector<TopoDS_Edge> es;
+      std::vector<gp_Pnt2d>    a, b;
+      for (BRepTools_WireExplorer w(TopoDS::Wire(we.Current()), f); w.More(); w.Next())
+      {
+        gp_Pnt2d p0, p1;
+        BRep_Tool::UVPoints(w.Current(), f, p0, p1);
+        if (w.Current().Orientation() == TopAbs_REVERSED)
+          std::swap(p0, p1);
+        es.push_back(w.Current());
+        a.push_back(p0);
+        b.push_back(p1);
+      }
+      const size_t n = es.size();
+      if (n < 3)
+        continue;
+      for (size_t i = 0; i < n; ++i)
+      {
+        const TopoDS_Edge& e = es[i];
+        if (old.Contains(e) || BRep_Tool::IsClosed(e, f))
+          continue;
+        const gp_Pnt2d& before = b[(i + n - 1) % n];
+        const gp_Pnt2d& after  = a[(i + 1) % n];
+        const double    k      = std::round((before.X() - a[i].X()) / period);
+        if (k == 0 || std::round((after.X() - b[i].X()) / period) != k)
+          continue;
+        const gp_Vec2d by(k * period, 0);
+        if (a[i].Translated(by).Distance(before) > 1e-6 || b[i].Translated(by).Distance(after) > 1e-6)
+          continue;
+        double                     t0, t1;
+        const Handle(Geom2d_Curve) pc = BRep_Tool::CurveOnSurface(e, f, t0, t1);
+        if (pc.IsNull())
+          continue;
+        moved.push_back({e, f, pc});
+        bb.UpdateEdge(e, Handle(Geom2d_Curve)::DownCast(pc->Translated(by)), f, BRep_Tool::Tolerance(e));
+        a[i].Translate(by);
+        b[i].Translate(by);
+      }
+    }
+  }
+  if (moved.empty() || BRepCheck_Analyzer(res).IsValid())
+    return res;
+  for (auto it = moved.rbegin(); it != moved.rend(); ++it)
+    bb.UpdateEdge(it->e, it->was, it->f, BRep_Tool::Tolerance(it->e));
+  return res;
+}
+} // namespace
+
 OpOut op_split(const OcShapeList& args, const OcShapeList& tools, const BoolOpts& opts)
 {
   if (args.items.empty())
@@ -13281,7 +13355,7 @@ OpOut op_split(const OcShapeList& args, const OcShapeList& tools, const BoolOpts
         out = unify(out, h);
       }
       const KernelTimer timer("split.ours.result");
-      return make_result(concat(args.items, tools.items), out, h.get());
+      return make_result(concat(args.items, tools.items), with_shifted_curves_back(out, concat(args.items, tools.items)), h.get());
     }
   }
   // One shape split by edges drawn on its faces (sections: c2-hunting-knife's Split 4, four rings round its handle
@@ -13311,7 +13385,7 @@ OpOut op_split(const OcShapeList& args, const OcShapeList& tools, const BoolOpts
       done = false;
     }
     if (done)
-      return make_result(concat(args.items, tools.items), out, h.get());
+      return make_result(concat(args.items, tools.items), with_shifted_curves_back(out, concat(args.items, tools.items)), h.get());
   }
   BRepAlgoAPI_Splitter sp;
   sp.SetArguments(to_list(a));
@@ -13325,7 +13399,7 @@ OpOut op_split(const OcShapeList& args, const OcShapeList& tools, const BoolOpts
   if (opts.unify)
     res = unify(res, hist);
   res = remesh_facets(res, facets, hist);
-  return make_result(concat(args.items, tools.items), res, hist.get());
+  return make_result(concat(args.items, tools.items), with_shifted_curves_back(res, concat(args.items, tools.items)), hist.get());
 }
 
 namespace

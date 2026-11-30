@@ -1844,10 +1844,10 @@ fn a_split_by_a_plane_through_its_own_face_leaves_the_box_whole() {
 }
 
 /// Split part by the plane at a threaded rod's end, its thread running past the end (asm-hand-drill-pinslot's chuck,
-/// Split 1): the kept piece is not a valid solid at the thread's crest, nor is it merged with its end face, so the cut
-/// and the end face stay two faces (merging them let a later Chamfer leave a sliver and 10 mates lose their connectors).
+/// Split 1): the cut and the end face are one face, as live's (rod 21 -> 20 faces), and both pieces are valid solids on
+/// every build (the cut's edge on the 11-turn crest face once came out whole turns off, the piece invalid on some).
 #[test]
-fn a_split_at_a_threaded_rods_end_keeps_its_cut_apart_from_an_invalid_piece() {
+fn a_split_at_a_threaded_rods_end_merges_its_cut_with_the_end_face() {
     use noshape_kernel as k;
     let _ = k::set_working_scale(1000.0);
     let (r, crest, z0, pitch) = (0.0041, 0.004411, -0.0004, 0.001);
@@ -1874,7 +1874,8 @@ fn a_split_at_a_threaded_rods_end_keeps_its_cut_apart_from_an_invalid_piece() {
     let mut parts: Vec<(usize, f64)> = r.context.bodies.iter().map(|b| (b.shape.faces().len(), b.shape.volume().unwrap() * 1e9)).collect();
     parts.sort_by(|a, b| a.1.total_cmp(&b.1));
     assert_eq!(parts.len(), 2, "{parts:?}");
-    assert_eq!(parts[1].0, 20, "the rod, its cut and end face apart: {parts:?}");
+    assert_eq!(parts[1].0, 19, "the rod, its cut and end face one face: {parts:?}");
+    assert!(r.context.bodies.iter().all(|b| b.shape.is_valid()), "{parts:?}");
     assert!((parts[0].1 - 2.261).abs() < 0.01 && (parts[1].1 - 1100.146).abs() < 0.1, "{parts:?}");
 }
 
