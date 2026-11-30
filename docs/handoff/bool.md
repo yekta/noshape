@@ -4,6 +4,9 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
+CURRENT STATE 11-30 04:14 UTC: /root/bool-scratch/handoff-next.md (P0 + hyperbola queued, Ball 9 bisect, corner decline
+work); merge it in here once ba81146a and ec477840 are on main.
+
 NOW (11-29 22:1x UTC; Mac BLOCKED by the lead until 11-30 10:00 UTC: probes + kernel tests on vibex8/vibex9, the
 macOS pre-land check waived till then):
 - SHELL 5 LANDING 11-29 22:2x (bool-catch rebuilt on origin/main: the 13 unlanded commits cherry-picked, range-diff
