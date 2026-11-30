@@ -3424,6 +3424,16 @@ fn a_new_mates_type_switch_takes_that_types_next_name(cx: &mut TestAppContext) {
     assert_eq!(state(cx), kept, "the connectors, flip and reorient kept");
 }
 
+/// Live asm43-suppress s3: a suppressed instance isn't among the assembly's instances the page reads.
+#[gpui::test]
+fn a_suppressed_instance_is_not_listed_in_the_state(cx: &mut TestAppContext) {
+    let (_window, view) = pattern_assembly(cx, "suppressed-not-listed");
+    let names = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].as_array().unwrap().iter().map(|i| i["name"].as_str().unwrap().to_string()).collect::<Vec<_>>());
+    assert!(names(cx).contains(&"Part 1 <1>".to_string()));
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Suppress", cx, |a| a.instances.iter_mut().filter(|i| i.name == "Part 1 <1>").for_each(|i| i.suppressed = true))));
+    assert!(!names(cx).contains(&"Part 1 <1>".to_string()), "{:?}", names(cx));
+}
+
 /// Live asm-insert-config-large-ok / insert-place-twice-ok s3 (retaken 11-29 with the page read), asm-insert-spline-part-ok
 /// s3-s5: a second copy of a part the assembly has is listed from the Insert row's click as "Part 1 <2>", as a part new
 /// to it (cancelling_an_insertion_offers_restore).

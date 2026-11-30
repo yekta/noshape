@@ -1377,6 +1377,48 @@ fn releasing_shift_over_another_face_lights_it_at_once(cx: &mut TestAppContext) 
     }
 }
 
+/// Live asm40-slider-drag-then-limits s24: a Slider's part moved 15 mm along it goes back to the mate's zero as Limits is
+/// ticked in its edit, no limit typed yet.
+#[gpui::test]
+fn ticking_a_sliders_limits_puts_its_part_back_at_zero(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "slider-limits-home", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+        let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        let (a, b) = (top(ctx, "Part 1 <1>"), top(ctx, "Part 2 <1>"));
+        call(ctx, "assembly_set_state", json!({ "instances": ["Part 1 <1>"], "fixed": true }));
+        call(ctx, "assembly_mate", json!({ "type": "slider", "a": { "instance": "Part 1 <1>", "entity": a }, "b": { "instance": "Part 2 <1>", "entity": b } }));
+    });
+    let (window, view) = open_from_top_when(cx, &path, |v| v.result.mates.first().is_some_and(|m| m.frame_b.is_some()));
+    let z = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let a = v.assembly(cx).unwrap();
+            let i = a.instances.iter().find(|i| i.name == "Part 2 <1>").unwrap();
+            v.result.solved.placement(i.id).unwrap_or(i.placement).translation[2]
+        })
+    };
+    let home = z(cx);
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| {
+        let id = v.assembly(cx).unwrap().instances.iter().find(|i| i.name == "Part 2 <1>").unwrap().id;
+        v.edit("Move", cx, |a| a.instances.iter_mut().filter(|i| i.id == id).for_each(|i| i.placement.translation[2] += 0.015));
+    }))
+    .unwrap();
+    settle(cx, window, &view);
+    assert!((z(cx) - home - 0.015).abs() < 1e-6, "moved along the slider: {} from {home}", z(cx));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let id = v.result.mates[0].id;
+        v.edit_mate(id, w, cx);
+    }))
+    .unwrap();
+    settle(cx, window, &view);
+    assert!((z(cx) - home - 0.015).abs() < 1e-6, "kept as the edit opens");
+    cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone()).update(cx, |d, cx| d.tick_limits(cx));
+    settle(cx, window, &view);
+    assert!((z(cx) - home).abs() < 1e-6, "back at the mate's zero: {} from {home}", z(cx));
+}
+
 /// Live errors-1123 mates (suppressed): a mate whose instance is suppressed keeps a black title; its tooltip says why.
 #[gpui::test]
 fn a_mate_with_a_suppressed_instance_says_so_on_its_title(cx: &mut TestAppContext) {

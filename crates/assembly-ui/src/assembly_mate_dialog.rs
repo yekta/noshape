@@ -381,9 +381,9 @@ impl MateDialog {
         self.use_limits
     }
 
-    /// A limit box holds a value applied.
+    /// A limit box holds a value applied (not its "No minimum" / "No maximum").
     pub fn limits_typed(&self) -> bool {
-        self.limit_applied.values().any(|t| !t.trim().is_empty())
+        self.limit_applied.values().any(|t| !matches!(t.trim(), "" | "No minimum" | "No maximum"))
     }
 
     pub fn awaiting_pick(&self) -> bool {

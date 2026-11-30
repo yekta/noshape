@@ -314,9 +314,11 @@ impl AssemblyView {
         // asm-insert-place-twice-ok s3), then where it follows the pointer (asm41-insert-drop-fastened s6).
         let identity = Placement { translation: [0.0; 3], rotation: [0.0, 0.0, 0.0, 1.0] };
         let on_pointer = |i: &noshape_model::assembly::Instance| (!self.ui.place_moved && self.placing.as_ref().is_some_and(|ids| ids.contains(&i.id))).then_some(&identity);
+        // (A suppressed instance isn't among them: live asm43-suppress s3.)
         let instances: Vec<Value> = asm
             .instances
             .iter()
+            .filter(|i| !i.suppressed)
             .map(|i| {
                 let drawn = transform(on_pointer(i).or_else(|| placed.get(&i.id)).unwrap_or(&i.placement));
                 let rest = hidden.map(|h| transform(on_pointer(i).or_else(|| h.get(&i.id)).unwrap_or(&i.placement))).filter(|r| *r != drawn);

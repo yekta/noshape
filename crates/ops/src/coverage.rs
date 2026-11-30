@@ -343,6 +343,7 @@ pub const MENUS: &[(&str, Cover)] = &[
     ("assembly:Update linked document…", Op("assembly_change_to_version")),
     ("assembly:Update named position", Op("assembly_named_position")),
     ("assembly:View normal to", Op("view_camera")),
+    ("assembly:View normal to section plane", Op("view_camera")),
     ("assembly:Visibility conditions…", Op("config_visibility")),
     ("assembly:Zoom to fit", Op("view_camera")),
     ("assembly:Zoom to selection", Op("view_camera")),

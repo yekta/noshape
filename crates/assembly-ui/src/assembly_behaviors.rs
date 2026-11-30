@@ -1802,6 +1802,16 @@ impl AssemblyView {
         cx.notify();
     }
 
+    /// "View normal to section plane": normal to section plane `k`, as the Part Studio's.
+    pub(super) fn view_normal_to_section(&mut self, k: usize, cx: &mut Context<Self>) {
+        let Some(pl) = self.ui.section.as_ref().and_then(|s| s.planes.get(k)) else { return };
+        let n = if pl.flipped { -pl.normal } else { pl.normal };
+        let up = n.any_orthonormal_vector();
+        self.push_camera_history(cx);
+        let fwd = noshape_scene::camera_ops::normal_forward(self.viewport.read(cx).camera.forward(), n);
+        self.viewport.update(cx, |vp, cx| vp.animate_to_direction(fwd, up, cx));
+    }
+
     /// N: normal to the last selected planar face, else the hovered one (live keys-1118: a block face selected).
     pub(super) fn view_normal(&mut self, cx: &mut Context<Self>) {
         let Some((forward, up)) = self.selected_face_normal(cx).or_else(|| self.hovered_face_normal(cx)) else { return };
@@ -3217,6 +3227,10 @@ impl AssemblyView {
                 // Live (menus/rmb-asm-empty): no icons, as in the Part Studio.
                 m.push(item("Zoom to fit", |t, _, cx| t.viewport.update(cx, |vp, cx| vp.zoom_to_fit(true, cx))));
                 m.push(item("Isometric", |t, _, cx| t.view(StandardView::Isometric, cx)));
+                // On a section cap: live behaviours "Section view… (Part 2 right-click)", asm43-section s11.
+                if let Some(k) = self.ui.cap_hover.filter(|_| self.ui.section.as_ref().is_some_and(|s| s.dialog.is_none())) {
+                    m.push(item("View normal to section plane", move |t, _, cx| t.view_normal_to_section(k, cx)));
+                }
                 if !self.selected.is_empty() || self.selected_mate.is_some() {
                     m.push(item("Clear selection", |t, _, cx| {
                         t.clear_selection();
