@@ -3543,8 +3543,9 @@ impl PartStudioView {
         if let Some(ed) = &self.sketch {
             ed.save_options_if_changed();
         }
-        // The sketch's selected entities stay selected after ✓, as its entities (live used22-box-window and -crossing).
-        let kept: Vec<Reference> = self.sketch.as_ref().map(|ed| ed.selection.iter().map(|e| Reference::SketchEntity { sketch: ed.feature, entity: e.0 }).collect()).unwrap_or_default();
+        // The sketch's selected entities stay selected after ✓, as its entities (live used22-box-window and -crossing),
+        // but not the Transform tool's (live sk39-transform-free-rect s41: leaving Transform always deselects).
+        let kept: Vec<Reference> = self.sketch.as_ref().filter(|ed| ed.tool != crate::sketch_mode::Tool::Transform).map(|ed| ed.selection.iter().map(|e| Reference::SketchEntity { sketch: ed.feature, entity: e.0 }).collect()).unwrap_or_default();
         self.leave_sketch(cx);
         if !kept.is_empty() {
             self.selection = kept;

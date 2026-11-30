@@ -2416,13 +2416,14 @@ impl SketchEditor {
         if let Some(at) = self.paste_follow.filter(|_| self.tool == Tool::Transform) {
             return self.move_paste(data, p - at, p);
         }
-        // Polygon side count from the pointer's distance to the centre (live,
-        // behaviours "skasm (2026-10-27) sketch polygon side count"): one
-        // side more per 10 px beyond the 2nd click, one less per 10 px in.
+        // Polygon side count from the pointer's distance to the centre: one side per tenth of the 2nd click's radius
+        // out, one less in, rounded (live behaviours "skasm (2026-10-27) sketch polygon side count" at r 109 px, and
+        // sk39-polygon-default-after s18 at r 36 px: 44 sides).
         if matches!(self.tool, Tool::Polygon | Tool::CircumPolygon) && self.clicks.len() == 2 && self.polygon_typed.is_empty() {
             let (ctr, rim) = (self.clicks[0].pos, self.clicks[1].pos);
-            let delta = ((p - ctr).length() - (rim - ctr).length()) / (self.world_per_px * 10.0);
-            let n = (self.polygon_base_sides as f64 + delta.floor()).clamp(3.0, 50.0) as usize;
+            let r = (rim - ctr).length();
+            let delta = ((p - ctr).length() - r) / (r * 0.1);
+            let n = (self.polygon_base_sides as f64 + delta.round()).clamp(3.0, 50.0) as usize;
             self.polygon_sides = n;
         }
         if self.tool == Tool::Offset && self.drag.is_none() {
@@ -4748,6 +4749,8 @@ impl SketchEditor {
                     Some(Curve2::Line { a, b }) => one("Length", len((b - a).length())),
                     Some(Curve2::Circle { radius, .. }) => one("Diameter", len(radius * 2.0)),
                     Some(Curve2::Arc { radius, .. }) => one("Radius", len(radius)),
+                    // Live sk38-ellipse-rim-dim-then-drag s29: "Min radius 7.159", not the rim's length.
+                    Some(Curve2::Ellipse { major, minor, .. }) => one("Min radius", len(minor.min(major.length()))),
                     Some(c) => one("Length", len(c.length())),
                     None => Vec::new(),
                 }
@@ -11708,6 +11711,7 @@ mod tests {
         let c2 = d.sketch.add_circle(v(0.08, 0.09), 0.01);
         let l4 = d.sketch.add_line(v(0.0, 0.0), v(0.0, 0.02));
         let (h, slant) = (d.sketch.add_line(v(0.0, -0.1), v(0.030_014_8, -0.1)), d.sketch.add_line(v(0.030_014_8, -0.1), v(0.045_159_9, -0.079_760_7)));
+        let e = d.sketch.add_ellipse(v(0.02, 0.015), DVec2::new(0.015, 0.0), 0.007_159);
         let readout = |ed: &SketchEditor, sel: &[EntityId]| {
             let mut ed2 = SketchEditor::new(ed.feature, ed.frame);
             ed2.selection = sel.to_vec();
@@ -11716,6 +11720,7 @@ mod tests {
         };
         assert_eq!(readout(&ed, &[l1]).as_deref(), Some("Length: 20.000 mm"));
         assert_eq!(readout(&ed, &[c]).as_deref(), Some("Diameter: 10.000 mm"));
+        assert_eq!(readout(&ed, &[e]).as_deref(), Some("Min radius: 7.159 mm"));
         assert_eq!(readout(&ed, &[l1, l2]).as_deref(), Some("Parallel dist: 10.000 mm"));
         assert!(readout(&ed, &[l1, l3]).is_some_and(|t| t.starts_with("Angle: 45") && t.ends_with(" deg")));
         assert_eq!(readout(&ed, &[l1, l4]).as_deref(), Some("Perp lines angle: 90.000 deg"));
@@ -15702,10 +15707,10 @@ mod tests {
         ed.polygon_sides = 5;
         click(&mut ed, &mut d, v(0.031, 0.013));
         assert!(ed.polygon_sides_pending(), "the circumference is locked first");
-        // moving away from the polygon adds a side per 10 px, back restores them
-        ed.pointer_move(&mut d, v(0.031 + PX * 21.0, 0.013), false, false);
+        // moving away from the polygon adds a side per tenth of its radius (2 mm here), back restores them
+        ed.pointer_move(&mut d, v(0.031 + 0.0042, 0.013), false, false);
         assert_eq!(ed.polygon_sides, 7);
-        ed.pointer_move(&mut d, v(0.031 - PX * 19.0, 0.013), false, false);
+        ed.pointer_move(&mut d, v(0.031 - 0.0038, 0.013), false, false);
         assert_eq!(ed.polygon_sides, 3);
         ed.pointer_move(&mut d, v(0.031, 0.013), false, false);
         assert_eq!(ed.polygon_sides, 5);
@@ -15743,6 +15748,12 @@ mod tests {
         ed.finish_polygon(&mut d);
         assert_eq!(count(&d, EntityKind::Line), 9, "Enter commits the count shown");
         assert_eq!((ed.tool, ed.clicks.len(), ed.polygon_sides), (Tool::Polygon, 0, 9), "the tool stays, the next polygon starts at 9");
+        // sk39-polygon-default-after s18: r 9.913 mm, the pointer 47.2 mm from the centre: 44 sides.
+        let (mut ed, mut d) = editor(Tool::Polygon);
+        click(&mut ed, &mut d, c);
+        click(&mut ed, &mut d, c + v(0.009_913, 0.0));
+        ed.pointer_move(&mut d, c + v(0.039_93, 0.025_05), false, false);
+        assert_eq!(ed.polygon_sides, 44);
     }
 
     /// Live (behaviours "skasm (2026-10-27) sketch value boxes right after
