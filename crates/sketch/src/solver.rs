@@ -1581,7 +1581,7 @@ impl Sketch {
     /// scales it ×1.25, height too; 1775: a lone line grows about its midpoint). A radius or diameter too (live
     /// skdim18-arc-and-circle-kinds: an arc's radius 9.913 -> 12 scales it and a circle beside it ×1.2105 about the
     /// origin), but not a fillet's (live SK5: its new radius moves the tangent edges, the rectangle keeps its size).
-    /// Only when the sketch has no other dimension and nothing fixed; returns whether it scaled (the solve after then
+    /// Only when the sketch has no other dimension and at most one Fixed point (then the pivot); returns whether it scaled (the solve after then
     /// finds everything held).
     pub fn scale_for_edit(&mut self, cid: ConstraintId) -> bool {
         let Some(c) = self.constraint(cid).filter(|c| c.driving).cloned() else { return false };
@@ -1614,9 +1614,19 @@ impl Sketch {
         }
         // The sketch's first dimension: no other, nothing fixed (live 2022: once one is there, the next only moves its
         // own geometry).
-        if self.constraints().any(|k| k.driving && k.id != cid && (k.kind.is_dimension() || matches!(k.kind, ConstraintKind::Fix { .. }))) {
+        if self.constraints().any(|k| k.driving && k.id != cid && k.kind.is_dimension()) {
             return false;
         }
+        // One Fixed point is the pivot (live sk34-fixed-corner-first-dim: a rectangle's fixed corner holds, ×1.666 about it).
+        let fixes: Vec<EntityId> = self.constraints().filter(|k| k.driving).filter_map(|k| match k.kind {
+            ConstraintKind::Fix { entity } => Some(entity),
+            _ => None,
+        }).collect();
+        let fixed = match fixes[..] {
+            [] => None,
+            [p] if self.kind(p) == Some(EntityKind::Point) => Some(p),
+            _ => return false,
+        };
         // The whole sketch, and the outside points its other constraints hold it to.
         let mut set: HashSet<EntityId> = self.entities().filter(|x| !x.external).map(|x| x.id).collect();
         for k in self.constraints().filter(|k| k.driving && k.id != cid) {
@@ -1657,11 +1667,20 @@ impl Sketch {
         // Dimensioned to an outside point, along the measured axis about that point, across it about the box's centre
         // (live skdim18-point-origin-previews: a free line's end 9.978 right of the origin set to 12 scales it ×1.2027
         // about the origin's x and the line's middle height).
-        let pivot = match (external.first().and_then(|e| self.point(*e)), own.first().and_then(|e| self.point(*e))) {
+        if fixed.is_some() && !(external.is_empty() && own.is_empty()) {
+            return false;
+        }
+        let pivot = match (external.first().or(fixed.as_ref()).and_then(|e| self.point(*e)), own.first().and_then(|e| self.point(*e))) {
             (Some(p), _) => p,
             (None, Some(o)) => match c.kind {
                 ConstraintKind::HorizontalDistance { .. } => DVec2::new(o.x, centre.y),
                 ConstraintKind::VerticalDistance { .. } => DVec2::new(centre.x, o.y),
+                // To a line, along its normal about the point, along it about the box's centre (live
+                // sk34-origin-distance-then-width: the origin to a rectangle's left side, 10.19 -> 20).
+                ConstraintKind::Distance { a, b, .. } => match [a, b].into_iter().find_map(|e| self.line_pts(e)).and_then(|(s, t)| (t - s).try_normalize()) {
+                    Some(d) => o + d * (centre - o).dot(d),
+                    None => o,
+                },
                 _ => o,
             },
             (None, None) => centre,

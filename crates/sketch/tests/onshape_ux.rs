@@ -1191,6 +1191,85 @@ fn a_sketchs_first_length_scales_it_about_the_origin_it_is_tied_to() {
     }
 }
 
+/// Live sk34-fixed-corner-first-dim: a free rectangle (10.19,10.05)-(40.2,30.15), its bottom left corner Fixed; its
+/// bottom 30.01 -> 50, the sketch's first dimension, scales it ×1.666 about the fixed corner: (10.19,10.05)-(60.19,43.54).
+#[test]
+fn a_sketchs_first_dimension_scales_it_about_its_fixed_corner() {
+    let mut sk = Sketch::new();
+    let (x0, y0, x1, y1) = (10.19, 10.05, 40.2, 30.15);
+    let p: Vec<EntityId> = [v(x0, y0), v(x1, y0), v(x1, y1), v(x0, y1)].iter().map(|q| sk.add_point(*q)).collect();
+    let l: Vec<EntityId> = (0..4).map(|i| sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap()).collect();
+    sk.add_constraint(ConstraintKind::Horizontal { a: l[0], b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Parallel { a: l[0], b: l[2] }).unwrap();
+    sk.add_constraint(ConstraintKind::Parallel { a: l[1], b: l[3] }).unwrap();
+    sk.add_constraint(ConstraintKind::Perpendicular { a: l[0], b: l[1] }).unwrap();
+    sk.add_constraint(ConstraintKind::Fix { entity: p[0] }).unwrap();
+    let d = sk.add_constraint(ConstraintKind::Length { curve: l[0], value: x1 - x0 }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 50.0).unwrap();
+    assert!(sk.scale_for_edit(d));
+    assert!(sk.solve_with(&sk.dimension_edit_options(d)).is_solved());
+    for (q, want) in p.iter().zip([v(10.19, 10.05), v(60.19, 10.05), v(60.19, 43.54), v(10.19, 43.54)]) {
+        assert!((sk.point(*q).unwrap() - want).length() < 0.02, "{:?}, live {want:?}", sk.point(*q).unwrap());
+    }
+}
+
+/// Live sk34-line-and-circle-dims: a free line (10.19,10.05)-(40.2,25.2) and a free circle (60.03,15.01) r7.99; the
+/// circle's diameter 20, the first dimension, scales both ×1.2516 about their joint box (the circle's rim included);
+/// the line's length 50 after moves only the line's start.
+#[test]
+fn a_first_diameter_scales_a_line_beside_it_about_the_joint_box() {
+    let mut sk = Sketch::new();
+    let (a, b) = (sk.add_point(v(10.19, 10.05)), sk.add_point(v(40.2, 25.2)));
+    let line = sk.add_line_between(a, b).unwrap();
+    let circle = sk.add_circle(v(60.03, 15.01), 7.99);
+    let d = sk.add_constraint(ConstraintKind::Diameter { curve: circle, value: 15.98 }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 20.0).unwrap();
+    assert!(sk.scale_for_edit(d));
+    assert!(sk.solve_with(&sk.dimension_edit_options(d)).is_solved());
+    let cc = match sk.entity(circle).unwrap().geometry {
+        Geometry::Circle { center, .. } => center,
+        _ => unreachable!(),
+    };
+    for (got, want) in [(sk.point(a).unwrap(), v(2.89, 8.52)), (sk.point(b).unwrap(), v(40.48, 27.49)), (sk.point(cc).unwrap(), v(65.31, 14.73))] {
+        assert!((got - want).length() < 0.03, "{got:?}, live {want:?}");
+    }
+    let len = (sk.point(b).unwrap() - sk.point(a).unwrap()).length();
+    let l = sk.add_constraint(ConstraintKind::Length { curve: line, value: len }).unwrap();
+    sk.set_dimension_value(l, 50.0).unwrap();
+    assert!(!sk.scale_for_edit(l));
+    assert!(sk.solve_with(&sk.free_line_edit_options(l).expect("a free line")).is_solved());
+    for (got, want) in [(sk.point(a).unwrap(), v(-4.16, 4.96)), (sk.point(b).unwrap(), v(40.48, 27.49)), (sk.point(cc).unwrap(), v(65.31, 14.73))] {
+        assert!((got - want).length() < 0.03, "{got:?}, live {want:?}");
+    }
+}
+
+/// Live sk34-origin-distance-then-width: a free rectangle (10.19,10.05)-(40.2,30.15); the origin to its left side
+/// 10.19 -> 20, the first dimension, scales it ×1.9627 about the origin across the side and about the box's middle
+/// along it: (20,0.37)-(78.92,39.83).
+#[test]
+fn a_first_distance_from_the_origin_to_a_side_scales_about_the_origin_across_it() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.entity_mut(origin).unwrap().external = true;
+    let (x0, y0, x1, y1) = (10.19, 10.05, 40.2, 30.15);
+    let p: Vec<EntityId> = [v(x0, y0), v(x1, y0), v(x1, y1), v(x0, y1)].iter().map(|q| sk.add_point(*q)).collect();
+    let l: Vec<EntityId> = (0..4).map(|i| sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap()).collect();
+    sk.add_constraint(ConstraintKind::Horizontal { a: l[0], b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Parallel { a: l[0], b: l[2] }).unwrap();
+    sk.add_constraint(ConstraintKind::Parallel { a: l[1], b: l[3] }).unwrap();
+    sk.add_constraint(ConstraintKind::Perpendicular { a: l[0], b: l[1] }).unwrap();
+    let d = sk.add_constraint(ConstraintKind::Distance { a: origin, b: l[3], value: x0, mode: Default::default() }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 20.0).unwrap();
+    assert!(sk.scale_for_edit(d));
+    assert!(sk.solve_with(&sk.dimension_edit_options(d)).is_solved());
+    for (q, want) in p.iter().zip([v(20.0, 0.37), v(78.92, 0.37), v(78.92, 39.83), v(20.0, 39.83)]) {
+        assert!((sk.point(*q).unwrap() - want).length() < 0.03, "{:?}, live {want:?}", sk.point(*q).unwrap());
+    }
+}
+
 /// Live skdim18-point-origin-previews: a free line's end dimensioned to the origin horizontally, 9.978 -> 12, the
 /// sketch's first dimension: the line scales ×1.2027 about the origin's x and its own middle height.
 #[test]
