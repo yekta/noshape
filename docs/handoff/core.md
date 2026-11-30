@@ -1,38 +1,15 @@
 # Core modelling (agent "core"): current state
-TOP (11-30 09:3x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
- 1 THICKEN-SINGULARITIES-SLOW TICKED 11-30 06:1x (release: Thicken 337-355 ms vs live ~350). Landed 175bc6c40c.
-   MANUALBLEND-BOUNDARY1 (P1): Split 1 fix QUEUED 8c1aa86462 (sheet pieces rejoin cut edges split at a tube's seam;
-   kernel tangent_at 1e-6 -> 1e-4 rad: the section's halves met 6e-6 apart). Full corpus A/B clean (138/189, 2265/2681
-   both; only manualblend's Split 1 edges move to live's 4). T1 features_b::a_sheet_split_by_a_tube_keeps_each_cut_one_edge.
-   Boundary surface 1 = an importer (parity.rs) issue, fix QUEUED 11-30 10:0x (A/B clean 138/189; weldment part 21/22 swap only):
-   (a) a spline Use ours runs the other way: live's .start/.end/.n.internal counted from our last point (Sketch 6's
-   Intersect: `.end` was 48 mm off); (b) an Intersection landed only by near_one (<= 0.1 mm drift) sets stale_uses, so the
-   sketch keeps its solve. Result: Boundary surface 1 OK 3/15/13, 37752.8 mm2 vs live 37775.9 (was ERROR); doc still
-   12/19 from Sweep 2's upstream -1.9 mm2. rm worktree core-bs1 once landed.
-   Sweep 2 root (11-30 13:1x): our Intersection curve 1 starts at live's point (y-box to 1e-5 mm) and its tangent is
-   exactly our n1 x n2 (6e-6 rad), but 0.0375 deg off live's -> Plane 3 (normal at the curve start; Sketch 5's frame =
-   world origin projected on it) tilts, Sketch 5's circle lands 0.06 mm off the path. With live's normal it lands on our
-   start (1 um). So Loft 1's or Sweep 1's face differs (Sweep 1 +0.28 mm2): REQUESTS manualblend-ic1-normals-1130.
- 0 NOW batch 33: fixes QUEUED e7325f5d8f (core-b33; A/B clean 138/189 2265/2681; sketch 195+46, model green). Replay
-   with them 12/15, 744/756 (vibex9 ~/tmp/core/b33). psui's: edit-pick-crescent, rect-in-rect-unpick-inner ("Face of" vs
-   "Faces of" chips). MINE (lead 16:3x): b33-dim-boss-zero-width s56: live shows Sketch 2 again when Extrude 2's region
-   pick no longer exists (zero-width rectangle: no region); the 73 other live error states keep the sketch hidden.
-   Fix in ops/studio.rs sync_sketch_visibility: `consumed` also needs one of the consumer's picks into the sketch to
-   resolve (new model-core interaction fn: non-region refs count; SketchRegion keys via regen::eval::decode_region_key +
-   noshape_sketch::regions::find_region_in over the stored sketch's regions (params ParamValue::Sketch)). SPEED: build
-   regions once per consumed sketch only when it has region picks; never per reference. T1 in ops (block + boss sketch,
-   rectangle side Length 0 -> sketch shown; Boolean-failing extrude -> stays hidden). Then replay b33 + land.
-   Manualblend Sweep 2 (time-box ~1 h, lead): live answered manualblend-ic1-normals-1130 (docs/parity/
-   manualblend-ic1-normals-live-1130.json): our Loft 1 / Sweep 1 = live at all 3x3 grid points (0 um, 0 deg), but at
-   IC1's start live's Sweep 1 is 1.15 um / 0.105 deg off ours -> our sweep fit wanders between nodes. Probe RUNNING:
-   core-bs1 features.cpp tol0 size*1e-6 -> 1e-8 (TMPPROBE) + curves.rs ICCMP probe (TEMPORARY, with live arrays: never
-   commit), output core-scratch/ic4.out (ICALL). If Sweep 2 -> 8224.95 and the corpus is clean: land the tolerance;
-   else park as P2 MANUALBLEND-SWEEP1-FIT with these numbers. Local commits here (land after 766864/30bf37 land):
-   a3505591b2, 52e64348c4 handoffs, 7ede76f7bb FL-EDIT ticked.
-   Sheet split ORDER (live small piece first?): asked live 11-30 07:2x (REQUESTS sheet-split-piece-order-1130); change
-   only with the capture. Probe tools: vibex9 ~/tmp/core/mb (parity-derived, 600; never in the repo).
-   bool asked 11-30 09:3x re a04711 Ball 9 fillets: told it 8395a26b6f's merge_planar kept-ends skip is the only core link
-   (bool: Ball 9 already failed at f06939ddf6, before it).
+TOP (11-30 16:1x UTC):
+ 0 NOW b33-dim-boss-zero-width (lead): batch 33 landed 64fceb4f22 (replay 12/15; psui's: edit-pick-crescent,
+   rect-in-rect-unpick-inner chips). Fix IN TEST in worktree core-b33 (detached on main, uncommitted):
+   model-core interaction::sketch_picks_exist (non-region picks count; regions rebuilt only when a picked region lost
+   a curve or one shrank to nothing) + ops studio.rs sync_sketch_visibility; T1 sketch_visibility_tests::
+   a_sketch_shows_while_its_extrudes_region_is_gone. Run .t4.sh (ops studio:: + clippy), then .b33.sh replay (73 other
+   error states unchanged, s56 Sketch 2 shown), commit, land.
+ 1 Manualblend: Split 1 fix + importer LANDED (7338ee7aa7, 492a06754b). Sweep 2 PARKED as P2 MANUALBLEND-SWEEP1-FIT
+   (TICKETS; tighter sweep tol changes nothing). Revert core-bs1's TMPPROBE/ICCMP probe, rm worktree core-bs1.
+   Sheet split ORDER: waiting on live REQUESTS sheet-split-piece-order-1130; change only with the capture.
+   Probe dumps vibex9 ~/tmp/core/mb (parity-derived, 600; never in the repo; delete).
  2 HALTER #29 PARKED as P2 IMPELLER-HALTER-F29-MITRE (lead 11-30 04:1x: ~2 h cap; TICKETS has the findings): extended
    rolling-ball loft with >= 24 sections + walls at all 3 junctions fuses: 49 faces (live 39), +2.57 mm3 (live +2.48).
    Left: rounds 59/55 poke 0.24 mm out through plane x 0 at their free end (6 faces), exposed walls at +-0.279 (4).

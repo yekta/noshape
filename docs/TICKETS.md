@@ -988,6 +988,14 @@ and opt-mirror-pattern-ops rerun after a script error (results to follow).
   f9ad07b50), variable_set {variable: "do"}.
 
 ## qa, 2026-11-21 (compat alerts on green 2407ded2)
+- [ ] P2 **MANUALBLEND-SWEEP1-FIT (core, lead 11-30 16:0x)**: c2-surf-workshop-manualblend 12/19, first difference Sweep 2
+  (Surface 3 8223.07 mm², live 8224.95). Root (live capture manualblend-ic1-normals-1130): our Loft 1 and Sweep 1 match live at
+  every 3x3 uv grid point (0 µm, 0°), but between the nodes our Sweep 1 fit wanders: at Intersection curve 1's start live's
+  Sweep 1 face is 1.15 µm / 0.105° off ours, at its end 4.6 µm / 0.0038°. IC1's tangent (our n1 x n2) is then 0.0375° off
+  live's, Plane 3 (normal at the curve start) tilts and Sketch 5's circle lands 0.06 mm off the path. Sweep 1 30043.27 mm² vs
+  live 30042.99. A tighter MakePipeShell tolerance (size*1e-6 -> 1e-8) changes nothing (same 1.148 µm / 0.10526°, Sweep 2
+  8223.07): the difference is the pipe shell's approximation itself, not its tolerance. Next idea: live's sweep surface
+  degree/knots (ask live for Sweep 1's BSpline description).
 - [ ] P1 **MANUALBLEND-BOUNDARY1 (core, lead 11-21 05:1x)**: c2-surf-workshop-manualblend's Boundary surface 1 (feature 18)
   builds on live: status OK, Surface 3 a sheet of 1 face, 2 edges and 2 vertices, 1593.76 mm². In 0.4.63 ours gave a Warning
   ("Boundary conditions are not applied yet; profiles are matched by position") with Surface 3 at 2 faces / 2 edges / 1 vertex.
