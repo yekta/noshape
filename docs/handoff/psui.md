@@ -52,6 +52,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
   other-keeps-pick first row (ours Edge of Extrude 1 at the edge pixel, live Face of Extrude 1: a depth tie), and
   other-rclick-overlap set (live 11 rows: +2 Edge of Extrude 2, a 3rd Face of Extrude 2; ours 8). Look after the re-replay.
 - QUEUED 23d18c01 (04:0x, resp/land291.log): batch 29 fixes + carries the P0 675c7963 (one result for all).
+- QUEUED 3320d5e6 (04:55, resp/land301.log; carries 23d18c01): Select other reach 8 -> 11 px (live rclick-overlap:
+  edges 10.1 px in, 11.9 px out, Euclidean); an edge in front of the nearest face sits at its depth and its unhit planar
+  face where the ray crosses that face's plane (keeps-pick: a face first); an edge behind still leads (face-menu).
+  Sims: /root/psui-scratch/so/*.py (live camera from the take's state.camera). T1s select_other_by_a_near_edge_lists_a_
+  face_first, select_other_reaches_edges_ten_px_away. NEXT: replay the 4 sel27-other-* takes on a fresh build.
 - RUNNING sel27 re-replay (04:1x): vibex9 build + replay, resp/s27run.sh -> resp/s27run2.log (S27-DONE), out vibex9
   ~/tmp/psui/s27; baseline 11/31, 211/394. Then Select other keeps-pick / rclick-overlap (see QUEUED 380b9922 note).
 - (in 23d18c01) 675c7963 (lead P0 03:1x): Windows CI nav matrix "a triangle click turns as its arrow key": the view cube timed
