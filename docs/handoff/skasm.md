@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-11-30 03:12 UTC. Read docs/DECISIONS.md
+Updated 2026-11-30 11:54 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -30,15 +30,18 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   8e4c3471fe batch 35: a drag holds arcs' free ends (Sketch::drag_weights still), so a tangent arc's centre/radius give.
   Probed and already as live: Horizontal (about the middle), Tangent line-circle (circle along the normal, both orders),
   point Coincident onto a level line (the line comes up), tangent-arc end/arc drags, over-define message.
-- 11-30 10:4x IN FLIGHT (UNCOMMITTED, not yet tested): Edit text shows the Text tool active (scene shown_tool returns
-  Tool::Text while editing_text; ps-ui ui_script right_of_construction uses shown_tool(); assert added to the existing
-  text dialog test, "the Text tool shows active while editing"). Run scene lib + ps-ui (bin/psscene.sh, vibex8), commit.
-- text23 replay: part 1 (t23a, outputs copied to /root/tmp/skasm/t23ao) 8/13 match; diffs: box-select s22 (window box:
-  live 2 entities, ours 1); delete s22 (text Area: live 46.430, ours 232.695 = 5x: sketch_text_readout sums regions,
-  hover-select's comment says it matched there; find why delete counts 5x); dim-corner s23 (Dimension tool click on the
-  text box corner (5,10): live picks the corner POINT, readout Point x/y/z; ours reads as the text, Area); edit-cancel
-  s24 / edit-later s29 (fixed by the uncommitted change above). Rest (25 takes) running as t23b on vibex9
-  (/root/tmp/skasm/t23b.log, task started 10:2x); compare with bin/uipcmp.sh t23b if the local wait dies.
+- 11-30 11:5x COMMITTED (go with the re-land; T1s green: scene 312, ps-ui 601 + text 21 on vibex8):
+  e1f5cf4468 Edit text shows the Text tool active (scene shown_tool; ui_script uses it).
+  dff1356826 text23: letter drags hold still with "Drag sketch text by its text box." (flash 3 s; live gone by 4.6 s)
+  and move on release; Area readout = letter regions only (text_letter_glyph); a lone box corner reads as a Point;
+  OK on an empty text: no "Enter text" message.
+- text23 replay (part 1 t23a -> /root/tmp/skasm/t23ao, part 2 t23b -> t23bout) 27/38 matched before these fixes.
+  STILL OPEN: box-select s22 (window box: live 2 entities JIJ/JIN, a crossing box over the middle adds JIB/JIF; ours
+  1; what are live's 2? needs a live capture); off-face s27 (whole-text Extrude: live 8 SKETCH_ENTITY + 1 FACE region,
+  ours 9 letter regions); pin-use-face s10 (Use on a cylinder face from Front: live 2 SILHOUETTED lines x=+-5, ours 6
+  PROJECTED: silhouette Use is missing); dim-corner s26 (origin click picks a block EDGE in live, ours the VERTEX).
+- 11-30 11:5x sk36/37 replay: scratch /root/tmp/skasm/sk3637 (+ vibex9 ~/tmp/skasm/sk3637, list sk3637.list, 26);
+  mirror-line-then-dim matches; the rest running as s3637b (log /root/tmp/skasm/s3637b.log) after vibex9's disk filled.
 - NEXT: replay batches 33-35 (33 now on main 781893ec90; 34-36 queued as cfff62aa: once on main use main's takes,
   else ~/tmp/skasm/sk3435 on vibex9 with starts.json: uipr2.sh <name> --scenarios /home/ngyekta/tmp/skasm/sk3435 <takes>;
   lists /root/tmp/skasm/sk3435.list (29), b33.list (15)), then hist25-*.
