@@ -300,6 +300,7 @@ pub const MENUS: &[(&str, Cover)] = &[
     ("assembly:Hide other mate connectors", Op("assembly_set_feature_state")),
     ("assembly:Hide other mates", Op("assembly_set_feature_state")),
     ("assembly:Hide", Op("assembly_set_state")),
+    ("assembly:Hide instances", Op("assembly_set_state")),
     ("assembly:Input propagation…", Op("config_propagate")),
     ("assembly:Instance properties…", Op("assembly_instance_properties")),
     ("assembly:Isolate…", Op("view_display")),
