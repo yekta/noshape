@@ -51,10 +51,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
   select_other_as_set; live's order varies at one pixel: other-key-boss vs other-twice-cycles). Left after it (s27):
   other-keeps-pick first row (ours Edge of Extrude 1 at the edge pixel, live Face of Extrude 1: a depth tie), and
   other-rclick-overlap set (live 11 rows: +2 Edge of Extrude 2, a 3rd Face of Extrude 2; ours 8). Look after the re-replay.
-- QUEUED 675c7963 (lead P0 03:1x): Windows CI nav matrix "a triangle click turns as its arrow key": the view cube timed
+- QUEUED 23d18c01 (04:0x, resp/land291.log): batch 29 fixes + carries the P0 675c7963 (one result for all).
+- RUNNING sel27 re-replay (04:1x): vibex9 build + replay, resp/s27run.sh -> resp/s27run2.log (S27-DONE), out vibex9
+  ~/tmp/psui/s27; baseline 11/31, 211/394. Then Select other keeps-pick / rclick-overlap (see QUEUED 380b9922 note).
+- (in 23d18c01) 675c7963 (lead P0 03:1x): Windows CI nav matrix "a triangle click turns as its arrow key": the view cube timed
   a click's hold on the wall clock (490 ms); now the executor's clock (view_cube.rs). Carries 9c4f6b0d + 380b9922.
 - Batch 29 replay (03:2x, binary 00:14; vibex9 ~/tmp/psui/s29, scenarios copied from live's uncommitted f1cd3fd9): 6/17,
-  562/700. Fixed (landing 04:0x): Variable table follows the open dialog's draft (var29-variable-table-edit s34;
+  562/700. Fixed (in 23d18c01): Variable table follows the open dialog's draft (var29-variable-table-edit s34;
   variable_table::with_draft, PartStudioView::variable_rows); the panel's shown row reads as typed (5 cfg29 takes s7).
   Left: 3 fillet takes need "remembered" radius (cfg29-suppress-breaks-fillet 4 mm, err29-var-fillet-too-big and
   var29-expr-depth-fillet-edit 2 mm) once f1cd3fd9 is on main; cfg29-asm-change-configuration (our start names the
