@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-11-30 14:5x)
+# QA handoff (agent qa; current state only, updated 2026-11-30 15:0x)
 
 qa tests releases and greens against the last release and live, times speed, files tickets in docs/TICKETS.md, and never
 edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISIONS.md (read first). History (all before
@@ -69,7 +69,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   781893ec90) once green holds them stably -> suites/uipdep3233-1130; also compare live's docs/parity/boolean-live-1130.json and
   sketch-solid-live-1130.json (parts/faces/volumes/bboxes per step). qa-dep3436 (bin/uipdep3436.sh, display 514): batches 34-36
   (41 sk34/sk35/sk36 takes, entity positions per step; data docs/parity/sketch-{solver,constraints,tools}-live-1130.json) on
-  presence -> suites/uipdep3436-1130. qa-dep37 (bin/uipdep37.sh, display 515): batch 37 (14 sk37 takes, live 0c63ef5e47) on presence in green -> suites/uipdep37-1130. Batch 38 queued: arm the same way when live says it is on main. Compat loop switched 09:29 (newest 3-platform green 175bc6c4 already checked: no new alerts). Open to the lead: qa-land-footer (branch agent/qa-footer kept).
+  presence -> suites/uipdep3436-1130. qa-dep37 (bin/uipdep37.sh, display 515): batch 37 (14 sk37 takes, live 0c63ef5e47) on presence in green -> suites/uipdep37-1130. qa-dep38/39/40 (bin/uipdep38|39|40.sh, displays 516/517/518): batch 38 (13 sk38 takes, on main 5e37bbf156/31abcf439e), 39 (sk39) and 40 (asm40) queued as live 0939b1b5: each starts on presence in green -> suites/uipdep<n>-1130. Compat loop switched 09:29 (newest 3-platform green 175bc6c4 already checked: no new alerts). Open to the lead: qa-land-footer (branch agent/qa-footer kept).
 
 ## Open items
 - **Speed (P0)**: owners got their slower-than-live documents 11-15 (blend, core, bool, bool2, dx, skasm; archive has the
