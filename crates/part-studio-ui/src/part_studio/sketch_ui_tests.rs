@@ -12370,7 +12370,21 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let readout = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"]["readout"].clone()).unwrap();
     assert_eq!(readout[0]["name"], "Area", "{readout}");
-    assert!(readout[0]["value"].as_str().and_then(|v| v.parse::<f64>().ok()).is_some_and(|a| a > 1.0), "{readout}");
+    let area = readout[0]["value"].as_str().and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0);
+    let box_mm2 = cx.update(|cx| view.update(cx, |v, cx| {
+        let d = v.sketch_data(cx).unwrap();
+        let pts: Vec<_> = d.texts[0].box_points.iter().filter_map(|q| d.sketch.point(noshape_sketch::EntityId(*q))).collect();
+        let (lo, hi) = pts.iter().fold((pts[0], pts[0]), |(lo, hi), q| (lo.min(*q), hi.max(*q)));
+        (hi - lo).x * (hi - lo).y * 1e6
+    }));
+    assert!(area > 1.0 && area < box_mm2 / 2.0, "the letters, not the box's frame: {readout} in a {box_mm2} mm² box");
+    // Its box corner alone reads as a point (live text23-dim-corner s24).
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let corner = noshape_sketch::EntityId(v.sketch_data(cx).unwrap().texts[0].box_points[0]);
+        v.sketch.as_mut().unwrap().selection = vec![corner];
+    }));
+    let readout = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"]["readout"].clone()).unwrap();
+    assert_eq!(readout[0]["name"], "Point", "{readout}");
     // Hovered inside a letter, the text's strokes light, not the letter's region (live text23-hover-select s21).
     cx.update(|cx| view.update(cx, |v, cx| {
         let region = Reference::SketchRegion { sketch: feature, key: key.clone() };

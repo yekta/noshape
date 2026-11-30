@@ -534,6 +534,15 @@ fn shared_ends(sk: &Sketch) -> Vec<(EntityId, Vec<EntityId>)> {
 
 /// Deleting a shared point's Coincident glyph splits the point: every curve
 /// but the first gets its own (Onshape: the ends are no longer joined).
+/// Live's message for a drag that starts on a text's letters.
+pub const TEXT_DRAG_HINT: &str = "Drag sketch text by its text box.";
+
+/// Drags a text's (or image's) box points from their pressed positions `points` by `d`.
+fn move_text_box(sk: &mut Sketch, points: &[(EntityId, DVec2)], d: DVec2) {
+    let handles: Vec<(DragHandle, DVec2)> = points.iter().map(|(id, q)| (DragHandle::Point(*id), *q + d)).collect();
+    let _ = sk.drag(&handles);
+}
+
 fn split_shared(data: &mut SketchData, p: EntityId) -> bool {
     let Some((_, curves)) = shared_ends(&data.sketch).into_iter().find(|(q, _)| *q == p) else { return false };
     let mut changed = false;
@@ -767,6 +776,8 @@ pub struct SketchEditor {
     pub offset_out: bool,
     /// A warning toast for the host to show (taken once shown).
     pub toast: Option<String>,
+    /// A short-lived message for the host to flash (taken once shown).
+    pub flash: Option<String>,
     /// A trim drag's sketch after each piece it trimmed but the last of a pointer move (live: each piece is its own undo
     /// step; taken by the host).
     pub trimmed_pieces: Vec<SketchData>,
@@ -1636,6 +1647,7 @@ impl SketchEditor {
             offset_flip: false,
             offset_out: false,
             toast: None,
+            flash: None,
             release_inferred: false,
             trimmed_pieces: Vec::new(),
             refusal: None,
@@ -4820,8 +4832,8 @@ impl SketchEditor {
             self.message = Some("Text is limited to 250 characters".into());
             return EditOutcome::redraw();
         }
+        // Live text23-empty: ✓ on an empty text keeps the dialog open, places nothing and says nothing.
         if self.text_string.trim().is_empty() {
-            self.message = Some("Enter text".into());
             return EditOutcome::redraw();
         }
         if let Some(id) = self.editing_text {
@@ -5434,9 +5446,15 @@ impl SketchEditor {
                 if !moved && self.below_drag_start(p - start) {
                     return EditOutcome::none();
                 }
-                let d = p - start;
-                let handles: Vec<(DragHandle, DVec2)> = points.iter().map(|(id, q)| (DragHandle::Point(*id), *q + d)).collect();
-                let _ = data.sketch.drag(&handles);
+                // Live text23-move-drag: the letters held still while dragged, a message, the move on release.
+                if noshape_sketch::text::glyph_text_id(entity).is_some() {
+                    if !moved {
+                        self.flash = Some(TEXT_DRAG_HINT.into());
+                    }
+                    self.drag = Some(DragState::Text { entity, start, points, moved: true });
+                    return EditOutcome::redraw();
+                }
+                move_text_box(&mut data.sketch, &points, p - start);
                 self.drag = Some(DragState::Text { entity, start, points, moved: true });
                 EditOutcome::changed()
             }
@@ -5809,8 +5827,11 @@ impl SketchEditor {
                 }
                 EditOutcome::redraw()
             }
-            Some(DragState::Text { entity, moved, .. }) => {
+            Some(DragState::Text { entity, start, points, moved }) => {
                 if moved {
+                    if noshape_sketch::text::glyph_text_id(entity).is_some() {
+                        move_text_box(&mut data.sketch, &points, p - start);
+                    }
                     data.sketch.solve();
                     EditOutcome::changed()
                 } else if data.image_of_entity(entity).is_some() {
@@ -13712,6 +13733,31 @@ mod tests {
         assert_eq!(d.texts.len(), 1, "edited in place");
         assert_eq!(d.texts[0].text, "Changed");
         assert!(ed.editing_text.is_none());
+    }
+
+    /// Live text23-move-drag: a drag from a text's letters holds the text still with "Drag sketch text by its text
+    /// box." and moves it on release; live text23-empty: ✓ on an empty text says nothing and keeps the dialog open.
+    #[test]
+    fn a_drag_on_a_texts_letters_moves_it_on_release() {
+        let (mut ed, mut d) = editor(Tool::Text);
+        click(&mut ed, &mut d, v(0.01, 0.01));
+        click(&mut ed, &mut d, v(0.03, 0.02));
+        ed.text_string = "  ".into();
+        assert!(!ed.accept_text(&mut d).changed);
+        assert!(ed.message.is_none() && ed.pending_text.is_some());
+        ed.text_string = "NOSHAPE".into();
+        assert!(ed.accept_text(&mut d).changed);
+        let corner = EntityId(d.texts[0].box_points[0]);
+        let before = d.sketch.point(corner).unwrap();
+        let glyph = EntityId(noshape_sketch::text::glyph_id_base(d.texts[0].id));
+        let (from, to) = (v(0.02, 0.015), v(0.02, 0.022));
+        ed.tool_down(&mut d, from, Some(glyph), false, false);
+        ed.tool_drag(&mut d, v(0.02, 0.018));
+        ed.tool_drag(&mut d, to);
+        assert_eq!(ed.flash.as_deref(), Some(TEXT_DRAG_HINT));
+        assert!((d.sketch.point(corner).unwrap() - before).length() < 1e-12, "held: nothing moves");
+        assert!(ed.tool_up(&mut d, to).changed);
+        assert!((d.sketch.point(corner).unwrap() - (before + (to - from))).length() < 1e-9, "released: the text moved");
     }
 
     /// Live (behaviours "sketch snapping and hover", 11-12): a line's end snapped to a point or a midpoint shows a

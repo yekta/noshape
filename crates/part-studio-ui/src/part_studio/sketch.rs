@@ -748,6 +748,10 @@ impl PartStudioView {
         if let Some(text) = self.sketch.as_mut().and_then(|s| s.toast.take()) {
             self.message = Some((noshape_model::display::FeatureStatus::Warning, text));
         }
+        // Live text23-move-drag: gone within 4.6 s of the press.
+        if let Some(text) = self.sketch.as_mut().and_then(|s| s.flash.take()) {
+            self.flash_for(noshape_model::display::FeatureStatus::Info, text, std::time::Duration::from_secs(3), cx);
+        }
         if out.changed {
             self.regen_sync(window, cx);
         } else if out.redraw {
@@ -4979,12 +4983,17 @@ impl PartStudioView {
         let ed = self.sketch.as_ref()?;
         let data = self.sketch_data(cx)?;
         let picks = ed.readout_entities();
+        // A box corner alone reads as a point (live text23-dim-corner s24).
+        if picks.iter().all(|e| data.sketch.kind(*e) == Some(noshape_sketch::EntityKind::Point)) {
+            return None;
+        }
         let t = data.text_of_entity(*picks.first()?)?;
         if picks.iter().any(|e| data.text_of_entity(*e) != Some(t)) {
             return None;
         }
         let shown = self.display.sketches.iter().find(|s| s.feature == ed.feature)?;
-        let of_text = |key: &[u32]| key.len() > 1 && key[1..].iter().all(|k| data.text_of_entity(noshape_sketch::EntityId(k >> 1)) == Some(t));
+        // The letters' regions only, not the box's frame round them (live text23-hover-select s24: 46.430 mm²).
+        let of_text = |key: &[u32]| text_letter_glyph(key).is_some_and(|g| data.text_of_entity(g) == Some(t));
         let area: f64 = shown.regions.iter().filter(|r| !r.imprinted && of_text(&r.key)).map(|r| r.area.abs()).sum();
         (area > 0.0).then(|| vec![("Area".to_string(), self.measure_fmt(Quantity::new(area, Dim { length: 2, angle: 0 }), cx))])
     }
