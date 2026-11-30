@@ -34,13 +34,6 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   Our sketch points sit ~0.27 mm (1 px) lower in y than live's (polygon centre 14.732 vs 15.007): camera framing.
   Rerun: NOSHAPE_RB_HOST=vibex8 rb.sh bash -c "$(cat skasm-scratch/bin/uipr2.sh)" _ <out> <names>; ours copied to
   /root/tmp/skasm/ob39 (lvo.py NAME STEP keys /root/tmp/skasm/ob39).
-- 11-30 21:41 (read first). QUEUED land32 aae56016 (35 commits = 10900234's 29 + fb4e26dd angle fixes + handoffs +
-  dd9348509b slot drag (sk38-slot-line-end-drag s48: coincident class of dragged points counts as dragged; drag first
-  tried with analysis.redundant non-dimension constraints unheld, kept if they hold; T1 onshape_ux
-  a_slot_follows_its_centre_line_end_dragged_whole) + 0c9bb1e0a4 P1 flaky Windows sketch_box
-  a_click_on_a_used_corner_spline_selects_it (Pointer::click_with: press+release in one update, then settle; the 3
-  sketch_box press helpers use it)). Mac before land: sketch 206/0 + 47/0, scene 313/0, ps-ui 865/0 (flaky test ok).
-  Lead not told yet: report when it lands or fails.
 - UNCOMMITTED in worktree (git apply'd /root/skasm-scratch/sk39-wip.patch + the display-state fix below). Mac run
   task scps (log /root/tmp/skasm/scps.log, SCPSDONE; script skasm-scratch/bin/skscps.sh): scene 313/0 green, ps-ui
   lib was at 480/876, 0 failed. Then run assembly-ui --lib display_states on the Mac, commit (sk39 fixes, display state),
