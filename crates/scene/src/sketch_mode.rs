@@ -4793,8 +4793,16 @@ impl SketchEditor {
                         if u.perp_dot(v).abs() < 1e-9 {
                             one("Parallel dist", len((b0 - a0).perp_dot(u).abs()))
                         } else {
-                            let ang = u.dot(v).clamp(-1.0, 1.0).acos();
-                            let ang = ang.min(PI - ang);
+                            // From where the lines meet toward each one's middle, as the model's Measure (live
+                            // sk38-angle-on-horizontal s32: lines from a shared corner at 53.19° apart read 126.807).
+                            let p = a0 + u * (b0 - a0).perp_dot(v) / u.perp_dot(v);
+                            let (wa, wb) = ((a0 + a1) * 0.5 - p, (b0 + b1) * 0.5 - p);
+                            let ang = if wa.length() > 1e-9 && wb.length() > 1e-9 {
+                                wa.angle_to(wb).abs()
+                            } else {
+                                let ang = u.dot(v).clamp(-1.0, 1.0).acos();
+                                ang.min(PI - ang)
+                            };
                             // Live (sketch-fillet-pick-two-lines s15): two perpendicular lines read "Perp lines angle".
                             let name = if (ang - PI / 2.0).abs() < 1e-9 { "Perp lines angle" } else { "Angle" };
                             one(name, format!("{} deg", noshape_units::to_fixed(ang.to_degrees(), units.angle_precision)))
@@ -11699,6 +11707,7 @@ mod tests {
         let q = d.sketch.add_point(v(0.04, 0.06));
         let c2 = d.sketch.add_circle(v(0.08, 0.09), 0.01);
         let l4 = d.sketch.add_line(v(0.0, 0.0), v(0.0, 0.02));
+        let (h, slant) = (d.sketch.add_line(v(0.0, -0.1), v(0.030_014_8, -0.1)), d.sketch.add_line(v(0.030_014_8, -0.1), v(0.045_159_9, -0.079_760_7)));
         let readout = |ed: &SketchEditor, sel: &[EntityId]| {
             let mut ed2 = SketchEditor::new(ed.feature, ed.frame);
             ed2.selection = sel.to_vec();
@@ -11710,6 +11719,9 @@ mod tests {
         assert_eq!(readout(&ed, &[l1, l2]).as_deref(), Some("Parallel dist: 10.000 mm"));
         assert!(readout(&ed, &[l1, l3]).is_some_and(|t| t.starts_with("Angle: 45") && t.ends_with(" deg")));
         assert_eq!(readout(&ed, &[l1, l4]).as_deref(), Some("Perp lines angle: 90.000 deg"));
+        // From the corner toward each line's middle (live sk38-angle-on-horizontal s32: 126.807, not 53.193).
+        let r = readout(&ed, &[h, slant]);
+        assert!(r.as_deref().is_some_and(|t| t.starts_with("Angle: 126.80") && t.ends_with(" deg")), "{r:?}");
         assert!(readout(&ed, &[p]).is_some_and(|t| t.starts_with("Point: X 10.000 mm")), "{:?}", readout(&ed, &[p]));
         // A line and a circle (live sketch-mirror-preselected-batch): nearest, farthest, the centre to the line.
         assert_eq!(readout(&ed, &[l1, c]).as_deref(), Some("Min dist: 53.310 mm; Max dist: 75.711 mm; Center dist: 50.000 mm"));

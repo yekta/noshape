@@ -1589,6 +1589,36 @@ impl Sketch {
         self.set_point(start, m - d * value * 0.5).is_ok() && self.set_point(end, m + d * value * 0.5).is_ok()
     }
 
+    /// An Angle between two lines from one corner whose first line nothing else holds: (that line's corner end, its
+    /// far end).
+    fn free_angle_corner(&self, cid: ConstraintId) -> Option<(EntityId, EntityId)> {
+        let ConstraintKind::Angle { a, b, .. } = self.constraint(cid)?.kind else { return None };
+        let line = |x: EntityId| self.endpoints(x).filter(|_| self.kind(x) == Some(EntityKind::Line));
+        let ((a0, a1), (b0, b1)) = (line(a)?, line(b)?);
+        let joined = |p: EntityId, q: EntityId| p == q || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a: x, b: y } if (x, y) == (p, q) || (x, y) == (q, p)));
+        let (near, far) = [(a0, a1), (a1, a0)].into_iter().find(|(p, _)| joined(*p, b0) || joined(*p, b1))?;
+        let only_the_corner = |k: &ConstraintKind| matches!(*k, ConstraintKind::Coincident { a: x, b: y } if [x, y].contains(&near) && [b0, b1].iter().any(|q| [x, y].contains(q)));
+        let held = self.constraints().any(|k| k.id != cid && k.kind.entities().iter().any(|e| [a, near, far].contains(e)) && !only_the_corner(&k.kind));
+        (!held && !self.entities().any(|x| x.id != a && x.point_refs().contains(&far))).then_some((near, far))
+    }
+
+    /// `free_angle_corner`'s line turned about its corner onto the Angle's value, its length kept (live
+    /// sk38-angle-free-lines s37: the 30.3 mm line turns 14.3 deg, 30.3 mm still).
+    fn turn_free_angle_line(&mut self, cid: ConstraintId) -> bool {
+        let Some((near, far)) = self.free_angle_corner(cid) else { return false };
+        let Some(c) = self.constraint(cid).cloned() else { return false };
+        let (Some(target), Some(now), Some(o), Some(f)) = (c.kind.value(), self.measure_kind(&c.kind, &c.hints), self.point(near), self.point(far)) else { return false };
+        let d = target - now;
+        for turn in [d, -d] {
+            let mut trial = self.clone();
+            if trial.set_point(far, o + DVec2::from_angle(turn).rotate(f - o)).is_ok() && trial.measure_kind(&c.kind, &c.hints).is_some_and(|m| (m - target).abs() < 1e-9) {
+                *self = trial;
+                return true;
+            }
+        }
+        false
+    }
+
     /// A sketch's first dimension, a length or distance (horizontal or vertical too), scales the whole sketch uniformly onto its value, about the
     /// centre of its geometry's box, or about the one Origin point it's fixed to (live 2022: two free lines, the first
     /// dimensioned 18.543 -> 15 mm, both ×0.8089 about their box's centre; 1785: a corner rectangle's width 40 -> 50
@@ -1610,6 +1640,7 @@ impl Sketch {
                 }
                 value
             }
+            ConstraintKind::Angle { .. } => return self.turn_free_angle_line(cid),
             _ => return false,
         };
         if self.fixed_line_for_edit(cid) {

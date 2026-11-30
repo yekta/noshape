@@ -1567,3 +1567,27 @@ fn a_tangent_arcs_drags_keep_the_line_level_and_its_free_end() {
         check("the line's start", &sk, p, [(4.75, 15.01), (30.01, 15.01), (30.01, 20.1), (30.01, 25.2)]);
     }
 }
+
+/// Live sk38-angle-free-lines s37: two free lines from one start, (10,10)-(40,14) drawn and picked first, then
+/// (10,10)-(25,30); their angle 45.67° typed as 60°: the first line turns about the start, the second stays.
+#[test]
+fn an_angle_between_free_lines_turns_the_first_line() {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let mut sk = Sketch::new();
+    let a = sk.add_line(mm(10.1885, 10.0508), mm(40.2033, 14.1813));
+    let b = sk.add_line(mm(10.1885, 10.0508), mm(25.0582, 30.1525));
+    let (a0, b0) = (sk.endpoints(a).unwrap().0, sk.endpoints(b).unwrap().0);
+    sk.add_constraint(ConstraintKind::Coincident { a: a0, b: b0 }).unwrap();
+    let d = sk.add_constraint(ConstraintKind::Angle { a, b, value: 45.673178f64.to_radians() }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 60f64.to_radians()).unwrap();
+    // (As the app's edit: the first dimension's own step, then the solve.)
+    assert!(sk.scale_for_edit(d));
+    assert!(sk.solve_with(&sk.dimension_edit_options(d)).is_solved());
+    let end = |l: EntityId| sk.point(sk.endpoints(l).unwrap().1).unwrap();
+    let got = [sk.point(a0).unwrap(), end(a), end(b)];
+    let live = [mm(10.1885, 10.0508), mm(40.2919, 6.6256), mm(25.0582, 30.1525)];
+    for (p, q) in got.iter().zip(&live) {
+        assert!((*p - *q).length() < 2e-5, "ours {got:?} live {live:?}");
+    }
+}

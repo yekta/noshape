@@ -11,10 +11,21 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
   restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
-- 11-30 17:3x RE-LAND: psui's chain on main 17:16; rebased --onto origin/main 6d0c48809b (28 commits): ui_script.rs
-  moves = menu jump 1 else 3 (psui + mine); solver.rs circle-extent hunk = core's identical rule kept; chamfer-leg return
-  once, after the offset and zero-length returns. Mac: sketch all green, scene 313/0, ps-ui lib 613/0 (with the readout
-  fix below). land.sh once for everything (landNN below).
+- 11-30 17:5x QUEUED 10900234 (land30, 29 commits: re-land onto psui's chain, rebased --onto main from 6d0c48809b;
+  includes mirror-drag first-pass fix, split-rect follow_one_axis, used-edge toolbar, live-fuzz 1e-12, used-edge 3-D
+  readout). Mac pre-land: sketch green, scene 313/0, ps-ui 613/0. Lead told. If it FAILS: fix forward, land.sh again.
+- 11-30 19:0x COMMITTED, not landed (on top of 10900234): sk38 fixes (a) sketch readout Angle of two lines = from
+  where they meet toward each middle (sketch_mode.rs selection_readout; live sk38-angle-on-horizontal s32 126.807,
+  T1 in selection_readout_matches_the_live_status_line); (b) solver.rs scale_for_edit: an Angle whose first line is
+  free but for the corner turns that line exactly about the corner, length kept (free_angle_corner /
+  turn_free_angle_line; live sk38-angle-free-lines s37; T1 onshape_ux an_angle_between_free_lines_turns_the_first_line).
+  Mac: sketch 47+205/0, ps-ui 613/0, scene 313/0 (last readout-assert tweak: rerun scene lib, sksc.sh, then land).
+- sk38/sk39 replay (vibex9, ~/tmp/skasm/uip-b38 then uip-b39; logs /root/tmp/skasm/b38.log, b39.log; ours copied
+  to /root/tmp/skasm/ob38; LD=tests/ui-parity/live OD=/root/tmp/skasm/ob38 sd.py). First 5 of 13 sk38: angle-free-lines
+  s38 + angle-on-horizontal/lengths-defined readout: fixed above (rerun). circular-count-typed s29: live CLEARS the
+  selection when the count label is dblclicked (ours keeps the seed): our pattern tool takes seeds from ed.selection
+  (apply_pattern) -> needs separate pattern seeds: design change, open. circular-count-edit-later s43: focus live
+  "other" / ours "none": not looked at. Rest of b38 + b39: read the logs when done.
 - 11-30 09:2x COMMITTED, not queued (go with the re-land above; all T1s green on vibex8: ps-ui 602/0, scene 311/0,
   sketch 47+200/0):
   5b76cdf983 sk31: run.py skips live steps with no "state"; a press-drag line's release snaps onto model edges (ps-ui
