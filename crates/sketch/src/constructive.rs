@@ -1155,7 +1155,7 @@ impl Sketch {
     /// The points `p` coincides with, through chains of Coincidents (the
     /// solver merges them all: live fuzz s485, a diagonal's end on the top
     /// line's start on the moved side's end).
-    fn coincident_class(&self, p: EntityId) -> Vec<EntityId> {
+    pub(crate) fn coincident_class(&self, p: EntityId) -> Vec<EntityId> {
         let mut out = vec![p];
         let mut i = 0;
         while i < out.len() {

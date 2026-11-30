@@ -2188,6 +2188,19 @@ impl Sketch {
     }
 
     fn drag_unplaced(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
+        // The relations the others imply (a slot's side Offsets beside its Tangents) agree with them only on the
+        // solution: held, the drag's steps crawl (live sk38-slot-line-end-drag s48). Left out where they still hold.
+        let implied: Vec<ConstraintId> = self.cache.analysis.as_ref().filter(|(rev, _)| *rev == self.cache.revision).map(|(_, a)| {
+            a.redundant.iter().copied().filter(|c| self.constraint(*c).is_some_and(|k| !k.kind.is_dimension())).collect()
+        }).unwrap_or_default();
+        if !implied.is_empty() {
+            let mut trial = self.clone();
+            let r = trial.drag_leaving(handles, implied.clone());
+            if r.drag_solved && trial.unheld_constraints(1e-9).iter().all(|c| !implied.contains(c)) {
+                *self = trial;
+                return r;
+            }
+        }
         let report = self.drag_leaving(handles, Vec::new());
         if report.drag_solved || !matches!(report.status, SolveStatus::Failed { .. }) {
             return report;
@@ -2608,10 +2621,14 @@ impl Sketch {
     /// free line beside it change size), and so do circular patterns' centres and arcs' free ends. Empty when nothing is
     /// held.
     fn drag_weights(&self, handles: &[(DragHandle, DVec2)]) -> (Vec<EntityId>, Vec<EntityId>) {
-        let dragged: Vec<EntityId> = handles.iter().map(|(h, _)| match *h {
+        let mut dragged: Vec<EntityId> = handles.iter().map(|(h, _)| match *h {
             DragHandle::Point(id) => id,
             DragHandle::Entity { id, .. } => id,
         }).collect();
+        // A point on the dragged one moves with it (live sk38-slot-line-end-drag s48: a slot's dimensioned end cap,
+        // centred on its centre line's dragged end, goes along).
+        let joined: Vec<EntityId> = dragged.iter().flat_map(|p| self.coincident_class(*p)).collect();
+        dragged.extend(joined);
         let sized: HashSet<EntityId> = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
             ConstraintKind::Length { curve, .. } | ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => Some(curve),
             _ => None,

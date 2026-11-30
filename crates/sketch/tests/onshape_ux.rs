@@ -841,6 +841,33 @@ fn a_dragged_bolt_circle_hole_swings_the_pattern_about_the_next_hole() {
 }
 
 #[test]
+fn a_slot_follows_its_centre_line_end_dragged_whole() {
+    // Live sk38-slot-line-end-drag s48: a horizontal line (10,10)-(40,10) with a Ø20
+    // slot on it; its end dragged to (45,25) carries the whole slot, the line kept level.
+    let mut sk = Sketch::new();
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let line = sk.add_line(mm(10.1885, 10.0508), mm(40.2033, 10.0508));
+    sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+    let (_, caps) = sk.slot_chains(&[line], 0.02).unwrap();
+    let (_, end) = sk.endpoints(line).unwrap();
+    let at_end = |c: &EntityId| sk.entity(*c).and_then(|e| e.center()).and_then(|p| sk.point(p)).is_some_and(|p| (p - mm(40.2033, 10.0508)).length() < 1e-9);
+    let lead = caps.iter().copied().find(at_end).unwrap();
+    sk.add_constraint(ConstraintKind::Diameter { curve: lead, value: 0.02 }).unwrap();
+    for c in caps.iter().filter(|c| **c != lead) {
+        sk.add_constraint(ConstraintKind::Equal { a: lead, b: *c }).unwrap();
+    }
+    assert!(sk.solve().is_solved());
+    for k in 1..=20 {
+        let f = k as f64 / 20.0;
+        let rep = sk.drag(&[(DragHandle::Point(end), mm(40.2033 + 4.8189 * f, 10.0508 + 15.0074 * f))]);
+        assert!(rep.is_solved(), "step {k}: {:?}", rep.status);
+    }
+    let (s, e) = sk.endpoints(line).unwrap();
+    let (s, e) = (sk.point(s).unwrap(), sk.point(e).unwrap());
+    assert!((s - mm(10.1885, 25.0582)).length() < 1e-6 && (e - mm(45.0222, 25.0582)).length() < 1e-6, "{s:?} {e:?}");
+}
+
+#[test]
 fn a_dragged_slot_keeps_its_horizontal_bottom_level() {
     // Live drag probes 9 g4: a slot without dimensions (its bottom
     // Horizontal, its arcs Equal), the top line's start dragged up and out
