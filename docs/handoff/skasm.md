@@ -11,6 +11,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
   restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
+- 11-30 NEXT sk28 trim-drag-through-undo s40: live (scenario about) "each piece is its own undo step": one undo after a
+  drag-trim through 3 lines restores only the last piece (y 0); ours restores all 3 (DraftHistory.dragging in
+  part-studio-ui mod.rs ~2343 makes the whole gesture one step). Plan: in sketch.rs ToolDrag (~l.1904), when the editor's
+  drag is DragState::TrimPath and out.changed, checkpoint the draft (dragging off for it); needs a pub accessor on
+  SketchEditor (TrimPath is private, sketch_mode.rs l.332). T1 in ps-ui sketch_ui_tests. Ours' states: ~/tmp/skasm/p2b/.
+- 11-30 land28 QUEUED 329a7181 (carries land27 0cc9cd32; reported): solver far_ends_kept (sk28 trim-click-drag-undo s30).
 - 11-30 batch 31 (sk31-*, live queued d1ba6eff, not on main yet: replay sk31 on vibex9 once it is). live's winners:
   python3 skasm-scratch/bin/infs.py <take> (liveRead getInference). land26 QUEUED: ui_script 3-move approach (sk28 p2
   425/471). land27: scene infer() crossings: an acquired point's alignment x a curve / alignment beats a Midpoint or
