@@ -66,7 +66,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   field #n) -> hm2/wf/71 now index 0 (bak hm2/71-*.bak-1130), qa-mf71 reran it: DONE 13:05, SAME as 11-25 with no failed steps (wfreg), no row),
   39c rerun (qa-mf39d) DONE 17:25 on cfff62aa4: 56 steps, none failed (wfreg NEW: its first complete run), no row.
   qa-mf39c (39 with capped waits, after MF39-DONE); uip.lock queue on vibex9: dep16b, dep19, dep20, dep21, hole17, lv0774, ps289,
-  skdim18, skdim18b, ver2 (rows via verify1129/rows2.json); armed on presence in green: qa-dep2324, qa-dep25, qa-dep26,
+  skdim18, skdim18b (ver2 DONE 21:08, scored, TICKETS 38ce0d42d9); armed on presence in green: qa-dep2324, qa-dep25, qa-dep26,
   qa-dep2728, qa-dep29 (tmp/dep29-files.txt blobs), qa-dep31 (sk31), qa-b30wait. Score uip suites with bin/uipsteps.py.
 - qa-dep3233 (bin/uipdep3233.sh, display 513): live batches 32+33 (17 b32-* Booleans + 15 b33-* sketch to solid; 270da9bb72,
   781893ec90) once green holds them stably -> suites/uipdep3233-1130; also compare live's docs/parity/boolean-live-1130.json and
