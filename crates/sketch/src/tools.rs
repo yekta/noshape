@@ -764,11 +764,20 @@ impl Sketch {
         made
     }
 
-    /// Chamfer of two picked lines, cut or extended at their crossing like [`Sketch::fillet_picked`].
+    /// Chamfer of two picked lines, cut or extended at their crossing like [`Sketch::fillet_picked`]: no point at the
+    /// sharp, only its legs' starts coincident (live sk28-chamfer-two-lines s24: 5 entities, 6 coincidents).
     pub fn chamfer_picked(&mut self, a: (EntityId, DVec2), b: (EntityId, DVec2), d1: f64, d2: f64) -> Result<EditResult> {
         let before = self.clone();
-        let made = self.cut_at_crossing(a, b).and_then(|(mut res, _)| {
-            res.absorb(self.chamfer(a.0, b.0, d1, d2)?);
+        let made = self.cut_at_crossing(a, b).and_then(|(mut res, corner)| {
+            let mut r = self.chamfer(a.0, b.0, d1, d2)?;
+            if let Some(c) = corner.filter(|c| self.entity(*c).is_some()) {
+                let on = self.constraints_on(c);
+                r.constraints_added.retain(|x| !on.contains(x));
+                r.modified.retain(|x| *x != c);
+                self.remove_entities(&[c]);
+                res.created.retain(|x| *x != c);
+            }
+            res.absorb(r);
             Ok(res)
         });
         if made.is_err() {

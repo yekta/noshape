@@ -10893,6 +10893,34 @@ fn an_empty_text_on_ok_keeps_the_dialog_with_its_box_unfocused(cx: &mut TestAppC
     assert_eq!(focused(cx), Some(false), "its box loses focus");
 }
 
+/// Live sk28-fillet-four-corners s21 (DOM: the box's container is 229 x 57, 10 px past the box left, right and below):
+/// a click there only leaves the box (nothing selected).
+#[gpui::test]
+fn a_click_on_the_dimension_boxs_margin_only_leaves_the_box(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dim-box-margin", Tool::Line);
+    click(cx, window, &view, (400., 300.));
+    click(cx, window, &view, (500., 300.));
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (400., 300.));
+    keys(cx, window, &["escape", "escape"]);
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Fillet);
+    click(cx, window, &view, (500., 300.));
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    let focused = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).dim_input.as_ref().map(|d| d.1.read(cx).focus_handle(cx).is_focused(w))).unwrap();
+    assert_eq!(focused(cx), Some(true), "the radius box has the keys");
+    let bounds = |cx: &mut TestAppContext, sel: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(sel).unwrap_or_else(|| panic!("{sel}"));
+    let (m, b) = (bounds(cx, "dim-box-margin"), bounds(cx, "dim-box"));
+    let edges = |r: Bounds<gpui_kit::Pixels>| [r.left(), r.top(), r.right(), r.bottom()].map(f32::from);
+    let (m, b) = (edges(m), edges(b));
+    assert_eq!([m[0] - b[0], m[1] - b[1], m[2] - b[2], m[3] - b[3]], [-10., 0., 10., 10.], "the margin past the box: {m:?} around {b:?}");
+    // A click past the box's lower right, in the margin.
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(Point::new(px(m[2] - 4.), px(m[3] - 4.)), Modifiers::default());
+    draw(cx, window);
+    assert_eq!(focused(cx), Some(false), "the box leaves the keys, still open");
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().map_or(0, |s| s.selection.len())), 0, "nothing selected");
+}
+
 /// Live sketch-tools-1123 chamfer.md (qa SKT-CHAMFER-BOX-B): Enter on the first distance's box opens the second,
 /// focused, so the next keys type its value (4, then 6).
 #[gpui::test]
@@ -10914,6 +10942,53 @@ fn a_chamfers_second_box_takes_the_keys_after_the_first(cx: &mut TestAppContext)
     values.sort();
     assert_eq!(values, vec![4000, 6000], "the chamfer's distances (µm)");
     assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "the second Enter closes the box");
+}
+
+/// Live sk28-fillet-crossing-lines s18-24: an arm of a line, then an arm of the line crossing it at their middles: both
+/// picked; Enter fillets that quadrant.
+#[gpui::test]
+fn the_arms_of_two_crossing_lines_fillet_in_the_app(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "fillet-crossing", Tool::Line);
+    click(cx, window, &view, (300., 300.));
+    click(cx, window, &view, (500., 300.));
+    keys(cx, window, &["escape", "escape"]);
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Line);
+    click(cx, window, &view, (400., 375.));
+    click(cx, window, &view, (400., 225.));
+    keys(cx, window, &["escape", "escape"]);
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Fillet);
+    let picked = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| (s.selection.len(), s.message.clone())));
+    click(cx, window, &view, (475., 300.));
+    assert_eq!(picked(cx), Some((1, None)), "the first arm");
+    click(cx, window, &view, (400., 350.));
+    assert_eq!(picked(cx), Some((2, None)), "both arms");
+    keys(cx, window, &["enter"]);
+    let arcs = cx.update(|cx| view.read(cx).sketch_data(cx).map_or(0, |d| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Arc).count()));
+    assert_eq!(arcs, 1, "Enter fillets them");
+}
+
+/// Live sk28-chamfer-corner-typed-drag s23-24: Escape on a new chamfer's first distance box goes on to the second's,
+/// focused; the next Escape leaves it. The chamfer stays.
+#[gpui::test]
+fn escape_on_a_chamfers_first_box_goes_on_to_the_second(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "chamfer-box-esc", Tool::Line);
+    click(cx, window, &view, (400., 300.));
+    click(cx, window, &view, (500., 300.));
+    click(cx, window, &view, (500., 400.));
+    keys(cx, window, &["escape", "escape"]);
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Chamfer);
+    click(cx, window, &view, (500., 300.));
+    keys(cx, window, &["enter"]);
+    let open = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).dim_input.as_ref().map(|d| (d.0, d.1.read(cx).focus_handle(cx).is_focused(w)))).unwrap();
+    let first = open(cx).expect("the first distance's box");
+    assert!(first.1, "the first box has the keys");
+    keys(cx, window, &["escape"]);
+    let second = open(cx).expect("the second distance's box");
+    assert!(second.0 != first.0 && second.1, "the second box, focused: {first:?} then {second:?}");
+    keys(cx, window, &["escape"]);
+    assert_ne!(open(cx).map(|d| d.1), Some(true), "the second Escape leaves the box");
+    let lines = cx.update(|cx| view.read(cx).sketch_data(cx).map_or(0, |d| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line && !e.construction).count()));
+    assert_eq!(lines, 3, "the chamfer's line stays");
 }
 
 /// Live errors-1123 loft empty: a new Loft with no profiles hovers its title to "Loft 1 did not regenerate properly:

@@ -1498,6 +1498,19 @@ impl Sketch {
             opts.still = vec![start];
             return opts;
         }
+        // A chamfer's distance (a construction leg from the virtual sharp, its start coincident with the other leg's):
+        // the leg's far end moves along its side, the sharp stays (live sk28-chamfer-value-box s22: 5 -> 3 mm).
+        if let ConstraintKind::Length { curve, .. } = c.kind
+            && self.entity(curve).is_some_and(|e| e.construction && e.kind() == EntityKind::Line)
+            && let Some((start, end)) = self.endpoints(curve)
+        {
+            let leg_start = |p: EntityId| self.entities().any(|e| e.id != curve && e.construction && e.kind() == EntityKind::Line && self.endpoints(e.id).is_some_and(|(s, _)| s == p));
+            if self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == start && leg_start(b)) || (b == start && leg_start(a)))) {
+                opts.light = vec![curve, end];
+                opts.still = vec![start];
+                return opts;
+            }
+        }
         let (ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. }) = c.kind else { return opts };
         let Some(Geometry::Arc { start, end, .. }) = self.entity(curve).map(|e| &e.geometry) else { return opts };
         let (start, end) = (*start, *end);
@@ -2460,7 +2473,7 @@ impl Sketch {
     /// A drag's `light` / `still`: dimensioned curves (a Length, Radius or
     /// Diameter of their own) hold their points, the rest takes the move
     /// (live fuzz s3: a dimensioned line stays put while the arc and the
-    /// free line beside it change size). Empty when nothing is dimensioned.
+    /// free line beside it change size), and so do circular patterns' centres. Empty when nothing is held.
     fn drag_weights(&self, handles: &[(DragHandle, DVec2)]) -> (Vec<EntityId>, Vec<EntityId>) {
         let dragged: Vec<EntityId> = handles.iter().map(|(h, _)| match *h {
             DragHandle::Point(id) => id,
@@ -2470,7 +2483,13 @@ impl Sketch {
             ConstraintKind::Length { curve, .. } | ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => Some(curve),
             _ => None,
         }).collect();
-        if sized.is_empty() {
+        // A circular pattern's centre stays: the pattern turns and grows about it (live sk28-circular-pattern-drag-after
+        // s27: the seed dragged 20 -> 30 mm, the centre kept at the Origin).
+        let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::CircularPatternLink { center, .. } => Some(center),
+            _ => None,
+        }).filter(|c| !dragged.contains(c)).collect();
+        if sized.is_empty() && centres.is_empty() {
             return (Vec::new(), Vec::new());
         }
         let dimensioned = |e: EntityId| sized.contains(&e);
@@ -2483,6 +2502,7 @@ impl Sketch {
                 light.push(e.id);
             }
         }
+        still.extend(centres);
         if still.is_empty() {
             return (Vec::new(), Vec::new());
         }

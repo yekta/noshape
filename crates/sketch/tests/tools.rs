@@ -764,6 +764,9 @@ fn picked_crossing_lines_fillet_and_chamfer_in_the_picks_quadrant() {
     let (ws, we) = ends(&sk, w);
     assert!(near(hs, -110.0, -25.0) && near(he, -96.0, -25.0), "horizontal {hs} {he}");
     assert!(near(ws, -92.0, -31.0) && near(we, -92.0, -45.0), "vertical {ws} {we}");
+    // (Live sk28-chamfer-two-lines: no point at the sharp, the legs' starts only coincident.)
+    let lone = sk.entities().filter(|e| e.kind() == EntityKind::Point && sk.users_of_point(e.id).is_empty()).count();
+    assert_eq!(lone, 0, "no point at the sharp");
 
     let mut sk = Sketch::new();
     let a = sk.add_line(mm(0.0, 0.0), mm(10.0, 0.0));
@@ -791,4 +794,55 @@ fn a_circles_centre_on_a_line_is_a_trim_boundary_as_live() {
     let rest: Vec<_> = sk.entities().filter(|e| e.kind() == EntityKind::Line && e.id != g).map(|e| e.id).collect();
     let (s, _) = sk.endpoints(rest[0]).unwrap();
     assert!((sk.point(s).unwrap().x - 25.0).abs() < 1e-6, "the right piece starts at the crossing");
+}
+
+/// Live sk28-chamfer-value-box s22: a corner chamfer's first distance 5 -> 3 mm moves its end along the side; the
+/// virtual sharp, and so the rectangle, stay.
+#[test]
+fn a_chamfer_distance_edit_keeps_the_sharp() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let mut sk = Sketch::new();
+    let r = sk.corner_rectangle(mm(0.0, 0.0), mm(40.0, 30.0));
+    let at = |sk: &Sketch, p: EntityId| sk.point(p).unwrap() * 1e3;
+    let corner = r.points.iter().copied().find(|p| (at(&sk, *p) - v(40.0, 30.0)).length() < 1e-9).expect("the corner");
+    sk.chamfer_corner(corner, 5e-3, 5e-3).unwrap();
+    assert!(sk.solve().is_solved());
+    let (dim, leg) = sk
+        .constraints()
+        .find_map(|c| match c.kind {
+            ConstraintKind::Length { curve, .. } if sk.entity(curve).is_some_and(|e| e.construction) => Some((c.id, curve)),
+            _ => None,
+        })
+        .expect("a chamfer leg's length");
+    sk.set_dimension_value(dim, 3e-3).unwrap();
+    let opts = sk.dimension_edit_options(dim);
+    assert!(sk.solve_with(&opts).is_solved());
+    let (s, e) = sk.endpoints(leg).unwrap();
+    let (s, e) = (at(&sk, s), at(&sk, e));
+    assert!((s - v(40.0, 30.0)).length() < 1e-6 && (at(&sk, corner) - v(40.0, 30.0)).length() < 1e-6, "the sharp stays: {s}");
+    assert!(((e - s).length() - 3.0).abs() < 1e-6, "the leg 3 mm: {s} -> {e}");
+}
+
+/// Live sk28-circular-pattern-drag-after s24-27: the seed circle's centre dragged 20 -> 30 mm: the pattern turns and
+/// grows about its centre, which stays at the origin.
+#[test]
+fn a_circular_patterns_centre_stays_when_its_seed_is_dragged() {
+    let mut sk = Sketch::new();
+    let c = sk.add_circle(v(0.02, 0.0), 0.005);
+    sk.circular_pattern_linked_groups(&[c], v(0.0, 0.0), 3, 2.0 * PI).unwrap();
+    assert!(sk.solve().is_solved());
+    let centre = sk
+        .constraints()
+        .find_map(|k| match k.kind {
+            ConstraintKind::CircularPatternLink { center, .. } => Some(center),
+            _ => None,
+        })
+        .expect("the pattern's centre");
+    let seed = sk.entity(c).unwrap().point_refs()[0];
+    for x in [0.022, 0.026, 0.030] {
+        sk.drag(&[(DragHandle::Point(seed), v(x, 0.0))]);
+    }
+    let at = sk.point(centre).unwrap();
+    assert!(at.length() < 1e-9, "the centre stays: {at}");
+    assert!((sk.point(seed).unwrap() - v(0.03, 0.0)).length() < 1e-9, "the seed at the pointer");
 }

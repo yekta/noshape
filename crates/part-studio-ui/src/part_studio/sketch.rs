@@ -553,6 +553,24 @@ impl PartStudioView {
         [&ui.otf_input, &ui.offset_input].into_iter().flatten().map(|b| b.0.read(cx)).find(|s| s.focus_handle(cx).is_focused(window))
     }
 
+    /// A click off the option/value fields leaves them; an open dimension box stays, unfocused, its text formatted but
+    /// not applied (live sketch-edit-feel-1122: only Enter applies it). A label's box reopened by a double-click takes its
+    /// typed text, and a canvas click goes on to select (live skdim18-dblclick-click-away: 45, then the Front plane).
+    fn leave_dim_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.focus.is_focused(window) {
+            window.focus(&self.focus, cx);
+        }
+        let Some((cid, st)) = self.dim_input.as_ref().map(|(c, st, _)| (*c, st.clone())) else { return };
+        let reopened = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Select && s.dim_edit.as_ref().is_some_and(|d| d.constraint == cid && !d.created));
+        if reopened && self.ui.dim_box_typed && !self.ui.dim_invalid {
+            let text = st.read(cx).value().to_string();
+            self.commit_dimension(cid, &text, window, cx);
+        }
+        if self.dim_input.is_some() {
+            self.format_dim_box(cid, &st, window, cx);
+        }
+    }
+
     /// The sketch's Insert an image picker is open (the one with a title of its own).
     pub(super) fn image_picker_open(&self, cx: &App) -> bool {
         self.ui_ref().and_then(|u| u.insert_panel.as_ref()).is_some_and(|(p, _)| p.read(cx).title.is_some())
@@ -1714,22 +1732,8 @@ impl PartStudioView {
                     self.intersect_hovered(window, cx);
                     return true;
                 }
-                if !overlay_pressed && !self.focus.is_focused(window) {
-                    // Clicking the canvas leaves option/value fields.
-                    window.focus(&self.focus, cx);
-                }
-                // ... and an open dimension box stays, unfocused, its text formatted but not applied (live
-                // sketch-edit-feel-1122: only Enter applies it). A label's box reopened by a double-click takes its typed
-                // text, and the click goes on to select (live skdim18-dblclick-click-away: 45, then the Front plane).
-                if !overlay_pressed && let Some((cid, st)) = self.dim_input.as_ref().map(|(c, st, _)| (*c, st.clone())) {
-                    let reopened = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Select && s.dim_edit.as_ref().is_some_and(|d| d.constraint == cid && !d.created));
-                    if reopened && self.ui.dim_box_typed && !self.ui.dim_invalid {
-                        let text = st.read(cx).value().to_string();
-                        self.commit_dimension(cid, &text, window, cx);
-                    }
-                    if self.dim_input.is_some() {
-                        self.format_dim_box(cid, &st, window, cx);
-                    }
+                if !overlay_pressed {
+                    self.leave_dim_box(window, cx);
                 }
                 let Some(p) = to_plane(self, *position, cx) else { return true };
                 // What is lit is within live's reach (the hover checks it too); the GPU hover pick may lag behind a
@@ -2626,6 +2630,12 @@ impl PartStudioView {
             return;
         }
         let untouched = !self.ui.dim_box_typed && !self.ui.dim_invalid;
+        // A chamfer's first distance goes on to its second box, as Enter (live sk28-chamfer-corner-typed-drag s23).
+        if untouched && self.sketch.as_ref().is_some_and(|s| s.has_next_value_box()) {
+            let text = st.read(cx).value().to_string();
+            self.commit_dimension(cid, &text, window, cx);
+            return;
+        }
         self.ui.dim_invalid = false;
         window.focus(&self.focus, cx);
         if untouched {
@@ -5127,6 +5137,24 @@ impl PartStudioView {
                     let popup_left = if room >= 228.0 { box_left + 213.0 } else { box_left - 224.0 };
                     on_top.push(div().absolute().left(px(popup_left - 107.0)).top(px(y - 17.0) + off.y).child(popup).into_any_element());
                 }
+                // The box's container (live DOM: 229 x 57, 10 px past the box left, right and below) takes a click
+                // there: it only leaves the box (live sk28-fillet-four-corners s21: nothing selected).
+                on_top.push(
+                    div()
+                        .id("dim-box-margin")
+                        .debug_selector(|| "dim-box-margin".into())
+                        .absolute()
+                        .left(px(x - 114.0) + self.ui.dim_box_offset.x)
+                        .top(px(y - 30.0) + self.ui.dim_box_offset.y)
+                        .w(px(229.))
+                        .h(px(57.))
+                        .occlude()
+                        .on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| {
+                            cx.stop_propagation();
+                            this.leave_dim_box(window, cx);
+                        }))
+                        .into_any_element(),
+                );
                 on_top.push(
                     // Onshape's dimension box (live DOM): a 13 px drag strip
                     // with "◻◻◻" over a 209 x 34 white panel (1 px `#ccc`,
@@ -5135,6 +5163,7 @@ impl PartStudioView {
                     // The box is centered on the label position (live sketch/12-13).
                     v_flex()
                         .id("dim-box")
+                        .debug_selector(|| "dim-box".into())
                         .key_context("SketchDimBox")
                         // Tab formats the text (units added) and keeps the box, all selected; nothing applies (live
                         // sketch-edit-feel-1122).

@@ -3403,7 +3403,11 @@ impl SketchEditor {
             }
             // Live's text alone (i18n; FILLET-POINT-MSG: the solver's reason
             // isn't shown).
+            // Two picked curves that can't take it leave nothing selected (live sk28-fillet-line-circle s21).
             Err(_) => {
+                if target.1.is_some() {
+                    self.selection.clear();
+                }
                 self.message = Some(if chamfer { "Cannot chamfer selected point.".to_string() } else { "Cannot add sketch fillet.".to_string() });
                 EditOutcome::redraw()
             }
@@ -3497,6 +3501,11 @@ impl SketchEditor {
         }
         self.value_box_next = dims.get(1).copied();
         self.chamfer_session = dims.first().copied().zip(dims.get(1).copied());
+    }
+
+    /// A chamfer's second distance box comes after the open one.
+    pub fn has_next_value_box(&self) -> bool {
+        self.value_box_next.is_some()
     }
 
     /// After a value box was accepted: opens the queued one (a chamfer's
@@ -13239,6 +13248,23 @@ mod tests {
         assert!(ed.dim_edit.is_some(), "Enter opens the radius box");
     }
 
+    /// Live sk28-fillet-line-circle s21: a circle clear of the picked line can't take the fillet: its message, nothing
+    /// left selected, nothing made.
+    #[test]
+    fn a_line_and_a_circle_clear_of_it_leave_nothing_selected() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        let a = d.sketch.add_point(v(0.0, 0.0));
+        let b = d.sketch.add_point(v(0.04, 0.0));
+        d.sketch.add_line_between(a, b).unwrap();
+        d.sketch.add_circle(v(0.03, 0.015), 0.008);
+        click(&mut ed, &mut d, v(0.015, 0.0));
+        assert_eq!(ed.selection.len(), 1, "the line picked");
+        click(&mut ed, &mut d, v(0.022, 0.015));
+        assert_eq!(ed.message.as_deref(), Some("Cannot add sketch fillet."));
+        assert!(ed.selection.is_empty() && !ed.corner_pending(), "nothing selected or pending: {:?}", ed.selection);
+        assert_eq!(count(&d, EntityKind::Arc), 0);
+    }
+
     /// A 30 × 20 mm corner rectangle with `tool` on (live sketch-tools-1123's corners).
     fn rect_with(tool: Tool) -> (SketchEditor, SketchData) {
         let (mut ed, mut d) = editor(Tool::CornerRect);
@@ -13264,6 +13290,21 @@ mod tests {
         assert!(ed.commit_corner(&mut d).changed, "{:?}", ed.message);
         assert_eq!((count(&d, EntityKind::Arc), ed.selection.len()), (1, 0), "(arcs, selected) after Enter");
         assert!(ed.dim_edit.is_some(), "the radius box");
+    }
+
+    /// Live sk28-fillet-crossing-lines s18-24: a line's arm, then the crossing line's arm through the other's middle:
+    /// both picked; Enter fillets that quadrant.
+    #[test]
+    fn arms_of_lines_crossing_at_their_middles_fillet_on_enter() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        let h = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        let w = d.sketch.add_line(v(0.02, -0.015), v(0.02, 0.015));
+        click(&mut ed, &mut d, v(0.035, 0.0));
+        assert_eq!(ed.selection, vec![h], "the first line picked");
+        click(&mut ed, &mut d, v(0.02, -0.010));
+        assert_eq!(ed.selection, vec![h, w], "both picked: {:?}", ed.message);
+        assert!(ed.commit_corner(&mut d).changed, "{:?}", ed.message);
+        assert_eq!(count(&d, EntityKind::Arc), 1);
     }
 
     /// Live sketch-tools-1123 fillet.md: a second corner while one previews adds its own preview (both selected,
