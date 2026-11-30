@@ -13,9 +13,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
 - 11-30 08:45 RE-LAND FIRST: at 07:27 the land queue FAILED all my queued chains (land22-29: c72dc516, 2e27f189,
   3e55a282, 07bb994a, e5cc8634, 8a0daed5, 0cc9cd32, 329a7181, 20c4c90c) on a rebase conflict in crates/app/src/ui_script.rs
-  with psui 9fe4f65b; psui's chain is now 61373759 (queued 14:02; 40d9e368 and 07148c87 are dead). Once 61373759's
-  work is on main (merge-base --is-ancestor 61373759 origin/main): `git rebase --onto origin/main 6d0c48809b` (lead 14:4x:
-  psui's chain carries all my commits up to 6d0c48809b "handoff (trim-drag-through midpoint wake)", checked by subject;
+  with psui 9fe4f65b; psui's chain is now 90807546 (queued 14:58; 61373759, 40d9e368, 07148c87 are dead: shas change,
+  WAIT ON ITS SUBJECT "psui: handoff: label and region fixes landing, batch 40 queued" in git log origin/main --format=%s,
+  not a sha; lead 16:5x). Once it is on main: `git rebase --onto origin/main 6d0c48809b` (lead 14:4x, rechecked
+  against 90807546 at 16:5x: psui's chain carries all my commits up to 6d0c48809b "handoff (trim-drag-through midpoint wake)", checked by subject;
   the 21 above it are mine alone; psui kept my chamfer-leg early return AFTER core's zero-length-dimension return in
   solver.rs: check that after the rebase); the one conflict (~l.789, pointer moves before a click): keep psui's
   `let moves = if target.get("menu").is_some() && live_jump() { 1 } else { 3 };` (psui's menu comment; mine was 3 for all,
@@ -82,9 +83,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (construction + reference_only) as solid. T1s: tools.rs a_mirrored_rectangles..., a_split_rectangle...,
   sketch_mode a_picked_circle_centre_shows_construction. Mac: sketch all green, scene 313/0, ps-ui lib 602/0.
   Replay s3637d (vibex9) queued: first try had '~' quoted (must be /home/ngyekta/tmp/skasm/sk3637): rerun.
-  psui watch for 61373759 running (bg until-loop, 14:28).
-  Sketch T2s on the Mac (skign.sh): 8/9; live_fuzz::write_batch fails only on macOS libm last digits (dirX ...264 vs
-  ...222, exact compare of the generated batch): not the solver; Linux-only as the nightly runs it.
+  The psui watch (sha) expired at 16:28: re-arm on the SUBJECT (above), one until-loop, 300 s.
+  Sketch T2s on the Mac: write_batch failed on macOS libm last digits: COMMITTED fix (same_within, 1e-12; lead
+  16:5x: land with the stack), passes on the Mac, clippy clean. ops sketch tests 60/0 (Mac).
+  16:4x replay s3637e (vibex9, 17 takes): 11/17, mirror-rect + split-rect now MATCH. Left: offset-rect s42 (live's
+  early read), split/trim/construction s29/s36 (1 px), linear-pattern s27 (pick gap), and use-edge-dim-line-then-
+  resize now at s26 (was s25): measure readout live "18.117" / ours "15.107" (62/63): look at it next.
   Open: trim-dimensioned-line s53
   after Trim live has 2 points + 2 COINCIDENT (ours 1 COINCIDENT): re-check after the midpoint fix; replay s3637 again
   after commit.
