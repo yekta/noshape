@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-11-30 13:1x)
+# QA handoff (agent qa; current state only, updated 2026-11-30 14:0x)
 
 qa tests releases and greens against the last release and live, times speed, files tickets in docs/TICKETS.md, and never
 edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISIONS.md (read first). History (all before
@@ -41,8 +41,10 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
     don't file those. psui's rest (10:0x): Loft open 22/92, close 22/79, rollback up 21/99, back 25/80 (live 560/1800, 60/1420, 690/940, 580/1660): batch 30 single inputs all done, none over the bar; the 02:00 run scores the drags/spins after_ms + earlyvalue/earlyok. rbback in gen-spd30 = rel_px [0, 400] (the Loft
     row is off view after the rollback; psui's rollback_to it failed).
   - The scenario dir needs a starts.json ({}; gen-spd30 writes it): the first dry run died on it at 11:52 (out in dry-1).
-  - Dry run (unit qa-spd30dry, bin/spd30-dry.sh, green 175bc6c4 binary on vibex9, display 512) -> speed/spd30/dry: check every
-    step resolves and both finish under the 180 s watchdog; fix targets (Parts list rows shown? feature rows off view?).
+  - Dry run 1 DONE 13:57 (speed/spd30/dry/out): step-r1 all 56 steps ok; cov2-r1 failed steps 56-76 (list end, Loft, B6, T src
+    edit) because the parity-save cov2.noshape has only 62 feature rows (no Loft / B6). qa-keep/spd30/cov2.noshape is now psui's
+    full doc (psui-keep/b30, 171 rows; old one kept as cov2-parity.noshape, vibex8 + vibex9). qa-spd30dry2 (bin/spd30-dry2.sh,
+    cov2 only) -> speed/spd30/dry2, SPD30DRY2-DONE. The 02:00 run needs this cov2 on vibex7 too.
   - LAND FAILED (lead 11:5x; unit qa-wait07148 exits when 07148c8797 is on main, the watcher wakes on it): at 11:02 the land queue failed f15b7af4 and aff6da9b (rebase conflict in crates/app/src/ui_script.rs
     with psui's 07148c87, the `drawn` timing). Once 07148c87 is on main: rebase the wheel fix (fc628c7ea7: wheel timed from its
     last notch, interval_ms) onto it, resolve ui_script.rs keeping both (the fix is kept on local branch qa-wheel-1130 = 3cd5000738; handoffs landed without it), clippy, land.sh again. The batch 30 scored run needs the
