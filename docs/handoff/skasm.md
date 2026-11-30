@@ -20,8 +20,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   transform-dimensioned s24/s30; psui show_xf_value).
   sk28 part 2 replay (vibex9, 4/13, 396/471; ours' states in /root/skasm-scratch/sk28p2/, compare: bin/cmp.py take a b keys).
   OPEN part 2: offset-circle-typed-drag s16 (live Enter after hover off the rim = default 5 mm, ours follows the pointer;
-  asked live: REQUESTS 'skasm 11-30 03:59 offset-circle-hover-1130'); trim-click-drag-undo s30, trim-drag-through-undo
-  s23 (entities 3 vs 4), offset-box-ui s25 (measure null): not looked at yet. Replay sk28 part 1 again after the lands
+  asked live: REQUESTS 'skasm 11-30 03:59 offset-circle-hover-1130'); trim-drag-through-undo s23: ours' Line first click
+  at (20,-5) aligns VERTICAL to the bottom line's woken midpoint (adds a MIDPOINT point), live no snap: the midpoint was
+  woken by an earlier pointer move (scene sketch_mode.rs woken_mids ~l.2425; midpoint snap reach vs live's, or woken_mids
+  kept across Escape/new line?): find which move woke it. trim-click-drag-undo s30, offset-box-ui s25 (measure null):
+  not looked at yet. Replay sk28 part 1 again after the lands
   (crossing-lines s20 didn't reproduce in a UI test).
 - t23x: font-orbitron match; box-select s22 sel live 2/ours 1; hover-select s24 measure readout 46.43 vs 232.695: open.
 - 11-29 17:5x QUEUED cb8ef5b6 (land14, ~/tmp/skasm/land14.log; one commit rebased onto main: the 5 older branch commits were already on main): batch 22 Use fixes + mated-frame default turn + spline-end test (expects X (-1,-1), our frame was right). Mac: asm 183/0, ps-ui 582/0, ops 526/0, scene ok. The 62 used22 take files moved to /root/skasm-scratch/used22-takes/ (list.txt; put back when 147a6fd4 is on main).
