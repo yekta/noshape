@@ -24,6 +24,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   bottom/left holds); drags: free corner follows, height-only -> only width follows, fully defined -> nothing, edge drag
   moves only that edge, a dimensioned line's end drag translates the line; over-define: "Sketch could not be solved."
   while typing, WARNING after ✓, geometry unchanged, conflicting dimension kept.
+- NEXT with batch 34: live batch 35 (6184d1f4e9, docs/parity/sketch-constraints-live-1130.json): constraints on free
+  geometry: pick order never matters; Coincident/Midpoint on a free slanted line moves the whole line; a point onto a level
+  line moves the line, not the point; Equal: the smaller changes; Tangent: the circle moves along the line's normal;
+  Horizontal turns a free line about its middle; deleting a dimension moves nothing; tangent-arc drags keep the line
+  level (end drag stretches, start drag lifts the whole line, arc drag grows r about a fixed centre).
+  (Mac: lead cleared ~/noshape-host/agents/skasm/target 11-30: first build after 10:00 UTC is from scratch.)
 - 11-30 land28 QUEUED 329a7181 (carries land27 0cc9cd32; reported): solver far_ends_kept (sk28 trim-click-drag-undo s30).
 - 11-30 batch 31 (sk31-*, live queued d1ba6eff, not on main yet: replay sk31 on vibex9 once it is). live's winners:
   python3 skasm-scratch/bin/infs.py <take> (liveRead getInference). land26 QUEUED: ui_script 3-move approach (sk28 p2
