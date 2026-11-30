@@ -32,15 +32,43 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-30 12:00 (start here)
-- QUEUED 07148c87 (stack with 853bbf91/2e1c179e; made qa's 11:02 lands conflict, still in the queue). When it lands:
-  rescore asm26/hist25 (live retakes 8e14a959e6) + ~5 old-recorder mate takes + asm26-fastened-infer-face/-hole.
-  If it fails: fix forward at once (Windows P0).
-- Local 4e92d9af: T2 bench ops many_parts::big_studio_frame_and_pick_time (NOSHAPE_PERF_DOCS/NOSHAPE_PERF_TAB, ignored).
-- STEP hover (148 parts): vibex9's ~700 ms is software rendering (viewport frames ~300 ms, picks 60-100 ms). On the
-  Mac (Metal, release, 3200x2000, 124k tris): frame 7.3 ms, frame + pick 8.5 ms, scene build 8 ms, first frame 187 ms.
-  Pause wait = min(5 x avg pick, 250 ms), avg starts at -1 (no wait) -> ~10 ms on a GPU: no code change.
-- Batch 30 done: nothing >=100 ms and >=2x live (qa + lead told).
+## STATE 11-30 14:05 (start here)
+- P0 chain QUEUED 61373759 at 14:02 (07148c87 + 4e92d9af + 9b28521d + the Hide instances coverage line; the 13:34 fail was
+  that line). Reported to the lead. Rescore asm26/hist25 + mate takes once it is on main.
+- fx8 (13:40): 861/862 green; an_edited_extrudes_region_shows_through_its_sides_as_live failed (the reopened sketch drawn,
+  8 levels off live). Fixed: edit_sketches only feed picking (`sketches_pickable_now`), drawing unchanged. fx9 (resp/fx9.sh:
+  hover_matrix, dialogs_feel, region, ops coverage + ui_parity) green 14:44; the label/region work committed and landed
+  as its own chain (see the land line). Branch psui-wip-1350 can be deleted once it is on main.
+- QUEUED NEXT (lead 11-30 14:1x, asm parked): replay live batch 40 (assembly-mates-live-1130.json, 15 asm40 takes; lands
+  with 39 after 38) once on main, with the asm26 rescore. Live's rules: mate offsets move the part live in the open dialog
+  and follow Opposite direction; limits added after an out-of-range drag snap the part to 0 at once; a connector clicked
+  off centre goes to the face centre, on an edge to its midpoint with Z along the edge; a dragged Fastened/fixed part stays.
+
+## STATE 11-30 12:56 (older)
+- Test runs: fx4 (12:24) passed the label test, failed the crescent (reproduced) and hover cell 6. fx7 (12:34), after the
+  edit_sketches fix: label + region tests pass, cell 6 still off (moved out, see NEXT). fx8 (started 12:4x, vibex9) = the
+  pre-land check; read resp/fx8.log (FX8-DONE). Land: `git fetch -q origin && git diff --name-only origin/main | xargs -r
+  touch -c && NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` (background, clean tree), then report to the lead (≤5 lines).
+- IN FLIGHT (uncommitted; lead: ONE land with 4e92d9af + 9b28521d once green):
+  - Label fix (bool b32 ext-add-scope-pick s73): reopened Extrude reads "Faces of Sketch N" when picked from its row (hidden
+    Extrude param `groupedSketches`, mod.rs `keep_grouped_sketches`); test `a_reopened_extrude_reads_a_row_picked_sketch_as_its_faces`.
+  - core b33 (1) rect-in-rect-unpick-inner: "Faces of" groups only the row's regions (`sketch_row_regions`, not inner), an
+    inner region clicked adds "Face of" (live: ["Faces of Sketch 2", "Face of Sketch 2"]; the row picks the frame only).
+    (2) face-circles-edit-pick-crescent: live SHOWS the hidden Sketch 2 while Extrude 2 is edited; ours kept it hidden, so the
+    click took Extrude 1's face. Fix: `ui.edit_sketches` (a reopened feature's sketches) in `sketches_shown_for_now` and
+    `nearest_region_hit(.., shown, ..)`. Test dialogs `extrude_region_clicks_add_a_holes_inside_and_unpick_a_reopened_crescent`.
+  - ops ui_parity start: `"plane": "face through [x, y, z]"` sketches on a part face. ops coverage: "assembly:Hide instances"
+    (my 55fb06e2's menu item) -> assembly_set_state (coverage:: passes).
+  - Hover test hover_matrix `combined_hover_in_extrude_previews_as_live` = cells 3 + 5-sk-LN-facesel (interaction-feel "=").
+  - resp/fx8.log: full part-studio-ui lib + ops coverage/ui_parity + model-data. Green -> commit, land ONE land.sh.
+- NEXT (interaction-feel rows "Extrude (New)/(Remove) preview", ≠): cell 6 test in /root/psui-scratch/cell6.rs (paste back
+  before the assert of combined_hover_in_extrude_previews_as_live). With the reopened feature's face sketch shown, ours hovers
+  its regions but draws them heavier than a face (TFn 771 vs committed 397; TFb 560; live 365 / 249), and a picked region
+  (Remove CF/CW) lights 727 / 874 px where live draws nothing new (0). PF (preview top): live lights only the depth arrow.
+- QUEUED 07148c87 (my chain, with skasm's commits under it: 57 commits not on main). When it lands: rescore asm26/hist25
+  (live retakes 8e14a959e6) + ~5 old-recorder mate takes + asm26-fastened-infer-face/-hole. If it fails: fix forward (Windows P0).
+- Local 4e92d9af: T2 bench ops many_parts::big_studio_frame_and_pick_time. STEP hover fast on Metal (frame+pick 8.5 ms).
+- REQUESTS 12:12: "Face of"/"Faces of" on Revolve, Thicken, regions (live).
 
 ## STATE 11-30 10:05 (older)
 - QUEUED 40d9e368 (the P0 chain + batch 29 fixes; the 07:27 batch with bool went red 08:35 and was split). If it fails:
