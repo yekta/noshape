@@ -1,8 +1,23 @@
 # Core modelling (agent "core"): current state
 TOP (11-30 16:1x UTC):
- 0 b33-dim-boss-zero-width fix QUEUED 5719fb89 (orig 72ac6e3248; interaction::sketch_picks_exist + ops
-   sync_sketch_visibility; T1 a_sketch_shows_while_its_extrudes_region_is_gone). b33 replay 13/15, 748/756 (left: psui's
-   "Face of"/"Faces of" chips). Once landed: rm vibex9 ~/agents/core-b33 target. Next: lead's queue.
+ 0 NOW P1 ASM-HAND-DRILL-DEBUG-BUILD (lead 11-30 17:2x, from bool): release 67/67 mates, debug 51/67.
+   FOUND: studio errors are the SAME in both profiles (9 diffs, incl. 7ed710 Chamfer 1 / Fillet 1: not the cause).
+   All 16 debug-only mate failures ("Failed to resolve the instance for mate.") involve instance "Chuck to Gearbox
+   Shaft <19>" (studio 7ed710, live part JrD): its leaf is missing (assembly eval.rs ~3038: r.context.body(body)
+   is_none -> INSTANCE_LOST). Parity part mapping is the same in both (JrD -> our "Part 1" body:F….1, 4993.998490 mm3).
+   FeatureId::new_random (uuid v4) ids differ per run; results still stable per profile (bool).
+   Next: why the assembly's own regen of 7ed710 (AssemblyEvaluator::studio, at the instance's config) lacks that body
+   in debug. Probe worktree core-hd (main 101ffc6f81 + TMPPROBE, never commit): parity.rs PDUMP (per-feature
+   query_parts of NOSHAPE_PROBE_DUMP=7ed710) + eval.rs PLOST line (wanted body, bodies present, cfg, statuses).
+   Rebuild .hdb.sh (dev + ui-bench ops test bins -> vibex9 ~/tmp/core/hd/ops-{dev,ui-bench}), then
+   vibex9 ~/tmp/core/hd/as7.sh <bin> <tag> NOSHAPE_PROBE_DUMP=7ed710 NOSHAPE_PARITY_TRACE=1 (via ~/bin/slot; a queued
+   run of it may already be waiting: task output core-scratch/hd4.out). bool's bins vibex8 ~/tmp/bool/pin/ops-b9d
+   (debug) / ops-b9p (release), my outputs vibex8 ~/tmp/core/hd/as-{d,r,dt,rt}.txt. Then fix + T1 (both profiles
+   give release's result), land; tell qa to rescore.
+   Then rescore b33 with psui's chain: core-b33 = main 101ffc6f81 + 72ac6e3248 cherry-picked (-n, uncommitted: never
+   land from there), replay running -> core-scratch/b33r3.out (B33DONE).
+ 0b boss-zero-width QUEUED 5719fb89 (orig 72ac6e3248; interaction::sketch_picks_exist + sync_sketch_visibility; T1
+   a_sketch_shows_while_its_extrudes_region_is_gone); b33 13/15 748/756 with it. After land: rm vibex9 ~/agents/core-b33.
  1 Manualblend: Split 1 fix + importer LANDED (7338ee7aa7, 492a06754b). Sweep 2 PARKED as P2 MANUALBLEND-SWEEP1-FIT
    (TICKETS; tighter sweep tol changes nothing). Revert core-bs1's TMPPROBE/ICCMP probe, rm worktree core-bs1.
    Sheet split ORDER: waiting on live REQUESTS sheet-split-piece-order-1130; change only with the capture.
