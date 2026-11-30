@@ -1,0 +1,10887 @@
+{
+ "what": "live Onshape results of batch 42 (mate relations Gear, Rack and pinion and Screw typed, edited and driven by drags; Linear and Circular patterns of instances; Replicate and Dissolve): at each shot of each take, every instance transform (rotation rows and translation in mm, assembly coordinates), the mates, the open dialog's fields with their values, visible messages and, after some shots, the list rows' text colours (rows), the rows' error tooltips and the pattern or Replicate copies read from the viewer (patternCopies, named <row> copy N in the viewer's order)",
+ "recorded": "2026-11-30 15:14–16:08 UTC",
+ "takes": "tests/ui-parity/asm42-*.json (+ live/)",
+ "notes": [
+  "two-blocks: Part 1 0..40 x 0..40 x 0..20 (fixed), Part 2 60..80 x 0..20 x 0..10 (free). Part 2 <2> is inserted by the Insert dialog (it lands at (-11.57,37.98,16.37)) and hinged or slid on Part 1's right face (x 40) with Opposite direction. pin-block-holes: the block (Part 1, fixed) with r5 holes at (0,0), (0,20), (0,40); the pin (Part 2) r5 at (60,0), Revolute in the (0,0) hole.",
+  "Mate relations are not listed in mates (REST); their rows are in rows.",
+  "Held drags are shot while the mouse is down and after release."
+ ],
+ "results": {
+  "asm42-gear-typed": {
+   "about": "two-blocks: Revolute Part 2 on Part 1's top (Opposite direction), Part 2 <2> inserted and Revolute on Part 1's right face (Opposite direction); Gear relation: Revolute 1, Revolute 2, Relation ratio 2, ✓; turn Part 2 <1>: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "insert-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "dropped",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "two-hinges",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "rel-picked",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Gear 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Gear"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "⟳ - z - Revolute 2"
+        ]
+       ],
+       [
+        "Relation ratio",
+        "number",
+        "1"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "ratio2",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Gear 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Gear"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "⟳ - z - Revolute 2"
+        ]
+       ],
+       [
+        "Relation ratio",
+        "number",
+        "2"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "related",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (3)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 2",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Gear 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "turn1-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.1975,
+         -0.9803,
+         0.0
+        ],
+        [
+         -0.9803,
+         -0.1975,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        15.978,
+        80.596
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9951,
+         -0.0992,
+         0.0
+        ],
+        [
+         -0.0992,
+         -0.9951,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.662,
+        36.898,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn1-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.1975,
+         -0.9803,
+         0.0
+        ],
+        [
+         -0.9803,
+         -0.1975,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        15.978,
+        80.596
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9951,
+         -0.0992,
+         0.0
+        ],
+        [
+         -0.0992,
+         -0.9951,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.662,
+        36.898,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-gear-reverse-edit": {
+   "about": "two-blocks: the two Revolutes; Gear relation with the default ratio, ✓; turn Part 2 <1>; edit Gear 1: Reverse direction, ratio 0.5, ✓; turn Part 2 <1> again",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "insert-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "dropped",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "rel-picked",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Gear 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Gear"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "⟳ - z - Revolute 2"
+        ]
+       ],
+       [
+        "Relation ratio",
+        "number",
+        "1"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "related",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (3)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 2",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Gear 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "turn-a-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-a-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "edit",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Gear 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Gear"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "⟳ - z - Revolute 2"
+        ]
+       ],
+       [
+        "Relation ratio",
+        "number",
+        "1"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "edited",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Gear 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Gear"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "⟳ - z - Revolute 2"
+        ]
+       ],
+       [
+        "Relation ratio",
+        "number",
+        "0.5"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-b-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         -0.0497,
+         -0.9988,
+         0.0
+        ],
+        [
+         -0.9988,
+         0.0497,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        33.465,
+        79.417
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9951,
+         -0.0992,
+         0.0
+        ],
+        [
+         -0.0992,
+         -0.9951,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.662,
+        36.898,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-b-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         -0.0497,
+         -0.9988,
+         0.0
+        ],
+        [
+         -0.9988,
+         0.0497,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        33.465,
+        79.417
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9951,
+         -0.0992,
+         0.0
+        ],
+        [
+         -0.0992,
+         -0.9951,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.662,
+        36.898,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-gear-drag-driven": {
+   "about": "two-blocks: the two Revolutes, Gear relation ratio 2, ✓; turn Part 2 <2> (the second mate's part): held, released: does Part 2 <1> follow",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "insert-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "dropped",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "rel-picked",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Gear 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Gear"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "⟳ - z - Revolute 2"
+        ]
+       ],
+       [
+        "Relation ratio",
+        "number",
+        "1"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "related",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (3)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 2",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Gear 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "turn2-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.5163,
+         0.8564,
+         0.0
+        ],
+        [
+         0.8564,
+         -0.5163,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        -24.707,
+        -44.784
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.268,
+         -0.9634,
+         0.0
+        ],
+        [
+         -0.9634,
+         -0.268,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        10.876,
+        90.12,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn2-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.5163,
+         0.8564,
+         0.0
+        ],
+        [
+         0.8564,
+         -0.5163,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        -24.707,
+        -44.784
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.268,
+         -0.9634,
+         0.0
+        ],
+        [
+         -0.9634,
+         -0.268,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        10.876,
+        90.12,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-gear-delete-mate": {
+   "about": "two-blocks: the two Revolutes, Gear relation, ✓; the Revolute 2 row selected, Delete: the rows; Ctrl+Z: the rows",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "insert-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "dropped",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "rel-picked",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Gear 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Gear"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "⟳ - z - Revolute 2"
+        ]
+       ],
+       [
+        "Relation ratio",
+        "number",
+        "1"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "related",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (3)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 2",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Gear 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "deleted",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "undone",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 2",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (3)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 2",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Gear 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    }
+   ]
+  },
+  "asm42-rack-typed": {
+   "about": "two-blocks: Revolute Part 2 on Part 1's top (Opposite direction), Part 2 <2> inserted and Slider on Part 1's right face (Opposite direction); Rack and pinion: Revolute 1, Slider 1, Distance per revolution 20, ✓; turn Part 2 <1>: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "insert-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "dropped",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "mates",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "rel-picked",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Rack and pinion 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Rack and pinion"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "↹ - z - Slider 1"
+        ]
+       ],
+       [
+        "Distance per revolution",
+        "number",
+        "25 mm"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "d20",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Rack and pinion 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Rack and pinion"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "↹ - z - Slider 1"
+        ]
+       ],
+       [
+        "Distance per revolution",
+        "number",
+        "20 mm"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "related",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (3)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Slider 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Rack and pinion 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "turn-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.316,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9951,
+         -0.0992,
+         0.0
+        ],
+        [
+         -0.0992,
+         -0.9951,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.662,
+        36.898,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.316,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9951,
+         -0.0992,
+         0.0
+        ],
+        [
+         -0.0992,
+         -0.9951,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.662,
+        36.898,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-rack-drag-slider-reverse": {
+   "about": "two-blocks: Revolute + Slider, Rack and pinion with Distance per revolution 20, ✓; drag Part 2 <2> along its slider: held, released; edit: Reverse direction, ✓; drag it again",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "insert-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "dropped",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "rel-picked",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Rack and pinion 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Rack and pinion"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "↹ - z - Slider 1"
+        ]
+       ],
+       [
+        "Distance per revolution",
+        "number",
+        "25 mm"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "related",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (3)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Slider 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Rack and pinion 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "slide-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        59.158,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.9652,
+         -0.2615,
+         0.0
+        ],
+        [
+         -0.2615,
+         0.9652,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        90.179,
+        28.656,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "slide-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        59.158,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.9652,
+         -0.2615,
+         0.0
+        ],
+        [
+         -0.2615,
+         0.9652,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        90.179,
+        28.656,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "reversed",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        59.158,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.9652,
+         0.2615,
+         0.0
+        ],
+        [
+         0.2615,
+         0.9652,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        84.948,
+        -7.96,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Rack and pinion 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Rack and pinion"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "⟳ - z - Revolute 1",
+         "↹ - z - Slider 1"
+        ]
+       ],
+       [
+        "Distance per revolution",
+        "number",
+        "20 mm"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        59.158,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.9652,
+         0.2615,
+         0.0
+        ],
+        [
+         0.2615,
+         0.9652,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        84.948,
+        -7.96,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "slide-b-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "slide-b-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        50.0,
+        30.0,
+        80.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-screw-typed": {
+   "about": "two-blocks: Cylindrical Part 2 top on Part 1 top, Opposite direction, ✓; Screw relation: Cylindrical 1, Distance per revolution 10, ✓; turn Part 2: held, released; drag it up: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "cyl",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "rel-picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Screw 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Screw"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "Cylindrical 1"
+        ]
+       ],
+       [
+        "Distance per revolution",
+        "number",
+        "25 mm"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "d10",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Screw 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Screw"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "Cylindrical 1"
+        ]
+       ],
+       [
+        "Distance per revolution",
+        "number",
+        "10 mm"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "related",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (2)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Cylindrical 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Screw 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "turn-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.95,
+         -0.3123,
+         0.0
+        ],
+        [
+         -0.3123,
+         -0.95,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -43.375,
+        51.362,
+        30.506
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.95,
+         -0.3123,
+         0.0
+        ],
+        [
+         -0.3123,
+         -0.95,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -43.375,
+        51.362,
+        30.506
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "up-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.5205,
+         -0.8538,
+         0.0
+        ],
+        [
+         -0.8538,
+         -0.5205,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -7.898,
+        84.975,
+        41.629
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "up-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.5205,
+         -0.8538,
+         0.0
+        ],
+        [
+         -0.8538,
+         -0.5205,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -7.898,
+        84.975,
+        41.629
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-screw-edit-reverse": {
+   "about": "two-blocks: Cylindrical, Screw with Distance per revolution 10, ✓; turn Part 2; edit Screw 1: Reverse direction, 5, ✓; turn it again",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "rel-picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Screw 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Screw"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "Cylindrical 1"
+        ]
+       ],
+       [
+        "Distance per revolution",
+        "number",
+        "25 mm"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "turn-a-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.95,
+         -0.3123,
+         0.0
+        ],
+        [
+         -0.3123,
+         -0.95,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -43.375,
+        51.362,
+        30.506
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-a-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.95,
+         -0.3123,
+         0.0
+        ],
+        [
+         -0.3123,
+         -0.95,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -43.375,
+        51.362,
+        30.506
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "edited",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.95,
+         -0.3123,
+         0.0
+        ],
+        [
+         -0.3123,
+         -0.95,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -43.375,
+        51.362,
+        29.747
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Screw 1",
+      "fields": [
+       [
+        null,
+        "enum",
+        "Screw"
+       ],
+       [
+        "Mate(s)",
+        "query",
+        [
+         "Cylindrical 1"
+        ]
+       ],
+       [
+        "Distance per revolution",
+        "number",
+        "5 mm"
+       ],
+       [
+        "Reverse direction",
+        "boolean",
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.95,
+         -0.3123,
+         0.0
+        ],
+        [
+         -0.3123,
+         -0.95,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -43.375,
+        51.362,
+        29.747
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-b-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9599,
+         0.2805,
+         0.0
+        ],
+        [
+         0.2805,
+         -0.9599,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -49.995,
+        9.967,
+        30.226
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-b-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9599,
+         0.2805,
+         0.0
+        ],
+        [
+         0.2805,
+         -0.9599,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -49.995,
+        9.967,
+        30.226
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-linear-pattern-drag": {
+   "about": "two-blocks: Linear pattern: Part 2, Direction Part 1's front top edge, Distance 30, Instance count 3, ✓; drag a copy (the first, at x 90..110): held, released; drag Part 2 <1> (the seed): held, released; pattern occurrences read from the viewer after each shot",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "lin-picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Linear pattern 1",
+      "fields": [
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Direction",
+        "query",
+        [
+         "Edge of Part 1 <1>"
+        ]
+       ],
+       [
+        "Distance",
+        "number",
+        "25 mm"
+       ],
+       [
+        "Instance count",
+        "number",
+        "2"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Equal spacing",
+        "boolean",
+        false
+       ],
+       [
+        "Centered",
+        "boolean",
+        false
+       ],
+       [
+        "Second direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "lin-typed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Linear pattern 1",
+      "fields": [
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Direction",
+        "query",
+        [
+         "Edge of Part 1 <1>"
+        ]
+       ],
+       [
+        "Distance",
+        "number",
+        "30 mm"
+       ],
+       [
+        "Instance count",
+        "number",
+        "3"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Equal spacing",
+        "boolean",
+        false
+       ],
+       [
+        "Centered",
+        "boolean",
+        false
+       ],
+       [
+        "Second direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "patterned",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Linear pattern 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "patternCopies": [
+      {
+       "name": "Linear pattern 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        30,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Linear pattern 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        60,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "copy-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        5.758,
+        5.568,
+        3.365
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "patternCopies": [
+      {
+       "name": "Linear pattern 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        35.758,
+        5.568,
+        3.365
+       ]
+      },
+      {
+       "name": "Linear pattern 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        65.758,
+        5.568,
+        3.365
+       ]
+      }
+     ]
+    },
+    {
+     "at": "copy-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        5.758,
+        5.568,
+        3.365
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "patternCopies": [
+      {
+       "name": "Linear pattern 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        35.758,
+        5.568,
+        3.365
+       ]
+      },
+      {
+       "name": "Linear pattern 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        65.758,
+        5.568,
+        3.365
+       ]
+      }
+     ]
+    },
+    {
+     "at": "seed-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        11.516,
+        11.135,
+        6.73
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "patternCopies": [
+      {
+       "name": "Linear pattern 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        41.516,
+        11.135,
+        6.73
+       ]
+      },
+      {
+       "name": "Linear pattern 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        71.516,
+        11.135,
+        6.73
+       ]
+      }
+     ]
+    },
+    {
+     "at": "seed-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        11.516,
+        11.135,
+        6.73
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "patternCopies": [
+      {
+       "name": "Linear pattern 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        41.516,
+        11.135,
+        6.73
+       ]
+      },
+      {
+       "name": "Linear pattern 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        71.516,
+        11.135,
+        6.73
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-linear-pattern-edit-later": {
+   "about": "two-blocks: Linear pattern of Part 2, Distance 30, count 3, ✓; edit Linear pattern 1: count 4, Distance 25, ✓; pattern occurrences read from the viewer",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "lin-picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Linear pattern 1",
+      "fields": [
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Direction",
+        "query",
+        [
+         "Edge of Part 1 <1>"
+        ]
+       ],
+       [
+        "Distance",
+        "number",
+        "25 mm"
+       ],
+       [
+        "Instance count",
+        "number",
+        "2"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Equal spacing",
+        "boolean",
+        false
+       ],
+       [
+        "Centered",
+        "boolean",
+        false
+       ],
+       [
+        "Second direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "lin-typed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Linear pattern 1",
+      "fields": [
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Direction",
+        "query",
+        [
+         "Edge of Part 1 <1>"
+        ]
+       ],
+       [
+        "Distance",
+        "number",
+        "30 mm"
+       ],
+       [
+        "Instance count",
+        "number",
+        "3"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Equal spacing",
+        "boolean",
+        false
+       ],
+       [
+        "Centered",
+        "boolean",
+        false
+       ],
+       [
+        "Second direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "patterned",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Linear pattern 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "patternCopies": [
+      {
+       "name": "Linear pattern 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        30,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Linear pattern 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        60,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "edit",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Linear pattern 1",
+      "fields": [
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Direction",
+        "query",
+        [
+         "Edge of Part 1 <1>"
+        ]
+       ],
+       [
+        "Distance",
+        "number",
+        "30 mm"
+       ],
+       [
+        "Instance count",
+        "number",
+        "3"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Equal spacing",
+        "boolean",
+        false
+       ],
+       [
+        "Centered",
+        "boolean",
+        false
+       ],
+       [
+        "Second direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "edited",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Linear pattern 1",
+      "fields": [
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Direction",
+        "query",
+        [
+         "Edge of Part 1 <1>"
+        ]
+       ],
+       [
+        "Distance",
+        "number",
+        "25 mm"
+       ],
+       [
+        "Instance count",
+        "number",
+        "4"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Equal spacing",
+        "boolean",
+        false
+       ],
+       [
+        "Centered",
+        "boolean",
+        false
+       ],
+       [
+        "Second direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Linear pattern 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "patternCopies": [
+      {
+       "name": "Linear pattern 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        25,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Linear pattern 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        50,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Linear pattern 1 copy 3",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        75,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-circular-pattern-drag": {
+   "about": "two-blocks: Circular pattern: Part 2, axis Part 1's front right vertical edge, Instance count 4, ✓; drag the seed: held, released; edit: count 3, ✓; pattern occurrences read from the viewer",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "cir-picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Circular pattern 1",
+      "fields": [
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Axis of pattern",
+        "query",
+        [
+         "Edge of Part 1 <1>"
+        ]
+       ],
+       [
+        "Angle",
+        "number",
+        "360 deg"
+       ],
+       [
+        "Instance count",
+        "number",
+        "2"
+       ],
+       [
+        "icon:svg-icon-flip-rotation-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Equal spacing",
+        "boolean",
+        true
+       ],
+       [
+        "Centered",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "cir-typed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Circular pattern 1",
+      "fields": [
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Axis of pattern",
+        "query",
+        [
+         "Edge of Part 1 <1>"
+        ]
+       ],
+       [
+        "Angle",
+        "number",
+        "360 deg"
+       ],
+       [
+        "Instance count",
+        "number",
+        "4"
+       ],
+       [
+        "icon:svg-icon-flip-rotation-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Equal spacing",
+        "boolean",
+        true
+       ],
+       [
+        "Centered",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "patterned",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Circular pattern 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "patternCopies": [
+      {
+       "name": "Circular pattern 1 copy 1",
+       "rotation": [
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         -1,
+         0,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        40,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Circular pattern 1 copy 2",
+       "rotation": [
+        [
+         -1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        80,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "Circular pattern 1 copy 3",
+       "rotation": [
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        40,
+        -40,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "at": "seed-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        5.758,
+        5.568,
+        3.365
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "patternCopies": [
+      {
+       "name": "Circular pattern 1 copy 1",
+       "rotation": [
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         -1,
+         0,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        45.568,
+        34.242,
+        3.365
+       ]
+      },
+      {
+       "name": "Circular pattern 1 copy 2",
+       "rotation": [
+        [
+         -1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        74.242,
+        -5.568,
+        3.365
+       ]
+      },
+      {
+       "name": "Circular pattern 1 copy 3",
+       "rotation": [
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        34.432,
+        -34.242,
+        3.365
+       ]
+      }
+     ]
+    },
+    {
+     "at": "seed-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        5.758,
+        5.568,
+        3.365
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "patternCopies": [
+      {
+       "name": "Circular pattern 1 copy 1",
+       "rotation": [
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         -1,
+         0,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        45.568,
+        34.242,
+        3.365
+       ]
+      },
+      {
+       "name": "Circular pattern 1 copy 2",
+       "rotation": [
+        [
+         -1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        74.242,
+        -5.568,
+        3.365
+       ]
+      },
+      {
+       "name": "Circular pattern 1 copy 3",
+       "rotation": [
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        34.432,
+        -34.242,
+        3.365
+       ]
+      }
+     ]
+    },
+    {
+     "at": "count3",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        5.758,
+        5.568,
+        3.365
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Circular pattern 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "patternCopies": [
+      {
+       "name": "Circular pattern 1 copy 1",
+       "rotation": [
+        [
+         -0.5,
+         0.866,
+         0
+        ],
+        [
+         -0.866,
+         -0.5,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        61.943,
+        26.87,
+        3.365
+       ]
+      },
+      {
+       "name": "Circular pattern 1 copy 2",
+       "rotation": [
+        [
+         -0.5,
+         -0.866,
+         0
+        ],
+        [
+         0.866,
+         -0.5,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        52.299,
+        -32.438,
+        3.365
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-pattern-mated-seed": {
+   "about": "two-blocks: Revolute Part 2 on Part 1's top (Opposite direction), ✓; Linear pattern of Part 2, Distance 30, count 2, ✓: does the copy get the mate; drag the copy (world (50,20,30)): held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "lin-picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Linear pattern 1",
+      "fields": [
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Direction",
+        "query",
+        [
+         "Edge of Part 1 <1>"
+        ]
+       ],
+       [
+        "Distance",
+        "number",
+        "25 mm"
+       ],
+       [
+        "Instance count",
+        "number",
+        "2"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Equal spacing",
+        "boolean",
+        false
+       ],
+       [
+        "Centered",
+        "boolean",
+        false
+       ],
+       [
+        "Second direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "lin-typed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Linear pattern 1",
+      "fields": [
+       [
+        "Instances",
+        "query",
+        [
+         "Part 2 <1>"
+        ]
+       ],
+       [
+        "Direction",
+        "query",
+        [
+         "Edge of Part 1 <1>"
+        ]
+       ],
+       [
+        "Distance",
+        "number",
+        "30 mm"
+       ],
+       [
+        "Instance count",
+        "number",
+        "2"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle",
+        false
+       ],
+       [
+        "Equal spacing",
+        "boolean",
+        false
+       ],
+       [
+        "Centered",
+        "boolean",
+        false
+       ],
+       [
+        "Second direction",
+        "boolean",
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "at": "patterned",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Linear pattern 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "patternCopies": [
+      {
+       "name": "Linear pattern 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       "translation": [
+        -20,
+        30,
+        30
+       ]
+      }
+     ]
+    },
+    {
+     "at": "copy-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.2991,
+         -0.9542,
+         0.0
+        ],
+        [
+         -0.9542,
+         -0.2991,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        8.606,
+        89.787,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "patternCopies": [
+      {
+       "name": "Linear pattern 1 copy 1",
+       "rotation": [
+        [
+         0.2991,
+         -0.9542,
+         0
+        ],
+        [
+         -0.9542,
+         -0.2991,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       "translation": [
+        38.606,
+        89.787,
+        30
+       ]
+      }
+     ]
+    },
+    {
+     "at": "copy-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.2991,
+         -0.9542,
+         0.0
+        ],
+        [
+         -0.9542,
+         -0.2991,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        8.606,
+        89.787,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "patternCopies": [
+      {
+       "name": "Linear pattern 1 copy 1",
+       "rotation": [
+        [
+         0.2991,
+         -0.9542,
+         0
+        ],
+        [
+         -0.9542,
+         -0.2991,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       "translation": [
+        38.606,
+        89.787,
+        30
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-replicate-drag": {
+   "about": "pin-block-holes: Replicate (the mated pin, Part 1 as match), ✓; drag the seed pin: held, released; drag a copy (the pin in the y 20 hole): held, released; replicate occurrences read from the viewer",
+   "start": "pin-block-holes",
+   "after": [
+    {
+     "at": "replicated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        -5.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Replicate 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ]
+     ],
+     "patternCopies": [
+      {
+       "name": "Replicate 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        -60,
+        20,
+        -5
+       ]
+      },
+      {
+       "name": "Replicate 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        -60,
+        40,
+        -5
+       ]
+      }
+     ]
+    },
+    {
+     "at": "seed-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.6476,
+         0.7619,
+         0.0
+        ],
+        [
+         -0.7619,
+         0.6476,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -38.858,
+        45.717,
+        -5.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "patternCopies": [
+      {
+       "name": "Replicate 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        -60,
+        20,
+        -5
+       ]
+      },
+      {
+       "name": "Replicate 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        -60,
+        40,
+        -5
+       ]
+      }
+     ]
+    },
+    {
+     "at": "seed-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.6476,
+         0.7619,
+         0.0
+        ],
+        [
+         -0.7619,
+         0.6476,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -38.858,
+        45.717,
+        -5.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "patternCopies": [
+      {
+       "name": "Replicate 1 copy 1",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        -60,
+        20,
+        -5
+       ]
+      },
+      {
+       "name": "Replicate 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        -60,
+        40,
+        -5
+       ]
+      }
+     ]
+    },
+    {
+     "at": "copy-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.6476,
+         0.7619,
+         0.0
+        ],
+        [
+         -0.7619,
+         0.6476,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -38.858,
+        45.717,
+        -5.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "patternCopies": [
+      {
+       "name": "Replicate 1 copy 1",
+       "rotation": [
+        [
+         0.6513,
+         0.7588,
+         0
+        ],
+        [
+         -0.7588,
+         0.6513,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        -39.081,
+        65.527,
+        -5
+       ]
+      },
+      {
+       "name": "Replicate 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        -60,
+        40,
+        -5
+       ]
+      }
+     ]
+    },
+    {
+     "at": "copy-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.6476,
+         0.7619,
+         0.0
+        ],
+        [
+         -0.7619,
+         0.6476,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -38.858,
+        45.717,
+        -5.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "patternCopies": [
+      {
+       "name": "Replicate 1 copy 1",
+       "rotation": [
+        [
+         0.6513,
+         0.7588,
+         0
+        ],
+        [
+         -0.7588,
+         0.6513,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        -39.081,
+        65.527,
+        -5
+       ]
+      },
+      {
+       "name": "Replicate 1 copy 2",
+       "rotation": [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       "translation": [
+        -60,
+        40,
+        -5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "asm42-replicate-dissolve": {
+   "about": "pin-block-holes: Replicate ✓; right-click the Replicate 1 row › Dissolve Replicate 1: rows; drag Part 2 <2>: held, released",
+   "start": "pin-block-holes",
+   "after": [
+    {
+     "at": "dissolved",
+     "instances": {
+      "Part 2 <3>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        40.0,
+        -5.0
+       ]
+      },
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        20.0,
+        -5.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        -5.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <3>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (3)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "copy-held",
+     "instances": {
+      "Part 2 <3>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        40.0,
+        -5.0
+       ]
+      },
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.6513,
+         0.7588,
+         0.0
+        ],
+        [
+         -0.7588,
+         0.6513,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -39.081,
+        65.527,
+        -5.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        -5.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "copy-released",
+     "instances": {
+      "Part 2 <3>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        40.0,
+        -5.0
+       ]
+      },
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.6513,
+         0.7588,
+         0.0
+        ],
+        [
+         -0.7588,
+         0.6513,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -39.081,
+        65.527,
+        -5.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        -5.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      },
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
