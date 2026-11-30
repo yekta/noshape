@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-29 23:59 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-30 02:0x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,25 +32,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-29 23:59 (start here)
+## STATE 11-30 02:0x (start here)
 - NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh (scripts resp/ps22*.sh; grep -v
   "noshape-kernel@" before filtering, C++ warnings fill the log).
-- QUEUED d25b5374 (5 commits): hist25 part 2 (inference chain near a held edge = Vertical; edit keeps New; run.py history
-  masks) + batch 26 (Group row menu, groups' dynamic suppression, a mate's preview read as drawn: state "transform" = drawn,
-  "restTransform" = stored, run.py transforms_as_read picks by recorder version (live2 >= 2026-11-28.5 reads the page),
-  Insert opens with Undo off, ui_script "feature:X" falls back to mate:/instance: rows). Lead told at the land.
-- asm26 replay: 13/21 (from 4/21; out vibex9 ~/tmp/psui/s26, takes ~/tmp/psui/s26src, local copy /root/psui-scratch/s26;
-  stepdiff: OUT=/root/psui-scratch/s26 LIVE=/root/psui-scratch/s26src/live). Left:
-  - broken-fixed / -sketch-delete / -suppress s34/36: after Extrude 2 is suppressed/deleted in the Part Studio, live's
-    Part 2 <1> instance row is "error" (tooltip 'Fastened 1 has error: Failed to resolve the instance for mate.'); ours ok.
-  - hinge-limits-ok s28: mate row tooltip "Revolute 1 (Hidden) Revolute Offset Limits Simulation connection" (ours puts
-    the limit values in place of "Simulation connection").
-  - replicate-timed s14: Replicate 1 row hover tooltip "Replicate 1" (ours none).
-  - hinge-drag-to-max/-min, hinge-limits-edit: degenerate grab on the axis; live asked to retake (REQUESTS 22:50).
-- hist25: 7 takes wait for live's UI-picked starts (REQUESTS 22:21). OPEN branch-edit-merge s41 (✗ under the merge
-  notice): rerun with NOSHAPE_UI_SHOTS.
-- NEXT: batch 27 (sel27-*, 31 takes, on main as 2571952848, behaviours "Depth batch 27"): replay on vibex9 (one slot
-  ticket), fix, T1 each, small lands. Then the asm26 rows above.
+- QUEUED 5bfcdd19 (7 commits, carries d25b5374): hist25 part 2, batch 26 (Group menu, preview read as drawn via run.py
+  transforms_as_read by recorder version, Insert opens with Undo off), and asm26 rows: an instance whose part is gone
+  reads "error" in the state (node.error), pattern rows tooltip their name (or "has error"), a limited mate's tooltip lists
+  "Limits" without values; run.py drops live's trailing "Simulation connection" from tooltips (DECISIONS 11-16). T1s
+  a_pattern_rows_tooltip_is_its_name_a_limited_mates_leaves_out_the_values, an_instance_whose_part_is_gone_reads_in_error.
+  Lead told. asm26 expected 18/21; the 3 hinge drags and 7 hist25 takes wait on live's retakes (queued by live after
+  batch 29): rescore asm26/hist25 when they land.
+- RUNNING: batch 27 replay (sel27-*, 31 takes) on vibex9: resp/s27r.sh -> resp/s27r.log (S27-DONE), out ~/tmp/psui/s27,
+  binary ~/agents/psui/target/release/noshape (00:14 build). The first try waited 2 h on the slot queue and timed out.
+  NEXT: fix its diffs (behaviours "Depth batch 27": double-click selects nothing, Select ▸ chains/loops, Select other,
+  box select window/crossing counts, Shift = click, Ctrl-click = context menu, Fillet field entries), T1 each, small lands.
+- OPEN hist25 branch-edit-merge s41 (✗ under the merge notice): rerun with NOSHAPE_UI_SHOTS.
 
 ## STATE 11-29 21:0x (older)
 - QUEUED 77220d18 (63 commits): the hand-rebased re-land + ab71f76ac8 Section face pick (sec24 6/6, 39/39; Mac section
