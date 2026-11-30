@@ -4,30 +4,32 @@ Updated 2026-11-30 14:04 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
-- 11-30 19:2x (read first). QUEUED fb4e26dd (land31, 31 commits = 10900234's 29 + e8ccc04aaa angle fixes + handoff). Lead not
-  told yet (report on land/fail).
-- UNCOMMITTED in worktree (commit as two commits, then land32 with T1s):
-  (1) sk38-slot-line-end-drag s48 (live: dragging a slot's centre-line end carries the whole slot, line level; ours didn't
-  move, undo stayed false). Two causes, both fixed in crates/sketch/src/solver.rs: drag_weights held the Ø-dimensioned end
-  cap still though its centre is COINCIDENT with the dragged end (now coincident_class of dragged points counts as dragged;
-  coincident_class made pub(crate) in constructive.rs); and the slot's side Offsets are redundant beside its Tangents
-  (analysis.redundant), their linearisations disagree off the solution so min-norm GN crawls (alpha 0.5 every step, 8 its
-  not enough). drag_unplaced now first tries the drag with the cached analysis' redundant non-dimension constraints
-  unheld, keeps it if they still hold (unheld_constraints 1e-9). Tried and rejected (broke 2-24 tests): normal equations
-  always, uniform damping, row-dropping Cholesky, min-norm lam floor 1e-9, full-step-only. T1
-  onshape_ux::a_slot_follows_its_centre_line_end_dragged_whole (live coords, metres). Mac: sketch 206/0 + 47/0 green;
-  scene lib + ps-ui lib were running (task log /root/tmp/skasm/sk4.log, SK4DONE marker; script skasm-scratch/bin/skall4.sh).
-  (2) P1 flaky Windows (lead 19:1x): sketch_box a_click_on_a_used_corner_spline_selects_it lost its Shift click on a slow
-  runner (v0.4.78 release CI: [32] vs [32,98]). Cause: vcx.simulate_click runs background work between press and release
-  (long press selects nothing). Fix: Pointer::click_with(cx, view, at, modifiers) in feel_tests.rs (press+release in one
-  update, then settle); the 3 press helpers in sketch_box_feel_tests.rs use it. Run ps-ui `sketch_box` tests on the Mac,
-  then land with the slot fix (lead: "land it with your next push").
-- sk38 replay (b38, 2/13 before fixes; ours copied in /root/tmp/skasm/b38o; script skasm-scratch/bin/lvo.py NAME STEP keys):
-  open: ellipse-rim-dim-then-drag s29 (Dimension tool's first click on an ellipse rim: live readout "Min radius 7.159",
-  ours "Length 72.336"); linear/circular-count-edit-later + linear-spacing-edit-later s43 (after reopening the sketch, a
-  double-click on a pattern count/spacing label opens an inline input with "3" all selected, live focus other; ours none);
-  *-count-typed / spacing-typed s29 (live clears selection on the label double-click: separate pattern seeds needed);
-  slot-line-end-drag fixed above. sk39 replay was queued after b38 on vibex9 (task b2hkakca1, log /root/tmp/skasm/b39.log).
+- 11-30 21:0x (read first). land32 = fb4e26dd's stack + dd9348509b slot drag (sk38-slot-line-end-drag s48: coincident
+  class of dragged points counts as dragged; drag first tried with analysis.redundant non-dimension constraints unheld,
+  kept if they hold; T1 onshape_ux a_slot_follows_its_centre_line_end_dragged_whole) + 0c9bb1e0a4 P1 flaky Windows
+  sketch_box a_click_on_a_used_corner_spline_selects_it (Pointer::click_with: press+release in one update, then settle;
+  the 3 sketch_box press helpers use it). Mac: sketch 206/0 + 47/0, scene 313/0, ps-ui 865/0. Lead not told yet.
+- NOT COMMITTED, saved as /root/skasm-scratch/sk39-wip.patch (git apply it after land32 queues; then Mac scene lib +
+  ps-ui lib, scripts skasm-scratch/bin/skall4.sh / skps.sh, ps-ui lib takes ~55 min on the Mac):
+  (a) sketch_mode.rs selection_readout: an ellipse reads "Min radius" = the smaller radius (live sk38-ellipse-rim-
+  dim-then-drag s29 "Min radius 7.159"); T1 in selection_readout_matches_the_live_status_line.
+  (b) polygon side count: round(base + 10 (d - r) / r), a side per tenth of the 2nd click's radius (was floor per 10 px;
+  fits all 10 rows of behaviours "sketch polygon side count" and sk39-polygon-* s18: 44 sides, ours had 19). Tests
+  polygon_sides_typed_and_midpoint_line + polygon_side_count_follows_the_radial_distance updated, sk39 case added.
+  (c) part_studio/mod.rs accept_edit: ✓ with the Transform tool on keeps no selection (live: leaving Transform always
+  deselects, 12 cases: Esc, ✓, empty click; sk39-transform-free-rect s41, -dimensioned-* s71/74).
+- Replays (vibex9 uipr2.sh; ours copied to /root/tmp/skasm/b38o, ob39; skasm-scratch/bin/lvo.py NAME STEP keys [ourdir]):
+  sk38 2/13 (602/746) before the fixes; sk39 1/14 (629/789). Open:
+  PATTERN EDIT LATER (sk38 linear/circular-count-edit-later, linear-spacing-edit-later s43): live keeps a finished
+  pattern editable: reopening the sketch shows its count/spacing labels, double-click opens an inline input ("3" / "25 mm"
+  all selected), Enter re-counts. Ours keeps only PatternLink constraints: needs a persistent pattern record (count,
+  spacing) in SketchData. Same design change as separate pattern seeds (*-count-typed s29: live clears the selection
+  on the label double-click). Not started.
+  sk39-transform-dimensioned-rect s71: a Transform drag on a fixed rect moves nothing; live undo stays false, ours true.
+  Not the click path (apply_pattern clears the selection; ours kept 4) nor the handle release: write a scene test.
+  sk39-paste-dimensioned-line / paste-then-edit-original s51: live pastes the dimension too (dimensions[1] "30 mm").
+  sk39-paste-free-rect s34: live measure readout "Length 100.233" (perimeter?) ours none.
+  sk39-spline-* s33/s58: derivatives 45.5205 vs 45.5173 (0.007%): fit-spline end tangents, not looked at.
 - 03:5x P0 asm-robotic-arm DONE (reported to lead): main is 37/37 mates, 31/31, 18/18 (vibex8 debug parity_assemblies,
   script /root/skasm-scratch/bin/armab.sh). Also 37/37 with cda's frames reverted and with 39c252f30c reverted: already
   fixed on main, most likely by 4275832e30 (edge X away from centre replaced cda's binormal). No fix needed; qa reruns.
