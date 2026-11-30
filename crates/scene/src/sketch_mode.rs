@@ -6924,7 +6924,8 @@ impl SketchEditor {
             let mut owners = sk.entities().filter(|e| !is_point(sk, e.id) && e.point_refs().contains(&id)).peekable();
             is_point(sk, id) && owners.peek().is_some() && owners.all(|e| e.construction)
         };
-        let counted = |id: EntityId| centre(id) || lone(id) || construction_end(id) || (!is_point(sk, id) && sk.entity(id).is_some_and(|e| !e.reference_only));
+        // (Model geometry counts as solid: live text23-dim-corner s26, the corner and a part's edge, Dimension shown.)
+        let counted = |id: EntityId| centre(id) || lone(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.external || (!is_point(sk, id) && !e.reference_only));
         let mut shown = self.selection.iter().copied().chain(self.picks.iter().map(|p| p.0)).filter(|id| counted(*id)).peekable();
         shown.peek().is_some() && shown.all(|id| centre(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.construction))
     }
@@ -11662,6 +11663,15 @@ mod tests {
         ed.tool_down(&mut d, v(0.0, 0.02), Some(corner), false, false);
         ed.tool_up(&mut d, v(0.0, 0.02));
         assert!(ed.construction_shown(&d.sketch), "a construction corner");
+        // With a model edge or vertex picked too, none (live text23-dim-corner s26: Dimension shown).
+        let edge = d.sketch.add_line(v(-0.01, 0.0), v(0.04, 0.0));
+        let (vertex, _) = d.sketch.endpoints(edge).unwrap();
+        for model in [edge, vertex] {
+            d.sketch.set_external(model, true).unwrap();
+            let (mut sel, _) = editor(Tool::Select);
+            sel.selection = vec![corner, model];
+            assert!(!sel.construction_shown(&d.sketch), "{model:?}");
+        }
     }
 
     /// Live sketch-constraint-refusals (step 48): a lone point and a circle's centre selected show no Construction;
