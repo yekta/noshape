@@ -236,6 +236,29 @@ def live_jumps(live):
     return out
 
 
+def select_other_rows_as_live(steps, live):
+    """A Select other row picked by position (`"select_other_row": "*"`, `index`) as the row live had there: its text and
+    which of that text's rows it is. Live's order varies at one pixel (select_other_as_set), so a position alone would
+    pick another entity in ours (sel27-other-twice-cycles s4, -key-boss s6). None when no step picks one."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    states = {s.get("step"): s.get("state") or {} for s in d.get("steps") or []}
+    changed = False
+    for i, step in enumerate(steps, 1):
+        on = step.get("on") if isinstance(step, dict) else None
+        if not (isinstance(on, dict) and on.get("select_other_row") == "*"):
+            continue
+        lst = states.get(i - 1, {}).get("list") or {}
+        rows, k = lst.get("rows") or [], on.get("index", 0)
+        if lst.get("kind") != "select-other" or not isinstance(k, int) or not 0 <= k < len(rows):
+            continue
+        step["on"] = dict(on, select_other_row=rows[k], index=rows[:k].count(rows[k]))
+        changed = True
+    return steps if changed else None
+
+
 def run_one(app, scenario, out, display, timeout, height=None, live=None):
     env = dict(os.environ)
     if height:
@@ -261,8 +284,15 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     # Other choices live's account remembers, as the app's own config files (README "config_files").
     for name, content in (json.loads(Path(scenario).read_text()).get("config_files") or {}).items():
         Path(config, name).write_text(json.dumps(content))
+    script = scenario
+    data = json.loads(Path(scenario).read_text())
+    steps = select_other_rows_as_live(data.get("steps") or [], live) if live else None
+    if steps:
+        script = Path(config, Path(scenario).name)
+        script.write_text(json.dumps(dict(data, steps=steps)))
+        env.setdefault("NOSHAPE_UI_STARTS", str(Path(scenario).with_name("starts.json")))
     env.update({
-        "NOSHAPE_UI_SCRIPT": str(scenario),
+        "NOSHAPE_UI_SCRIPT": str(script),
         "NOSHAPE_UI_STATE_OUT": str(out),
         "NOSHAPE_CONFIG_DIR": config,
         # The documents page's "Owned by me" (a page start's documents; new documents), never the user's.
@@ -1092,6 +1122,13 @@ def select_other_as_set(a, b):
     ra, rb = la.get("rows") or [], lb.get("rows") or []
     if ra and rb and ra[0] == rb[0] and sorted(ra) == sorted(rb):
         lb["rows"] = ra
+    # The Select other panel's text is the same list.
+    da, db = (a or {}).get("dialog"), (b or {}).get("dialog")
+    if not (isinstance(da, dict) and isinstance(db, dict) and da.get("title") == db.get("title") == "Select other"):
+        return
+    ta, tb = da.get("text") or [], db.get("text") or []
+    if ta and tb and ta[0] == tb[0] and sorted(ta) == sorted(tb):
+        db["text"] = ta
 
 
 def drawing_menu_hover(a, b):
