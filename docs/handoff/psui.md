@@ -40,6 +40,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - QUEUE: live batches 39+40 on main: replay batch 40 (asm40 mate offsets/flip/limits, connectors, mated drags) with the
   asm26/hist25 + mate rescore once 90807546 lands. Batch 41 (mate types, errors) queued at live; 42 (Gear, Rack, Screw
   relations, patterns, Replicate) follows.
+  Batch 43 (assembly-everyday-live-1130.json, lands with 42 after 41): Hide/Show, Suppress, Isolate (no check mark,
+  one Esc ends it), Measure 10/40/41.231 mm (Esc keeps the selection), Section view + its menu, Explode (triad drag
+  Distance 6 mm, typed 30, edited 15), Move to new subassembly, Insert via the Assemblies tab, Edit in context (Part 2
+  stays selected after Esc; Exit context stays in the Part Studio). Replay each batch once on main.
+- RUNNING: resp/r40.sh on vibex9 (asm40+asm26 ticket, then hist25; out ~/tmp/psui/r40a, r40h; log resp/r40.log, R40-DONE).
 
 ## STATE 11-30 15:06 (older)
 - P0 chain QUEUED 90807546 (14:58), rebased onto core's e7325f5d after 61373759 + ac73feb1 failed on its solver.rs
