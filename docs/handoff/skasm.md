@@ -11,15 +11,18 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
   restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
-- sk28 part 1 (6/13, 400/474): fixes UNCOMMITTED in the worktree (04:1x), tests green on vibex8 except one to rerun:
-  four-corners s21: dim box margin 229x57 (sketch.rs dim-box-margin + leave_dim_box), test a_click_on_the_dimension_boxs_margin;
-  chamfer typed-drag s23: Escape on a chamfer's first box -> second (dim_box_escape, scene has_next_value_box);
-  line-circle s21: two picked curves that can't fillet clear the selection (scene corner_click);
-  chamfer-two-lines s24: chamfer_picked drops the sharp point (sketch tools.rs); chamfer-value-box s22: chamfer leg
-  edit moves its far end (solver dimension_edit_options); circular-pattern-drag s27: drag_weights holds pattern centres.
-  NEXT: rerun sketch `--test all tools::a_circular` (test now uses circular_pattern_linked_groups), then commit + land,
-  replay sk28 part 1 (crossing-lines s20 didn't reproduce in a UI test: check the replay). Scripts: skasm-scratch/bin/sk28t.sh,
-  sk28t2.sh. sk28 part 2 still waiting for a vibex9 slot (bq7xkam1a, /root/tmp/skasm/sk28p2.log).
+- 11-30 sk28 (lead: carry on, T1 each, small lands; batch 31 sketch feel on a busy face is mine next).
+  QUEUED (carried in one chain, logs ~/tmp/skasm/land22-24.log): 2e27f189 part 1 fixes (dim box margin, chamfer box
+  Escape, line-circle pick clear, chamfer sharp point, chamfer leg edit, pattern centre held); 3e55a282 a drag from a
+  corner on the Origin box-selects + a box never picks the Origin (offset-loop-drag s32, offset-loop-typed s38) + a plain
+  drag short of its pointer settles from the start by least change (split-point-drag s22, sketch drag_hold.rs
+  settle_short_drag); 07bb994a Transform arrow box opens while held, stays after Enter (transform-shaft-drag s16,
+  transform-dimensioned s24/s30; psui show_xf_value).
+  sk28 part 2 replay (vibex9, 4/13, 396/471; ours' states in /root/skasm-scratch/sk28p2/, compare: bin/cmp.py take a b keys).
+  OPEN part 2: offset-circle-typed-drag s16 (live Enter after hover off the rim = default 5 mm, ours follows the pointer;
+  asked live: REQUESTS 'skasm 11-30 03:59 offset-circle-hover-1130'); trim-click-drag-undo s30, trim-drag-through-undo
+  s23 (entities 3 vs 4), offset-box-ui s25 (measure null): not looked at yet. Replay sk28 part 1 again after the lands
+  (crossing-lines s20 didn't reproduce in a UI test).
 - t23x: font-orbitron match; box-select s22 sel live 2/ours 1; hover-select s24 measure readout 46.43 vs 232.695: open.
 - 11-29 17:5x QUEUED cb8ef5b6 (land14, ~/tmp/skasm/land14.log; one commit rebased onto main: the 5 older branch commits were already on main): batch 22 Use fixes + mated-frame default turn + spline-end test (expects X (-1,-1), our frame was right). Mac: asm 183/0, ps-ui 582/0, ops 526/0, scene ok. The 62 used22 take files moved to /root/skasm-scratch/used22-takes/ (list.txt; put back when 147a6fd4 is on main).
 - land15 (after land14): line-from-used-end: a line drawn from a used curve's end shares its point; ui_script counts that shared point as live's COINCIDENT (T1 a_line_from_a_used_end_along_a_model_edge_ends_on_it; the edge end's link was always there). Mac tb70: ps-ui 583/0, clippy clean. Next: replay batch 22 again once 147a6fd4 is on main (put the 62 takes back), then "A constraint has missing references." (delete-failed + unsuppress).
