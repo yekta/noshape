@@ -11,16 +11,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
   restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
-- 11-30 08:45 RE-LAND FIRST: at 07:27 the land queue FAILED all my queued chains (land22-29: c72dc516, 2e27f189,
-  3e55a282, 07bb994a, e5cc8634, 8a0daed5, 0cc9cd32, 329a7181, 20c4c90c) on a rebase conflict in crates/app/src/ui_script.rs
-  with psui 9fe4f65b; psui's chain is now 90807546 (queued 14:58; 61373759, 40d9e368, 07148c87 are dead: shas change,
-  WAIT ON ITS SUBJECT "psui: handoff: label and region fixes landing, batch 40 queued" in git log origin/main --format=%s,
-  not a sha; lead 16:5x). Once it is on main: `git rebase --onto origin/main 6d0c48809b` (lead 14:4x, rechecked
-  against 90807546 at 16:5x: psui's chain carries all my commits up to 6d0c48809b "handoff (trim-drag-through midpoint wake)", checked by subject;
-  the 21 above it are mine alone; psui kept my chamfer-leg early return AFTER core's zero-length-dimension return in
-  solver.rs: check that after the rebase); the one conflict (~l.789, pointer moves before a click): keep psui's
-  `let moves = if target.get("menu").is_some() && live_jump() { 1 } else { 3 };` (psui's menu comment; mine was 3 for all,
-  dropping the 8 for sketch points); touch -c, then land.sh once for everything (my branch was rebased on af2b7b92 at 08:00).
+- 11-30 17:3x RE-LAND: psui's chain on main 17:16; rebased --onto origin/main 6d0c48809b (28 commits): ui_script.rs
+  moves = menu jump 1 else 3 (psui + mine); solver.rs circle-extent hunk = core's identical rule kept; chamfer-leg return
+  once, after the offset and zero-length returns. Mac: sketch all green, scene 313/0, ps-ui lib 613/0 (with the readout
+  fix below). land.sh once for everything (landNN below).
 - 11-30 09:2x COMMITTED, not queued (go with the re-land above; all T1s green on vibex8: ps-ui 602/0, scene 311/0,
   sketch 47+200/0):
   5b76cdf983 sk31: run.py skips live steps with no "state"; a press-drag line's release snaps onto model edges (ps-ui
@@ -88,7 +82,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   16:5x: land with the stack), passes on the Mac, clippy clean. ops sketch tests 60/0 (Mac).
   16:4x replay s3637e (vibex9, 17 takes): 11/17, mirror-rect + split-rect now MATCH. Left: offset-rect s42 (live's
   early read), split/trim/construction s29/s36 (1 px), linear-pattern s27 (pick gap), and use-edge-dim-line-then-
-  resize now at s26 (was s25): measure readout live "18.117" / ours "15.107" (62/63): look at it next.
+  resize now at s26 (was s25): measure readout live "18.117" / ours "15.107": FIXED 17:3x (sketch.rs mixed_key: a model
+  edge/vertex a tool took in measures as the 3-D model entity; T1 a_model_edge_taken_into_a_sketch_measures_as_itself).
   Open: trim-dimensioned-line s53
   after Trim live has 2 points + 2 COINCIDENT (ours 1 COINCIDENT): re-check after the midpoint fix; replay s3637 again
   after commit.
