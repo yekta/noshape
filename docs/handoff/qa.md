@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-11-30 17:2x)
+# QA handoff (agent qa; current state only, updated 2026-11-30 18:0x)
 
 qa tests releases and greens against the last release and live, times speed, files tickets in docs/TICKETS.md, and never
 edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISIONS.md (read first). History (all before
@@ -46,10 +46,12 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
     don't file those. psui's rest (10:0x): Loft open 22/92, close 22/79, rollback up 21/99, back 25/80 (live 560/1800, 60/1420, 690/940, 580/1660): batch 30 single inputs all done, none over the bar; the 02:00 run scores the drags/spins after_ms + earlyvalue/earlyok. rbback in gen-spd30 = rel_px [0, 400] (the Loft
     row is off view after the rollback; psui's rollback_to it failed).
   - The scenario dir needs a starts.json ({}; gen-spd30 writes it): the first dry run died on it at 11:52 (out in dry-1).
-  - Dry run 1 DONE 13:57 (speed/spd30/dry/out): step-r1 all 56 steps ok; cov2-r1 failed steps 56-76 (list end, Loft, B6, T src
-    edit) because the parity-save cov2.noshape has only 62 feature rows (no Loft / B6). qa-keep/spd30/cov2.noshape is now psui's
-    full doc (psui-keep/b30, 171 rows; old one kept as cov2-parity.noshape, vibex8 + vibex9). qa-spd30dry2 (bin/spd30-dry2.sh,
-    cov2 only) -> speed/spd30/dry2, SPD30DRY2-DONE. The 02:00 run needs this cov2 on vibex7 too.
+  - Dry runs: step-r1 all 56 steps ok (13:57). cov2 failed steps 56-76 twice: (1) the parity-save cov2 had 62 rows -> qa-keep/spd30/cov2.noshape
+    is psui's full doc (116 features; old one cov2-parity.noshape, vibex8 + vibex9); (2) 17:57 on it: a wheel finds its row once,
+    and after the 15-notch spin "T src" is off view. gen-spd30.py (bak .bak-1130c) now runs cov2's list as psui's chain: "T src 2
+    sketch" x100, "B6" x100, Loft open/close, rollback to B6 and back, "Body draft edges" -x100 to the top, the T src edit, then
+    scroll1/scrollspin from the top (81 steps). Dry run 3 (bin/spd30-dry3.sh, unit name qa-spd30dry2 so qa-spd30rel waits for it)
+    -> speed/spd30/dry3, SPD30DRY3-DONE. If it fails again, fix before 02:00 (qa-spd30rel copies sc to vibex7 after its build).
   - WHEEL FIX: DONE 17:17. psui's 0fb5c72415 on main has the same wheel timing (interval_ms, timed at the last notch): qa's
     branch qa-wheel-1130 (3cd5000738) dropped, nothing to land.
   - SCORED RUN armed: qa-spd30rel (bin/spd30-rel.sh 495, speed/spd30/rel/run.log, SPD30REL-DONE): after qa-spd30dry2 (same
