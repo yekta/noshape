@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-11-30 17:3x)
+# QA handoff (agent qa; current state only, updated 2026-11-30 17:2x)
 
 qa tests releases and greens against the last release and live, times speed, files tickets in docs/TICKETS.md, and never
 edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISIONS.md (read first). History (all before
@@ -60,8 +60,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
 - RUNNING / ARMED (score each when done, rows by owner; wake.sh lists them): qa-mf39 (39 + 69 + 71 rerun on vibex9; 69 DONE
   08:35: 85 steps, SAME as 11-25 (step 77 fails as before); 71 rerun 11:48 failed s14 again: the CELL's fault (bare {"field": ""}; psui bc72425089 made a Hole's unlabelled boxes
   field #n) -> hm2/wf/71 now index 0 (bak hm2/71-*.bak-1130), qa-mf71 reran it: DONE 13:05, SAME as 11-25 with no failed steps (wfreg), no row),
-  39c's first run (11:52) never started its app ('log.txt: No such file or directory' in ~/tmp/qa/out-mf-1129/39c-*, cause
-  unknown) -> qa-mf39d (bin/mf39d.sh) after MF71-DONE; if it repeats, look at vibex9 ~/tmp/qa pruning.
+  39c rerun (qa-mf39d) DONE 17:25 on cfff62aa4: 56 steps, none failed (wfreg NEW: its first complete run), no row.
   qa-mf39c (39 with capped waits, after MF39-DONE); uip.lock queue on vibex9: dep16b, dep19, dep20, dep21, hole17, lv0774, ps289,
   skdim18, skdim18b, ver2 (rows via verify1129/rows2.json); armed on presence in green: qa-dep2324, qa-dep25, qa-dep26,
   qa-dep2728, qa-dep29 (tmp/dep29-files.txt blobs), qa-dep31 (sk31), qa-b30wait. Score uip suites with bin/uipsteps.py.
