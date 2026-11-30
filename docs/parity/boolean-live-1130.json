@@ -1,0 +1,1999 @@
+{
+ "what": "live Onshape results of batch 32 (Booleans as makers do them): after each shot of each take, the Part Studio's parts (name, faces, faces by surface type, edges, volume mm^3), the last feature states and the visible messages, read from live's API",
+ "recorded": "2026-11-30 04:50-05:35 UTC",
+ "takes": "tests/ui-parity/b32-*.json (+ live/)",
+ "notes": [
+  "Part names follow the list, not the body: in b32-ext-intersect-overlap the one part left has Part 2's volume (3000 mm^3) and is listed as Part 1.",
+  "Volumes carry the sketch's drawn size (rectangles drawn by clicks are up to about 0.3 mm off the round numbers)."
+ ],
+ "results": {
+  "b32-bool-intersect-touching": {
+   "about": "block: a rectangle on the top face extruded New 10 mm (touching), then Boolean Intersect of both (they only share a face): the message, \u2713, parts",
+   "start": "block",
+   "after": [
+    {
+     "at": "new",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 2017.37
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "preview",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 2017.37
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [
+      "The parts either do not intersect or are totally contained."
+     ],
+     "last_feature_params": null
+    },
+    {
+     "at": "intersect",
+     "parts": [],
+     "features": [
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Boolean 1",
+       "INFO"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    }
+   ]
+  },
+  "b32-bool-subtract-keep": {
+   "about": "overlap: Boolean Subtract (the Tools field is active first): tool Part 2, then Targets: Part 1, Keep tools on: parts, faces, volumes; \u2713",
+   "start": "overlap",
+   "after": [
+    {
+     "at": "preview",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 3000
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "NEW",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "15 mm",
+      "defaultScope": false,
+      "booleanScope": "q0"
+     }
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 3000
+      },
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "surfaces": {
+        "PLANE": 10
+       },
+       "edges": 24,
+       "volume_mm3": 11000
+      }
+     ],
+     "features": [
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Boolean 1",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "SUBTRACTION",
+      "tools": "q1",
+      "targets": "q1",
+      "oppositeDirection": false,
+      "keepTools": true
+     }
+    }
+   ]
+  },
+  "b32-bool-subtract-miss": {
+   "about": "block plus a second part extruded New on Top at (60,0)-(80,20), apart: Boolean Subtract, tool Part 2, target Part 1: the message, \u2713, feature state, parts",
+   "start": "block",
+   "after": [
+    {
+     "at": "apart",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "NEW",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "10 mm",
+      "defaultScope": false,
+      "booleanScope": "q0"
+     }
+    },
+    {
+     "at": "preview",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [
+      "Selected tools and targets do not intersect."
+     ],
+     "last_feature_params": {
+      "operationType": "NEW",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "10 mm",
+      "defaultScope": false,
+      "booleanScope": "q0"
+     }
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Boolean 1",
+       "INFO"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "SUBTRACTION",
+      "tools": "q1",
+      "targets": "q1",
+      "oppositeDirection": false,
+      "keepTools": false
+     }
+    }
+   ]
+  },
+  "b32-bool-union-apart": {
+   "about": "block plus a second part extruded New on Top at (60,0)-(80,20), apart: Boolean Union of both: one part of two pieces, two parts, or a message? \u2713",
+   "start": "block",
+   "after": [
+    {
+     "at": "apart",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "NEW",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "10 mm",
+      "defaultScope": false,
+      "booleanScope": "q0"
+     }
+    },
+    {
+     "at": "preview",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [
+      "Boolean resulted in no geometry change. The parts either do not intersect or are totally contained."
+     ],
+     "last_feature_params": {
+      "operationType": "NEW",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "10 mm",
+      "defaultScope": false,
+      "booleanScope": "q0"
+     }
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Boolean 1",
+       "INFO"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "UNION",
+      "tools": "q2",
+      "targets": "q0",
+      "oppositeDirection": false,
+      "keepTools": false
+     }
+    }
+   ]
+  },
+  "b32-bool-union-keep": {
+   "about": "overlap: Boolean Union of Part 1 and Part 2 with Keep tools: how many parts, volumes; \u2713",
+   "start": "overlap",
+   "after": [
+    {
+     "at": "preview",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 3000
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 3",
+       "faces": 12,
+       "surfaces": {
+        "PLANE": 12
+       },
+       "edges": 30,
+       "volume_mm3": 14000
+      },
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 3000
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Boolean 1",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    }
+   ]
+  },
+  "b32-ext-add-apart": {
+   "about": "block: a rectangle on Top at (60,0)-(80,20), away from the block, Extrude Add 10 mm: a new part or a message? \u2713",
+   "start": "block",
+   "after": [
+    {
+     "at": "add",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "ERROR"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    }
+   ]
+  },
+  "b32-ext-add-flush-side": {
+   "about": "block: a rectangle on Top (40,0)-(60,30), flush against the block's right face, Extrude Add 10 mm (same height): one part? are the coplanar top, bottom and side faces merged? faces",
+   "start": "block",
+   "after": [
+    {
+     "at": "add",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 8,
+       "surfaces": {
+        "PLANE": 8
+       },
+       "edges": 18,
+       "volume_mm3": 18051.75
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    }
+   ]
+  },
+  "b32-ext-add-scope-pick": {
+   "about": "block plus a second part extruded New at (60,0)-(80,20) z 0..10: a rectangle on Top (30,5)-(70,15) bridging both, Extrude Add 5 mm with the default merge scope (\u2713, parts); edit: Part 1's top face picked into Merge scope, \u2713 (parts); edit: Merge with all on, \u2713 (parts)",
+   "start": "block",
+   "after": [
+    {
+     "at": "apart",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "NEW",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "10 mm",
+      "defaultScope": false,
+      "booleanScope": "q0"
+     }
+    },
+    {
+     "at": "add",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Sketch 3",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "default",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Sketch 3",
+       "OK"
+      ],
+      [
+       "Extrude 3",
+       "ERROR"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "ADD",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "5 mm",
+      "defaultScope": false,
+      "booleanScope": "q0"
+     }
+    },
+    {
+     "at": "scope-part1",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Sketch 3",
+       "OK"
+      ],
+      [
+       "Extrude 3",
+       "ERROR"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "ADD",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "5 mm",
+      "defaultScope": false,
+      "booleanScope": "q0"
+     }
+    },
+    {
+     "at": "picked",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "surfaces": {
+        "PLANE": 10
+       },
+       "edges": 24,
+       "volume_mm3": 13491.19
+      }
+     ],
+     "features": [
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Sketch 3",
+       "OK"
+      ],
+      [
+       "Extrude 3",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "ADD",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "5 mm",
+      "defaultScope": false,
+      "booleanScope": "q1"
+     }
+    },
+    {
+     "at": "merge-all",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 4052.92
+      },
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "surfaces": {
+        "PLANE": 10
+       },
+       "edges": 24,
+       "volume_mm3": 13491.19
+      }
+     ],
+     "features": [
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Sketch 3",
+       "OK"
+      ],
+      [
+       "Extrude 3",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "ADD",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "5 mm",
+      "defaultScope": false,
+      "booleanScope": "q1"
+     }
+    },
+    {
+     "at": "all",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 14,
+       "surfaces": {
+        "PLANE": 14
+       },
+       "edges": 36,
+       "volume_mm3": 17052.62
+      }
+     ],
+     "features": [
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Sketch 3",
+       "OK"
+      ],
+      [
+       "Extrude 3",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "ADD",
+      "endBound": "BLIND",
+      "oppositeDirection": false,
+      "depth": "5 mm",
+      "defaultScope": true,
+      "booleanScope": "q1"
+     }
+    }
+   ]
+  },
+  "b32-ext-add-touching-top": {
+   "about": "block: a 20 x 10 rectangle sketched on the top face, Extrude: the default operation (shot), Add, 10 mm, \u2713: one part? faces",
+   "start": "block",
+   "after": [
+    {
+     "at": "dialog",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "add",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 11,
+       "surfaces": {
+        "PLANE": 11
+       },
+       "edges": 24,
+       "volume_mm3": 14017.37
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    }
+   ]
+  },
+  "b32-ext-intersect-miss": {
+   "about": "block: a rectangle on Top away from the block, Extrude Intersect 10 mm: the message, \u2713, feature state and parts left",
+   "start": "block",
+   "after": [
+    {
+     "at": "intersect",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "ERROR"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    }
+   ]
+  },
+  "b32-ext-intersect-overlap": {
+   "about": "overlap (Part 1 40x30x10, Part 2 x 30..50 y 10..20 z 0..15): a rectangle on Top (20,5)-(45,25), Extrude Intersect 12 mm with the default merge scope (shot, parameters), then Part 1 picked into Merge scope, \u2713: which parts are cut down, part count and volumes",
+   "start": "overlap",
+   "after": [
+    {
+     "at": "intersect",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 3000
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Sketch 3",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "scope-part1",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 3000
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Sketch 3",
+       "OK"
+      ]
+     ],
+     "messages": [
+      "The parts either do not intersect or are totally contained."
+     ],
+     "last_feature_params": null
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 3000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Sketch 3",
+       "OK"
+      ],
+      [
+       "Extrude 3",
+       "INFO"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "INTERSECT",
+      "endBound": "BLIND",
+      "oppositeDirection": true,
+      "depth": "12 mm",
+      "defaultScope": false,
+      "booleanScope": "q1"
+     }
+    }
+   ]
+  },
+  "b32-ext-new-flush-union": {
+   "about": "block: the flush rectangle (40,0)-(60,30) on Top extruded New 10 mm, then Boolean Union of both: faces after the union (coplanar faces merged?)",
+   "start": "block",
+   "after": [
+    {
+     "at": "new",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 6051.75
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "preview",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 6051.75
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "union",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 8,
+       "surfaces": {
+        "PLANE": 8
+       },
+       "edges": 18,
+       "volume_mm3": 18051.75
+      }
+     ],
+     "features": [
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Boolean 1",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    }
+   ]
+  },
+  "b32-ext-new-touching-union": {
+   "about": "block: the same rectangle on the top face extruded New 10 mm (two parts sharing a face), then Boolean Union of both: part count and faces at each step",
+   "start": "block",
+   "after": [
+    {
+     "at": "new",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 2017.37
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "preview",
+     "parts": [
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 2017.37
+      },
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "union",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 11,
+       "surfaces": {
+        "PLANE": 11
+       },
+       "edges": 24,
+       "volume_mm3": 14017.37
+      }
+     ],
+     "features": [
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "OK"
+      ],
+      [
+       "Boolean 1",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    }
+   ]
+  },
+  "b32-ext-remove-miss": {
+   "about": "block: a rectangle on Top away from the block, Extrude Remove 10 mm: the message, \u2713 (commits or stays?), feature state",
+   "start": "block",
+   "after": [
+    {
+     "at": "remove",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "ERROR"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    }
+   ]
+  },
+  "b32-ext-remove-through-coincident": {
+   "about": "block: a 20 x 10 rectangle on Top (the block's bottom), Extrude Remove 10 mm, exactly the block height: which way does Remove go by default, the message, \u2713, feature state and the Extrude's parameters",
+   "start": "block",
+   "after": [
+    {
+     "at": "remove",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ]
+     ],
+     "messages": [
+      "Selected tools and targets do not intersect."
+     ],
+     "last_feature_params": null
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Extrude 2",
+       "INFO"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "REMOVE",
+      "endBound": "BLIND",
+      "oppositeDirection": true,
+      "depth": "10 mm",
+      "defaultScope": false,
+      "booleanScope": "q1"
+     }
+    }
+   ]
+  },
+  "b32-rev-add-face": {
+   "about": "block: Revolve the block's right face (40,15,5) about its bottom edge (40,15,0), Full revolve, Add: one part? faces, volume",
+   "start": "block",
+   "after": [
+    {
+     "at": "add",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "surfaces": {
+        "PLANE": 6,
+        "CYLINDER": 1
+       },
+       "edges": 15,
+       "volume_mm3": 12785.4
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Revolve 1",
+       "OK"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": null
+    }
+   ]
+  },
+  "b32-rev-remove-groove": {
+   "about": "block: a rectangle on Front (x 30..38, z 3..7), Revolve about the block's front right vertical edge (40,0,5), Full revolve, Remove: the message, \u2713, feature state and the Revolve's parameters",
+   "start": "block",
+   "after": [
+    {
+     "at": "axis",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ]
+     ],
+     "messages": [
+      "Boolean resulted in no geometry change. The parts either do not intersect or are totally contained."
+     ],
+     "last_feature_params": null
+    },
+    {
+     "at": "remove",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ]
+     ],
+     "messages": [
+      "Selected tools and targets do not intersect."
+     ],
+     "last_feature_params": null
+    },
+    {
+     "at": "ok",
+     "parts": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "surfaces": {
+        "PLANE": 6
+       },
+       "edges": 12,
+       "volume_mm3": 12000
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "OK"
+      ],
+      [
+       "Extrude 1",
+       "OK"
+      ],
+      [
+       "Sketch 2",
+       "OK"
+      ],
+      [
+       "Revolve 1",
+       "INFO"
+      ]
+     ],
+     "messages": [],
+     "last_feature_params": {
+      "operationType": "REMOVE",
+      "endBound": "BLIND",
+      "oppositeDirection": true,
+      "defaultScope": false,
+      "booleanScope": "q1"
+     }
+    }
+   ]
+  }
+ }
+}
