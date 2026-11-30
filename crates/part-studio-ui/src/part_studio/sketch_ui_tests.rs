@@ -10868,6 +10868,29 @@ fn the_text_dialog_stops_typing_at_250_characters(cx: &mut TestAppContext) {
     assert_eq!(text.chars().count(), 250);
     let field = cx.update(|cx| view.read(cx).ui_ref().and_then(|u| u.text_area.as_ref().map(|t| t.0.read(cx).value().chars().count())));
     assert_eq!(field, Some(250), "the field holds 250 too");
+    // Typing on at the end keeps the caret there: 245 + 5 of the next 8 (live s19: 245 A, 15 B → …ABBBBB).
+    keys(cx, window, &["backspace"; 5]);
+    keys(cx, window, &["b"; 8]);
+    let text = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.text_string.clone())).unwrap_or_default();
+    assert_eq!(text, format!("{}{}", "a".repeat(245), "b".repeat(5)));
+    let caret = cx.update(|cx| view.read(cx).ui_ref().and_then(|u| u.text_area.as_ref().map(|t| t.0.read(cx).selected_range())));
+    assert_eq!(caret, Some(250..250), "the caret stays at the end");
+    assert_eq!(super::cap_insert("ab", "aXYZb", 4), Some(("aXYb".to_string(), 3)), "a paste in the middle keeps what fits");
+}
+
+/// Live text23-empty s19: ✓ on an emptied text keeps the dialog open, its text box no longer focused.
+#[gpui::test]
+fn an_empty_text_on_ok_keeps_the_dialog_with_its_box_unfocused(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "text-empty-ok", Tool::Text);
+    click(cx, window, &view, (400., 300.));
+    click(cx, window, &view, (500., 340.));
+    keys(cx, window, &["secondary-a", "backspace"]);
+    let focused = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_ref().and_then(|u| u.text_area.as_ref().map(|t| t.0.read(cx).focus_handle(cx).is_focused(w)))).unwrap();
+    assert_eq!(focused(cx), Some(true), "the emptied box has the keys");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_sketch_text(w, cx))).unwrap();
+    cx.run_until_parked();
+    assert!(cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|e| e.text_dialog_open())), "the dialog stays");
+    assert_eq!(focused(cx), Some(false), "its box loses focus");
 }
 
 /// Live sketch-tools-1123 chamfer.md (qa SKT-CHAMFER-BOX-B): Enter on the first distance's box opens the second,

@@ -85,6 +85,25 @@ pub(super) fn text_letter_glyph(key: &[u32]) -> Option<noshape_sketch::EntityId>
     ents.iter().all(glyph).then(|| noshape_sketch::EntityId(ents[0] >> 1))
 }
 
+/// An edit that took `before` past `max` characters, as a `maxlength` field takes it: only the start of the inserted
+/// text that fits, the caret (a byte offset) after it. None when it fits.
+fn cap_insert(before: &str, after: &str, max: usize) -> Option<(String, usize)> {
+    let a: Vec<char> = after.chars().collect();
+    if a.len() <= max {
+        return None;
+    }
+    let b: Vec<char> = before.chars().collect();
+    let pre = b.iter().zip(&a).take_while(|(x, y)| x == y).count();
+    let suf = b[pre..].iter().rev().zip(a[pre..].iter().rev()).take_while(|(x, y)| x == y).count();
+    let inserted = &a[pre..a.len() - suf];
+    let fit = max.saturating_sub(pre + suf).min(inserted.len());
+    let head: String = a[..pre].iter().chain(&inserted[..fit]).collect();
+    let caret = head.len();
+    let kept: String = head.chars().chain(a[a.len() - suf..].iter().copied()).take(max).collect();
+    let caret = caret.min(kept.len());
+    Some((kept, caret))
+}
+
 fn remember_group_tool(tool: Tool) {
     for g in DRAW_TOOLS.iter().chain(USE_TOOLS).chain(EDIT_TOOLS).chain(INSERT_TOOLS) {
         if g.len() > 1 && g.contains(&tool) {
@@ -3253,11 +3272,14 @@ impl PartStudioView {
         let sub = cx.subscribe_in(&state, window, move |this: &mut Self, st, ev: &InputEvent, window, cx| {
             if let InputEvent::Change = ev {
                 let mut t = st.read(cx).value().to_string();
-                // Input stops at 250 characters, new lines included (live text23-char-limit).
-                if let Some((cut, _)) = t.char_indices().nth(250) {
-                    t.truncate(cut);
-                    let kept = t.clone();
-                    st.update(cx, |s, cx| s.set_value(kept, window, cx));
+                // Input stops at 250 characters, new lines included, the caret after what fit (live text23-char-limit).
+                let before = this.sketch.as_ref().map(|ed| ed.text_string.clone()).unwrap_or_default();
+                if let Some((kept, caret)) = cap_insert(&before, &t, 250) {
+                    t = kept.clone();
+                    st.update(cx, |s, cx| {
+                        s.set_value(kept, window, cx);
+                        s.set_selected_range(caret..caret, cx);
+                    });
                 }
                 this.set_sketch_text(&t, cx);
             }
@@ -3872,9 +3894,8 @@ impl PartStudioView {
         if let Some(out) = self.with_sketch(cx, |ed, data| ed.accept_text(data)) {
             self.apply_outcome(out, window, cx);
         }
-        if self.sketch.as_ref().is_none_or(|e| !e.text_dialog_open()) {
-            window.focus(&self.focus, cx);
-        }
+        // An empty text keeps the dialog open, its box no longer focused (live text23-empty s19).
+        window.focus(&self.focus, cx);
     }
 
     fn render_text_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
