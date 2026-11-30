@@ -8363,6 +8363,62 @@ fn every_kind_of_plane_right_clicked_in_the_graphics_opens_its_menu(cx: &mut Tes
     }
 }
 
+/// Select other's rows with the pointer `off` px from `at_mm`, at live's zoom (0.275365 mm/px, its sel27 takes).
+fn select_other_rows_at_live_zoom(cx: &mut TestAppContext, start: &str, at_mm: [f64; 3], offs: &[f64]) -> Vec<Vec<String>> {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, &format!("so-reach-{start}"), Some(starts[start].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    offs.iter()
+        .map(|&dy| {
+            cx.update_window(window, |_, w, cx| {
+                view.update(cx, |v, cx| {
+                    v.viewport.update(cx, |vp, _| {
+                        let h = vp.size().y;
+                        let per = vp.camera.world_per_pixel(h) / vp.camera.distance;
+                        vp.camera.distance = 0.000_275_365 / per;
+                    });
+                    let at = v.viewport.read(cx).project(glam::DVec3::from_array(at_mm) * 0.001).expect("on screen") + DVec2::new(0.0, dy);
+                    v.ui.pointer = Some(at);
+                    v.ui.select_other = None;
+                    v.select_other_from_menu(cx);
+                    v.ui_state(w, cx)["list"]["rows"].as_array().into_iter().flatten().filter_map(|r| r.as_str().map(String::from)).collect()
+                })
+            })
+            .unwrap()
+        })
+        .collect()
+}
+
+/// Live sel27-other-keeps-pick: ` with the pointer by the block's top front edge lists a face first, then the edge
+/// among the rest (live: "Face of Extrude 1", "Front plane", "Part 1", "Edge of Extrude 1", …); either side of it.
+#[gpui::test]
+fn select_other_by_a_near_edge_lists_a_face_first(cx: &mut TestAppContext) {
+    let live = ["Face of Extrude 1", "Front plane", "Part 1", "Edge of Extrude 1", "Face of Extrude 1", "Top plane", "Face of Extrude 1", "Right plane"];
+    let mut want: Vec<&str> = live.to_vec();
+    want.sort();
+    for rows in select_other_rows_at_live_zoom(cx, "block", [20.0, 0.0, 10.0], &[-1.0, 1.0]) {
+        let mut got: Vec<&str> = rows.iter().map(String::as_str).collect();
+        assert_eq!(got.first(), Some(&"Face of Extrude 1"), "{rows:?}");
+        got.sort();
+        assert_eq!(got, want, "{rows:?}");
+    }
+}
+
+/// Live sel27-other-rclick-overlap: Select other… on Part 2's top reaches its two top edges 10.1 px away (and their
+/// side face) but not Part 1's edge 11.9 px away.
+#[gpui::test]
+fn select_other_reaches_edges_ten_px_away(cx: &mut TestAppContext) {
+    let live = ["Front plane", "Edge of Extrude 2", "Face of Extrude 2", "Face of Extrude 2", "Face of Extrude 2", "Part 2", "Edge of Extrude 2", "Face of Extrude 1", "Part 1", "Face of Extrude 1", "Top plane"];
+    let mut want: Vec<&str> = live.to_vec();
+    want.sort();
+    for rows in select_other_rows_at_live_zoom(cx, "overlap", [40.0, 15.0, 15.0], &[-0.5, 0.0, 0.5]) {
+        let mut got: Vec<&str> = rows.iter().map(String::as_str).collect();
+        assert_eq!(got.first(), Some(&"Front plane"), "{rows:?}");
+        got.sort();
+        assert_eq!(got, want, "{rows:?}");
+    }
+}
+
 #[path = "feel_tests.rs"]
 mod feel;
 #[path = "bspline_pick_tests.rs"]

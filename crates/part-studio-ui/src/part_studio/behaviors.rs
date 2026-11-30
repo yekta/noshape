@@ -166,7 +166,9 @@ pub(super) const SELECT_OTHER_OFFSET: (f32, f32) = (100., 51.);
 const SELECT_OTHER_ZONE_PX: f64 = 8.;
 /// The zoom-window mode's prompt (live part-studio/psui-kb-w-armed).
 const ZOOM_WINDOW_PROMPT: &str = "Drag to create zoom bounding box.";
-const SELECT_OTHER_PICK_PX: f64 = 8.;
+/// Select other's reach: live sel27-other-rclick-overlap lists Part 2's top edges 10.1 px from the pointer, not Part
+/// 1's edge 11.9 px away (live's camera, 0.275 mm/px).
+const SELECT_OTHER_PICK_PX: f64 = 11.;
 const SELECT_OTHER_MAX: usize = 20;
 pub(super) const SELECT_OTHER_SIZE: (f32, f32) = (220., 149.);
 /// Select other's height with nothing found ("(No selections found)", live 83 px).

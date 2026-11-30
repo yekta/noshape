@@ -406,7 +406,8 @@ pub fn entities_along_ray(display: &StudioDisplay, origin: DVec3, dir: DVec3, ed
     let dir = dir.normalize_or_zero();
     let mut hits: Vec<RayHit> = Vec::new();
     let p = |a: [f32; 3]| DVec3::new(a[0] as f64, a[1] as f64, a[2] as f64);
-    for b in display.bodies.iter().filter(|b| !b.hidden && !skip(&b.id)) {
+    let bodies: Vec<_> = display.bodies.iter().filter(|b| !b.hidden && !skip(&b.id)).collect();
+    for b in &bodies {
         let m = &b.mesh;
         for (fi, &(first, count)) in m.face_ranges.iter().enumerate() {
             let Some(r) = b.face_refs.get(fi) else { continue };
@@ -422,6 +423,10 @@ pub fn entities_along_ray(display: &StudioDisplay, origin: DVec3, dir: DVec3, ed
                 hits.push(RayHit { reference: r.clone(), depth });
             }
         }
+    }
+    let front = hits.iter().map(|h| h.depth).fold(f64::INFINITY, f64::min);
+    for b in &bodies {
+        let m = &b.mesh;
         for (ei, pl) in m.edges.iter().enumerate() {
             let Some(r) = b.edge_refs.get(ei) else { continue };
             let mut best: Option<f64> = None;
@@ -431,25 +436,43 @@ pub fn entities_along_ray(display: &StudioDisplay, origin: DVec3, dir: DVec3, ed
                     best = Some(best.map_or(depth, |x: f64| x.min(depth)));
                 }
             }
-            if let Some(depth) = best {
-                // Edges win ties with the faces they bound.
-                hits.push(RayHit { reference: r.clone(), depth: depth - edge_tol * 0.5 });
-                // The ray in an edge's reach is in its faces' too: one it doesn't meet comes just behind the edge
-                // (live ui-parity face-menu-select-other: through the box's bottom back edge, the bottom face, the
-                // Top plane, then the back face).
-                if let Reference::Edge(crate::reference::TopoName::Edge { faces, .. }) = r {
-                    for f in faces.iter().map(|f| Reference::Face((**f).clone())) {
-                        if b.face_refs.contains(&f) && !hits.iter().any(|h| h.reference == f) {
-                            hits.push(RayHit { reference: f, depth: depth + edge_tol * 0.5 });
-                        }
-                    }
+            let Some(depth) = best else { continue };
+            // An edge behind the nearest face leads the faces it bounds (live face-menu-select-other: through the
+            // box's bottom back edge, the bottom face, the Top plane, then the back face); one on the near side sits
+            // at its depth, its face the ray passes beside where the ray crosses that face's plane (live
+            // sel27-other-keeps-pick on the top front edge: "Face of Extrude 1", "Front plane", "Part 1", the edge,
+            // then the top face). Either way the edge wins a tie.
+            let hidden = depth > front + edge_tol;
+            hits.push(RayHit { reference: r.clone(), depth: if hidden { depth - edge_tol * 0.5 } else { depth - edge_tol * 1e-4 } });
+            let Reference::Edge(crate::reference::TopoName::Edge { faces, .. }) = r else { continue };
+            for f in faces.iter().map(|f| Reference::Face((**f).clone())) {
+                let Some(fi) = b.face_refs.iter().position(|x| *x == f) else { continue };
+                if hits.iter().any(|h| h.reference == f) {
+                    continue;
                 }
+                let crossing = (!hidden).then(|| face_plane(m, fi)).flatten().and_then(|(at, n)| {
+                    let den = dir.dot(n);
+                    (den.abs() > 1e-9).then(|| (at - origin).dot(n) / den)
+                });
+                hits.push(RayHit { reference: f, depth: crossing.unwrap_or(depth + edge_tol * 0.5) });
             }
         }
     }
     hits.sort_by(|a, b| a.depth.total_cmp(&b.depth));
     hits.truncate(limit);
     hits
+}
+
+/// A planar face's plane (a point and its normal) from its mesh; None for a curved face.
+fn face_plane(m: &crate::display::MeshBuffers, fi: usize) -> Option<(DVec3, DVec3)> {
+    let &(first, count) = m.face_ranges.get(fi)?;
+    let tri = m.indices.get(first as usize..(first + count) as usize)?;
+    let at = |i: u32| m.positions.get(i as usize).map(|a| DVec3::new(a[0] as f64, a[1] as f64, a[2] as f64));
+    let (a, b, c) = (at(*tri.first()?)?, at(*tri.get(1)?)?, at(*tri.get(2)?)?);
+    let n = (b - a).cross(c - a).normalize_or_zero();
+    let size = tri.iter().filter_map(|&i| at(i)).map(|q| (q - a).length()).fold(0.0, f64::max);
+    let flat = n != DVec3::ZERO && tri.iter().filter_map(|&i| at(i)).all(|q| (q - a).dot(n).abs() <= 1e-5 * size.max(1e-9));
+    flat.then_some((a, n))
 }
 
 /// The shown planes (default and construction) the ray passes through inside their drawn rectangles, nearest first
@@ -1482,6 +1505,52 @@ mod tests {
         // Out of the edge's reach, only the bottom.
         let far = entities_along_ray(&d, DVec3::new(0.0, 0.5, 5.0), DVec3::NEG_Z, 0.05, &|_| false, 20);
         assert_eq!(far.iter().map(|h| h.reference.clone()).collect::<Vec<_>>(), vec![face(0)]);
+    }
+
+    /// An edge on the near side sits at its depth, its face the ray passes beside where the ray crosses that face's
+    /// plane (live sel27-other-keeps-pick: on the top front edge, the front face, the edge, then the top face).
+    #[test]
+    fn a_near_edges_other_face_comes_where_the_ray_crosses_it() {
+        use crate::display::{BodyDisplay, MeshBuffers};
+        use crate::reference::{Role, TopoName};
+        // The top (z = 1) and the front (y = 0) of a box, sharing the edge y = 0, z = 1.
+        let mesh = MeshBuffers {
+            positions: vec![[-1.0, 0.0, 1.0], [1.0, 0.0, 1.0], [1.0, 2.0, 1.0], [-1.0, 2.0, 1.0], [-1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 0.0, 1.0], [-1.0, 0.0, 1.0]],
+            normals: vec![[0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0], [0.0, -1.0, 0.0], [0.0, -1.0, 0.0], [0.0, -1.0, 0.0]],
+            indices: vec![0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7],
+            face_ranges: vec![(0, 6), (6, 6)],
+            edges: vec![vec![[-1.0, 0.0, 1.0], [1.0, 0.0, 1.0]]],
+            vertices: vec![],
+            mesh_lines: vec![],
+            proxy_memo: Default::default(),
+        };
+        let name = |s: u32| std::sync::Arc::new(TopoName::face(FeatureId(1), Role::New(s)));
+        let face = |s: u32| Reference::Face((*name(s)).clone());
+        let edge = Reference::Edge(TopoName::edge(name(0), name(1), 0));
+        let body = BodyDisplay {
+            id: crate::reference::BodyId { feature: FeatureId(1), index: 0 },
+            name: "Part 1".into(),
+            kind: crate::display::BodyKind::Solid,
+            color: [1.0; 4],
+            hidden: false,
+            mesh: std::sync::Arc::new(mesh),
+            coarser: Vec::new(),
+            levels_from: 0,
+            face_refs: vec![face(0), face(1)],
+            edge_refs: vec![edge.clone()],
+            vertex_refs: vec![],
+            bounds: None,
+            composite: None,
+            is_mesh: false,
+            face_colors: Vec::new(),
+        };
+        let d = StudioDisplay { bodies: vec![body], ..Default::default() };
+        // Down and back onto the top 0.01 behind the edge: it crosses the front's plane first, above the front.
+        let dir = DVec3::new(0.0, 0.6, -0.8);
+        let hits = entities_along_ray(&d, DVec3::new(0.0, 0.01, 1.0) - dir * 5.0, dir, 0.05, &|_| false, 20);
+        let refs: Vec<_> = hits.iter().map(|h| h.reference.clone()).collect();
+        assert_eq!(refs, vec![face(1), edge, face(0)]);
+        assert!((hits[2].depth - 5.0).abs() < 1e-9 && (hits[0].depth - (5.0 - 0.01 / 0.6)).abs() < 1e-6, "{hits:?}");
     }
 
     #[test]
