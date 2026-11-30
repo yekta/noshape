@@ -1,0 +1,4539 @@
+{
+ "what": "live Onshape results of batch 45: the batch 44 misses (Appearance Tessellation quality, a part's 3MF with Y axis up), #variables made in a Part Studio and in a Variable Studio, used in an Extrude depth and a sketch dimension and edited later, undefined, misplaced and circular references, and configurations with a List and a Checkbox input driving a depth and a suppression, switched in the Configurations box, with each configuration's part volumes from the API",
+ "recorded": "2026-11-30T21:25Z",
+ "takes": "tests/ui-parity/exp45-*, app45-*, var45-*, vs45-*, cfg45-*.json (+ live/)",
+ "notes": [
+  "Volumes are from the API (massproperties per part, mm³), read on the take's own Part Studio; cfg45 'combos' are read with an explicit configuration per combination. The page URL carried no configuration parameter after switching rows in the Configurations box.",
+  "exp45: 3MF of Part 1 with Export models oriented Y axis up on and Resolution Fine: 1697 bytes, 8 vertices, 12 triangles, unit meter, bbox x -0.02..0.02, y 0..0.02, z -0.02..0.02 (the part's z 0..20 mm is written as y).",
+  "app45: Appearance Tessellation quality select: Auto, Coarse, Medium, Fine, Very fine (Auto first); Fine set, ✓, reopened shows Fine.",
+  "var45-ps-use-edit: 40x30x10 box 12000; Depth #width / 2 (#width 30 mm) 18000; #width edited to 20 mm: 12000. While the edited variable's dialog is open the dialog title reads '#width = 20 mm' and Sketch 1 and Extrude 1 show rolled back. The sketch dimension typed '#width + 10' was recorded as value 40 with no expression (it did not hold in this take; vs45-use-edit has a #variable driving a sketch dimension).",
+  "A Variable made with the Variable tool with nothing selected goes to the end of the list (after Extrude 1). Typing an undefined #name in a feature field and Enter (also #d defined after the feature, #nosuch, and #a whose Variable Studio value is circular) opens a 'Create variable' dialog: Feature | Configuration, Length | Angle | Number | Any, Name prefilled with the name, Value prefilled with the field's current value (10 mm), Description; buttons ✓ and ✕.",
+  "Its ✕ leaves the Extrude dialog open with Extrude 1 shown in error; its ✓ inserts '#h = 10 mm' directly before the feature being edited (after Sketch 1) and the Depth keeps #h; #h edited to 25 mm gives 30000.",
+  "Dragging '#d = 15 mm' above Sketch 1 makes #d usable in Extrude 1: Depth #d gives 18000.",
+  "Variable n typed '4' (no units) becomes '#n = 4 mm' (Length). Variable loop = '#loop + 1 mm': the dialog title stays '#loop = 0 mm' and turns red (ns-quantitylist-item-error), the row shows error, ✓ does not close it; Escape removes the row.",
+  "vs45: Variable Studio variables are used in the same document's Part Studio without any import feature: Depth #height and the bottom edge #width give 36000 (40x30x30); width 50 mm, height 15 mm in the Variable Studio give 22500 in the Part Studio.",
+  "Variable Studio a = '#b + 1 mm' (b undefined), b = '#a * 2' (circular), c = '#nosuch': each value cell is kept as typed and marked parameter-error / os-invalid-textbox; no tooltip was found on hover.",
+  "Configurations: with a List input and nothing configured the table says 'No features are configured' / 'Right click sketch dimensions, features, or feature parameters to configure them.' Add configuration input ▾ offers Checkbox; its dialog has Name and Default (checked). A configured Depth column is 'Extrude 1 › Depth', every row starting at the current value (20 mm).",
+  "The Depth field's right-click menu is just 'Configure'. With two inputs, a feature's right-click menu lists 'Configure suppression' followed by one item per input (Size, Pin).",
+  "A row added in the Name cell goes to the end (Small, Large, Medium). Configure suppression with the List adds 'Extrude 2 › Unsuppressed', checked in every row; Medium unchecked: Small Part 1 32000 + Part 2 4000, Large 64000 + 4000, Medium Part 1 48000 only (Parts list shows Part 1 alone when Medium is picked).",
+  "The Checkbox input's table has header 'Default: true', columns Value | Extrude 2 › Unsuppressed and two rows: Value unchecked (false) then checked (true); both Unsuppressed cells start checked. A mouse click on the true row's Unsuppressed cell did not change it in this take, so every Pin combination still has Part 2 (Size Small 32000 / Large 64000)."
+ ],
+ "results": {
+  "exp45-3mf-part-yup": {
+   "about": "doc-pin-block: Part 1 row › Export…: 3MF, Resolution Fine, Export models oriented Y axis up set on (read back); Export: the file (Y up in the 3MF)",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1 - Part 1"
+       ],
+       [
+        "Format",
+        "PARASOLID"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Version",
+        "33.0"
+       ],
+       [
+        "Use latest version",
+        false
+       ],
+       [
+        "Options",
+        "Download"
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 1",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ]
+    },
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1 - Part 1"
+       ],
+       [
+        "Format",
+        "3MF"
+       ],
+       [
+        "Export models oriented Y axis up",
+        true
+       ],
+       [
+        "Resolution",
+        "Fine"
+       ],
+       [
+        "Options",
+        "Download"
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "set": [
+      {
+       "label": "Format",
+       "before": "PARASOLID",
+       "want": "3MF",
+       "after": "3MF"
+      },
+      {
+       "label": "Resolution",
+       "before": "Medium",
+       "want": "Fine",
+       "after": "Fine"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "before": false,
+       "want": true,
+       "after": true
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "modal",
+       "text": "Export | File name View export rules | Format | PARASOLID | ACIS | STEP | IGES | PVZ | JT | RHINO | GLTF | GLB | OBJ | 3MF | STL | Inspection list | Export models oriented Y axis up | Version | 38.1 | 37.1 | 37.0 | 36.0 | 35.1 | 34.1 | 34.0 | 33.1 | 33.0 | 32.1 | 32.0 | 31.1 | 31.0 | 30.1 | 30.0 | 29.1 | 29.0 | 28.1 | 28.0 | 27.1 | 27.0 | 26.1 | 26.0 | 25.1 | 25.0 | Use latest version | Options | Download | Download and store file in a new tab | Email with file download link | Store file in a new tab | Export | Cancel",
+       "inputs": [
+        [
+         "File name View export rules",
+         "Part Studio 1 - Part 1"
+        ],
+        [
+         "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M",
+         "object:302"
+        ],
+        [
+         "Export models oriented Y axis up",
+         false
+        ],
+        [
+         "Version 38.1 37.1 37.0 36.0 35.1 34.1 34.0 33.1 33.0 32.1 32",
+         "string:33.0"
+        ],
+        [
+         "Use latest version",
+         false
+        ],
+        [
+         "Options Download Download and store file in a new tab Email ",
+         "object:267"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "exported",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "modal",
+       "text": "Export | File name View export rules | Format | PARASOLID | ACIS | STEP | IGES | PVZ | JT | RHINO | GLTF | GLB | OBJ | 3MF | STL | Inspection list | Export models oriented Y axis up | Resolution | Coarse | Medium | Fine | Custom | Options | Download | Download and store file in a new tab | Email with file download link | Store file in a new tab | Export | Cancel",
+       "inputs": [
+        [
+         "File name View export rules",
+         "Part Studio 1 - Part 1"
+        ],
+        [
+         "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M",
+         "object:312"
+        ],
+        [
+         "Export models oriented Y axis up",
+         true
+        ],
+        [
+         "Resolution Coarse Medium Fine Custom",
+         "object:294"
+        ],
+        [
+         "Options Download Download and store file in a new tab Email ",
+         "object:267"
+        ]
+       ]
+      }
+     ],
+     "download": [
+      {
+       "f": "Part Studio 1 - Part 1.3mf",
+       "bytes": 1697
+      }
+     ]
+    }
+   ],
+   "files": [
+    {
+     "file": "Part Studio 1 - Part 1.3mf",
+     "bytes": 1697,
+     "kind": "3MF",
+     "entries": [
+      "3D/3dmodel.model",
+      "[Content_Types].xml",
+      "_rels/.rels"
+     ],
+     "unit": "meter",
+     "objects": [
+      {
+       "name": "Part 1",
+       "vertices": 8,
+       "triangles": 12,
+       "bbox": [
+        [
+         -0.02,
+         0.0,
+         -0.02
+        ],
+        [
+         0.02,
+         0.02,
+         0.02
+        ]
+       ]
+      }
+     ],
+     "items": 1
+    }
+   ]
+  },
+  "app45-tessellation": {
+   "about": "doc-pin-block: Part 1 row › Edit appearance…: Tessellation quality set to Fine (read back); ✓; reopened: the value kept?",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Appearance",
+      "fields": [
+       [
+        "A",
+        null
+       ],
+       [
+        "#",
+        null
+       ],
+       [
+        "R",
+        null
+       ],
+       [
+        "G",
+        null
+       ],
+       [
+        "B",
+        null
+       ],
+       [
+        "Tessellation quality",
+        "Auto"
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 1",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ]
+    },
+    {
+     "at": "fine",
+     "dialog": {
+      "title": "Appearance",
+      "fields": [
+       [
+        "A",
+        null
+       ],
+       [
+        "#",
+        null
+       ],
+       [
+        "R",
+        null
+       ],
+       [
+        "G",
+        null
+       ],
+       [
+        "B",
+        null
+       ],
+       [
+        "Tessellation quality",
+        "Fine"
+       ]
+      ],
+      "buttons": null
+     },
+     "set": [
+      {
+       "label": "Tessellation quality",
+       "before": "Auto",
+       "want": "Fine",
+       "after": "Fine"
+      }
+     ],
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "appearance-dialog",
+       "text": "Appearance | Palette | Mixer | A | # | R | G | B | Custom colors | Tessellation quality | Auto | Coarse | Medium | Fine | Very fine | 1 fine part",
+       "inputs": [
+        [
+         "A",
+         "1.00"
+        ],
+        [
+         "#",
+         "9DCFED"
+        ],
+        [
+         "R",
+         "157"
+        ],
+        [
+         "G",
+         "207"
+        ],
+        [
+         "B",
+         "237"
+        ],
+        [
+         "Tessellation quality Auto Coarse Medium Fine Very fine",
+         "AUTO"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "done",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "appearance-dialog",
+       "text": "Appearance | Palette | Mixer | A | # | R | G | B | Custom colors | Tessellation quality * | Auto | Coarse | Medium | Fine | Very fine | 1 fine part",
+       "inputs": [
+        [
+         "A",
+         "1.00"
+        ],
+        [
+         "#",
+         "9DCFED"
+        ],
+        [
+         "R",
+         "157"
+        ],
+        [
+         "G",
+         "207"
+        ],
+        [
+         "B",
+         "237"
+        ],
+        [
+         "Tessellation quality * Auto Coarse Medium Fine Very fine",
+         "FINE"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "reopened",
+     "dialog": {
+      "title": "Appearance",
+      "fields": [
+       [
+        "A",
+        null
+       ],
+       [
+        "#",
+        null
+       ],
+       [
+        "R",
+        null
+       ],
+       [
+        "G",
+        null
+       ],
+       [
+        "B",
+        null
+       ],
+       [
+        "Tessellation quality",
+        "Fine"
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 1",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ]
+    },
+    {
+     "at": "(after the last shot)",
+     "dialogInputs": [
+      {
+       "dialog": "appearance-dialog",
+       "text": "Appearance | Palette | Mixer | A | # | R | G | B | Custom colors | Tessellation quality | Auto | Coarse | Medium | Fine | Very fine",
+       "inputs": [
+        [
+         "A",
+         "1.00"
+        ],
+        [
+         "#",
+         "9DCFED"
+        ],
+        [
+         "R",
+         "157"
+        ],
+        [
+         "G",
+         "207"
+        ],
+        [
+         "B",
+         "237"
+        ],
+        [
+         "Tessellation quality Auto Coarse Medium Fine Very fine",
+         "FINE"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "var45-ps-use-edit": {
+   "about": "vars (#wall_thickness 2 mm, #width 30 mm, then the 40x30x10 box): Extrude 1 Depth #width / 2; Sketch 1 bottom edge dimensioned #width + 10; volumes (API); #width edited to 20 mm (the dialog's value line), ✓: the feature list states, the sketch, Depth, volumes; the Variable table",
+   "start": "vars",
+   "after": [
+    {
+     "at": "start",
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         12000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "depth",
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "dim",
+     "dialog": {
+      "title": "Sketch 1",
+      "fields": [
+       [
+        "Sketch plane",
+        null
+       ],
+       [
+        "Disable imprinting",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "rolled-back"
+      ]
+     ],
+     "parts": [],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         18000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "sketched",
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Sketch 1 | Sketch plane | Top plane | × | Disable imprinting | Show constraints | Show expressions | Show errors | Final",
+       "inputs": [
+        [
+         "Disable imprinting",
+         false
+        ],
+        [
+         "Show constraints",
+         false
+        ],
+        [
+         "Show expressions",
+         false
+        ],
+        [
+         "Show errors",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "edit-typed",
+     "dialog": {
+      "title": "#width = 20 mm",
+      "fields": [
+       [
+        "Name",
+        null
+       ],
+       [
+        "Value",
+        null
+       ],
+       [
+        "Description",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 20 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "rolled-back"
+      ],
+      [
+       "Extrude 1",
+       "rolled-back"
+      ]
+     ],
+     "parts": [],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         18000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "edited",
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 20 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "#width = 20 mm | Assigned | Measured | From import | Length | Angle | Number | Any | Name | Value | Description | Final",
+       "inputs": [
+        [
+         "Name",
+         "width"
+        ],
+        [
+         "",
+         "20 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "table",
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 20 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "variableTables": [
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "wall_thickness",
+         "type": "Length",
+         "value": "2 mm",
+         "description": ""
+        },
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "20 mm",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         12000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "sketch-reopened",
+     "dialog": {
+      "title": "Sketch 1",
+      "fields": [
+       [
+        "Sketch plane",
+        null
+       ],
+       [
+        "Disable imprinting",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 20 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "rolled-back"
+      ]
+     ],
+     "parts": [],
+     "variableTables": [
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "wall_thickness",
+         "type": "Length",
+         "value": "2 mm",
+         "description": ""
+        },
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "20 mm",
+         "description": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": "extrude-reopened",
+     "dialog": {
+      "title": "Extrude 1",
+      "fields": [
+       [
+        "Faces and sketch regions to extrude",
+        null
+       ],
+       [
+        null,
+        null
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        null
+       ],
+       [
+        "Depth",
+        null
+       ],
+       [
+        "Direction",
+        null
+       ],
+       [
+        "Starting offset",
+        null
+       ],
+       [
+        "Symmetric",
+        null
+       ],
+       [
+        "Draft",
+        null
+       ],
+       [
+        "Second end position",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 20 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "variableTables": [
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "wall_thickness",
+         "type": "Length",
+         "value": "2 mm",
+         "description": ""
+        },
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "20 mm",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "(after the last shot)",
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "var45-ps-order": {
+   "about": "block: Variable tool: d = 15 mm, ✓ (listed after Extrude 1); Extrude 1 Depth #d + Enter: the Create variable dialog (d is defined after the feature); its ✕ and the Extrude's ✕; the Variable row dragged above Sketch 1; Extrude 1 Depth #d again: volumes",
+   "start": "block",
+   "after": [
+    {
+     "at": "var-made",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "#d = 15 mm",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "depth-d",
+     "dialog": {
+      "title": "Create variable",
+      "fields": [
+       [
+        "Name",
+        null
+       ],
+       [
+        "Value",
+        null
+       ],
+       [
+        "Description",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "#d = 15 mm",
+       "rolled-back"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position | Final",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#d"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      },
+      {
+       "dialog": "create-variable-dialog",
+       "text": "Create variable | Feature | Configuration | Length | Angle | Number | Any | Name | Value | Description",
+       "inputs": [
+        [
+         "Name",
+         "d"
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "cv-cancelled",
+     "dialog": {
+      "title": "Extrude 1",
+      "fields": [
+       [
+        "Faces and sketch regions to extrude",
+        null
+       ],
+       [
+        null,
+        null
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        null
+       ],
+       [
+        "Depth",
+        null
+       ],
+       [
+        "Direction",
+        null
+       ],
+       [
+        "Starting offset",
+        null
+       ],
+       [
+        "Symmetric",
+        null
+       ],
+       [
+        "Draft",
+        null
+       ],
+       [
+        "Second end position",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "error"
+      ],
+      [
+       "#d = 15 mm",
+       "rolled-back"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position | Final",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#d"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      },
+      {
+       "dialog": "create-variable-dialog",
+       "text": "Create variable | Feature | Configuration | Length | Angle | Number | Any | Name | Value | Description",
+       "inputs": [
+        [
+         "Name",
+         "d"
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "ext-cancelled",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "#d = 15 mm",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position | Final",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#d"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "dragged",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "#d = 15 mm",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "depth-typed",
+     "dialog": {
+      "title": "Extrude 1",
+      "fields": [
+       [
+        "Faces and sketch regions to extrude",
+        null
+       ],
+       [
+        null,
+        null
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        null
+       ],
+       [
+        "Depth",
+        null
+       ],
+       [
+        "Direction",
+        null
+       ],
+       [
+        "Starting offset",
+        null
+       ],
+       [
+        "Symmetric",
+        null
+       ],
+       [
+        "Draft",
+        null
+       ],
+       [
+        "Second end position",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "#d = 15 mm",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         12000
+        ]
+       ]
+      }
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#d"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "depth-ok",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "#d = 15 mm",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#d"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "(after the last shot)",
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         18000
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "var45-create-from-field": {
+   "about": "block: Extrude 1 Depth #h + Enter: the Create variable dialog (Name h, Value the old depth 10 mm); its ✓: the variable row (placed before Extrude 1), the Depth field; Extrude ✓; then #h edited to 25 mm: volumes",
+   "start": "block",
+   "after": [
+    {
+     "at": "create-dialog",
+     "dialog": {
+      "title": "Create variable",
+      "fields": [
+       [
+        "Name",
+        null
+       ],
+       [
+        "Value",
+        null
+       ],
+       [
+        "Description",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         12000
+        ]
+       ]
+      }
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#h"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      },
+      {
+       "dialog": "create-variable-dialog",
+       "text": "Create variable | Feature | Configuration | Length | Angle | Number | Any | Name | Value | Description",
+       "inputs": [
+        [
+         "Name",
+         "h"
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "created",
+     "dialog": {
+      "title": "Extrude 1",
+      "fields": [
+       [
+        "Faces and sketch regions to extrude",
+        null
+       ],
+       [
+        null,
+        null
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        null
+       ],
+       [
+        "Depth",
+        null
+       ],
+       [
+        "Direction",
+        null
+       ],
+       [
+        "Starting offset",
+        null
+       ],
+       [
+        "Symmetric",
+        null
+       ],
+       [
+        "Draft",
+        null
+       ],
+       [
+        "Second end position",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "#h = 10 mm",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#h"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      }
+     ],
+     "createVariableButtons": {
+      "list": [
+       [
+        "div",
+        "ns-dialog-button-ok button-ok",
+        "",
+        "",
+        579,
+        244,
+        28
+       ],
+       [
+        "div",
+        "ns-dialog-button-cancel backbone-cancel",
+        "",
+        "",
+        607,
+        244,
+        28
+       ]
+      ],
+      "clicked": "ns-dialog-button-ok button-ok|"
+     }
+    },
+    {
+     "at": "done",
+     "dialog": {
+      "title": "Extrude 1",
+      "fields": [
+       [
+        "Faces and sketch regions to extrude",
+        null
+       ],
+       [
+        null,
+        null
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        null
+       ],
+       [
+        "Depth",
+        null
+       ],
+       [
+        "Direction",
+        null
+       ],
+       [
+        "Starting offset",
+        null
+       ],
+       [
+        "Symmetric",
+        null
+       ],
+       [
+        "Draft",
+        null
+       ],
+       [
+        "Second end position",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "#h = 10 mm",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#h"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "h-edited",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "#h = 25 mm",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      }
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         12000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "(after the last shot)",
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         30000
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "var45-undefined-selfref": {
+   "about": "vars: Extrude 1 Depth #nosuch (the field's error text, tooltip; ✓ tried); Escape; Variable n = 4 (a number), Depth #n (the error); Escape; Variable loop = #loop + 1 mm (the error), ✓ tried: the row state and its tooltip",
+   "start": "vars",
+   "after": [
+    {
+     "at": "nosuch",
+     "dialog": {
+      "title": "Create variable",
+      "fields": [
+       [
+        "Name",
+        null
+       ],
+       [
+        "Value",
+        null
+       ],
+       [
+        "Description",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "tooltip": {
+      "msgs": [],
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "Create variable"
+       ]
+      ],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item related-highlight ns-user-feature"
+       ]
+      ],
+      "bubbles": []
+     }
+    },
+    {
+     "at": "nosuch-ok",
+     "dialog": {
+      "title": "Create variable",
+      "fields": [
+       [
+        "Name",
+        null
+       ],
+       [
+        "Value",
+        null
+       ],
+       [
+        "Description",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#nosuch"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      },
+      {
+       "dialog": "create-variable-dialog",
+       "text": "Create variable | Feature | Configuration | Length | Angle | Number | Any | Name | Value | Description",
+       "inputs": [
+        [
+         "Name",
+         "nosuch"
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "n-made",
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "#n = 4 mm",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#nosuch"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      },
+      {
+       "dialog": "create-variable-dialog",
+       "text": "Create variable | Feature | Configuration | Length | Angle | Number | Any | Name | Value | Description",
+       "inputs": [
+        [
+         "Name",
+         "nosuch"
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "depth-n",
+     "dialog": {
+      "title": "Create variable",
+      "fields": [
+       [
+        "Name",
+        null
+       ],
+       [
+        "Value",
+        null
+       ],
+       [
+        "Description",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "#n = 4 mm",
+       "rolled-back"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "tooltip": {
+      "msgs": [],
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "Create variable"
+       ]
+      ],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item related-highlight ns-user-feature"
+       ]
+      ],
+      "bubbles": []
+     }
+    },
+    {
+     "at": "n-ok",
+     "dialog": {
+      "title": "Create variable",
+      "fields": [
+       [
+        "Name",
+        null
+       ],
+       [
+        "Value",
+        null
+       ],
+       [
+        "Description",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "#n = 4 mm",
+       "rolled-back"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position | Final",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#n"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      },
+      {
+       "dialog": "create-variable-dialog",
+       "text": "Create variable | Feature | Configuration | Length | Angle | Number | Any | Name | Value | Description",
+       "inputs": [
+        [
+         "Name",
+         "n"
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "loop",
+     "dialog": {
+      "title": "#loop = 0 mm",
+      "fields": [
+       [
+        "Name",
+        null
+       ],
+       [
+        "Value",
+        null
+       ],
+       [
+        "Description",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "#n = 4 mm",
+       "ok"
+      ],
+      [
+       "#loop = 0 mm",
+       "error"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position | Final",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#n"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      },
+      {
+       "dialog": "create-variable-dialog",
+       "text": "Create variable | Feature | Configuration | Length | Angle | Number | Any | Name | Value | Description",
+       "inputs": [
+        [
+         "Name",
+         "n"
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ],
+     "tooltip": {
+      "msgs": [
+       [
+        "ns-dialog-title-container ns-quantitylist-item-error",
+        "#loop = 0 mm"
+       ],
+       [
+        "ns-dialog-title ns-quantitylist-item-error",
+        "#loop = 0 mm"
+       ]
+      ],
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "#loop = 0 mm"
+       ]
+      ],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "#loop = 0 mm",
+        "",
+        "os-list-item edited selected ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
+     }
+    },
+    {
+     "at": "loop-ok",
+     "dialog": {
+      "title": "#loop = 0 mm",
+      "fields": [
+       [
+        "Name",
+        null
+       ],
+       [
+        "Value",
+        null
+       ],
+       [
+        "Description",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "#n = 4 mm",
+       "ok"
+      ],
+      [
+       "#loop = 0 mm",
+       "error"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "#loop = 0 mm | Assigned | Measured | From import | Length | Angle | Number | Any | Name | Value | Description",
+       "inputs": [
+        [
+         "Name",
+         "loop"
+        ],
+        [
+         "",
+         "#loop + 1 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "end",
+     "features": [
+      [
+       "#wall_thickness = 2 mm",
+       "ok"
+      ],
+      [
+       "#width = 30 mm",
+       "ok"
+      ],
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "#n = 4 mm",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "#loop = 0 mm | Assigned | Measured | From import | Length | Angle | Number | Any | Name | Value | Description",
+       "inputs": [
+        [
+         "Name",
+         "loop"
+        ],
+        [
+         "",
+         "#loop + 1 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "vs45-use-edit": {
+   "about": "vs-vars (Variable Studio 1: width 40 mm, height 30 mm, count 4): Part Studio 1 Extrude 1 Depth #height, Sketch 1 bottom edge dimensioned #width; volumes; Variable Studio 1 width 50 mm and height 15 mm; Part Studio 1: the list states, volumes, Depth",
+   "start": "vs-vars",
+   "after": [
+    {
+     "at": "dim",
+     "dialog": {
+      "title": "Sketch 1",
+      "fields": [
+       [
+        "Sketch plane",
+        null
+       ],
+       [
+        "Disable imprinting",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "rolled-back"
+      ]
+     ],
+     "parts": [],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         12000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "ps-set",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Sketch 1 | Sketch plane | Top plane | × | Disable imprinting | Show constraints | Show expressions | Show errors | Final",
+       "inputs": [
+        [
+         "Disable imprinting",
+         false
+        ],
+        [
+         "Show constraints",
+         false
+        ],
+        [
+         "Show expressions",
+         false
+        ],
+        [
+         "Show errors",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "vs",
+     "features": [],
+     "parts": [],
+     "variableTables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         36000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "vs-edited",
+     "features": [],
+     "parts": [],
+     "variableTables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "50 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "15 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": "ps-after",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ]
+    },
+    {
+     "at": "extrude",
+     "dialog": {
+      "title": "Extrude 1",
+      "fields": [
+       [
+        "Faces and sketch regions to extrude",
+        null
+       ],
+       [
+        null,
+        null
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        null
+       ],
+       [
+        "Depth",
+        null
+       ],
+       [
+        "Direction",
+        null
+       ],
+       [
+        "Starting offset",
+        null
+       ],
+       [
+        "Symmetric",
+        null
+       ],
+       [
+        "Draft",
+        null
+       ],
+       [
+        "Second end position",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 1",
+         22500
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "at": "(after the last shot)",
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "15 mm"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "vs45-errors": {
+   "about": "vs-vars: Variable Studio 1: a = #b + 1 mm, b = #a * 2 (circular), c = #nosuch (undefined): the rows' error marks and texts; Part Studio 1 Extrude 1 Depth #a",
+   "start": "vs-vars",
+   "after": [
+    {
+     "at": "a",
+     "features": [],
+     "parts": [],
+     "variableTables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        },
+        {
+         "name": "a",
+         "type": "Length",
+         "value": "#b + 1 mm",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "errorMarked": [
+      [
+       "div",
+       "os-td os-padded-table-cell ns-left-aligned os-table-cell-selected os-table-cell-block-cont",
+       "",
+       ""
+      ],
+      [
+       "input",
+       "os-param-number dropdown-source os-invalid-textbox",
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "at": "b",
+     "features": [],
+     "parts": [],
+     "variableTables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        },
+        {
+         "name": "a",
+         "type": "Length",
+         "value": "#b + 1 mm",
+         "description": ""
+        },
+        {
+         "name": "b",
+         "type": "Length",
+         "value": "#a * 2",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "errorMarked": [
+      [
+       "div",
+       "os-td os-padded-table-cell ns-left-aligned os-table-cell-block-content parameter-error",
+       "",
+       ""
+      ],
+      [
+       "input",
+       "os-param-number dropdown-source os-invalid-textbox",
+       "",
+       ""
+      ],
+      [
+       "div",
+       "os-td os-padded-table-cell ns-left-aligned os-table-cell-selected os-table-cell-block-cont",
+       "",
+       ""
+      ],
+      [
+       "input",
+       "os-param-number dropdown-source os-invalid-textbox",
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "at": "a-hover",
+     "features": [],
+     "parts": [],
+     "variableTables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        },
+        {
+         "name": "a",
+         "type": "Length",
+         "value": "#b + 1 mm",
+         "description": ""
+        },
+        {
+         "name": "b",
+         "type": "Length",
+         "value": "#a * 2",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "tooltip": {
+      "msgs": [],
+      "head": [],
+      "rows": [],
+      "bubbles": []
+     },
+     "errorMarked": [
+      [
+       "div",
+       "os-td os-padded-table-cell ns-left-aligned os-table-cell-block-content parameter-error",
+       "",
+       ""
+      ],
+      [
+       "input",
+       "os-param-number dropdown-source os-invalid-textbox",
+       "",
+       ""
+      ],
+      [
+       "div",
+       "os-td os-padded-table-cell ns-left-aligned os-table-cell-selected os-table-cell-block-cont",
+       "",
+       ""
+      ],
+      [
+       "input",
+       "os-param-number dropdown-source os-invalid-textbox",
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "at": "c",
+     "features": [],
+     "parts": [],
+     "variableTables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        },
+        {
+         "name": "a",
+         "type": "Length",
+         "value": "#b + 1 mm",
+         "description": ""
+        },
+        {
+         "name": "b",
+         "type": "Length",
+         "value": "#a * 2",
+         "description": ""
+        },
+        {
+         "name": "c",
+         "type": "Length",
+         "value": "#nosuch",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "tooltip": {
+      "msgs": [],
+      "head": [],
+      "rows": [],
+      "bubbles": []
+     },
+     "errorMarked": [
+      [
+       "div",
+       "os-td os-padded-table-cell ns-left-aligned os-table-cell-block-content parameter-error",
+       "",
+       ""
+      ],
+      [
+       "input",
+       "os-param-number dropdown-source os-invalid-textbox",
+       "",
+       ""
+      ],
+      [
+       "div",
+       "os-td os-padded-table-cell ns-left-aligned os-table-cell-block-content parameter-error",
+       "",
+       ""
+      ],
+      [
+       "input",
+       "os-param-number dropdown-source os-invalid-textbox",
+       "",
+       ""
+      ],
+      [
+       "div",
+       "os-td os-padded-table-cell ns-left-aligned os-table-cell-selected os-table-cell-block-cont",
+       "",
+       ""
+      ],
+      [
+       "input",
+       "os-param-number dropdown-source os-invalid-textbox",
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "at": "depth-a",
+     "dialog": {
+      "title": "Create variable",
+      "fields": [
+       [
+        "Name",
+        null
+       ],
+       [
+        "Value",
+        null
+       ],
+       [
+        "Description",
+        null
+       ]
+      ],
+      "buttons": null
+     },
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "errorMarked": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "at": "(after the last shot)",
+     "dialogInputs": [
+      {
+       "dialog": "feature-dialog-main",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | × | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        [
+         "Select box focus",
+         ""
+        ],
+        [
+         "",
+         "#a"
+        ],
+        [
+         "Direction",
+         false
+        ],
+        [
+         "Starting offset",
+         false
+        ],
+        [
+         "Symmetric",
+         false
+        ],
+        [
+         "Draft",
+         false
+        ],
+        [
+         "Second end position",
+         false
+        ]
+       ]
+      },
+      {
+       "dialog": "create-variable-dialog",
+       "text": "Create variable | Feature | Configuration | Length | Angle | Number | Any | Name | Value | Description",
+       "inputs": [
+        [
+         "Name",
+         "a"
+        ],
+        [
+         "",
+         "10 mm"
+        ],
+        [
+         "Description",
+         ""
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "cfg45-row-added": {
+   "about": "config-blocks: List Size: row Medium added (between? the table order); Extrude 1 Depth › Configure: Medium 30 mm, Large 40 mm; Extrude 2 › Configure suppression: Medium checked; every row's parts and volumes (API); switched Medium, Large, Small in the Configurations box",
+   "start": "config-blocks",
+   "after": [
+    {
+     "at": "row",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large",
+        "Medium"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        [],
+        []
+       ]
+      }
+     ],
+     "message": "No features are configured Right click sketch dimensions, features, or feature parameters to configure them.",
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small",
+       "No features are configured"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Small",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "at": "depth",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large",
+        "Medium"
+       ],
+       "columns": [
+        "Extrude 1 › Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "40 mm"
+        ],
+        [
+         "30 mm"
+        ]
+       ]
+      }
+     ],
+     "menu": [
+      "Configure"
+     ],
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Small",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "at": "suppr",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large",
+        "Medium"
+       ],
+       "columns": [
+        "Extrude 1 › Depth",
+        "Extrude 2 › Unsuppressed"
+       ],
+       "values": [
+        [
+         "20 mm",
+         true
+        ],
+        [
+         "40 mm",
+         true
+        ],
+        [
+         "30 mm",
+         false
+        ]
+       ]
+      }
+     ],
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Small",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     },
+     "errorMarked": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       ""
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "at": "medium",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "suppressed"
+      ]
+     ],
+     "parts": [
+      "Part 1"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Medium",
+       "rows": [
+        "Small",
+        "Large",
+        "Medium"
+       ],
+       "columns": [
+        "Extrude 1 › Depth",
+        "Extrude 2 › Unsuppressed"
+       ],
+       "values": [
+        [
+         "20 mm",
+         true
+        ],
+        [
+         "40 mm",
+         true
+        ],
+        [
+         "30 mm",
+         false
+        ]
+       ]
+      }
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 2",
+         4000
+        ],
+        [
+         "Part 1",
+         32000
+        ]
+       ]
+      }
+     ],
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Medium",
+         "Medium"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Medium"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "at": "large",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Large",
+       "rows": [
+        "Small",
+        "Large",
+        "Medium"
+       ],
+       "columns": [
+        "Extrude 1 › Depth",
+        "Extrude 2 › Unsuppressed"
+       ],
+       "values": [
+        [
+         "20 mm",
+         true
+        ],
+        [
+         "40 mm",
+         true
+        ],
+        [
+         "30 mm",
+         false
+        ]
+       ]
+      }
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 2",
+         4000
+        ],
+        [
+         "Part 1",
+         32000
+        ]
+       ]
+      }
+     ],
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Large",
+         "Large"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Large"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "at": "small",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large",
+        "Medium"
+       ],
+       "columns": [
+        "Extrude 1 › Depth",
+        "Extrude 2 › Unsuppressed"
+       ],
+       "values": [
+        [
+         "20 mm",
+         true
+        ],
+        [
+         "40 mm",
+         true
+        ],
+        [
+         "30 mm",
+         false
+        ]
+       ]
+      }
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 2",
+         4000
+        ],
+        [
+         "Part 1",
+         32000
+        ]
+       ]
+      }
+     ],
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Small",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "cfg45-list-checkbox": {
+   "about": "config-blocks (Part 1 40x40x20 by Extrude 1, Part 2 20x20x10 by Extrude 2; List Size: Small, Large): Extrude 1 Depth › Configure, Large 40 mm; Add configuration input ▾ › Checkbox Pin (Default on); Extrude 2 › Configure suppression › Pin; the Pin table's last cell (unchecked state) clicked; every combination's parts and volumes (API); then switched in the Configurations box: Size Large, Pin off, Size Small, Pin on",
+   "start": "config-blocks",
+   "after": [
+    {
+     "at": "depth",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 › Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "40 mm"
+        ]
+       ]
+      }
+     ],
+     "menu": [
+      "Configure"
+     ]
+    },
+    {
+     "at": "pin-made",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 › Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "40 mm"
+        ]
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ],
+     "message": "No features are configured"
+    },
+    {
+     "at": "suppr",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 › Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "40 mm"
+        ]
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ],
+     "menu": [
+      "Rename",
+      "Edit…",
+      "Edit Sketch 2…",
+      "Show dimensions",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Configure suppression",
+      "Size",
+      "Pin",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies…",
+      "Add appearance to feature…",
+      "Delete"
+     ]
+    },
+    {
+     "at": "cell",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 › Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "40 mm"
+        ]
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ]
+    },
+    {
+     "at": "large",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Large",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 › Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "40 mm"
+        ]
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 2",
+         4000
+        ],
+        [
+         "Part 1",
+         32000
+        ]
+       ]
+      }
+     ],
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small",
+       "Default: true"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Large",
+         "Large"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Large"
+        ],
+        [
+         "input",
+         "checkbox",
+         true,
+         "Pin"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "at": "large-nopin",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Large",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 › Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "40 mm"
+        ]
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ]
+    },
+    {
+     "at": "small-nopin",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 › Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "40 mm"
+        ]
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ],
+     "volumesMm3": [
+      {
+       "configuration": null,
+       "parts": [
+        [
+         "Part 2",
+         4000
+        ],
+        [
+         "Part 1",
+         32000
+        ]
+       ]
+      }
+     ],
+     "configurationTables": {
+      "url": "",
+      "head": [
+       "Default: Small",
+       "Default: true"
+      ],
+      "tabs": [],
+      "box": {
+       "text": null,
+       "inputs": [
+        [
+         "div",
+         "",
+         "Small",
+         "Small"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         "Small"
+        ],
+        [
+         "input",
+         "checkbox",
+         true,
+         "Pin"
+        ],
+        [
+         "input",
+         "text",
+         "",
+         ""
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "at": "small-pin",
+     "features": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 › Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "40 mm"
+        ]
+       ]
+      },
+      {
+       "name": "Pin",
+       "kind": "checkbox",
+       "default": true,
+       "shown": true,
+       "rows": []
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

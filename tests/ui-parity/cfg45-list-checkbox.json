@@ -1,0 +1,260 @@
+{
+ "name": "cfg45-list-checkbox",
+ "about": "config-blocks (Part 1 40x40x20 by Extrude 1, Part 2 20x20x10 by Extrude 2; List Size: Small, Large): Extrude 1 Depth \u203a Configure, Large 40 mm; Add configuration input \u25be \u203a Checkbox Pin (Default on); Extrude 2 \u203a Configure suppression \u203a Pin; the Pin table's last cell (unchecked state) clicked; every combination's parts and volumes (API); then switched in the Configurations box: Size Large, Pin off, Size Small, Pin on",
+ "area": "part-studio",
+ "source": "live batch 45 (lead 11-30: the batch 44 misses (Appearance Tessellation quality, 3MF part Y up), #variables in a Part Studio and a Variable Studio, configurations with List and Checkbox inputs)",
+ "start": "config-blocks",
+ "config_data": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configure"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_cell": "Large:Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "40 mm"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "depth"
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Checkbox"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "type",
+   "text": "Pin"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "pin-made"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configure suppression"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Pin"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "suppr"
+  },
+  {
+   "do": "shot",
+   "name": "cell"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Size",
+    "pick": "Large"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "large"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Pin"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "large-nopin"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Size",
+    "pick": "Small"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "small-nopin"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Pin"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "small-pin"
+  }
+ ]
+}
