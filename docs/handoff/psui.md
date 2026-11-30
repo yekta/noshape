@@ -44,6 +44,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   one Esc ends it), Measure 10/40/41.231 mm (Esc keeps the selection), Section view + its menu, Explode (triad drag
   Distance 6 mm, typed 30, edited 15), Move to new subassembly, Insert via the Assemblies tab, Edit in context (Part 2
   stays selected after Esc; Exit context stays in the Part Studio). Replay each batch once on main.
+  Batch 44 (export-import-live-1130.json): Export dialog remembers the account's last format/version/units/Y up/
+  individual files across documents; individual files on -> a tab's 3MF/STEP/Parasolid export is a zip, one file per
+  part; STEP "Use latest version" = AP242; Import makes a Part Studio tab + a CAD Imports folder; appearance alpha 0..1.
+  Check our dialog AND output files against the takes (bytes, triangles, bbox in the JSON).
 - RUNNING: resp/r40.sh on vibex9 (asm40+asm26 ticket, then hist25; out ~/tmp/psui/r40a, r40h; log resp/r40.log, R40-DONE).
 
 ## STATE 11-30 15:06 (older)
