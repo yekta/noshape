@@ -47,14 +47,17 @@ fn hide_used_sketches(ps: &mut PartStudio, feature: &Feature, before: &[FeatureI
 /// uses it, shown again when the last one is suppressed, deleted, rolled back
 /// (rollback-menus 11-21: the bar under Sketch 1 shows it) or moved above it,
 /// and while the sketch itself is suppressed (live fl-suppress-used-sketch s2,
-/// fl-mistake-reorder-extrude-above-its-sketch s0); a sketch shown or hidden
-/// by hand keeps that state.
+/// fl-mistake-reorder-extrude-above-its-sketch s0), or while every one of them lost
+/// its region of it (live b33-dim-boss-zero-width; other failures keep it hidden); a
+/// sketch shown or hidden by hand keeps that state.
 pub fn sync_sketch_visibility(ps: &mut PartStudio) {
+    use noshape_model::interaction::{sketch_picks_exist, used_sketches};
     ps.auto_hidden.retain(|id| ps.features.iter().any(|f| f.id == *id));
     let end = ps.rollback_index();
     for sid in ps.auto_hidden.clone() {
         let Some(at) = ps.index_of(sid) else { continue };
-        let consumed = !ps.features[at].suppressed && ps.features[at + 1..end.max(at + 1)].iter().any(|f| !f.suppressed && noshape_model::interaction::used_sketches(&ps.features, f).contains(&sid));
+        let consumed = !ps.features[at].suppressed
+            && ps.features[at + 1..end.max(at + 1)].iter().any(|f| !f.suppressed && used_sketches(&ps.features, f).contains(&sid) && sketch_picks_exist(&ps.features, f, sid));
         if let Some(sk) = ps.feature_mut(sid) {
             sk.hidden = consumed;
         }
@@ -853,5 +856,44 @@ mod sketch_visibility_tests {
         picked.params.set("entities", ParamValue::Query(vec![Reference::Sketch(sid)]));
         edit_feature(&mut ps, 1, picked, &ConfigValues::default());
         assert!(ps.feature(sid).unwrap().hidden, "the sketch picked in the edit is hidden");
+    }
+
+    /// Live b33-dim-boss-zero-width: the boss sketch's rectangle dimensioned to zero width leaves its Extrude's region
+    /// missing and the sketch shows; given a width again, the region is back and the sketch hides.
+    #[test]
+    fn a_sketch_shows_while_its_extrudes_region_is_gone() {
+        use glam::DVec2;
+        let units = noshape_units::UnitPrefs::default();
+        let rectangle = |w: f64| {
+            let mut s = noshape_sketch::Sketch::new();
+            let c = [DVec2::ZERO, DVec2::new(w, 0.0), DVec2::new(w, 0.005), DVec2::new(0.0, 0.005)];
+            (0..4).for_each(|i| _ = s.add_line(c[i], c[(i + 1) % 4]));
+            ParamValue::Sketch(std::sync::Arc::new(noshape_model::sketch_feature::SketchData { sketch: s, ..Default::default() }))
+        };
+        let mut ps = PartStudio::new();
+        let mut sk = ps.new_feature("sketch", &units).unwrap();
+        sk.params.set("sketch", rectangle(0.01));
+        let sid = sk.id;
+        let ParamValue::Sketch(data) = sk.params.0["sketch"].clone() else { unreachable!() };
+        let regions = data.sketch.regions();
+        assert_eq!(regions.len(), 1);
+        ps.features.push(sk);
+        let mut e = ps.new_feature("extrude", &units).unwrap();
+        let key = noshape_model::regen::eval::encode_region_key(&regions[0].id);
+        e.params.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch: sid, key }]));
+        insert_feature(&mut ps, e, 1);
+        let hidden = |ps: &PartStudio| ps.feature(sid).unwrap().hidden;
+        assert!(hidden(&ps), "consumed: hidden");
+        let resized = |ps: &PartStudio, w: f64| {
+            let mut f = ps.feature(sid).unwrap().clone();
+            f.params.set("sketch", rectangle(w));
+            f
+        };
+        let f = resized(&ps, 0.0);
+        edit_feature(&mut ps, 0, f, &ConfigValues::default());
+        assert!(!hidden(&ps), "zero width: the region is gone, the sketch shows");
+        let f = resized(&ps, 0.02);
+        edit_feature(&mut ps, 0, f, &ConfigValues::default());
+        assert!(hidden(&ps), "a width again: the region is back, the sketch hides");
     }
 }

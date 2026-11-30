@@ -746,6 +746,40 @@ pub fn used_sketches(features: &[Feature], f: &Feature) -> Vec<FeatureId> {
     out
 }
 
+/// Whether `f`'s picks into sketch `sketch` still exist: one that isn't a region, or a region the sketch still has
+/// (live b33-dim-boss-zero-width: a boss rectangle dimensioned to zero width leaves its Extrude's region missing, and
+/// the sketch shows again). The sketch's regions are rebuilt only when a picked one lost a curve or one shrank to
+/// nothing.
+pub fn sketch_picks_exist(features: &[Feature], f: &Feature, sketch: FeatureId) -> bool {
+    fn walk(values: &ParamValues, sketch: FeatureId, other: &mut bool, keys: &mut Vec<Vec<u32>>) {
+        for v in values.0.values() {
+            match v {
+                ParamValue::Query(refs) => refs.iter().for_each(|r| match r {
+                    Reference::SketchRegion { sketch: s, key } if *s == sketch => keys.push(key.clone()),
+                    r if r.depends_on() == Some(sketch) => *other = true,
+                    _ => {}
+                }),
+                ParamValue::Array(items) => items.iter().for_each(|i| walk(i, sketch, other, keys)),
+                _ => {}
+            }
+        }
+    }
+    let (mut other, mut keys) = (false, Vec::new());
+    walk(&f.params, sketch, &mut other, &mut keys);
+    let data = features.iter().find(|g| g.id == sketch).and_then(|g| match g.params.0.get("sketch") {
+        Some(ParamValue::Sketch(d)) => Some(d.clone()),
+        _ => None,
+    });
+    let (false, false, Some(data)) = (other, keys.is_empty(), data) else { return true };
+    let ids: Vec<_> = keys.iter().filter_map(|k| crate::regen::eval::decode_region_key(k)).collect();
+    let whole = |id: &noshape_sketch::regions::RegionId| id.entities().iter().all(|e| data.sketch.curve(*e).is_some_and(|c| c.size() > 1e-9));
+    if ids.len() < keys.len() || ids.iter().any(whole) {
+        return true;
+    }
+    let regions = data.sketch.regions();
+    ids.iter().any(|id| noshape_sketch::regions::find_region_in(&regions, id).is_some())
+}
+
 /// Onshape: clicking a sketch curve while a region field is active picks
 /// the region bounded by that curve; a curve between two regions (a hole's
 /// circle) gives the smaller one. Region keys list their boundary as
