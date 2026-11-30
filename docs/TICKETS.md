@@ -754,6 +754,19 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   its handle under the pointer; live leaves its ring white until the pointer moves (a04), ours lit it blue at once.
   Test: assembly_feel_tests::a_face_clicks_triad_stays_unlit_until_the_pointer_moves.
 
+## bool, 2026-11-30 (fallback-off fuzz on green 52df662a: seeds 7001-7060, 100 steps each; 0 deaths, 568 declines, 32
+## reasons; the 8 not filed before. Lead 03:5x: rank by real-document OCCT time first, fuzz-only after)
+
+- [ ] P3 BOOL-DECLINE "a Shell slab of 50 um tolerance or more" (bool): 114 calls in 17 seeds; first fuzz seed 7003 step 78 (suppress). Deliberate since 40b3e350bc (a slab input of OCCT's nominal 1e-4 tolerance differed from OCCT on the Shell corpus); real documents: 14.6 s of OCCT time in the share run (corpus5 10.4 s, shfall 4.1 s).
+- [ ] P2 BOOL-DECLINE "an ellipse on another face" (bool): 39 calls in 11 seeds; first fuzz seed 7001 step 19 (shell). Real documents: shfall 3.1 s, shell6 0.2 s.
+- [ ] P2 BOOL-DECLINE "no solid" (bool): 5 calls in 2 seeds; first fuzz seed 7030 step 60 (chamfer).
+- [ ] P2 BOOL-DECLINE "an inside-out tool" (bool): 2 calls in 2 seeds; first fuzz seed 7026 step 41 (shell).
+- [ ] P2 BOOL-DECLINE "an input edge without its curve on a face" (bool): 1 calls in 1 seeds; first fuzz seed 7049 step 84 (chamfer).
+- [ ] P2 BOOL-DECLINE "an argument without solids" (bool): 1 calls in 1 seeds; first fuzz seed 7005 step 83 (fillet).
+- [ ] P2 BOOL-DECLINE "a section OCCT makes as a conic" (bool): 1 calls in 1 seeds; first fuzz seed 7051 step 97 (shell).
+- [ ] P2 BOOL-DECLINE "a degenerate edge off its face" (bool): 1 calls in 1 seeds; first fuzz seed 7039 step 85 (fillet).
+- Seen again in the batch (rows closed or P3 for their first seed only): sheets that meet 118, a non-manifold result 91 (30 seeds), a piece's point on another solid's face 31, no clean ray 25, an edge on another argument's free-form face 24, and 21 more; logs /root/bool-scratch/nf/cli/batch-g1130.{sum,all}.
+
 ## bool, 2026-11-28 (qa's 11-28 models run: first differences in the Boolean)
 
 - [ ] P3 **BOOL-FAN-OFFSET-SLIVER-EDGES (bool)** (c2-fan-blade-sweep #48 Boolean 2: Subtract, keep tools, 6 tool faces
