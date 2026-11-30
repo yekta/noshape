@@ -18,6 +18,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   undimensioned sketch scales the whole sketch about its middle (20 mm base -> 20x15; two circles grow and move apart):
   check against batch 18 scaling (ours: about the origin when tied to it); (b) a preselected sketch takes all 3 regions of
   overlapping circles but only the outer frame of nested rectangles.
+- NEXT (core of the user's sketch feel) when live's batch 34 lands (after 32+33; 14 takes, docs/parity/sketch-solver-live-1130.json
+  per-entity positions after each ✓): first dimension scales the whole sketch (about its middle / the origin corner / a
+  Fixed corner; a circle's diameter scales a line too); later/edited dims move only what they constrain (top/right side,
+  bottom/left holds); drags: free corner follows, height-only -> only width follows, fully defined -> nothing, edge drag
+  moves only that edge, a dimensioned line's end drag translates the line; over-define: "Sketch could not be solved."
+  while typing, WARNING after ✓, geometry unchanged, conflicting dimension kept.
 - 11-30 land28 QUEUED 329a7181 (carries land27 0cc9cd32; reported): solver far_ends_kept (sk28 trim-click-drag-undo s30).
 - 11-30 batch 31 (sk31-*, live queued d1ba6eff, not on main yet: replay sk31 on vibex9 once it is). live's winners:
   python3 skasm-scratch/bin/infs.py <take> (liveRead getInference). land26 QUEUED: ui_script 3-move approach (sk28 p2
