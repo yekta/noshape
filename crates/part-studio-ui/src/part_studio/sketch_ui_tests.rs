@@ -2042,6 +2042,59 @@ fn a_held_drag_reads_the_sketch_as_pressed_until_the_release(cx: &mut TestAppCon
     assert_eq!(after[0]["points"][0], before[0]["points"][0], "the other end stays");
 }
 
+/// Live sk28-transform-shaft-drag s16-s19, sk28-transform-dimensioned s30: a Transform arrow's box opens focused
+/// while the arrow is held, follows the drag, and stays open after Enter.
+#[gpui::test]
+fn a_transform_arrows_box_opens_while_held_and_stays_after_enter(cx: &mut TestAppContext) {
+    use crate::sketch_mode::PatternHandle as H;
+    let (window, view) = sketch_with(cx, "sketch-xf-arrow-box", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| on_screen(cx, &view, DVec2::new(x, y));
+    let (a, b) = (at(cx, 0.005, 0.005), at(cx, 0.035, 0.005));
+    click(cx, window, &view, (a.x, a.y));
+    click(cx, window, &view, (b.x, b.y));
+    keys(cx, window, &["escape", "escape"]);
+    let line = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).unwrap());
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![line]));
+    sketch_in_tool(cx, window, view.clone(), Tool::Transform);
+    draw(cx, window);
+    let arrow = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        v.sketch.as_ref().unwrap().pattern_handles(&d.sketch).into_iter().find(|(h, _)| *h == H::MoveY).map(|(_, q)| q).expect("the Y arrow")
+    });
+    let from = on_screen(cx, &view, arrow);
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
+        draw(cx, window);
+    };
+    // (the arrow box's focus and text)
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| {
+        let v = view.read(cx);
+        v.ui_ref().and_then(|u| u.count_edit.as_ref()).map(|e| (e.1.read(cx).focus_handle(cx).is_focused(w), e.1.read(cx).value().to_string()))
+    }).unwrap();
+    let open = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_ref().and_then(|u| u.count_edit.as_ref().map(|e| e.0)));
+    send(cx, ViewportEvent::PointerMove { position: from, modifiers: Modifiers::default() });
+    send(cx, ViewportEvent::ToolDown { position: from, modifiers: Modifiers::default(), click_count: 1 });
+    let to = from - DVec2::new(0., 50.);
+    for k in 1..=2 {
+        send(cx, ViewportEvent::ToolDrag { position: from + (to - from) * (k as f64 / 4.0) });
+    }
+    let half = focus(cx);
+    assert_eq!(open(cx), Some(H::MoveY), "held: the arrow's box is open");
+    assert!(half.as_ref().is_some_and(|f| f.0), "held: the box has the focus: {half:?}");
+    for k in 3..=4 {
+        send(cx, ViewportEvent::ToolDrag { position: from + (to - from) * (k as f64 / 4.0) });
+    }
+    let held = focus(cx);
+    assert_ne!(held, half, "the box follows the drag: {half:?} / {held:?}");
+    send(cx, ViewportEvent::ToolUp { position: to, modifiers: Modifiers::default() });
+    assert_eq!(focus(cx), held, "released: the same box and value");
+    keys(cx, window, &["enter"]);
+    let after = focus(cx);
+    assert_eq!(open(cx), Some(H::MoveY), "Enter leaves the box open");
+    assert_eq!(after, held, "Enter: the value kept and focused");
+}
+
 /// Live sketch-hover-used-states s34: in a sketch, a part's face picked (there by the Dimension tool) marks the row of
 /// the feature that made it related, as outside a sketch; the Origin picked alone reads "Point" (sketch-key-l-twice
 /// s12) through the same model picks.

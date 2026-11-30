@@ -6178,6 +6178,15 @@ impl SketchEditor {
         }
     }
 
+    /// The Transform arrow held in a drag once it has moved (live sk28-transform-shaft-drag s16: its box is open while
+    /// held).
+    pub fn xf_arrow_dragged(&self) -> Option<PatternHandle> {
+        match self.drag {
+            Some(DragState::Handle(h @ (PatternHandle::MoveX | PatternHandle::MoveY))) if self.xf_grab.is_some_and(|(_, at)| at != self.xf_offset) => Some(h),
+            _ => None,
+        }
+    }
+
     /// How far the selection has moved along a Transform arrow.
     pub fn xf_move_value(&self, h: PatternHandle) -> f64 {
         self.xf_offset.dot(self.xf_move_axis(h))

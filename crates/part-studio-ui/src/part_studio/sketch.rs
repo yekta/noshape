@@ -1906,6 +1906,9 @@ impl PartStudioView {
                     self.apply_outcome(out, window, cx);
                 }
                 self.sync_sketch_dragging(cx);
+                if let Some(h) = self.sketch.as_ref().and_then(|ed| ed.xf_arrow_dragged()) {
+                    self.show_xf_value(h, window, cx);
+                }
                 // A dragged point over a model edge lands on it (the GPU's pick under the pointer is the point itself:
                 // the edge by its geometry).
                 if self.sketch.as_ref().is_some_and(|ed| ed.dragged_point().is_some()) {
@@ -1976,14 +1979,7 @@ impl PartStudioView {
                 // A rotate / scale / arrow drag's value box is left open for typing, its text selected (live
                 // editing-gaps4, sk2-1121 transform).
                 if let Some(h) = self.sketch.as_mut().and_then(|ed| ed.xf_released.take()) {
-                    use crate::sketch_mode::PatternHandle as H;
-                    let v = self.sketch.as_ref().map_or(0.0, |ed| match h {
-                        H::Rotate => ed.xf_angle,
-                        H::MoveX | H::MoveY => ed.xf_move_value(h),
-                        _ => ed.xf_scale,
-                    });
-                    let units = self.doc.read(cx).session.doc.settings.units;
-                    self.open_count_edit(h, transform_value_text(h, v, &units), window, cx);
+                    self.show_xf_value(h, window, cx);
                 }
                 true
             }
@@ -3101,6 +3097,30 @@ impl PartStudioView {
         cx.notify();
     }
 
+    /// A Transform handle's value box, open for typing with its text selected: opened, or its text updated while it's
+    /// open (an arrow's box opens while the arrow is held, live sk28-transform-shaft-drag s16).
+    fn show_xf_value(&mut self, h: crate::sketch_mode::PatternHandle, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::sketch_mode::PatternHandle as H;
+        let Some(v) = self.sketch.as_ref().map(|ed| match h {
+            H::Rotate => ed.xf_angle,
+            H::MoveX | H::MoveY => ed.xf_move_value(h),
+            _ => ed.xf_scale,
+        }) else { return };
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let text = transform_value_text(h, v, &units);
+        let Some(st) = self.ui_ref().and_then(|u| u.count_edit.as_ref()).filter(|e| e.0 == h).map(|e| e.1.clone()) else {
+            self.open_count_edit(h, text, window, cx);
+            return;
+        };
+        st.update(cx, |s, cx| {
+            if s.value() != text.as_str() {
+                s.set_value(text, window, cx);
+            }
+            s.focus(window, cx);
+            s.select_all(window, cx);
+        });
+    }
+
     fn open_count_edit(&mut self, h: crate::sketch_mode::PatternHandle, init: String, window: &mut Window, cx: &mut Context<Self>) {
         let state = cx.new(|cx| InputState::new(window, cx).default_value(init));
         let sub = cx.subscribe_in(&state, window, move |this: &mut Self, st, ev: &InputEvent, window, cx| {
@@ -3126,6 +3146,13 @@ impl PartStudioView {
                         && let Some(ed) = &mut this.sketch
                     {
                         ed.set_pattern_count(h, n);
+                    }
+                    // A Transform arrow's box stays open, its value retyped and selected (live sk28-transform-dimensioned
+                    // s30).
+                    if matches!(h, crate::sketch_mode::PatternHandle::MoveX | crate::sketch_mode::PatternHandle::MoveY) {
+                        this.refresh_scene(false, cx);
+                        this.show_xf_value(h, window, cx);
+                        return;
                     }
                     if let Some(ui) = this.ui_mut() {
                         ui.count_edit = None;
