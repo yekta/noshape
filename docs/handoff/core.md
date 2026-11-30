@@ -1,7 +1,6 @@
 # Core modelling (agent "core"): current state
 TOP (11-30 05:4x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
- 1 NEXT: THICKEN-SINGULARITIES-SLOW (P1, TICKETS): c2-surf-workshop-singularities "Thicken - Successful" 12.4 s,
-   12/28/18 at 30413.5 mm3 vs live 10/24/16 at 31142.6, 3.1 s for the document. Start: per-phase timing + which faces differ.
+ 1 THICKEN-SINGULARITIES-SLOW TICKED 11-30 06:1x (release: 337-355 ms vs live ~350; 226dfdd8e3). NEXT: next open core P1/P2.
  2 HALTER #29 PARKED as P2 IMPELLER-HALTER-F29-MITRE (lead 11-30 04:1x: ~2 h cap; TICKETS has the findings): extended
    rolling-ball loft with >= 24 sections + walls at all 3 junctions fuses: 49 faces (live 39), +2.57 mm3 (live +2.48).
    Left: rounds 59/55 poke 0.24 mm out through plane x 0 at their free end (6 faces), exposed walls at +-0.279 (4).
