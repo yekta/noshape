@@ -767,6 +767,14 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
 - [ ] P2 BOOL-DECLINE "a section OCCT makes as a conic" (bool): 1 calls in 1 seeds; first fuzz seed 7051 step 97 (shell).
 - [ ] P2 BOOL-DECLINE "a degenerate edge off its face" (bool): 1 calls in 1 seeds; first fuzz seed 7039 step 85 (fillet).
 - Seen again in the batch (rows closed or P3 for their first seed only): sheets that meet 118, a non-manifold result 91 (30 seeds), a piece's point on another solid's face 31, no clean ray 25, an edge on another argument's free-form face 24, and 21 more; logs /root/bool-scratch/nf/cli/batch-g1130.{sum,all}.
+## bool, 2026-11-30 (asm-hand-drill-pinslot P0, qa's bisect)
+
+- [ ] P2 **BOOL-SPLIT-THREAD-END-INVALID (bool)** (asm-hand-drill-pinslot's studio 7ed710, Split 1 by a plane at the
+  chuck's thread end, the thread running 0.287 mm3 past it): the kept piece fails OCCT's shape check at the thread's
+  crest cylinder (helix edges, a 3.14 mm arc on the plane), though the part before the Split is valid. Since 969c9278b1
+  the Split no longer merges such a piece with its end face (merging let Chamfer 1 leave a sliver and 10 mates lose
+  their connectors); the piece itself is still invalid. T1 features_b::a_split_at_a_threaded_rods_end_keeps_its_cut_apart_from_an_invalid_piece builds
+  the same case from a synthetic threaded rod.
 
 ## bool, 2026-11-28 (qa's 11-28 models run: first differences in the Boolean)
 
