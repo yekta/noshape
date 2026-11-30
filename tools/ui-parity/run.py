@@ -649,6 +649,10 @@ def normalize_live(state):
     for dlg in [(state or {}).get("dialog")] + list((state or {}).get("dialogs") or []):
         if isinstance(dlg, dict) and isinstance(dlg.get("fields"), list):
             dlg["fields"] = [f for f in dlg["fields"] if not (isinstance(f, dict) and f.get("label") in ("Simulation connection", "Faces to connect"))]
+    # So is a mate row tooltip's last row (asm26-hinge-limits-ok s28: "Revolute 1 (Hidden) Revolute Offset Limits Simulation connection").
+    tip = (state or {}).get("tooltip")
+    if isinstance(tip, str) and re.search(r"\s+Simulation connection$", tip):
+        state["tooltip"] = re.sub(r"\s+Simulation connection$", "", tip)
     # Ctrl+Space's card: an empty one (its div stays in the page) is none (live 2414).
     doc = (state or {}).get("document")
     if isinstance(doc, dict) and isinstance(doc.get("switcher"), dict) and not doc["switcher"].get("items"):

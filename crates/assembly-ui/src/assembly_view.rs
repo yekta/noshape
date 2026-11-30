@@ -5533,10 +5533,8 @@ impl AssemblyView {
         if m.hidden || !self.show_mates {
             head.push_str(" (Hidden)");
         }
-        // Then the dialog's rows by their labels: the type, its checkboxes
-        // (live: "Revolute" / "Offset" / "Limits", "Tangent propagation";
-        // behaviours 8733, E9; Simulation is left out), a set offset or limit
-        // with its values.
+        // Then the dialog's rows by their labels: the type, its checkboxes (live: "Revolute" / "Offset" / "Limits",
+        // "Tangent propagation"; behaviours 8733, E9; Simulation is left out), a set offset with its values.
         let t = m.mate_type;
         let mut lines = vec![head, t.name().to_string()];
         if t == MateType::Tangent {
@@ -5555,16 +5553,9 @@ impl AssemblyView {
         if ox || oy || oz || orot {
             lines.push(if offs.is_empty() { "Offset".into() } else { format!("Offset: {}", offs.join(", ")) });
         }
-        if m.limits.is_empty() && !noshape_model::assembly::eval::limit_keys(t).is_empty() {
+        // A set limit's values sit in the flyout's boxes, which live's recorder doesn't read (asm26-hinge-limits-ok s28).
+        if !m.limits.is_empty() || !noshape_model::assembly::eval::limit_keys(t).is_empty() {
             lines.push("Limits".into());
-        }
-        if !m.limits.is_empty() {
-            // Live (audit 1943 (3)): "Limits", then each set limit's value on
-            // its own row (the card draws the Z-min / Z-max icon before it).
-            lines.push("Limits".into());
-            for (_, l) in &m.limits {
-                lines.extend([&l.min, &l.max].into_iter().flatten().map(|e| e.text.clone()));
-            }
         }
         lines.join("\n")
     }

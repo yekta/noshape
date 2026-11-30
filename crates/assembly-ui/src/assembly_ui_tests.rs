@@ -5624,3 +5624,68 @@ fn a_groups_row_menu_is_lives(cx: &mut TestAppContext) {
         assert!(menu.windows(2).any(|w| w == ["Unsuppress", "Edit dynamic suppression ▸"]), "set: {menu:?}");
     });
 }
+
+/// Live asm26-replicate-timed s14 / asm26-hinge-limits-ok s28: a healthy pattern row's tooltip is its name; a Revolute
+/// with limits set lists "Limits" without their values (they sit in the flyout's boxes).
+#[gpui::test]
+fn a_pattern_rows_tooltip_is_its_name_a_limited_mates_leaves_out_the_values(cx: &mut TestAppContext) {
+    let (window, _view) = pattern_assembly(cx, "pattern-row-tip");
+    draw(cx, window);
+    crate::ui_script::clear_tooltip();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let b = vcx.debug_bounds("pattern-row Linear pattern 1").expect("Linear pattern 1's row");
+    vcx.simulate_mouse_move(b.center(), None, gpui_kit::Modifiers::default());
+    cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+    draw(cx, window);
+    assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Linear pattern 1"));
+
+    let path = two_parts_document(cx, "revolute-limits-tip", |ctx| {
+        let face = |ctx: &mut Ctx, i: &str, q: Value| {
+            let mut q = q;
+            q["instance"] = json!(i);
+            call(ctx, "assembly_entities", q)["faces"][0]["id"].clone()
+        };
+        let pin = face(ctx, "Part 2 <1>", json!({ "kind": "faces", "surface": "cylinder" }));
+        let top = face(ctx, "Part 1 <1>", json!({ "kind": "faces", "normal": [0, 0, 1] }));
+        call(ctx, "assembly_mate", json!({ "type": "revolute", "a": { "instance": "Part 2 <1>", "entity": pin }, "b": { "instance": "Part 1 <1>", "entity": top } }));
+        call(ctx, "assembly_mate", json!({ "mate": "Revolute 1", "limits": { "rz": { "min": "-45 deg", "max": "90 deg" } } }));
+    });
+    let (_window, view) = open_assembly(cx, &path);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let m = v.assembly(cx).unwrap().mates[0].clone();
+        assert!(!m.limits.is_empty(), "limits set");
+        assert_eq!(v.mate_tooltip(&m), "Revolute 1 (Hidden)\nRevolute\nOffset\nLimits");
+    });
+}
+
+/// Live asm26-broken-suppress s36: with its part's Extrude suppressed in the Part Studio, the instance's row reads
+/// "error" (red in the list) as its Fastened's.
+#[gpui::test]
+fn an_instance_whose_part_is_gone_reads_in_error(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "instance-part-gone", |ctx| {
+        let tab = json!("Part Studio 1");
+        let sk = call(ctx, "sketch_create", json!({ "tab": tab, "plane": "plane:top" }))["sketch"].clone();
+        let d = call(ctx, "sketch_draw", json!({ "tab": tab, "sketch": sk, "shapes": [{ "tool": "circle", "points": [[120, 10], [125, 10]] }] }));
+        let regions: Vec<Value> = d["regions"].as_array().unwrap().iter().map(|r| r["id"].clone()).collect();
+        call(ctx, "feature_add", json!({ "tab": tab, "type": "extrude", "params": { "entities": regions, "depth": "10 mm", "operationType": "NEW" } }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 3" }));
+        let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        let (a, b) = (top(ctx, "Part 3 <1>"), top(ctx, "Part 1 <1>"));
+        call(ctx, "assembly_mate", json!({ "type": "fastened", "a": { "instance": "Part 3 <1>", "entity": a }, "b": { "instance": "Part 1 <1>", "entity": b } }));
+        call(ctx, "feature_suppress", json!({ "tab": tab, "features": ["Extrude 2"], "suppressed": true }));
+    });
+    let (_window, view) = open_assembly(cx, &path);
+    for _ in 0..600 {
+        if cx.update(|cx| !view.read(cx).result.mates.is_empty()) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        cx.run_until_parked();
+    }
+    let state = cx.update(|cx| view.read(cx).ui_state(cx));
+    let rows = state["features"]["rows"].as_array().unwrap();
+    let st = |n: &str| rows.iter().find(|r| r["name"] == n).map(|r| r["state"].clone());
+    assert_eq!((st("Part 3 <1>"), st("Part 1 <1>"), st("Fastened 1")), (Some(json!("error")), Some(json!("ok")), Some(json!("error"))), "{}", state["features"]);
+}

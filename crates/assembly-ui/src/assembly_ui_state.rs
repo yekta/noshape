@@ -190,7 +190,9 @@ impl AssemblyView {
                 || self.mc_picks().iter().any(|c| c.instance == i.id);
             // (Dynamically suppressed too: the evaluation's node, live asm-menu-add-expression.)
             let suppressed = i.suppressed || self.result.node(&[i.id]).is_some_and(|n| n.suppressed);
-            rows.push(row(&i.name, if suppressed { "suppressed" } else { "ok" }, selected, false, related.contains(&i.id), i.hidden));
+            // (Red when its part no longer resolves, as the list draws it: live asm26-broken-suppress s36.)
+            let failing = self.result.node(&[i.id]).is_some_and(|n| n.error.is_some());
+            rows.push(row(&i.name, if suppressed { "suppressed" } else if failing { "error" } else { "ok" }, selected, false, related.contains(&i.id), i.hidden));
             if let Some(n) = self.result.node(&[i.id]) {
                 self.nested_state_rows(n, &mut rows, cx);
             }

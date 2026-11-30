@@ -1252,8 +1252,9 @@ impl AssemblyView {
             )
             .child(pattern_icon(icon, error.is_some() && !suppressed, cx))
             .child(crate::assembly_view::suppressed_text(div().flex_1().truncate(), suppressed).child(crate::ui::user_text(pat.name.clone())))
-            // Live: "Replicate 1 has error: A target scope must be selected." (mistake-asm-replicate-features-nothing s9).
-            .when_some(error.map(|e| format!("{} has error: {e}", pat.name)), crate::assembly_flyout::with_row_tip)
+            // Live: "Replicate 1 has error: A target scope must be selected." (mistake-asm-replicate-features-nothing s9);
+            // a healthy row its name (asm26-replicate-timed s14).
+            .map(|d| crate::assembly_flyout::with_row_tip(d, error.map_or_else(|| pat.name.clone(), |e| format!("{} has error: {e}", pat.name))))
             .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                 let new = if *h { Some(id) } else { None };
                 if this.list_hover_mate != new {
