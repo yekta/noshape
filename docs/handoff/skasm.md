@@ -4,13 +4,17 @@ Updated 2026-11-30 14:04 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
-- 11-30 21:0x (read first). land32 = fb4e26dd's stack + dd9348509b slot drag (sk38-slot-line-end-drag s48: coincident
-  class of dragged points counts as dragged; drag first tried with analysis.redundant non-dimension constraints unheld,
-  kept if they hold; T1 onshape_ux a_slot_follows_its_centre_line_end_dragged_whole) + 0c9bb1e0a4 P1 flaky Windows
-  sketch_box a_click_on_a_used_corner_spline_selects_it (Pointer::click_with: press+release in one update, then settle;
-  the 3 sketch_box press helpers use it). Mac: sketch 206/0 + 47/0, scene 313/0, ps-ui 865/0. Lead not told yet.
-- NOT COMMITTED, saved as /root/skasm-scratch/sk39-wip.patch (git apply it after land32 queues; then Mac scene lib +
-  ps-ui lib, scripts skasm-scratch/bin/skall4.sh / skps.sh, ps-ui lib takes ~55 min on the Mac):
+- 11-30 21:41 (read first). QUEUED land32 aae56016 (35 commits = 10900234's 29 + fb4e26dd angle fixes + handoffs +
+  dd9348509b slot drag (sk38-slot-line-end-drag s48: coincident class of dragged points counts as dragged; drag first
+  tried with analysis.redundant non-dimension constraints unheld, kept if they hold; T1 onshape_ux
+  a_slot_follows_its_centre_line_end_dragged_whole) + 0c9bb1e0a4 P1 flaky Windows sketch_box
+  a_click_on_a_used_corner_spline_selects_it (Pointer::click_with: press+release in one update, then settle; the 3
+  sketch_box press helpers use it)). Mac before land: sketch 206/0 + 47/0, scene 313/0, ps-ui 865/0 (flaky test ok).
+  Lead not told yet: report when it lands or fails.
+- UNCOMMITTED in worktree (git apply'd /root/skasm-scratch/sk39-wip.patch + the display-state fix below). Mac run
+  task scps (log /root/tmp/skasm/scps.log, SCPSDONE; script skasm-scratch/bin/skscps.sh): scene 313/0 green, ps-ui
+  lib was at 480/876, 0 failed. Then run assembly-ui --lib display_states on the Mac, commit (sk39 fixes, display state),
+  touch -c, land33.
   (a) sketch_mode.rs selection_readout: an ellipse reads "Min radius" = the smaller radius (live sk38-ellipse-rim-
   dim-then-drag s29 "Min radius 7.159"); T1 in selection_readout_matches_the_live_status_line.
   (b) polygon side count: round(base + 10 (d - r) / r), a side per tenth of the 2nd click's radius (was floor per 10 px;
@@ -18,6 +22,16 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   polygon_sides_typed_and_midpoint_line + polygon_side_count_follows_the_radial_distance updated, sk39 case added.
   (c) part_studio/mod.rs accept_edit: ✓ with the Transform tool on keeps no selection (live: leaving Transform always
   deselects, 12 cases: Esc, ✓, empty click; sk39-transform-free-rect s41, -dimensioned-* s71/74).
+- qa uipver2-1129 (TICKETS 38ce0d42d9): ASM-DISPLAY-STATE-CREATE REOPENED (s5 focus stayed on the name field): Enter did
+  let go (T1), but ui_state reported ds_name as focus whenever the panel was open. UNCOMMITTED fix: ui.ds_name_let_go
+  (set by Enter's save, cleared by toggle_display_states and a press on the box), ui_state filters on it; T1
+  display_states_enter_saves_the_typed_name now checks state focus. Run: assembly-ui --lib display_states (Mac).
+  ASM-DRAG-REVOLUTE-ANGLE NOT FIXED (s1 0.915 vs live 0.774): live rev-drag-1127 (REQUESTS ~7090, 14 usable takes;
+  fits in /root/skasm-scratch/revfit.py, revfit2.py, run with python3 -I): the general linear plane-hit model (any 2x2 map
+  screen -> plane, angle about the axis) is best at 1.59 deg rms with a pattern (small drags under, r150 over: live
+  saturates sooner); nearest point on the projected circle 3.6 deg rms. Neither is live's rule; next: perspective
+  (take files' camera) or ask live for the press point's 3-D position and the axis. SKT-INFER-STORED PARTLY (conic
+  matches; the other takes not rerun: wait for qa). ASM-PART-STUDIO-IN-CONTEXT-ORIGIN VERIFIED.
 - Replays (vibex9 uipr2.sh; ours copied to /root/tmp/skasm/b38o, ob39; skasm-scratch/bin/lvo.py NAME STEP keys [ourdir]):
   sk38 2/13 (602/746) before the fixes; sk39 1/14 (629/789). Open:
   PATTERN EDIT LATER (sk38 linear/circular-count-edit-later, linear-spacing-edit-later s43): live keeps a finished
