@@ -7049,7 +7049,9 @@ impl SketchEditor {
         let mut shown = self.selection.iter().copied().chain(self.picks.iter().map(|p| p.0)).filter(|id| counted(*id)).peekable();
         // (A selected text, its box lines, is one solid entity: live text23-hover-select s24, nothing shown.)
         let text_line = |id: EntityId| !is_point(sk, id) && data.text_of_entity(id).is_some();
-        shown.peek().is_some() && shown.all(|id| centre(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.construction && !text_line(id)))
+        // (A model edge a tool picked is construction reference geometry in our model, solid in live's:
+        // sk36-use-edge-dim-line-then-resize s24, Dimension shown.)
+        shown.peek().is_some() && shown.all(|id| centre(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.construction && !e.reference_only && !text_line(id)))
     }
 
     /// Apply a constraint tool to the current selection if it fits; a selection that more picks could complete
@@ -11846,6 +11848,12 @@ mod tests {
             sel.selection = vec![corner, model];
             assert!(!sel.construction_shown(&d), "{model:?}");
         }
+        // A model edge alone, picked by Dimension as reference geometry, none either (live sk36-use-edge-dim-line-then-resize s24).
+        d.sketch.set_construction(edge, true).unwrap();
+        d.sketch.set_reference_only(edge, true).unwrap();
+        let (mut sel, _) = editor(Tool::Dimension);
+        sel.picks = vec![(edge, v(0.0, 0.0))];
+        assert!(!sel.construction_shown(&d));
         // A selected text (its construction box lines) is one solid entity (live text23-hover-select s24: nothing shown).
         let (mut ed, mut d) = editor(Tool::Text);
         click(&mut ed, &mut d, v(0.01, 0.01));

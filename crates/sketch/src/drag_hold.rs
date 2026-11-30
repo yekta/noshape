@@ -114,6 +114,19 @@ impl Sketch {
         false
     }
 
+    /// The points of the mirrored geometry on the side of each Symmetric pair that has none of `dragged`.
+    fn mirror_copies(&self, dragged: &[EntityId]) -> HashSet<EntityId> {
+        let ends = |e: EntityId| self.entity(e).map(|x| x.point_refs()).unwrap_or_default().into_iter().chain([e]).collect::<Vec<_>>();
+        let mut out = HashSet::new();
+        for c in self.constraints().filter(|c| c.driving) {
+            let ConstraintKind::Symmetric { a, b, .. } = c.kind else { continue };
+            let (ea, eb) = (ends(a), ends(b));
+            let side = if eb.iter().any(|e| dragged.contains(e)) { ea } else { eb };
+            out.extend(side.into_iter().filter(|e| !dragged.contains(e)));
+        }
+        out
+    }
+
     /// With nothing dimensioned to hold: the points of Horizontal / Vertical
     /// lines away from the dragged geometry, held in their level (live drag
     /// probes 9 g4: an undimensioned slot's top dragged, its Horizontal
@@ -161,7 +174,16 @@ impl Sketch {
                 out.extend(e.point_refs().into_iter().map(|p| (p, k)));
             }
         }
+        // A mirror's axis stays where it is while its sides move (live sk36-mirror-rect-then-drag s57).
+        for c in self.constraints().filter(|c| c.driving) {
+            let ConstraintKind::Symmetric { a, b, axis } = c.kind else { continue };
+            let ends = self.entity(axis).map(|e| e.point_refs()).unwrap_or_default();
+            if (units.contains_key(&a) || units.contains_key(&b)) && !ids.contains(&axis) && !ends.iter().any(|p| ids.contains(p)) {
+                out.extend(ends.into_iter().flat_map(|p| [(p, 0), (p, 1)]));
+            }
+        }
         out.sort();
+        out.dedup();
         if out.is_empty() {
             return out;
         }
@@ -171,8 +193,11 @@ impl Sketch {
             DragHandle::Point(id) => self.point(id),
             DragHandle::Entity { grab, .. } => Some(grab),
         });
+        // (Not a mirror's copy, which follows its source: live sk36-mirror-rect-then-drag s57, the source rectangle's far
+        // corner stays.)
+        let copies = self.mirror_copies(&ids);
         let far = from.and_then(|f| {
-            units.keys().filter_map(|u| self.entity(*u)).flat_map(|e| e.point_refs()).filter(|p| !ids.contains(p)).filter_map(|p| self.point(p).map(|q| (p, (q - f).length()))).max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(&a.0)))
+            units.keys().filter_map(|u| self.entity(*u)).flat_map(|e| e.point_refs()).filter(|p| !ids.contains(p) && !copies.contains(p)).filter_map(|p| self.point(p).map(|q| (p, (q - f).length()))).max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(&a.0)))
         });
         if let Some((p, _)) = far {
             out.extend([(p, 0), (p, 1)]);

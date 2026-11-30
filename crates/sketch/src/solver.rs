@@ -17,7 +17,7 @@
 use crate::constraints::ConstraintKind;
 use crate::dof::{analyze_component, SparseRow};
 use crate::entities::{EntityKind, Geometry};
-use crate::equations::{Builder, Eq, Lookup};
+use crate::equations::{Builder, Eq, EqKind, Lookup};
 use crate::ids::{ConstraintId, EntityId};
 use crate::linalg::EnvelopeSolver;
 use crate::sketch::Sketch;
@@ -443,6 +443,10 @@ impl System {
                 }
             }
         }
+        // A mirror's line and its ends each reflect the same points (live MIRROR on both), and neighbouring lines share
+        // an end: one copy of each reflection, not redundant rows the drag's step can't converge with
+        // (sk36-mirror-rect-then-drag s54, s57).
+        let mut reflections: HashSet<(bool, SmallVec<[u32; 8]>)> = HashSet::new();
         for c in sk.constraints() {
             if !c.driving || excluded.contains(&c.id) || aliased.contains(&c.id) {
                 continue;
@@ -450,6 +454,16 @@ impl System {
             let lk = Lk { p: &sys.p, cid: Some(c.id), uf: &sys.uf, on_curve: &on_curve };
             let before = sys.eqs.len();
             let res = Builder { sk, lk: &lk, out: &mut sys.eqs }.constraint(c);
+            let reflection = |e: &Eq| match e.kind {
+                EqKind::SymMid => Some((false, e.inputs.clone())),
+                EqKind::SymPerp => Some((true, e.inputs.clone())),
+                _ => None,
+            };
+            if res.is_ok() {
+                let mut rows = sys.eqs.split_off(before);
+                rows.retain(|e| reflection(e).is_none_or(|k| reflections.insert(k)));
+                sys.eqs.extend(rows);
+            }
             match res {
                 Ok(()) => {
                     for _ in before..sys.eqs.len() {
@@ -2262,6 +2276,16 @@ impl Sketch {
             *self = start;
             return SolveReport { drag_solved: false, ..report };
         }
+        // (Only nearer the pointer than the drag got: a point on a circle stays on its radius.)
+        if let [(DragHandle::Point(p), t)] = handles
+            && report.drag_solved
+            && let Some(at) = self.point(*p).filter(|_| !self.targets_met(&targets))
+            && let Some((s, r)) = Self::follow_one_axis(&start, handles, &opts)
+            && s.point(*p).is_some_and(|q| (q - *t).length() + 1e-6 < (at - *t).length())
+        {
+            *self = s;
+            return r;
+        }
         if report.drag_solved {
             if let Some((kept, r)) = self.far_ends_kept(&start, handles, &opts, &targets) {
                 *self = kept;
@@ -2335,25 +2359,29 @@ impl Sketch {
         if let Some(r) = best {
             return r;
         }
-        // A point whose constraints hold it on one axis follows the pointer along the other (live
-        // skdim18-drag-defined-vs-free: a rectangle on the origin with its width 30, its corner dragged to (40, 30),
-        // the height follows to 30).
-        if let [(DragHandle::Point(p), t)] = handles {
-            let plain = SolveOptions { analyze: false, max_iterations: 8, unheld: opts.unheld.clone(), ..SolveOptions::default() };
-            let follow = [(0u8, t.x), (1, t.y)].into_iter().filter_map(|(comp, value)| {
-                let mut s = start.clone();
-                let target = [DragTarget::Coord { point: *p, comp, value }];
-                let r = run(&mut s, &plain, &target);
-                let at = s.point(*p)?;
-                (r.drag_solved && s.targets_met(&target) && s.collapsed_lines(&start).is_empty()).then_some((s, r, (at - *t).length()))
-            });
-            if let Some((s, r, _)) = follow.min_by(|a, b| a.2.total_cmp(&b.2)) {
-                *self = s;
-                return r;
-            }
+        if let Some((s, r)) = Self::follow_one_axis(&start, handles, &opts) {
+            *self = s;
+            return r;
         }
         *self = start;
         report
+    }
+
+    /// A point whose constraints hold it on one axis follows the pointer along the other (live
+    /// skdim18-drag-defined-vs-free: a rectangle on the origin with its width 30, its corner dragged to (40, 30), the
+    /// height follows to 30; sk36-split-rect-bottom-then-drag s79: a split bottom's point dragged down slides under the
+    /// pointer). From `start`, the nearer to the pointer of the two.
+    fn follow_one_axis(start: &Sketch, handles: &[(DragHandle, DVec2)], opts: &SolveOptions) -> Option<(Sketch, SolveReport)> {
+        let [(DragHandle::Point(p), t)] = handles else { return None };
+        let plain = SolveOptions { analyze: false, max_iterations: 8, unheld: opts.unheld.clone(), ..SolveOptions::default() };
+        let follow = [(0u8, t.x), (1, t.y)].into_iter().filter_map(|(comp, value)| {
+            let mut s = start.clone();
+            let target = [DragTarget::Coord { point: *p, comp, value }];
+            let r = run(&mut s, &plain, &target);
+            let at = s.point(*p)?;
+            (r.drag_solved && s.targets_met(&target) && s.collapsed_lines(start).is_empty()).then_some((s, r, (at - *t).length()))
+        });
+        follow.min_by(|a, b| a.2.total_cmp(&b.2)).map(|(s, r, _)| (s, r))
     }
 
     /// A point drag as live places the curve it belongs to (live2 sketch-drags 11-17), as more handles: an arc's end

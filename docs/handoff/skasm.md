@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-11-30 13:03 UTC. Read docs/DECISIONS.md
+Updated 2026-11-30 14:04 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -13,8 +13,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
 - 11-30 08:45 RE-LAND FIRST: at 07:27 the land queue FAILED all my queued chains (land22-29: c72dc516, 2e27f189,
   3e55a282, 07bb994a, e5cc8634, 8a0daed5, 0cc9cd32, 329a7181, 20c4c90c) on a rebase conflict in crates/app/src/ui_script.rs
-  with psui 9fe4f65b; psui requeued its chain as 40d9e3689f. Once 40d9e3689f is on main (git merge-base --is-ancestor
-  40d9e3689f origin/main): git rebase origin/main; the one conflict (~l.789, pointer moves before a click): keep psui's
+  with psui 9fe4f65b; psui's chain is now 61373759 (queued 14:02; 40d9e368 and 07148c87 are dead). Once 61373759's
+  work is on main (git log origin/main | grep psui, or merge-base --is-ancestor 61373759 origin/main): git rebase origin/main; the one conflict (~l.789, pointer moves before a click): keep psui's
   `let moves = if target.get("menu").is_some() && live_jump() { 1 } else { 3 };` (psui's menu comment; mine was 3 for all,
   dropping the 8 for sketch points); touch -c, then land.sh once for everything (my branch was rebased on af2b7b92 at 08:00).
 - 11-30 09:2x COMMITTED, not queued (go with the re-land above; all T1s green on vibex8: ps-ui 602/0, scene 311/0,
@@ -64,8 +64,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   1 px click offset (DECISIONS 11-26) surviving a first-dimension scale (live's y lands whole: 10.0508*40/40.2033 =
   10); run.py click_placed_points only forgives free-vs-free. offset-rect-then-width-edit s42 = live read before its
   solve returned (right one step later).
-  Open: linear-pattern-rect-then-dim s26: ours "Min dist 4.957" (a point picked: top-right corner ~8 px from the
-  (15,7.5) click? pick_impl prefers points within radius) vs live "Perp lines angle"; trim-dimensioned-line s53
+  linear-pattern-rect-then-dim s27 = mostly the 1 px offset: ours picks the top-right corner 8.26 px along the right
+  edge (live's is 9.26 px; feel doc row 38: point at 8, line at 9), so "Min dist" vs live's "Perp lines angle". Rule
+  gap, one sample: eval.rs pick_impl takes any point within 10 px over a line 0.5 px off; live keeps the line at 9.26.
+- 11-30 14:04 s3637c (17 differing takes, vibex9, ours in /root/tmp/skasm/o3637c; OD=o3637c sd.py): 9/17 match.
+  Left: split/trim/construction s29/s36 = 1 px offset; offset-rect s42 = live's early read; linear-pattern s27 (above);
+  split-rect-bottom-then-drag s79 and use-edge-dim-line-then-resize s25: fixed (below).
+  14:43 COMMITTED (one commit on top of 87dfd4a44e, replaces WIP 88bd0f900c): (1) mirror drag: System::build drops
+  each duplicate SymMid/SymPerp row (neighbouring mirrored lines share an end; all-or-nothing per constraint left
+  duplicates, rank-deficient, the dragged point pulled back); drag_levels: far point not a mirror copy, axis held.
+  (2) split-rect s79: a held solve that converges short of a single point's pointer (it set the point ON the
+  target, then pulled it back along rotated parallels: x 12.5) now takes follow_one_axis (from start, x or y only)
+  when that lands nearer the pointer. (3) used-edge s24: construction_shown counts a tool-picked model edge
+  (construction + reference_only) as solid. T1s: tools.rs a_mirrored_rectangles..., a_split_rectangle...,
+  sketch_mode a_picked_circle_centre_shows_construction. Mac: sketch all green, scene 313/0, ps-ui lib 602/0.
+  Replay s3637d (vibex9) queued: first try had '~' quoted (must be /home/ngyekta/tmp/skasm/sk3637): rerun.
+  psui watch for 61373759 running (bg until-loop, 14:28).
+  Open: trim-dimensioned-line s53
   after Trim live has 2 points + 2 COINCIDENT (ours 1 COINCIDENT): re-check after the midpoint fix; replay s3637 again
   after commit.
 - NEXT: replay batches 33-35 (33 now on main 781893ec90; 34-36 queued as cfff62aa: once on main use main's takes,

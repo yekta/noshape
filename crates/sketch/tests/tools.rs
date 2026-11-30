@@ -396,6 +396,46 @@ fn mirror_copies_an_end_on_the_axis_too() {
     assert!((sk.point(cs).unwrap() - sk.point(s).unwrap()).length() < 1e-6, "{:?}", sk.point(cs));
 }
 
+/// Live sk36-mirror-rect-then-drag s54-s57: a mirrored rectangle's corner dragged moves, its opposite corner stays,
+/// the copy follows.
+#[test]
+fn a_mirrored_rectangles_corner_drags_and_the_copy_follows() {
+    let mut sk = Sketch::new();
+    let axis = sk.add_line(v(0.0, -10.0), v(0.0, 35.0));
+    sk.add_constraint(ConstraintKind::Vertical { a: axis, b: None }).unwrap();
+    let r = sk.corner_rectangle(v(5.0, 5.0), v(20.0, 20.0));
+    sk.mirror(&r.curves, axis).unwrap();
+    assert!(sk.solve().is_solved());
+    let rep = sk.drag(&[(DragHandle::Point(r.points[2]), v(25.0, 28.0))]);
+    assert!(rep.drag_solved, "{rep:?}");
+    let (corner, opposite) = (sk.point(r.points[2]).unwrap(), sk.point(r.points[0]).unwrap());
+    assert!((corner - v(25.0, 28.0)).length() < 1e-6, "{corner:?}");
+    assert!((opposite - v(5.0, 5.0)).length() < 1e-6, "{opposite:?}");
+    let copies: Vec<DVec2> = sk.entities().filter_map(|e| match e.geometry { Geometry::Point { pos } if pos.x < 0.0 => Some(pos), _ => None }).collect();
+    assert!(copies.iter().any(|q| (*q - v(-25.0, 28.0)).length() < 1e-6), "{copies:?}");
+}
+
+/// Live sk36-split-rect-bottom-then-drag s79: a rectangle's bottom split, its split point dragged straight down stays
+/// on the bottom under the pointer; the rectangle doesn't move.
+#[test]
+fn a_split_rectangle_bottoms_point_dragged_down_slides_under_the_pointer() {
+    let mut sk = Sketch::new();
+    let r = sk.corner_rectangle(v(0.0, 0.0), v(30.0, 20.0));
+    sk.add_constraint(ConstraintKind::Fix { entity: r.points[0] }).unwrap();
+    sk.add_constraint(ConstraintKind::Length { curve: r.curves[3], value: 20.0 }).unwrap();
+    sk.add_constraint(ConstraintKind::Length { curve: r.curves[0], value: 30.0 }).unwrap();
+    assert!(sk.solve().is_solved());
+    let p = sk.split(r.curves[0], v(10.19, 0.0)).unwrap().created[0];
+    assert!(sk.solve().is_solved());
+    sk.drag(&[(DragHandle::Point(p), v(10.0, -5.0))]);
+    let at = sk.point(p).unwrap();
+    assert!((at - v(10.0, 0.0)).length() < 1e-6, "{at:?}");
+    for (q, want) in r.points.iter().zip([v(0.0, 0.0), v(30.0, 0.0), v(30.0, 20.0), v(0.0, 20.0)]) {
+        let got = sk.point(*q).unwrap();
+        assert!((got - want).length() < 1e-6, "{got:?} {want:?}");
+    }
+}
+
 /// Live's mirrored spline (live/feel/mirror.json, 17-18): one mirror constraint for the curve and one for each end;
 /// its inner fit points and handles held through the curve's. Moving a source fit point moves the copy's.
 #[test]
