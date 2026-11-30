@@ -1,25 +1,15 @@
 # Core modelling (agent "core"): current state
 TOP (11-30 20:4x UTC):
- 0 NOW P1 HAND-DRILL CHAMFER 1 (lead 11-30 20:2x, with bool; ~3 h from 20:20, tell lead if deeper). bool's Split fix
-   f1527fcfe9 (branch bool-splitedge) makes 7ed710 Split 1 live's on every build (rod 20/28/10, valid). Then our
-   Chamfer 1 (0.2 mm EQUAL_OFFSETS, tangentPropagation on; live's 3 edges: 3.14 mm full circle, 0.31 mm line = the
-   cut's edge on the merged end face at the thread flank, 16.29 mm arc of the r4.1 end circle) gives 41/87/48 vs live
-   23/36/15 (live vol 4896.015 -> 4895.745 mm3, +3 faces; ours not flagged on volume), 1355 ms; hand-drill 43/67.
-   Task: fix Chamfer 1 to live's, commit STACKED ON f1527fcfe9, send sha to bool (bool gates + lands both).
-   T1: extend features_b a_split_at_a_threaded_rods_end_merges_its_cut_with_the_end_face's rod with the chamfer.
-   Worktree core-ch1 (detached f1527fcfe9) + TMPPROBE in detail.rs chamfer_in (never commit): NOSHAPE_PROBE_CH=1
-   prints "PCH <feat> edges [...]" (edge idx:curve:length after propagation, stops, faces) and "PCH path N faces"
-   at each fallback `continue` (8 paths) + "occt faces/valid". Build .chb.sh (ui-bench ops bin -> vibex9
-   ~/tmp/core/ch/ops, built 20:41). Run: ssh vibex9 bash ~/tmp/core/ch/pmc.sh ~/tmp/core/ch/ops asm-hand-drill-pinslot
-   7ed7104da82ac9056bc61af1 <tag> NOSHAPE_PROBE_CH=1 (out vibex9 ~/tmp/core/ch/mods/pm-<tag>.txt; first run p1
-   p1 20:45 RESULT: edges after propagation = live's 3 exactly (52 Circle 3.1424 mm, 62 Line 0.3113 mm, 64 Circle
-   16.2860 mm; stops false). OCCT chamfer_checked FAILS; path 5 = fallback blend_section::section_blend (after the
-   OCCT error) builds it: 41 faces. NEXT: why OCCT fails (line meets thread flank) and/or make section_blend's result
-   live's (+3 faces: likely its faces split per section / not merged); T1 on the features_b rod.
-   Earlier hand-drill debug/release: NOT a 60 s FS limit (all custom features 28 ms-2.9 s, 0 timeouts); it was Split 1
-   (assembly's fresh regen vs parity's steps) on a knife edge, now bool's fix. b33 rescore DONE 15/15 756/756.
-   Cleanup when done: worktrees core-hd (probes) + core-ch1; Mac ~/noshape-host/core-keep/hd (+ agents/core-hd
-   target); vibex9 ~/tmp/core/ch, ~/agents/core-ch1.
+ 0 HAND-DRILL CHAMFER 1 -> P2 HANDDRILL-CHAMFER1-THREAD-RUNON (TICKETS; lead 11-30 21:4x: in my queue after bool's
+   Split f1527fcfe9 lands, its own land, not stacked). The hand-drill's 43/67 mates on bool's build are Split 1 crashing
+   (signal 11) in the AssemblyEvaluator's fresh regen of 7ed710 (body Fa5bf10a28aa9.1 missing, Chuck instance lost),
+   sent to bool as P1 21:4x. Chamfer findings + plan are in the ticket. Worktree core-ch1 (detached f1527fcfe9) holds
+   TMPPROBEs (never commit): detail.rs PCH (NOSHAPE_PROBE_CH=1, path N, occt error) + NOSHAPE_PROBE_CH_DUMP=<file>
+   (Chamfer 1's input body), assembly eval.rs PLOST (NOSHAPE_PROBE_DUMP=1), features_b zz_probe_chamfer_on_threaded_rods_end
+   (PE_SETS "a,b;c", PE_BREP=<dump>, PE_FACES=1; run .cht.sh '<sets>' [brep] [1] via rb.sh vibex9). Live per-face
+   data: studios/7ed710….live.jsonl index 23/24 body JrD. Assembly run: vibex9 ~/tmp/core/ch/as7.sh <bin> <tag> [env].
+   Cleanup when done: worktrees core-hd + core-ch1; Mac ~/noshape-host/core-keep/hd (+ agents/core-hd target);
+   vibex9 ~/tmp/core/ch (ch1.brep is parity-derived), ~/agents/core-ch1.
  0b boss-zero-width QUEUED 5719fb89 (orig 72ac6e3248; interaction::sketch_picks_exist + sync_sketch_visibility; T1
    a_sketch_shows_while_its_extrudes_region_is_gone); b33 13/15 748/756 with it. After land: rm vibex9 ~/agents/core-b33.
  1 Manualblend: Split 1 fix + importer LANDED (7338ee7aa7, 492a06754b). Sweep 2 PARKED as P2 MANUALBLEND-SWEEP1-FIT
