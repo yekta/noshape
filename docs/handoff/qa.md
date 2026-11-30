@@ -38,7 +38,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
     step.noshape (no combine: 102 parts + 74 Assembly tabs) is NOT live's import: unused.
   - psui's release timings (09:4x, /root/psui-scratch/b30sc, resp/b30t.log; new `drawn` metric lands in 07148c87): no single
     input over the bar (cov2 hover 178/152, click 83/87, rollback to B6 31; STEP hover 677/718, click 106/118; wheels 9-17):
-    don't file those. psui still sends Loft dialog open/close + rollback back. rbback in gen-spd30 = rel_px [0, 400] (the Loft
+    don't file those. psui's rest (10:0x): Loft open 22/92, close 22/79, rollback up 21/99, back 25/80 (live 560/1800, 60/1420, 690/940, 580/1660): batch 30 single inputs all done, none over the bar; the 02:00 run scores the drags/spins after_ms + earlyvalue/earlyok. rbback in gen-spd30 = rel_px [0, 400] (the Loft
     row is off view after the rollback; psui's rollback_to it failed).
   - Dry run (unit qa-spd30dry, bin/spd30-dry.sh, green 175bc6c4 binary on vibex9, display 512) -> speed/spd30/dry: check every
     step resolves and both finish under the 180 s watchdog; fix targets (Parts list rows shown? feature rows off view?).
