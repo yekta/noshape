@@ -8,7 +8,15 @@ TOP (11-30 09:3x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on
    (a) a spline Use ours runs the other way: live's .start/.end/.n.internal counted from our last point (Sketch 6's
    Intersect: `.end` was 48 mm off); (b) an Intersection landed only by near_one (<= 0.1 mm drift) sets stale_uses, so the
    sketch keeps its solve. Result: Boundary surface 1 OK 3/15/13, 37752.8 mm2 vs live 37775.9 (was ERROR); doc still
-   12/19 from Sweep 2's upstream -1.9 mm2. rm worktree core-bs1 once landed. NOW (lead 10:0x): batch 33 (sketch-solid).
+   12/19 from Sweep 2's upstream -1.9 mm2. rm worktree core-bs1 once landed.
+ 0 NOW batch 33 (lead 10:0x; batch 32 is bool's): worktree core-b33 (origin/main 781893ec90), replay 10/15, 726/756
+   states (vibex9 ~/tmp/core/b33, script core-b33/.b33.sh). Uncommitted fixes there: eval.rs non-manifold guard for
+   Fuse too (crescents Add -> live ERROR); solver.rs first-dimension box includes circle extents (circle-grows);
+   first Length dim of 0 keeps the line's start (zero-width); T1s in kernel_robustness + sketch onshape_ux. Running:
+   core-nm (core-scratch/nm.out, NMALL: corpus A/B full-nm{base,fix}.sum) then core-t2 (t2.out, T2ALL). If green +
+   clean: commit, land, replay b33. Not core (to psui/lead): edit-pick-crescent (click on the Added crescent while
+   editing hits the block's top face), rect-in-rect-unpick-inner (live appends the clicked region to "Faces of Sketch 2").
+   Full notes: core-scratch/b33-state.md.
    Sheet split ORDER (live small piece first?): asked live 11-30 07:2x (REQUESTS sheet-split-piece-order-1130); change
    only with the capture. Probe tools: vibex9 ~/tmp/core/mb (parity-derived, 600; never in the repo).
    bool asked 11-30 09:3x re a04711 Ball 9 fillets: told it 8395a26b6f's merge_planar kept-ends skip is the only core link
