@@ -1,0 +1,6753 @@
+{
+ "what": "live Onshape results of batch 40 (mate dialogs typed and edited later: Fastened, Revolute and Slider offsets, flip and limits; mate connectors picked on faces and edges, located by fastening Part 2 onto them; mated parts dragged): at each shot of each take, every instance transform (rotation rows and translation in mm, assembly coordinates), the mates, the open dialog's fields and visible messages",
+ "recorded": "2026-11-30 13:52–14:23 UTC",
+ "takes": "tests/ui-parity/asm40-*.json (+ live/)",
+ "notes": [
+  "two-blocks: Part 1 0..40 x 0..40 x 0..20 (fixed), Part 2 60..80 x 0..20 x 0..10 (free). pin-block-apart: the block (Part 1, fixed) with a r5 hole at (0,0), its top at z 20; the pin (Part 2) r5 at (60,0), its top at z 30.",
+  "Held drags are shot while the mouse is down and after release."
+ ],
+ "results": {
+  "asm40-fastened-flip-edit-later": {
+   "about": "two-blocks: Fastened with third offset 10, ✓; edit Fastened 1: Opposite direction, ✓; edit again: Opposite direction back, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "flipped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done-flip",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "back",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done-back",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-fastened-offset-drag": {
+   "about": "two-blocks: Fastened with third offset 10, ✓; drag Part 2 by its side: held, released; drag Part 1 (fixed): held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "p2-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "p2-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "p1-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "p1-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-fastened-offset-edit-later": {
+   "about": "two-blocks: Fastened (no offset), ✓; edit Fastened 1: Offset ticked, third offset 15, ✓; edit again: 5, ✓; edit again: Offset unticked, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "edit",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "z15",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        25.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done15",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        25.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "edit2",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        25.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "z5",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        15.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done5",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        15.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "unticked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done-off",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-fastened-offset-xyz": {
+   "about": "two-blocks: Fastened Part 2 top on Part 1 top, Offset ticked; the three offsets 10, 5, 10 typed one at a time, Rotation angle 90, ✓: Part 2 after each",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "offset",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "x10",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -40.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "y5",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -40.0,
+        15.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "z10",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -40.0,
+        15.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "rot90",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        -40.0,
+        35.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        -40.0,
+        35.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-mc-edge": {
+   "about": "two-blocks: Mate connector: hover Part 1 top front edge at (30,0,20) (off its midpoint), click, ✓; Fastened: Part 2 top face, then the Mate connector 1 row, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "hover",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Mate connector 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Origin entity",
+        "query"
+       ],
+       [
+        "Realign",
+        "boolean"
+       ],
+       [
+        "Move",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "edge1",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Mate connector 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Origin entity",
+        "query"
+       ],
+       [
+        "Realign",
+        "boolean"
+       ],
+       [
+        "Move",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done1",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "on-mc",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         1.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        10.0,
+        -10.0,
+        90.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "fastened",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         1.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        10.0,
+        -10.0,
+        90.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-mc-face-offcentre": {
+   "about": "two-blocks: Mate connector on Part 1 top face clicked off centre (30,30,20), ✓; Fastened: Part 2 top face, then the Mate connector 1 row, ✓: where the connector sits (Part 2 lands on it)",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "top",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Mate connector 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Origin entity",
+        "query"
+       ],
+       [
+        "Realign",
+        "boolean"
+       ],
+       [
+        "Move",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done-top",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "on-mc",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "fastened",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-mc-front-face": {
+   "about": "two-blocks: Mate connector on Part 1 front face clicked at (10,0,5), ✓; Fastened: Part 2 top face, then the Mate connector 1 row, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "front",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Mate connector 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Origin entity",
+        "query"
+       ],
+       [
+        "Realign",
+        "boolean"
+       ],
+       [
+        "Move",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done-front",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "on-mc",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "fastened",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-mc-move-offset": {
+   "about": "two-blocks: Mate connector on Part 1 top face, Move ticked: the fields; first number 10, ✓; Fastened: Part 2 top face, then the Mate connector 1 row, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "move",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Mate connector 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Origin entity",
+        "query"
+       ],
+       [
+        "Realign",
+        "boolean"
+       ],
+       [
+        "Move",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "m10",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Mate connector 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Origin entity",
+        "query"
+       ],
+       [
+        "Realign",
+        "boolean"
+       ],
+       [
+        "Move",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "on-mc",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -40.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "fastened",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -40.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-mc-then-fastened": {
+   "about": "two-blocks: Mate connector on Part 1 top front edge at (20,0,20), ✓; Fastened: Part 2 top face, then the Mate connector 1 row: where Part 2 goes, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "mc",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         1.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        10.0,
+        -10.0,
+        90.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         1.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        10.0,
+        -10.0,
+        90.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-pin-revolute-drag": {
+   "about": "pin-block-apart: Revolute: the pin's top edge (65,0,30), the hole's top edge (5,0,20), ✓; drag the pin's top face off its axis: held, released; drag the block: held, released",
+   "start": "pin-block-apart",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        -10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Revolute 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        -10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "pin-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.7818,
+         0.6235,
+         0.0
+        ],
+        [
+         -0.6235,
+         0.7818,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -46.907,
+        37.413,
+        -10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "pin-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.7818,
+         0.6235,
+         0.0
+        ],
+        [
+         -0.6235,
+         0.7818,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -46.907,
+        37.413,
+        -10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "block-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.7818,
+         0.6235,
+         0.0
+        ],
+        [
+         -0.6235,
+         0.7818,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -46.907,
+        37.413,
+        -10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "block-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.7818,
+         0.6235,
+         0.0
+        ],
+        [
+         -0.6235,
+         0.7818,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -46.907,
+        37.413,
+        -10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-pin-slider-drag": {
+   "about": "pin-block-apart: Slider: the pin's top edge (65,0,30), the hole's top edge (5,0,20), ✓; drag the pin's top face up: held, released; sideways: held, released",
+   "start": "pin-block-apart",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        -10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Slider 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        -10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "up-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        3.25
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "up-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        3.25
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "side-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        3.25
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "side-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        3.25
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-revolute-drag-then-limits": {
+   "about": "two-blocks: Revolute with Opposite direction, no limits, ✓; drag Part 2 off its axis corner: held, released; edit Revolute 1: Limits 0 / 30: does it move into range?, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9959,
+         -0.0906,
+         0.0
+        ],
+        [
+         -0.0906,
+         -0.9959,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.807,
+        36.298,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9959,
+         -0.0906,
+         0.0
+        ],
+        [
+         -0.0906,
+         -0.9959,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.807,
+        36.298,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "edit",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9959,
+         -0.0906,
+         0.0
+        ],
+        [
+         -0.0906,
+         -0.9959,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.807,
+        36.298,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Revolute 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "limits",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Revolute 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-revolute-offset-edit-later": {
+   "about": "two-blocks: Revolute Part 2 top on Part 1 top, Opposite direction, Offset ticked: the fields; first offset 10, ✓; edit Revolute 1: 20, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Revolute 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "offset",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Revolute 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "o10",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Revolute 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done10",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "edit",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Revolute 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "o20",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Revolute 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done20",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-slider-drag-then-limits": {
+   "about": "two-blocks: Slider with Opposite direction, no limits, ✓; drag Part 2 up: held, released; edit Slider 1: Limits 0 / 10: does it move into range?, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "up-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        44.955
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "up-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        44.955
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "edit",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        44.955
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Slider 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "limits",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Slider 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm40-slider-offset-edit-later": {
+   "about": "two-blocks: Slider Part 2 top on Part 1 top, Opposite direction, Offset ticked: the fields; first offset 15, ✓; edit Slider 1: 5, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Slider 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "offset",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Slider 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "o15",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -35.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Slider 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done15",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -35.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "edit",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -35.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Slider 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "o5",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -45.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Slider 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done5",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -45.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Slider 1",
+       "type": "SLIDER",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
