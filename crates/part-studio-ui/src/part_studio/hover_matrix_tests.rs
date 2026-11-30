@@ -3482,6 +3482,41 @@ fn combined_hover_in_shell_and_fillet_previews_takes_the_model_before_them(cx: &
     assert!(bad.is_empty(), "hovered in a preview: {bad:?}");
 }
 
+/// Live hover-combined-1125 cells 3 and 5-sk-LN-facesel (P0): an Extrude's picked region hovered changes nothing; in a
+/// sketch a line hovers alike with a model face selected (404 vs 409 px).
+#[gpui::test]
+fn combined_hover_in_extrude_previews_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let mut bad = Vec::new();
+    // 3: the circle's region picked into a new Extrude, then hovered.
+    let m = matrix_studio(cx, "combined-1125-3");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    let p = m.screen(cx, SK_CENTRE);
+    approach(cx, &m, p);
+    m.pointer.click(cx, &m.view, p);
+    wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
+    m.park(cx);
+    let rest = m.crop(cx, p);
+    approach(cx, &m, p);
+    let n = changed(&rest, &m.crop(cx, p));
+    if n > 4 {
+        bad.push(format!("3-extrude-RG-picked: {n} px"));
+    }
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    // 5-sk-LN-facesel: Sketch 2's line, the top face selected or not.
+    m.edit_sketch(cx);
+    let (a, b) = rest_and_lit(cx, &m, None, SK_LINE);
+    let plain = changed(&a, &b);
+    let (a, b) = rest_and_lit(cx, &m, Some(FACE), SK_LINE);
+    let with_face = changed(&a, &b);
+    if plain < 50 || with_face.abs_diff(plain) * 5 > plain {
+        bad.push(format!("5-sk-LN-facesel: {with_face} px against {plain} with nothing selected"));
+    }
+    assert!(bad.is_empty(), "hovered in Extrude's dialog: {bad:?}");
+}
+
 /// Live hover-combined-1125 5-sk-V (P0): in a sketch, its point drawn on a model vertex takes the hover, not the vertex
 /// (live JKI at 240 ms), and clicked it is the sketch point selected, unchanged when hovered again (5-sk-V-sel: 0 px).
 #[gpui::test]

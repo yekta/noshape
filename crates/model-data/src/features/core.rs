@@ -34,6 +34,8 @@ pub fn extrude() -> FeatureType {
     // extrude.fs: the viewer it is made in (the sheet metal flat view has
     // its own Creation type, Add or Remove).
     let mut p = vec![ParamSpec::enum_("domain", "Domain", &[("MODEL", "MODEL"), ("FLAT", "FLAT")]).hints(Hints::ALWAYS_HIDDEN)];
+    // The sketches whose regions were picked from their feature row: reopened, they read "Faces of Sketch N" (live).
+    p.push(hidden(ParamSpec::text(super::solid::GROUPED_SKETCHES_PARAM, "Sketches picked whole", "")));
     p.extend(creation_and_operation(true));
     p.push(
         ParamSpec::enum_("flatOperationType", "Creation type", &[("ADD", "Add"), ("REMOVE", "Remove")])

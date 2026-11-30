@@ -273,6 +273,9 @@ pub struct UiState {
     /// A face's feature and its sketch, lit in the list after a double-click on the face, while the selection
     /// stays as that left it (live 1957 (4): the related highlight stays after a face double-click).
     pub dblclick_related: Option<(HashSet<FeatureId>, Vec<Reference>)>,
+    /// The sketches a reopened feature's fields hold: their regions pickable while it is edited, hidden or not (live
+    /// b33-reg-face-circles-edit-pick-crescent: Sketch 2's crescent clicked off in Extrude 2's dialog).
+    pub edit_sketches: Vec<FeatureId>,
     /// Whether the scene was last built with that double-click's sketch shown.
     pub dblclick_drawn: Vec<FeatureId>,
     /// Last viewport click (double-click detection).
@@ -911,6 +914,7 @@ impl UiState {
             hover_pick: None,
             midpoint_armed: None,
             dblclick_related: None,
+            edit_sketches: Vec::new(),
             dblclick_drawn: Vec::new(),
             glyph_linger_task: None,
             glyph_linger: Vec::new(),
@@ -1464,6 +1468,16 @@ impl PartStudioView {
         let mut out = self.dblclick_sketches();
         out.extend(self.ui.list_hover.filter(|_| self.sketch.is_none()));
         out.retain(|f| self.display.sketches.iter().any(|s| s.hidden && s.feature == *f));
+        out.sort();
+        out.dedup();
+        out
+    }
+
+    /// The sketches whose regions a click can pick: those shown, and a reopened feature's own (live b33 crescent: a
+    /// click on its picked region unpicks it; its look is as before, live edit-body-region).
+    pub(super) fn sketches_pickable_now(&self) -> Vec<FeatureId> {
+        let mut out = self.sketches_shown_for_now();
+        out.extend(self.edit.as_ref().map(|_| self.ui.edit_sketches.clone()).unwrap_or_default());
         out.sort();
         out.dedup();
         out

@@ -342,9 +342,14 @@ fn add_features(ctx: &mut Ctx, features: &Value) -> Result<(), String> {
         let ty = f["type"].as_str().ok_or_else(|| what("no type".into()))?;
         // Named as it is made: a default name stays a default one, as in live's start documents (a paste's next name).
         if ty == "newSketch" {
-            // A default plane by name, else a Plane feature's ("Plane 1").
+            // A default plane by name, a part's face ("face through [20, 15, 10]"), else a Plane feature's ("Plane 1").
             let plane = match f["plane"].as_str().unwrap_or("Top") {
                 p @ ("Top" | "Front" | "Right") => format!("plane:{}", p.to_lowercase()),
+                p if p.starts_with("face through ") => {
+                    let query = entity(ctx, p).map_err(what)?;
+                    let got = call(ctx, "query_entities", query["query"].clone()).map_err(what)?;
+                    got["faces"][0]["id"].as_str().map(str::to_string).ok_or_else(|| what(format!("no face at `{p}`")))?
+                }
                 p => format!("fplane:{}", feature_id(ctx, p).map_err(what)?),
             };
             let mut args = json!({ "plane": plane });

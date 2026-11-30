@@ -241,9 +241,9 @@ pub struct FeatureDialog {
     pub unresolved: Vec<Reference>,
     /// References made by a feature after this one (it was moved above its input).
     pub later: Arc<dyn Fn(&Reference) -> bool + Send + Sync>,
-    /// Number of regions of a sketch (a field holding all of them shows
-    /// one "Faces of Sketch 1" row).
-    pub sketch_region_count: Arc<dyn Fn(FeatureId) -> usize + Send + Sync>,
+    /// The regions a sketch's list row picks (not those inside a hole): a field holding all of them shows one "Faces
+    /// of Sketch 1" row.
+    pub sketch_row_regions: Arc<dyn Fn(FeatureId) -> Vec<Reference> + Send + Sync>,
     /// A sketch's vertices as a point field takes them (all of them picked
     /// show as one "Vertices of Sketch 2" row, live Hole).
     pub sketch_vertices: Arc<dyn Fn(FeatureId) -> Vec<Reference> + Send + Sync>,
@@ -509,7 +509,7 @@ impl FeatureDialog {
             missing: Arc::new(|_| false),
             unresolved: Vec::new(),
             later: Arc::new(|_| false),
-            sketch_region_count: Arc::new(|_| 0),
+            sketch_row_regions: Arc::new(|_| Vec::new()),
             sketch_vertices: Arc::new(|_| Vec::new()),
             grouped_sketches: Default::default(),
             whole_sketches: Default::default(),
@@ -1937,9 +1937,11 @@ impl FeatureDialog {
                 continue;
             }
             if let Reference::SketchRegion { sketch, .. } = r {
-                let all: Vec<usize> = refs.iter().enumerate().filter(|(_, x)| matches!(x, Reference::SketchRegion { sketch: s2, .. } if s2 == sketch)).map(|(i, _)| i).collect();
-                let count = (self.sketch_region_count)(*sketch);
-                if self.whole_sketches.contains(sketch) && all.len() == count {
+                // Regions clicked besides the row's (a hole's inside) keep a chip each: live b33-reg-rect-in-rect-unpick-inner
+                // reads "Faces of Sketch 2", "Face of Sketch 2".
+                let row = (self.sketch_row_regions)(*sketch);
+                let all: Vec<usize> = refs.iter().enumerate().filter(|(_, x)| row.contains(x)).map(|(i, _)| i).collect();
+                if self.whole_sketches.contains(sketch) && !row.is_empty() && all.len() == row.len() && all.contains(&k) {
                     if all[0] == k {
                         rows.push((format!("Faces of {}", (self.labeler)(&Reference::Sketch(*sketch))), all, Reference::Sketch(*sketch)));
                     }

@@ -2281,7 +2281,7 @@ impl PartStudioView {
         });
         // (A shown sketch's region on or in front of that face wins, as without a preview: qa FLOW-REGION-UNDER-FACE-PICK,
         // the rim's region clicked after the opening's.)
-        let region = self.opts.show_sketches.then(|| nearest_region_hit(&self.display, o, d)).flatten().filter(|(t, _)| nearest.is_none_or(|(n, _)| *t <= n + 5e-5));
+        let region = self.opts.show_sketches.then(|| nearest_region_hit(&self.display, &self.sketches_pickable_now(), o, d)).flatten().filter(|(t, _)| nearest.is_none_or(|(n, _)| *t <= n + 5e-5));
         let (reference, kind) = match region {
             Some((_, r)) => (r, PickKind::SketchRegion),
             None => (nearest.map(|(_, r)| r.clone())?, PickKind::Face),
@@ -2302,7 +2302,7 @@ impl PartStudioView {
             return None;
         }
         let (o, d) = self.viewport.read(cx).ray(position);
-        let (t, reference) = nearest_region_hit(&self.display, o, d)?;
+        let (t, reference) = nearest_region_hit(&self.display, &self.sketches_pickable_now(), o, d)?;
         let mut hidden = false;
         face_hits(before, None, o, d, |_, n| hidden |= n + 5e-5 < t);
         if hidden || behaviors::made_by(&reference, e.dialog.read(cx).feature.id) {
@@ -2492,8 +2492,12 @@ impl PartStudioView {
         } else if let Some(sk) = sketch.filter(|_| filter.intersects(QueryFilter::SKETCH_REGION)) {
             dialog.update(cx, |d, _| {
                 d.whole_sketches.insert(id);
+                // Kept with the feature: reopened, a row-picked sketch still reads "Faces of Sketch N", one region or
+                // many (live b32-ext-add-scope-pick s73; regions clicked one by one: "Face of", used22-upstream-depth).
+                let ids = d.whole_sketches.clone();
+                keep_grouped_sketches(d, &ids);
             });
-            sk.regions.iter().filter(|r| !r.imprinted && !r.inner).map(|r| Reference::SketchRegion { sketch: id, key: r.key.clone() }).collect()
+            sketch_row_regions(sk)
         } else if sketch.is_some() && filter.intersects(QueryFilter::SKETCH) {
             vec![Reference::Sketch(id)]
         } else if let Some(sk) = sketch.filter(|_| filter.intersects(QueryFilter::SKETCH_POINT)) {
@@ -2502,12 +2506,8 @@ impl PartStudioView {
             dialog.update(cx, |d, _| {
                 d.grouped_sketches.insert(id);
                 // Kept with a Hole, so reopening it groups only these (qa5 P1-8 caveat).
-                if d.ty.params.iter().any(|s| s.id == noshape_model::features::solid::GROUPED_SKETCHES_PARAM) {
-                    let mut ids: Vec<u64> = d.grouped_sketches.iter().map(|f| f.0).collect();
-                    ids.sort_unstable();
-                    let text = ids.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(" ");
-                    d.feature.params.set(noshape_model::features::solid::GROUPED_SKETCHES_PARAM, ParamValue::Text(text));
-                }
+                let ids = d.grouped_sketches.clone();
+                keep_grouped_sketches(d, &ids);
             });
             sketch_points(sk)
         } else if sketch.is_some() && filter.intersects(QueryFilter::SKETCH_EDGE) {
@@ -3337,7 +3337,7 @@ impl PartStudioView {
             }
         };
         let (configured, configurable_inputs) = self.configured_of(feature_id, cx);
-        let region_counts: std::collections::HashMap<FeatureId, usize> = self.display.sketches.iter().map(|s| (s.feature, s.regions.iter().filter(|r| !r.imprinted && !r.inner).count())).collect();
+        let row_regions: std::collections::HashMap<FeatureId, Vec<Reference>> = self.display.sketches.iter().map(|s| (s.feature, sketch_row_regions(s))).collect();
         let vertex_sets: std::collections::HashMap<FeatureId, Vec<Reference>> = self.display.sketches.iter().map(|s| (s.feature, sketch_points(s))).collect();
         let studio_view = cx.entity().downgrade();
         let row_sketches = std::mem::take(&mut self.ui.row_sketches);
@@ -3352,8 +3352,8 @@ impl PartStudioView {
             d.later = later_refs;
             d.configured = configured;
             d.configurable_inputs = configurable_inputs;
-            let region_counts_open = region_counts.clone();
-            d.sketch_region_count = Arc::new(move |id| region_counts.get(&id).copied().unwrap_or(0));
+            let row_regions_open = row_regions.clone();
+            d.sketch_row_regions = Arc::new(move |id| row_regions.get(&id).cloned().unwrap_or_default());
             // A reopened feature holding all of a sketch's vertices shows
             // them as "Vertices of Sketch N", as picked from its row.
             let picked = d.selected_refs();
@@ -3368,15 +3368,21 @@ impl PartStudioView {
             // A reopened feature holding all of a sketch's regions shows them as "Faces of Sketch N", as picked from its
             // row; in a new one only the rows' sketches do (regions clicked one by one keep a chip each: qa cell 60w).
             d.whole_sketches = if is_new {
+                if !row_sketches.is_empty() {
+                    keep_grouped_sketches(d, &row_sketches);
+                }
                 row_sketches
             } else {
                 let mut picked_regions: std::collections::HashMap<FeatureId, usize> = std::collections::HashMap::new();
                 for r in &picked {
-                    if let Reference::SketchRegion { sketch, .. } = r {
+                    if let Reference::SketchRegion { sketch, .. } = r
+                        && row_regions_open.get(sketch).is_some_and(|row| row.contains(r))
+                    {
                         *picked_regions.entry(*sketch).or_default() += 1;
                     }
                 }
-                picked_regions.into_iter().filter(|(id, n)| *n >= 2 && region_counts_open.get(id) == Some(n)).map(|(id, _)| id).collect()
+                let kept = if d.ty.params.iter().any(|s| s.id == grouped) { d.feature.params.text(grouped).split_whitespace().filter_map(|t| t.parse().ok()).map(FeatureId).collect() } else { Vec::new() };
+                picked_regions.into_iter().filter(|(id, n)| (*n >= 2 || kept.contains(id)) && row_regions_open.get(id).map(Vec::len) == Some(*n)).map(|(id, _)| id).collect()
             };
             d.width = crate::part_studio_hooks::feature_dialog_width(&d.feature.type_id).map(|w| px(w as f32));
             d.variables = vars;
@@ -3384,6 +3390,17 @@ impl PartStudioView {
             window.focus(&d.focus_handle(cx), cx);
             d.focus_first_field(window, cx);
         });
+        self.ui.edit_sketches = if is_new {
+            Vec::new()
+        } else {
+            let mut ids: Vec<FeatureId> = dialog.read(cx).selected_refs().iter().filter_map(|r| match r {
+                Reference::SketchRegion { sketch, .. } | Reference::SketchEntity { sketch, .. } | Reference::Sketch(sketch) => Some(*sketch),
+                _ => None,
+            }).collect();
+            ids.sort();
+            ids.dedup();
+            ids
+        };
         let history = DraftHistory::new(&dialog.read(cx).feature);
         self.ui.orient_pending = self.ui.orient_on_edit && dialog.read(cx).feature.type_id == "sketch";
         self.ui.preview_opacity = crate::feature_dialog::PREVIEW_REST;
@@ -7677,7 +7694,24 @@ fn drag_pill(at: Point<Pixels>) -> gpui_kit::Div {
 // The feature that made an edge or vertex (shared with the agent API).
 use noshape_ops::studio::edge_creator;
 
+/// The sketches picked whole from their rows, kept in a feature that records them (Hole, Extrude) as space-separated ids.
+fn keep_grouped_sketches(d: &mut crate::feature_dialog::FeatureDialog, ids: &std::collections::HashSet<FeatureId>) {
+    let param = noshape_model::features::solid::GROUPED_SKETCHES_PARAM;
+    if !d.ty.params.iter().any(|s| s.id == param) {
+        return;
+    }
+    let mut ids: Vec<u64> = ids.iter().map(|f| f.0).collect();
+    ids.sort_unstable();
+    let text = ids.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(" ");
+    d.feature.params.set(param, ParamValue::Text(text));
+}
+
 /// Whether a picked target fits a query filter.
+/// The regions a sketch's list row picks into a region field: not those inside a hole (live b33-reg-rect-in-rect-both).
+fn sketch_row_regions(sk: &noshape_model::display::SketchDisplay) -> Vec<Reference> {
+    sk.regions.iter().filter(|r| !r.imprinted && !r.inner).map(|r| Reference::SketchRegion { sketch: sk.feature, key: r.key.clone() }).collect()
+}
+
 /// The points a sketch offers a point field (Hole locations): its sketch
 /// points, else every vertex (curve ends and centers).
 pub(super) fn sketch_points(sk: &noshape_model::display::SketchDisplay) -> Vec<Reference> {
@@ -9260,9 +9294,9 @@ fn ray_triangle_depth(o: glam::DVec3, d: glam::DVec3, a: glam::DVec3, b: glam::D
 }
 
 /// The nearest shown sketch region the ray from `o` along `d` meets in `display`, and its depth.
-fn nearest_region_hit(display: &noshape_model::display::StudioDisplay, o: glam::DVec3, d: glam::DVec3) -> Option<(f64, Reference)> {
+fn nearest_region_hit(display: &noshape_model::display::StudioDisplay, shown: &[FeatureId], o: glam::DVec3, d: glam::DVec3) -> Option<(f64, Reference)> {
     let mut nearest: Option<(f64, Reference)> = None;
-    for sk in display.sketches.iter().filter(|s| !s.hidden && !s.on_flat) {
+    for sk in display.sketches.iter().filter(|s| (!s.hidden || shown.contains(&s.feature)) && !s.on_flat) {
         for r in &sk.regions {
             let p = |i: u32| r.positions.get(i as usize).map(|p| glam::Vec3::from(*p).as_dvec3());
             for t in r.indices.as_chunks::<3>().0 {

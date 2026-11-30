@@ -2170,6 +2170,105 @@ fn a_text_sketchs_extrude_on_a_part_adds_into_it(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count()), 1, "one part after ✓");
 }
 
+/// Live b32-ext-add-scope-pick s73 and used22-upstream-depth s40: a reopened Extrude reads its sketch as one "Faces of
+/// Sketch B" chip when the sketch was picked from its row, even with one region; its one region picked on its own reads
+/// "Face of Sketch A".
+#[gpui::test]
+fn a_reopened_extrude_reads_a_row_picked_sketch_as_its_faces(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch A", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch A region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch B", "plane": "Top", "shapes": [{ "corner_rectangle": [[60, 0], [80, 20]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-reopen-row-sketch", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 2);
+    let reopened = |cx: &mut TestAppContext, name: &str| {
+        let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == name).expect(name).id);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+        let labels = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).chip_labels("entities")).unwrap_or_default());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+        labels
+    };
+    assert_eq!(reopened(cx, "Extrude 1"), vec!["Face of Sketch A".to_string()], "its one region picked on its own");
+    let sketch = cx.update(|cx| view.read(cx).display.sketches.iter().find(|s| s.name == "Sketch B").expect("Sketch B").feature);
+    view.update(cx, |v, _| v.selected_features = vec![sketch]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    assert_eq!(reopened(cx, "Extrude 2"), vec!["Faces of Sketch B".to_string()], "the sketch picked from its row");
+}
+
+/// Live batch 33 region picks in Extrude, from the top as live's takes: (b33-reg-rect-in-rect-unpick-inner) a nested
+/// rectangle's row picks only the frame, "Faces of Sketch 2", and its inside clicked is added as "Face of Sketch 2";
+/// (b33-reg-face-circles-edit-pick-crescent) in the reopened Extrude of two overlapping circles on the block's top, a
+/// click on the left crescent unpicks it, the other two regions left as a "Face of Sketch 2" chip each.
+#[gpui::test]
+fn extrude_region_clicks_add_a_holes_inside_and_unpick_a_reopened_crescent(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "face through [20, 15, 10]", "shapes": [{ "circle": [[15, 15], [21, 15]] }, { "circle": [[25, 15], [31, 15]] }] },
+        { "type": "newSketch", "name": "Sketch 3", "plane": "Top", "shapes": [{ "corner_rectangle": [[60, 0], [90, 30]] }, { "corner_rectangle": [[70, 10], [80, 20]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-region-clicks", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 3);
+    let pointer = Pointer::new(cx, window, &view);
+    let labels = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).chip_labels("entities")).unwrap_or_default());
+    let click = |cx: &mut TestAppContext, at: [f64; 3]| {
+        cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            vp.camera.fit_sphere(glam::DVec3::new(0.045, 0.015, 0.0), 0.06, size.x / size.y);
+            vp.request_frame(cx);
+        })));
+        draw(cx, window);
+        let at = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from(at) / 1000.)).expect("on screen");
+        pointer.move_to(cx, &view, at);
+        pointer.click(cx, &view, at);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    };
+    let extrude_row = |cx: &mut TestAppContext, sketch: &str| {
+        let id = cx.update(|cx| view.read(cx).display.sketches.iter().find(|s| s.name == sketch).expect(sketch).feature);
+        view.update(cx, |v, _| v.selected_features = vec![id]);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    };
+    let mut wrong = Vec::new();
+    extrude_row(cx, "Sketch 3");
+    let row = labels(cx);
+    click(cx, [75., 15., 0.]);
+    let added = labels(cx);
+    if (row.as_slice(), added.as_slice()) != (&["Faces of Sketch 3".to_string()][..], &["Faces of Sketch 3".to_string(), "Face of Sketch 3".to_string()][..]) {
+        wrong.push(format!("rect in rect: {row:?}, then the inside clicked {added:?}"));
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    extrude_row(cx, "Sketch 2");
+    cx.update(|cx| view.read(cx).edit.as_ref().expect("Extrude 2").dialog.clone()).update(cx, |d, cx| {
+        d.set_value("operationType", ParamValue::Enum("ADD".into()), cx);
+        d.set_value("depth", ParamValue::Expr(noshape_units::ExprValue::new("5 mm")), cx);
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 2").expect("Extrude 2").id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    let reopened = labels(cx);
+    click(cx, [11., 15., 15.]);
+    let unpicked = labels(cx);
+    if (reopened.as_slice(), unpicked.as_slice()) != (&["Faces of Sketch 2".to_string()][..], &["Face of Sketch 2".to_string(), "Face of Sketch 2".to_string()][..]) {
+        wrong.push(format!("reopened circles: {reopened:?}, then the left crescent clicked {unpicked:?}"));
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
 /// Live2 pattern-hole-1118 (P0): a new Linear pattern of the part shows no instance until its Direction is picked; the
 /// edge picked, the preview has the instance with nothing else done.
 #[gpui::test]
