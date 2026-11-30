@@ -1093,7 +1093,8 @@ impl PartStudioView {
         let Some(studio) = self.studio(cx) else { return Vec::new() };
         let rows = noshape_model::variable_table::active_rows_in(studio, &self.current_config(studio));
         match &self.edit {
-            Some(e) => noshape_model::variable_table::with_draft(rows, &e.dialog.read(cx).feature),
+            // (Its applied values: typed text shows after Enter, live var29-variable-table-edit s33.)
+            Some(e) => noshape_model::variable_table::with_draft(rows, &e.history.last),
             None => rows,
         }
     }

@@ -3810,7 +3810,9 @@ impl<M: InputModeKind> InputBaseState<M> {
             cursor.stop(cx);
         });
         self.clamp_number_value(window, cx);
-        if self.onshape_field() {
+        // (Not while an app menu holds the keyboard: it comes back with the selection, live cfg29-sml-variable-per-row
+        // s32.)
+        if self.onshape_field() && !crate::GlobalState::menu_holds_keyboard(cx) {
             // NOSHAPE PATCH: unfocused, a field shows the start of its text.
             self.escape_baseline = None;
             if self.select_on_focus {

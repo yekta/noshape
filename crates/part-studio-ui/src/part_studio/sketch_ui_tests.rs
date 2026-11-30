@@ -12356,6 +12356,33 @@ fn a_shown_row_being_renamed_reads_as_typed(cx: &mut TestAppContext) {
     assert_eq!((cfg["shown"].as_str(), cfg["default"].as_str()), (Some("Small"), Some("Default")), "{cfg}");
 }
 
+/// Live cfg29-sml-variable-per-row s32: a right-click on #width's Value, focused with its text all selected, opens
+/// Configure and leaves the text all selected.
+#[gpui::test]
+fn a_right_click_on_a_selected_value_keeps_its_selection(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "var-rclick-selected", &[("width", "30 mm")]);
+    view.update(cx, |v, cx| v.edit_config("Add configuration input", cx, |ps| { noshape_ops::config::add_input(ps, "List"); }));
+    let id = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "assignVariable")).map(|f| f.id)).expect("the variable");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the variable's dialog");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("lengthValue", w, cx))).unwrap();
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["focus"].clone()).unwrap();
+    assert_eq!(focus(cx)["selection"], serde_json::json!([0, 5]), "{}", focus(cx));
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("numf-lengthValue").expect("the Value field").center();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::none() });
+    vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Right, position: at, modifiers: Modifiers::none(), click_count: 1, first_mouse: false });
+    vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Right, position: at, modifiers: Modifiers::none(), click_count: 1 });
+    draw(cx, window);
+    assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "Configure's menu");
+    let text = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).input_text("lengthValue", cx));
+    assert_eq!(text(cx), Some(("30 mm".to_string(), "30 mm".to_string())), "(text, selected) under the menu");
+    keys(cx, window, &["escape"]);
+    assert_eq!(text(cx), Some(("30 mm".to_string(), "30 mm".to_string())), "(text, selected) after it");
+}
+
 /// Live var29-variable-table-edit s34: with #width's dialog open and 20 mm applied (Enter), the Variable table already
 /// shows 20 mm; the committed variable is still 30 mm.
 #[gpui::test]
@@ -12374,4 +12401,13 @@ fn the_variable_table_follows_an_open_variable_dialog(cx: &mut TestAppContext) {
     let shown = cx.update(|cx| view.read(cx).variable_rows(cx).into_iter().map(|r| r.value).collect::<Vec<_>>());
     assert_eq!(shown, ["20 mm"], "the table");
     assert_eq!(var_values(cx, &view), [("width".to_string(), "30 mm".to_string())], "committed");
+    // Typed, not yet applied: the table keeps 20 mm (s33); Enter shows it.
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("lengthValue", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["2", "5"]);
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).variable_rows(cx).into_iter().map(|r| r.value).collect::<Vec<_>>());
+    assert_eq!(shown(cx), ["20 mm"], "typed");
+    keys(cx, window, &["enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(shown(cx), ["25 mm"], "applied");
 }

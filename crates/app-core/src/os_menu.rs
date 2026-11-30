@@ -1015,12 +1015,14 @@ pub fn open(position: Point<Pixels>, menu: Entity<OsMenu>, window: &mut Window, 
 pub fn open_anchored(position: Point<Pixels>, anchor: Anchor, menu: Entity<OsMenu>, window: &mut Window, cx: &mut App) {
     let sub = cx.subscribe(&menu, |_, _: &DismissEvent, cx| {
         cx.default_global::<OsMenuHost>().0 = None;
+        gpui_kit::base::GlobalState::set_menu_holds_keyboard(cx, false);
         cx.refresh_windows();
     });
     // The canvas's own cursor (the selection count) gives way to the arrow (CURSOR-COUNT-UNDER-MENU).
     crate::cursor::reset(window, cx);
     let prev = window.focused(cx);
     menu.update(cx, |m, _| m.return_focus = prev);
+    gpui_kit::base::GlobalState::set_menu_holds_keyboard(cx, true);
     window.focus(&menu.focus_handle(cx), cx);
     let id = window.window_handle().window_id();
     let prev = cx.default_global::<OsMenuHost>().0.replace((id, position, anchor, menu, sub));
