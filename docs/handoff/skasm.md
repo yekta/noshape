@@ -11,6 +11,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
   restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
+- 11-30 04:3x batch 31 (sk31-*, 9 takes, live queued d1ba6eff; notes in each scenario's about): replay on vibex9 once on main.
 - 11-30 sk28 (lead: carry on, T1 each, small lands; batch 31 sketch feel on a busy face is mine next).
   QUEUED (carried in one chain, logs ~/tmp/skasm/land22-24.log): 2e27f189 part 1 fixes (dim box margin, chamfer box
   Escape, line-circle pick clear, chamfer sharp point, chamfer leg edit, pattern centre held); 3e55a282 a drag from a
@@ -20,11 +21,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   transform-dimensioned s24/s30; psui show_xf_value).
   sk28 part 2 replay (vibex9, 4/13, 396/471; ours' states in /root/skasm-scratch/sk28p2/, compare: bin/cmp.py take a b keys).
   OPEN part 2: offset-circle-typed-drag s16 (live Enter after hover off the rim = default 5 mm, ours follows the pointer;
-  asked live: REQUESTS 'skasm 11-30 03:59 offset-circle-hover-1130'); trim-drag-through-undo s23: ours' Line first click
-  at (20,-5) aligns VERTICAL to the bottom line's woken midpoint (adds a MIDPOINT point), live no snap: the midpoint was
-  woken by an earlier pointer move (scene sketch_mode.rs woken_mids ~l.2425; midpoint snap reach vs live's, or woken_mids
-  kept across Escape/new line?): find which move woke it. trim-click-drag-undo s30, offset-box-ui s25 (measure null):
-  not looked at yet. Replay sk28 part 1 again after the lands
+  asked live: REQUESTS 'skasm 11-30 03:59 offset-circle-hover-1130'); trim-drag-through-undo s23: live's recorder
+  (live2-scratch/uip/run.mjs) moves 3 steps to every click, then 8 more ON the point; our ui_script took 8 on the way and
+  woke the bottom line's midpoint -> ui_script now 3 (uncommitted; replay sk28p2b on vibex9 ~/tmp/skasm/sk28p2b.log, then
+  part 1 again with it). trim-click-drag-undo s30: dragged line's far end moved 1 mm (live fixed): check in sk28p2b
+  (settle_short_drag may cover it). offset-box-ui s25: live's Tab from focus none focused a button, Enter then committed
+  AND opened an empty Measure panel: asked live REQUESTS 'skasm 11-30 04:29 offset-tab-focus-1130'. Replay sk28 part 1
+  again after the lands
   (crossing-lines s20 didn't reproduce in a UI test).
 - t23x: font-orbitron match; box-select s22 sel live 2/ours 1; hover-select s24 measure readout 46.43 vs 232.695: open.
 - 11-29 17:5x QUEUED cb8ef5b6 (land14, ~/tmp/skasm/land14.log; one commit rebased onto main: the 5 older branch commits were already on main): batch 22 Use fixes + mated-frame default turn + spline-end test (expects X (-1,-1), our frame was right). Mac: asm 183/0, ps-ui 582/0, ops 526/0, scene ok. The 62 used22 take files moved to /root/skasm-scratch/used22-takes/ (list.txt; put back when 147a6fd4 is on main).

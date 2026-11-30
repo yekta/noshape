@@ -792,8 +792,9 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         }
                         eprintln!("UI-SCRIPT step {} {what} at ({:.0}, {:.0})", i + 1, f32::from(at.x), f32::from(at.y));
                         // The approach starts where live's pointer rested (a parked pointer jumps there first) and
-                        // takes live's moves: 8 to a sketch point, else 3 (run.mjs; lead 11-26: the moves on the way
-                        // acquire inferences, mistake-sketch-drag-fixed-line s4). A menu row is reached from our own pointer:
+                        // takes live's 3 moves (run.mjs; its 8 more to a sketch point stay on the point; lead 11-26: the
+                        // moves on the way acquire inferences, mistake-sketch-drag-fixed-line s4; 8 on the way woke a
+                        // midpoint live passed far from, sk28-trim-drag-through-undo s23). A menu row is reached from our own pointer:
                         // our rows sit elsewhere than live's, and the jump would cross other rows and swap the open submenu
                         // (folder-menu-collapse-then-expand-all s10).
                         // Where live's pointer rests on ours (the last click, our pixel a little off live's), the moves
@@ -812,7 +813,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         let from = if what == "hover" && from == at { at - point(px(0.), px(40.)) } else { from };
                         // A menu row live's recorder jumped to (a timed step) is reached in one move: the moves on the
                         // way would cross the main menu's rows and close the submenu (sel27-select-menu-face-chain s5).
-                        let moves = if target.get("menu").is_some() && live_jump() { 1 } else if target.get("sketch_point").is_some() { 8 } else { 3 };
+                        let moves = if target.get("menu").is_some() && live_jump() { 1 } else { 3 };
                         for k in 1..=moves {
                             let p = from + (at - from) * (k as f32 / moves as f32);
                             let mv = PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: None, modifiers: Modifiers::default() });
