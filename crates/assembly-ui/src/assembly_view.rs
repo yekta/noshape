@@ -997,10 +997,12 @@ impl AssemblyView {
                 opts.hold_values.extend(noshape_model::assembly::eval::new_mate_holds(&m, &self.units(cx)));
             }
             // An edited mate keeps its free values, so Flip / Reorient (A / Q) turn the free part (live mate-keys-1118:
-            // Q turns pin-block's pin −90° about the Revolute's axis); a typed limit brings them into its range.
+            // Q turns pin-block's pin −90° about the Revolute's axis); a typed limit brings them into its range. Limits
+            // newly ticked put them back to zero at once (live asm40-slider-drag-then-limits s24, no value typed yet).
             if let Some(v) = s.editing.filter(|_| !s.solve_all).and_then(|id| self.result.solved.mate_values.get(&id)) {
                 let units = self.units(cx);
-                opts.hold_values.extend(noshape_model::assembly::eval::mate_dofs(m.mate_type).iter().map(|(ix, _)| (m.id, *ix, noshape_model::assembly::eval::held_in_limits(&m, *ix, v[*ix], &units))));
+                let ticked = s.dialog.read(cx).limits_on() && !s.dialog.read(cx).limits_typed() && s.editing.and_then(|id| self.effective_mate(id, cx)).is_some_and(|b| b.limits.is_empty());
+                opts.hold_values.extend(noshape_model::assembly::eval::mate_dofs(m.mate_type).iter().map(|(ix, _)| (m.id, *ix, noshape_model::assembly::eval::held_in_limits(&m, *ix, if ticked { 0.0 } else { v[*ix] }, &units))));
             }
             match s.editing.and_then(|id| asm.mates.iter().position(|x| x.id == id)) {
                 Some(i) => asm.mates[i] = m,
@@ -1222,6 +1224,7 @@ impl AssemblyView {
             let off: Vec<InstanceId> = self.assembly(cx).map(|a| a.instances.iter().filter(|i| i.suppressed).map(|i| i.id).collect()).unwrap_or_default();
             s.dialog.update(cx, |d, cx| {
                 d.lost = (0..4).filter_map(|i| d.field(i).and_then(|c| lost.get(&c.instance)).map(|n| (i, n.clone()))).collect();
+                d.instance_lost = !d.lost.is_empty();
                 let name = |c: &MateConnectorRef| self.result.node(&[c.instance]).map(|n| n.name.clone()).unwrap_or_default();
                 d.unresolved = (0..4).filter_map(|i| d.field(i).filter(|c| unresolvable && !self.result.pick_resolves(c, &units)).map(|c| (i, name(c)))).collect();
                 // A Tangent's lost face: "Missing entity of <instance>" (live errors-1123 mates).
@@ -1381,7 +1384,15 @@ impl AssemblyView {
         }
         let mut tops = self.selected_mate.map(|id| self.mate_instances(id, cx)).unwrap_or_default();
         tops.extend(self.selected.iter().copied().filter(|t| self.picked_inside(*t)));
+        tops.extend(self.mate_dialog_connectors(cx).into_iter().map(|(_, owner)| owner));
         tops
+    }
+
+    /// The named mate connectors in the open mate dialog's fields, with their instances: their rows show as selected
+    /// and their instances' as related (live asm40-mc-front-face s15).
+    pub(super) fn mate_dialog_connectors(&self, cx: &App) -> Vec<(MateId, InstanceId)> {
+        let Some(d) = self.mate.as_ref().map(|s| s.dialog.read(cx)) else { return Vec::new() };
+        d.slots().into_iter().flatten().filter_map(|c| c.connector.map(|id| (id, c.instance))).filter(|(_, i)| *i != InstanceId::ORIGIN).collect()
     }
 
     /// A subassembly selected only through entities of its parts: its row is related, not selected (live2 asm-feel
@@ -2584,14 +2595,19 @@ impl AssemblyView {
         };
         let mc_names: HashMap<MateId, String> = self.assembly(cx).map(|a| a.connectors.iter().map(|c| (c.id, c.name.clone())).collect()).unwrap_or_default();
         Arc::new(move |c: &MateConnectorRef| {
+            let mut path = vec![c.instance];
+            path.extend(c.path.iter().copied());
             if let Some(id) = c.connector {
-                return mc_names.get(&id).cloned().unwrap_or_else(|| "Mate connector".into());
+                let name = mc_names.get(&id).cloned().unwrap_or_else(|| "Mate connector".into());
+                // A named connector reads with its instance (live asm40-mc-front-face: "Mate connector 1 of Part 1 <1>").
+                return match names.get(&path) {
+                    Some(inst) if c.instance != InstanceId::ORIGIN => format!("{name} of {inst}"),
+                    _ => name,
+                };
             }
             if c.instance == InstanceId::ORIGIN {
                 return "Assembly origin".into();
             }
-            let mut path = vec![c.instance];
-            path.extend(c.path.iter().copied());
             let inst = names.get(&path).cloned().unwrap_or_else(|| "Instance".into());
             // Onshape names inferred (implicit) connectors "Mate connector of <instance>".
             let what = match &c.reference {
@@ -2764,10 +2780,10 @@ impl AssemblyView {
 
     /// Undo / redo in an open mate dialog: its connector picks (live 1962).
     /// False when no mate dialog is open (the document's undo then).
-    fn mate_undo(&mut self, redo: bool, cx: &mut Context<Self>) -> bool {
+    fn mate_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(d) = self.mate.as_ref().map(|m| m.dialog.clone()) else { return false };
         let before = d.read(cx).slots();
-        d.update(cx, |d, cx| d.undo_pick(redo, cx));
+        d.update(cx, |d, cx| d.undo_pick(redo, window, cx));
         // Live 2023: the part a pick was undone on offers nothing (no inference, no pick) until the pointer leaves it.
         if !redo {
             let after = d.read(cx).slots();
@@ -8149,12 +8165,12 @@ impl AssemblyView {
             .on_action(cx.listener(Self::on_accept))
             // Live 1962: in an open mate dialog Undo / Redo take its connector picks back (the dialog stays).
             .on_action(cx.listener(|this, _: &Undo, window, cx| {
-                if !this.mate_undo(false, cx) && !this.mc_undo(false, window, cx) && !this.group_undo(false, cx) && !this.pattern_undo(false, window, cx) && !this.relation_undo(false, window, cx) && this.ui.np_driver.is_none() {
+                if !this.mate_undo(false, window, cx) && !this.mc_undo(false, window, cx) && !this.group_undo(false, cx) && !this.pattern_undo(false, window, cx) && !this.relation_undo(false, window, cx) && this.ui.np_driver.is_none() {
                     cx.propagate();
                 }
             }))
             .on_action(cx.listener(|this, _: &Redo, window, cx| {
-                if !this.mate_undo(true, cx) && !this.mc_undo(true, window, cx) && !this.group_undo(true, cx) && !this.pattern_undo(true, window, cx) && !this.relation_undo(true, window, cx) && this.ui.np_driver.is_none() {
+                if !this.mate_undo(true, window, cx) && !this.mc_undo(true, window, cx) && !this.group_undo(true, cx) && !this.pattern_undo(true, window, cx) && !this.relation_undo(true, window, cx) && this.ui.np_driver.is_none() {
                     cx.propagate();
                 }
             }))

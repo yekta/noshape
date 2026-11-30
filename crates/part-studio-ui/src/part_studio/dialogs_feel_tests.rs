@@ -623,6 +623,16 @@ fn rows() -> Vec<Row> {
             let left = cx.update(|cx| dialog.read(cx).feature.params.query("entities").len());
             expect((tip.starts_with("Delete Edge of "), left), (true, 0), &format!("the x's tooltip {tip:?}, entities after its click"))
         } },
+        Row { id: "fields / a click on the toolbar's Undo takes the keyboard from the field", live: "live hist25-dlg-undo-button-state: Fillet 1 reopened, its field focused; a click on the (disabled) toolbar Undo leaves no field focused, the dialog open", gap: false, check: |cx| {
+            let (window, view, dialog) = edit_extrude(cx, "dlg-undo-blur");
+            let focused = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| dialog.read(cx).ui_focus(w, cx).is_some()).unwrap();
+            let before = focused(cx);
+            let bar = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("tb-undo-redo").ok_or("no toolbar Undo")?;
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(bar.origin + gpui_kit::point(px(10.), px(10.)), Modifiers::default());
+            draw(cx, window);
+            let open = cx.update(|cx| view.read(cx).edit.is_some());
+            expect((before, focused(cx), open), (true, false, true), "(field focused before, after the click, dialog open)")
+        } },
         Row { id: "fields / a focused length field's step keys", live: "live2 field-keys-1118 (Extrude Depth 10): Up 11, Down 10, Ctrl+Up 10.1, Shift+Up 20.1, Alt+Up 21.1 (as plain), PageUp nothing; the text selected throughout", gap: false, check: |cx| {
             let (window, _view, dialog) = edit_extrude(cx, "dlg-step-keys");
             cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();

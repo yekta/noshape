@@ -1084,7 +1084,7 @@ impl AssemblyView {
         let id = c.id;
         let owner = c.owner();
         let hidden = c.hidden;
-        let selected = self.selected_mate == Some(id);
+        let selected = self.selected_mate == Some(id) || self.mate_dialog_connectors(cx).iter().any(|(c, _)| *c == id);
         let failed = message.is_some();
         let row = h_flex()
             .id(SharedString::from(format!("amc-{}", id.0)))
@@ -1142,6 +1142,8 @@ impl AssemblyView {
                 }
                 if this.pick_mode(cx).is_some() {
                     this.deliver_connector(MateConnectorRef::assembly_connector(id, owner), window, cx);
+                    // A row picked into a mate dialog leaves its field the keyboard (live asm40-mc-front-face s15).
+                    this.ui.mate_field_focus = this.mate.is_some();
                 } else if ev.click_count() >= 2 {
                     this.edit_mate(id, window, cx);
                     return;

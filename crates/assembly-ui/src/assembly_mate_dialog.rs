@@ -129,6 +129,8 @@ pub struct MateDialog {
     /// Each limit field's text as last applied (Enter or leaving it): an
     /// Enter that brings nothing new accepts the mate.
     limit_applied: HashMap<EntityId, String>,
+    /// Each offset's text as last committed (the Undo step's "before").
+    offset_applied: [String; 4],
     /// The limit box with the keyboard (live asm-ball-limits-value-ok s7: the box, unlabelled).
     limit_focus: Option<Entity<InputState>>,
     labeler: ConnectorLabeler,
@@ -139,6 +141,8 @@ pub struct MateDialog {
     /// Slots on an instance whose part is gone, with the instance's name
     /// (live E15: red chips; Tangent's read "Missing entity of <instance>").
     pub lost: HashMap<usize, String>,
+    /// A picked instance's part is gone: ✓ disabled (live asm26-broken-suppress s41).
+    pub instance_lost: bool,
     /// Slots whose connector can't resolve, with the instance's name (live mistakes-1125: red "Missing mate connector
     /// of <instance>"), and slots on a suppressed instance (grey).
     pub unresolved: HashMap<usize, String>,
@@ -167,6 +171,11 @@ struct PickState {
     /// The checkboxes (tangent propagation, offset, limits): a toggle is an Undo step of the
     /// open dialog too (live asm-tangent-propagation).
     checks: [bool; 3],
+    /// Opposite direction and the secondary axis's turn.
+    flip: (bool, u8),
+    /// The offsets' then the limits' texts as applied: a value committed is an Undo step too (live
+    /// asm40-*-offset-edit-later: Enter on a new value turns Undo on in a reopened mate).
+    values: Vec<String>,
 }
 
 /// A mate's error with both connectors on one instance (live).
@@ -272,12 +281,18 @@ impl MateDialog {
             limits.insert(key, (lo, hi));
         }
         let limit_applied: HashMap<EntityId, String> = limits.values().flat_map(|(a, b)| [a, b]).map(|e| (e.entity_id(), e.read(cx).value().to_string())).collect();
+        let offset_applied = offsets.each_ref().map(|q| q.read(cx).text().to_string());
         let mut subs = Vec::new();
         // A committed offset previews; Enter with nothing new to apply
         // accepts the mate (like a feature dialog).
-        for q in &offsets {
-            subs.push(cx.subscribe(q, |this: &mut Self, _, ev: &crate::quantity_field::QuantityEvent, cx| match ev {
+        for (i, q) in offsets.iter().enumerate() {
+            subs.push(cx.subscribe(q, move |this: &mut Self, q, ev: &crate::quantity_field::QuantityEvent, cx| match ev {
                 crate::quantity_field::QuantityEvent::Committed(_) => {
+                    let text = q.read(cx).text().to_string();
+                    if this.offset_applied[i] != text {
+                        this.note_change();
+                        this.offset_applied[i] = text;
+                    }
                     this.touched = true;
                     cx.emit(MateDialogEvent::Changed);
                 }
@@ -339,10 +354,12 @@ impl MateDialog {
             offsets,
             limits,
             limit_applied,
+            offset_applied,
             limit_focus: None,
             labeler,
             status: None,
             lost: HashMap::new(),
+            instance_lost: false,
             unresolved: HashMap::new(),
             dimmed: Vec::new(),
             inactive: None,
@@ -359,26 +376,53 @@ impl MateDialog {
         self.mate_type
     }
 
+    /// Limits is ticked.
+    pub fn limits_on(&self) -> bool {
+        self.use_limits
+    }
+
+    /// A limit box holds a value applied.
+    pub fn limits_typed(&self) -> bool {
+        self.limit_applied.values().any(|t| !t.trim().is_empty())
+    }
+
     pub fn awaiting_pick(&self) -> bool {
         self.active.is_some()
     }
 
     fn pick_state(&self) -> PickState {
-        PickState { slots: [self.a.clone(), self.b.clone(), self.c.clone(), self.d.clone()], active: self.active, checks: [self.tangent_propagation, self.use_offset, self.use_limits] }
+        let limits = self.all_limit_boxes().into_iter().map(|e| self.limit_applied.get(&e.entity_id()).cloned().unwrap_or_default());
+        PickState {
+            slots: [self.a.clone(), self.b.clone(), self.c.clone(), self.d.clone()],
+            active: self.active,
+            checks: [self.tangent_propagation, self.use_offset, self.use_limits],
+            flip: (self.flip_primary, self.reorient),
+            values: self.offset_applied.iter().cloned().chain(limits).collect(),
+        }
+    }
+
+    /// Every limit box, minimum then maximum, in a fixed order.
+    fn all_limit_boxes(&self) -> Vec<Entity<InputState>> {
+        ["rz", "x", "y", "z", "cone"].iter().filter_map(|k| self.limits.get(k)).flat_map(|(lo, hi)| [lo.clone(), hi.clone()]).collect()
+    }
+
+    /// Before a change of the open dialog: an Undo step.
+    fn note_change(&mut self) {
+        let before = self.pick_state();
+        self.picks_undo.push(before);
+        self.picks_redo.clear();
     }
 
     /// Before a checkbox toggles: an Undo step of the open dialog.
     fn note_toggle(&mut self) {
-        let before = self.pick_state();
-        self.picks_undo.push(before);
-        self.picks_redo.clear();
+        self.note_change();
         self.touched = true;
     }
 
     /// Undo (`redo` false) or redo a connector pick (live 1962: Ctrl+Z or the
     /// toolbar Undo in the open dialog removes the newest pick; the dialog
     /// stays). False when there is nothing to take back.
-    pub fn undo_pick(&mut self, redo: bool, cx: &mut Context<Self>) -> bool {
+    pub fn undo_pick(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(state) = (if redo { self.picks_redo.pop() } else { self.picks_undo.pop() }) else { return false };
         let now = self.pick_state();
         if redo { self.picks_undo.push(now) } else { self.picks_redo.push(now) }
@@ -386,6 +430,20 @@ impl MateDialog {
         (self.a, self.b, self.c, self.d) = (a, b, c, d);
         self.active = state.active;
         [self.tangent_propagation, self.use_offset, self.use_limits] = state.checks;
+        (self.flip_primary, self.reorient) = state.flip;
+        let (offsets, limits) = state.values.split_at(4);
+        for (q, t) in self.offsets.clone().iter().zip(offsets) {
+            if q.read(cx).text() != t {
+                q.update(cx, |q, cx| q.set_text(t.clone(), window, cx));
+            }
+        }
+        self.offset_applied = std::array::from_fn(|i| offsets[i].clone());
+        for (e, t) in self.all_limit_boxes().iter().zip(limits) {
+            if e.read(cx).value() != t.as_str() {
+                e.update(cx, |s, cx| s.set_value(t.clone(), window, cx));
+            }
+            self.limit_applied.insert(e.entity_id(), t.clone());
+        }
         cx.emit(MateDialogEvent::Changed);
         cx.notify();
         true
@@ -440,11 +498,11 @@ impl MateDialog {
             fields.push(json!({ "label": null, "kind": "enum", "text": t.name(), "state": "ok" }));
         }
         for (label, slots) in boxes {
-            // The chips as drawn ("Face of …", a lost one red "Missing entity of …", live errors-1123 mates).
+            // The chips as drawn ("Face of …", a lost one red "Missing entity of …", live errors-1123 mates); only the
+            // chip turns red, the field stays "ok" (live asm26-broken-suppress s41).
             let items: Vec<String> = slots.iter().filter_map(|f| self.slot(*f).as_ref().map(|c| self.field_text(*f, c).to_string())).collect();
-            let missing = slots.iter().any(|f| self.slot(*f).is_some() && (self.lost.contains_key(f) || self.unresolved.contains_key(f)));
             let active = self.box_active(slots);
-            fields.push(json!({ "label": label, "kind": "query", "items": items, "active": active, "state": if missing { "error" } else { "ok" } }));
+            fields.push(json!({ "label": label, "kind": "query", "items": items, "active": active, "state": "ok" }));
         }
         let check = |label: &str, on: bool| json!({ "label": label, "kind": "boolean", "checked": on, "state": "ok" });
         if t == MateType::Tangent {
@@ -710,7 +768,8 @@ impl MateDialog {
     pub fn accept_pale(&self, cx: &App) -> bool {
         let invalid = self.to_mate(cx).is_none();
         let crossed = !self.crossed_limits(cx).is_empty();
-        let unsolvable = self.inactive.is_some()
+        let unsolvable = self.instance_lost
+            || self.inactive.is_some()
             || self.cone_out_of_range(cx).is_some()
             || self.status.as_deref().is_some_and(|m| m != "Mate overdefines the assembly." && (m != "Mate is not consistent." || !self.is_new));
         let one_tangent = self.mate_type == MateType::Tangent && (self.a.is_some() || self.b.is_some());
@@ -718,7 +777,7 @@ impl MateDialog {
     }
 
     pub fn can_accept(&self, cx: &App) -> bool {
-        self.to_committed_mate(cx).is_some() && self.crossed_limits(cx).is_empty() && self.cone_out_of_range(cx).is_none()
+        !self.instance_lost && self.to_committed_mate(cx).is_some() && self.crossed_limits(cx).is_empty() && self.cone_out_of_range(cx).is_none()
     }
 
     /// The mate ✓ makes: [`Self::to_mate`], or a Tangent with one entity picked, made in error (live
@@ -795,6 +854,9 @@ impl MateDialog {
                 let committed = rewritten.clone().unwrap_or_else(|| text.clone());
                 if let Some(t) = rewritten {
                     st.update(cx, |s, cx| s.set_value(t, window, cx));
+                }
+                if self.limit_applied.get(&st.entity_id()).is_some_and(|a| *a != committed) {
+                    self.note_change();
                 }
                 // Live (qa5 P2-A2, behaviours "qa5 (10-26 p6)" (2)): Enter
                 // on a new value applies it and keeps the dialog (the
@@ -903,6 +965,7 @@ impl MateDialog {
     }
 
     pub fn flip(&mut self, cx: &mut Context<Self>) {
+        self.note_change();
         self.flip_primary = !self.flip_primary;
         self.touched = true;
         cx.emit(MateDialogEvent::Changed);
@@ -911,6 +974,7 @@ impl MateDialog {
 
     /// Reorient the secondary axis by 90 degrees.
     pub fn reorient(&mut self, cx: &mut Context<Self>) {
+        self.note_change();
         self.reorient = (self.reorient + 1) % 4;
         self.touched = true;
         cx.emit(MateDialogEvent::Changed);
@@ -1510,7 +1574,7 @@ mod limit_enter_tests {
 #[cfg(test)]
 mod advance_tests {
     use super::{ConnectorLabeler, MateDialog};
-    use gpui_kit::{AppContext as _, Bounds, Point, TestAppContext, WindowBounds, WindowOptions, px, size};
+    use gpui_kit::{App, AppContext as _, Bounds, Point, TestAppContext, Window, WindowBounds, WindowOptions, px, size};
     use noshape_model::assembly::{InstanceId, Mate, MateConnectorRef, MateId, MateType};
     use noshape_model::reference::{DatumPlane, Reference};
 
@@ -1533,6 +1597,13 @@ mod advance_tests {
             .unwrap();
         });
         dialog.unwrap()
+    }
+
+    fn in_window<R>(cx: &mut TestAppContext, f: impl FnOnce(&mut Window, &mut App) -> R) -> R {
+        cx.update(|cx| {
+            let w = cx.windows()[0];
+            w.update(cx, |_, window, cx| f(window, cx)).unwrap()
+        })
     }
 
     fn set(cx: &mut TestAppContext, d: &gpui_kit::Entity<MateDialog>, i: u64) -> bool {
@@ -1567,7 +1638,7 @@ mod advance_tests {
     fn undo_takes_the_newest_pick_back(cx: &mut TestAppContext) {
         let d = dialog(cx, MateType::Fastened);
         let history = |cx: &mut TestAppContext| cx.update(|cx| d.read(cx).pick_history());
-        let undo = |cx: &mut TestAppContext, redo: bool| cx.update(|cx| d.update(cx, |d, cx| d.undo_pick(redo, cx)));
+        let undo = |cx: &mut TestAppContext, redo: bool| in_window(cx, |window, cx| d.update(cx, |d, cx| d.undo_pick(redo, window, cx)));
         assert_eq!(history(cx), (false, false));
         assert!(set(cx, &d, 1));
         assert!(set(cx, &d, 2));
@@ -1581,6 +1652,28 @@ mod advance_tests {
         assert!(!undo(cx, false), "nothing left");
         assert!(undo(cx, true));
         assert_eq!(state(cx, &d).1, Some(1), "Redo puts it back");
+    }
+
+    /// Live asm40-fastened-flip-edit-later, asm40-slider-offset-edit-later: Opposite direction and a value applied are
+    /// Undo steps of the open dialog too, and Undo puts the value back.
+    #[gpui::test]
+    fn a_flip_and_a_value_applied_are_undo_steps(cx: &mut TestAppContext) {
+        let d = dialog(cx, MateType::Slider);
+        let history = |cx: &mut TestAppContext| cx.update(|cx| d.read(cx).pick_history());
+        let undo = |cx: &mut TestAppContext| in_window(cx, |window, cx| d.update(cx, |d, cx| d.undo_pick(false, window, cx)));
+        cx.update(|cx| d.update(cx, |d, cx| d.flip(cx)));
+        assert_eq!(history(cx), (true, false), "the flip is a step");
+        let flipped = cx.update(|cx| d.read(cx).flip_primary);
+        assert!(undo(cx));
+        assert_eq!(cx.update(|cx| d.read(cx).flip_primary), !flipped, "Undo flips back");
+        cx.update(|cx| d.update(cx, |d, cx| d.tick_limits(cx)));
+        let max = |cx: &mut TestAppContext| cx.update(|cx| d.read(cx).limits["z"].1.read(cx).value().to_string());
+        let before = max(cx);
+        in_window(cx, |window, cx| d.update(cx, |d, cx| d.type_limit("z", true, "30", true, window, cx)));
+        assert_eq!(max(cx), "30 mm");
+        assert!(undo(cx));
+        assert_eq!(max(cx), before, "Undo puts the value back");
+        assert!(cx.update(|cx| d.read(cx).use_limits), "the tick stays");
     }
 
     /// Live (behaviours "skasm (2026-11-04 00:22, P3)" (a)): a second pick on the same instance goes in, and the

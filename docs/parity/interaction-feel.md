@@ -1184,6 +1184,7 @@ live (by its test or the code), "≠" a known difference, "?" not checked yet. P
 | Finding | Ours | Test |
 |---|---|---|
 | Every dialog opens with its first box active (border rgb(22,81,176), fill rgb(222,241,251)); empty and required: red title | = | dialogs matrix "keys / on opening the first selection field has the keyboard", "look / the first box active: blue frame on pale blue; empty and required, the title red" |
+| A click on the toolbar's Undo or Redo (enabled or not) with a dialog open takes the keyboard from its field; the dialog stays (live hist25-dlg-undo-button-state s18) | = | dialogs matrix "fields / a click on the toolbar's Undo takes the keyboard from the field" |
 | Hover filtered by the active box: Extrude an edge lights its face; Fillet / Chamfer a vertex lights an edge; Boolean a face lights the part; planes nothing | = | feel_tests::a_dialogs_active_box_filters_what_lights |
 | Click adds, click again removes, a third adds back; an empty click changes nothing, the dialog stays | = | dialogs matrix "fields / a selected entity clicked again leaves the field", "fields / an empty click changes nothing" |
 | An entry hovered lights its geometry #f2ff80 121–181 ms after, with its name in a tooltip | = | dialogs matrix "fields / a row hovered lights its entity" (ours in the next frame, no time passing) |

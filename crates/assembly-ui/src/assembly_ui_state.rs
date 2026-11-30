@@ -212,7 +212,8 @@ impl AssemblyView {
         // A connector that failed to resolve is red (live mistake-asm-mate-connector-realign-edge: realigned to another
         // instance's edge).
         let connector_failed = |id: MateId| self.result.connectors.iter().any(|c| c.id == id && c.message.is_some());
-        let mut items: Vec<(MateId, Value)> = asm.connectors.iter().map(|c| (c.id, row(&c.name, if connector_failed(c.id) { "error" } else { "ok" }, mate_selected(c.id), false, mate_selected(c.id), c.hidden))).collect();
+        let in_dialog: Vec<MateId> = self.mate_dialog_connectors(cx).into_iter().map(|(id, _)| id).collect();
+        let mut items: Vec<(MateId, Value)> = asm.connectors.iter().map(|c| (c.id, row(&c.name, if connector_failed(c.id) { "error" } else { "ok" }, mate_selected(c.id) || in_dialog.contains(&c.id), false, mate_selected(c.id), c.hidden))).collect();
         items.extend(asm.mates.iter().filter(|m| asm.mate_generated_by(m.id).is_none()).map(|m| (m.id, row(&m.name, mate_state(m), mate_selected(m.id), editing == Some(m.id), mate_selected(m.id), m.hidden || !self.show_mates))));
         items.extend(asm.relations.iter().map(|r| (r.id, row(&r.name, "ok", mate_selected(r.id), false, mate_selected(r.id), false))));
         items.extend(asm.groups.iter().map(|g| (g.id, row(&g.name, "ok", mate_selected(g.id), false, mate_selected(g.id), g.hidden || !self.show_mates))));
@@ -420,7 +421,9 @@ impl AssemblyView {
             if d.picks_entities() {
                 items.extend(d.b.iter().map(|c| self.pick_item(c)));
             } else {
-                items.extend([&d.a, &d.b].into_iter().flatten().map(|_| json!({ "kind": "FEATURE", "owner": null })));
+                // A named connector is owned by itself (live asm40-mc-front-face s15: "Mate connector 1").
+                let name = |c: &noshape_model::assembly::MateConnectorRef| c.connector.and_then(|id| asm.connectors.iter().find(|m| m.id == id)).map(|m| m.name.clone());
+                items.extend([&d.a, &d.b].into_iter().flatten().map(|c| json!({ "kind": "FEATURE", "owner": name(c) })));
             }
         }
         let mut dialogs: Vec<Value> = self
@@ -432,7 +435,7 @@ impl AssemblyView {
                 json!({
                     "title": d.name, "titleState": if d.regen_error(cx).is_none() { "ok" } else { "error" }, "kind": "feature", "tabs": [],
                     "fields": d.ui_fields(cx),
-                    "error": null, "ok": if complete || d.touched || d.can_accept(cx) { "enabled" } else { "disabled" }
+                    "error": null, "ok": if !d.instance_lost && (complete || d.touched || d.can_accept(cx)) { "enabled" } else { "disabled" }
                 })
             })
             .into_iter()

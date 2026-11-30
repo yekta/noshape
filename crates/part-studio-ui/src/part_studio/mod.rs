@@ -2639,10 +2639,24 @@ impl PartStudioView {
         (d.can_undo(), d.can_redo())
     }
 
-    /// The toolbar's Undo / Redo; with a dialog or panel open they dispatch the actions, which its history takes.
-    fn toolbar_undo_redo(&self, cx: &App) -> AnyElement {
+    /// The toolbar's Undo / Redo; with a dialog or panel open they dispatch the actions, which its history takes. A press
+    /// on them takes the keyboard from the dialog's field, enabled or not (live hist25-dlg-undo-button-state s18).
+    fn toolbar_undo_redo(&self, cx: &mut Context<Self>) -> AnyElement {
         if self.ui.dyn_suppression.is_some() || self.edit.is_some() {
-            return crate::ui::undo_redo_actions(self.undo_redo_state(cx), cx);
+            let buttons = crate::ui::undo_redo_actions(self.undo_redo_state(cx), cx);
+            return div()
+                .flex_none()
+                .debug_selector(|| "tb-undo-redo".into())
+                .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                    let Some(e) = &this.edit else { return };
+                    e.dialog.update(cx, |d, cx| {
+                        d.keyboard_left = true;
+                        cx.notify();
+                    });
+                    window.focus(&this.focus, cx);
+                }))
+                .child(buttons)
+                .into_any_element();
         }
         crate::ui::undo_redo(&self.doc, cx)
     }

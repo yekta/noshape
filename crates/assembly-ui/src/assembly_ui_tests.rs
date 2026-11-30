@@ -2414,7 +2414,7 @@ fn a_snap_mode_drag_lands_aligned_and_opens_an_uncommitted_fastened(cx: &mut Tes
             assert_eq!(v.assembly(cx).unwrap().mates.len(), mates, "nothing committed");
             assert!(v.snap.is_some(), "snap mode stays on");
             let slots = v.mate.as_ref().unwrap().dialog.read(cx).slots();
-            v.mate_undo(false, cx);
+            v.mate_undo(false, w, cx);
             assert_eq!(v.mate.as_ref().unwrap().dialog.read(cx).slots(), slots, "Ctrl+Z does nothing");
             v.on_cancel(&crate::actions::Cancel, w, cx);
             assert!(v.mate.is_none());
@@ -3629,6 +3629,38 @@ fn a_reopened_inconsistent_mate_has_a_pale_check(cx: &mut TestAppContext) {
     .unwrap();
     cx.run_until_parked();
     assert!(!pale_with(&view, "Mate is not consistent.", cx), "creating, not consistent: green");
+}
+
+/// Live asm26-broken-suppress s41: a Fastened reopened after its parts' extrude is suppressed in the Part Studio keeps
+/// its chips, the connectors field not red, the title red, and ✓ disabled.
+#[gpui::test]
+fn a_mate_on_a_lost_part_reopens_with_ok_disabled(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "mate-lost-part", |ctx| {
+        let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        let (a, b) = (top(ctx, "Part 1 <1>"), top(ctx, "Part 2 <1>"));
+        call(ctx, "assembly_mate", json!({ "type": "fastened", "a": { "instance": "Part 1 <1>", "entity": a }, "b": { "instance": "Part 2 <1>", "entity": b } }));
+        call(ctx, "feature_suppress", json!({ "tab": "Part Studio 1", "features": ["Extrude 1"] }));
+    });
+    let (window, view) = open_assembly(cx, &path);
+    draw(cx, window);
+    let id = cx.update(|cx| view.read(cx).assembly(cx).unwrap().mates[0].id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_mate(id, w, cx))).unwrap();
+    for _ in 0..3 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+    }
+    draw(cx, window);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.mate.as_ref().expect("the mate dialog").dialog.read(cx);
+        let errors: Vec<_> = v.result.nodes.iter().map(|n| (n.name.clone(), n.error.clone())).collect();
+        assert!(d.instance_lost && !d.can_accept(cx), "✓ takes nothing: {errors:?}");
+        let state = v.ui_state(cx);
+        let dlg = &state["dialog"];
+        assert_eq!((dlg["titleState"].clone(), dlg["ok"].clone()), (json!("error"), json!("disabled")), "{dlg}");
+        let field = dlg["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Mate connectors").cloned().expect("the connectors field");
+        assert_eq!((field["items"].as_array().map(Vec::len), field["state"].clone()), (Some(2), json!("ok")), "both chips, the field not red: {field}");
+    });
 }
 
 /// Live qa/mistakes-1125 batch 3: editing a Fastened and removing one connector with its × moves nothing; the one chip
