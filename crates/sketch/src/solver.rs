@@ -2546,7 +2546,8 @@ impl Sketch {
     /// A drag's `light` / `still`: dimensioned curves (a Length, Radius or
     /// Diameter of their own) hold their points, the rest takes the move
     /// (live fuzz s3: a dimensioned line stays put while the arc and the
-    /// free line beside it change size), and so do circular patterns' centres. Empty when nothing is held.
+    /// free line beside it change size), and so do circular patterns' centres and arcs' free ends. Empty when nothing is
+    /// held.
     fn drag_weights(&self, handles: &[(DragHandle, DVec2)]) -> (Vec<EntityId>, Vec<EntityId>) {
         let dragged: Vec<EntityId> = handles.iter().map(|(h, _)| match *h {
             DragHandle::Point(id) => id,
@@ -2562,7 +2563,16 @@ impl Sketch {
             ConstraintKind::CircularPatternLink { center, .. } => Some(center),
             _ => None,
         }).filter(|c| !dragged.contains(c)).collect();
-        if sized.is_empty() && centres.is_empty() {
+        // An arc's free end (on no other curve, held by nothing but a Horizontal or Vertical) stays while its centre and radius take a drag that reaches it (live
+        // sk35-tangent-arc-drag-line-start: the line's start lifted 10 mm, the tangent arc's far end kept, r10 -> 5.09).
+        let curves_on = |p: EntityId| self.entities().filter(|e| e.kind() != EntityKind::Point && !e.external && e.point_refs().contains(&p)).count();
+        let arc_ends: Vec<EntityId> = self.entities().filter_map(|e| match e.geometry {
+            Geometry::Arc { start, end, center } if ![e.id, start, end, center].iter().any(|x| dragged.contains(x)) => Some([start, end]),
+            _ => None,
+        }).flatten().filter(|p| {
+            curves_on(*p) == 1 && !self.constraints().any(|k| k.driving && k.kind.entities().contains(p) && !matches!(k.kind, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }))
+        }).collect();
+        if sized.is_empty() && centres.is_empty() && arc_ends.is_empty() {
             return (Vec::new(), Vec::new());
         }
         let dimensioned = |e: EntityId| sized.contains(&e);
@@ -2576,6 +2586,7 @@ impl Sketch {
             }
         }
         still.extend(centres);
+        still.extend(arc_ends);
         if still.is_empty() {
             return (Vec::new(), Vec::new());
         }

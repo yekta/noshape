@@ -1523,3 +1523,46 @@ fn a_corner_held_on_one_axis_follows_the_pointer_on_the_other() {
     assert!((sk.point(p2).unwrap() - v(30.0, 30.0)).length() < 1e-6, "the corner at (30, 30): {:?}", sk.point(p2));
     assert!(sk.point(p0).unwrap().length() < 1e-9, "the origin corner stays");
 }
+
+/// Live sk35-tangent-arc-drag-end/-arc/-line-start: a level line (5.23,5.09)-(30.01,5.09) and a tangent arc from its end
+/// up to (30.01,25.2). The arc's end dragged to (40,30): the line stretches, the arc stays tangent; the arc dragged out
+/// to x 45: it grows about its centre, the line goes down with it; the line's start lifted to y 15: the whole line
+/// lifts, the arc's far end stays and its radius halves.
+#[test]
+fn a_tangent_arcs_drags_keep_the_line_level_and_its_free_end() {
+    let setup = || {
+        let mut sk = Sketch::new();
+        let (p0, p1) = (sk.add_point(v(5.23, 5.09)), sk.add_point(v(30.01, 5.09)));
+        let line = sk.add_line_between(p0, p1).unwrap();
+        let (c, e) = (sk.add_point(v(30.01, 15.15)), sk.add_point(v(30.01, 25.2)));
+        let arc = sk.add_arc_between(c, p1, e).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+        sk.add_constraint(ConstraintKind::Tangent { a: line, b: arc }).unwrap();
+        sk.add_constraint(ConstraintKind::Vertical { a: p1, b: Some(e) }).unwrap();
+        assert!(sk.solve().is_solved());
+        (sk, [p0, p1, c, e], arc)
+    };
+    // Live's line start, line end, centre and arc end after the drag (within its drop's 0.3 mm of the cursor).
+    let check = |n: &str, sk: &Sketch, p: [EntityId; 4], want: [(f64, f64); 4]| {
+        for (q, w) in p.iter().zip(want) {
+            assert!((sk.point(*q).unwrap() - v(w.0, w.1)).length() < 0.3, "{n}: {:?}, live {w:?}", sk.point(*q).unwrap());
+        }
+    };
+    let steps = |from: DVec2, to: DVec2| (1..=10).map(move |i| from + (to - from) * (i as f64 / 10.0));
+    {
+        let (mut sk, p, _) = setup();
+        for t in steps(v(30.01, 25.2), v(40.0, 30.0)) { sk.drag(&[(DragHandle::Point(p[3]), t)]); }
+        check("the arc's end", &sk, p, [(5.23, 5.09), (40.0, 5.09), (40.0, 17.62), (40.0, 30.15)]);
+    }
+    {
+        let (mut sk, p, arc) = setup();
+        let mut grab = v(40.06, 15.15);
+        for t in steps(grab, v(45.0, 15.0)) { sk.drag(&[(DragHandle::Entity { id: arc, grab }, t)]); grab = t; }
+        check("the arc", &sk, p, [(5.23, 0.14), (30.01, 0.14), (30.01, 15.15), (30.01, 30.15)]);
+    }
+    {
+        let (mut sk, p, _) = setup();
+        for t in steps(v(5.23, 5.09), v(5.0, 15.0)) { sk.drag(&[(DragHandle::Point(p[0]), t)]); }
+        check("the line's start", &sk, p, [(4.75, 15.01), (30.01, 15.01), (30.01, 20.1), (30.01, 25.2)]);
+    }
+}
