@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-11-30 15:2x)
+# QA handoff (agent qa; current state only, updated 2026-11-30 17:0x)
 
 qa tests releases and greens against the last release and live, times speed, files tickets in docs/TICKETS.md, and never
 edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISIONS.md (read first). History (all before
@@ -21,8 +21,13 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   old loop's 175bc6c4 check (pid 3215890) to end, then restarts qa-compat-loop on compat-loop3.sh (out compat/loop3-0476.out).
   First pick then: 07962969 (CI 46347312000). cut-auto.sh reads the baseline from compat-loop3?.sh (bak .bak-1130b).
 - CUT TIMERS: qa-cut-1545 / -0345 = cut-auto.sh check (newest 3-platform green, pick in compat/cut-pick); qa-cut-1650 / -0450 =
-  verdict (cut-verdict.sh; falls back to the pick when the newest green has no check). Log compat/cut-auto.log. Last: GO 04:55
-  on c386948008 vs v0.4.76. Expected compat alerts in compat/accepted.txt (c2-impeller-loft f43 pair, lead 11-30 06:0x).
+  verdict (cut-auto.sh -> cut-verdict.sh -> cut-check.sh). Log compat/cut-auto.log. v0.4.78 cut by the lead from 834cf5673 at 16:57.
+  16:50 verdict was a false HOLD: cut-check.sh read the baseline with `compat-loop.sh` (not loop3) -> "no compat baseline" taken as
+  sha "compat". Fixed 17:0x (baks *.bak-1130/-1130c): cut-check takes CUT_P from cut-auto (else matches compat-loop3?.sh), cut-verdict
+  refuses a first line that isn't "green <sha> vs <release>" (NO VERDICT). Dry runs on 834cf567 (cut-verdict alone and the full
+  cut-auto.sh verdict, alerts to tmp/cut-dry-alerts): GO, no missing must-carry, speed OK, CI green.
+  qa-relbase (bin/rel-baseline.sh 0.4.78, compat/baseline-0.4.78.log): once v0.4.78's assets are published, its CLI (SHA256 checked)
+  -> vibex8 ~/qa-rel/0.4.78, then qa-compat-loop restarts on compat-loop3.sh 0.4.78 between checks (out compat/loop3-0478.out).
 - HAND DRILL: DONE 12:50. Release ops build of 781893ec90 (has bool's 2fa6ed43a9) 67/67 -> ASM-HAND-DRILL-UNIFY-CONNECTORS [x]
   (3c171ec1b9). Debug build of the same commit 42/67 (+9 Part Studio fillet/chamfer errors): P1 ASM-HAND-DRILL-DEBUG-BUILD (bool),
   bool + lead told. Rescore when bool names a fix: bin/drillrescore.sh pattern (debug, vibex8 step-one.sh) + bin/drillrel.sh <sha>
