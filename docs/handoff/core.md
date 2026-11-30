@@ -1,21 +1,22 @@
 # Core modelling (agent "core"): current state
-TOP (11-30 16:1x UTC):
- 0 NOW P1 ASM-HAND-DRILL-DEBUG-BUILD (lead 11-30 17:2x, from bool): release 67/67 mates, debug 51/67.
-   FOUND: studio errors are the SAME in both profiles (9 diffs, incl. 7ed710 Chamfer 1 / Fillet 1: not the cause).
-   All 16 debug-only mate failures ("Failed to resolve the instance for mate.") involve instance "Chuck to Gearbox
-   Shaft <19>" (studio 7ed710, live part JrD): its leaf is missing (assembly eval.rs ~3038: r.context.body(body)
-   is_none -> INSTANCE_LOST). Parity part mapping is the same in both (JrD -> our "Part 1" body:F….1, 4993.998490 mm3).
-   FeatureId::new_random (uuid v4) ids differ per run; results still stable per profile (bool).
-   Next: why the assembly's own regen of 7ed710 (AssemblyEvaluator::studio, at the instance's config) lacks that body
-   in debug. Probe worktree core-hd (main 101ffc6f81 + TMPPROBE, never commit): parity.rs PDUMP (per-feature
-   query_parts of NOSHAPE_PROBE_DUMP=7ed710) + eval.rs PLOST line (wanted body, bodies present, cfg, statuses).
-   Rebuild .hdb.sh (dev + ui-bench ops test bins -> vibex9 ~/tmp/core/hd/ops-{dev,ui-bench}), then
-   vibex9 ~/tmp/core/hd/as7.sh <bin> <tag> NOSHAPE_PROBE_DUMP=7ed710 NOSHAPE_PARITY_TRACE=1 (via ~/bin/slot; a queued
-   run of it may already be waiting: task output core-scratch/hd4.out). bool's bins vibex8 ~/tmp/bool/pin/ops-b9d
-   (debug) / ops-b9p (release), my outputs vibex8 ~/tmp/core/hd/as-{d,r,dt,rt}.txt. Then fix + T1 (both profiles
-   give release's result), land; tell qa to rescore.
-   Then rescore b33 with psui's chain: core-b33 = main 101ffc6f81 + 72ac6e3248 cherry-picked (-n, uncommitted: never
-   land from there), replay running -> core-scratch/b33r3.out (B33DONE).
+TOP (11-30 20:4x UTC):
+ 0 NOW P1 HAND-DRILL CHAMFER 1 (lead 11-30 20:2x, with bool; ~3 h from 20:20, tell lead if deeper). bool's Split fix
+   f1527fcfe9 (branch bool-splitedge) makes 7ed710 Split 1 live's on every build (rod 20/28/10, valid). Then our
+   Chamfer 1 (0.2 mm EQUAL_OFFSETS, tangentPropagation on; live's 3 edges: 3.14 mm full circle, 0.31 mm line = the
+   cut's edge on the merged end face at the thread flank, 16.29 mm arc of the r4.1 end circle) gives 41/87/48 vs live
+   23/36/15 (live vol 4896.015 -> 4895.745 mm3, +3 faces; ours not flagged on volume), 1355 ms; hand-drill 43/67.
+   Task: fix Chamfer 1 to live's, commit STACKED ON f1527fcfe9, send sha to bool (bool gates + lands both).
+   T1: extend features_b a_split_at_a_threaded_rods_end_merges_its_cut_with_the_end_face's rod with the chamfer.
+   Worktree core-ch1 (detached f1527fcfe9) + TMPPROBE in detail.rs chamfer_in (never commit): NOSHAPE_PROBE_CH=1
+   prints "PCH <feat> edges [...]" (edge idx:curve:length after propagation, stops, faces) and "PCH path N faces"
+   at each fallback `continue` (8 paths) + "occt faces/valid". Build .chb.sh (ui-bench ops bin -> vibex9
+   ~/tmp/core/ch/ops, built 20:41). Run: ssh vibex9 bash ~/tmp/core/ch/pmc.sh ~/tmp/core/ch/ops asm-hand-drill-pinslot
+   7ed7104da82ac9056bc61af1 <tag> NOSHAPE_PROBE_CH=1 (out vibex9 ~/tmp/core/ch/mods/pm-<tag>.txt; first run p1
+   started 20:42). Suspect: propagation pulling in the thread's helical edges, or a fallback splitting faces.
+   Earlier hand-drill debug/release: NOT a 60 s FS limit (all custom features 28 ms-2.9 s, 0 timeouts); it was Split 1
+   (assembly's fresh regen vs parity's steps) on a knife edge, now bool's fix. b33 rescore DONE 15/15 756/756.
+   Cleanup when done: worktrees core-hd (probes) + core-ch1; Mac ~/noshape-host/core-keep/hd (+ agents/core-hd
+   target); vibex9 ~/tmp/core/ch, ~/agents/core-ch1.
  0b boss-zero-width QUEUED 5719fb89 (orig 72ac6e3248; interaction::sketch_picks_exist + sync_sketch_visibility; T1
    a_sketch_shows_while_its_extrudes_region_is_gone); b33 13/15 748/756 with it. After land: rm vibex9 ~/agents/core-b33.
  1 Manualblend: Split 1 fix + importer LANDED (7338ee7aa7, 492a06754b). Sweep 2 PARKED as P2 MANUALBLEND-SWEEP1-FIT
