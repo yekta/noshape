@@ -30,9 +30,25 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   8e4c3471fe batch 35: a drag holds arcs' free ends (Sketch::drag_weights still), so a tangent arc's centre/radius give.
   Probed and already as live: Horizontal (about the middle), Tangent line-circle (circle along the normal, both orders),
   point Coincident onto a level line (the line comes up), tangent-arc end/arc drags, over-define message.
-- NEXT: replay batches 34+35 (29 takes, not on main yet: extracted to ~/tmp/skasm/sk3435 on vibex9 with starts.json,
-  list /root/tmp/skasm/sk3435.list; uipr2.sh <name> --scenarios /home/ngyekta/tmp/skasm/sk3435 <takes>), after
-  text23 part 1 (t23a, queued in vibex9's slot 08:51, log /root/tmp/skasm/t23a.log), part 2, then hist25-*.
+- 11-30 10:4x IN FLIGHT (UNCOMMITTED, not yet tested): Edit text shows the Text tool active (scene shown_tool returns
+  Tool::Text while editing_text; ps-ui ui_script right_of_construction uses shown_tool(); assert added to the existing
+  text dialog test, "the Text tool shows active while editing"). Run scene lib + ps-ui (bin/psscene.sh, vibex8), commit.
+- text23 replay: part 1 (t23a, outputs copied to /root/tmp/skasm/t23ao) 8/13 match; diffs: box-select s22 (window box:
+  live 2 entities, ours 1); delete s22 (text Area: live 46.430, ours 232.695 = 5x: sketch_text_readout sums regions,
+  hover-select's comment says it matched there; find why delete counts 5x); dim-corner s23 (Dimension tool click on the
+  text box corner (5,10): live picks the corner POINT, readout Point x/y/z; ours reads as the text, Area); edit-cancel
+  s24 / edit-later s29 (fixed by the uncommitted change above). Rest (25 takes) running as t23b on vibex9
+  (/root/tmp/skasm/t23b.log, task started 10:2x); compare with bin/uipcmp.sh t23b if the local wait dies.
+- NEXT: replay batches 33-35 (33 now on main 781893ec90; 34-36 queued as cfff62aa: once on main use main's takes,
+  else ~/tmp/skasm/sk3435 on vibex9 with starts.json: uipr2.sh <name> --scenarios /home/ngyekta/tmp/skasm/sk3435 <takes>;
+  lists /root/tmp/skasm/sk3435.list (29), b33.list (15)), then hist25-*.
+- NEXT live batch 36 (docs/parity/sketch-tools-live-1130.json): Trim/Split delete the dimension on the cut entity, keep
+  the others; a trimmed circle's diameter stays on the arc; Split pieces stay in line when dragged; Offset/Mirror copies
+  follow edits and drags; used edges follow a base resize; Extend's click only selects.
+- NEXT live batch 37 (docs/parity/sketch-fillet-pattern-live-1130.json): Fillet trims both edges, adds RADIUS + 2
+  TANGENT, dimensions on the filleted edges become DISTANCE; Chamfer keeps the corner as 2 construction lines; q keeps
+  dimensions and positions; patterns follow seed edits; with the diameter the only dimension, a diameter edit scales the
+  centres too.
 - NEXT batch 33 (docs/parity/sketch-solid-live-1130.json, efbaa269da): a preselected sketch takes all 3 regions of
   overlapping circles but only the outer frame of nested rectangles; check first-dimension scaling there too.
 - 11-30 land28 QUEUED 329a7181 (carries land27 0cc9cd32; reported): solver far_ends_kept (sk28 trim-click-drag-undo s30).
