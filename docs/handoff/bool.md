@@ -4,6 +4,27 @@ Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel 
 unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
 
+## P0 HAND-DRILL MATES (lead 11-30 00:5x: guard, isaac rerun, T1, gate, land; tell qa the commit when queued)
+- Cause on main: my 1f997fb0ec (Split merges the cut with the part's face on its plane), NOT f06939ddf6. 7ed710's
+  Split 1 piece (thread end: crest cylinder of Sweep 1, ~11 turns, trimmed at z -42.47 mm, a 0.287 mm3 sliver cut off)
+  is already invalid (OCCT check; also at 8c1284bce); merged 32 -> 31 faces it let Chamfer 1 build a sliver, so Pin
+  slot 1-5 / Cylindrical 1-5 lose connectors. Release ops on vibex9: main 57/67, guard 67/67; f06939ddf6 fast path off
+  (probe B) 67/67 = no effect on main (housing e0abe1 identical). core's commits clear (core confirmed). Lead told.
+- FIX COMMITTED 969c9278b1 on bool-p0split (worktree /root/projects/noshape-wt/bool-p0, from origin/main 2571952848):
+  split.rs `|| !un.shape.is_valid()` (merge only into a valid solid). GATE CLEAN 03:17
+  (replay +0 -0, suite 139 = 139, shells 6 = 6, crates pass; knurls n/a: Split only, not in Boolean replays). LANDING.
+- T1 features_b::a_split_at_a_threaded_rods_end_keeps_its_cut_apart_from_an_invalid_piece (kernel-built threaded rod,
+  thread past z 0, split by Top): 20 faces with the guard, 19 without (checked). features_b 78/78 on vibex9.
+- isaac-ball: 125/129 with and without the guard (11-27: 126). New loss Ball 9 (CENTER connector on Part 1 <5>,
+  studio a04711, partId RSCP). Mode B (f069 fast path off) running -> vibex9 ~/tmp/bool/asm/a-asm-isaac-ball-B.txt.
+  Studio a04711 alone isn't comparable (1/91 features: no context, Extrude 1 8 vs 9 faces) in all modes.
+- Tools on vibex9 ~/tmp/bool: pin/ops-fix (main + probes A/B/C/D env toggles; D = guard off), pin/ops-save
+  (NOSHAPE_PROBE_SAVE dumps split pieces), asm1.sh / asm2.sh <bin> <assembly> <modes> (one assembly alone),
+  pin3.sh <bin> "<studio ids>" <tag> <modes> (ASM=<assembly>). Delete pin/ops-* and asm/ after landing.
+- Land: rebase-safe steps (diff --stat, touch -c, NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh); then message
+  qa (roster) the queued sha to rescore hand-drill + isaac-ball; report the lead (<=5 lines).
+- Also pending: hyperbola 8aac2f738a (bool-tol4, worktree bool-offx; gate + knurls clean) lands after 2c40ee9f.
+
 CURRENT STATE 11-30 04:14 UTC: /root/bool-scratch/handoff-next.md (P0 + hyperbola queued, Ball 9 bisect, corner decline
 work); merge it in here once ba81146a and ec477840 are on main.
 

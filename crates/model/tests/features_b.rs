@@ -1843,6 +1843,41 @@ fn a_split_by_a_plane_through_its_own_face_leaves_the_box_whole() {
     assert!((parts[0].2 - 1000.0).abs() < 1e-3 && (parts[1].2 - 12000.0).abs() < 1e-3, "{parts:?}");
 }
 
+/// Split part by the plane at a threaded rod's end, its thread running past the end (asm-hand-drill-pinslot's chuck,
+/// Split 1): the kept piece is not a valid solid at the thread's crest, nor is it merged with its end face, so the cut
+/// and the end face stay two faces (merging them let a later Chamfer leave a sliver and 10 mates lose their connectors).
+#[test]
+fn a_split_at_a_threaded_rods_end_keeps_its_cut_apart_from_an_invalid_piece() {
+    use noshape_kernel as k;
+    let _ = k::set_working_scale(1000.0);
+    let (r, crest, z0, pitch) = (0.0041, 0.004411, -0.0004, 0.001);
+    let cyl = k::make_cylinder(&k::Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), r, 0.02, std::f64::consts::TAU).unwrap();
+    let helix = k::make_helix(&k::Plane::new(DVec3::new(0.0, 0.0, z0), DVec3::Z, DVec3::X), r - 0.0001, pitch, 0.012, false, 0.0).unwrap();
+    let (hw, cw) = (pitch * 0.4, pitch * 0.125);
+    let p = |x: f64, z: f64| DVec3::new(x, 0.0, z0 + z);
+    let profile = k::make_face_from_wire(&k::make_polyline(&[p(r - 0.0001, -hw), p(crest, -cw), p(crest, cw), p(r - 0.0001, hw)], true).unwrap(), true).unwrap();
+    let thread = k::sweep(&profile, &helix, &k::SweepOptions::default()).unwrap().shape;
+    let rod = k::boolean(k::BooleanOp::Fuse, &[cyl], &[thread], &Default::default()).unwrap().shape;
+    let brep = String::from_utf8(rod.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let pl = s.add("cPlane", |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+        p.set("offset", expr("0 mm"));
+    });
+    let id = s.ok().context.bodies[0].id.clone();
+    s.add("splitPart", move |p| {
+        p.set("targets", ParamValue::Query(vec![Reference::Body(id)]));
+        p.set("tool", ParamValue::Query(vec![Reference::FeaturePlane(pl)]));
+    });
+    let r = s.ok();
+    let mut parts: Vec<(usize, f64)> = r.context.bodies.iter().map(|b| (b.shape.faces().len(), b.shape.volume().unwrap() * 1e9)).collect();
+    parts.sort_by(|a, b| a.1.total_cmp(&b.1));
+    assert_eq!(parts.len(), 2, "{parts:?}");
+    assert_eq!(parts[1].0, 20, "the rod, its cut and end face apart: {parts:?}");
+    assert!((parts[0].1 - 2.261).abs() < 0.01 && (parts[1].1 - 1100.146).abs() < 0.1, "{parts:?}");
+}
+
 /// Split part by a trimmed face that reaches only part way through the part (psui's ui-parity
 /// mistake-split-trim-to-face-partial): nothing splits, only a slit could be cut, so the feature fails as live's ("Tool
 /// entity cannot split the selected part/face."); a face that misses the part is live's info.
