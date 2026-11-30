@@ -1,9 +1,10 @@
 {
  "name": "b32-bool-intersect-touching",
- "about": "block: a rectangle on the top face extruded New 10 mm (touching), then Boolean Intersect of both (they only share a face): the message, \u2713, parts",
+ "about": "block: a rectangle on the top face extruded New 10 mm (touching), then Boolean Intersect of both (they only share a face): the message, \u2713, parts (the dialog opens with Keep tools ticked, remembered from the account; step 47 unticks it)",
  "area": "bool",
  "source": "live batch 32 (lead 11-30: Booleans as makers do them)",
  "start": "block",
+ "remembered": {"booleanBodies": {"": {"keepTools": true}}},
  "steps": [
   {
    "do": "click",
