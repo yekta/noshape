@@ -52,6 +52,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
   other-keeps-pick first row (ours Edge of Extrude 1 at the edge pixel, live Face of Extrude 1: a depth tie), and
   other-rclick-overlap set (live 11 rows: +2 Edge of Extrude 2, a 3rd Face of Extrude 2; ours 8). Look after the re-replay.
 - QUEUED 23d18c01 (04:0x, resp/land291.log): batch 29 fixes + carries the P0 675c7963 (one result for all).
+- NOW (lead 05:0x): batch 30 UI speed, ours vs live docs/parity/speed-live-1130.json (on live's 86b1e2f087; copy in
+  /root/psui-scratch/so/speed-live-1130.json). Ours: release build on vibex9, run.py timing mode (NOSHAPE_UI_TIMING=1
+  NOSHAPE_PERF=1, step `timing`: dispatch/frame/cpu/idle; tools/perf/ui-audit.sh shows the use). Actions: hover/select
+  face+edge on cov2 (face (10,-90,10), edge (10,-100,10) mm) and the STEP (face (0.70,-0.40,1.6), edge (31.45,-0.40,1.6));
+  feature-list wheel 1 and 15 notches (STEP: over the Parts list, expanded by default; target part:<name>); Loft
+  'Loft normal direction match tangent' dblclick open + Escape; rollback_to drags (above 'Body draft edges', then back
+  to the end). Bar: >=100 ms and >=2x live -> fix in psui's area; then tell qa what was measured.
+  RUNNING resp/b30a.sh -> resp/b30a.log (B30A-DONE): release noshape + noshape-cli, docs in vibex9
+  ~/agents/psui-keep/b30 (cov2.noshape copied from a parity run's tmp; step.noshape via CLI import_files), dumps
+  cov2's feature names and the import's tabs. Then write scenarios (start_file absolute) in scratch, run via ~/bin/slot.
+  UNCOMMITTED: crates/app/src/ui_script.rs wheel step timed from its last notch (touch -c before the next rb.sh).
+- sel27 re-replay DONE 05:0x on the pre-3320d5e6 binary: 21/31, 318/394 (was 11/31, 211/394). Left: clear-in-dialog,
+  fillet-field-box, fillet-field-select-menu (focus.kind field vs none), ctrl-click-menu (rows[0] Edit Extrude 1… vs Show
+  all), fillet-field-chained-click (items 2 vs 1), fillet-preselect-chain (Edge of Fillet 1), the 4 other-* takes:
+  their diffs are on .dialog.text, which run.py's select_other_as_set doesn't reorder: apply it to the select-other
+  panel's dialog.text too, then replay the 4 on a fresh build.
 - QUEUED 3320d5e6 (04:55, resp/land301.log; carries 23d18c01): Select other reach 8 -> 11 px (live rclick-overlap:
   edges 10.1 px in, 11.9 px out, Euclidean); an edge in front of the nearest face sits at its depth and its unhit planar
   face where the ray crosses that face's plane (keeps-pick: a face first); an edge behind still leads (face-menu).
