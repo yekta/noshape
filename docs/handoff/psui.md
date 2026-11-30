@@ -48,7 +48,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
   individual files across documents; individual files on -> a tab's 3MF/STEP/Parasolid export is a zip, one file per
   part; STEP "Use latest version" = AP242; Import makes a Part Studio tab + a CAD Imports folder; appearance alpha 0..1.
   Check our dialog AND output files against the takes (bytes, triangles, bbox in the JSON).
-- RUNNING: resp/r40.sh on vibex9 (asm40+asm26 ticket, then hist25; out ~/tmp/psui/r40a, r40h; log resp/r40.log, R40-DONE).
+- r40 (vibex9, against 90807546+cell 6): asm40+asm26 20/36, 1004/1123 states (out ~/tmp/psui/r40a; log resp/r40.log);
+  hist25 ticket queued behind it (r40h, R40-DONE). Fixes UNCOMMITTED (backup /root/psui-scratch/wip-a40.patch). Mac run
+  #2 RUNNING since 18:4x (#1 failed to compile: limit_boxes name clash, renamed all_limit_boxes): resp/a40.sh
+  (assembly-ui --lib, local log resp/a40.log, full ~/noshape-host/psui-a40.txt, A40-DONE). If green: commit
+  "psui: …" + land.sh; then report to the lead. Batch 44 not on main at 18:30 (check git ls-tree for export-import-live-1130).
+  (1) undo in a reopened mate: flip / reorient / a committed offset or limit value are Undo steps (PickState carries
+      flip + applied texts; undo_pick takes the window; T1 a_flip_and_a_value_applied_are_undo_steps) - 4 takes.
+  (2) a named connector picked: chip "Mate connector 1 of Part 1 <1>" (labeler), selection owner its name, its row
+      selected + its instance related (mate_dialog_connectors), a row pick keeps the field focus - 5 asm40-mc takes.
+  (3) Limits newly ticked on an edited mate: preview holds the DOF at 0 (clamped) at once - slider-drag-then-limits.
+  OPEN: revolute drags (asm26-hinge-drag-to-min/max, -limits-edit, asm40-revolute-drag-then-limits, pin-revolute-drag):
+  live turns far less than ours (5 deg vs 86 deg for [250,-80] px); a ray-plane model gives ours, not live's. Check
+  what the runner's "face" grab coords are (local vs world) before modelling; maybe live's solver lags a one-move drag.
+  asm26-broken-suppress s41: a dialog field "error" vs live "ok" (not looked at).
 
 ## STATE 11-30 15:06 (older)
 - P0 chain QUEUED 90807546 (14:58), rebased onto core's e7325f5d after 61373759 + ac73feb1 failed on its solver.rs
