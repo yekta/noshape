@@ -36,6 +36,10 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
     save; 14/116 as since 11-26: f14 Transform connectors ERROR, 10 parts vs 11: note on earlyok) and step-flat.noshape
     (v0.4.76 CLI import_files with combine = live's Flatten assemblies: 148 parts as live, tab "8bf0237f68d19914af3307ae").
     step.noshape (no combine: 102 parts + 74 Assembly tabs) is NOT live's import: unused.
+  - psui's release timings (09:4x, /root/psui-scratch/b30sc, resp/b30t.log; new `drawn` metric lands in 07148c87): no single
+    input over the bar (cov2 hover 178/152, click 83/87, rollback to B6 31; STEP hover 677/718, click 106/118; wheels 9-17):
+    don't file those. psui still sends Loft dialog open/close + rollback back. rbback in gen-spd30 = rel_px [0, 400] (the Loft
+    row is off view after the rollback; psui's rollback_to it failed).
   - Dry run (unit qa-spd30dry, bin/spd30-dry.sh, green 175bc6c4 binary on vibex9, display 512) -> speed/spd30/dry: check every
     step resolves and both finish under the 180 s watchdog; fix targets (Parts list rows shown? feature rows off view?).
   - Wheel timing: qa fc628c7ea7 (wheel timed from its last notch, interval_ms) QUEUED with e60bfe0b (#2 at 08:4x). The scored
