@@ -1,0 +1,8101 @@
+{
+ "what": "live Onshape results of batch 41 (Cylindrical, Planar, Ball, Parallel, Tangent and Pin slot mates typed, flipped and dragged; over-constrained mates; Fix/Unfix and Group followed by drags; Insert then the first mate): at each shot of each take, every instance transform (rotation rows and translation in mm, assembly coordinates), the mates, the open dialog's fields, visible messages and, after some shots, the list rows' text colours (rows) and the rows' error tooltips",
+ "recorded": "2026-11-30 14:27–15:16 UTC",
+ "takes": "tests/ui-parity/asm41-*.json (+ live/)",
+ "notes": [
+  "two-blocks: Part 1 0..40 x 0..40 x 0..20 (fixed), Part 2 60..80 x 0..20 x 0..10 (free). pin-block-apart: the block (Part 1, fixed) with a r5 hole at (0,0), its top at z 20; the pin (Part 2) r5 at (60,0), its top at z 30.",
+  "Held drags are shot while the mouse is down and after release."
+ ],
+ "results": {
+  "asm41-cylindrical": {
+   "about": "two-blocks: Cylindrical Part 2 top on Part 1 top, Opposite direction, Limits ticked: the fields; first two 0 and 15; ✓; drag Part 2 up: held, released; sideways: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Cylindrical 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "flipped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Cylindrical 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "limits",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Cylindrical 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "typed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Cylindrical 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "up-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9388,
+         -0.3443,
+         0.0
+        ],
+        [
+         -0.3443,
+         -0.9388,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -42.275,
+        53.493,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "up-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9388,
+         -0.3443,
+         0.0
+        ],
+        [
+         -0.3443,
+         -0.9388,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -42.275,
+        53.493,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "side-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.983,
+         0.1835,
+         0.0
+        ],
+        [
+         0.1835,
+         -0.983,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.646,
+        16.986,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "side-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.983,
+         0.1835,
+         0.0
+        ],
+        [
+         0.1835,
+         -0.983,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.646,
+        16.986,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Cylindrical 1",
+       "type": "CYLINDRICAL",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm41-ball": {
+   "about": "two-blocks: Ball Part 2 top on Part 1 top, Opposite direction, ✓; drag Part 2 off centre: held, released; again the other way; edit Ball 1: Limits ticked: the fields; ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Ball 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "flipped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Ball 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Ball 1",
+       "type": "BALL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "a-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.8688,
+         0.1577,
+         -0.4693
+        ],
+        [
+         -0.1311,
+         -0.8409,
+         -0.5251
+        ],
+        [
+         -0.4775,
+         0.5178,
+         -0.7099
+        ]
+       ],
+       "translation": [
+        -37.702,
+        42.834,
+        55.343
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Ball 1",
+       "type": "BALL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "a-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.8688,
+         0.1577,
+         -0.4693
+        ],
+        [
+         -0.1311,
+         -0.8409,
+         -0.5251
+        ],
+        [
+         -0.4775,
+         0.5178,
+         -0.7099
+        ]
+       ],
+       "translation": [
+        -37.702,
+        42.834,
+        55.343
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Ball 1",
+       "type": "BALL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "b-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.1316,
+         -0.9656,
+         -0.2241
+        ],
+        [
+         -0.4527,
+         -0.2597,
+         0.853
+        ],
+        [
+         -0.8819,
+         -0.0108,
+         -0.4713
+        ]
+       ],
+       "translation": [
+        22.689,
+        45.755,
+        86.554
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Ball 1",
+       "type": "BALL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "b-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.1316,
+         -0.9656,
+         -0.2241
+        ],
+        [
+         -0.4527,
+         -0.2597,
+         0.853
+        ],
+        [
+         -0.8819,
+         -0.0108,
+         -0.4713
+        ]
+       ],
+       "translation": [
+        22.689,
+        45.755,
+        86.554
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Ball 1",
+       "type": "BALL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "limits",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Ball 1",
+       "type": "BALL",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Ball 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "done",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Ball 1",
+       "type": "BALL",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm41-tangent": {
+   "about": "pin-block-apart: Tangent: the pin's side, the block's top: the dialog; Opposite direction; again; ✓; drag the pin: held, released; again: held, released",
+   "start": "pin-block-apart",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9619,
+         0.1915,
+         0.1953
+        ],
+        [
+         0.1915,
+         0.0381,
+         -0.9807
+        ],
+        [
+         -0.1953,
+         0.9807,
+         0.0
+        ]
+       ],
+       "translation": [
+        -3.38,
+        16.973,
+        26.717
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Tangent 1",
+      "fields": [
+       [
+        "Face, edge or vertex",
+        "query"
+       ],
+       [
+        "Face, edge or vertex",
+        "query"
+       ],
+       [
+        "Tangent propagation",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "flipped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         -0.9619,
+         -0.1915,
+         0.1953
+        ],
+        [
+         -0.1915,
+         -0.0381,
+         -0.9807
+        ],
+        [
+         0.1953,
+         -0.9807,
+         0.0
+        ]
+       ],
+       "translation": [
+        112.044,
+        39.956,
+        13.283
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Tangent 1",
+      "fields": [
+       [
+        "Face, edge or vertex",
+        "query"
+       ],
+       [
+        "Face, edge or vertex",
+        "query"
+       ],
+       [
+        "Tangent propagation",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "back",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9619,
+         0.1915,
+         0.1953
+        ],
+        [
+         0.1915,
+         0.0381,
+         -0.9807
+        ],
+        [
+         -0.1953,
+         0.9807,
+         0.0
+        ]
+       ],
+       "translation": [
+        -3.38,
+        16.973,
+        26.717
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Tangent 1",
+      "fields": [
+       [
+        "Face, edge or vertex",
+        "query"
+       ],
+       [
+        "Face, edge or vertex",
+        "query"
+       ],
+       [
+        "Tangent propagation",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9619,
+         0.1915,
+         0.1953
+        ],
+        [
+         0.1915,
+         0.0381,
+         -0.9807
+        ],
+        [
+         -0.1953,
+         0.9807,
+         0.0
+        ]
+       ],
+       "translation": [
+        -3.38,
+        16.973,
+        26.717
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Tangent 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "a-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9619,
+         0.1915,
+         0.1953
+        ],
+        [
+         0.1915,
+         0.0381,
+         -0.9807
+        ],
+        [
+         -0.1953,
+         0.9807,
+         0.0
+        ]
+       ],
+       "translation": [
+        3.498,
+        28.011,
+        26.717
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "a-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9619,
+         0.1915,
+         0.1953
+        ],
+        [
+         0.1915,
+         0.0381,
+         -0.9807
+        ],
+        [
+         -0.1953,
+         0.9807,
+         0.0
+        ]
+       ],
+       "translation": [
+        3.498,
+        28.011,
+        26.717
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "b-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9619,
+         0.1915,
+         0.1953
+        ],
+        [
+         0.1915,
+         0.0381,
+         -0.9807
+        ],
+        [
+         -0.1953,
+         0.9807,
+         0.0
+        ]
+       ],
+       "translation": [
+        -7.977,
+        47.886,
+        26.717
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "b-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9619,
+         0.1915,
+         0.1953
+        ],
+        [
+         0.1915,
+         0.0381,
+         -0.9807
+        ],
+        [
+         -0.1953,
+         0.9807,
+         0.0
+        ]
+       ],
+       "translation": [
+        -7.977,
+        47.886,
+        26.717
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "asm41-over-two-fastened": {
+   "about": "two-blocks: Fastened Part 2 top on Part 1 top, third offset 10, ✓; then Fastened Part 2's right face on Part 1's front face, ✓: the list rows, colours and texts; hover each mate row",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "first",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "second-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         1.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        15.0,
+        80.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Fastened 2",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (2)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 2",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "second",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         1.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        15.0,
+        80.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "ERROR"
+      },
+      {
+       "name": "Fastened 2",
+       "type": "FASTENED",
+       "status": "ERROR"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (2)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(170, 37, 45)"
+      ],
+      [
+       "Fastened 2",
+       "rgb(170, 37, 45)"
+      ]
+     ],
+     "errorTooltips": [
+      "Fastened 1 has error: Mate overdefines the assembly."
+     ]
+    },
+    {
+     "at": "hover1",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         1.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        15.0,
+        80.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "ERROR"
+      },
+      {
+       "name": "Fastened 2",
+       "type": "FASTENED",
+       "status": "ERROR"
+      }
+     ],
+     "errorTooltips": [
+      "Fastened 2 has error: Mate overdefines the assembly."
+     ]
+    },
+    {
+     "at": "hover2",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.0,
+         0.0,
+         1.0
+        ],
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ]
+       ],
+       "translation": [
+        15.0,
+        80.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "ERROR"
+      },
+      {
+       "name": "Fastened 2",
+       "type": "FASTENED",
+       "status": "ERROR"
+      }
+     ]
+    }
+   ]
+  },
+  "asm41-over-edit-into-conflict": {
+   "about": "two-blocks: Fastened with third offset 10, ✓; Planar Part 2 top on Part 1 top (at (35,35,20)) with Offset 10, ✓ (agrees?); edit Planar 1: offset 5, ✓: rows; hover; Ctrl+Z",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "planar10",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Planar 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "agree",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      },
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (2)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Planar 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "hover-agree",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      },
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "edit5",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        15.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      },
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Planar 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (2)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Planar 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "conflict",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        15.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "ERROR"
+      },
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "ERROR"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (2)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(170, 37, 45)"
+      ],
+      [
+       "Planar 1",
+       "rgb(170, 37, 45)"
+      ]
+     ],
+     "errorTooltips": [
+      "Planar 1 has error: Mate overdefines the assembly."
+     ]
+    },
+    {
+     "at": "hover",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        15.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "ERROR"
+      },
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "ERROR"
+      }
+     ]
+    },
+    {
+     "at": "undone",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      },
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (2)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Planar 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    }
+   ]
+  },
+  "asm41-unfix-group-drag": {
+   "about": "two-blocks: right-click Part 1 › Unfix; Group Part 1 and Part 2, Enter; drag Part 2: held, released; drag Part 1: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "unfixed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "grouped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Group 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "p2-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        7.764,
+        5.978,
+        2.243
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        7.764,
+        5.978,
+        2.243
+       ]
+      }
+     }
+    },
+    {
+     "at": "p2-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        7.764,
+        5.978,
+        2.243
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        7.764,
+        5.978,
+        2.243
+       ]
+      }
+     }
+    },
+    {
+     "at": "p1-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        2.006,
+        0.411,
+        -1.122
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        2.006,
+        0.411,
+        -1.122
+       ]
+      }
+     }
+    },
+    {
+     "at": "p1-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        2.006,
+        0.411,
+        -1.122
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        2.006,
+        0.411,
+        -1.122
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "asm41-fix-mated-part": {
+   "about": "two-blocks: Revolute Part 2 top on Part 1 top, Opposite direction, ✓; right-click Part 2 › Fix: rows; drag it: held, released; Unfix; drag: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "hinged",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "fixed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "ERROR"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(170, 37, 45)"
+      ]
+     ],
+     "errorTooltips": [
+      "Revolute 1 has error: Mate is between fixed instances."
+     ]
+    },
+    {
+     "at": "hover",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "ERROR"
+      }
+     ]
+    },
+    {
+     "at": "fixed-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "ERROR"
+      }
+     ]
+    },
+    {
+     "at": "fixed-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "ERROR"
+      }
+     ]
+    },
+    {
+     "at": "unfixed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "free-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9951,
+         -0.0992,
+         0.0
+        ],
+        [
+         -0.0992,
+         -0.9951,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.662,
+        36.898,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "free-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.9951,
+         -0.0992,
+         0.0
+        ],
+        [
+         -0.0992,
+         -0.9951,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -48.662,
+        36.898,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm41-insert-drop-revolute-free": {
+   "about": "two-blocks: I, the Part 2 row, a click at (40,80,0), ✓; Revolute Part 2 <2> top on Part 2 <1> top (both free): which moves; ✓; drag Part 2 <2>: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "insert-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "dropped",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Revolute 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "drag-held",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "drag-released",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm41-planar": {
+   "about": "two-blocks: Planar Part 2 top on Part 1 top, Opposite direction, Offset ticked, first number -10 (lifts it); ✓; drag Part 2 by its upturned bottom sideways: held, released; by its side face: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Planar 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "flipped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Planar 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "offset",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Planar 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "o-10",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        40.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Planar 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        40.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "side-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        40.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "side-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        40.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "face-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -44.178,
+        39.343,
+        40.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "face-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -44.178,
+        39.343,
+        40.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm41-parallel": {
+   "about": "two-blocks: Parallel Part 2 top on Part 1 top, ✓ (no flip); then edit: Opposite direction, ✓; drag Part 2: held, released; again: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Parallel 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Parallel 1",
+       "type": "PARALLEL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "flipped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Parallel 1",
+       "type": "PARALLEL",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Parallel 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated-flip",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Parallel 1",
+       "type": "PARALLEL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "a-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -40.553,
+        36.95,
+        32.243
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Parallel 1",
+       "type": "PARALLEL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "a-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -40.553,
+        36.95,
+        32.243
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Parallel 1",
+       "type": "PARALLEL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "b-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -43.791,
+        42.558,
+        43.459
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Parallel 1",
+       "type": "PARALLEL",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "b-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -43.791,
+        42.558,
+        43.459
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Parallel 1",
+       "type": "PARALLEL",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm41-pin-slot": {
+   "about": "pin-block-apart: Pin slot: the pin's top edge, the hole's top edge; Opposite direction; Offset ticked: the fields, first 5; ✓; drag the pin by its upturned bottom: held, released; another way: held, released",
+   "start": "pin-block-apart",
+   "after": [
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        -10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Pin slot 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "flipped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        50.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Pin slot 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "offset",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        50.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Pin slot 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "o5",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        45.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Pin slot 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "",
+        "number"
+       ],
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Rotation angle",
+        "number"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -60.0,
+        0.0,
+        45.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Pin slot 1",
+       "type": "PIN_SLOT",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "a-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.7907,
+         -0.6122,
+         0.0
+        ],
+        [
+         -0.6122,
+         -0.7907,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -37.431,
+        36.734,
+        45.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Pin slot 1",
+       "type": "PIN_SLOT",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "a-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.7907,
+         -0.6122,
+         0.0
+        ],
+        [
+         -0.6122,
+         -0.7907,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -37.431,
+        36.734,
+        45.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Pin slot 1",
+       "type": "PIN_SLOT",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "b-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.1072,
+         0.9942,
+         0.0
+        ],
+        [
+         0.9942,
+         -0.1072,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        10.441,
+        -59.654,
+        45.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Pin slot 1",
+       "type": "PIN_SLOT",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "b-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         0.1072,
+         0.9942,
+         0.0
+        ],
+        [
+         0.9942,
+         -0.1072,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        10.441,
+        -59.654,
+        45.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Pin slot 1",
+       "type": "PIN_SLOT",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm41-over-delete-fixes": {
+   "about": "two-blocks: Fastened with third offset 10, ✓; Planar Part 2 top on Part 1 top (picked at (35,35,20), clear of Part 2), ✓ (fights the offset): rows; hover; then the Planar 1 row selected, Delete: does the error clear?",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "planar-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "dialog": {
+      "title": "Planar 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Limits",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (2)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Planar 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "fight",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "ERROR"
+      },
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "ERROR"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (2)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(170, 37, 45)"
+      ],
+      [
+       "Planar 1",
+       "rgb(170, 37, 45)"
+      ]
+     ],
+     "errorTooltips": [
+      "Planar 1 has error: Mate overdefines the assembly."
+     ]
+    },
+    {
+     "at": "hover",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "ERROR"
+      },
+      {
+       "name": "Planar 1",
+       "type": "PLANAR",
+       "status": "ERROR"
+      }
+     ]
+    },
+    {
+     "at": "deleted",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        20.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    }
+   ]
+  },
+  "asm41-fix-unfix-drag": {
+   "about": "two-blocks: right-click Part 2 › Fix: rows; drag it: held, released; right-click Part 2 › Unfix; drag it: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "fixed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "fixed-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "fixed-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "unfixed",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (0)",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    },
+    {
+     "at": "free-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        7.764,
+        5.978,
+        2.243
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "free-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        7.764,
+        5.978,
+        2.243
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "asm41-hinge-then-group": {
+   "about": "two-blocks: Revolute Part 2 top on Part 1 top, Opposite direction, ✓; Group Part 1 and Part 2, Enter: rows; drag Part 2 off its axis: held, released",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "hinged",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "grouped",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (2)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Revolute 1",
+       "rgb(170, 37, 45)"
+      ],
+      [
+       "Group 1",
+       "rgb(170, 37, 45)"
+      ]
+     ],
+     "errorTooltips": [
+      "Revolute 1 has error: Mate cannot be added between member of same group."
+     ]
+    },
+    {
+     "at": "hover",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-held",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    {
+     "at": "turn-released",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        30.0,
+        30.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    }
+   ]
+  },
+  "asm41-insert-drop-fastened": {
+   "about": "two-blocks: I: the Insert dialog; the Part 2 row (follows the pointer), a click at (40,80,0), ✓: where Part 2 <2> lands, fixed?; Fastened Part 2 <2> top on Part 1 top, ✓",
+   "start": "two-blocks",
+   "after": [
+    {
+     "at": "insert-open",
+     "instances": {
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "pending",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "dropped",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Insert parts and assemblies",
+      "fields": [
+       [
+        "Name: A → Z",
+        "input"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "inserted",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -11.572,
+        37.98,
+        16.369
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "at": "picked",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "dialog": {
+      "title": "Fastened 1",
+      "fields": [
+       [
+        null,
+        "enum"
+       ],
+       [
+        "Mate connectors",
+        "query"
+       ],
+       [
+        "Offset",
+        "boolean"
+       ],
+       [
+        "Simulation connection",
+        "boolean"
+       ],
+       [
+        "icon:svg-icon-flip-direction-opposite",
+        "toggle"
+       ],
+       [
+        null,
+        "other"
+       ]
+      ]
+     }
+    },
+    {
+     "at": "mated",
+     "instances": {
+      "Part 2 <2>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        -50.0,
+        10.0,
+        10.0
+       ]
+      },
+      "Part 2 <1>": {
+       "fixed": false,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "Part 1 <1>": {
+       "fixed": true,
+       "rotation": [
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "translation": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "mates": [
+      {
+       "name": "Fastened 1",
+       "type": "FASTENED",
+       "status": "OK"
+      }
+     ],
+     "rows": [
+      [
+       "Part 1 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <1>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Part 2 <2>",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Mate features (1)",
+       "rgb(51, 51, 51)"
+      ],
+      [
+       "Fastened 1",
+       "rgb(51, 51, 51)"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}
