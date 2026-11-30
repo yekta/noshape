@@ -1,0 +1,5339 @@
+{
+ "scenario": "exp44-step-ap214-inch",
+ "recorded": "2026-11-30T17:43:30.581Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+ },
+ "live": {
+  "document": "1e593428a90e6a9303c12973",
+  "workspace": "a661bbf54a4b60409f3fb8f3",
+  "element": "46552ae7ed623553af2edccc",
+  "start": "doc-pin-block",
+  "startElement": "46552ae7ed623553af2edccc",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 2"
+  },
+  "parts": [
+   "Part 1",
+   "Part 2"
+  ],
+  "partsHeading": "Parts (2)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null,
+  "document": {
+   "workspace": "Main",
+   "history": null,
+   "compare": null,
+   "tabs": [
+    {
+     "name": "Part Studio 1",
+     "kind": "partstudio",
+     "active": true
+    },
+    {
+     "name": "Assembly 1",
+     "kind": "assembly",
+     "active": false
+    }
+   ],
+   "folder": null,
+   "renaming": null,
+   "panel": null,
+   "switcher": null
+  },
+  "variables": null,
+  "featurestudio": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "doc_tab": "Part Studio 1"
+    }
+   },
+   "ok": true,
+   "ti": 24665,
+   "tmove": 24719,
+   "moves": 1,
+   "tdown": 25006,
+   "at": [
+    179,
+    976
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties\u2026",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document\u2026",
+      "Export\u2026",
+      "Create task\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 26966,
+   "te": 26966
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 26966,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties\u2026",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document\u2026",
+      "Export\u2026",
+      "Create task\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 30036,
+   "te": 30036,
+   "liveRead": [
+    {
+     "read": "menu2",
+     "result": {
+      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "rect": [
+       79,
+       714,
+       207,
+       248
+      ],
+      "items": [
+       "Delete",
+       "Open in new browser tab",
+       "Rename",
+       "Properties\u2026",
+       "Show code",
+       "Duplicate",
+       "Copy to clipboard",
+       "Select as document thumbnail",
+       "Move to document\u2026",
+       "Export\u2026",
+       "Create task\u2026"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Export\u2026"
+    }
+   },
+   "ok": true,
+   "ti": 31954,
+   "tmove": 32040,
+   "moves": 2,
+   "tdown": 33095,
+   "at": [
+    183,
+    928
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "PARASOLID"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "33.0"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Apply export rules to contents",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Version 38.1 37.1 37.0 36.0 35.1 34.1 34.0 33.1 33.0 32.1 32.0 31.1 31.0 30.1 30.0 29.1 29.0 28.1 28.0 27.1 27.0 26.1 26.0 25.1 25.0 Use latest version Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Apply export rules to contents View export rules Include hidden instances"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 35039,
+   "te": 35039
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000
+   },
+   "ok": true,
+   "ti": 35040,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "PARASOLID"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "33.0"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Apply export rules to contents",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Version 38.1 37.1 37.0 36.0 35.1 34.1 34.0 33.1 33.0 32.1 32.0 31.1 31.0 30.1 30.0 29.1 29.0 28.1 28.0 27.1 27.0 26.1 26.0 25.1 25.0 Use latest version Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Apply export rules to contents View export rules Include hidden instances"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 39922,
+   "te": 39922,
+   "liveRead": [
+    {
+     "read": "panel",
+     "result": {
+      "selects": [
+       {
+        "select": [
+         "PARASOLID",
+         "ACIS",
+         "STEP",
+         "IGES",
+         "PVZ",
+         "JT",
+         "RHINO",
+         "GLTF",
+         "GLB",
+         "OBJ",
+         "3MF",
+         "STL"
+        ],
+        "value": "PARASOLID",
+        "near": "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M"
+       },
+       {
+        "select": [
+         "38.1",
+         "37.1",
+         "37.0",
+         "36.0",
+         "35.1",
+         "34.1",
+         "34.0",
+         "33.1",
+         "33.0",
+         "32.1",
+         "32.0",
+         "31.1",
+         "31.0",
+         "30.1",
+         "30.0",
+         "29.1",
+         "29.0",
+         "28.1",
+         "28.0",
+         "27.1",
+         "27.0",
+         "26.1",
+         "26.0",
+         "25.1",
+         "25.0"
+        ],
+        "value": "33.0",
+        "near": "Version 38.1 37.1 37.0 36.0 35.1 34.1 34.0 33.1 33.0 32.1 32"
+       },
+       {
+        "select": [
+         "Download",
+         "Download and store file in a new tab",
+         "Email with file download link",
+         "Store file in a new tab"
+        ],
+        "value": "Download",
+        "near": "Options Download Download and store file in a new tab Email "
+       }
+      ],
+      "panels": [
+       {
+        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
+        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
+       },
+       {
+        "cls": "panel-content-pane os-row-splitter-container",
+        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
+       },
+       {
+        "cls": "left-panel-header",
+        "text": "Features (8)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "shot",
+    "name": "open"
+   },
+   "ok": true,
+   "ti": 41808,
+   "shot": "/root/live-scratch/uipshots/exp44-step-ap214-inch-open.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "PARASOLID"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "33.0"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Apply export rules to contents",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Version 38.1 37.1 37.0 36.0 35.1 34.1 34.0 33.1 33.0 32.1 32.0 31.1 31.0 30.1 30.0 29.1 29.0 28.1 28.0 27.1 27.0 26.1 26.0 25.1 25.0 Use latest version Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Apply export rules to contents View export rules Include hidden instances"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 43955,
+   "te": 43955,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "modal export-dialog fade show",
+       "text": "Export | File name View export rules | Format | PARASOLID | ACIS | STEP | IGES | PVZ | JT | RHINO | GLTF | GLB | OBJ | 3MF | STL | Export models oriented Y axis up | Version | 38.1 | 37.1 | 37.0 | 36.0 | 35.1 | 34.1 | 34.0 | 33.1 | 33.0 | 32.1 | 32.0 | 31.1 | 31.0 | 30.1 | 30.0 | 29.1 | 29.0 | 28.1 | 28.0 | 27.1 | 27.0 | 26.1 | 26.0 | 25.1 | 25.0 | Use latest version | Options | Download | Download and store file in a new tab | Email with file download link | Store file in a new tab | Export unique parts as individual files | Apply export rules to contents | View export rules | Include hidden instances in export | Export | Cancel",
+       "inputs": [
+        {
+         "l": "File name View export rules",
+         "t": "text",
+         "v": "Part Studio 1"
+        },
+        {
+         "l": "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M",
+         "t": "select-one",
+         "v": "object:305",
+         "o": [
+          "PARASOLID",
+          "ACIS",
+          "STEP",
+          "IGES",
+          "PVZ",
+          "JT",
+          "RHINO",
+          "GLTF",
+          "GLB",
+          "OBJ",
+          "3MF",
+          "STL"
+         ]
+        },
+        {
+         "l": "Export models oriented Y axis up",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Version 38.1 37.1 37.0 36.0 35.1 34.1 34.0 33.1 33.0 32.1 32",
+         "t": "select-one",
+         "v": "string:33.0",
+         "o": [
+          "38.1",
+          "37.1",
+          "37.0",
+          "36.0",
+          "35.1",
+          "34.1",
+          "34.0",
+          "33.1",
+          "33.0",
+          "32.1",
+          "32.0",
+          "31.1",
+          "31.0",
+          "30.1",
+          "30.0"
+         ]
+        },
+        {
+         "l": "Use latest version",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Options Download Download and store file in a new tab Email ",
+         "t": "select-one",
+         "v": "object:269",
+         "o": [
+          "Download",
+          "Download and store file in a new tab",
+          "Email with file download link",
+          "Store file in a new tab"
+         ]
+        },
+        {
+         "l": "Export unique parts as individual files",
+         "t": "checkbox",
+         "v": true
+        },
+        {
+         "l": "Apply export rules to contents",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Include hidden instances in export",
+         "t": "checkbox",
+         "v": false
+        }
+       ],
+       "buttons": [
+        "Export",
+        "Cancel"
+       ]
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Format",
+     "pick": "STEP"
+    }
+   },
+   "ok": true,
+   "ti": 45888,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Apply export rules to contents",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 49181,
+   "te": 49181,
+   "liveSet": {
+    "label": "Format",
+    "before": "PARASOLID",
+    "want": "STEP",
+    "after": "STEP"
+   }
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 49181,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Apply export rules to contents",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 51975,
+   "te": 51975
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Export unique parts as individual files"
+    }
+   },
+   "ok": true,
+   "ti": 51975,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "individual",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 55181,
+   "te": 55182,
+   "liveSet": {
+    "label": "Export unique parts as individual files",
+    "before": true,
+    "want": false,
+    "after": false
+   }
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 55182,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "individual",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 58002,
+   "te": 58002,
+   "liveRead": [
+    {
+     "read": "ms-ExportmodelsorientedYaxisupFalse",
+     "result": {
+      "label": "Export models oriented Y axis up",
+      "before": false,
+      "want": false,
+      "after": false
+     }
+    }
+   ]
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 61132,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "individual",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 63913,
+   "te": 63913,
+   "liveRead": [
+    {
+     "read": "ms-UselatestversionFalse",
+     "result": {
+      "label": "Use latest version",
+      "before": false,
+      "want": false,
+      "after": false
+     }
+    }
+   ]
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 67067,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "individual",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 69910,
+   "te": 69910
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Version",
+     "pick": "AP214"
+    }
+   },
+   "ok": true,
+   "ti": 69910,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "individual",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 73096,
+   "te": 73097,
+   "liveSet": {
+    "label": "Version",
+    "before": "AP214",
+    "want": "AP214",
+    "after": "AP214"
+   }
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 73097,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "individual",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "uip-box.stl has been imported. Open document \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 76020,
+   "te": 76020
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Use custom units for export"
+    }
+   },
+   "ok": true,
+   "ti": 76020,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Centimeter"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Units Centimeter Foot Inch Meter Millimeter Options Download Download and store file in a new tab Email with file downloa"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "uip-box.stl has been imported. Open document \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 79160,
+   "te": 79160,
+   "liveSet": {
+    "label": "Use custom units for export",
+    "before": false,
+    "want": true,
+    "after": true
+   }
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 79160,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Centimeter"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Units Centimeter Foot Inch Meter Millimeter Options Download Download and store file in a new tab Email with file downloa"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 82392,
+   "te": 82392,
+   "liveRead": [
+    {
+     "read": "panel",
+     "result": {
+      "selects": [
+       {
+        "select": [
+         "PARASOLID",
+         "ACIS",
+         "STEP",
+         "IGES",
+         "PVZ",
+         "JT",
+         "RHINO",
+         "GLTF",
+         "GLB",
+         "OBJ",
+         "3MF",
+         "STL"
+        ],
+        "value": "STEP",
+        "near": "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M"
+       },
+       {
+        "select": [
+         "None",
+         "Automatic",
+         "Remove small entities only (advanced)",
+         "Remove small entities only (basic)",
+         "Remove small entities only (advanced) and convert all surfaces to b-surfaces"
+        ],
+        "value": "None",
+        "near": "Preprocessing None Automatic Remove small entities only (adv"
+       },
+       {
+        "select": [
+         "AP242",
+         "AP214",
+         "AP203"
+        ],
+        "value": "AP214",
+        "near": "Version AP242 AP214 AP203"
+       },
+       {
+        "select": [
+         "Centimeter",
+         "Foot",
+         "Inch",
+         "Meter",
+         "Millimeter"
+        ],
+        "value": "Centimeter",
+        "near": "Units Centimeter Foot Inch Meter Millimeter"
+       },
+       {
+        "select": [
+         "Download",
+         "Download and store file in a new tab",
+         "Email with file download link",
+         "Store file in a new tab"
+        ],
+        "value": "Download",
+        "near": "Options Download Download and store file in a new tab Email "
+       }
+      ],
+      "panels": [
+       {
+        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
+        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
+       },
+       {
+        "cls": "panel-content-pane os-row-splitter-container",
+        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
+       },
+       {
+        "cls": "left-panel-header",
+        "text": "Features (8)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "shot",
+    "name": "units-on"
+   },
+   "ok": true,
+   "ti": 84231,
+   "shot": "/root/live-scratch/uipshots/exp44-step-ap214-inch-units-on.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Centimeter"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Units Centimeter Foot Inch Meter Millimeter Options Download Download and store file in a new tab Email with file downloa"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 86221,
+   "te": 86221,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "modal export-dialog fade show",
+       "text": "Export | File name View export rules | Format | PARASOLID | ACIS | STEP | IGES | PVZ | JT | RHINO | GLTF | GLB | OBJ | 3MF | STL | Export models oriented Y axis up | Preprocessing | None | Automatic | Remove small entities only (advanced) | Remove small entities only (basic) | Remove small entities only (advanced) and convert all surfaces to b-surfaces | Version | AP242 | AP214 | AP203 | Use latest version | Use custom units for export | Units | Centimeter | Foot | Inch | Meter | Millimeter | Options | Download | Download and store file in a new tab | Email with file download link | Store file in a new tab | Export unique parts as individual files | Include hidden instances in export | Export | Cancel",
+       "inputs": [
+        {
+         "l": "File name View export rules",
+         "t": "text",
+         "v": "Part Studio 1"
+        },
+        {
+         "l": "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M",
+         "t": "select-one",
+         "v": "object:307",
+         "o": [
+          "PARASOLID",
+          "ACIS",
+          "STEP",
+          "IGES",
+          "PVZ",
+          "JT",
+          "RHINO",
+          "GLTF",
+          "GLB",
+          "OBJ",
+          "3MF",
+          "STL"
+         ]
+        },
+        {
+         "l": "Export models oriented Y axis up",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Preprocessing None Automatic Remove small entities only (adv",
+         "t": "select-one",
+         "v": "number:0",
+         "o": [
+          "None",
+          "Automatic",
+          "Remove small entities only (advanced)",
+          "Remove small entities only (basic)",
+          "Remove small entities only (advanced) and convert all surfaces to b-surfaces"
+         ]
+        },
+        {
+         "l": "Version AP242 AP214 AP203",
+         "t": "select-one",
+         "v": "string:AP214",
+         "o": [
+          "AP242",
+          "AP214",
+          "AP203"
+         ]
+        },
+        {
+         "l": "Use latest version",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Use custom units for export",
+         "t": "checkbox",
+         "v": true
+        },
+        {
+         "l": "Units Centimeter Foot Inch Meter Millimeter",
+         "t": "select-one",
+         "v": "object:264",
+         "o": [
+          "Centimeter",
+          "Foot",
+          "Inch",
+          "Meter",
+          "Millimeter"
+         ]
+        },
+        {
+         "l": "Options Download Download and store file in a new tab Email ",
+         "t": "select-one",
+         "v": "object:269",
+         "o": [
+          "Download",
+          "Download and store file in a new tab",
+          "Email with file download link",
+          "Store file in a new tab"
+         ]
+        },
+        {
+         "l": "Export unique parts as individual files",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Include hidden instances in export",
+         "t": "checkbox",
+         "v": false
+        }
+       ],
+       "buttons": [
+        "Export",
+        "Cancel"
+       ]
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Units",
+     "pick": "Inch"
+    }
+   },
+   "ok": true,
+   "ti": 88063,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Inch"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Units Centimeter Foot Inch Meter Millimeter Options Download Download and store file in a new tab Email with file downloa"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 91171,
+   "te": 91171,
+   "liveSet": {
+    "label": "Units",
+    "before": "Centimeter",
+    "want": "Inch",
+    "after": "Inch"
+   }
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 91171,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Inch"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Units Centimeter Foot Inch Meter Millimeter Options Download Download and store file in a new tab Email with file downloa"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 93897,
+   "te": 93897,
+   "liveRead": [
+    {
+     "read": "panel",
+     "result": {
+      "selects": [
+       {
+        "select": [
+         "PARASOLID",
+         "ACIS",
+         "STEP",
+         "IGES",
+         "PVZ",
+         "JT",
+         "RHINO",
+         "GLTF",
+         "GLB",
+         "OBJ",
+         "3MF",
+         "STL"
+        ],
+        "value": "STEP",
+        "near": "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M"
+       },
+       {
+        "select": [
+         "None",
+         "Automatic",
+         "Remove small entities only (advanced)",
+         "Remove small entities only (basic)",
+         "Remove small entities only (advanced) and convert all surfaces to b-surfaces"
+        ],
+        "value": "None",
+        "near": "Preprocessing None Automatic Remove small entities only (adv"
+       },
+       {
+        "select": [
+         "AP242",
+         "AP214",
+         "AP203"
+        ],
+        "value": "AP214",
+        "near": "Version AP242 AP214 AP203"
+       },
+       {
+        "select": [
+         "Centimeter",
+         "Foot",
+         "Inch",
+         "Meter",
+         "Millimeter"
+        ],
+        "value": "Inch",
+        "near": "Units Centimeter Foot Inch Meter Millimeter"
+       },
+       {
+        "select": [
+         "Download",
+         "Download and store file in a new tab",
+         "Email with file download link",
+         "Store file in a new tab"
+        ],
+        "value": "Download",
+        "near": "Options Download Download and store file in a new tab Email "
+       }
+      ],
+      "panels": [
+       {
+        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
+        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
+       },
+       {
+        "cls": "panel-content-pane os-row-splitter-container",
+        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
+       },
+       {
+        "cls": "left-panel-header",
+        "text": "Features (8)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "shot",
+    "name": "set"
+   },
+   "ok": true,
+   "ti": 95779,
+   "shot": "/root/live-scratch/uipshots/exp44-step-ap214-inch-set.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Preprocessing",
+       "kind": "select",
+       "value": "None"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "AP214"
+      },
+      {
+       "label": "Use latest version",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Use custom units for export",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Inch"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Preprocessing None Automatic Remove small entities only (advanced) Remove small entities only (basic) Remove small entities only (advanced) and convert all surfaces to b-surfaces Version AP242 AP214 AP203 Use latest version Use custom units for export Units Centimeter Foot Inch Meter Millimeter Options Download Download and store file in a new tab Email with file downloa"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 97788,
+   "te": 97788,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "modal export-dialog fade show",
+       "text": "Export | File name View export rules | Format | PARASOLID | ACIS | STEP | IGES | PVZ | JT | RHINO | GLTF | GLB | OBJ | 3MF | STL | Export models oriented Y axis up | Preprocessing | None | Automatic | Remove small entities only (advanced) | Remove small entities only (basic) | Remove small entities only (advanced) and convert all surfaces to b-surfaces | Version | AP242 | AP214 | AP203 | Use latest version | Use custom units for export | Units | Centimeter | Foot | Inch | Meter | Millimeter | Options | Download | Download and store file in a new tab | Email with file download link | Store file in a new tab | Export unique parts as individual files | Include hidden instances in export | Export | Cancel",
+       "inputs": [
+        {
+         "l": "File name View export rules",
+         "t": "text",
+         "v": "Part Studio 1"
+        },
+        {
+         "l": "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M",
+         "t": "select-one",
+         "v": "object:307",
+         "o": [
+          "PARASOLID",
+          "ACIS",
+          "STEP",
+          "IGES",
+          "PVZ",
+          "JT",
+          "RHINO",
+          "GLTF",
+          "GLB",
+          "OBJ",
+          "3MF",
+          "STL"
+         ]
+        },
+        {
+         "l": "Export models oriented Y axis up",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Preprocessing None Automatic Remove small entities only (adv",
+         "t": "select-one",
+         "v": "number:0",
+         "o": [
+          "None",
+          "Automatic",
+          "Remove small entities only (advanced)",
+          "Remove small entities only (basic)",
+          "Remove small entities only (advanced) and convert all surfaces to b-surfaces"
+         ]
+        },
+        {
+         "l": "Version AP242 AP214 AP203",
+         "t": "select-one",
+         "v": "string:AP214",
+         "o": [
+          "AP242",
+          "AP214",
+          "AP203"
+         ]
+        },
+        {
+         "l": "Use latest version",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Use custom units for export",
+         "t": "checkbox",
+         "v": true
+        },
+        {
+         "l": "Units Centimeter Foot Inch Meter Millimeter",
+         "t": "select-one",
+         "v": "object:266",
+         "o": [
+          "Centimeter",
+          "Foot",
+          "Inch",
+          "Meter",
+          "Millimeter"
+         ]
+        },
+        {
+         "l": "Options Download Download and store file in a new tab Email ",
+         "t": "select-one",
+         "v": "object:269",
+         "o": [
+          "Download",
+          "Download and store file in a new tab",
+          "Email with file download link",
+          "Store file in a new tab"
+         ]
+        },
+        {
+         "l": "Export unique parts as individual files",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Include hidden instances in export",
+         "t": "checkbox",
+         "v": false
+        }
+       ],
+       "buttons": [
+        "Export",
+        "Cancel"
+       ]
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "modal-ok"
+    }
+   },
+   "ok": true,
+   "ti": 99614,
+   "tmove": 99648,
+   "moves": 1,
+   "tdown": 99931,
+   "at": [
+    1139,
+    720
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Part Studio 1 is being prepared for export. You will receive a notification with its status. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 101962,
+   "te": 101962
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 101962,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Part Studio 1 is being prepared for export. You will receive a notification with its status. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 105312,
+   "te": 105312,
+   "liveRead": [
+    {
+     "read": "dlwait",
+     "result": {
+      "waitedMs": 3004,
+      "moved": [
+       {
+        "f": "Part Studio 1 (1).step",
+        "bytes": 13003
+       }
+      ],
+      "files": [
+       {
+        "f": "Part Studio 1 (1).step",
+        "bytes": 13003
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000
+   },
+   "ok": true,
+   "ti": 110136,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 113019,
+   "te": 113019
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "shot",
+    "name": "exported"
+   },
+   "ok": true,
+   "ti": 113019,
+   "shot": "/root/live-scratch/uipshots/exp44-step-ap214-inch-exported.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 115272,
+   "te": 115272,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    },
+    {
+     "read": "titles",
+     "result": {
+      "top": {
+       "live2 uip doc-pin-block 2026-11-30T17:42:57": [
+        171,
+        2
+       ],
+       "Main": [
+        639,
+        9
+       ],
+       "Copy document URL at this tab and workspace or version": [
+        678,
+        0
+       ],
+       "Copies": [
+        732,
+        10
+       ],
+       "Links": [
+        779,
+        10
+       ],
+       "Like": [
+        827,
+        0
+       ],
+       "FeatureScript notices": [
+        1350,
+        0
+       ],
+       "Go to Explore Onshape": [
+        1386,
+        5
+       ],
+       "Notifications": [
+        1525,
+        0
+       ],
+       "9+ unread notifications": [
+        1541,
+        6
+       ],
+       "View all Action items": [
+        1557,
+        0
+       ],
+       "Go to App Store": [
+        1589,
+        0
+       ],
+       "Go to Learning Center": [
+        1621,
+        0
+       ],
+       "Share this document": [
+        1657,
+        3
+       ],
+       "Help menu": [
+        1720,
+        0
+       ],
+       "Loopelf Loopelf": [
+        1773,
+        0
+       ],
+       "Versions and history": [
+        0,
+        41
+       ],
+       "Create version\u2026": [
+        0,
+        76
+       ],
+       "Undo (cmd+z/ctrl+z)": [
+        42,
+        42
+       ],
+       "Redo (ctrl+y/shift+cmd+z)": [
+        76,
+        42
+       ],
+       "Create new sketch (shift+s)": [
+        114,
+        42
+       ],
+       "Extrude (shift+e)": [
+        203,
+        42
+       ],
+       "Revolve (shift+w)": [
+        237,
+        42
+       ],
+       "Sweep": [
+        271,
+        42
+       ],
+       "Loft": [
+        305,
+        42
+       ],
+       "Thicken": [
+        339,
+        42
+       ],
+       "Fillet (shift+f)": [
+        395,
+        42
+       ],
+       "Chamfer": [
+        447,
+        42
+       ],
+       "Draft": [
+        481,
+        42
+       ],
+       "Rib": [
+        533,
+        42
+       ],
+       "Shell": [
+        567,
+        42
+       ],
+       "Hole": [
+        601,
+        42
+       ],
+       "External thread": [
+        635,
+        42
+       ],
+       "Linear pattern": [
+        673,
+        42
+       ],
+       "Mirror": [
+        725,
+        42
+       ],
+       "Boolean": [
+        763,
+        42
+       ],
+       "Split": [
+        797,
+        42
+       ],
+       "Transform": [
+        831,
+        42
+       ],
+       "Delete part": [
+        883,
+        42
+       ],
+       "Modify fillet": [
+        921,
+        42
+       ],
+       "Delete face": [
+        955,
+        42
+       ],
+       "Move face": [
+        989,
+        42
+       ],
+       "Replace face": [
+        1023,
+        42
+       ],
+       "Plane": [
+        1061,
+        42
+       ],
+       "Offset surface": [
+        1095,
+        42
+       ],
+       "Helix": [
+        1147,
+        42
+       ],
+       "Mate connector (ctrl+m)": [
+        1199,
+        42
+       ],
+       "Derived": [
+        1233,
+        42
+       ],
+       "Variable": [
+        1267,
+        42
+       ],
+       "Composite part": [
+        1319,
+        42
+       ],
+       "Tag": [
+        1353,
+        42
+       ],
+       "Frame": [
+        1391,
+        42
+       ],
+       "Frame trim": [
+        1425,
+        42
+       ],
+       "Gusset": [
+        1459,
+        42
+       ],
+       "End cap": [
+        1493,
+        42
+       ],
+       "Cut list": [
+        1527,
+        42
+       ],
+       "Sheet metal model": [
+        1565,
+        42
+       ],
+       "Add custom features": [
+        1621,
+        42
+       ],
+       "Filter Part Studio contents": [
+        79,
+        84
+       ]
+      },
+      "right": {
+       "Show analysis tools": [
+        1849,
+        932
+       ],
+       "Display mass and section properties": [
+        1884,
+        932
+       ],
+       "Camera and render options": [
+        1860,
+        218
+       ],
+       "Appearance panel": [
+        1887,
+        428
+       ],
+       "Configuration panel": [
+        1887,
+        461
+       ],
+       "Custom tables": [
+        1887,
+        494
+       ],
+       "Inspection table": [
+        1887,
+        527
+       ],
+       "Variable table": [
+        1887,
+        560
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "t0_epoch_ms": 1796060587970
+}

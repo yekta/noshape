@@ -1,0 +1,94 @@
+{
+ "name": "exp44-3mf-part-fine-yup",
+ "about": "doc-pin-block: Part 1 row \u203a Export\u2026: 3MF (the dialog opens with the account's last export settings: Y axis up ticked from the previous take), Resolution Fine, the Y axis up checkbox clicked once (so unticked); Export: the file",
+ "area": "export",
+ "source": "live batch 44 (lead 11-30: the maker's output path: Export STL/3MF/STEP/Parasolid with the files, Import STEP/STL, Appearance, Part Studio Measure)",
+ "start": "doc-pin-block",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Format",
+    "pick": "3MF"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Resolution",
+    "pick": "Fine"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Export models oriented Y axis up"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "exported"
+  }
+ ]
+}

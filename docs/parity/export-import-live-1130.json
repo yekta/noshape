@@ -1,0 +1,3050 @@
+{
+ "what": "live Onshape results of batch 44 (the maker's output path): Export… from the Part Studio tab and from a part row's menu for STL, 3MF, STEP and Parasolid with every option set and read back, and each downloaded file analysed (bytes, STL kind and triangles, 3MF unit/objects/triangles, STEP schema/units/solids, Parasolid header, bounding boxes); Import of a STEP and an STL (the modal's options, the tabs and parts made); a part's Edit appearance; Part Studio Measure on faces, edges and vertices with the readouts",
+ "recorded": "2026-11-30 17:22-17:57 UTC",
+ "takes": "tests/ui-parity/exp44-*, imp44-*, app44-*, mea44-*.json (+ live/)",
+ "notes": [
+  "doc-pin-block: a fresh document; Part Studio 1 has Part 1 the block -20..20 x -20..20 x 0..20 and Part 2 the r5 pin at (60,0), z 0..30; Assembly 1 is empty.",
+  "The Export dialog opens with the account's last export settings (Format, Version, Use latest version, Resolution, Units, Y axis up, Export unique parts as individual files), carried from one take, and one document, to the next. The takes in the retake pass set every option explicitly; \"set\" lists each option's value before and after.",
+  "files: bboxes are in the file's own units (STL in the chosen Units; 3MF in meters; STEP's pointsBbox covers only the CARTESIAN_POINTs, axis placements included, not a solid bbox).",
+  "Measure readouts are the panel's rows (name, value, units); \"along X/Y/Z\" rows are the X/Y/Z icons of a one-vertex measure. A pick at an edge's midpoint selects the midpoint (POINT of EDGE), not the edge.",
+  "One vertex alone (20,-20,20) measured in the retake pass: Point, along X 20.000 mm, along Y -20.000 mm, along Z 20.000 mm."
+ ],
+ "results": {
+  "exp44-stl-tab-coarse-mm": {
+   "about": "doc-pin-block: Part Studio 1 tab › Export…: STL, Binary, Units Millimeter, Resolution Coarse, Download; Export: the file (size, triangles, bbox)",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STL"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "STL Format",
+        "Binary"
+       ],
+       [
+        "Units",
+        "Millimeter"
+       ],
+       [
+        "Resolution",
+        "Medium"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STL"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "STL Format",
+        "Binary"
+       ],
+       [
+        "Units",
+        "Millimeter"
+       ],
+       [
+        "Resolution",
+        "Coarse"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "exported",
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ],
+   "files": [
+    {
+     "file": "Part Studio 1.stl",
+     "bytes": 6684,
+     "kind": "STL binary",
+     "header": "",
+     "triangles": 132,
+     "sizeOk": true,
+     "bbox": [
+      [
+       -20.0,
+       -20.0,
+       0.0
+      ],
+      [
+       65.0,
+       20.0,
+       30.0
+      ]
+     ]
+    }
+   ]
+  },
+  "exp44-stl-part-text-fine-inch": {
+   "about": "doc-pin-block: Part 2 row › Export…: STL, Text, Units Inch, Resolution Fine; Export: the file",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1 - Part 2"
+       ],
+       [
+        "Format",
+        "STL"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "STL Format",
+        "Binary"
+       ],
+       [
+        "Units",
+        "Millimeter"
+       ],
+       [
+        "Resolution",
+        "Coarse"
+       ],
+       [
+        "Options",
+        "Download"
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 2",
+      "Create Drawing of Part 2…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1 - Part 2"
+       ],
+       [
+        "Format",
+        "STL"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "STL Format",
+        "Text"
+       ],
+       [
+        "Units",
+        "Inch"
+       ],
+       [
+        "Resolution",
+        "Fine"
+       ],
+       [
+        "Options",
+        "Download"
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "exported",
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ],
+   "files": [
+    {
+     "file": "Part Studio 1 - Part 2.stl",
+     "bytes": 99444,
+     "kind": "STL text",
+     "header": "solid Mesh",
+     "triangles": 576,
+     "bbox": [
+      [
+       2.1654,
+       -0.1968,
+       0.0
+      ],
+      [
+       2.5591,
+       0.1968,
+       1.1811
+      ]
+     ]
+    }
+   ]
+  },
+  "exp44-stl-custom-typed": {
+   "about": "doc-pin-block: tab › Export…: STL, Millimeter, Resolution Custom, Chordal tolerance 0.01, Angular deviation 2, Minimum facet width 0.1 typed (each field read back); Export: the file",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STL"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "STL Format",
+        "Binary"
+       ],
+       [
+        "Units",
+        "Inch"
+       ],
+       [
+        "Resolution",
+        "Fine"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "custom",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STL"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "STL Format",
+        "Binary"
+       ],
+       [
+        "Units",
+        "Millimeter"
+       ],
+       [
+        "Resolution",
+        "Custom"
+       ],
+       [
+        "Chordal tolerance (mm)",
+        "0.06"
+       ],
+       [
+        "Angular deviation (deg)",
+        "2.5"
+       ],
+       [
+        "Minimum facet width (mm)",
+        "0.0254"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STL"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "STL Format",
+        "Binary"
+       ],
+       [
+        "Units",
+        "Millimeter"
+       ],
+       [
+        "Resolution",
+        "Custom"
+       ],
+       [
+        "Chordal tolerance (mm)",
+        "0.01"
+       ],
+       [
+        "Angular deviation (deg)",
+        "2"
+       ],
+       [
+        "Minimum facet width (mm)",
+        "0.1"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "set": [
+      {
+       "field": "Chordal tolerance (mm)",
+       "before": "0.06",
+       "typed": "0.01",
+       "after": "0.01"
+      },
+      {
+       "field": "Angular deviation (deg)",
+       "before": "2.5",
+       "typed": "2",
+       "after": "2"
+      },
+      {
+       "field": "Minimum facet width (mm)",
+       "before": "0.0254",
+       "typed": "0.1",
+       "after": "0.1"
+      }
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "exported",
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ],
+   "files": [
+    {
+     "file": "Part Studio 1.stl",
+     "bytes": 36684,
+     "kind": "STL binary",
+     "header": "",
+     "triangles": 732,
+     "sizeOk": true,
+     "bbox": [
+      [
+       -20.0,
+       -20.0,
+       0.0
+      ],
+      [
+       65.0,
+       20.0,
+       30.0
+      ]
+     ]
+    }
+   ]
+  },
+  "exp44-stl-individual-yup": {
+   "about": "doc-pin-block: tab › Export…: STL, Millimeter, Medium, Export models oriented Y axis up ticked, Export unique parts as individual files ticked; Export: the file(s)",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STL"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "STL Format",
+        "Binary"
+       ],
+       [
+        "Units",
+        "Millimeter"
+       ],
+       [
+        "Resolution",
+        "Custom"
+       ],
+       [
+        "Chordal tolerance (mm)",
+        "0.01"
+       ],
+       [
+        "Angular deviation (deg)",
+        "2"
+       ],
+       [
+        "Minimum facet width (mm)",
+        "0.1"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STL"
+       ],
+       [
+        "Export models oriented Y axis up",
+        true
+       ],
+       [
+        "STL Format",
+        "Binary"
+       ],
+       [
+        "Units",
+        "Millimeter"
+       ],
+       [
+        "Resolution",
+        "Medium"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        true
+       ],
+       [
+        "Apply export rules to contents",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "exported",
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ],
+   "files": [
+    {
+     "file": "Part Studio 1.zip",
+     "bytes": 2580,
+     "kind": "zip",
+     "entries": [
+      {
+       "name": "Part Studio 1 - Part 1.stl",
+       "bytes": 684,
+       "kind": "STL binary",
+       "header": "",
+       "triangles": 12,
+       "sizeOk": true,
+       "bbox": [
+        [
+         -20.0,
+         0.0,
+         -20.0
+        ],
+        [
+         20.0,
+         20.0,
+         20.0
+        ]
+       ]
+      },
+      {
+       "name": "Part Studio 1 - Part 2.stl",
+       "bytes": 11684,
+       "kind": "STL binary",
+       "header": "",
+       "triangles": 232,
+       "sizeOk": true,
+       "bbox": [
+        [
+         55.0,
+         0.0,
+         -4.9927
+        ],
+        [
+         65.0,
+         30.0,
+         4.9927
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "exp44-3mf-tab-medium": {
+   "about": "doc-pin-block: tab › Export…: 3MF, Resolution Medium, Y up off, individual files off (set explicitly); Export: the file",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STEP"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Preprocessing",
+        "None"
+       ],
+       [
+        "Version",
+        "AP242"
+       ],
+       [
+        "Use latest version",
+        true
+       ],
+       [
+        "Use custom units for export",
+        false
+       ],
+       [
+        "Include derived tolerances in export",
+        true
+       ],
+       [
+        "Use custom annotation text height for MBD export",
+        false
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "3MF"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Resolution",
+        "Medium"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "set": [
+      {
+       "label": "Format",
+       "before": "STEP",
+       "want": "3MF",
+       "after": "3MF"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "before": false,
+       "want": false,
+       "after": false
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "before": false,
+       "want": false,
+       "after": false
+      },
+      {
+       "label": "Resolution",
+       "before": "Fine",
+       "want": "Medium",
+       "after": "Medium"
+      }
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "exported",
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ],
+   "files": [
+    {
+     "file": "Part Studio 1.3mf",
+     "bytes": 4460,
+     "kind": "3MF",
+     "entries": [
+      "3D/3dmodel.model",
+      "[Content_Types].xml",
+      "_rels/.rels"
+     ],
+     "unit": "meter",
+     "objects": [
+      {
+       "name": "Part 2",
+       "vertices": 118,
+       "triangles": 232,
+       "bbox": [
+        [
+         0.055,
+         -0.005,
+         0.0
+        ],
+        [
+         0.065,
+         0.005,
+         0.03
+        ]
+       ]
+      },
+      {
+       "name": "Part 1",
+       "vertices": 8,
+       "triangles": 12,
+       "bbox": [
+        [
+         -0.02,
+         -0.02,
+         0.0
+        ],
+        [
+         0.02,
+         0.02,
+         0.02
+        ]
+       ]
+      }
+     ],
+     "items": 2
+    }
+   ]
+  },
+  "exp44-3mf-part-fine-yup": {
+   "about": "doc-pin-block: Part 1 row › Export…: 3MF, Resolution Fine, Y axis up ticked; Export: the file",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1 - Part 1"
+       ],
+       [
+        "Format",
+        "3MF"
+       ],
+       [
+        "Export models oriented Y axis up",
+        true
+       ],
+       [
+        "Resolution",
+        "Medium"
+       ],
+       [
+        "Options",
+        "Download"
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 1",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1 - Part 1"
+       ],
+       [
+        "Format",
+        "3MF"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Resolution",
+        "Fine"
+       ],
+       [
+        "Options",
+        "Download"
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "exported",
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ],
+   "files": [
+    {
+     "file": "Part Studio 1 - Part 1.3mf",
+     "bytes": 1690,
+     "kind": "3MF",
+     "entries": [
+      "3D/3dmodel.model",
+      "[Content_Types].xml",
+      "_rels/.rels"
+     ],
+     "unit": "meter",
+     "objects": [
+      {
+       "name": "Part 1",
+       "vertices": 8,
+       "triangles": 12,
+       "bbox": [
+        [
+         -0.02,
+         -0.02,
+         0.0
+        ],
+        [
+         0.02,
+         0.02,
+         0.02
+        ]
+       ]
+      }
+     ],
+     "items": 1
+    }
+   ]
+  },
+  "exp44-step-ap214-inch": {
+   "about": "doc-pin-block: tab › Export…: STEP; every option set explicitly (the dialog keeps the last export's settings): individual files off, Y up off, Use latest version off, Version AP214, Use custom units for export on, Units Inch; Export: the file",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "PARASOLID"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Version",
+        "33.0"
+       ],
+       [
+        "Use latest version",
+        false
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        true
+       ],
+       [
+        "Apply export rules to contents",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "units-on",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STEP"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Preprocessing",
+        "None"
+       ],
+       [
+        "Version",
+        "AP214"
+       ],
+       [
+        "Use latest version",
+        false
+       ],
+       [
+        "Use custom units for export",
+        true
+       ],
+       [
+        "Units",
+        "Centimeter"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "set": [
+      {
+       "label": "Format",
+       "before": "PARASOLID",
+       "want": "STEP",
+       "after": "STEP"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "before": true,
+       "want": false,
+       "after": false
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "before": false,
+       "want": false,
+       "after": false
+      },
+      {
+       "label": "Use latest version",
+       "before": false,
+       "want": false,
+       "after": false
+      },
+      {
+       "label": "Version",
+       "before": "AP214",
+       "want": "AP214",
+       "after": "AP214"
+      },
+      {
+       "label": "Use custom units for export",
+       "before": false,
+       "want": true,
+       "after": true
+      }
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STEP"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Preprocessing",
+        "None"
+       ],
+       [
+        "Version",
+        "AP214"
+       ],
+       [
+        "Use latest version",
+        false
+       ],
+       [
+        "Use custom units for export",
+        true
+       ],
+       [
+        "Units",
+        "Inch"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "set": [
+      {
+       "label": "Units",
+       "before": "Centimeter",
+       "want": "Inch",
+       "after": "Inch"
+      }
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "exported",
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ],
+   "files": [
+    {
+     "file": "Part Studio 1 (1).step",
+     "bytes": 13003,
+     "kind": "STEP",
+     "schema": "AUTOMOTIVE_DESIGN {1 0 10303 214 3 1 1}",
+     "fileName": null,
+     "products": [
+      "Part 2",
+      "Part 1"
+     ],
+     "siUnits": [
+      "$ .RADIAN.",
+      "$ .STERADIAN.",
+      ".MILLI. .METRE."
+     ],
+     "conversionUnits": [
+      "INCH"
+     ],
+     "manifoldSolids": 2,
+     "cartesianPoints": 35,
+     "pointsBbox": [
+      [
+       -0.7874,
+       -0.7874,
+       0.0
+      ],
+      [
+       2.5591,
+       0.7874,
+       1.1811
+      ]
+     ]
+    }
+   ]
+  },
+  "exp44-step-part-latest": {
+   "about": "doc-pin-block: Part 2 row › Export…: STEP, Y up off, Use latest version ticked (the version it then shows), custom units off; Export: the file",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1 - Part 2"
+       ],
+       [
+        "Format",
+        "STEP"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Preprocessing",
+        "None"
+       ],
+       [
+        "Version",
+        "AP214"
+       ],
+       [
+        "Use latest version",
+        false
+       ],
+       [
+        "Use custom units for export",
+        true
+       ],
+       [
+        "Units",
+        "Inch"
+       ],
+       [
+        "Options",
+        "Download"
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 2",
+      "Create Drawing of Part 2…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1 - Part 2"
+       ],
+       [
+        "Format",
+        "STEP"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Preprocessing",
+        "None"
+       ],
+       [
+        "Version",
+        "AP242"
+       ],
+       [
+        "Use latest version",
+        true
+       ],
+       [
+        "Use custom units for export",
+        false
+       ],
+       [
+        "Include derived tolerances in export",
+        true
+       ],
+       [
+        "Use custom annotation text height for MBD export",
+        false
+       ],
+       [
+        "Options",
+        "Download"
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "set": [
+      {
+       "label": "Format",
+       "before": "STEP",
+       "want": "STEP",
+       "after": "STEP"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "before": false,
+       "want": false,
+       "after": false
+      },
+      {
+       "label": "Use custom units for export",
+       "before": true,
+       "want": false,
+       "after": false
+      },
+      {
+       "label": "Use latest version",
+       "before": false,
+       "want": true,
+       "after": true
+      }
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "exported",
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ],
+   "files": [
+    {
+     "file": "Part Studio 1 - Part 2.step",
+     "bytes": 4400,
+     "kind": "STEP",
+     "schema": "AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF { 1 0 10303 442 3 1 4 }",
+     "fileName": null,
+     "products": [
+      "Part 2"
+     ],
+     "siUnits": [
+      "$ .METRE.",
+      "$ .RADIAN.",
+      "$ .STERADIAN."
+     ],
+     "conversionUnits": [],
+     "manifoldSolids": 1,
+     "cartesianPoints": 8,
+     "pointsBbox": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.065,
+       0.0,
+       0.03
+      ]
+     ]
+    }
+   ]
+  },
+  "exp44-parasolid-33": {
+   "about": "doc-pin-block: tab › Export…: PARASOLID, individual files off, Y up off, Use latest version off, Version 33.0 (set explicitly); Export: the file (schema)",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "3MF"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Resolution",
+        "Medium"
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "v33",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "PARASOLID"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Version",
+        "33.0"
+       ],
+       [
+        "Use latest version",
+        false
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "set": [
+      {
+       "label": "Format",
+       "before": "3MF",
+       "want": "PARASOLID",
+       "after": "PARASOLID"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "before": false,
+       "want": false,
+       "after": false
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "before": false,
+       "want": false,
+       "after": false
+      },
+      {
+       "label": "Use latest version",
+       "before": false,
+       "want": false,
+       "after": false
+      },
+      {
+       "label": "Version",
+       "before": "33.0",
+       "want": "33.0",
+       "after": "33.0"
+      }
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "PARASOLID"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "Version",
+        "33.0"
+       ],
+       [
+        "Use latest version",
+        false
+       ],
+       [
+        "Options",
+        "Download"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "exported",
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ],
+   "files": [
+    {
+     "file": "Part Studio 1.x_t",
+     "bytes": 8268,
+     "kind": "Parasolid text",
+     "schema": "SCH_3801231_38101",
+     "headerKeys": [
+      "**PARASOLID !\"#$%&'()*+,-./:;<",
+      "MC",
+      "MC_MODEL",
+      "MC_ID",
+      "OS",
+      "OS_RELEASE",
+      "FRU",
+      "APPL",
+      "SITE",
+      "USER",
+      "FORMAT",
+      "GUISE",
+      "KEY",
+      "FILE",
+      "DATE",
+      "SCH",
+      "USFLD_SIZE"
+     ],
+     "modeller": [
+      "Onshape",
+      "text"
+     ],
+     "lines": 119
+    }
+   ]
+  },
+  "exp44-stl-store-tab": {
+   "about": "doc-pin-block: tab › Export…: STL, Options Store file in a new tab; Export: the new tab and its name; the tabs from the API",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "set",
+     "dialog": {
+      "title": "Export",
+      "fields": [
+       [
+        "File name",
+        "Part Studio 1"
+       ],
+       [
+        "Format",
+        "STL"
+       ],
+       [
+        "Export models oriented Y axis up",
+        false
+       ],
+       [
+        "STL Format",
+        "Binary"
+       ],
+       [
+        "Units",
+        "Millimeter"
+       ],
+       [
+        "Resolution",
+        "Medium"
+       ],
+       [
+        "Options",
+        "Store file in a new tab"
+       ],
+       [
+        "Export unique parts as individual files",
+        false
+       ],
+       [
+        "Include hidden instances in export",
+        false
+       ]
+      ],
+      "buttons": [
+       "Export",
+       "Cancel"
+      ]
+     },
+     "menu": [
+      "Delete",
+      "Open in new browser tab",
+      "Rename",
+      "Properties…",
+      "Show code",
+      "Duplicate",
+      "Copy to clipboard",
+      "Select as document thumbnail",
+      "Move to document…",
+      "Export…",
+      "Create task…"
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "stored",
+     "tabs": [
+      "Part Studio 1",
+      "Part Studio 1.stl",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "api": {
+      "tabs": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Part Studio 1.stl",
+        "BLOB"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "parts": [
+       {
+        "name": "Part 1",
+        "color": [
+         157,
+         207,
+         237
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       },
+       {
+        "name": "Part 2",
+        "color": [
+         165,
+         165,
+         165
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "imp44-step": {
+   "about": "doc-pin-block: Insert new tab › Import… uip-blend-block.step: the modal's options; OK: the tabs and parts it makes (API), the new Part Studio",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "modal",
+     "dialog": {
+      "title": "Import to Onshape",
+      "fields": [
+       [
+        "Import appearances",
+        true
+       ],
+       [
+        "Orient imported models with Y Axis Up",
+        false
+       ],
+       [
+        "Create a composite part when importing multiple or non-solid bodies",
+        false
+       ],
+       [
+        "Join adjacent surfaces",
+        false
+       ]
+      ],
+      "buttons": [
+       "Import",
+       "Cancel"
+      ]
+     },
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "imported",
+     "tabs": [
+      "Part Studio 1",
+      "uip-blend-block",
+      "Assembly 1",
+      "CAD Imports"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "api": {
+      "tabs": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "uip-blend-block",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "uip-blend-block.step",
+        "BLOB"
+       ]
+      ],
+      "parts": [
+       {
+        "name": "Blend block",
+        "color": [
+         157,
+         207,
+         237
+        ],
+        "opacity": 255,
+        "isGenerated": false
+       },
+       {
+        "name": "Part 1",
+        "color": [
+         157,
+         207,
+         237
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       },
+       {
+        "name": "Part 2",
+        "color": [
+         165,
+         165,
+         165
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       }
+      ]
+     }
+    },
+    {
+     "at": "imported-later",
+     "tabs": [
+      "Part Studio 1",
+      "uip-blend-block",
+      "Assembly 1",
+      "CAD Imports"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "api": {
+      "tabs": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "uip-blend-block",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "uip-blend-block.step",
+        "BLOB"
+       ]
+      ],
+      "parts": [
+       {
+        "name": "Blend block",
+        "color": [
+         157,
+         207,
+         237
+        ],
+        "opacity": 255,
+        "isGenerated": false
+       },
+       {
+        "name": "Part 1",
+        "color": [
+         157,
+         207,
+         237
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       },
+       {
+        "name": "Part 2",
+        "color": [
+         165,
+         165,
+         165
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "imp44-stl-inch": {
+   "about": "doc-pin-block: Insert new tab › Import… uip-box.stl (a 30x20x10 box): Units Inch (read back); OK: the tabs and parts it makes (API) and the part's size",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "modal",
+     "dialog": {
+      "title": "Import to Onshape",
+      "fields": [
+       [
+        "Orient imported models with Y Axis Up",
+        false
+       ],
+       [
+        "Create a composite part when importing multiple or non-solid bodies",
+        false
+       ],
+       [
+        "Units",
+        "Millimeter"
+       ]
+      ],
+      "buttons": [
+       "Import",
+       "Cancel"
+      ]
+     },
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "inch",
+     "dialog": {
+      "title": "Import to Onshape",
+      "fields": [
+       [
+        "Orient imported models with Y Axis Up",
+        false
+       ],
+       [
+        "Create a composite part when importing multiple or non-solid bodies",
+        false
+       ],
+       [
+        "Units",
+        "Inch"
+       ]
+      ],
+      "buttons": [
+       "Import",
+       "Cancel"
+      ]
+     },
+     "set": [
+      {
+       "label": "Units",
+       "before": "Millimeter",
+       "want": "Inch",
+       "after": "Inch"
+      }
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "imported",
+     "tabs": [
+      "Part Studio 1",
+      "uip-box",
+      "Assembly 1",
+      "CAD Imports"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "api": {
+      "tabs": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "uip-box",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "uip-box.stl",
+        "BLOB"
+       ]
+      ],
+      "parts": [
+       {
+        "name": "Part 1",
+        "color": [
+         234,
+         234,
+         234
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       },
+       {
+        "name": "Part 1",
+        "color": [
+         157,
+         207,
+         237
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       },
+       {
+        "name": "Part 2",
+        "color": [
+         165,
+         165,
+         165
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       }
+      ]
+     }
+    },
+    {
+     "at": "imported-later",
+     "tabs": [
+      "Part Studio 1",
+      "uip-box",
+      "Assembly 1",
+      "CAD Imports"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "api": {
+      "tabs": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "uip-box",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ],
+       [
+        "uip-box.stl",
+        "BLOB"
+       ]
+      ],
+      "parts": [
+       {
+        "name": "Part 1",
+        "color": [
+         234,
+         234,
+         234
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       },
+       {
+        "name": "Part 1",
+        "color": [
+         157,
+         207,
+         237
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       },
+       {
+        "name": "Part 2",
+        "color": [
+         165,
+         165,
+         165
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       }
+      ]
+     },
+     "partStudioBoundingBoxesM": {
+      "Part Studio 1": {
+       "lowZ": 0,
+       "highZ": 0.03,
+       "highY": 0.02,
+       "lowY": -0.02,
+       "highX": 0.065,
+       "lowX": -0.02
+      },
+      "uip-box": {
+       "lowZ": 0,
+       "highZ": 0.254,
+       "highY": 0.508,
+       "lowY": 0,
+       "highX": 0.762,
+       "lowX": 0
+      }
+     }
+    }
+   ]
+  },
+  "app44-appearance": {
+   "about": "doc-pin-block: Part 1 row › Edit appearance…: # typed FF0000, A typed 0.5, Tessellation quality Fine (each read back); ✓; the part's appearance from the API; reopened",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "open",
+     "dialog": {
+      "title": "Appearance",
+      "fields": [
+       [
+        "A",
+        null
+       ],
+       [
+        "#",
+        null
+       ],
+       [
+        "R",
+        null
+       ],
+       [
+        "G",
+        null
+       ],
+       [
+        "B",
+        null
+       ],
+       [
+        "Tessellation quality",
+        "Auto"
+       ]
+      ],
+      "buttons": null
+     },
+     "menu": [
+      "Rename",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
+      "Copy Part 1",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate…",
+      "Make transparent…",
+      "Add comment",
+      "Zoom to selection",
+      "Delete…"
+     ],
+     "selection": [
+      [
+       "BODY",
+       "Part 1"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "alpha",
+     "dialog": {
+      "title": "Appearance",
+      "fields": [
+       [
+        "A",
+        null
+       ],
+       [
+        "#",
+        null
+       ],
+       [
+        "R",
+        null
+       ],
+       [
+        "G",
+        null
+       ],
+       [
+        "B",
+        null
+       ],
+       [
+        "Tessellation quality",
+        "Auto"
+       ]
+      ],
+      "buttons": null
+     },
+     "set": [
+      {
+       "field": "#",
+       "before": "9DCFED",
+       "typed": "FF0000",
+       "after": "FF0000"
+      },
+      {
+       "field": "A",
+       "before": "1.00",
+       "typed": "0.5",
+       "after": "0.5"
+      }
+     ],
+     "selection": [
+      [
+       "BODY",
+       "Part 1"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "tess",
+     "dialog": {
+      "title": "Appearance",
+      "fields": [
+       [
+        "A",
+        null
+       ],
+       [
+        "#",
+        null
+       ],
+       [
+        "R",
+        null
+       ],
+       [
+        "G",
+        null
+       ],
+       [
+        "B",
+        null
+       ],
+       [
+        "Tessellation quality",
+        "Auto"
+       ]
+      ],
+      "buttons": null
+     },
+     "set": [
+      {
+       "label": "Tessellation quality",
+       "miss": true
+      }
+     ],
+     "selection": [
+      [
+       "BODY",
+       "Part 1"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "done",
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ],
+     "api": {
+      "tabs": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "parts": [
+       {
+        "name": "Part 1",
+        "color": [
+         255,
+         0,
+         0
+        ],
+        "opacity": 127,
+        "isGenerated": false
+       },
+       {
+        "name": "Part 2",
+        "color": [
+         165,
+         165,
+         165
+        ],
+        "opacity": 255,
+        "isGenerated": true
+       }
+      ]
+     }
+    },
+    {
+     "at": "reopened",
+     "dialog": {
+      "title": "Appearance",
+      "fields": [
+       [
+        "A",
+        null
+       ],
+       [
+        "#",
+        null
+       ],
+       [
+        "R",
+        null
+       ],
+       [
+        "G",
+        null
+       ],
+       [
+        "B",
+        null
+       ],
+       [
+        "Tessellation quality",
+        "Auto"
+       ]
+      ],
+      "buttons": null
+     },
+     "selection": [
+      [
+       "BODY",
+       "Part 1"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ]
+  },
+  "mea44-faces-edges": {
+   "about": "doc-pin-block (Part 1 block 40x40x20, Part 2 r5 pin at (60,0) z0..30): measure: pin side face; pin top circle edge; block top face; block top + pin top faces; block front + right faces; block top-front edge + pin top edge (panel texts per pick)",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "pin-face",
+     "measure": [
+      [
+       "Diameter",
+       "10.000",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "FACE",
+       "Part 2"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "pin-edge",
+     "measure": [
+      [
+       "Diameter",
+       "10.000",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "EDGE",
+       "Part 2"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "top-face",
+     "measure": [
+      [
+       "Area",
+       "1600.000",
+       "mm2"
+      ]
+     ],
+     "selection": [
+      [
+       "FACE",
+       "Part 1"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "top-top",
+     "measure": [
+      [
+       "Parallel dist",
+       "10.000",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "FACE",
+       "Part 1"
+      ],
+      [
+       "FACE",
+       "Part 2"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "front-right",
+     "measure": [
+      [
+       "Perp planes angle",
+       "90.000",
+       "deg"
+      ]
+     ],
+     "selection": [
+      [
+       "FACE",
+       "Part 1"
+      ],
+      [
+       "FACE",
+       "Part 1"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "edge-edge",
+     "measure": [
+      [
+       "Min dist",
+       "59.098",
+       "mm"
+      ],
+      [
+       "Max dist",
+       "68.974",
+       "mm"
+      ],
+      [
+       "Center dist",
+       "64.031",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "POINT",
+       "Part 1",
+       "EDGE"
+      ],
+      [
+       "EDGE",
+       "Part 2"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ]
+  },
+  "mea44-points": {
+   "about": "doc-pin-block: measure: block vertices (20,-20,20) and (-20,-20,0); block top face + vertex (20,-20,0); vertex (20,-20,20) + pin side face; one vertex alone (panel texts per pick)",
+   "start": "doc-pin-block",
+   "after": [
+    {
+     "at": "vtx-vtx",
+     "measure": [
+      [
+       "Min dist",
+       "44.721",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "VERTEX",
+       "Part 1"
+      ],
+      [
+       "VERTEX",
+       "Part 1"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "face-vtx",
+     "measure": [
+      [
+       "Min dist",
+       "20.000",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "FACE",
+       "Part 1"
+      ],
+      [
+       "VERTEX",
+       "Part 1"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "vtx-cyl",
+     "measure": [
+      [
+       "Min dist",
+       "39.721",
+       "mm"
+      ],
+      [
+       "Center axes dist",
+       "44.721",
+       "mm"
+      ],
+      [
+       "Max dist",
+       "53.593",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "VERTEX",
+       "Part 1"
+      ],
+      [
+       "FACE",
+       "Part 2"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "at": "vtx",
+     "measure": [
+      [
+       "Diameter",
+       "10.000",
+       "mm"
+      ]
+     ],
+     "selection": [
+      [
+       "FACE",
+       "Part 2"
+      ]
+     ],
+     "tabs": [
+      "Part Studio 1",
+      "Assembly 1"
+     ],
+     "parts": [
+      "Part 1",
+      "Part 2"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "name": "exp44-stl-store-tab",
+ "about": "doc-pin-block: tab \u203a Export\u2026: STL, Options Store file in a new tab; Export: the new tab and its name; the tabs from the API",
+ "area": "export",
+ "source": "live batch 44 (lead 11-30: the maker's output path: Export STL/3MF/STEP/Parasolid with the files, Import STEP/STL, Appearance, Part Studio Measure)",
+ "start": "doc-pin-block",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Format",
+    "pick": "STL"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Options",
+    "pick": "Store file in a new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 12000
+  },
+  {
+   "do": "shot",
+   "name": "stored"
+  }
+ ]
+}
