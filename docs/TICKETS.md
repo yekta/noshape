@@ -9707,3 +9707,7 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - psui's own (in work): the dialog keyboard after a control shows a selection field (5 takes, waiting on live's
   retake, REQUESTS 23:0x), a Hole's unlabelled box reads as focused "Depth" (live: no label), and the Hole type's
   focus. The hole / chamfer / fillet default values come from live's remembered values (REQUESTS 23:0x, live).
+
+## qa 11-30 00:2x: assembly mates regression (bisected)
+
+- [ ] P0 **ASM-HAND-DRILL-UNIFY-CONNECTORS (bool; core cc)** (qa 11-30 00:2x, bisect on vibex8, log qa-scratch/tmp/asmbisect.log): asm-hand-drill-pinslot 67/67 mates as live at ccf1a1ed4d, 47/67 from **f06939ddf6** (bool: a Boolean's unify keeps the input vertices between two edges from the start). The 20 new failures are all "Mate cannot resolve mate connectors." (live OK): Ball 1-6, Pin slot 1-5, Cylindrical 1-5, 12, 31, Planar 1, 2. Each has a connector on Gearbox Housing <1> (studio e0abe1, part JHD; 10 mates) or Chuck to Gearbox Shaft <19> (studio 7ed710, part JrD; 11 mates). Nothing else in the assembly's log changed against 8c1284bce: the studios' Fillet/Chamfer/Extrude errors are older. asm-isaac-ball fell too (126/129 at 8c1284bce, 81 at 641abf5d1, 67 at 8bb81f86f); qa reruns both on the fix. Repro: NOSHAPE_PARITY_ASSEMBLIES = a folder linking only asm-hand-drill-pinslot, cargo test -p noshape-ops --test all parity::parity_assemblies -- --ignored --nocapture (~9 min debug; vibex8 ~/qa-asmbisect/step.sh).
