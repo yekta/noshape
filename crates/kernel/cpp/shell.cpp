@@ -11455,6 +11455,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     std::fprintf(stderr, "slabs: common volume %.6g valid %d\n", volume_of(r), (int)valid_solid(r));
   // Merge the faces split up by the slab construction. (Planes 1e-10 rad apart too: pieces of one wall our Boolean
   // left 4.5e-12 apart stayed two faces at OCCT's 1e-12, shell-hang Shell 5's after our Shell 3.)
+  const TopoDS_Shape           pre = r;
   ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
   usd.SetLinearTolerance(1e-7);
   usd.SetAngularTolerance(1e-10);
@@ -11468,6 +11469,34 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   {
     r = split;
     hs = HHist();
+  }
+  // Pieces of one cylinder on copies of it put on one first, then unified again, kept when that leaves fewer faces: the
+  // unify merges two on copies with opposite x axes only with the faces in one order, its turn from one copy to the
+  // other +pi or -pi by the axes' last bits (shell 8eebe1e2's hole wall).
+  if (valid_solid(r))
+  {
+    HHist              hm;
+    const TopoDS_Shape m = merge_coincident_revolutions(pre, hm, true);
+    if (!hm.IsNull())
+    {
+      ShapeUpgrade_UnifySameDomain um(m, true, true, false);
+      um.SetLinearTolerance(1e-7);
+      um.SetAngularTolerance(1e-10);
+      um.Build();
+      const TopoDS_Shape rm = single_solid(um.Shape());
+      auto               nf = [](const TopoDS_Shape& x) {
+        ShapeIMap fs;
+        TopExp::MapShapes(x, TopAbs_FACE, fs);
+        return fs.Extent();
+      };
+      if (valid_solid(rm) && nf(rm) < nf(r))
+      {
+        r = rm;
+        hs = hm;
+        if (!um.History().IsNull())
+          hs->Merge(um.History());
+      }
+    }
   }
   // Still invalid (P1-16's chamfer corners: the volume is live's, the
   // check fails): healed, when that keeps the volume.

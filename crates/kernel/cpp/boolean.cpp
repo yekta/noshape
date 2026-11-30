@@ -14431,19 +14431,18 @@ bool uv_onto(const TopoDS_Face& f, const occ::handle<Geom_Surface>& s, const Top
 }
 } // namespace
 
-OpOut op_merge_coincident_revolutions(const OcShape& s)
+TopoDS_Shape merge_coincident_revolutions(const TopoDS_Shape& s, occ::handle<BRepTools_History>& h, bool copies_only)
 {
-  require_non_null(s.shape, "shape");
   auto kind = [](const TopoDS_Shape& f) {
     const occ::handle<Geom_Surface> g = untrimmed(BRep_Tool::Surface(TopoDS::Face(f)));
     return g.IsNull() ? 0 : g->IsKind(STANDARD_TYPE(Geom_ToroidalSurface)) ? 1 : g->IsKind(STANDARD_TYPE(Geom_SurfaceOfRevolution)) ? 2
                      : g->IsKind(STANDARD_TYPE(Geom_CylindricalSurface))  ? 3
                                                                              : 0;
   };
-  BRepBuilderAPI_Copy cp(s.shape, false, false);
+  BRepBuilderAPI_Copy cp(s, false, false);
   const TopoDS_Shape  c  = cp.Shape();
-  HHist               hc = new BRepTools_History(to_list(std::vector<TopoDS_Shape>{s.shape}), cp);
-  carry_kept_marks(s.shape, [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{cp.ModifiedShape(x)}; });
+  HHist               hc = new BRepTools_History(to_list(std::vector<TopoDS_Shape>{s}), cp);
+  carry_kept_marks(s, [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{cp.ModifiedShape(x)}; });
   ShapeIMap faces;
   TopExp::MapShapes(c, TopAbs_FACE, faces);
   ShapeAncMap ef;
@@ -14501,8 +14500,8 @@ OpOut op_merge_coincident_revolutions(const OcShape& s)
     moved[i] = moved[i] && joined;
     any      = any || joined;
   }
-  if (!any)
-    return make_result({s.shape}, s.shape, nullptr);
+  if (!any || (copies_only && std::find(moved.begin(), moved.end(), true) == moved.end()))
+    return s;
   BRep_Builder B;
   // Per edge, its curve on the group's surface and its orientation in the face that put it there.
   std::map<std::pair<const TopoDS_TShape*, const Geom_Surface*>, std::pair<occ::handle<Geom2d_Curve>, TopAbs_Orientation>> on;
@@ -14566,7 +14565,7 @@ OpOut op_merge_coincident_revolutions(const OcShape& s)
       double            f0, f1;
       const auto        c1 = BRep_Tool::CurveOnSurface(ed, f, f0, f1);
       if (c1.IsNull())
-        return make_result({s.shape}, s.shape, nullptr);
+        return s;
       const occ::handle<Geom2d_Curve> m1  = occ::down_cast<Geom2d_Curve>(c1->Transformed(T));
       const TopAbs_Orientation        o   = flipped[i] ? TopAbs::Reverse(ed.Orientation()) : ed.Orientation();
       const double                    tol = BRep_Tool::Tolerance(ed);
@@ -14575,7 +14574,7 @@ OpOut op_merge_coincident_revolutions(const OcShape& s)
         // A seam of this face: both its curves mapped.
         const auto c2 = BRep_Tool::CurveOnSurface(TopoDS::Edge(ed.Reversed()), f, f0, f1);
         if (c2.IsNull())
-          return make_result({s.shape}, s.shape, nullptr);
+          return s;
         const occ::handle<Geom2d_Curve> m2 = occ::down_cast<Geom2d_Curve>(c2->Transformed(T));
         B.UpdateEdge(ed, o == TopAbs_FORWARD ? m1 : m2, o == TopAbs_FORWARD ? m2 : m1, S, sl, tol);
         B.Range(ed, S, sl, f0, f1);
@@ -14630,14 +14629,22 @@ OpOut op_merge_coincident_revolutions(const OcShape& s)
   u.Build();
   carry_kept_marks(in, u);
   if (!BRepCheck_Analyzer(u.Shape()).IsValid())
-    return make_result({s.shape}, s.shape, nullptr);
-  HHist hist = new BRepTools_History();
-  hist->Merge(hc);
+    return s;
+  h = new BRepTools_History();
+  h->Merge(hc);
   if (!rs->History().IsNull())
-    hist->Merge(rs->History());
+    h->Merge(rs->History());
   if (!u.History().IsNull())
-    hist->Merge(u.History());
-  return make_result({s.shape}, u.Shape(), hist.get());
+    h->Merge(u.History());
+  return u.Shape();
+}
+
+OpOut op_merge_coincident_revolutions(const OcShape& s)
+{
+  require_non_null(s.shape, "shape");
+  HHist              h;
+  const TopoDS_Shape r = merge_coincident_revolutions(s.shape, h, false);
+  return make_result({s.shape}, r, h.get());
 }
 
 // Every face on a cylinder, cone, sphere or torus bounded, its seams left out, by loops that close (each vertex begins
