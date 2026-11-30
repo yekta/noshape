@@ -12035,8 +12035,24 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
         .unwrap();
     draw(cx, window);
     let got: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).into_iter().filter(|l| l != "———").collect();
-    assert_eq!(got[..2], ["Confirm Sketch 1", "Edit text"], "{got:?}");
+    assert_eq!(got[..4], ["Confirm Sketch 1", "Edit text", "Extrude…", "Revolve…"], "{got:?}");
     assert_eq!(got.last().map(String::as_str), Some("Delete sketch entity"), "{got:?}");
+    // (Live s22: no Copy / Transform, Construction or analysis; Section view… and View normal to through its plane.)
+    for gone in ["Copy sketch entities", "Transform sketch entities", "Construction", "Curve/surface analysis…", "Align view with vertical axis"] {
+        assert!(!got.iter().any(|l| l == gone), "{gone}: {got:?}");
+    }
+    let at = |l: &str| got.iter().position(|g| g == l);
+    assert!(at("Section view…").is_some_and(|s| at("Clear selection").is_some_and(|c| s < c)), "{got:?}");
+    assert_eq!(at("View normal to").map(|i| i + 1), at("View normal to sketch plane"), "{got:?}");
+    // The text reads as one selected entity (live text23-delete s22).
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let d = v.sketch_data(cx).unwrap();
+        let ids: Vec<_> = d.sketch.entities().map(|e| e.id).filter(|e| d.text_of_entity(*e).is_some()).collect();
+        assert!(ids.len() > 1, "{ids:?}");
+        v.sketch.as_mut().unwrap().selection = ids;
+    }));
+    let count = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["count"].clone()).unwrap();
+    assert_eq!(count, 1, "one text");
     cx.update(|cx| view.update(cx, |v, cx| {
         v.close_context_menu(cx);
         let id = v.sketch_data(cx).unwrap().texts[0].id;

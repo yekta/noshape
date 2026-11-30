@@ -6542,6 +6542,10 @@ impl PartStudioView {
                 ed.selection.push(h);
             }
         };
+        // A selected sketch text's menu (live text23-edit-rclick s22): Edit text, Extrude…, Revolve…, the sketches'
+        // Hide, Section view… and View normal to through its plane; no Copy / Transform, Construction or analysis.
+        let is_text = text_menu.is_some();
+        let text_plane = self.edit.as_ref().filter(|_| is_text).and_then(|e| e.dialog.read(cx).feature.params.query("sketchPlane").first().cloned());
         let view = cx.entity();
         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, window, cx| {
             let v = view.clone();
@@ -6766,6 +6770,7 @@ impl PartStudioView {
                 if has_clip {
                     m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(false, w, cx))));
                 }
+            } else if is_text {
             } else if n > 0 {
                 m = m.item(item("Copy sketch entities", Box::new(move |this, _, cx| {
                     let text = this.sketch_data(cx).and_then(|d| this.sketch.as_ref()?.copy_selection(&d));
@@ -6806,9 +6811,11 @@ impl PartStudioView {
             // SK-LINE-MENU): Construction | Extrude…, Revolve… | Hide other
             // sketches, Hide all sketches, Curve/surface analysis… (no
             // Section view…); only for curves.
-            if all_curves && !tool_active {
+            if all_curves && !tool_active && !is_text {
                 m = m.separator().item(item("Construction", Box::new(|this, w, cx| this.toggle_construction(w, cx))));
                 // Live (dk-976): with the tools' icons.
+            }
+            if all_curves && !tool_active {
                 m = m.separator().item(item("Extrude…", Box::new(|_, w, cx| w.dispatch_action(Box::new(Extrude), cx))).icon_name("extrude")).item(item("Revolve…", Box::new(|_, w, cx| w.dispatch_action(Box::new(Revolve), cx))).icon_name("revolve"));
             }
             m = m.separator();
@@ -6820,7 +6827,10 @@ impl PartStudioView {
             if n > 0 && !tool_active && other_sketches {
                 m = m.item(item("Hide other sketches", Box::new(move |this, _, cx| this.hide_sketches(this_sketch, cx)))).item(item("Hide all sketches", Box::new(|this, _, cx| this.hide_sketches(None, cx))));
             }
-            if !tool_active && (n == 0 || curves_selected) {
+            if let Some(r) = text_plane.clone().filter(|_| !tool_active) {
+                m = m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through(r.clone(), w, cx))).icon_name("menu-section-view"));
+            }
+            if !tool_active && !is_text && (n == 0 || curves_selected) {
                 m = m.item(item("Curve/surface analysis…", Box::new(|this, w, cx| this.toggle_analysis(super::analysis::Analysis::Curvature, w, cx))));
             }
             if n > 0 {
@@ -6881,12 +6891,18 @@ impl PartStudioView {
                     this.selection = previous;
                 })));
             }
-            m = m.item(item("View normal to sketch plane", Box::new(|this, _, cx| {
-                let prev = std::mem::take(&mut this.selection);
-                this.view_normal(cx);
-                this.selection = prev;
-            })));
-            if let Some(d) = single_line {
+            let normal = || -> SketchMenuAction {
+                Box::new(|this, _, cx| {
+                    let prev = std::mem::take(&mut this.selection);
+                    this.view_normal(cx);
+                    this.selection = prev;
+                })
+            };
+            if is_text {
+                m = m.item(item("View normal to", normal()));
+            }
+            m = m.item(item("View normal to sketch plane", normal()));
+            if let Some(d) = single_line.filter(|_| !is_text) {
                 m = m.item(item("Align view with vertical axis", Box::new(move |this, _, cx| {
                     let cam = this.viewport.read(cx).camera;
                     let fwd = cam.forward();

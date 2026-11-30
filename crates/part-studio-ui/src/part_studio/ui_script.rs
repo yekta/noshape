@@ -143,7 +143,10 @@ impl PartStudioView {
             // the sketch's own (live sketch-used-*: SKETCH_ENTITY).
             let data = self.sketch_data(cx);
             let linked = |e: &noshape_sketch::EntityId| data.as_ref().filter(|d| d.sketch.entity(*e).is_some_and(|x| x.reference_only)).and_then(|d| d.external_refs.get(&e.0).cloned());
-            ed.selection.iter().chain(&picks).map(|e| linked(e).unwrap_or(Reference::SketchEntity { sketch: f, entity: e.0 })).chain(ed.selected_regions.iter().map(|k| Reference::SketchRegion { sketch: f, key: k.clone() })).chain(ed.model_selection.iter().cloned()).collect::<Vec<_>>()
+            // A text is one entity in live (text23-delete s22: its click selects 1).
+            let mut texts = std::collections::HashSet::new();
+            let first_of_text = |e: &&noshape_sketch::EntityId| data.as_ref().and_then(|d| d.text_of_entity(**e)).is_none_or(|t| texts.insert(t));
+            ed.selection.iter().chain(&picks).filter(first_of_text).map(|e| linked(e).unwrap_or(Reference::SketchEntity { sketch: f, entity: e.0 })).chain(ed.selected_regions.iter().map(|k| Reference::SketchRegion { sketch: f, key: k.clone() })).chain(ed.model_selection.iter().cloned()).collect::<Vec<_>>()
         });
         // An open Create selection panel: its picks are the selection (live mirror-face-create-selection).
         let cs_seeds = self.ui.create_selection.as_ref().map(|c| c.seeds.clone());
