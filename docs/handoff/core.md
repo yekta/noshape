@@ -13,14 +13,22 @@ TOP (11-30 09:3x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on
    exactly our n1 x n2 (6e-6 rad), but 0.0375 deg off live's -> Plane 3 (normal at the curve start; Sketch 5's frame =
    world origin projected on it) tilts, Sketch 5's circle lands 0.06 mm off the path. With live's normal it lands on our
    start (1 um). So Loft 1's or Sweep 1's face differs (Sweep 1 +0.28 mm2): REQUESTS manualblend-ic1-normals-1130.
- 0 NOW batch 33 (lead 10:0x; batch 32 is bool's): worktree core-b33 (origin/main 781893ec90), replay 10/15, 726/756
-   states (vibex9 ~/tmp/core/b33, script core-b33/.b33.sh). Uncommitted fixes there: eval.rs non-manifold guard for
-   Fuse too (crescents Add -> live ERROR); solver.rs first-dimension box includes circle extents (circle-grows);
-   first Length dim of 0 keeps the line's start (zero-width); T1s in kernel_robustness + sketch onshape_ux. Running:
-   core-nm (core-scratch/nm.out, NMALL: corpus A/B full-nm{base,fix}.sum) then core-t2 (t2.out, T2ALL). If green +
-   clean: commit, land, replay b33. Not core (to psui/lead): edit-pick-crescent (click on the Added crescent while
-   editing hits the block's top face), rect-in-rect-unpick-inner (live appends the clicked region to "Faces of Sketch 2").
-   Full notes: core-scratch/b33-state.md.
+ 0 NOW batch 33: fixes QUEUED e7325f5d8f (core-b33; A/B clean 138/189 2265/2681; sketch 195+46, model green). Replay
+   with them 12/15, 744/756 (vibex9 ~/tmp/core/b33). psui's: edit-pick-crescent, rect-in-rect-unpick-inner ("Face of" vs
+   "Faces of" chips). MINE (lead 16:3x): b33-dim-boss-zero-width s56: live shows Sketch 2 again when Extrude 2's region
+   pick no longer exists (zero-width rectangle: no region); the 73 other live error states keep the sketch hidden.
+   Fix in ops/studio.rs sync_sketch_visibility: `consumed` also needs one of the consumer's picks into the sketch to
+   resolve (new model-core interaction fn: non-region refs count; SketchRegion keys via regen::eval::decode_region_key +
+   noshape_sketch::regions::find_region_in over the stored sketch's regions (params ParamValue::Sketch)). SPEED: build
+   regions once per consumed sketch only when it has region picks; never per reference. T1 in ops (block + boss sketch,
+   rectangle side Length 0 -> sketch shown; Boolean-failing extrude -> stays hidden). Then replay b33 + land.
+   Manualblend Sweep 2 (time-box ~1 h, lead): live answered manualblend-ic1-normals-1130 (docs/parity/
+   manualblend-ic1-normals-live-1130.json): our Loft 1 / Sweep 1 = live at all 3x3 grid points (0 um, 0 deg), but at
+   IC1's start live's Sweep 1 is 1.15 um / 0.105 deg off ours -> our sweep fit wanders between nodes. Probe RUNNING:
+   core-bs1 features.cpp tol0 size*1e-6 -> 1e-8 (TMPPROBE) + curves.rs ICCMP probe (TEMPORARY, with live arrays: never
+   commit), output core-scratch/ic4.out (ICALL). If Sweep 2 -> 8224.95 and the corpus is clean: land the tolerance;
+   else park as P2 MANUALBLEND-SWEEP1-FIT with these numbers. Local commits here (land after 766864/30bf37 land):
+   a3505591b2, 52e64348c4 handoffs, 7ede76f7bb FL-EDIT ticked.
    Sheet split ORDER (live small piece first?): asked live 11-30 07:2x (REQUESTS sheet-split-piece-order-1130); change
    only with the capture. Probe tools: vibex9 ~/tmp/core/mb (parity-derived, 600; never in the repo).
    bool asked 11-30 09:3x re a04711 Ball 9 fillets: told it 8395a26b6f's merge_planar kept-ends skip is the only core link
