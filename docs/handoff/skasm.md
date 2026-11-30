@@ -11,7 +11,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
   restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
   Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
-- 11-30 04:3x batch 31 (sk31-*, 9 takes, live queued d1ba6eff; notes in each scenario's about): replay on vibex9 once on main.
+- 11-30 batch 31 (sk31-*, live queued d1ba6eff, not on main yet: replay sk31 on vibex9 once it is). live's winners:
+  python3 skasm-scratch/bin/infs.py <take> (liveRead getInference). land26 QUEUED: ui_script 3-move approach (sk28 p2
+  425/471). land27: scene infer() crossings: an acquired point's alignment x a curve / alignment beats a Midpoint or
+  Quadrant (not an end or centre), takes priority 1 (else a held OnCurve/Tangent won it back via held_snap), and a
+  tangent line's touching point on its own circle sorts after other crossings; T1s sketch_mode tests sk31_* (6, all
+  pass; scene lib 307 + all 10, ps-ui lib 600 green). Not matched: live's crossing at 8.6 px off the vertical (ours 7.5).
 - 11-30 sk28 (lead: carry on, T1 each, small lands; batch 31 sketch feel on a busy face is mine next).
   QUEUED (carried in one chain, logs ~/tmp/skasm/land22-24.log): 2e27f189 part 1 fixes (dim box margin, chamfer box
   Escape, line-circle pick clear, chamfer sharp point, chamfer leg edit, pattern centre held); 3e55a282 a drag from a

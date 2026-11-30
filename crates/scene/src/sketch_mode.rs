@@ -2031,8 +2031,13 @@ impl SketchEditor {
         // nearest the pointer of all (live2 combo "three"). Without one, a curve beats a direction line (live/feel/
         // sketch-snaps.json "priority": curves over H / V, alignment, parallel, perpendicular and tangent lines).
         // (A tangent line and its own circle cross at the tangent point.)
+        // An acquired point's alignment crossing a curve or another alignment is one inference that beats a midpoint
+        // or a quadrant (not an end or a centre) and ranks with the points (live sk31-busy-mid-end-tan: L1 crossing the
+        // vertical through L3's end over L1's midpoint; sk31-busy-acquire-hv: it sticks over the edge's ±1 mm).
         let point_like = |i: &Inference| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant);
-        if best.as_ref().is_some_and(|b| !point_like(b)) {
+        let aligned = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_)));
+        let on_mid = best.as_ref().is_some_and(|b| matches!(b.kind, InferenceKind::Midpoint | InferenceKind::Quadrant));
+        if best.as_ref().is_some_and(|b| !point_like(b) || on_mid) {
             let zones: Vec<&Inference> = all.iter().filter(|i| is_line_zone(i)).collect();
             // (The crossings `infer` makes itself: H / V through the anchor on a curve or with an alignment, two
             // alignments.)
@@ -2059,7 +2064,15 @@ impl SketchEditor {
                     }
                 }
             }
-            if let Some(x) = crossings.into_iter().min_by(|a, b| a.distance.total_cmp(&b.distance)) {
+            if on_mid {
+                crossings.retain(|x| aligned(x) && x.constraints.len() >= 2);
+            }
+            // (A tangent line's touching point never beats a circle's top: live sk31-busy-mid-end-tan.)
+            let tangent = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if i.constraints.contains(&AutoConstraint::OnCurve(*e))));
+            if let Some(mut x) = crossings.into_iter().min_by(|a, b| tangent(a).cmp(&tangent(b)).then(a.distance.total_cmp(&b.distance))) {
+                if aligned(&x) && x.constraints.len() >= 2 {
+                    x.priority = x.priority.min(1);
+                }
                 best = Some(x);
             } else if let Some(b) = &best
                 && is_direction_line(b)
@@ -16835,6 +16848,135 @@ mod tests {
             ed.pointer_move(&mut d, v(0.03, 0.2 * PX), false, false);
             let dashed: Vec<[u8; 4]> = ed.overlay(&d, &units).0.segments.iter().filter(|s| s.style & LineSegment::INFERRED != 0).map(|s| s.color).collect();
             assert!(!dashed.is_empty() && dashed.iter().all(|c| *c == [0xfe, 0xcb, 0x33, 255]), "{tool:?}: {dashed:?} ({:?})", ed.inference.as_ref().map(|i| i.kind));
+        }
+    }
+
+    /// Live sk31 (a busy face in normal view, 5.65 px a mm): one mm.
+    const SK31_MM: f64 = 5.65 * PX;
+
+    fn sk31(x: f64, y: f64) -> DVec2 {
+        v(x * SK31_MM, y * SK31_MM)
+    }
+
+    /// Live sk31's busy sketch: L1 (5,5)-(25,5), L3 (16.5,7)-(16.5,13), a circle (15,20) r5 and a line along y 30 for
+    /// the face's top edge, the Line tool started at (3,27). Returns L1, L3, the circle and the top line.
+    fn sk31_busy() -> (SketchEditor, SketchData, [EntityId; 4]) {
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+        let l1 = d.sketch.add_line(sk31(5.0, 5.0), sk31(25.0, 5.0));
+        let l3 = d.sketch.add_line(sk31(16.5, 7.0), sk31(16.5, 13.0));
+        let circle = d.sketch.add_circle(sk31(15.0, 20.0), 5.0 * SK31_MM);
+        let top = d.sketch.add_line(sk31(0.0, 30.0), sk31(40.0, 30.0));
+        click(&mut ed, &mut d, sk31(3.0, 27.0));
+        (ed, d, [l1, l3, circle, top])
+    }
+
+    /// The pointer's way from where it is to `to` (mm), in live's runner's 3 moves.
+    fn sk31_glide(ed: &mut SketchEditor, d: &mut SketchData, to: (f64, f64)) {
+        let from = ed.cursor.unwrap_or(sk31(3.0, 27.0));
+        for k in 1..=3 {
+            ed.pointer_move(d, from + (sk31(to.0, to.1) - from) * (f64::from(k) / 3.0), false, false);
+        }
+    }
+
+    fn sk31_vertical_on(ed: &SketchEditor, p: EntityId, c: EntityId) -> bool {
+        ed.inference.as_ref().is_some_and(|i| i.constraints.contains(&AutoConstraint::VerticalWith(p)) && i.constraints.contains(&AutoConstraint::OnCurve(c)))
+    }
+
+    /// Live sk31-busy-mid-end-tan (getInference): sweeping from L1's midpoint toward L3's start, the midpoint wins at
+    /// (15,5) and (15.3,5.4); from (15.6,5.8) on, the point does (about 0.9 mm from the midpoint).
+    #[test]
+    fn sk31_a_midpoint_gives_way_to_a_nearby_point_past_about_a_mm() {
+        let (mut ed, mut d, [l1, l3, ..]) = sk31_busy();
+        let start = d.sketch.endpoints(l3).unwrap().0;
+        sk31_glide(&mut ed, &mut d, (15.0, 5.0));
+        for (at, mid) in [((15.0, 5.0), true), ((15.3, 5.4), true), ((15.6, 5.8), false), ((15.9, 6.2), false), ((16.5, 7.0), false)] {
+            sk31_glide(&mut ed, &mut d, at);
+            let i = ed.inference.clone().unwrap_or_else(|| panic!("{at:?}: no inference"));
+            if mid {
+                assert!(i.kind == InferenceKind::Midpoint && i.entity == Some(l1), "{at:?}: {i:?}");
+            } else {
+                assert_eq!(i.constraints.first(), Some(&AutoConstraint::CoincidentPoint(start)), "{at:?}: {i:?}");
+            }
+        }
+    }
+
+    /// Live sk31-busy-edge-hv: along the top edge with no point rested on first, its midpoint wins from x 19 to 21,
+    /// the edge itself from 22 to 26, and nothing aligns with L1's end at x 25.
+    #[test]
+    fn sk31_no_alignment_with_a_point_not_hovered() {
+        let (mut ed, mut d, [l1, _, _, top]) = sk31_busy();
+        let end = d.sketch.endpoints(l1).unwrap().1;
+        sk31_glide(&mut ed, &mut d, (19.0, 30.0));
+        for x in [19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0] {
+            sk31_glide(&mut ed, &mut d, (x, 30.0));
+            let i = ed.inference.clone().unwrap_or_else(|| panic!("x {x}: no inference"));
+            let kind = if x <= 21.0 { InferenceKind::Midpoint } else { InferenceKind::OnCurve };
+            assert!(i.kind == kind && i.entity == Some(top), "x {x}: {i:?}");
+            assert!(!i.constraints.contains(&AutoConstraint::VerticalWith(end)), "x {x}: {i:?}");
+        }
+    }
+
+    /// Live sk31-busy-acquire-hv: once L1's end has been rested on, the top edge from x 24 to 26 gives one inference
+    /// at the edge's crossing with the vertical through that end (VERTICAL + COINCIDENT, (25.06,30) for the whole
+    /// sweep); at x 23 and 27, out of the vertical's reach, the edge alone.
+    #[test]
+    fn sk31_an_acquired_points_vertical_crossing_an_edge_is_one_inference() {
+        let (mut ed, mut d, [l1, _, _, top]) = sk31_busy();
+        let end = d.sketch.endpoints(l1).unwrap().1;
+        sk31_glide(&mut ed, &mut d, (25.0, 5.0));
+        for x in [23.0, 24.0, 24.5, 25.0, 25.5, 26.0, 27.0] {
+            sk31_glide(&mut ed, &mut d, (x, 30.0));
+            let i = ed.inference.clone().unwrap_or_else(|| panic!("x {x}: no inference"));
+            if (23.5..26.5).contains(&x) {
+                assert!(sk31_vertical_on(&ed, end, top) && i.position.distance(sk31(25.0, 30.0)) < 1e-9, "x {x}: {i:?}");
+            } else {
+                assert!(i.kind == InferenceKind::OnCurve && i.constraints == vec![AutoConstraint::OnCurve(top)], "x {x}: {i:?}");
+            }
+        }
+    }
+
+    /// Live sk31-busy-acquire-hv: after resting on the circle's centre and on L1's end, a sweep from (24,19) to
+    /// (26,21) keeps one inference at the crossing of the vertical through the end and the horizontal through the
+    /// centre.
+    #[test]
+    fn sk31_two_acquired_alignments_cross_in_one_inference() {
+        let (mut ed, mut d, [l1, _, circle, _]) = sk31_busy();
+        let end = d.sketch.endpoints(l1).unwrap().1;
+        let centre = d.sketch.entity(circle).unwrap().point_refs()[0];
+        sk31_glide(&mut ed, &mut d, (15.0, 20.0));
+        sk31_glide(&mut ed, &mut d, (25.0, 5.0));
+        for at in [(24.0, 19.0), (24.5, 19.5), (25.0, 20.0), (25.5, 20.5), (26.0, 21.0)] {
+            sk31_glide(&mut ed, &mut d, at);
+            let i = ed.inference.clone().unwrap_or_else(|| panic!("{at:?}: no inference"));
+            assert!(i.constraints.contains(&AutoConstraint::HorizontalWith(centre)) && i.constraints.contains(&AutoConstraint::VerticalWith(end)), "{at:?}: {i:?}");
+            assert!(i.position.distance(sk31(25.0, 20.0)) < 1e-9, "{at:?}: {i:?}");
+        }
+    }
+
+    /// Live sk31-busy-mid-end-tan: once L3's end has been rested on, L1's crossing with the vertical through it beats
+    /// L1's midpoint (live: from the midpoint itself, 1.5 mm off).
+    #[test]
+    fn sk31_an_alignment_crossing_beats_a_midpoint() {
+        let (mut ed, mut d, [l1, l3, ..]) = sk31_busy();
+        let start = d.sketch.endpoints(l3).unwrap().0;
+        sk31_glide(&mut ed, &mut d, (16.5, 7.0));
+        sk31_glide(&mut ed, &mut d, (15.5, 5.0));
+        let i = ed.inference.clone().expect("an inference");
+        assert!(sk31_vertical_on(&ed, start, l1) && i.position.distance(sk31(16.5, 5.0)) < 1e-9, "{i:?}");
+    }
+
+    /// Live sk31-busy-mid-end-tan: with the circle's centre rested on, the circle's top (its crossing with the vertical
+    /// through the centre) wins over the tangent point from the line's start, 0.8 mm away, all along the sweep.
+    #[test]
+    fn sk31_a_circles_top_beats_the_tangent_point() {
+        let (mut ed, mut d, [_, _, circle, _]) = sk31_busy();
+        let centre = d.sketch.entity(circle).unwrap().point_refs()[0];
+        sk31_glide(&mut ed, &mut d, (15.0, 20.0));
+        for at in [(15.0, 25.0), (15.27, 24.99), (15.53, 24.97), (15.8, 24.94)] {
+            sk31_glide(&mut ed, &mut d, at);
+            let i = ed.inference.clone().unwrap_or_else(|| panic!("{at:?}: no inference"));
+            assert!(sk31_vertical_on(&ed, centre, circle) && i.position.distance(sk31(15.0, 25.0)) < 1e-9, "{at:?}: {i:?}");
         }
     }
 }
