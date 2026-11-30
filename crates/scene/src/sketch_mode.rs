@@ -1732,8 +1732,15 @@ impl SketchEditor {
 
     /// The tool the toolbar shows active: Tangent arc while Shift+A (or a press at the chain's end) switches a Line
     /// chain to its tangent arc (live ui-parity sketch-line-tangent-arc-switch), else the tool.
+    /// The toolbar's active tool: Text while a placed text is edited (live text23-edit-cancel s24).
     pub fn shown_tool(&self) -> Tool {
-        if self.tangent_mode && self.tool == Tool::Line { Tool::TangentArc } else { self.tool }
+        if self.editing_text.is_some() {
+            Tool::Text
+        } else if self.tangent_mode && self.tool == Tool::Line {
+            Tool::TangentArc
+        } else {
+            self.tool
+        }
     }
 
     pub fn set_tool(&mut self, tool: Tool) {
@@ -13693,8 +13700,10 @@ mod tests {
         ed.tool_down(&mut d, at, Some(line), false, true);
         assert_eq!(ed.editing_text, Some(d.texts[0].id));
         assert!(ed.text_dialog_open() && ed.text_flip_horizontal, "dialog shows the text's style");
+        assert_eq!(ed.shown_tool(), Tool::Text, "the Text tool shows active while editing (live text23-edit-cancel s24)");
         ed.text_string = "Changed".into();
         assert!(ed.cancel(), "Esc / × closes the dialog");
+        assert_eq!(ed.shown_tool(), Tool::Select);
         assert!(d.texts[0].text.starts_with('é'), "cancel keeps the text");
         ed.tool_down(&mut d, at, Some(line), false, true);
         ed.text_string = "Changed".into();

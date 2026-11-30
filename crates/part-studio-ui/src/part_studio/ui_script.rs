@@ -634,7 +634,7 @@ impl PartStudioView {
         // The first active toolbar button (live): Construction while it shows active, unless a drawing tool (left of it) is on.
         use crate::sketch_mode::Tool as T;
         let right_of_construction = matches!(
-            ed.tool,
+            ed.shown_tool(),
             T::Select | T::Fillet | T::Chamfer | T::Trim | T::Extend | T::Split | T::Offset | T::Slot | T::Mirror | T::LinearPattern | T::CircularPattern | T::Transform | T::InsertDxf | T::InsertImage | T::Dimension | T::Constraint(_)
         );
         let tool = if right_of_construction && ed.construction_shown(&data) {
