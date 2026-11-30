@@ -32,7 +32,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-30 10:05 (start here)
+## STATE 11-30 12:00 (start here)
+- QUEUED 07148c87 (stack with 853bbf91/2e1c179e; made qa's 11:02 lands conflict, still in the queue). When it lands:
+  rescore asm26/hist25 (live retakes 8e14a959e6) + ~5 old-recorder mate takes + asm26-fastened-infer-face/-hole.
+  If it fails: fix forward at once (Windows P0).
+- Local 4e92d9af: T2 bench ops many_parts::big_studio_frame_and_pick_time (NOSHAPE_PERF_DOCS/NOSHAPE_PERF_TAB, ignored).
+- STEP hover (148 parts): vibex9's ~700 ms is software rendering (viewport frames ~300 ms, picks 60-100 ms). On the
+  Mac (Metal, release, 3200x2000, 124k tris): frame 7.3 ms, frame + pick 8.5 ms, scene build 8 ms, first frame 187 ms.
+  Pause wait = min(5 x avg pick, 250 ms), avg starts at -1 (no wait) -> ~10 ms on a GPU: no code change.
+- Batch 30 done: nothing >=100 ms and >=2x live (qa + lead told).
+
+## STATE 11-30 10:05 (older)
 - QUEUED 40d9e368 (the P0 chain + batch 29 fixes; the 07:27 batch with bool went red 08:35 and was split). If it fails:
   fix forward at once (Windows P0).
 - LANDING 853bbf91 + 2e1c179e: a configured variable's column reads "#width › Value" (config_group_name;
