@@ -1,19 +1,18 @@
 # Core modelling (agent "core"): current state
-TOP (11-30 06:5x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
- 1 THICKEN-SINGULARITIES-SLOW TICKED 11-30 06:1x (release, 3 runs: Thicken 337-355 ms vs live ~350; doc 1.37-1.49 s vs
-   3.07; 226dfdd8e3; the solid still differs via LOFT-GUIDED-END-TANGENT). Landed 175bc6c40c.
-   IN FLIGHT: MANUALBLEND-BOUNDARY1 (P1). Re-measured on main: Boundary surface 1 still errors; first diff Sweep 2 -1.9 mm2
-   (0.023 %, upstream Loft 1/Plane 3 as the 11-24 note). Split 1 differs for real: (a) OCCT's cut on the loft's big piece
-   stops at the tube tool's seam (vertex (-59.85, 16.18, 14.88)): 5 edges, live 4; (b) sheet piece ORDER: live names each
-   sheet's small piece first (loft small S1, loft big S2, sweep small S3, sweep big S4), ours big first (no live capture
-   of the sheet rule; the solid rule in split.rs first_held can't decide a 1-face sheet).
-   WIP in core-sfa (uncommitted): split.rs: sheet pieces get k::join_target_seam_splits(piece, tool) (tangent mode)
-   when it drops edges; T1 features_b::a_sheet_split_by_a_tube_keeps_each_cut_one_edge (strip z=2x through an R10 tube:
-   3 pieces x 4 edges) PASSES with the fix. Running: core-sp2 (core-scratch/sp2.out, SP2DONE): T1 without the fix
-   (want FAIL), then manualblend parity with the fix (DIFFERING). NEXT: read sp2; if the T1 fails without the fix,
-   run model features_b + split T1s, A/B corpus (Split-using docs), land; then (b) ask live for a sheet split-order
-   capture (REQUESTS) before changing the order. Probe tools: vibex9 ~/tmp/core/mb (cli, save/ 600), lib/parts2.py,
-   lib/verts.py; parity-derived: never in the repo.
+TOP (11-30 09:3x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
+ 1 THICKEN-SINGULARITIES-SLOW TICKED 11-30 06:1x (release: Thicken 337-355 ms vs live ~350). Landed 175bc6c40c.
+   MANUALBLEND-BOUNDARY1 (P1): Split 1 fix QUEUED 8c1aa86462 (sheet pieces rejoin cut edges split at a tube's seam;
+   kernel tangent_at 1e-6 -> 1e-4 rad: the section's halves met 6e-6 apart). Full corpus A/B clean (138/189, 2265/2681
+   both; only manualblend's Split 1 edges move to live's 4). T1 features_b::a_sheet_split_by_a_tube_keeps_each_cut_one_edge.
+   Boundary surface 1 = an importer (parity.rs) issue, fix QUEUED 11-30 10:0x (A/B clean 138/189; weldment part 21/22 swap only):
+   (a) a spline Use ours runs the other way: live's .start/.end/.n.internal counted from our last point (Sketch 6's
+   Intersect: `.end` was 48 mm off); (b) an Intersection landed only by near_one (<= 0.1 mm drift) sets stale_uses, so the
+   sketch keeps its solve. Result: Boundary surface 1 OK 3/15/13, 37752.8 mm2 vs live 37775.9 (was ERROR); doc still
+   12/19 from Sweep 2's upstream -1.9 mm2. rm worktree core-bs1 once landed. NOW (lead 10:0x): batch 33 (sketch-solid).
+   Sheet split ORDER (live small piece first?): asked live 11-30 07:2x (REQUESTS sheet-split-piece-order-1130); change
+   only with the capture. Probe tools: vibex9 ~/tmp/core/mb (parity-derived, 600; never in the repo).
+   bool asked 11-30 09:3x re a04711 Ball 9 fillets: told it 8395a26b6f's merge_planar kept-ends skip is the only core link
+   (bool: Ball 9 already failed at f06939ddf6, before it).
  2 HALTER #29 PARKED as P2 IMPELLER-HALTER-F29-MITRE (lead 11-30 04:1x: ~2 h cap; TICKETS has the findings): extended
    rolling-ball loft with >= 24 sections + walls at all 3 junctions fuses: 49 faces (live 39), +2.57 mm3 (live +2.48).
    Left: rounds 59/55 poke 0.24 mm out through plane x 0 at their free end (6 faces), exposed walls at +-0.279 (4).

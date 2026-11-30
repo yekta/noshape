@@ -1952,7 +1952,8 @@ impl<'a> Translator<'a> {
         let found = exact.or_else(near_one);
         let ours = found.or(kind.first()).map(|c| (*c).clone());
         let lands = found.is_some();
-        let stale = exact.is_some() && ours.as_ref().is_some_and(|c| !at(c, u.point, u.ends, tol));
+        // An Intersection our model's drift moved off live's counts as a stale entity too: the sketch solves onto ours.
+        let stale = (exact.is_some() && ours.as_ref().is_some_and(|c| !at(c, u.point, u.ends, tol))) || (lands && exact.is_none());
         if lands
             && kind.len() > 1
             && self.silhouettes.contains(&(oid.to_string(), u.eid.clone()))
@@ -2160,7 +2161,12 @@ impl<'a> Translator<'a> {
         // A fit spline's points: live's ends and `<id>.<n>.internal` through points; its `startDerivative` /
         // `endDerivative` our handles' tips (c2-impeller-loft's Stefevenrohr Führung: its ends coincident with arcs).
         if let (true, Some(pts)) = (c["type"] == "spline", c["point_ids"].as_array()) {
-            let pts: Vec<&str> = pts.iter().filter_map(Value::as_str).collect();
+            // Ours running the other way (an Intersection of manualblend's Sketch 6: its `.end` 48 mm from ours): live's
+            // points counted from our last.
+            let mut pts: Vec<&str> = pts.iter().filter_map(Value::as_str).collect();
+            if reversed {
+                pts.reverse();
+            }
             for (n, pid) in pts.iter().enumerate() {
                 self.sketch_entities.insert((oid.clone(), format!("{eid}.{n}.internal")), pid.to_string());
             }
@@ -2170,7 +2176,7 @@ impl<'a> Translator<'a> {
                 }
             }
             for (k, end) in ["startDerivative", "endDerivative"].into_iter().enumerate() {
-                if let Some(tip) = c["handles"].get(k).and_then(Value::as_str) {
+                if let Some(tip) = c["handles"].get(if reversed { 1 - k } else { k }).and_then(Value::as_str) {
                     self.sketch_entities.entry((oid.clone(), format!("{eid}.{end}"))).or_insert_with(|| tip.to_string());
                 }
             }
