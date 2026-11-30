@@ -1,9 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-11-30 01:20 UTC. Read docs/DECISIONS.md
+Updated 2026-11-30 03:12 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
+- **P0 FIRST (lead 03:0x): asm-robotic-arm 37/37 -> 25/37 mates** between 641abf5d..8bb81f86. In range from me: cda974565b
+  (and 5637f3887c). cda changed implicit edge-point connectors on curved edges (model-core regen/implicit.rs `_` arm): a
+  POINT's (Inference::Vertex) Z went from the MID tangent to the tangent at the start, and X from the world-X default to
+  the binormal (main's later 4275832e30 made it edge_x "away from centre"); eval.rs resolve_connector_aligned's Edge arm
+  too (not used by the arm: no realign). Arm connectors on such points (parity importer maps POINT->vertex,
+  MID_POINT->midpoint on the edge): Planar 1/2 (POINT), Fastened 5 and Fastened 2 (MID_POINT on CAP_EDGEs) = qa's list +
+  cascade. A/B RUNNING on vibex8 (log /root/tmp/skasm/armab.log, script /root/skasm-scratch/bin/armab.sh, per-mode logs
+  ~/tmp/skasm/arm-{off,all,circle,vz}.log there): UNCOMMITTED temporary switch NOSHAPE_CX_OLD in implicit.rs
+  (all = pre-cda frames, circle = pre-cda on arcs only, vz = only Vertex Z = mid tangent). NEVER commit it: `git checkout
+  crates/model-core/src/regen/implicit.rs` after reading the A/B. Planned fix: whichever mode is 37/37 becomes the rule
+  (old documents keep their solve; keep live's spline-end frames, asm-import-step-fastened-top-to-spline-face s17), test
+  in crates/assembly tests.rs; land; tell the lead. qa's own A/B: vibex8 qa-armab.
+- 03:0x QUEUED c72dc516 (land21): land20 8e83d0ef failed 02:34 on a rebase conflict with psui's 5bfcdd19; rebased on
+  origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
+  restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
+  Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
+- sk28 part 1 (vibex9, uip-sk28p1, copies /root/skasm-scratch/sk28): 6/13, 400/474. To fix (after the P0):
+  four-corners s21 (a click while the fillet value box is focused only blurs it, nothing selected; next click selects;
+  sketch.rs ~1720 click path), line-circle s21 (2nd pick on a circle not touching the line clears the selection, no
+  fillet), crossing-lines s20 (two crossing lines' arms: sel 2, fillet the quadrant, ours sel 0), chamfer-corner s23
+  (first Escape keeps the box focused; then a drag of the side selects it), chamfer-two-lines s24, chamfer-value-box s22,
+  circular-pattern-drag-after s27 (not looked at). sk28 part 2 RUNNING vibex9 (log sk28p2.log). t23x waits on vibex8.
 - 11-29 17:5x QUEUED cb8ef5b6 (land14, ~/tmp/skasm/land14.log; one commit rebased onto main: the 5 older branch commits were already on main): batch 22 Use fixes + mated-frame default turn + spline-end test (expects X (-1,-1), our frame was right). Mac: asm 183/0, ps-ui 582/0, ops 526/0, scene ok. The 62 used22 take files moved to /root/skasm-scratch/used22-takes/ (list.txt; put back when 147a6fd4 is on main).
 - land15 (after land14): line-from-used-end: a line drawn from a used curve's end shares its point; ui_script counts that shared point as live's COINCIDENT (T1 a_line_from_a_used_end_along_a_model_edge_ends_on_it; the edge end's link was always there). Mac tb70: ps-ui 583/0, clippy clean. Next: replay batch 22 again once 147a6fd4 is on main (put the 62 takes back), then "A constraint has missing references." (delete-failed + unsuppress).
 - land16: used22-delete-failed: a used curve deleted while its model geometry is missing is kept in SketchData.dropped_refs (ops sketch_use::delete_selection, app + op); regen then says "A constraint has missing references." once nothing is missing (T1 a_used_line_deleted_while_failed_leaves_the_sketch_in_error). Open: live's ✓ kept the errored sketch open in delete-failed/hover-failed but closed it in box-failed/break-open (recorder? check on replay).
