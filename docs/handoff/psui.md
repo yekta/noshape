@@ -32,7 +32,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-30 15:06 (start here)
+## STATE 11-30 16:49 (start here)
+- CELL 6 committed and queued after 90807546 (hover under a reopened Extrude's preview as live: end cap lights only the
+  arrow, a held region lights nothing, the reopened sketch's region lights as its face; PointerMove re-runs the pick under
+  a preview). Mac run green 16:44 (hover_matrix, dialogs_feel, region, preview: 269/269); cell numbers TFn 402 (live 365),
+  TFb 248 (249), PF 348 (308), CF 0, CW 0. Delete branch psui-wip-c6b.
+- QUEUE: live batches 39+40 on main: replay batch 40 (asm40 mate offsets/flip/limits, connectors, mated drags) with the
+  asm26/hist25 + mate rescore once 90807546 lands. Batch 41 (mate types, errors) queued at live; 42 (Gear, Rack, Screw
+  relations, patterns, Replicate) follows.
+
+## STATE 11-30 15:06 (older)
 - P0 chain QUEUED 90807546 (14:58), rebased onto core's e7325f5d after 61373759 + ac73feb1 failed on its solver.rs
   conflict (skasm's batch 28 chamfer-leg return vs core's zero-length return: both kept). Carries the Windows fix,
   coverage, label/region fixes. Reported. After it lands: asm26/hist25 + mate rescore, batch 40 replay (0939b1b5 queued).

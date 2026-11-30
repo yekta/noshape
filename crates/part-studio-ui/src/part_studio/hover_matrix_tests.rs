@@ -19,6 +19,17 @@ fn live_camera(height_px: f64) -> noshape_render::Camera {
     cam
 }
 
+/// Live's Isometric then f (hover-combined-1125: view direction (-0.577, 0.577, -0.577), 0.290 mm/px).
+fn live_iso_camera(height_px: f64, target_mm: [f64; 3]) -> noshape_render::Camera {
+    let mut cam = live_camera(height_px);
+    let forward = DVec3::new(-1., 1., -1.).normalize();
+    let up = (DVec3::Z - forward * DVec3::Z.dot(forward)).normalize();
+    cam.rotation = noshape_render::Camera::look_rotation(forward, up);
+    cam.target = DVec3::from(target_mm) * 1e-3;
+    cam.distance = 0.290e-3 * height_px / (2.0 * (cam.fov_y * 0.5).tan());
+    cam
+}
+
 pub(super) struct Matrix {
     pub window: AnyWindowHandle,
     pub view: Entity<PartStudioView>,
@@ -3513,6 +3524,54 @@ fn combined_hover_in_extrude_previews_as_live(cx: &mut TestAppContext) {
     let with_face = changed(&a, &b);
     if plain < 50 || with_face.abs_diff(plain) * 5 > plain {
         bad.push(format!("5-sk-LN-facesel: {with_face} px against {plain} with nothing selected"));
+    }
+    // 6: a 10 mm square sketched on the top face extruded New 10 mm, then Remove 5 mm, each reopened.
+    for op in ["NEW", "REMOVE"] {
+        let start = serde_json::json!({ "units": "mm", "features": [
+            { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+            { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
+            { "type": "newSketch", "name": "Sq", "plane": "face through [5, 5, 20]", "shapes": [{ "corner_rectangle": [[15, 10], [25, 20]] }] },
+            { "type": "extrude", "name": "Ex", "params": { "entities": ["Sq region 0"], "endBound": "BLIND", "depth": if op == "NEW" { "10 mm" } else { "5 mm" }, "operationType": op, "oppositeDirection": op == "REMOVE" } }
+        ] });
+        let m = matrix_studio_from(cx, &format!("combined-1125-6-{op}"), start);
+        // (Live's view for this cell: from the matrix camera the pocket floor hides behind the top face's edge.)
+        let fit = if op == "NEW" { [20., 15., 15.] } else { [20., 15., 10.] };
+        cx.update(|cx| {
+            let vp = m.view.read(cx).viewport.clone();
+            vp.update(cx, |vp, cx| {
+                vp.camera = live_iso_camera(vp.size().y, fit);
+                vp.request_frame(cx);
+            });
+        });
+        draw(cx, m.window);
+        m.pointer.frames(cx, &m.view);
+        let targets: Vec<(&str, [f64; 3])> = match op {
+            "NEW" => vec![("TFn", [30., 18., 20.]), ("TFb", [18., 25., 20.]), ("PF", [20., 15., 30.])],
+            _ => vec![("CF", [18., 17., 15.]), ("CW", [20., 20., 17.5])],
+        };
+        let lit = |cx: &mut TestAppContext, at: [f64; 3]| {
+            m.park(cx);
+            let (rest, lit) = rest_and_lit(cx, &m, None, at);
+            (changed(&rest, &lit), cx.update(|cx| m.view.read(cx).hover.clone()))
+        };
+        let committed: Vec<(usize, Option<Reference>)> = targets.iter().map(|(_, at)| lit(cx, *at)).collect();
+        let id = cx.update(|cx| m.view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Ex").unwrap().id);
+        cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+        wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
+        for ((name, at), (was, _)) in targets.iter().zip(&committed) {
+            let (n, hover) = lit(cx, *at);
+            let ok = match *name {
+                "TFn" => *was > 50 && n.abs_diff(*was) * 4 <= *was,
+                // Behind the see-through preview the face lights as without the body: live 249 px to TFn's 365.
+                "TFb" => n * 100 * 4 >= committed[0].0 * 68 * 3 && n * 100 * 4 <= committed[0].0 * 68 * 5,
+                // Only the depth arrow lights (live 308 px, 299 of them #648bbe), nothing preselected.
+                "PF" => n * 4 >= 308 * 3 && n * 4 <= 308 * 5 && !matches!(hover, Some(Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_) | Reference::Body(_))),
+                _ => n <= 4,
+            };
+            if !ok {
+                bad.push(format!("6-{op}-{name}: {n} px (committed {was} px), hover {hover:?}"));
+            }
+        }
     }
     assert!(bad.is_empty(), "hovered in Extrude's dialog: {bad:?}");
 }

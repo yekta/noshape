@@ -2162,14 +2162,21 @@ impl PartStudioView {
         // Versions and history › Compare lights nothing under the pointer (live fc-1120 (10)).
         let id = id.filter(|_| crate::part_studio_hooks::compare_blend(&self.doc, cx).is_none());
         let id = self.section_field_pick(id, cx);
+        // The open feature's end cap is its depth arrow's: nothing under it lights (live hover-combined-1125 6-new-PF).
+        let on_cap = self.over_preview_end_cap(vp.read(cx).pointer_position(), cx);
+        let id = id.filter(|_| !on_cap);
         let id = match id {
-            Some(i) if self.preview_hides(i, vp, cx) => self.before_face_under(vp.read(cx).pointer_position(), cx).and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied()),
+            Some(i) if self.preview_hides(i, vp, cx) => self.before_face_under(vp.read(cx).pointer_position(), true, cx).and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied()),
             id => id,
         };
         let id = match id {
-            i if i.is_none_or(|i| self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| t.kind == PickKind::Face)) => {
-                self.preview_region_under(vp.read(cx).pointer_position(), cx).and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied()).or(i)
-            }
+            // (A region the dialog holds lights nothing new: live hover-combined-1125 6-remove-CF, the pocket floor.)
+            _ if on_cap => None,
+            i if vp.read(cx).pointer_inside() && i.is_none_or(|i| self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| t.kind == PickKind::Face)) => match self.preview_region_under(vp.read(cx).pointer_position(), cx) {
+                Some(t) if self.edit.as_ref().is_some_and(|e| e.dialog.read(cx).selected_refs().contains(&t.reference)) => None,
+                Some(t) => self.built.as_ref().and_then(|b| b.picks.ids_for(&t.reference).first().copied()).or(i).or_else(|| self.before_face_under(vp.read(cx).pointer_position(), true, cx).and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied())),
+                None => i,
+            },
             i => i,
         };
         // Held after a dialog's Enter until the pointer moves.
@@ -2269,7 +2276,9 @@ impl PartStudioView {
     /// Where the pointer is on the open feature's own preview: the face the model before it has there, nearest first
     /// (live 10-27 PREVIEW-SELF-PICK: a Fillet's band hovers and picks the original top or front face), unless the
     /// dialog holds it already (live walk6-2: nothing new lights on the picked face inside an Extrude's preview).
-    fn before_face_under(&self, position: glam::DVec2, cx: &App) -> Option<scene_builder::PickTarget> {
+    /// For a `hover`, a region not drawn (a reopened feature's own sketch) gives way to the face it lies on (live
+    /// hover-combined-1125 6-new-TFb: lit as the face).
+    fn before_face_under(&self, position: glam::DVec2, hover: bool, cx: &App) -> Option<scene_builder::PickTarget> {
         let dialog = self.edit.as_ref()?.dialog.read(cx);
         let before = self.ui.preview_before.as_ref()?;
         let (o, d) = self.viewport.read(cx).ray(position);
@@ -2282,9 +2291,10 @@ impl PartStudioView {
         // (A shown sketch's region on or in front of that face wins, as without a preview: qa FLOW-REGION-UNDER-FACE-PICK,
         // the rim's region clicked after the opening's.)
         let region = self.opts.show_sketches.then(|| nearest_region_hit(&self.display, &self.sketches_pickable_now(), o, d)).flatten().filter(|(t, _)| nearest.is_none_or(|(n, _)| *t <= n + 5e-5));
+        let drawn = |r: &Reference| dialog.selected_refs().contains(r) || self.built.as_ref().is_some_and(|b| !b.picks.ids_for(r).is_empty());
         let (reference, kind) = match region {
-            Some((_, r)) => (r, PickKind::SketchRegion),
-            None => (nearest.map(|(_, r)| r.clone())?, PickKind::Face),
+            Some((_, r)) if !hover || drawn(&r) => (r, PickKind::SketchRegion),
+            _ => (nearest.map(|(_, r)| r.clone())?, PickKind::Face),
         };
         if behaviors::made_by(&reference, dialog.feature.id) || dialog.selected_refs().contains(&reference) {
             return None;
@@ -2309,6 +2319,20 @@ impl PartStudioView {
             return None;
         }
         Some(scene_builder::PickTarget { reference, kind: PickKind::SketchRegion, anchor: None })
+    }
+
+    fn over_preview_end_cap(&self, position: glam::DVec2, cx: &App) -> bool {
+        let (Some(e), Some(_)) = (&self.edit, &self.ui.preview_before) else { return false };
+        let f = e.dialog.read(cx).feature.id;
+        let (o, d) = self.viewport.read(cx).ray(position);
+        let mut nearest: Option<(f64, &Reference)> = None;
+        face_hits(&self.display, None, o, d, |r, t| {
+            if nearest.is_none_or(|(n, _)| t < n) {
+                nearest = Some((t, r));
+            }
+        });
+        let cap = |n: &noshape_model::reference::TopoName| matches!(n, noshape_model::reference::TopoName::Face { feature, role: noshape_model::reference::Role::CapEnd(_) } if *feature == f);
+        matches!(nearest, Some((_, Reference::Face(n))) if cap(n))
     }
 
     /// Whether the ray from `o` along `d` meets face `r` as the model before the previewed feature has it.
@@ -2724,6 +2748,14 @@ impl PartStudioView {
                     && self.shown_sketch_hover_id(gpu, cx) != resolved
                 {
                     self.apply_hover_pick(gpu, vp, window, cx);
+                } else if self.edit.is_some()
+                    && self.ui.preview_before.is_some()
+                    && !vp.read(cx).box_drag()
+                    && let Some((gpu, _)) = self.ui.shown_sketch_gpu_hover
+                {
+                    // Under a preview the pick looks through it to the model before it: also where the GPU's pick
+                    // stands (live hover-combined-1125 6-new-TFb: across the preview's side onto the face behind).
+                    self.apply_hover_pick(gpu, vp, window, cx);
                 }
                 // A plane's resize ring under the pointer: darker, nothing
                 // pre-highlighted (live).
@@ -2874,7 +2906,7 @@ impl PartStudioView {
                 let own = self.edit.as_ref().map(|e| e.dialog.read(cx).feature.id);
                 let target = match target {
                     Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) => Some(t),
-                    t => self.held_face_under(*position, cx).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_face_under(*position, cx)).or(t),
+                    t => self.held_face_under(*position, cx).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
                 };
                 let (now, os_double) = self.viewport.update(cx, |vp, _| (vp.now(), vp.take_click_count() >= 2));
                 let dbl = target.as_ref().is_some_and(|t| self.edit.is_none() && self.is_double_click(&t.reference, now, os_double));
