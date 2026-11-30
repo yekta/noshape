@@ -337,8 +337,10 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
                     if p.shape.faces().iter().filter(|f| on_plane(f, pl)).count() < 2 {
                         return Ok(p);
                     }
+                    // (Merged only into a valid solid: asm-hand-drill-pinslot's Split 1 at a thread's end, its merged
+                    // piece invalid, let Chamfer 1 leave a sliver and 10 mates lose their connectors.)
                     let un = k::unify_same_domain(&p.shape)?;
-                    if un.shape.count(ShapeType::Face) >= p.shape.count(ShapeType::Face) || off(&un.shape) != off(&p.shape) {
+                    if un.shape.count(ShapeType::Face) >= p.shape.count(ShapeType::Face) || off(&un.shape) != off(&p.shape) || !un.shape.is_valid() {
                         return Ok(p);
                     }
                     let names = ev.name_result(&[&p.names], &un.history, &un.shape, &BTreeMap::new(), None);
