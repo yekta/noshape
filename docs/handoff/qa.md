@@ -26,6 +26,9 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   sha "compat". Fixed 17:0x (baks *.bak-1130/-1130c): cut-check takes CUT_P from cut-auto (else matches compat-loop3?.sh), cut-verdict
   refuses a first line that isn't "green <sha> vs <release>" (NO VERDICT). Dry runs on 834cf567 (cut-verdict alone and the full
   cut-auto.sh verdict, alerts to tmp/cut-dry-alerts): GO, no missing must-carry, speed OK, CI green.
+  CRASH957 (compat ALERT 21:47 on d6eab08a): first bad core 64fceb4f22 (qa-bisect957, bin/bisect957.sh: release CLIs of 64fceb4f22
+  and d6eab08a; parent e6ace2bc clean). Lead ruling 22:4x: correct flip (Mirror 2 union touches along a line; live refuses it).
+  3 rows in compat/accepted.txt (bak .bak-1130); live REQUESTS mirror-line-touch-1130 to confirm (read live's answer).
   Compat baseline is v0.4.78 since 19:35 (qa-relbase done: release CLI SHA256 ok -> vibex8 ~/qa-rel/0.4.78; qa-compat-loop runs
   compat-loop3.sh 0.4.78, out compat/loop3-0478.out; cut-check reads 0.4.78 from it; last-checked e6ace2bc).
 - HAND DRILL: DONE 12:50. Release ops build of 781893ec90 (has bool's 2fa6ed43a9) 67/67 -> ASM-HAND-DRILL-UNIFY-CONNECTORS [x]
