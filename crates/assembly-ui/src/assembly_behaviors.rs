@@ -631,6 +631,8 @@ pub struct AsmUi {
     /// …on one of its rings (live asm-triad-rotate-90: Find in instance list, no View normal to).
     pub menu_on_ring: bool,
     pub ds_name: Option<Entity<InputState>>,
+    /// Enter saved a state and the name box let go of the keyboard (until the panel reopens or the box is clicked).
+    pub ds_name_let_go: bool,
     pub ds_selected: Option<usize>,
     pub ds_renaming: Option<Entity<InputState>>,
     /// The name typed is taken (live 1729: a red line under the select).
@@ -4315,6 +4317,7 @@ impl AssemblyView {
         self.ui.ds_selected = None;
         self.ui.ds_renaming = None;
         self.ui.ds_duplicate = false;
+        self.ui.ds_name_let_go = false;
         if self.ui.ds_name.is_none() {
             self.ui.ds_name = Some(cx.new(|cx| InputState::new(window, cx).placeholder("New display state name")));
         }
@@ -4391,6 +4394,7 @@ impl AssemblyView {
                             this.add_display_state(window, cx);
                             if this.assembly(cx).map_or(0, |a| a.display_states.len()) > before {
                                 window.focus(&this.focus, cx);
+                                this.ui.ds_name_let_go = true;
                             }
                             return;
                         }
@@ -4401,7 +4405,7 @@ impl AssemblyView {
                             cx.notify();
                         }
                     }))
-                    .child(div().w(px(220.)).child(Input::new(&st).xsmall()))
+                    .child(div().w(px(220.)).on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.ui.ds_name_let_go = false)).child(Input::new(&st).xsmall()))
                     .child(icon_button("ds-add", "add-button", "Add display state", true, cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_display_state(window, cx)))),
             );
         }

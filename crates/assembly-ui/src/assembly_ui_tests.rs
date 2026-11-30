@@ -2606,6 +2606,9 @@ fn display_states_enter_saves_the_typed_name(cx: &mut TestAppContext) {
     .unwrap();
     let d = dialog(cx);
     assert_eq!(d["text"], serde_json::json!(["(New display state name)"]), "{d}");
+    // The parity state too (qa uipver2-1129 asm-display-states-create s5: live's focus none).
+    let st = cx.update_window(window, |_, _, cx| view.read(cx).ui_state(cx)).unwrap();
+    assert!(st["focus"].is_null() || st["focus"]["kind"] == "none", "{}", st["focus"]);
     assert_eq!(d["fields"][1]["value"].as_str(), Some("State A"), "{d}");
 }
 
