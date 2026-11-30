@@ -1,31 +1,17 @@
 # Core modelling (agent "core"): current state
-TOP (11-30 01:5x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
- 1 HALTER #29 (c2-impeller-loft f29 "Fillet Stevenrohr zum Halter"; live 39/111/73, vol +2.48 mm3 over f28): NEXT.
-   Probe worktree core-f3m (vibex9; scripts .hl<N>.sh -> vibex9 ~/tmp/core/hl/hl<N>.txt, mode 600; all TMPDBG code
-   in detail.rs + blend_section.rs + kernel tests/blend.rs tmpdbg_fuse MUST be stripped before commit).
-   Chain [59,60,56,55], concave R2: 59 [15,30], 60 [15,29], 56 [14,29], 55 [14,28]; 29 = plane x 5; 14/15 = Fillet 3's
-   faces meeting at a CONVEX ridge y 0 (z -43.902). Done in WIP: tangency_ball None unless faces tangent at q;
-   three_face_ball (Newton on the 3 supports) at 70-degree junctions -> symmetric balls; live HAS a vertex at our ball's
-   foot (7,+-0.634,-44.544) and the centre foot (5,0,-41.68). Each edge ends on its own feet -> 2 gaps at the centre
-   ("rounds' Booleans left the part open"). mitre_at(): such ends -> free ends, stations extended linearly past the
-   vertex by TMPDBG_PAST*r (0.3: no solid; 0.7: open; 1.2: Boolean fails; scratch fuse of the 0.7 dump is 1 valid
-   solid but 65 faces vs live's 39 -> extensions stand out). Live's edges: centre rounds meet in the y 0 plane
-   ((5,0,-41.68)->(7,0,-43.90)); at the +-0.279 junctions along a curved edge (union-like, off the plane by 0.75 mm).
-   RULE being probed (hl10, unit core-hl10, core-scratch/hl10.out, HL10DONE; P 0.7 and 1.2): at a mitred end whose
-   two other faces meet CONVEX (is_convex probe at q + nc*0.05r), trim each round by trim_by_walls with the plane
-   through q, normal nb-na (keeps its own face's side); concave ends keep the union. Read hl10: want f29 built,
-   39 faces. Then: decide extension length (no env), T1 (synthetic: two concave rounds meeting at a convex ridge),
-   suite A/B, land. Live f28->f29 face diff: vibex9 ~/parity/models/c2-impeller-loft/live.jsonl rows 28/29.
- 2 FILLET 3 QUEUED df641a1b (11-30 00:4x; land-f3.log EXIT 0): kernel k::mark_kept_ends + merge_planar honours kept
-   ends + blend_section marks run-on tool edge ends; T1 blend::kept_ends_hold_a_vertex_through_a_unify. Suite A/B
-   clean (only impeller 27->29/48; 2263->2265). After land: rm core-uip3 worktree + vibex9 ~/agents/core-uip3,
-   ~/tmp/core/full-f3{base,fix}.sum.
- 3 WRAP-SURFACE-PER-PIECE from skasm (lead 11-30 01:5x): in my queue after Halter; details from skasm/lead (no TICKETS
-   row found yet).
+TOP (11-30 05:4x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on vibex9, macOS pre-land waived):
+ 1 NEXT: THICKEN-SINGULARITIES-SLOW (P1, TICKETS): c2-surf-workshop-singularities "Thicken - Successful" 12.4 s,
+   12/28/18 at 30413.5 mm3 vs live 10/24/16 at 31142.6, 3.1 s for the document. Start: per-phase timing + which faces differ.
+ 2 HALTER #29 PARKED as P2 IMPELLER-HALTER-F29-MITRE (lead 11-30 04:1x: ~2 h cap; TICKETS has the findings): extended
+   rolling-ball loft with >= 24 sections + walls at all 3 junctions fuses: 49 faces (live 39), +2.57 mm3 (live +2.48).
+   Left: rounds 59/55 poke 0.24 mm out through plane x 0 at their free end (6 faces), exposed walls at +-0.279 (4).
+   Probe diff core-scratch/hl/halter-wip.diff (+ .hl19.sh/.kt21.sh); core-f3m worktree kept with the TMPDBG code
+   (strip before any commit). Parity-derived dumps vibex9 ~/tmp/core/hl (600/700; never in the repo; delete when done).
+ LANDED 11-30: Fillet 3 kept ends 8395a26b6f; Wrap per piece 6db2098a80.
  HAND DRILL DONE for me: my 6b61012db4+ccbc496800 reverted -> still 57/67; bool traced it to its 1f997fb0ec (invalid
    merged chuck lets 7ed710 Chamfer 1 build a sliver) with a 67/67 fix candidate. HOLD any 7ed710 change until bool
    confirms. FEATCOUNT logs core-scratch/fc-{good,main2}.log (600; delete once bool lands). core-hl removed.
- Cleanups: vibex9 ~/tmp/core/imp4, ~/tmp/core/f3, full-imerge.*, full-isqc.*, ~/tmp/core/hl (after Halter);
+ Cleanups: vibex9 ~/tmp/core/imp4, ~/tmp/core/f3, full-imerge.*, full-isqc.*;
    core-f3m after Halter.
 NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
  2 Loft LANDED (1fed70d890): rm core-lmt + vibex7 dirs. Residual LOFT-DIRECTION-MIDSIDE (TICKETS).
