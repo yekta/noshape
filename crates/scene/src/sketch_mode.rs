@@ -10057,6 +10057,24 @@ fn carry_free_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     }
 }
 
+/// Which of two picks Equal changes: the bigger, in either pick order (live sk35-equal-lines-ab/-ba: the 40 mm line
+/// shrinks to 20; sk35-equal-circles-ab: r10 to r5; live2 11-17 part 2b), never one that can't move (live used22-equal-to-used
+/// s21: the own line grows to the used one's length).
+fn equal_mover(sk: &Sketch, first: EntityId, second: EntityId) -> EntityId {
+    let pinned = |x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
+    let size = |x: EntityId| match sk.curve(x) {
+        Some(Curve2::Line { a, b }) => (b - a).length(),
+        Some(Curve2::Circle { radius, .. } | Curve2::Arc { radius, .. }) => radius,
+        _ => 0.0,
+    };
+    match (pinned(first), pinned(second)) {
+        (false, true) => first,
+        (true, false) => second,
+        _ if size(first) > size(second) + 1e-12 => first,
+        _ => second,
+    }
+}
+
 /// What a constraint from two picks moves, the rest held where it can be (live2 11-17): the second pick; a point and a
 /// circle, arc or ellipse made coincident, the point, or, when the point can't move (a model vertex, a fixed point),
 /// the curve's centre, so it shifts the shortest way with its radii kept.
@@ -10064,6 +10082,9 @@ fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId>
     let [first, second] = ids else { return Vec::new() };
     if matches!(c, ConstraintTool::Horizontal | ConstraintTool::Vertical) && ids.iter().all(|e| sk.kind(*e) == Some(EntityKind::Line)) {
         return ids.to_vec();
+    }
+    if c == ConstraintTool::Equal {
+        return vec![equal_mover(sk, *first, *second)];
     }
     let pinned = |p: EntityId| sk.entity(p).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: p });
     if matches!(c, ConstraintTool::Coincident | ConstraintTool::Pierce) {
@@ -10077,16 +10098,17 @@ fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId>
 
 /// Two lines constrained, the second free of everything else: it moves as live moves it before the solve (live2
 /// 11-17 part 2b, L2 picked second): Parallel turns it about its midpoint, Perpendicular about where the two lines
-/// cross, Coincident lays it on the first's line (turned about its midpoint, then across), lengths kept; Equal keeps
-/// its start and direction.
+/// cross, Coincident lays it on the first's line (turned about its midpoint, then across), lengths kept; Equal changes
+/// the bigger line, keeping its start and direction.
 fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let [first, second] = ids else { return };
-    // A used or fixed second line stays: Equal grows the first from its start instead (live used22-equal-to-used s21).
+    // A used or fixed second line stays; Equal changes the bigger line, from its start (`equal_mover`).
     let pinned = |x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
-    let swapped = pinned(*second);
-    if swapped && (c != ConstraintTool::Equal || pinned(*first)) {
+    let equal = c == ConstraintTool::Equal;
+    if (equal && pinned(*first) && pinned(*second)) || (!equal && pinned(*second)) {
         return;
     }
+    let swapped = equal && equal_mover(sk, *first, *second) == *first;
     let (first, second) = if swapped { (second, first) } else { (first, second) };
     let (Some(Curve2::Line { a: a1, b: b1 }), Some(Curve2::Line { a, b })) = (sk.curve(*first), sk.curve(*second)) else { return };
     let Some((s, e)) = sk.endpoints(*second) else { return };
@@ -10094,7 +10116,7 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     // itself, its own Horizontal or Vertical keeps).
     let held = sk.constraints().any(|k| {
         let on = k.kind.entities();
-        on.iter().any(|x| [*second, s, e].contains(x)) && !on.contains(first) && !(swapped && on.as_slice() == [*second])
+        on.iter().any(|x| [*second, s, e].contains(x)) && !on.contains(first) && !(equal && on.as_slice() == [*second])
     }) || sk.entities().any(|x| x.id != *second && x.point_refs().iter().any(|p| *p == s || *p == e));
     if held {
         return;
@@ -14526,6 +14548,41 @@ mod tests {
         assert_eq!(a_now, a_at, "A as it was");
     }
 
+    /// Live sk35-equal-lines-ab/-ba and sk35-equal-circles-ab: Equal changes the bigger of two free lines or circles in
+    /// either pick order, a level line from its start ((5.23,20.24)-(45.16,20.24) to (5.23,20.24)-(25.06,20.24)), a
+    /// circle about its centre (r9.91 to r4.96); the smaller stays.
+    #[test]
+    fn equal_changes_the_bigger_pick_in_either_order() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for ab in [true, false] {
+            let mut sk = Sketch::new();
+            let short = sk.add_line(mm(5.23, 5.09), mm(25.06, 5.09));
+            let long = sk.add_line(mm(5.23, 20.24), mm(45.16, 20.24));
+            for l in [short, long] {
+                sk.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+            }
+            let ids = if ab { [short, long] } else { [long, short] };
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &ids), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &ids));
+            for (l, want) in [(short, [5.23, 5.09, 25.06, 5.09]), (long, [5.23, 20.24, 25.06, 20.24])] {
+                let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
+                assert!((a - mm(want[0], want[1])).length() < 1e-6 && (b - mm(want[2], want[3])).length() < 1e-6, "ab {ab}: {a} {b}, live {want:?}");
+            }
+        }
+        for ab in [true, false] {
+            let mut sk = Sketch::new();
+            let small = sk.add_circle(mm(15.15, 15.01), 4.96e-3);
+            let big = sk.add_circle(mm(45.16, 15.01), 9.91e-3);
+            let ids = if ab { [small, big] } else { [big, small] };
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &ids), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &ids));
+            for (c, want) in [(small, mm(15.15, 15.01)), (big, mm(45.16, 15.01))] {
+                let Some(Curve2::Circle { center, radius }) = sk.curve(c) else { panic!() };
+                assert!((center - want).length() < 1e-6 && (radius - 4.96e-3).abs() < 1e-6, "ab {ab}: {center} r{radius}");
+            }
+        }
+    }
+
     /// Live2 11-17 part 2b: two free lines, L1 picked first, then a constraint from the selection. L1 never moves; L2
     /// moves as live's (mm): Parallel about its midpoint, Perpendicular about where the lines cross, Coincident onto
     /// L1's line, lengths kept; Equal keeps its start and direction.
@@ -17085,3 +17142,4 @@ mod dash_dot_tests {
         assert!((pieces[2][0].x - 46.0).abs() < 1e-9);
     }
 }
+
