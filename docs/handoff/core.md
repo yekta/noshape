@@ -10,6 +10,21 @@ TOP (11-30 20:4x UTC):
    data: studios/7ed710….live.jsonl index 23/24 body JrD. Assembly run: vibex9 ~/tmp/core/ch/as7.sh <bin> <tag> [env].
    Cleanup when done: worktrees core-hd + core-ch1; Mac ~/noshape-host/core-keep/hd (+ agents/core-hd target);
    vibex9 ~/tmp/core/ch (ch1.brep is parity-derived), ~/agents/core-ch1.
+ 0a IN FLIGHT (11-30 22:4x, worktree core-sfa, UNCOMMITTED): c2-opt-loft-periodic-trim-thin Loft 1 (makePeriodic, 4
+   squares r 40-60, z +-10, two per sketch mirrored; live 4/4/0 faces/edges/vertices, 2 planes, 122000 mm3; ours was
+   87714, twisted). features.cpp: align_ring_sections (each section turned onto the next's plane about the planes'
+   line, then direction + start vertex by least squared distance), ringed -> matched + periodic natural_loft (as
+   along-path rings), not for bare blend tools. T1 features::a_periodic_loft_round_mirrored_squares_runs_them_alike
+   PASSES (4 faces, 2 planes, 122000.0, centred); kernel loft 45 ok, model loft 35 ok. Parity on the doc: only
+   4/6/4 vs live 4/4/0 left (the flat bands keep the ring's start cut as an edge). JUST WRITTEN, UNTESTED:
+   without_seam() in planar_sides (a wire running an edge both ways -> its closed edges as loops). Next: add the
+   counts to the T1 (shown_topology edges 4, vertices 0), run .lt.sh (prints parity; vibex9, or vibex8 when vibex9's
+   queue >= 2), g++-13 kernel build, land. Then c2-genesis-trunk-hanger #51 Move face 4 (+604 mm3, 39 vs 37 faces;
+   gate cache vibex8 ~/agents/bool-gate/cache/deca52ffb7619f83-0c9ddf6200fa-suite.tsv).
+ 0c CRASH957 (11-30 22:4x, P0 for the 05:00 cut) ANSWERED: 64fceb4f22's union non-manifold check is right there.
+   Mirror 2 (Part 1 about Top, merged) pinches: one edge with 4 faces (2 R20 fillet cylinders + 2 y=20 planes) at
+   x 26.7..52.1, y 20, z 0 (2 wedges tip to tip), like live b33/Bo3. Told lead + qa. Probe reverted; worktree core-nm
+   (clean, origin/main) + vibex8 ~/tmp/core/nm (doc copy, cli) to delete once the lead accepts.
  0b boss-zero-width QUEUED 5719fb89 (orig 72ac6e3248; interaction::sketch_picks_exist + sync_sketch_visibility; T1
    a_sketch_shows_while_its_extrudes_region_is_gone); b33 13/15 748/756 with it. After land: rm vibex9 ~/agents/core-b33.
  1 Manualblend: Split 1 fix + importer LANDED (7338ee7aa7, 492a06754b). Sweep 2 PARKED as P2 MANUALBLEND-SWEEP1-FIT
@@ -22,9 +37,6 @@ TOP (11-30 20:4x UTC):
    Probe diff core-scratch/hl/halter-wip.diff (+ .hl19.sh/.kt21.sh); core-f3m worktree kept with the TMPDBG code
    (strip before any commit). Parity-derived dumps vibex9 ~/tmp/core/hl (600/700; never in the repo; delete when done).
  LANDED 11-30: Fillet 3 kept ends 8395a26b6f; Wrap per piece 6db2098a80.
- HAND DRILL DONE for me: my 6b61012db4+ccbc496800 reverted -> still 57/67; bool traced it to its 1f997fb0ec (invalid
-   merged chuck lets 7ed710 Chamfer 1 build a sliver) with a 67/67 fix candidate. HOLD any 7ed710 change until bool
-   confirms. FEATCOUNT logs core-scratch/fc-{good,main2}.log (600; delete once bool lands). core-hl removed.
  Cleanups: vibex9 ~/tmp/core/imp4, ~/tmp/core/f3, full-imerge.*, full-isqc.*;
    core-f3m after Halter.
 NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
