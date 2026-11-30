@@ -5997,6 +5997,10 @@ impl SketchEditor {
                 }
             };
         }
+        // Live sk39-transform-dimensioned-rect s67-s71: nothing moved, turned or scaled is nothing to apply.
+        if self.tool == Tool::Transform && self.xf_angle.abs() <= 1e-12 && (self.xf_scale - 1.0).abs() <= 1e-12 && self.xf_offset.length() <= 1e-12 {
+            return EditOutcome::none();
+        }
         let sk = &mut data.sketch;
         let r = match self.tool {
             Tool::Transform => {
@@ -11589,6 +11593,47 @@ mod tests {
         ed.tool_drag(&mut d, shaft + v(1.0, 40.0) * px);
         ed.tool_up(&mut d, shaft + v(1.0, 40.0) * px);
         assert!((ed.xf_offset / px - v(0.0, 40.0)).length() < 1e-6, "the pointer's travel along Y: {:?}", ed.xf_offset / px);
+    }
+
+    /// Live sk39-transform-dimensioned-rect s67-s71: a Transform drag over a fixed rectangle's inside moves nothing and
+    /// leaves nothing to undo, the four lines still selected.
+    #[test]
+    fn a_transform_drag_that_moves_nothing_changes_nothing() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let setup = || {
+            let (mut ed, mut d) = editor(Tool::CornerRect);
+            click(&mut ed, &mut d, mm(0.0, 0.0));
+            click(&mut ed, &mut d, mm(30.0, 20.0));
+            let lines: Vec<EntityId> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).collect();
+            for l in &lines {
+                d.sketch.add_constraint(ConstraintKind::Fix { entity: *l }).unwrap();
+            }
+            ed.set_tool(Tool::Select);
+            ed.selection = lines;
+            ed.set_tool(Tool::Transform);
+            ed.apply_preselection(&mut d);
+            (ed, d)
+        };
+        let (ed, d) = setup();
+        let mut starts: Vec<(String, DVec2)> = ed.pattern_handles(&d.sketch).into_iter().map(|h| (format!("{:?}", h.0), h.1)).collect();
+        starts.push(("inside".into(), mm(9.0, 9.0)));
+        let mut bad = Vec::new();
+        for (name, a) in starts {
+            let (mut ed, mut d) = setup();
+            let b = a + mm(10.0, 5.0);
+            ed.pointer_move(&mut d, a, false, false);
+            let h = d.sketch.pick(a, PX * 4.0);
+            ed.hover = h;
+            let mut outs = vec![ed.tool_down(&mut d, a, h, false, false).changed];
+            for k in 1..=4 {
+                outs.push(ed.tool_drag(&mut d, a.lerp(b, k as f64 / 4.0)).changed);
+            }
+            outs.push(ed.tool_up(&mut d, b).changed);
+            if outs.iter().any(|c| *c) || ed.selection.len() != 4 {
+                bad.push(format!("{name}: changed {outs:?}, selected {}", ed.selection.len()));
+            }
+        }
+        assert!(bad.is_empty(), "{bad:?}");
     }
 
     /// Live sketch-entity-copy-paste: a click on an arrow (no drag) opens no distance box; the focus stays on the canvas.
