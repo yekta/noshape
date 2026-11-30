@@ -4,18 +4,9 @@ Updated 2026-11-30 03:12 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
-- **P0 FIRST (lead 03:0x): asm-robotic-arm 37/37 -> 25/37 mates** between 641abf5d..8bb81f86. In range from me: cda974565b
-  (and 5637f3887c). cda changed implicit edge-point connectors on curved edges (model-core regen/implicit.rs `_` arm): a
-  POINT's (Inference::Vertex) Z went from the MID tangent to the tangent at the start, and X from the world-X default to
-  the binormal (main's later 4275832e30 made it edge_x "away from centre"); eval.rs resolve_connector_aligned's Edge arm
-  too (not used by the arm: no realign). Arm connectors on such points (parity importer maps POINT->vertex,
-  MID_POINT->midpoint on the edge): Planar 1/2 (POINT), Fastened 5 and Fastened 2 (MID_POINT on CAP_EDGEs) = qa's list +
-  cascade. A/B RUNNING on vibex8 (log /root/tmp/skasm/armab.log, script /root/skasm-scratch/bin/armab.sh, per-mode logs
-  ~/tmp/skasm/arm-{off,all,circle,vz}.log there): UNCOMMITTED temporary switch NOSHAPE_CX_OLD in implicit.rs
-  (all = pre-cda frames, circle = pre-cda on arcs only, vz = only Vertex Z = mid tangent). NEVER commit it: `git checkout
-  crates/model-core/src/regen/implicit.rs` after reading the A/B. Planned fix: whichever mode is 37/37 becomes the rule
-  (old documents keep their solve; keep live's spline-end frames, asm-import-step-fastened-top-to-spline-face s17), test
-  in crates/assembly tests.rs; land; tell the lead. qa's own A/B: vibex8 qa-armab.
+- 03:5x P0 asm-robotic-arm DONE (reported to lead): main is 37/37 mates, 31/31, 18/18 (vibex8 debug parity_assemblies,
+  script /root/skasm-scratch/bin/armab.sh). Also 37/37 with cda's frames reverted and with 39c252f30c reverted: already
+  fixed on main, most likely by 4275832e30 (edge X away from centre replaced cda's binormal). No fix needed; qa reruns.
 - 03:0x QUEUED c72dc516 (land21): land20 8e83d0ef failed 02:34 on a rebase conflict with psui's 5bfcdd19; rebased on
   origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
   restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
