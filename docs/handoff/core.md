@@ -9,6 +9,10 @@ TOP (11-30 09:3x UTC; Mac blocked by the lead until 11-30 10:00: kernel tests on
    Intersect: `.end` was 48 mm off); (b) an Intersection landed only by near_one (<= 0.1 mm drift) sets stale_uses, so the
    sketch keeps its solve. Result: Boundary surface 1 OK 3/15/13, 37752.8 mm2 vs live 37775.9 (was ERROR); doc still
    12/19 from Sweep 2's upstream -1.9 mm2. rm worktree core-bs1 once landed.
+   Sweep 2 root (11-30 13:1x): our Intersection curve 1 starts at live's point (y-box to 1e-5 mm) and its tangent is
+   exactly our n1 x n2 (6e-6 rad), but 0.0375 deg off live's -> Plane 3 (normal at the curve start; Sketch 5's frame =
+   world origin projected on it) tilts, Sketch 5's circle lands 0.06 mm off the path. With live's normal it lands on our
+   start (1 um). So Loft 1's or Sweep 1's face differs (Sweep 1 +0.28 mm2): REQUESTS manualblend-ic1-normals-1130.
  0 NOW batch 33 (lead 10:0x; batch 32 is bool's): worktree core-b33 (origin/main 781893ec90), replay 10/15, 726/756
    states (vibex9 ~/tmp/core/b33, script core-b33/.b33.sh). Uncommitted fixes there: eval.rs non-manifold guard for
    Fuse too (crescents Add -> live ERROR); solver.rs first-dimension box includes circle extents (circle-grows);
