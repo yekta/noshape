@@ -727,6 +727,23 @@ fn entities(ctx: &mut Ctx, sketch: &str, ty: &str) -> Vec<Value> {
     call(ctx, "sketch_get", json!({ "sketch": sketch }))["entities"].as_array().unwrap().iter().filter(|e| e["type"] == ty).cloned().collect()
 }
 
+/// A zip's entries as text, each its name and then its contents (deflated ones inflated, as live's packages are).
+fn zip_text(path: &std::path::Path) -> String {
+    let d = std::fs::read(path).unwrap();
+    let (u16_at, u32_at) = (|i: usize| u16::from_le_bytes([d[i], d[i + 1]]) as usize, |i: usize| u32::from_le_bytes(d[i..i + 4].try_into().unwrap()) as usize);
+    let mut out = String::new();
+    let mut at = 0;
+    while at + 30 <= d.len() && u32_at(at) == 0x0403_4b50 {
+        let (method, csize, nlen, xlen) = (u16_at(at + 8), u32_at(at + 18), u16_at(at + 26), u16_at(at + 28));
+        let start = at + 30 + nlen + xlen;
+        let raw = &d[start..start + csize];
+        let data = if method == 8 { miniz_oxide::inflate::decompress_to_vec(raw).unwrap() } else { raw.to_vec() };
+        out += &format!("{}\n{}\n", String::from_utf8_lossy(&d[at + 30..at + 30 + nlen]), String::from_utf8_lossy(&data));
+        at = start + csize;
+    }
+    out
+}
+
 fn new_sketch(ctx: &mut Ctx, file: &str, plane: &str) -> String {
     let path = scratch(file);
     // document_create adds `.noshape`: a run whose process id an earlier one had would find its file.
@@ -6608,7 +6625,7 @@ fn urdf_export_joints_from_mates_and_one_link_for_fastened_parts() {
     let urdf = |ctx: &mut Ctx, on: bool| {
         let f = scratch(&format!("urdf-link-{on}.zip"));
         let r = call(ctx, "export_parts", json!({ "tab": "Assembly 1", "format": "URDF", "file": f.to_str().unwrap(), "rigid_subassemblies_single_link": on }));
-        let text = String::from_utf8_lossy(&std::fs::read(r["file"].as_str().unwrap()).unwrap()).to_string();
+        let text = zip_text(std::path::Path::new(r["file"].as_str().unwrap()));
         let attr = |s: &str, k: &str| s.split(&format!("{k}=\"")).nth(1).map(|x| x.split('"').next().unwrap().to_string()).unwrap_or_default();
         let name = |s: &str| s[1..].split('"').next().unwrap().to_string();
         let links: Vec<(String, usize)> = text.split("<link name=").skip(1).map(|l| (name(l), l.split("</link>").next().unwrap().matches("<visual>").count())).collect();
@@ -11776,8 +11793,8 @@ fn obj_and_3mf_presets_facet_as_onshapes() {
     let rim = |ctx: &mut Ctx, format: &str, resolution: &str| -> usize {
         let file = scratch(&format!("mesh_presets_{resolution}.{}", format.to_lowercase()));
         let out = call(ctx, "export_parts", json!({ "format": format, "file": file.to_str().unwrap(), "resolution": resolution }))["file"].as_str().unwrap().to_string();
-        // Both are stored zips: the model's text is in the file as it is (metres).
-        let text = String::from_utf8_lossy(&std::fs::read(out).unwrap()).into_owned();
+        // Both are zips (deflated, as live's): the model's text is in their entries (metres).
+        let text = zip_text(std::path::Path::new(&out));
         let points: Vec<[f64; 3]> = if format == "3MF" {
             text.split("<vertex ").skip(1).map(|v| ["x=\"", "y=\"", "z=\""].map(|k| v.split(k).nth(1).and_then(|s| s.split('"').next()).unwrap().parse().unwrap())).collect()
         } else {
