@@ -251,10 +251,12 @@ def select_other_rows_as_live(steps, live):
         if not (isinstance(on, dict) and on.get("select_other_row") == "*"):
             continue
         lst = states.get(i - 1, {}).get("list") or {}
-        rows, k = lst.get("rows") or [], on.get("index", 0)
-        if lst.get("kind") != "select-other" or not isinstance(k, int) or not 0 <= k < len(rows):
+        rows, k = lst.get("rows") or [], on.get("index", 1)
+        # `index` counts from 1 (live's runner: rows[(index || 1) - 1]).
+        k = k - 1 if isinstance(k, int) else -1
+        if lst.get("kind") != "select-other" or not 0 <= k < len(rows):
             continue
-        step["on"] = dict(on, select_other_row=rows[k], index=rows[:k].count(rows[k]))
+        step["on"] = dict(on, select_other_row=rows[k], index=rows[:k].count(rows[k]) + 1)
         changed = True
     return steps if changed else None
 

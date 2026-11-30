@@ -347,7 +347,7 @@ impl PartStudioView {
                                 let feature = studio.feature(c.feature);
                                 let param = feature.and_then(|f| f.feature_type()).and_then(|t| t.param(&c.param)).map(|p| p.column_label().to_string());
                                 let param = param.unwrap_or_else(|| if c.param == noshape_model::configuration::SUPPRESSED_PARAM { "Unsuppressed".into() } else { c.param.clone() });
-                                format!("{} › {param}", feature.map(|f| f.name.clone()).unwrap_or_else(|| "Deleted feature".into()))
+                                format!("{} › {param}", feature.map(super::config_panel::config_group_name).unwrap_or_else(|| "Deleted feature".into()))
                             };
                             let cell = |ci: usize, c: &noshape_model::configuration::ConfiguredParam, row: &str| {
                                 let key = format!("cp-{ci}-{row}");

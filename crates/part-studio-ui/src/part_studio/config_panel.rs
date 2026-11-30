@@ -1736,7 +1736,7 @@ impl PartStudioView {
                     while k < columns.len() {
                         let f = columns[k].1.feature;
                         let n = columns[k..].iter().take_while(|(_, c)| c.feature == f).count();
-                        let fname = studio.feature(f).map(|f| f.name.clone()).unwrap_or_else(|| "Deleted feature".into());
+                        let fname = studio.feature(f).map(config_group_name).unwrap_or_else(|| "Deleted feature".into());
                         groups = groups.child(head(col_ws[k..k + n].iter().sum()).child(div().truncate().child(fname)));
                         for (q, (_, c)) in columns[k..k + n].iter().enumerate() {
                             params = params.child(head(col_ws[k + q]).relative().child(div().truncate().child(label_of(c))).child(crate::ui::col_grip(&table, &col_key(c), COL_W)));
@@ -3583,6 +3583,15 @@ pub(super) const NO_FEATURES_CONFIGURED_HINT: &str = "No features are configured
 fn config_cell_mark(d: Div, input: &str, row: &str, column: &str) -> Div {
     let d = crate::ui_script::mark_first(d, || format!("config_cell:{row}:{column}"));
     crate::ui_script::mark(d, || format!("config_cell:{input}|{row}:{column}"))
+}
+
+/// A configured feature's group title: an unrenamed variable reads "#width" (live cfg29-sml-variable-per-row s34).
+pub(crate) fn config_group_name(f: &noshape_model::Feature) -> String {
+    let name = f.params.text("name");
+    match f.type_id == "assignVariable" && !f.custom_name && !name.trim().is_empty() {
+        true => format!("#{}", name.trim()),
+        false => f.name.clone(),
+    }
 }
 
 fn valid_variable_name(v: &str) -> bool {

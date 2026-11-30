@@ -12358,6 +12358,23 @@ fn a_shown_row_being_renamed_reads_as_typed(cx: &mut TestAppContext) {
 
 /// Live cfg29-sml-variable-per-row s32: a right-click on #width's Value, focused with its text all selected, opens
 /// Configure and leaves the text all selected.
+/// A configured variable's column reads "#width › Value", not its feature name (live cfg29-sml-variable-per-row s34).
+#[gpui::test]
+fn a_configured_variable_column_reads_its_name(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "var-config-column", &[("width", "30 mm")]);
+    view.update(cx, |v, cx| {
+        let id = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "assignVariable")).map(|f| f.id).expect("the variable");
+        v.edit_config("configure", cx, |ps| {
+            let input = noshape_ops::config::add_input(ps, "List");
+            noshape_ops::config::configure_parameter(ps, id, "lengthValue", &input);
+        });
+        v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations);
+    });
+    draw(cx, window);
+    let columns = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["variables"]["configuration"][0]["columns"].clone()).unwrap();
+    assert_eq!(columns, serde_json::json!(["#width › Value"]));
+}
+
 #[gpui::test]
 fn a_right_click_on_a_selected_value_keeps_its_selection(cx: &mut TestAppContext) {
     let (window, view) = studio_with_variables(cx, "var-rclick-selected", &[("width", "30 mm")]);

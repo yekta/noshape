@@ -305,9 +305,9 @@ fn control_name(t: &Value) -> Option<String> {
     if let (Some(tool), Some(_)) = (t.get("tool").and_then(Value::as_str), t.get("menu")) {
         return Some(format!("caret:{tool}"));
     }
-    // A Select other row: the `index`th (from 0) with that text.
+    // A Select other row: the `index`th (from 1, as live's runner) with that text.
     if let Some(text) = t.get("select_other_row").and_then(Value::as_str) {
-        return Some(format!("select_other_row:{text}#{}", t.get("index").and_then(Value::as_u64).unwrap_or(0)));
+        return Some(format!("select_other_row:{text}#{}", t.get("index").and_then(Value::as_u64).unwrap_or(1).saturating_sub(1)));
     }
     // A face / edge / vertex point with an `instance` is geometry (in that part's coordinates), not the list row.
     let geometry = ["face", "edge", "vertex"].iter().any(|k| t.get(*k).is_some_and(Value::is_array));
@@ -598,8 +598,14 @@ fn take_timing(idle: Option<Instant>) -> Option<Value> {
     let c = CLOCK.with(|c| c.borrow_mut().take())?;
     let frame = *c.frame.lock().unwrap_or_else(|e| e.into_inner());
     let idle = idle.map(|i| i.saturating_duration_since(c.t0).as_secs_f32() * 1e3);
+    // `drawn`: when the graphics showed a new hover highlight or a click's result (null: none since the action).
+    let drawn = [noshape_render::perf::HOVER_DRAWN, noshape_render::perf::CLICK_DRAWN]
+        .iter()
+        .filter_map(|m| noshape_render::perf::last_shown(m).filter(|t| *t >= c.t0))
+        .min()
+        .map(|t| (t - c.t0).as_secs_f32() * 1e3);
     // (`stages`: the frame's layout, prepaint and paint.)
-    Some(json!({ "dispatch": c.dispatch, "frame": frame.map(|f| f.0), "stages": frame.map(|f| f.1), "cpu": frame.map(|f| f.2), "idle": idle }))
+    Some(json!({ "dispatch": c.dispatch, "frame": frame.map(|f| f.0), "stages": frame.map(|f| f.1), "cpu": frame.map(|f| f.2), "idle": idle, "drawn": drawn }))
 }
 
 /// Run the scenario in `window` (the document window of `ws`).
