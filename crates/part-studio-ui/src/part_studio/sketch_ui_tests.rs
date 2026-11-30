@@ -12074,6 +12074,13 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
     let readout = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"]["readout"].clone()).unwrap();
     assert_eq!(readout[0]["name"], "Area", "{readout}");
     assert!(readout[0]["value"].as_str().and_then(|v| v.parse::<f64>().ok()).is_some_and(|a| a > 1.0), "{readout}");
+    // Hovered inside a letter, the text's strokes light, not the letter's region (live text23-hover-select s21).
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let region = Reference::SketchRegion { sketch: feature, key: key.clone() };
+        assert!(matches!(v.letter_as_text(region.clone()), Reference::SketchEntity { .. }));
+        v.hover = Some(region);
+        assert!(v.hovered_text_glyphs(&[], cx).len() > 1, "the text's strokes");
+    }));
     cx.update(|cx| view.update(cx, |v, cx| {
         v.close_context_menu(cx);
         let id = v.sketch_data(cx).unwrap().texts[0].id;

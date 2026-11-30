@@ -1993,9 +1993,19 @@ impl PartStudioView {
         sk.curves.iter().filter(|c| texts.iter().any(|&b| glyph_of(b) == glyph_of(c.entity) && glyph_of(c.entity).is_some())).map(|c| Reference::SketchEntity { sketch: f, entity: c.entity }).collect()
     }
 
+    /// A letter's region hovered with Select stands for its text: its strokes light, not the region (live
+    /// text23-hover-select s21).
+    pub(super) fn letter_as_text(&self, r: Reference) -> Reference {
+        let Some(ed) = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Select || ed.tool.is_pattern()) else { return r };
+        match &r {
+            Reference::SketchRegion { sketch, key } if *sketch == ed.feature => text_letter_glyph(key).map_or(r.clone(), |g| Reference::SketchEntity { sketch: *sketch, entity: g.0 }),
+            _ => r,
+        }
+    }
+
     /// A hovered text's strokes, lit as hovered with it (live sketch-hover-text-states: #fcc484; selected, #fca808, wins).
     pub(super) fn hovered_text_glyphs(&self, selection: &[Reference], cx: &App) -> Vec<Reference> {
-        let (Some(h), Some(data)) = (self.hover.clone(), self.sketch_data(cx)) else { return Vec::new() };
+        let (Some(h), Some(data)) = (self.hover.clone().map(|h| self.letter_as_text(h)), self.sketch_data(cx)) else { return Vec::new() };
         self.text_glyphs(&data, &[h]).into_iter().filter(|g| !selection.contains(g)).collect()
     }
 
