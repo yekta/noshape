@@ -1,0 +1,1351 @@
+{
+ "what": "live Onshape results of batch 35 (constraint-driven edits on free sketch geometry, deleting a dimension then dragging, tangent-arc drags): after each ✓ of each take, every sketch entity's position in mm on the Top plane (lines [start, end], circles centre and radius, arcs centre, radius, start, end), the sketch's status, dimensions and constraint types, read from live's API; same fields as sketch-solver-live-1130.json (batch 34)",
+ "recorded": "2026-11-30 07:55-08:24 UTC",
+ "takes": "tests/ui-parity/sk35-*.json (+ live/)",
+ "notes": [
+  "Positions are read after ✓ (live solves on its server; a read while the sketch is open returns the last committed state, so none is recorded). Held drags have shots only.",
+  "Constraints were applied by selecting first (click, shift-click) then clicking the constraint tool; the _ab/_ba takes swap the pick order.",
+  "Lines drawn level get a HORIZONTAL constraint as drawn; the tangent arc, drawn from the line's end to a point straight above it, got TANGENT and VERTICAL.",
+  "'at': drawn, dims, after, dragged are after ✓."
+ ],
+ "results": {
+  "sk35-coincident-point-on-line": {
+   "about": "empty: a free line (5,5)-(45,5) and a free slanted line (15,15)-(25,25), ✓; the slanted line's start (15,15) picked, then the first line at (35,5), Coincident, ✓: does the point drop onto the line, does the line move up, or both",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "IGmnTbZTa6XO": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         45.16,
+         5.09
+        ]
+       ]
+      },
+      "l2Uf1evMM2o8": {
+       "line": [
+        [
+         15.15,
+         15.01
+        ],
+        [
+         25.06,
+         25.2
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "HORIZONTAL"
+      ]
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "IGmnTbZTa6XO": {
+       "line": [
+        [
+         5.23,
+         15.01
+        ],
+        [
+         45.16,
+         15.01
+        ]
+       ]
+      },
+      "l2Uf1evMM2o8": {
+       "line": [
+        [
+         15.15,
+         15.01
+        ],
+        [
+         25.06,
+         25.2
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-coincident-points-ab": {
+   "about": "empty: two free lines (5,5)-(25,5) and (35,15)-(50,25), ✓; the first line's end (25,5) picked, then the second line's start (35,15), Coincident, ✓: which point moves (positions after each ✓)",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "wfyxjhATBPm2": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         25.06,
+         5.09
+        ]
+       ]
+      },
+      "GBqFg9sLJYdZ": {
+       "line": [
+        [
+         35.25,
+         15.01
+        ],
+        [
+         50.12,
+         25.2
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "HORIZONTAL"
+      ]
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "wfyxjhATBPm2": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         25.06,
+         5.09
+        ]
+       ]
+      },
+      "GBqFg9sLJYdZ": {
+       "line": [
+        [
+         25.06,
+         5.09
+        ],
+        [
+         39.93,
+         15.28
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-coincident-points-ba": {
+   "about": "empty: the same two lines, ✓; the second line's start (35,15) picked first, then the first line's end (25,5), Coincident, ✓: does the pick order change which point moves",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "5dPWTGT2cBPz": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         25.06,
+         5.09
+        ]
+       ]
+      },
+      "PKfTcO0SH8TH": {
+       "line": [
+        [
+         35.25,
+         15.01
+        ],
+        [
+         50.12,
+         25.2
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "HORIZONTAL"
+      ]
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "5dPWTGT2cBPz": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         25.06,
+         5.09
+        ]
+       ]
+      },
+      "PKfTcO0SH8TH": {
+       "line": [
+        [
+         25.06,
+         5.09
+        ],
+        [
+         39.93,
+         15.28
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-delete-dim-then-drag": {
+   "about": "empty: a rectangle on the origin (0,0)-(30,20) with height 20 and width 30 dimensioned (fully defined), ✓; the width dimension clicked and deleted (Delete), ✓: does anything move; then the top right corner dragged to (40,30), ✓: does the width follow and the height hold",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "bottom": {
+       "line": [
+        [
+         0,
+         0
+        ],
+        [
+         30.01,
+         0
+        ]
+       ]
+      },
+      "top": {
+       "line": [
+        [
+         0,
+         20.24
+        ],
+        [
+         30.01,
+         20.24
+        ]
+       ]
+      },
+      "left": {
+       "line": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20.24
+        ]
+       ]
+      },
+      "right": {
+       "line": [
+        [
+         30.01,
+         0
+        ],
+        [
+         30.01,
+         20.24
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL",
+       "PARALLEL",
+       "PERPENDICULAR"
+      ]
+     }
+    },
+    {
+     "at": "dims",
+     "entities": {
+      "bottom": {
+       "line": [
+        [
+         0,
+         0
+        ],
+        [
+         30,
+         0
+        ]
+       ]
+      },
+      "top": {
+       "line": [
+        [
+         0,
+         20
+        ],
+        [
+         30,
+         20
+        ]
+       ]
+      },
+      "left": {
+       "line": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20
+        ]
+       ]
+      },
+      "right": {
+       "line": [
+        [
+         30,
+         0
+        ],
+        [
+         30,
+         20
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [
+       "LENGTH=20 mm",
+       "LENGTH=30 mm"
+      ],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL",
+       "PARALLEL",
+       "PERPENDICULAR"
+      ]
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "bottom": {
+       "line": [
+        [
+         0,
+         0
+        ],
+        [
+         30,
+         0
+        ]
+       ]
+      },
+      "top": {
+       "line": [
+        [
+         0,
+         20
+        ],
+        [
+         30,
+         20
+        ]
+       ]
+      },
+      "left": {
+       "line": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20
+        ]
+       ]
+      },
+      "right": {
+       "line": [
+        [
+         30,
+         0
+        ],
+        [
+         30,
+         20
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [
+       "LENGTH=20 mm"
+      ],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL",
+       "PARALLEL",
+       "PERPENDICULAR"
+      ]
+     }
+    },
+    {
+     "at": "dragged",
+     "entities": {
+      "bottom": {
+       "line": [
+        [
+         0,
+         0
+        ],
+        [
+         39.78,
+         0
+        ]
+       ]
+      },
+      "top": {
+       "line": [
+        [
+         0,
+         20
+        ],
+        [
+         39.78,
+         20
+        ]
+       ]
+      },
+      "left": {
+       "line": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20
+        ]
+       ]
+      },
+      "right": {
+       "line": [
+        [
+         39.78,
+         0
+        ],
+        [
+         39.78,
+         20
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [
+       "LENGTH=20 mm"
+      ],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL",
+       "PARALLEL",
+       "PERPENDICULAR"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-equal-circles-ab": {
+   "about": "empty: two free circles, (15,15) r5 and (45,15) r10, ✓; the small one picked first (on its edge at (15,20)), then the big one (45,25), Equal, ✓: which radius wins, do the centres move",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "JOkvXakJ45jt": {
+       "circle": {
+        "center": [
+         15.15,
+         15.01
+        ],
+        "radius": 4.96
+       }
+      },
+      "HVOSERvQUegR": {
+       "circle": {
+        "center": [
+         45.16,
+         15.01
+        ],
+        "radius": 9.91
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": []
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "JOkvXakJ45jt": {
+       "circle": {
+        "center": [
+         15.15,
+         15.01
+        ],
+        "radius": 4.96
+       }
+      },
+      "HVOSERvQUegR": {
+       "circle": {
+        "center": [
+         45.16,
+         15.01
+        ],
+        "radius": 4.96
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "EQUAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-equal-lines-ab": {
+   "about": "empty: two free horizontal lines, 20 mm (5,5)-(25,5) and 40 mm (5,20)-(45,20), ✓; the short line picked first (12,5), then the long one (30,20), Equal, ✓: which length wins (first, second, or between), which ends move",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "KetZsu3rNG8X": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         25.06,
+         5.09
+        ]
+       ]
+      },
+      "1HszRbilVxlW": {
+       "line": [
+        [
+         5.23,
+         20.24
+        ],
+        [
+         45.16,
+         20.24
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "HORIZONTAL"
+      ]
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "KetZsu3rNG8X": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         25.06,
+         5.09
+        ]
+       ]
+      },
+      "1HszRbilVxlW": {
+       "line": [
+        [
+         5.23,
+         20.24
+        ],
+        [
+         25.06,
+         20.24
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "EQUAL",
+       "HORIZONTAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-equal-lines-ba": {
+   "about": "empty: the same two lines, ✓; the long line picked first (30,20), then the short one (12,5), Equal, ✓: does the pick order change which length wins",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "rqeqI5przRTD": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         25.06,
+         5.09
+        ]
+       ]
+      },
+      "lIzmeBjm7Jh4": {
+       "line": [
+        [
+         5.23,
+         20.24
+        ],
+        [
+         45.16,
+         20.24
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "HORIZONTAL"
+      ]
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "rqeqI5przRTD": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         25.06,
+         5.09
+        ]
+       ]
+      },
+      "lIzmeBjm7Jh4": {
+       "line": [
+        [
+         5.23,
+         20.24
+        ],
+        [
+         25.06,
+         20.24
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "EQUAL",
+       "HORIZONTAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-horizontal-free-line": {
+   "about": "empty: a free slanted line (10,10)-(40,20), ✓; the line picked at (20,13.33), Horizontal, ✓: which end moves (about the middle, the start or the end)",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "4viwDWxZdYyp": {
+       "line": [
+        [
+         10.19,
+         10.05
+        ],
+        [
+         40.2,
+         20.24
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": []
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "4viwDWxZdYyp": {
+       "line": [
+        [
+         9.35,
+         15.15
+        ],
+        [
+         41.04,
+         15.15
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "HORIZONTAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-horizontal-line-from-origin": {
+   "about": "empty: a slanted line from the origin (0,0)-(30,10), ✓; picked at (20,6.67), Horizontal, ✓: does the origin end hold",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "RcdCqcbYsarU": {
+       "line": [
+        [
+         0,
+         0
+        ],
+        [
+         30.01,
+         10.05
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT"
+      ]
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "RcdCqcbYsarU": {
+       "line": [
+        [
+         0,
+         0
+        ],
+        [
+         30.83,
+         0
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-midpoint-point-line": {
+   "about": "empty: a free line (5,5)-(45,5) and a free slanted line (15,15)-(25,25), ✓; the slanted line's start (15,15) picked, then the first line at (35,5), Midpoint, ✓: does the point go to the line's middle, does the line slide under it",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "oHCl5Wslg7tX": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         45.16,
+         5.09
+        ]
+       ]
+      },
+      "k6P2LDgpfDRw": {
+       "line": [
+        [
+         15.15,
+         15.01
+        ],
+        [
+         25.06,
+         25.2
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "HORIZONTAL"
+      ]
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "oHCl5Wslg7tX": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         45.16,
+         5.09
+        ]
+       ]
+      },
+      "k6P2LDgpfDRw": {
+       "line": [
+        [
+         25.2,
+         5.09
+        ],
+        [
+         35.11,
+         15.28
+        ]
+       ]
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "HORIZONTAL",
+       "MIDPOINT"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-tangent-arc-drag-arc": {
+   "about": "empty: the same line and tangent arc, ✓; the arc dragged from its rightmost point (40,15) to (45,15), ✓: does the radius grow, which end moves",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "bFIIOnwFYpLe": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         30.01,
+         5.09
+        ]
+       ]
+      },
+      "zMIAKeTpHQLt": {
+       "arc": {
+        "center": [
+         30.01,
+         15.15
+        ],
+        "radius": 10.05,
+        "start": [
+         30.01,
+         5.09
+        ],
+        "end": [
+         30.01,
+         25.2
+        ],
+        "clockwise": false
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL",
+       "TANGENT",
+       "VERTICAL"
+      ]
+     }
+    },
+    {
+     "at": "dragged",
+     "entities": {
+      "bFIIOnwFYpLe": {
+       "line": [
+        [
+         5.23,
+         0.14
+        ],
+        [
+         30.01,
+         0.14
+        ]
+       ]
+      },
+      "zMIAKeTpHQLt": {
+       "arc": {
+        "center": [
+         30.01,
+         15.15
+        ],
+        "radius": 15.01,
+        "start": [
+         30.01,
+         0.14
+        ],
+        "end": [
+         30.01,
+         30.15
+        ],
+        "clockwise": false
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL",
+       "TANGENT",
+       "VERTICAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-tangent-arc-drag-end": {
+   "about": "empty: a free line (5,5)-(30,5) and a tangent arc from its end to (30,25) (centre (30,15), r10), ✓; the arc's end dragged (30,25)->(40,30) (held, released), ✓: does the line hold, does the arc stay tangent",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "KMYAxL7UNBpL": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         30.01,
+         5.09
+        ]
+       ]
+      },
+      "jIXwq1y12tE4": {
+       "arc": {
+        "center": [
+         30.01,
+         15.15
+        ],
+        "radius": 10.05,
+        "start": [
+         30.01,
+         5.09
+        ],
+        "end": [
+         30.01,
+         25.2
+        ],
+        "clockwise": false
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL",
+       "TANGENT",
+       "VERTICAL"
+      ]
+     }
+    },
+    {
+     "at": "dragged",
+     "entities": {
+      "KMYAxL7UNBpL": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         40,
+         5.09
+        ]
+       ]
+      },
+      "jIXwq1y12tE4": {
+       "arc": {
+        "center": [
+         40,
+         17.62
+        ],
+        "radius": 12.53,
+        "start": [
+         40,
+         5.09
+        ],
+        "end": [
+         40,
+         30.15
+        ],
+        "clockwise": false
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL",
+       "TANGENT",
+       "VERTICAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-tangent-arc-drag-line-start": {
+   "about": "empty: the same line and tangent arc, ✓; the line's start dragged (5,5)->(5,15), ✓: does the line swing about the arc's start, does the arc follow",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "YUY56Khr6w4p": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         30.01,
+         5.09
+        ]
+       ]
+      },
+      "nVxpmR6j8Y3r": {
+       "arc": {
+        "center": [
+         30.01,
+         15.15
+        ],
+        "radius": 10.05,
+        "start": [
+         30.01,
+         5.09
+        ],
+        "end": [
+         30.01,
+         25.2
+        ],
+        "clockwise": false
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL",
+       "TANGENT",
+       "VERTICAL"
+      ]
+     }
+    },
+    {
+     "at": "dragged",
+     "entities": {
+      "YUY56Khr6w4p": {
+       "line": [
+        [
+         4.75,
+         15.01
+        ],
+        [
+         30.01,
+         15.01
+        ]
+       ]
+      },
+      "nVxpmR6j8Y3r": {
+       "arc": {
+        "center": [
+         30.01,
+         20.1
+        ],
+        "radius": 5.09,
+        "start": [
+         30.01,
+         15.01
+        ],
+        "end": [
+         30.01,
+         25.2
+        ],
+        "clockwise": false
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "COINCIDENT",
+       "HORIZONTAL",
+       "TANGENT",
+       "VERTICAL"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-tangent-line-circle-ab": {
+   "about": "empty: a free line (5,5)-(45,10) and a free circle (25,25) r8 (12 mm clear of the line), ✓; the line picked at (35,8.75), then the circle at (33,25), Tangent, ✓: does the circle move down, the line move up, or both; does the radius change",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "eqLuSQWELXpq": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         45.16,
+         10.05
+        ]
+       ]
+      },
+      "zl70XgjTvt1T": {
+       "circle": {
+        "center": [
+         25.06,
+         25.2
+        ],
+        "radius": 7.99
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": []
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "eqLuSQWELXpq": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         45.16,
+         10.05
+        ]
+       ]
+      },
+      "zl70XgjTvt1T": {
+       "circle": {
+        "center": [
+         26.23,
+         15.75
+        ],
+        "radius": 7.99
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "TANGENT"
+      ]
+     }
+    }
+   ]
+  },
+  "sk35-tangent-line-circle-ba": {
+   "about": "empty: the same line and circle, ✓; the circle picked first (33,25), then the line (35,8.75), Tangent, ✓: does the pick order change what moves",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "entities": {
+      "AlkfU6Y9b8jJ": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         45.16,
+         10.05
+        ]
+       ]
+      },
+      "pPJORgryTyFG": {
+       "circle": {
+        "center": [
+         25.06,
+         25.2
+        ],
+        "radius": 7.99
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": []
+     }
+    },
+    {
+     "at": "after",
+     "entities": {
+      "AlkfU6Y9b8jJ": {
+       "line": [
+        [
+         5.23,
+         5.09
+        ],
+        [
+         45.16,
+         10.05
+        ]
+       ]
+      },
+      "pPJORgryTyFG": {
+       "circle": {
+        "center": [
+         26.23,
+         15.75
+        ],
+        "radius": 7.99
+       }
+      }
+     },
+     "sketch": {
+      "status": "OK",
+      "dimensions": [],
+      "constraints": [
+       "TANGENT"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
