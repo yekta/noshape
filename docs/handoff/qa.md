@@ -26,8 +26,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   sha "compat". Fixed 17:0x (baks *.bak-1130/-1130c): cut-check takes CUT_P from cut-auto (else matches compat-loop3?.sh), cut-verdict
   refuses a first line that isn't "green <sha> vs <release>" (NO VERDICT). Dry runs on 834cf567 (cut-verdict alone and the full
   cut-auto.sh verdict, alerts to tmp/cut-dry-alerts): GO, no missing must-carry, speed OK, CI green.
-  qa-relbase (bin/rel-baseline.sh 0.4.78, compat/baseline-0.4.78.log): once v0.4.78's assets are published, its CLI (SHA256 checked)
-  -> vibex8 ~/qa-rel/0.4.78, then qa-compat-loop restarts on compat-loop3.sh 0.4.78 between checks (out compat/loop3-0478.out).
+  Compat baseline is v0.4.78 since 19:35 (qa-relbase done: release CLI SHA256 ok -> vibex8 ~/qa-rel/0.4.78; qa-compat-loop runs
+  compat-loop3.sh 0.4.78, out compat/loop3-0478.out; cut-check reads 0.4.78 from it; last-checked e6ace2bc).
 - HAND DRILL: DONE 12:50. Release ops build of 781893ec90 (has bool's 2fa6ed43a9) 67/67 -> ASM-HAND-DRILL-UNIFY-CONNECTORS [x]
   (3c171ec1b9). Debug build of the same commit 42/67 (+9 Part Studio fillet/chamfer errors): P1 ASM-HAND-DRILL-DEBUG-BUILD (bool),
   bool + lead told. Rescore when bool names a fix: bin/drillrescore.sh pattern (debug, vibex8 step-one.sh) + bin/drillrel.sh <sha>
@@ -56,8 +56,9 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
     branch qa-wheel-1130 (3cd5000738) dropped, nothing to land.
   - SCORED RUN armed: qa-spd30rel (bin/spd30-rel.sh 495, speed/spd30/rel/run.log, SPD30REL-DONE): after qa-spd30dry2 (same
     worktree), the first green holding 0fb5c72415 built with release.yml's `cargo build --release --locked -p noshape` on vibex9 ->
-    vibex7 ~/qa-speed/spd30/noshape-rel; docs + sc copied to vibex7; all 10 spd30-* scenarios at 02:00 (skip after 03:15). Then write
-    spd30-cmp.py (pattern spd15-cmp.py; live medians from the JSON, hover idle minus its hold) and file rows by owner (psui UI/viewport,
+    vibex7 ~/qa-speed/spd30/noshape-rel; docs + sc copied to vibex7; all 10 spd30-* scenarios at 02:00 (skip after 03:15). Score with
+    bin/spd30-cmp.py speed/spd30/rel/out speed/spd30/labels.json (drags/spins: ours' idle after the last input vs live after_ms;
+    others frame/idle vs first/settle; GAPS line) and file rows by owner (psui UI/viewport,
     core regen). If the build misses 02:00, it runs the next night.
 - RUNNING / ARMED (score each when done, rows by owner; wake.sh lists them): qa-mf39 (39 + 69 + 71 rerun on vibex9; 69 DONE
   08:35: 85 steps, SAME as 11-25 (step 77 fails as before); 71 rerun 11:48 failed s14 again: the CELL's fault (bare {"field": ""}; psui bc72425089 made a Hole's unlabelled boxes
