@@ -275,10 +275,52 @@ pub fn wrap(ev: &mut EvalCtx) -> FResult<()> {
                 let scope = super::extrude::scope(ev);
                 ev.apply_operation(tools, &op, scope, BodyKind::Solid)
             } else {
-                ev.apply_operation(vec![wrapped], "NEW", None, BodyKind::Surface)
+                let pieces = surface_pieces(ev, wrapped)?;
+                ev.add_new_apart(pieces, BodyKind::Surface)
             }
         }
     }
+}
+
+/// A surface's pieces meeting at no edge, each a surface of its own (live: a Surface Wrap of "AB" gives Surfaces (2)).
+fn surface_pieces(ev: &EvalCtx, s: NamedShape) -> FResult<Vec<NamedShape>> {
+    let faces = s.shape.faces();
+    let mut parent: Vec<usize> = (0..faces.len()).collect();
+    fn root(p: &mut [usize], mut i: usize) -> usize {
+        while p[i] != i {
+            p[i] = p[p[i]];
+            i = p[i];
+        }
+        i
+    }
+    for fs in s.shape.edge_faces()? {
+        for w in fs.windows(2) {
+            let (a, b) = (root(&mut parent, w[0] as usize), root(&mut parent, w[1] as usize));
+            parent[a] = b;
+        }
+    }
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    let mut group_of: BTreeMap<usize, usize> = BTreeMap::new();
+    for i in 0..faces.len() {
+        let r = root(&mut parent, i);
+        let g = *group_of.entry(r).or_insert_with(|| {
+            groups.push(Vec::new());
+            groups.len() - 1
+        });
+        groups[g].push(i);
+    }
+    if groups.len() < 2 {
+        return Ok(vec![s]);
+    }
+    groups
+        .into_iter()
+        .map(|g| {
+            let fs: Vec<Shape> = g.iter().map(|&i| faces[i].clone()).collect();
+            let shape = if fs.len() == 1 { fs[0].clone() } else { Shape::shell(&fs)? };
+            let names = g.iter().map(|&i| s.names.faces.get(i).cloned().unwrap_or_else(|| face_name(ev, Role::New(i as u32)))).collect();
+            Ok(NamedShape::new(shape, names))
+        })
+        .collect()
 }
 
 // ------------------------------------------------------------------ isocline

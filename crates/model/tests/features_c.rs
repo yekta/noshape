@@ -871,6 +871,43 @@ fn wrap_surface_solid_and_split() {
 }
 
 #[test]
+fn wrap_surface_of_two_regions_is_two_surfaces() {
+    // Two rectangles apart, as the letters of "AB": live's Surfaces (2).
+    let mut s = Studio::new();
+    let c = circle_sketch(&mut s, 20.0);
+    let rc = s.region(c);
+    s.add("extrude", move |p| {
+        p.set("entities", q(rc));
+        p.set("depth", expr("60 mm"));
+        p.set("symmetric", ParamValue::Bool(true));
+    });
+    let pl = s.add("cPlane", |p| {
+        p.set("entities", q(Reference::Plane(DatumPlane::Right)));
+        p.set("offset", expr("20 mm"));
+    });
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(-8.0, -10.0), (-2.0, -10.0), (-2.0, 10.0), (-8.0, 10.0)], true);
+    polyline(&mut sk, &[(2.0, -10.0), (6.0, -10.0), (6.0, 10.0), (2.0, 10.0)], true);
+    let sid = s.sketch(Reference::FeaturePlane(pl), sk);
+    let r = s.regen();
+    let regions: Vec<Reference> = r.display.sketches.iter().find(|x| x.feature == sid).expect("sketch").regions.iter().map(|g| Reference::SketchRegion { sketch: sid, key: g.key.clone() }).collect();
+    assert_eq!(regions.len(), 2);
+    let target = cylinder_face(&s.ok(), 0);
+    let w = s.add("wrap", move |p| {
+        p.set("resultType", en("SURFACE"));
+        p.set("source", ParamValue::Query(regions));
+        p.set("destination", q(target));
+    });
+    let r = s.ok();
+    let surfs: Vec<usize> = (0..r.context.bodies.len()).filter(|&i| r.context.bodies[i].id.feature == w).collect();
+    assert_eq!(surfs.len(), 2, "one surface per piece");
+    let mut areas: Vec<f64> = surfs.iter().map(|&i| total_area(&r, i)).collect();
+    areas.sort_by(f64::total_cmp);
+    assert!(near(areas[0], mm(4.0) * mm(20.0), 1e-10) && near(areas[1], mm(6.0) * mm(20.0), 1e-10), "areas {areas:?}");
+    assert!(surfs.iter().all(|&i| r.context.bodies[i].kind == noshape_model::display::BodyKind::Surface));
+}
+
+#[test]
 fn isocline_curves_and_split() {
     let mut s = Studio::new();
     let c = circle_sketch(&mut s, 20.0);
