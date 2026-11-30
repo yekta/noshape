@@ -3109,7 +3109,10 @@ fn custom_feature_manipulators_and_editing_logic_run() {
     assert!(custom::std_feature::has_editing_logic(&f.type_id));
     let mut edited = f.params.clone();
     edited.set("len", expr("30 mm"));
-    let logic = custom::std_feature::editing_logic_in(before, &f.type_id, f.id, &f.name, &fx.units, &f.params, &edited, &["len".to_string()], false).expect("its editing logic ran");
+    let len = ["len".to_string()];
+    // Without `isCreating` Onshape calls it only while the feature is created.
+    assert!(custom::std_feature::editing_logic_in(before.clone(), &f.type_id, f.id, &f.name, &fx.units, &f.params, &edited, &len, false).is_none());
+    let logic = custom::std_feature::editing_logic_in(before, &f.type_id, f.id, &f.name, &fx.units, &f.params, &edited, &len, true).expect("its editing logic ran");
     assert_eq!(logic.get("touched"), Some(&ParamValue::Bool(true)), "{logic:?}");
 }
 

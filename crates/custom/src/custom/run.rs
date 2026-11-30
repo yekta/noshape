@@ -422,7 +422,7 @@ pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[Pa
 /// `specified`: the parameters the user has set; `creating`: the feature is
 /// new (`isCreating` of seven-parameter functions). Returns the parameters the
 /// function changed (queries as references, numbers as literals in
-/// `units`); `None` if it failed.
+/// `units`); `None` if it failed or is not called (an edit, no `isCreating`).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_editing_logic(
     ctx: crate::regen::context::Context,
@@ -438,6 +438,13 @@ pub(crate) fn run_editing_logic(
     creating: bool,
     clicked: &str,
 ) -> Option<ParamValues> {
+    let decl = f.fns.iter().max_by_key(|d| d.arity())?;
+    // Onshape calls a function without `isCreating` only while the feature is created: an edited Extrude keeps New
+    // (live hist25-branch-undo-per-workspace s6).
+    let boolean = |t: &Option<noshape_featurescript::ir::TypeRef>| matches!(t, Some(noshape_featurescript::ir::TypeRef::Std(noshape_featurescript::value::StdType::Boolean)));
+    if !creating && !decl.param_types.iter().skip(4).any(boolean) {
+        return None;
+    }
     host::register();
     let (mut olds, mut news) = (old.clone(), new.clone());
     fill_defaults(specs, &mut olds, units);
@@ -461,7 +468,6 @@ pub(crate) fn run_editing_logic(
     // `specifiedParameters` (map), `hiddenBodies` (Query), `clickedButton`
     // (string); std's cPlaneLogic takes none of them, filletEditLogic three.
     let mut args = vec![cx.value(), host::id_value(&[Arc::<str>::from(feature.to_string())]), old_def, new_def.clone()];
-    let decl = f.fns.iter().max_by_key(|d| d.arity())?;
     for t in decl.param_types.iter().skip(4) {
         args.push(match t {
             Some(noshape_featurescript::ir::TypeRef::Std(noshape_featurescript::value::StdType::Boolean)) => Value::bool(creating),

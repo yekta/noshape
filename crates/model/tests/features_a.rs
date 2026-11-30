@@ -4447,7 +4447,7 @@ fn a_part_mirror_onto_its_own_block_adds_with_a_boss_too() {
         new.set("mirrorPlane", q(vec![Reference::Plane(DatumPlane::Right)]));
         let ctx = t.reg.regenerate(&t.ps, &ConfigValues::default(), &t.units, &RegenOptions { upto: Some(at), ..Default::default() }).context;
         let f = t.ps.features[at].clone();
-        let changed = noshape_model::custom::std_feature::editing_logic_in((*ctx).clone(), "mirror", f.id, &f.name, &t.units, &old, &new, &["mirrorPlane".to_string()], false).expect("std's editing logic ran");
+        let changed = noshape_model::custom::std_feature::editing_logic_in((*ctx).clone(), "mirror", f.id, &f.name, &t.units, &old, &new, &["mirrorPlane".to_string()], true).expect("std's editing logic ran");
         assert_eq!(changed.get("operationType"), Some(&ParamValue::Enum("ADD".into())), "boss {boss}: {changed:?}");
     }
 }
