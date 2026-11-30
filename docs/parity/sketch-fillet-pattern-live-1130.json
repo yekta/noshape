@@ -1,0 +1,2851 @@
+{
+ "what": "live Onshape results of batch 37 (sketch fillet and chamfer on dimensioned corners, construction toggles on dimensioned geometry, linear and circular sketch patterns followed by edits): after each ✓ of each take, per sketch: every entity's position in mm on the Top plane (lines [start, end], circles centre and radius, arcs centre, radius, start, end; construction: true on construction geometry), the sketch's status, its dimensions with values and a count of each other constraint type, read from live's API; same fields as sketch-tools-live-1130.json (batch 36)",
+ "recorded": "2026-11-30 09:32–10:22 UTC",
+ "takes": "tests/ui-parity/sk37-*.json (+ live/)",
+ "notes": [
+  "Positions are read after ✓ (live solves on its server; a read while the sketch is open returns the last committed state, so none is recorded). Held drags have shots only.",
+  "The first dimension in a sketch with none scales the whole sketch (batch 34): the takes' 'dims' steps show it.",
+  "'at': drawn, dims, after, after2, edited, dimmed, dragged are after ✓.",
+  "Pattern takes: the count typed after picking Linear/Circular pattern reached no field (nothing focused), so live kept its defaults: Linear pattern 3 instances 25 mm apart (a construction line from the seed with LENGTH=25.0*mm), Circular pattern 3 instances about the origin.",
+  "A circle's centre point is a construction point from the start; Construction (q) on the circle adds the circle itself."
+ ],
+ "results": {
+  "sk37-chamfer-defined-corner": {
+   "about": "empty: the fully defined origin rectangle (height on the left edge, width on the bottom), ✓; Sketch chamfer (Sketch fillet menu) at (30,20), 5 typed, Enter, ✓: positions, dimensions, the chamfer line's constraints",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20.24
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20.24
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           25,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           15
+          ]
+         ]
+        },
+        "0.distanceAId": {
+         "line": [
+          [
+           30,
+           20
+          ],
+          [
+           25,
+           20
+          ]
+         ],
+         "construction": true
+        },
+        "0.distanceBId": {
+         "line": [
+          [
+           30,
+           20
+          ],
+          [
+           30,
+           15
+          ]
+         ],
+         "construction": true
+        },
+        "0.chamferPolyline": {
+         "line": [
+          [
+           25,
+           20
+          ],
+          [
+           30,
+           15
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm",
+        "LENGTH=5.0*mm",
+        "LENGTH=5.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 13,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-circular-pattern-then-dim-edit": {
+   "about": "empty: a circle (25,0) r5 with its diameter dimensioned 10 mm, ✓; Circular pattern, 6, ✓; the diameter edited to 14 mm, ✓: do the copies follow",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "wi2UnAx5csOs": {
+         "circle": {
+          "center": [
+           25.06,
+           0
+          ],
+          "radius": 4.96
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "wi2UnAx5csOs": {
+         "circle": {
+          "center": [
+           25.27,
+           0
+          ],
+          "radius": 5
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=10 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "wi2UnAx5csOs": {
+         "circle": {
+          "center": [
+           25.27,
+           0
+          ],
+          "radius": 5
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           -12.63,
+           21.88
+          ],
+          "radius": 5
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           -12.63,
+           -21.88
+          ],
+          "radius": 5
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=10 mm"
+       ],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "wi2UnAx5csOs": {
+         "circle": {
+          "center": [
+           35.38,
+           0
+          ],
+          "radius": 7
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           -17.69,
+           30.64
+          ],
+          "radius": 7
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           -17.69,
+           -30.64
+          ],
+          "radius": 7
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=14 mm"
+       ],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-circular-pattern-then-drag-seed": {
+   "about": "empty: a free circle (25,0) r5, ✓; picked on its rim (30,0), Circular pattern (Linear pattern menu), 6, Enter, a click on empty space, ✓; the seed's centre dragged (25,0)->(30,0), ✓: do the copies follow",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "B6Qi523fEDa9": {
+         "circle": {
+          "center": [
+           25.06,
+           0
+          ],
+          "radius": 4.96
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "B6Qi523fEDa9": {
+         "circle": {
+          "center": [
+           25.06,
+           0
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           -12.53,
+           21.7
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           -12.53,
+           -21.7
+          ],
+          "radius": 4.96
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dragged",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "B6Qi523fEDa9": {
+         "circle": {
+          "center": [
+           30.22,
+           0
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           -15.11,
+           26.17
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           -15.11,
+           -26.17
+          ],
+          "radius": 4.96
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-construction-circle-diameter": {
+   "about": "empty: a circle (20,15) r10 with its diameter dimensioned 20 mm, ✓; the circle clicked on its rim and q, ✓; the diameter edited to 30 mm, ✓: construction kept, the dimension still drives it",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "38kFvi97qbzU": {
+         "circle": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "radius": 9.91
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {}
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "38kFvi97qbzU": {
+         "circle": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "radius": 10
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=20 mm"
+       ],
+       "constraintCounts": {}
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "38kFvi97qbzU": {
+         "circle": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "radius": 10
+         },
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=20 mm"
+       ],
+       "constraintCounts": {}
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "38kFvi97qbzU": {
+         "circle": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "radius": 15
+         },
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=30 mm"
+       ],
+       "constraintCounts": {}
+      }
+     }
+    }
+   ]
+  },
+  "sk37-construction-dimensioned-line": {
+   "about": "empty: a line (0,10)-(40,10) dimensioned 40 mm, ✓; the line clicked and q (construction), ✓: is it construction, does the dimension stay; q again, ✓: back to normal",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "XofCPuiJmPiD": {
+         "line": [
+          [
+           0,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1,
+        "VERTICAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "XofCPuiJmPiD": {
+         "line": [
+          [
+           0,
+           10
+          ],
+          [
+           40,
+           10
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=40 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 1,
+        "VERTICAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "XofCPuiJmPiD": {
+         "line": [
+          [
+           0,
+           10
+          ],
+          [
+           40,
+           10
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=40 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 1,
+        "VERTICAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after2",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "XofCPuiJmPiD": {
+         "line": [
+          [
+           0,
+           10
+          ],
+          [
+           40,
+           10
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=40 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 1,
+        "VERTICAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-construction-key-before-line": {
+   "about": "empty: q pressed with nothing selected, then a line (0,10)-(40,10) drawn, then q again, then a line (0,20)-(40,20), ✓: which line is construction; the first dimensioned 30 mm, ✓",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "LDcDHldythXv": {
+         "line": [
+          [
+           0,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ],
+         "construction": true
+        },
+        "4rDac1HBqqPC": {
+         "line": [
+          [
+           0,
+           20.24
+          ],
+          [
+           40.2,
+           20.24
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 2,
+        "VERTICAL": 2
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "LDcDHldythXv": {
+         "line": [
+          [
+           0,
+           7.5
+          ],
+          [
+           30,
+           7.5
+          ]
+         ],
+         "construction": true
+        },
+        "4rDac1HBqqPC": {
+         "line": [
+          [
+           0,
+           15.1
+          ],
+          [
+           30,
+           15.1
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 2,
+        "VERTICAL": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-construction-rect-edge-then-edit": {
+   "about": "empty: the fully defined origin rectangle, ✓; its top edge clicked (15,20) and q, ✓; the width edited 30 -> 50, ✓: does the construction edge follow",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20.24
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20.24
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           30,
+           20
+          ]
+         ],
+         "construction": true
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           50,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           50,
+           20
+          ]
+         ],
+         "construction": true
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           50,
+           0
+          ],
+          [
+           50,
+           20
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=50 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-fillet-corner-dims-on-its-edges": {
+   "about": "empty: a rectangle on the origin (0,0)-(30,20) with height 20 on its RIGHT edge and width 30 on its TOP edge (both edges meet at the corner), ✓; fillet 5 at (30,20), ✓: what happens to the two dimensions on the trimmed edges (kept, moved to a virtual corner, deleted), messages",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20.24
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20.24
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           25,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           15
+          ]
+         ]
+        },
+        "0.filletArc": {
+         "arc": {
+          "center": [
+           25,
+           15
+          ],
+          "radius": 5,
+          "start": [
+           30,
+           15
+          ],
+          "end": [
+           25,
+           20
+          ],
+          "clockwise": false
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DISTANCE=30 mm",
+        "DISTANCE=20 mm",
+        "RADIUS=5.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 8,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1,
+        "TANGENT": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-fillet-defined-corner": {
+   "about": "empty: a rectangle on the origin (0,0)-(30,20), height 20 on the left edge and width 30 on the bottom edge (fully defined), ✓; Sketch fillet (shift+f) at the top right corner (30,20), 5 typed, Enter, ✓: positions, do the dimensions survive, the fillet arc and its constraints",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20.24
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20.24
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           25,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           15
+          ]
+         ]
+        },
+        "0.filletArc": {
+         "arc": {
+          "center": [
+           25,
+           15
+          ],
+          "radius": 5,
+          "start": [
+           30,
+           15
+          ],
+          "end": [
+           25,
+           20
+          ],
+          "clockwise": false
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm",
+        "RADIUS=5.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 8,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1,
+        "TANGENT": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-fillet-free-rect-then-drag": {
+   "about": "empty: a free rectangle (10,10)-(40,30), ✓; fillet 5 at (40,30), ✓; the right edge dragged (40,18)->(48,18), ✓: does the fillet follow and keep r5",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           10.19,
+           30.15
+          ],
+          [
+           40.2,
+           30.15
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           10.19,
+           30.15
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           40.2,
+           10.05
+          ],
+          [
+           40.2,
+           30.15
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 4,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           10.19,
+           30.15
+          ],
+          [
+           35.2,
+           30.15
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           10.19,
+           30.15
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           40.2,
+           10.05
+          ],
+          [
+           40.2,
+           25.15
+          ]
+         ]
+        },
+        "0.filletArc": {
+         "arc": {
+          "center": [
+           35.2,
+           25.15
+          ],
+          "radius": 5,
+          "start": [
+           40.2,
+           25.15
+          ],
+          "end": [
+           35.2,
+           30.15
+          ],
+          "clockwise": false
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "RADIUS=5.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 7,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1,
+        "TANGENT": 2
+       }
+      }
+     }
+    },
+    {
+     "at": "dragged",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           48.19,
+           10.05
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           10.19,
+           30.15
+          ],
+          [
+           43.19,
+           30.15
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           10.19,
+           30.15
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           48.19,
+           10.05
+          ],
+          [
+           48.19,
+           25.15
+          ]
+         ]
+        },
+        "0.filletArc": {
+         "arc": {
+          "center": [
+           43.19,
+           25.15
+          ],
+          "radius": 5,
+          "start": [
+           48.19,
+           25.15
+          ],
+          "end": [
+           43.19,
+           30.15
+          ],
+          "clockwise": false
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "RADIUS=5.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 7,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1,
+        "TANGENT": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-fillet-then-width-edit": {
+   "about": "empty: the same fully defined rectangle, ✓; fillet 5 at (30,20), ✓; the width edited 30 -> 50, ✓: does the fillet move with the right side and keep r5",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20.24
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20.24
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           25,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           15
+          ]
+         ]
+        },
+        "0.filletArc": {
+         "arc": {
+          "center": [
+           25,
+           15
+          ],
+          "radius": 5,
+          "start": [
+           30,
+           15
+          ],
+          "end": [
+           25,
+           20
+          ],
+          "clockwise": false
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm",
+        "RADIUS=5.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 8,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1,
+        "TANGENT": 2
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           50,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           45,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           50,
+           0
+          ],
+          [
+           50,
+           15
+          ]
+         ]
+        },
+        "0.filletArc": {
+         "arc": {
+          "center": [
+           45,
+           15
+          ],
+          "radius": 5,
+          "start": [
+           50,
+           15
+          ],
+          "end": [
+           45,
+           20
+          ],
+          "clockwise": false
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=50 mm",
+        "RADIUS=5.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 8,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1,
+        "TANGENT": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-linear-pattern-rect-then-dim": {
+   "about": "empty: a free rectangle (5,5)-(15,10), ✓; its four sides picked, Linear pattern, 3, ✓; the seed's left edge dimensioned 8 mm, ✓: do the copies follow (and the first-dimension scaling)",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           5.23,
+           5.09
+          ],
+          [
+           15.15,
+           5.09
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           5.23,
+           10.05
+          ],
+          [
+           15.15,
+           10.05
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           5.23,
+           5.09
+          ],
+          [
+           5.23,
+           10.05
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           15.15,
+           5.09
+          ],
+          [
+           15.15,
+           10.05
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 4,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           5.23,
+           5.09
+          ],
+          [
+           15.15,
+           5.09
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           5.23,
+           10.05
+          ],
+          [
+           15.15,
+           10.05
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           5.23,
+           5.09
+          ],
+          [
+           5.23,
+           10.05
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           15.15,
+           5.09
+          ],
+          [
+           15.15,
+           10.05
+          ]
+         ]
+        },
+        "0.1.0": {
+         "line": [
+          [
+           30.23,
+           5.09
+          ],
+          [
+           40.15,
+           5.09
+          ]
+         ]
+        },
+        "1.1.0": {
+         "line": [
+          [
+           40.15,
+           5.09
+          ],
+          [
+           40.15,
+           10.05
+          ]
+         ]
+        },
+        "2.1.0": {
+         "line": [
+          [
+           30.23,
+           10.05
+          ],
+          [
+           40.15,
+           10.05
+          ]
+         ]
+        },
+        "3.1.0": {
+         "line": [
+          [
+           30.23,
+           5.09
+          ],
+          [
+           30.23,
+           10.05
+          ]
+         ]
+        },
+        "0.2.0": {
+         "line": [
+          [
+           55.23,
+           5.09
+          ],
+          [
+           65.15,
+           5.09
+          ]
+         ]
+        },
+        "1.2.0": {
+         "line": [
+          [
+           65.15,
+           5.09
+          ],
+          [
+           65.15,
+           10.05
+          ]
+         ]
+        },
+        "2.2.0": {
+         "line": [
+          [
+           55.23,
+           10.05
+          ],
+          [
+           65.15,
+           10.05
+          ]
+         ]
+        },
+        "3.2.0": {
+         "line": [
+          [
+           55.23,
+           5.09
+          ],
+          [
+           55.23,
+           10.05
+          ]
+         ]
+        },
+        "direction1": {
+         "line": [
+          [
+           5.23,
+           5.09
+          ],
+          [
+           30.23,
+           5.09
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=25.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 14,
+        "HORIZONTAL": 2,
+        "LINEAR_PATTERN": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dimmed",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           5.23,
+           5.09
+          ],
+          [
+           15.15,
+           5.09
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           5.23,
+           13.09
+          ],
+          [
+           15.15,
+           13.09
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           5.23,
+           5.09
+          ],
+          [
+           5.23,
+           13.09
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           15.15,
+           5.09
+          ],
+          [
+           15.15,
+           13.09
+          ]
+         ]
+        },
+        "0.1.0": {
+         "line": [
+          [
+           30.23,
+           5.09
+          ],
+          [
+           40.15,
+           5.09
+          ]
+         ]
+        },
+        "1.1.0": {
+         "line": [
+          [
+           40.15,
+           5.09
+          ],
+          [
+           40.15,
+           13.09
+          ]
+         ]
+        },
+        "2.1.0": {
+         "line": [
+          [
+           30.23,
+           13.09
+          ],
+          [
+           40.15,
+           13.09
+          ]
+         ]
+        },
+        "3.1.0": {
+         "line": [
+          [
+           30.23,
+           5.09
+          ],
+          [
+           30.23,
+           13.09
+          ]
+         ]
+        },
+        "0.2.0": {
+         "line": [
+          [
+           55.23,
+           5.09
+          ],
+          [
+           65.15,
+           5.09
+          ]
+         ]
+        },
+        "1.2.0": {
+         "line": [
+          [
+           65.15,
+           5.09
+          ],
+          [
+           65.15,
+           13.09
+          ]
+         ]
+        },
+        "2.2.0": {
+         "line": [
+          [
+           55.23,
+           13.09
+          ],
+          [
+           65.15,
+           13.09
+          ]
+         ]
+        },
+        "3.2.0": {
+         "line": [
+          [
+           55.23,
+           5.09
+          ],
+          [
+           55.23,
+           13.09
+          ]
+         ]
+        },
+        "direction1": {
+         "line": [
+          [
+           5.23,
+           5.09
+          ],
+          [
+           30.23,
+           5.09
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=25.0*mm",
+        "LENGTH=8 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 14,
+        "HORIZONTAL": 2,
+        "LINEAR_PATTERN": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-linear-pattern-then-dim-edit": {
+   "about": "empty: a circle (10,10) r4 with its diameter dimensioned 8 mm, ✓; the circle picked on its rim (14,10), Linear pattern, 4 typed, Enter, a click on empty space, ✓: the copies' positions; the seed's diameter edited to 12 mm, ✓: do the copies follow",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ellpRN2g6imx": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {}
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ellpRN2g6imx": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 4
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=8 mm"
+       ],
+       "constraintCounts": {}
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ellpRN2g6imx": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 4
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           35.19,
+           10.05
+          ],
+          "radius": 4
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           60.19,
+           10.05
+          ],
+          "radius": 4
+         }
+        },
+        "direction1": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           35.19,
+           10.05
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=8 mm",
+        "LENGTH=25.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "LINEAR_PATTERN": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ellpRN2g6imx": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 6
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           35.19,
+           10.05
+          ],
+          "radius": 6
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           60.19,
+           10.05
+          ],
+          "radius": 6
+         }
+        },
+        "direction1": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           35.19,
+           10.05
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=12 mm",
+        "LENGTH=25.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "LINEAR_PATTERN": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk37-linear-pattern-then-drag-seed": {
+   "about": "empty: a free circle (10,10) r4, ✓; Linear pattern of it, 4, ✓; the seed's centre dragged (10,10)->(10,20), ✓: do the copies follow",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "wpMKhFH89v3k": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {}
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "wpMKhFH89v3k": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           35.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           60.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "direction1": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           35.19,
+           10.05
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=25.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "LINEAR_PATTERN": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dragged",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "wpMKhFH89v3k": {
+         "circle": {
+          "center": [
+           10.13,
+           20.1
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           35.13,
+           20.1
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           60.13,
+           20.1
+          ],
+          "radius": 3.86
+         }
+        },
+        "direction1": {
+         "line": [
+          [
+           10.13,
+           20.1
+          ],
+          [
+           35.13,
+           20.1
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=25.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "LINEAR_PATTERN": 1
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}
