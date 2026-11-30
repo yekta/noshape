@@ -1,0 +1,4322 @@
+{
+ "what": "live Onshape results of batch 39 (inscribed polygon side counts set on the count label and edited later, spline fit points dragged and dimensioned, Transform of dimensioned and free sketch geometry, copy-paste of dimensioned geometry): after each ✓ of each take, per sketch: every entity's position in mm on the Top plane (lines [start, end], circles, arcs, splines' fit points; construction: true on construction geometry), the status, dimensions and constraint counts, and visible messages",
+ "recorded": "2026-11-30 11:33–13:49 UTC",
+ "takes": "tests/ui-parity/sk39-*.json (+ live/)",
+ "notes": [
+  "Positions are read after ✓; a read while the sketch is open returns the last committed state, so none is recorded. Held drags have shots only.",
+  "The first dimension in a sketch with none scales the whole sketch (batch 34).",
+  "The polygon count label is WebGL: the takes double-click it at (40.3,15), found from the probe's shot at this zoom. The account's polygon count (44) is read again by sk39-polygon-default-after, drawn last."
+ ],
+ "results": {
+  "sk39-paste-dimensioned-line": {
+   "about": "empty: a line (5,5)-(35,5) dimensioned 30, ✓; picked, Ctrl+C, the pointer at (20,30), Ctrl+V, Escape, ✓: does the copy keep the dimension",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ZhaowDgF9Bz4": {
+         "line": [
+          [
+           5.23,
+           5.09
+          ],
+          [
+           35.25,
+           5.09
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ZhaowDgF9Bz4": {
+         "line": [
+          [
+           5.24,
+           5.09
+          ],
+          [
+           35.24,
+           5.09
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ZhaowDgF9Bz4": {
+         "line": [
+          [
+           5.24,
+           5.09
+          ],
+          [
+           35.24,
+           5.09
+          ]
+         ]
+        },
+        "QW9yhcJ2J5dB": {
+         "line": [
+          [
+           5.24,
+           30.01
+          ],
+          [
+           35.24,
+           30.01
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=30 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-paste-free-rect": {
+   "about": "empty: a free rectangle (10,10)-(40,30), ✓; its four sides picked, Ctrl+C, the pointer at (25,50), Ctrl+V, Escape, ✓: the copy and its constraints",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           10.19,
+           30.15
+          ],
+          [
+           40.2,
+           30.15
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           10.19,
+           30.15
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           40.2,
+           10.05
+          ],
+          [
+           40.2,
+           30.15
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 4,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           9.91,
+           40.2
+          ],
+          [
+           39.93,
+           40.2
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           9.91,
+           60.3
+          ],
+          [
+           39.93,
+           60.3
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           9.91,
+           40.2
+          ],
+          [
+           9.91,
+           60.3
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           39.93,
+           40.2
+          ],
+          [
+           39.93,
+           60.3
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 8,
+        "HORIZONTAL": 2,
+        "PARALLEL": 4,
+        "PERPENDICULAR": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-paste-then-edit-original": {
+   "about": "empty: a line (5,5)-(35,5) dimensioned 30, ✓; copied and pasted at (20,30), ✓; the original dimension edited to 40, ✓: does the copy follow",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "Co3m2MOYr3KM": {
+         "line": [
+          [
+           5.23,
+           5.09
+          ],
+          [
+           35.25,
+           5.09
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "Co3m2MOYr3KM": {
+         "line": [
+          [
+           5.24,
+           5.09
+          ],
+          [
+           35.24,
+           5.09
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "Co3m2MOYr3KM": {
+         "line": [
+          [
+           5.24,
+           5.09
+          ],
+          [
+           35.24,
+           5.09
+          ]
+         ]
+        },
+        "COHSZtf2mk96": {
+         "line": [
+          [
+           5.24,
+           30.01
+          ],
+          [
+           35.24,
+           30.01
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=30 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 2
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "Co3m2MOYr3KM": {
+         "line": [
+          [
+           -4.76,
+           5.09
+          ],
+          [
+           35.24,
+           5.09
+          ]
+         ]
+        },
+        "COHSZtf2mk96": {
+         "line": [
+          [
+           5.24,
+           30.01
+          ],
+          [
+           35.24,
+           30.01
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=40 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-polygon-count-label-6": {
+   "about": "empty: an Inscribed polygon centre (20,15), edge midpoint (30,15) (the account count, 44), ✓; reopened, its \"44x\" label double-clicked at (40.3,15), 6, Enter, ✓: a hexagon on the same circle?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "cCircle": {
+         "circle": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "radius": 9.91
+         },
+         "construction": true
+        },
+        "seed": {
+         "line": [
+          [
+           30.01,
+           14.3
+          ],
+          [
+           30.01,
+           15.72
+          ]
+         ]
+        },
+        "pattern.0.1.0": {
+         "line": [
+          [
+           30.01,
+           15.72
+          ],
+          [
+           29.81,
+           17.12
+          ]
+         ]
+        },
+        "pattern.0.2.0": {
+         "line": [
+          [
+           29.81,
+           17.12
+          ],
+          [
+           29.41,
+           18.48
+          ]
+         ]
+        },
+        "pattern.0.3.0": {
+         "line": [
+          [
+           29.41,
+           18.48
+          ],
+          [
+           28.82,
+           19.77
+          ]
+         ]
+        },
+        "pattern.0.4.0": {
+         "line": [
+          [
+           28.82,
+           19.77
+          ],
+          [
+           28.06,
+           20.96
+          ]
+         ]
+        },
+        "pattern.0.5.0": {
+         "line": [
+          [
+           28.06,
+           20.96
+          ],
+          [
+           27.13,
+           22.03
+          ]
+         ]
+        },
+        "pattern.0.6.0": {
+         "line": [
+          [
+           27.13,
+           22.03
+          ],
+          [
+           26.06,
+           22.96
+          ]
+         ]
+        },
+        "pattern.0.7.0": {
+         "line": [
+          [
+           26.06,
+           22.96
+          ],
+          [
+           24.86,
+           23.73
+          ]
+         ]
+        },
+        "pattern.0.8.0": {
+         "line": [
+          [
+           24.86,
+           23.73
+          ],
+          [
+           23.57,
+           24.32
+          ]
+         ]
+        },
+        "pattern.0.9.0": {
+         "line": [
+          [
+           23.57,
+           24.32
+          ],
+          [
+           22.21,
+           24.72
+          ]
+         ]
+        },
+        "pattern.0.10.0": {
+         "line": [
+          [
+           22.21,
+           24.72
+          ],
+          [
+           20.81,
+           24.92
+          ]
+         ]
+        },
+        "pattern.0.11.0": {
+         "line": [
+          [
+           20.81,
+           24.92
+          ],
+          [
+           19.39,
+           24.92
+          ]
+         ]
+        },
+        "pattern.0.12.0": {
+         "line": [
+          [
+           19.39,
+           24.92
+          ],
+          [
+           17.99,
+           24.72
+          ]
+         ]
+        },
+        "pattern.0.13.0": {
+         "line": [
+          [
+           17.99,
+           24.72
+          ],
+          [
+           16.63,
+           24.32
+          ]
+         ]
+        },
+        "pattern.0.14.0": {
+         "line": [
+          [
+           16.63,
+           24.32
+          ],
+          [
+           15.34,
+           23.73
+          ]
+         ]
+        },
+        "pattern.0.15.0": {
+         "line": [
+          [
+           15.34,
+           23.73
+          ],
+          [
+           14.15,
+           22.96
+          ]
+         ]
+        },
+        "pattern.0.16.0": {
+         "line": [
+          [
+           14.15,
+           22.96
+          ],
+          [
+           13.07,
+           22.03
+          ]
+         ]
+        },
+        "pattern.0.17.0": {
+         "line": [
+          [
+           13.07,
+           22.03
+          ],
+          [
+           12.15,
+           20.96
+          ]
+         ]
+        },
+        "pattern.0.18.0": {
+         "line": [
+          [
+           12.15,
+           20.96
+          ],
+          [
+           11.38,
+           19.77
+          ]
+         ]
+        },
+        "pattern.0.19.0": {
+         "line": [
+          [
+           11.38,
+           19.77
+          ],
+          [
+           10.79,
+           18.48
+          ]
+         ]
+        },
+        "pattern.0.20.0": {
+         "line": [
+          [
+           10.79,
+           18.48
+          ],
+          [
+           10.39,
+           17.12
+          ]
+         ]
+        },
+        "pattern.0.21.0": {
+         "line": [
+          [
+           10.39,
+           17.12
+          ],
+          [
+           10.19,
+           15.72
+          ]
+         ]
+        },
+        "pattern.0.22.0": {
+         "line": [
+          [
+           10.19,
+           15.72
+          ],
+          [
+           10.19,
+           14.3
+          ]
+         ]
+        },
+        "pattern.0.23.0": {
+         "line": [
+          [
+           10.19,
+           14.3
+          ],
+          [
+           10.39,
+           12.89
+          ]
+         ]
+        },
+        "pattern.0.24.0": {
+         "line": [
+          [
+           10.39,
+           12.89
+          ],
+          [
+           10.79,
+           11.53
+          ]
+         ]
+        },
+        "pattern.0.25.0": {
+         "line": [
+          [
+           10.79,
+           11.53
+          ],
+          [
+           11.38,
+           10.24
+          ]
+         ]
+        },
+        "pattern.0.26.0": {
+         "line": [
+          [
+           11.38,
+           10.24
+          ],
+          [
+           12.15,
+           9.05
+          ]
+         ]
+        },
+        "pattern.0.27.0": {
+         "line": [
+          [
+           12.15,
+           9.05
+          ],
+          [
+           13.07,
+           7.98
+          ]
+         ]
+        },
+        "pattern.0.28.0": {
+         "line": [
+          [
+           13.07,
+           7.98
+          ],
+          [
+           14.15,
+           7.05
+          ]
+         ]
+        },
+        "pattern.0.29.0": {
+         "line": [
+          [
+           14.15,
+           7.05
+          ],
+          [
+           15.34,
+           6.28
+          ]
+         ]
+        },
+        "pattern.0.30.0": {
+         "line": [
+          [
+           15.34,
+           6.28
+          ],
+          [
+           16.63,
+           5.7
+          ]
+         ]
+        },
+        "pattern.0.31.0": {
+         "line": [
+          [
+           16.63,
+           5.7
+          ],
+          [
+           17.99,
+           5.3
+          ]
+         ]
+        },
+        "pattern.0.32.0": {
+         "line": [
+          [
+           17.99,
+           5.3
+          ],
+          [
+           19.39,
+           5.09
+          ]
+         ]
+        },
+        "pattern.0.33.0": {
+         "line": [
+          [
+           19.39,
+           5.09
+          ],
+          [
+           20.81,
+           5.09
+          ]
+         ]
+        },
+        "pattern.0.34.0": {
+         "line": [
+          [
+           20.81,
+           5.09
+          ],
+          [
+           22.21,
+           5.3
+          ]
+         ]
+        },
+        "pattern.0.35.0": {
+         "line": [
+          [
+           22.21,
+           5.3
+          ],
+          [
+           23.57,
+           5.7
+          ]
+         ]
+        },
+        "pattern.0.36.0": {
+         "line": [
+          [
+           23.57,
+           5.7
+          ],
+          [
+           24.86,
+           6.28
+          ]
+         ]
+        },
+        "pattern.0.37.0": {
+         "line": [
+          [
+           24.86,
+           6.28
+          ],
+          [
+           26.06,
+           7.05
+          ]
+         ]
+        },
+        "pattern.0.38.0": {
+         "line": [
+          [
+           26.06,
+           7.05
+          ],
+          [
+           27.13,
+           7.98
+          ]
+         ]
+        },
+        "pattern.0.39.0": {
+         "line": [
+          [
+           27.13,
+           7.98
+          ],
+          [
+           28.06,
+           9.05
+          ]
+         ]
+        },
+        "pattern.0.40.0": {
+         "line": [
+          [
+           28.06,
+           9.05
+          ],
+          [
+           28.82,
+           10.24
+          ]
+         ]
+        },
+        "pattern.0.41.0": {
+         "line": [
+          [
+           28.82,
+           10.24
+          ],
+          [
+           29.41,
+           11.53
+          ]
+         ]
+        },
+        "pattern.0.42.0": {
+         "line": [
+          [
+           29.41,
+           11.53
+          ],
+          [
+           29.81,
+           12.89
+          ]
+         ]
+        },
+        "pattern.0.43.0": {
+         "line": [
+          [
+           29.81,
+           12.89
+          ],
+          [
+           30.01,
+           14.3
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "MIDPOINT": 1,
+        "TANGENT": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "cCircle": {
+         "circle": {
+          "center": [
+           20.23,
+           15.01
+          ],
+          "radius": 8.61
+         },
+         "construction": true
+        },
+        "seed": {
+         "line": [
+          [
+           28.84,
+           10.04
+          ],
+          [
+           28.84,
+           19.98
+          ]
+         ]
+        },
+        "pattern.0.1.0": {
+         "line": [
+          [
+           28.84,
+           19.98
+          ],
+          [
+           20.23,
+           24.95
+          ]
+         ]
+        },
+        "pattern.0.2.0": {
+         "line": [
+          [
+           20.23,
+           24.95
+          ],
+          [
+           11.63,
+           19.98
+          ]
+         ]
+        },
+        "pattern.0.3.0": {
+         "line": [
+          [
+           11.63,
+           19.98
+          ],
+          [
+           11.63,
+           10.04
+          ]
+         ]
+        },
+        "pattern.0.4.0": {
+         "line": [
+          [
+           11.63,
+           10.04
+          ],
+          [
+           20.23,
+           5.07
+          ]
+         ]
+        },
+        "pattern.0.5.0": {
+         "line": [
+          [
+           20.23,
+           5.07
+          ],
+          [
+           28.84,
+           10.04
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "MIDPOINT": 1,
+        "TANGENT": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-polygon-count-then-centre-drag": {
+   "about": "empty: an Inscribed polygon (44), ✓; its count set to 8 on the label, ✓; the centre dragged (20.1,15.01)->(30,25), ✓",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "cCircle": {
+         "circle": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "radius": 9.91
+         },
+         "construction": true
+        },
+        "seed": {
+         "line": [
+          [
+           30.01,
+           14.3
+          ],
+          [
+           30.01,
+           15.72
+          ]
+         ]
+        },
+        "pattern.0.1.0": {
+         "line": [
+          [
+           30.01,
+           15.72
+          ],
+          [
+           29.81,
+           17.12
+          ]
+         ]
+        },
+        "pattern.0.2.0": {
+         "line": [
+          [
+           29.81,
+           17.12
+          ],
+          [
+           29.41,
+           18.48
+          ]
+         ]
+        },
+        "pattern.0.3.0": {
+         "line": [
+          [
+           29.41,
+           18.48
+          ],
+          [
+           28.82,
+           19.77
+          ]
+         ]
+        },
+        "pattern.0.4.0": {
+         "line": [
+          [
+           28.82,
+           19.77
+          ],
+          [
+           28.06,
+           20.96
+          ]
+         ]
+        },
+        "pattern.0.5.0": {
+         "line": [
+          [
+           28.06,
+           20.96
+          ],
+          [
+           27.13,
+           22.03
+          ]
+         ]
+        },
+        "pattern.0.6.0": {
+         "line": [
+          [
+           27.13,
+           22.03
+          ],
+          [
+           26.06,
+           22.96
+          ]
+         ]
+        },
+        "pattern.0.7.0": {
+         "line": [
+          [
+           26.06,
+           22.96
+          ],
+          [
+           24.86,
+           23.73
+          ]
+         ]
+        },
+        "pattern.0.8.0": {
+         "line": [
+          [
+           24.86,
+           23.73
+          ],
+          [
+           23.57,
+           24.32
+          ]
+         ]
+        },
+        "pattern.0.9.0": {
+         "line": [
+          [
+           23.57,
+           24.32
+          ],
+          [
+           22.21,
+           24.72
+          ]
+         ]
+        },
+        "pattern.0.10.0": {
+         "line": [
+          [
+           22.21,
+           24.72
+          ],
+          [
+           20.81,
+           24.92
+          ]
+         ]
+        },
+        "pattern.0.11.0": {
+         "line": [
+          [
+           20.81,
+           24.92
+          ],
+          [
+           19.39,
+           24.92
+          ]
+         ]
+        },
+        "pattern.0.12.0": {
+         "line": [
+          [
+           19.39,
+           24.92
+          ],
+          [
+           17.99,
+           24.72
+          ]
+         ]
+        },
+        "pattern.0.13.0": {
+         "line": [
+          [
+           17.99,
+           24.72
+          ],
+          [
+           16.63,
+           24.32
+          ]
+         ]
+        },
+        "pattern.0.14.0": {
+         "line": [
+          [
+           16.63,
+           24.32
+          ],
+          [
+           15.34,
+           23.73
+          ]
+         ]
+        },
+        "pattern.0.15.0": {
+         "line": [
+          [
+           15.34,
+           23.73
+          ],
+          [
+           14.15,
+           22.96
+          ]
+         ]
+        },
+        "pattern.0.16.0": {
+         "line": [
+          [
+           14.15,
+           22.96
+          ],
+          [
+           13.07,
+           22.03
+          ]
+         ]
+        },
+        "pattern.0.17.0": {
+         "line": [
+          [
+           13.07,
+           22.03
+          ],
+          [
+           12.15,
+           20.96
+          ]
+         ]
+        },
+        "pattern.0.18.0": {
+         "line": [
+          [
+           12.15,
+           20.96
+          ],
+          [
+           11.38,
+           19.77
+          ]
+         ]
+        },
+        "pattern.0.19.0": {
+         "line": [
+          [
+           11.38,
+           19.77
+          ],
+          [
+           10.79,
+           18.48
+          ]
+         ]
+        },
+        "pattern.0.20.0": {
+         "line": [
+          [
+           10.79,
+           18.48
+          ],
+          [
+           10.39,
+           17.12
+          ]
+         ]
+        },
+        "pattern.0.21.0": {
+         "line": [
+          [
+           10.39,
+           17.12
+          ],
+          [
+           10.19,
+           15.72
+          ]
+         ]
+        },
+        "pattern.0.22.0": {
+         "line": [
+          [
+           10.19,
+           15.72
+          ],
+          [
+           10.19,
+           14.3
+          ]
+         ]
+        },
+        "pattern.0.23.0": {
+         "line": [
+          [
+           10.19,
+           14.3
+          ],
+          [
+           10.39,
+           12.89
+          ]
+         ]
+        },
+        "pattern.0.24.0": {
+         "line": [
+          [
+           10.39,
+           12.89
+          ],
+          [
+           10.79,
+           11.53
+          ]
+         ]
+        },
+        "pattern.0.25.0": {
+         "line": [
+          [
+           10.79,
+           11.53
+          ],
+          [
+           11.38,
+           10.24
+          ]
+         ]
+        },
+        "pattern.0.26.0": {
+         "line": [
+          [
+           11.38,
+           10.24
+          ],
+          [
+           12.15,
+           9.05
+          ]
+         ]
+        },
+        "pattern.0.27.0": {
+         "line": [
+          [
+           12.15,
+           9.05
+          ],
+          [
+           13.07,
+           7.98
+          ]
+         ]
+        },
+        "pattern.0.28.0": {
+         "line": [
+          [
+           13.07,
+           7.98
+          ],
+          [
+           14.15,
+           7.05
+          ]
+         ]
+        },
+        "pattern.0.29.0": {
+         "line": [
+          [
+           14.15,
+           7.05
+          ],
+          [
+           15.34,
+           6.28
+          ]
+         ]
+        },
+        "pattern.0.30.0": {
+         "line": [
+          [
+           15.34,
+           6.28
+          ],
+          [
+           16.63,
+           5.7
+          ]
+         ]
+        },
+        "pattern.0.31.0": {
+         "line": [
+          [
+           16.63,
+           5.7
+          ],
+          [
+           17.99,
+           5.3
+          ]
+         ]
+        },
+        "pattern.0.32.0": {
+         "line": [
+          [
+           17.99,
+           5.3
+          ],
+          [
+           19.39,
+           5.09
+          ]
+         ]
+        },
+        "pattern.0.33.0": {
+         "line": [
+          [
+           19.39,
+           5.09
+          ],
+          [
+           20.81,
+           5.09
+          ]
+         ]
+        },
+        "pattern.0.34.0": {
+         "line": [
+          [
+           20.81,
+           5.09
+          ],
+          [
+           22.21,
+           5.3
+          ]
+         ]
+        },
+        "pattern.0.35.0": {
+         "line": [
+          [
+           22.21,
+           5.3
+          ],
+          [
+           23.57,
+           5.7
+          ]
+         ]
+        },
+        "pattern.0.36.0": {
+         "line": [
+          [
+           23.57,
+           5.7
+          ],
+          [
+           24.86,
+           6.28
+          ]
+         ]
+        },
+        "pattern.0.37.0": {
+         "line": [
+          [
+           24.86,
+           6.28
+          ],
+          [
+           26.06,
+           7.05
+          ]
+         ]
+        },
+        "pattern.0.38.0": {
+         "line": [
+          [
+           26.06,
+           7.05
+          ],
+          [
+           27.13,
+           7.98
+          ]
+         ]
+        },
+        "pattern.0.39.0": {
+         "line": [
+          [
+           27.13,
+           7.98
+          ],
+          [
+           28.06,
+           9.05
+          ]
+         ]
+        },
+        "pattern.0.40.0": {
+         "line": [
+          [
+           28.06,
+           9.05
+          ],
+          [
+           28.82,
+           10.24
+          ]
+         ]
+        },
+        "pattern.0.41.0": {
+         "line": [
+          [
+           28.82,
+           10.24
+          ],
+          [
+           29.41,
+           11.53
+          ]
+         ]
+        },
+        "pattern.0.42.0": {
+         "line": [
+          [
+           29.41,
+           11.53
+          ],
+          [
+           29.81,
+           12.89
+          ]
+         ]
+        },
+        "pattern.0.43.0": {
+         "line": [
+          [
+           29.81,
+           12.89
+          ],
+          [
+           30.01,
+           14.3
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "MIDPOINT": 1,
+        "TANGENT": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "cCircle": {
+         "circle": {
+          "center": [
+           20.14,
+           15.01
+          ],
+          "radius": 9.18
+         },
+         "construction": true
+        },
+        "seed": {
+         "line": [
+          [
+           29.32,
+           11.2
+          ],
+          [
+           29.32,
+           18.81
+          ]
+         ]
+        },
+        "pattern.0.1.0": {
+         "line": [
+          [
+           29.32,
+           18.81
+          ],
+          [
+           23.94,
+           24.19
+          ]
+         ]
+        },
+        "pattern.0.2.0": {
+         "line": [
+          [
+           23.94,
+           24.19
+          ],
+          [
+           16.34,
+           24.19
+          ]
+         ]
+        },
+        "pattern.0.3.0": {
+         "line": [
+          [
+           16.34,
+           24.19
+          ],
+          [
+           10.96,
+           18.81
+          ]
+         ]
+        },
+        "pattern.0.4.0": {
+         "line": [
+          [
+           10.96,
+           18.81
+          ],
+          [
+           10.96,
+           11.2
+          ]
+         ]
+        },
+        "pattern.0.5.0": {
+         "line": [
+          [
+           10.96,
+           11.2
+          ],
+          [
+           16.34,
+           5.83
+          ]
+         ]
+        },
+        "pattern.0.6.0": {
+         "line": [
+          [
+           16.34,
+           5.83
+          ],
+          [
+           23.94,
+           5.83
+          ]
+         ]
+        },
+        "pattern.0.7.0": {
+         "line": [
+          [
+           23.94,
+           5.83
+          ],
+          [
+           29.32,
+           11.2
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "MIDPOINT": 1,
+        "TANGENT": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dragged",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "cCircle": {
+         "circle": {
+          "center": [
+           30.05,
+           25.06
+          ],
+          "radius": 5.7
+         },
+         "construction": true
+        },
+        "seed": {
+         "line": [
+          [
+           35.75,
+           22.7
+          ],
+          [
+           35.75,
+           27.42
+          ]
+         ]
+        },
+        "pattern.0.1.0": {
+         "line": [
+          [
+           35.75,
+           27.42
+          ],
+          [
+           32.41,
+           30.76
+          ]
+         ]
+        },
+        "pattern.0.2.0": {
+         "line": [
+          [
+           32.41,
+           30.76
+          ],
+          [
+           27.69,
+           30.76
+          ]
+         ]
+        },
+        "pattern.0.3.0": {
+         "line": [
+          [
+           27.69,
+           30.76
+          ],
+          [
+           24.35,
+           27.42
+          ]
+         ]
+        },
+        "pattern.0.4.0": {
+         "line": [
+          [
+           24.35,
+           27.42
+          ],
+          [
+           24.35,
+           22.7
+          ]
+         ]
+        },
+        "pattern.0.5.0": {
+         "line": [
+          [
+           24.35,
+           22.7
+          ],
+          [
+           27.69,
+           19.36
+          ]
+         ]
+        },
+        "pattern.0.6.0": {
+         "line": [
+          [
+           27.69,
+           19.36
+          ],
+          [
+           32.41,
+           19.36
+          ]
+         ]
+        },
+        "pattern.0.7.0": {
+         "line": [
+          [
+           32.41,
+           19.36
+          ],
+          [
+           35.75,
+           22.7
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "MIDPOINT": 1,
+        "TANGENT": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-polygon-count-then-side-dim": {
+   "about": "empty: an Inscribed polygon (44), ✓; its count set to 6 on the label, ✓; the right side (x 28.84 after the count) picked and placed at (36,12) for 12 mm (the message?), then the construction circle (its top, (20.23,23.62)) dimensioned 20 mm, ✓: what scales",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "cCircle": {
+         "circle": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "radius": 9.91
+         },
+         "construction": true
+        },
+        "seed": {
+         "line": [
+          [
+           30.01,
+           14.3
+          ],
+          [
+           30.01,
+           15.72
+          ]
+         ]
+        },
+        "pattern.0.1.0": {
+         "line": [
+          [
+           30.01,
+           15.72
+          ],
+          [
+           29.81,
+           17.12
+          ]
+         ]
+        },
+        "pattern.0.2.0": {
+         "line": [
+          [
+           29.81,
+           17.12
+          ],
+          [
+           29.41,
+           18.48
+          ]
+         ]
+        },
+        "pattern.0.3.0": {
+         "line": [
+          [
+           29.41,
+           18.48
+          ],
+          [
+           28.82,
+           19.77
+          ]
+         ]
+        },
+        "pattern.0.4.0": {
+         "line": [
+          [
+           28.82,
+           19.77
+          ],
+          [
+           28.06,
+           20.96
+          ]
+         ]
+        },
+        "pattern.0.5.0": {
+         "line": [
+          [
+           28.06,
+           20.96
+          ],
+          [
+           27.13,
+           22.03
+          ]
+         ]
+        },
+        "pattern.0.6.0": {
+         "line": [
+          [
+           27.13,
+           22.03
+          ],
+          [
+           26.06,
+           22.96
+          ]
+         ]
+        },
+        "pattern.0.7.0": {
+         "line": [
+          [
+           26.06,
+           22.96
+          ],
+          [
+           24.86,
+           23.73
+          ]
+         ]
+        },
+        "pattern.0.8.0": {
+         "line": [
+          [
+           24.86,
+           23.73
+          ],
+          [
+           23.57,
+           24.32
+          ]
+         ]
+        },
+        "pattern.0.9.0": {
+         "line": [
+          [
+           23.57,
+           24.32
+          ],
+          [
+           22.21,
+           24.72
+          ]
+         ]
+        },
+        "pattern.0.10.0": {
+         "line": [
+          [
+           22.21,
+           24.72
+          ],
+          [
+           20.81,
+           24.92
+          ]
+         ]
+        },
+        "pattern.0.11.0": {
+         "line": [
+          [
+           20.81,
+           24.92
+          ],
+          [
+           19.39,
+           24.92
+          ]
+         ]
+        },
+        "pattern.0.12.0": {
+         "line": [
+          [
+           19.39,
+           24.92
+          ],
+          [
+           17.99,
+           24.72
+          ]
+         ]
+        },
+        "pattern.0.13.0": {
+         "line": [
+          [
+           17.99,
+           24.72
+          ],
+          [
+           16.63,
+           24.32
+          ]
+         ]
+        },
+        "pattern.0.14.0": {
+         "line": [
+          [
+           16.63,
+           24.32
+          ],
+          [
+           15.34,
+           23.73
+          ]
+         ]
+        },
+        "pattern.0.15.0": {
+         "line": [
+          [
+           15.34,
+           23.73
+          ],
+          [
+           14.15,
+           22.96
+          ]
+         ]
+        },
+        "pattern.0.16.0": {
+         "line": [
+          [
+           14.15,
+           22.96
+          ],
+          [
+           13.07,
+           22.03
+          ]
+         ]
+        },
+        "pattern.0.17.0": {
+         "line": [
+          [
+           13.07,
+           22.03
+          ],
+          [
+           12.15,
+           20.96
+          ]
+         ]
+        },
+        "pattern.0.18.0": {
+         "line": [
+          [
+           12.15,
+           20.96
+          ],
+          [
+           11.38,
+           19.77
+          ]
+         ]
+        },
+        "pattern.0.19.0": {
+         "line": [
+          [
+           11.38,
+           19.77
+          ],
+          [
+           10.79,
+           18.48
+          ]
+         ]
+        },
+        "pattern.0.20.0": {
+         "line": [
+          [
+           10.79,
+           18.48
+          ],
+          [
+           10.39,
+           17.12
+          ]
+         ]
+        },
+        "pattern.0.21.0": {
+         "line": [
+          [
+           10.39,
+           17.12
+          ],
+          [
+           10.19,
+           15.72
+          ]
+         ]
+        },
+        "pattern.0.22.0": {
+         "line": [
+          [
+           10.19,
+           15.72
+          ],
+          [
+           10.19,
+           14.3
+          ]
+         ]
+        },
+        "pattern.0.23.0": {
+         "line": [
+          [
+           10.19,
+           14.3
+          ],
+          [
+           10.39,
+           12.89
+          ]
+         ]
+        },
+        "pattern.0.24.0": {
+         "line": [
+          [
+           10.39,
+           12.89
+          ],
+          [
+           10.79,
+           11.53
+          ]
+         ]
+        },
+        "pattern.0.25.0": {
+         "line": [
+          [
+           10.79,
+           11.53
+          ],
+          [
+           11.38,
+           10.24
+          ]
+         ]
+        },
+        "pattern.0.26.0": {
+         "line": [
+          [
+           11.38,
+           10.24
+          ],
+          [
+           12.15,
+           9.05
+          ]
+         ]
+        },
+        "pattern.0.27.0": {
+         "line": [
+          [
+           12.15,
+           9.05
+          ],
+          [
+           13.07,
+           7.98
+          ]
+         ]
+        },
+        "pattern.0.28.0": {
+         "line": [
+          [
+           13.07,
+           7.98
+          ],
+          [
+           14.15,
+           7.05
+          ]
+         ]
+        },
+        "pattern.0.29.0": {
+         "line": [
+          [
+           14.15,
+           7.05
+          ],
+          [
+           15.34,
+           6.28
+          ]
+         ]
+        },
+        "pattern.0.30.0": {
+         "line": [
+          [
+           15.34,
+           6.28
+          ],
+          [
+           16.63,
+           5.7
+          ]
+         ]
+        },
+        "pattern.0.31.0": {
+         "line": [
+          [
+           16.63,
+           5.7
+          ],
+          [
+           17.99,
+           5.3
+          ]
+         ]
+        },
+        "pattern.0.32.0": {
+         "line": [
+          [
+           17.99,
+           5.3
+          ],
+          [
+           19.39,
+           5.09
+          ]
+         ]
+        },
+        "pattern.0.33.0": {
+         "line": [
+          [
+           19.39,
+           5.09
+          ],
+          [
+           20.81,
+           5.09
+          ]
+         ]
+        },
+        "pattern.0.34.0": {
+         "line": [
+          [
+           20.81,
+           5.09
+          ],
+          [
+           22.21,
+           5.3
+          ]
+         ]
+        },
+        "pattern.0.35.0": {
+         "line": [
+          [
+           22.21,
+           5.3
+          ],
+          [
+           23.57,
+           5.7
+          ]
+         ]
+        },
+        "pattern.0.36.0": {
+         "line": [
+          [
+           23.57,
+           5.7
+          ],
+          [
+           24.86,
+           6.28
+          ]
+         ]
+        },
+        "pattern.0.37.0": {
+         "line": [
+          [
+           24.86,
+           6.28
+          ],
+          [
+           26.06,
+           7.05
+          ]
+         ]
+        },
+        "pattern.0.38.0": {
+         "line": [
+          [
+           26.06,
+           7.05
+          ],
+          [
+           27.13,
+           7.98
+          ]
+         ]
+        },
+        "pattern.0.39.0": {
+         "line": [
+          [
+           27.13,
+           7.98
+          ],
+          [
+           28.06,
+           9.05
+          ]
+         ]
+        },
+        "pattern.0.40.0": {
+         "line": [
+          [
+           28.06,
+           9.05
+          ],
+          [
+           28.82,
+           10.24
+          ]
+         ]
+        },
+        "pattern.0.41.0": {
+         "line": [
+          [
+           28.82,
+           10.24
+          ],
+          [
+           29.41,
+           11.53
+          ]
+         ]
+        },
+        "pattern.0.42.0": {
+         "line": [
+          [
+           29.41,
+           11.53
+          ],
+          [
+           29.81,
+           12.89
+          ]
+         ]
+        },
+        "pattern.0.43.0": {
+         "line": [
+          [
+           29.81,
+           12.89
+          ],
+          [
+           30.01,
+           14.3
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "MIDPOINT": 1,
+        "TANGENT": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "cCircle": {
+         "circle": {
+          "center": [
+           20.23,
+           15.01
+          ],
+          "radius": 8.61
+         },
+         "construction": true
+        },
+        "seed": {
+         "line": [
+          [
+           28.84,
+           10.04
+          ],
+          [
+           28.84,
+           19.98
+          ]
+         ]
+        },
+        "pattern.0.1.0": {
+         "line": [
+          [
+           28.84,
+           19.98
+          ],
+          [
+           20.23,
+           24.95
+          ]
+         ]
+        },
+        "pattern.0.2.0": {
+         "line": [
+          [
+           20.23,
+           24.95
+          ],
+          [
+           11.63,
+           19.98
+          ]
+         ]
+        },
+        "pattern.0.3.0": {
+         "line": [
+          [
+           11.63,
+           19.98
+          ],
+          [
+           11.63,
+           10.04
+          ]
+         ]
+        },
+        "pattern.0.4.0": {
+         "line": [
+          [
+           11.63,
+           10.04
+          ],
+          [
+           20.23,
+           5.07
+          ]
+         ]
+        },
+        "pattern.0.5.0": {
+         "line": [
+          [
+           20.23,
+           5.07
+          ],
+          [
+           28.84,
+           10.04
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "MIDPOINT": 1,
+        "TANGENT": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dim",
+     "sketchOpen": true,
+     "msgs": [
+      "A dimension cannot be created between these items.",
+      "A dimension cannot be created between these items."
+     ]
+    },
+    {
+     "at": "circle-dim",
+     "sketchOpen": true,
+     "msgs": [
+      "A dimension cannot be created between these items.",
+      "A dimension cannot be created between these items."
+     ]
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "cCircle": {
+         "circle": {
+          "center": [
+           20.23,
+           15.01
+          ],
+          "radius": 8.61
+         },
+         "construction": true
+        },
+        "seed": {
+         "line": [
+          [
+           28.84,
+           10.04
+          ],
+          [
+           28.84,
+           19.98
+          ]
+         ]
+        },
+        "pattern.0.1.0": {
+         "line": [
+          [
+           28.84,
+           19.98
+          ],
+          [
+           20.23,
+           24.95
+          ]
+         ]
+        },
+        "pattern.0.2.0": {
+         "line": [
+          [
+           20.23,
+           24.95
+          ],
+          [
+           11.63,
+           19.98
+          ]
+         ]
+        },
+        "pattern.0.3.0": {
+         "line": [
+          [
+           11.63,
+           19.98
+          ],
+          [
+           11.63,
+           10.04
+          ]
+         ]
+        },
+        "pattern.0.4.0": {
+         "line": [
+          [
+           11.63,
+           10.04
+          ],
+          [
+           20.23,
+           5.07
+          ]
+         ]
+        },
+        "pattern.0.5.0": {
+         "line": [
+          [
+           20.23,
+           5.07
+          ],
+          [
+           28.84,
+           10.04
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "MIDPOINT": 1,
+        "TANGENT": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-polygon-default-after": {
+   "about": "empty: an Inscribed polygon drawn after the batch, ✓: the account count still 44?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "cCircle": {
+         "circle": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "radius": 9.91
+         },
+         "construction": true
+        },
+        "seed": {
+         "line": [
+          [
+           30.01,
+           14.3
+          ],
+          [
+           30.01,
+           15.72
+          ]
+         ]
+        },
+        "pattern.0.1.0": {
+         "line": [
+          [
+           30.01,
+           15.72
+          ],
+          [
+           29.81,
+           17.12
+          ]
+         ]
+        },
+        "pattern.0.2.0": {
+         "line": [
+          [
+           29.81,
+           17.12
+          ],
+          [
+           29.41,
+           18.48
+          ]
+         ]
+        },
+        "pattern.0.3.0": {
+         "line": [
+          [
+           29.41,
+           18.48
+          ],
+          [
+           28.82,
+           19.77
+          ]
+         ]
+        },
+        "pattern.0.4.0": {
+         "line": [
+          [
+           28.82,
+           19.77
+          ],
+          [
+           28.06,
+           20.96
+          ]
+         ]
+        },
+        "pattern.0.5.0": {
+         "line": [
+          [
+           28.06,
+           20.96
+          ],
+          [
+           27.13,
+           22.03
+          ]
+         ]
+        },
+        "pattern.0.6.0": {
+         "line": [
+          [
+           27.13,
+           22.03
+          ],
+          [
+           26.06,
+           22.96
+          ]
+         ]
+        },
+        "pattern.0.7.0": {
+         "line": [
+          [
+           26.06,
+           22.96
+          ],
+          [
+           24.86,
+           23.73
+          ]
+         ]
+        },
+        "pattern.0.8.0": {
+         "line": [
+          [
+           24.86,
+           23.73
+          ],
+          [
+           23.57,
+           24.32
+          ]
+         ]
+        },
+        "pattern.0.9.0": {
+         "line": [
+          [
+           23.57,
+           24.32
+          ],
+          [
+           22.21,
+           24.72
+          ]
+         ]
+        },
+        "pattern.0.10.0": {
+         "line": [
+          [
+           22.21,
+           24.72
+          ],
+          [
+           20.81,
+           24.92
+          ]
+         ]
+        },
+        "pattern.0.11.0": {
+         "line": [
+          [
+           20.81,
+           24.92
+          ],
+          [
+           19.39,
+           24.92
+          ]
+         ]
+        },
+        "pattern.0.12.0": {
+         "line": [
+          [
+           19.39,
+           24.92
+          ],
+          [
+           17.99,
+           24.72
+          ]
+         ]
+        },
+        "pattern.0.13.0": {
+         "line": [
+          [
+           17.99,
+           24.72
+          ],
+          [
+           16.63,
+           24.32
+          ]
+         ]
+        },
+        "pattern.0.14.0": {
+         "line": [
+          [
+           16.63,
+           24.32
+          ],
+          [
+           15.34,
+           23.73
+          ]
+         ]
+        },
+        "pattern.0.15.0": {
+         "line": [
+          [
+           15.34,
+           23.73
+          ],
+          [
+           14.15,
+           22.96
+          ]
+         ]
+        },
+        "pattern.0.16.0": {
+         "line": [
+          [
+           14.15,
+           22.96
+          ],
+          [
+           13.07,
+           22.03
+          ]
+         ]
+        },
+        "pattern.0.17.0": {
+         "line": [
+          [
+           13.07,
+           22.03
+          ],
+          [
+           12.15,
+           20.96
+          ]
+         ]
+        },
+        "pattern.0.18.0": {
+         "line": [
+          [
+           12.15,
+           20.96
+          ],
+          [
+           11.38,
+           19.77
+          ]
+         ]
+        },
+        "pattern.0.19.0": {
+         "line": [
+          [
+           11.38,
+           19.77
+          ],
+          [
+           10.79,
+           18.48
+          ]
+         ]
+        },
+        "pattern.0.20.0": {
+         "line": [
+          [
+           10.79,
+           18.48
+          ],
+          [
+           10.39,
+           17.12
+          ]
+         ]
+        },
+        "pattern.0.21.0": {
+         "line": [
+          [
+           10.39,
+           17.12
+          ],
+          [
+           10.19,
+           15.72
+          ]
+         ]
+        },
+        "pattern.0.22.0": {
+         "line": [
+          [
+           10.19,
+           15.72
+          ],
+          [
+           10.19,
+           14.3
+          ]
+         ]
+        },
+        "pattern.0.23.0": {
+         "line": [
+          [
+           10.19,
+           14.3
+          ],
+          [
+           10.39,
+           12.89
+          ]
+         ]
+        },
+        "pattern.0.24.0": {
+         "line": [
+          [
+           10.39,
+           12.89
+          ],
+          [
+           10.79,
+           11.53
+          ]
+         ]
+        },
+        "pattern.0.25.0": {
+         "line": [
+          [
+           10.79,
+           11.53
+          ],
+          [
+           11.38,
+           10.24
+          ]
+         ]
+        },
+        "pattern.0.26.0": {
+         "line": [
+          [
+           11.38,
+           10.24
+          ],
+          [
+           12.15,
+           9.05
+          ]
+         ]
+        },
+        "pattern.0.27.0": {
+         "line": [
+          [
+           12.15,
+           9.05
+          ],
+          [
+           13.07,
+           7.98
+          ]
+         ]
+        },
+        "pattern.0.28.0": {
+         "line": [
+          [
+           13.07,
+           7.98
+          ],
+          [
+           14.15,
+           7.05
+          ]
+         ]
+        },
+        "pattern.0.29.0": {
+         "line": [
+          [
+           14.15,
+           7.05
+          ],
+          [
+           15.34,
+           6.28
+          ]
+         ]
+        },
+        "pattern.0.30.0": {
+         "line": [
+          [
+           15.34,
+           6.28
+          ],
+          [
+           16.63,
+           5.7
+          ]
+         ]
+        },
+        "pattern.0.31.0": {
+         "line": [
+          [
+           16.63,
+           5.7
+          ],
+          [
+           17.99,
+           5.3
+          ]
+         ]
+        },
+        "pattern.0.32.0": {
+         "line": [
+          [
+           17.99,
+           5.3
+          ],
+          [
+           19.39,
+           5.09
+          ]
+         ]
+        },
+        "pattern.0.33.0": {
+         "line": [
+          [
+           19.39,
+           5.09
+          ],
+          [
+           20.81,
+           5.09
+          ]
+         ]
+        },
+        "pattern.0.34.0": {
+         "line": [
+          [
+           20.81,
+           5.09
+          ],
+          [
+           22.21,
+           5.3
+          ]
+         ]
+        },
+        "pattern.0.35.0": {
+         "line": [
+          [
+           22.21,
+           5.3
+          ],
+          [
+           23.57,
+           5.7
+          ]
+         ]
+        },
+        "pattern.0.36.0": {
+         "line": [
+          [
+           23.57,
+           5.7
+          ],
+          [
+           24.86,
+           6.28
+          ]
+         ]
+        },
+        "pattern.0.37.0": {
+         "line": [
+          [
+           24.86,
+           6.28
+          ],
+          [
+           26.06,
+           7.05
+          ]
+         ]
+        },
+        "pattern.0.38.0": {
+         "line": [
+          [
+           26.06,
+           7.05
+          ],
+          [
+           27.13,
+           7.98
+          ]
+         ]
+        },
+        "pattern.0.39.0": {
+         "line": [
+          [
+           27.13,
+           7.98
+          ],
+          [
+           28.06,
+           9.05
+          ]
+         ]
+        },
+        "pattern.0.40.0": {
+         "line": [
+          [
+           28.06,
+           9.05
+          ],
+          [
+           28.82,
+           10.24
+          ]
+         ]
+        },
+        "pattern.0.41.0": {
+         "line": [
+          [
+           28.82,
+           10.24
+          ],
+          [
+           29.41,
+           11.53
+          ]
+         ]
+        },
+        "pattern.0.42.0": {
+         "line": [
+          [
+           29.41,
+           11.53
+          ],
+          [
+           29.81,
+           12.89
+          ]
+         ]
+        },
+        "pattern.0.43.0": {
+         "line": [
+          [
+           29.81,
+           12.89
+          ],
+          [
+           30.01,
+           14.3
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "MIDPOINT": 1,
+        "TANGENT": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-spline-dim-then-drag": {
+   "about": "empty: the same Spline, ✓; the fit points (15,10) and (45,10) dimensioned 40 mm, ✓; the fit point at (40,0) after the scale dragged to (40,-10), ✓",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "w4jCxyAKCm7v": {
+         "spline": {
+          "fitPoints": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            15.15,
+            10.05
+           ],
+           [
+            30.01,
+            0.0
+           ],
+           [
+            45.16,
+            10.05
+           ]
+          ],
+          "from": "features"
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 3,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "w4jCxyAKCm7v": {
+         "spline": {
+          "fitPoints": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            20.18,
+            13.39
+           ],
+           [
+            40.0,
+            0.0
+           ],
+           [
+            60.18,
+            13.39
+           ]
+          ],
+          "from": "features"
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DISTANCE=40 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 3,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dragged",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "w4jCxyAKCm7v": {
+         "spline": {
+          "fitPoints": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            20.18,
+            13.39
+           ],
+           [
+            40.0,
+            0.0
+           ],
+           [
+            60.18,
+            13.39
+           ]
+          ],
+          "from": "features"
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DISTANCE=40 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 3,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-spline-end-drag": {
+   "about": "empty: the same Spline, ✓; its end (45,10) dragged to (50,20), ✓",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "startHandle": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           5.07,
+           5.6
+          ]
+         ],
+         "construction": true
+        },
+        "endHandle": {
+         "line": [
+          [
+           45.16,
+           10.05
+          ],
+          [
+           40.09,
+           4.46
+          ]
+         ],
+         "construction": true
+        },
+        "2dRKu5IupMfr": {
+         "spline": {
+          "fitPoints": [
+           [
+            0,
+            0
+           ],
+           [
+            15.15,
+            10.05
+           ],
+           [
+            30.01,
+            0
+           ],
+           [
+            45.16,
+            10.05
+           ]
+          ],
+          "startDerivative": [
+           0.04552052038862965,
+           0.05025457421564989
+          ],
+          "endDerivative": [
+           0.04552052257666073,
+           0.05025457370204805
+          ]
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 3,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dragged",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "startHandle": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           4.68,
+           5.17
+          ]
+         ],
+         "construction": true
+        },
+        "endHandle": {
+         "line": [
+          [
+           49.84,
+           20.03
+          ],
+          [
+           44.01,
+           13.59
+          ]
+         ],
+         "construction": true
+        },
+        "2dRKu5IupMfr": {
+         "spline": {
+          "fitPoints": [
+           [
+            0,
+            0
+           ],
+           [
+            15.15,
+            10.05
+           ],
+           [
+            30.01,
+            0
+           ],
+           [
+            49.84,
+            20.03
+           ]
+          ],
+          "startDerivative": [
+           0.04552052038862966,
+           0.05025457421564989
+          ],
+          "endDerivative": [
+           0.04552052257666073,
+           0.050254573702048055
+          ]
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 3,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-spline-fit-point-drag": {
+   "about": "empty: a Spline through (0,0), (15,10), (30,0), (45,10), ✓; the fit point (15,10) dragged to (15,20), ✓: what else moves",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "startHandle": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           5.07,
+           5.6
+          ]
+         ],
+         "construction": true
+        },
+        "endHandle": {
+         "line": [
+          [
+           45.16,
+           10.05
+          ],
+          [
+           40.09,
+           4.46
+          ]
+         ],
+         "construction": true
+        },
+        "5bXX7Tp1sEqi": {
+         "spline": {
+          "fitPoints": [
+           [
+            0,
+            0
+           ],
+           [
+            15.15,
+            10.05
+           ],
+           [
+            30.01,
+            0
+           ],
+           [
+            45.16,
+            10.05
+           ]
+          ],
+          "startDerivative": [
+           0.04552052038862965,
+           0.05025457421564989
+          ],
+          "endDerivative": [
+           0.04552052257666073,
+           0.05025457370204805
+          ]
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 3,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dragged",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "startHandle": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           5.31,
+           5.86
+          ]
+         ],
+         "construction": true
+        },
+        "endHandle": {
+         "line": [
+          [
+           45.16,
+           10.05
+          ],
+          [
+           40.63,
+           5.05
+          ]
+         ],
+         "construction": true
+        },
+        "5bXX7Tp1sEqi": {
+         "spline": {
+          "fitPoints": [
+           [
+            0,
+            0
+           ],
+           [
+            14.87,
+            20.03
+           ],
+           [
+            30.01,
+            0
+           ],
+           [
+            45.16,
+            10.05
+           ]
+          ],
+          "startDerivative": [
+           0.04552052038862965,
+           0.05025457421564989
+          ],
+          "endDerivative": [
+           0.04552052257666073,
+           0.05025457370204804
+          ]
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 3,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-spline-fit-points-dim": {
+   "about": "empty: the same Spline, ✓; the fit points (15,10) and (45,10) dimensioned 40 mm (placed (30,16)), ✓: what scales",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "startHandle": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           5.07,
+           5.6
+          ]
+         ],
+         "construction": true
+        },
+        "endHandle": {
+         "line": [
+          [
+           45.16,
+           10.05
+          ],
+          [
+           40.09,
+           4.46
+          ]
+         ],
+         "construction": true
+        },
+        "CGoix4OXn5Qe": {
+         "spline": {
+          "fitPoints": [
+           [
+            0,
+            0
+           ],
+           [
+            15.15,
+            10.05
+           ],
+           [
+            30.01,
+            0
+           ],
+           [
+            45.16,
+            10.05
+           ]
+          ],
+          "startDerivative": [
+           0.04552052038862965,
+           0.05025457421564989
+          ],
+          "endDerivative": [
+           0.04552052257666073,
+           0.05025457370204805
+          ]
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 3,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "startHandle": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           6.75,
+           7.46
+          ]
+         ],
+         "construction": true
+        },
+        "endHandle": {
+         "line": [
+          [
+           60.18,
+           13.39
+          ],
+          [
+           53.43,
+           5.94
+          ]
+         ],
+         "construction": true
+        },
+        "CGoix4OXn5Qe": {
+         "spline": {
+          "fitPoints": [
+           [
+            0,
+            0
+           ],
+           [
+            20.18,
+            13.39
+           ],
+           [
+            40.0,
+            0
+           ],
+           [
+            60.18,
+            13.39
+           ]
+          ],
+          "startDerivative": [
+           0.060664097866397836,
+           0.06697305703943238
+          ],
+          "endDerivative": [
+           0.060664100782333974,
+           0.06697305635496761
+          ]
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DISTANCE=40 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 3,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-transform-dimensioned-rect": {
+   "about": "empty: the rectangle 0..30 x 0..20 from the origin with height 20 and width 30, ✓; its four sides picked, Transform; the triad square (9,9) dragged to (19,14), released, ✓: held by the origin?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20.24
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20.24
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           9.9,
+           5.2
+          ],
+          [
+           39.9,
+           5.2
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           9.9,
+           25.2
+          ],
+          [
+           39.9,
+           25.2
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           9.9,
+           5.2
+          ],
+          [
+           9.9,
+           25.2
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           39.9,
+           5.2
+          ],
+          [
+           39.9,
+           25.2
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 4,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-transform-dimensioned-top-edge": {
+   "about": "empty: the rectangle 0..30 x 0..20 from the origin with height 20 and width 30, ✓; its top edge picked, Transform; the triad Y arrow (0,30.5) dragged to (0,40.5), released, ✓: does the edge move against the height",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20.24
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20.24
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           30.01,
+           20.24
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           20
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 5,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           0,
+           30.2
+          ],
+          [
+           30,
+           30.2
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           20
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           20
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=20 mm",
+        "LENGTH=30 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 3,
+        "HORIZONTAL": 1,
+        "PARALLEL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk39-transform-free-rect": {
+   "about": "empty: a free rectangle (10,10)-(40,30), ✓; its four sides picked, Transform; the triad square (19,19) dragged to (29,24), released, ✓: moved whole?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           10.19,
+           30.15
+          ],
+          [
+           40.2,
+           30.15
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           10.19,
+           30.15
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           40.2,
+           10.05
+          ],
+          [
+           40.2,
+           30.15
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 4,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "bottom": {
+         "line": [
+          [
+           20.09,
+           15.05
+          ],
+          [
+           50.1,
+           15.05
+          ]
+         ]
+        },
+        "top": {
+         "line": [
+          [
+           20.09,
+           35.15
+          ],
+          [
+           50.1,
+           35.15
+          ]
+         ]
+        },
+        "left": {
+         "line": [
+          [
+           20.09,
+           15.05
+          ],
+          [
+           20.09,
+           35.15
+          ]
+         ]
+        },
+        "right": {
+         "line": [
+          [
+           50.1,
+           15.05
+          ],
+          [
+           50.1,
+           35.15
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 4,
+        "HORIZONTAL": 1,
+        "PARALLEL": 2,
+        "PERPENDICULAR": 1
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}
