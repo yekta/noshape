@@ -53,8 +53,9 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   qa-dep2728, qa-dep29 (tmp/dep29-files.txt blobs), qa-dep31 (sk31), qa-b30wait. Score uip suites with bin/uipsteps.py.
 - qa-dep3233 (bin/uipdep3233.sh, display 513): live batches 32+33 (17 b32-* Booleans + 15 b33-* sketch to solid; 270da9bb72,
   781893ec90) once green holds them stably -> suites/uipdep3233-1130; also compare live's docs/parity/boolean-live-1130.json and
-  sketch-solid-live-1130.json (parts/faces/volumes/bboxes per step). Batches 34-36 queued by live as cfff62aa: arm on presence
-  when on main. Compat loop switched 09:29 (newest 3-platform green 175bc6c4 already checked: no new alerts). Open to the lead: qa-land-footer (branch agent/qa-footer kept).
+  sketch-solid-live-1130.json (parts/faces/volumes/bboxes per step). qa-dep3436 (bin/uipdep3436.sh, display 514): batches 34-36
+  (41 sk34/sk35/sk36 takes, entity positions per step; data docs/parity/sketch-{solver,constraints,tools}-live-1130.json) on
+  presence -> suites/uipdep3436-1130. Batch 37 queued (14abd710), 38 next: arm when on main. Compat loop switched 09:29 (newest 3-platform green 175bc6c4 already checked: no new alerts). Open to the lead: qa-land-footer (branch agent/qa-footer kept).
 
 ## Open items
 - **Speed (P0)**: owners got their slower-than-live documents 11-15 (blend, core, bool, bool2, dx, skasm; archive has the
