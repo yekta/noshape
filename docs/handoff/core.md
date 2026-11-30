@@ -12,7 +12,10 @@ TOP (11-30 20:4x UTC):
    at each fallback `continue` (8 paths) + "occt faces/valid". Build .chb.sh (ui-bench ops bin -> vibex9
    ~/tmp/core/ch/ops, built 20:41). Run: ssh vibex9 bash ~/tmp/core/ch/pmc.sh ~/tmp/core/ch/ops asm-hand-drill-pinslot
    7ed7104da82ac9056bc61af1 <tag> NOSHAPE_PROBE_CH=1 (out vibex9 ~/tmp/core/ch/mods/pm-<tag>.txt; first run p1
-   started 20:42). Suspect: propagation pulling in the thread's helical edges, or a fallback splitting faces.
+   p1 20:45 RESULT: edges after propagation = live's 3 exactly (52 Circle 3.1424 mm, 62 Line 0.3113 mm, 64 Circle
+   16.2860 mm; stops false). OCCT chamfer_checked FAILS; path 5 = fallback blend_section::section_blend (after the
+   OCCT error) builds it: 41 faces. NEXT: why OCCT fails (line meets thread flank) and/or make section_blend's result
+   live's (+3 faces: likely its faces split per section / not merged); T1 on the features_b rod.
    Earlier hand-drill debug/release: NOT a 60 s FS limit (all custom features 28 ms-2.9 s, 0 timeouts); it was Split 1
    (assembly's fresh regen vs parity's steps) on a knife edge, now bool's fix. b33 rescore DONE 15/15 756/756.
    Cleanup when done: worktrees core-hd (probes) + core-ch1; Mac ~/noshape-host/core-keep/hd (+ agents/core-hd
