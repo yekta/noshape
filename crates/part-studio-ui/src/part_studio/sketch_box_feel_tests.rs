@@ -131,9 +131,8 @@ fn sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live(cx: &mut TestAppContext)
     let pointer = Pointer::new(cx, window, &view);
     let press = |cx: &mut TestAppContext, at: DVec2, modifiers: Modifiers| {
         pointer.move_to(cx, &view, at);
-        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-        vcx.simulate_click(pointer.window_point(cx, at), modifiers);
-        draw(cx, window);
+        // (Press and release in one update, the pick settled after: a loaded runner lost the Shift click, v0.4.78.)
+        pointer.click_with(cx, &view, at, modifiers);
         selected(cx, &view).0
     };
     let sorted = |mut v: Vec<u32>| {
@@ -476,9 +475,8 @@ fn a_click_on_a_used_corner_spline_selects_it(cx: &mut TestAppContext) {
     let pointer = Pointer::new(cx, window, &view);
     let press = |cx: &mut TestAppContext, at: DVec2, modifiers: Modifiers| {
         pointer.move_to(cx, &view, at);
-        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-        vcx.simulate_click(pointer.window_point(cx, at), modifiers);
-        draw(cx, window);
+        // (Press and release in one update, the pick settled after: a loaded runner lost the Shift click, v0.4.78.)
+        pointer.click_with(cx, &view, at, modifiers);
         selected(cx, &view).0
     };
     assert_eq!(press(cx, a, Modifiers::default()), vec![splines[0].0]);
@@ -516,9 +514,8 @@ fn a_click_on_a_used_lines_middle_selects_the_line_not_its_use_glyph(cx: &mut Te
     let pointer = Pointer::new(cx, window, &view);
     let press = |cx: &mut TestAppContext, modifiers: Modifiers| {
         pointer.move_to(cx, &view, mid);
-        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-        vcx.simulate_click(pointer.window_point(cx, mid), modifiers);
-        draw(cx, window);
+        // (Press and release in one update, the pick settled after: a loaded runner lost the Shift click, v0.4.78.)
+        pointer.click_with(cx, &view, mid, modifiers);
         selected(cx, &view).0
     };
     assert_eq!(press(cx, Modifiers::default()), vec![line.0], "the used line selected");

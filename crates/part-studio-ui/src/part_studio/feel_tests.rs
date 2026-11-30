@@ -91,8 +91,13 @@ impl Pointer {
     /// runs the background work between them, which on a slow runner held the press past the long press that selects
     /// nothing (Windows release CI v0.4.73 lost one of three clicks).
     pub(super) fn click(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>, at: DVec2) {
+        self.click_with(cx, view, at, Modifiers::default());
+    }
+
+    /// [`Self::click`] with keys held (a Shift click adds to the selection).
+    pub(super) fn click_with(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>, at: DVec2, modifiers: Modifiers) {
         let position = self.window_point(cx, at);
-        let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+        let button = gpui_kit::MouseButton::Left;
         cx.update_window(self.window, |_, w, cx| {
             w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false }), cx);
             w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 }), cx);
