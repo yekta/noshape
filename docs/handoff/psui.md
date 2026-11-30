@@ -32,7 +32,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-30 14:05 (start here)
+## STATE 11-30 15:06 (start here)
+- P0 chain QUEUED 90807546 (14:58), rebased onto core's e7325f5d after 61373759 + ac73feb1 failed on its solver.rs
+  conflict (skasm's batch 28 chamfer-leg return vs core's zero-length return: both kept). Carries the Windows fix,
+  coverage, label/region fixes. Reported. After it lands: asm26/hist25 + mate rescore, batch 40 replay (0939b1b5 queued).
+
+## STATE 11-30 14:05 (older)
 - P0 chain QUEUED 61373759 at 14:02 (07148c87 + 4e92d9af + 9b28521d + the Hide instances coverage line; the 13:34 fail was
   that line). Reported to the lead. Rescore asm26/hist25 + mate takes once it is on main.
 - fx8 (13:40): 861/862 green; an_edited_extrudes_region_shows_through_its_sides_as_live failed (the reopened sketch drawn,
@@ -61,6 +66,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
     (my 55fb06e2's menu item) -> assembly_set_state (coverage:: passes).
   - Hover test hover_matrix `combined_hover_in_extrude_previews_as_live` = cells 3 + 5-sk-LN-facesel (interaction-feel "=").
   - resp/fx8.log: full part-studio-ui lib + ops coverage/ui_parity + model-data. Green -> commit, land ONE land.sh.
+- CELL 6 WIP (branch psui-wip-c6b, 15:05; patch /root/psui-scratch/wip-c6b.patch): hover rules in apply_hover_pick /
+  before_face_under(hover) / over_preview_end_cap: a held region lights nothing, an undrawn region gives way to its face,
+  the preview's end cap lights nothing. With it TFn + TFb pass (TFb was None: the undrawn outer region had no pick id).
+  Still off: PF 557 px (the pick goes through the see-through preview to the block top; over_preview_end_cap finds no
+  CapEnd of the edited feature in self.display), CF 311 / CW 440 px. Debug showed the CF ray meets z=20 in Sq's OUTER
+  region: check first whether the test's Remove (oppositeDirection: true) cuts a pocket at all, and our iso vs live's.
 - NEXT (interaction-feel rows "Extrude (New)/(Remove) preview", ≠): cell 6 test in /root/psui-scratch/cell6.rs (paste back
   before the assert of combined_hover_in_extrude_previews_as_live). With the reopened feature's face sketch shown, ours hovers
   its regions but draws them heavier than a face (TFn 771 vs committed 397; TFb 560; live 365 / 249), and a picked region
