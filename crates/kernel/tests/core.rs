@@ -638,6 +638,38 @@ fn a_fault_inside_a_work_bound_leaves_no_bound_behind() {
     assert!(e.contains("fault, work bound restored"), "{e}");
 }
 
+/// The same for a unify's keep map (asm-hand-drill-pinslot's Split 1: the next unify on the thread read the dead
+/// frame's map and faulted, in the assembly's regen only, after other features' recovered faults).
+#[cfg(not(windows))]
+#[test]
+fn a_fault_inside_a_unify_leaves_no_keep_map_behind() {
+    let e = crash_inside_kernel(16).unwrap_err().to_string();
+    assert!(e.contains("the kernel crashed"), "{e}");
+    let e = crash_inside_kernel(17).unwrap_err().to_string();
+    assert!(e.contains("no keep map"), "{e}");
+    let e = crash_inside_kernel(18).unwrap_err().to_string();
+    assert!(e.contains("fault, keep map restored"), "{e}");
+}
+
+/// A recovered fault inside a unify keeping edges, then a unify on the same thread: it merges two boxes' coplanar
+/// faces as without the fault (it read the dead frame's keep map: hand-drill's Split 1 faulted).
+#[cfg(not(windows))]
+#[test]
+fn a_unify_after_a_fault_inside_one_merges_as_before() {
+    let e = crash_inside_kernel(19).unwrap_err().to_string();
+    assert!(e.contains("the kernel crashed"), "{e}");
+    let e = crash_inside_kernel(17).unwrap_err().to_string();
+    assert!(e.contains("no keep map"), "{e}");
+    let a = make_box_corners(DVec3::ZERO, DVec3::new(1.0, 1.0, 1.0)).unwrap();
+    let b = make_box_corners(DVec3::new(1.0, 0.0, 0.0), DVec3::new(2.0, 1.0, 1.0)).unwrap();
+    let f = fuse(&a, &b).unwrap().shape;
+    assert!(f.faces().len() > 6, "{}", f.faces().len());
+    let u = unify_same_domain(&f).unwrap().shape;
+    assert_eq!((u.faces().len(), u.edges().len(), u.vertices().len()), (6, 12, 8));
+    assert!(u.is_valid());
+    assert!(close(u.volume().unwrap(), 2.0, 1e-9));
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn a_budget_never_stops_a_call_inside_the_allocator() {

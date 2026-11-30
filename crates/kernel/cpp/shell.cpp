@@ -5194,6 +5194,7 @@ namespace {
 // The tangent-extension try's stop (by_quadrics: the first try's result is the one, or none is wanted): checked at its
 // stages' ends.
 thread_local const std::atomic<bool>* t_quad_stop = nullptr;
+NOSHAPE_THREAD_SCOPE(t_quad_stop);
 struct QuadStopped
 {
 };

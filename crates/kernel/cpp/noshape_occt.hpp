@@ -268,6 +268,18 @@ struct ScopedWork
 double                        steady_seconds();
 // The deadline's clock now.
 double deadline_now(const Deadline& d);
+// Thread-locals a kernel scope sets and puts back as it leaves (unify_keeping's keep map): a recovered fault's or
+// budget's jump skips that, so each guard puts back what it found (hand-drill's Split 1 read a dead frame's map).
+using ThreadScopeAddr = void* (*)();
+int register_thread_scope(ThreadScopeAddr addr, size_t size);
+struct ThreadScopes
+{
+  unsigned char bytes[64];
+  ThreadScopes();
+  void restore() const;
+};
+#define NOSHAPE_THREAD_SCOPE(var) \
+  [[maybe_unused]] static const int var##_scope = ::noshape::register_thread_scope([]() -> void* { return &var; }, sizeof var)
 template <class F>
 int run_budgeted(double cpu_seconds, F&& f)
 {
@@ -296,10 +308,12 @@ int run_budgeted(double cpu_seconds, F&& f)
   Deadline* const   deadline_outer = t_deadline;
   WorkBudget* const work_outer     = t_work;
   const size_t      rss_start      = process_resident_bytes();
+  const ThreadScopes scopes;
   if (sigsetjmp(env, 1) != 0)
   {
     // (The jump skipped the ScopedWorks' destructors in between.)
     t_work = work_outer;
+    scopes.restore();
     trim_if_grown(rss_start);
     budget_timer_stop(timer);
     budget_timer_live = nullptr;
@@ -436,13 +450,15 @@ bool run_guarded(F&& f) noexcept
   // A recovered fault inside run_budgeted or a ScopedWork leaves its deadline / work bound (on its dead frame) as the
   // thread's: restored, or the next check writes into whatever the stack holds there now (CRASH-1388: op_prism's
   // canary; the display mesher's garbage indices after a fault in a Draft's or HLR's ScopedWork).
-  Deadline* const   deadline = t_deadline;
-  WorkBudget* const work     = t_work;
+  Deadline* const    deadline = t_deadline;
+  WorkBudget* const  work     = t_work;
+  const ThreadScopes scopes;
 #if defined(_WIN32) && defined(_MSC_VER)
   if (seh_run(guarded) != 0)
   {
     t_deadline = deadline;
     t_work     = work;
+    scopes.restore();
     return false;
   }
   return ok;
@@ -462,6 +478,7 @@ bool run_guarded(F&& f) noexcept
     crash_guard = outer;
     t_deadline  = deadline;
     t_work      = work;
+    scopes.restore();
 #ifdef __linux__
     budget.restore();
 #endif
@@ -532,6 +549,7 @@ static void trycatch_timed(Try&& func, Fail&& fail) noexcept
   // fault, then op_prism's canary; the display mesher's garbage indices).
   noshape::Deadline* const   deadline = noshape::t_deadline;
   noshape::WorkBudget* const work     = noshape::t_work;
+  const noshape::ThreadScopes scopes;
 #if defined(_WIN32) && defined(_MSC_VER)
   auto                guarded = [&] { trycatch_guarded(func, fail); };
   const unsigned long code    = noshape::seh_run(guarded);
@@ -539,6 +557,7 @@ static void trycatch_timed(Try&& func, Fail&& fail) noexcept
   {
     noshape::t_deadline = deadline;
     noshape::t_work     = work;
+    scopes.restore();
     char hex[16];
     std::snprintf(hex, sizeof hex, "%08lx", code);
     fail(std::string("occt: the kernel crashed (exception 0x") + hex + ")");
@@ -558,6 +577,7 @@ static void trycatch_timed(Try&& func, Fail&& fail) noexcept
     noshape::crash_guard = outer;
     noshape::t_deadline  = deadline;
     noshape::t_work      = work;
+    scopes.restore();
 #ifdef __linux__
     budget.restore();
 #endif

@@ -1359,6 +1359,7 @@ static occ::handle<Geom2d_Curve> revolution_line_pcurve(const TopoDS_Edge& e, co
 }
 
 thread_local FreeSections* t_free = nullptr;
+NOSHAPE_THREAD_SCOPE(t_free);
 
 // A section's tolerance as the pave filler gives it: its own, at least the faces' (ToleranceFF), at least 5e-6
 // unless both faces are planes, cylinders, cones, spheres or tori.
@@ -7207,6 +7208,7 @@ static bool cheaply_valid(const TopoDS_Shape& out, bool parallel, ShapeIMap& fla
 namespace
 {
 thread_local bool t_target_checked = false;
+NOSHAPE_THREAD_SCOPE(t_target_checked);
 // Whether this thread's last Boolean of ours checked its whole result (rust_last_checked).
 thread_local bool t_full_checked = false;
 }
@@ -7712,6 +7714,7 @@ static bool edges_apart(const OcShape& a, const OcShape& b)
 // tolerance, 1e-4: OCCT's (its tolerant interferences there are its own: on the Shell corpus ours kept a slab's end
 // vertex OCCT drops, unified otherwise; elsewhere such inputs come out as OCCT's, so only here).
 static thread_local bool t_slab = false;
+NOSHAPE_THREAD_SCOPE(t_slab);
 static bool slab_too_tolerant(const std::vector<TopoDS_Shape>& args)
 {
   if (!t_slab && !brep_slab())

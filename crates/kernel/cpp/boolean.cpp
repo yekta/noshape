@@ -2,6 +2,7 @@
 #include <thread>
 #include <tuple>
 #include <chrono>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -66,6 +67,7 @@
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_Transform.hxx>
 #include <BRepGProp.hxx>
+#include <BRepPrimAPI_MakeBox.hxx>
 #include <BRepPrimAPI_MakePrism.hxx>
 #include <OSD_Parallel.hxx>
 #include <BRep_Tool.hxx>
@@ -2793,11 +2795,19 @@ TopoDS_Shape unify(const TopoDS_Shape& s0, HHist& hist)
   return unify_in(s0, hist, nullptr, nullptr);
 }
 
+// A fault raised in the next unify_keeping on this thread, its keep map set (tests: crash_inside_kernel's kind 19).
+thread_local bool t_fault_in_unify_keeping = false;
+
 // The unify with edges joined at none of `keep`.
 static TopoDS_Shape unify_keeping(const TopoDS_Shape& s0, HHist& h, const UnifyScope* sc, bool* clean, const ShapeIMap& keep)
 {
   const ShapeIMap* was = t_unify_keep;
   t_unify_keep         = &keep;
+  if (t_fault_in_unify_keeping)
+  {
+    t_fault_in_unify_keeping = false;
+    std::raise(SIGSEGV);
+  }
   try
   {
     TopoDS_Shape r = unify_in(s0, h, sc, clean);
@@ -2810,6 +2820,20 @@ static TopoDS_Shape unify_keeping(const TopoDS_Shape& s0, HHist& h, const UnifyS
     throw;
   }
 }
+
+} // namespace
+
+void fault_inside_unify_keeping()
+{
+  const TopoDS_Shape box = BRepPrimAPI_MakeBox(1.0, 1.0, 1.0).Shape();
+  ShapeIMap          keep;
+  TopExp::MapShapes(box, TopAbs_VERTEX, keep);
+  HHist h;
+  t_fault_in_unify_keeping = true;
+  unify_keeping(box, h, nullptr, nullptr, keep);
+}
+
+namespace {
 
 // (c2-parting-line-draft-parting-line's Rib 1: BOTTOM's side wall edge, in two at its own vertex far from the ribs,
 // stays two as live's; the rib's corner on the base, the Boolean's, goes.)
@@ -4360,9 +4384,11 @@ bool changed_faces_valid(const TopoDS_Shape& s0, const TopoDS_Shape& s)
 
 // Whether this thread's unify is op_unify_precise's (merge_cylinder_groups' volume check by the segmented integrals).
 thread_local bool t_precise_cylinder_merge = false;
+NOSHAPE_THREAD_SCOPE(t_precise_cylinder_merge);
 // Whether this thread's unify is of a shape known valid (OcShape::myCheckedValid): a merge's result checked where it
 // changed it.
 thread_local bool t_unify_input_valid = false;
+NOSHAPE_THREAD_SCOPE(t_unify_input_valid);
 
 // Faces on one cylinder whose frames differ (seams apart, either hand: a hole through a boss in a mirrored plate,
 // the plate's two half walls and the boss's), or any such faces with `any_frame` (after USD: those it left apart),
@@ -6046,6 +6072,7 @@ bool one_circle(const TopoDS_Edge& a, const TopoDS_Edge& b)
 
 // Whether join_loop_pieces joins arcs of one ellipse: only for a blend's edges (op_join_edges), not in a unify.
 thread_local bool t_join_ellipses = false;
+NOSHAPE_THREAD_SCOPE(t_join_ellipses);
 
 // Edges `a` and `b` arcs of one ellipse (a full round's two halves across a strip, cut apart where they met: isaac-ball
 // 3c5c58's Fillet 1 on a tilted plane; live's is one edge).

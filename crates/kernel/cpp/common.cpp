@@ -1601,6 +1601,7 @@ bool faces_valid(const OcShape& s, rust::Slice<const uint32_t> faces)
 
 // Props' second, coarser run (props_bounds): segments twice as long, OCCT's adaptive integrator 1000 times looser.
 thread_local bool t_props_coarse = false;
+NOSHAPE_THREAD_SCOPE(t_props_coarse);
 
 namespace {
 
@@ -3038,6 +3039,29 @@ void crash_inside_kernel(uint8_t kind)
     });
     fail_op(std::string(ok ? "no fault" : "fault") + (t_work == before ? ", work bound restored" : ", a work bound left behind"));
   }
+  else if (kind == 16)
+  {
+    // A fault inside a unify keeping edges (unify_keeping): its keep map, on the dead frame, put back by the guard.
+    const ShapeIMap keep;
+    t_unify_keep = &keep;
+    std::raise(SIGSEGV);
+  }
+  else if (kind == 17)
+    fail_op(t_unify_keep == nullptr ? "no keep map" : "a keep map left behind");
+  else if (kind == 18)
+  {
+    const bool ok = run_guarded([] {
+      const ShapeIMap keep;
+      t_unify_keep = &keep;
+      std::raise(SIGSEGV);
+    });
+    fail_op(std::string(ok ? "no fault" : "fault") + (t_unify_keep == nullptr ? ", keep map restored" : ", a keep map left behind"));
+  }
+  else if (kind == 19)
+  {
+    fault_inside_unify_keeping();
+    fail_op("no fault");
+  }
   else if (kind == 3)
   {
     // A loop that never ends, under a 0.3 s budget (run_budgeted).
@@ -3681,7 +3705,52 @@ void carry_kept_marks(const TopoDS_Shape& in, const ShapeUpgrade_UnifySameDomain
   });
 }
 
+namespace {
+struct ThreadScopeVar
+{
+  ThreadScopeAddr addr;
+  size_t          size;
+};
+std::vector<ThreadScopeVar>& thread_scope_vars()
+{
+  static std::vector<ThreadScopeVar> vars;
+  return vars;
+}
+} // namespace
+
+int register_thread_scope(ThreadScopeAddr addr, size_t size)
+{
+  size_t used = size;
+  for (const ThreadScopeVar& v : thread_scope_vars())
+    used += v.size;
+  if (used > sizeof(ThreadScopes::bytes))
+    std::abort();
+  thread_scope_vars().push_back({addr, size});
+  return 0;
+}
+
+ThreadScopes::ThreadScopes()
+{
+  size_t at = 0;
+  for (const ThreadScopeVar& v : thread_scope_vars())
+  {
+    std::memcpy(bytes + at, v.addr(), v.size);
+    at += v.size;
+  }
+}
+
+void ThreadScopes::restore() const
+{
+  size_t at = 0;
+  for (const ThreadScopeVar& v : thread_scope_vars())
+  {
+    std::memcpy(v.addr(), bytes + at, v.size);
+    at += v.size;
+  }
+}
+
 thread_local const ShapeIMap* t_unify_keep = nullptr;
+NOSHAPE_THREAD_SCOPE(t_unify_keep);
 
 void keep_marked_edges(ShapeUpgrade_UnifySameDomain& u, const TopoDS_Shape& s)
 {
