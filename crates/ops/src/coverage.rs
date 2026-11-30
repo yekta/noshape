@@ -550,6 +550,7 @@ pub const MENUS: &[(&str, Cover)] = &[
     ("partStudio:Expand selected", Op("ui_list")),
     ("partStudio:Collapse selected", Op("ui_list")),
     ("partStudio:Edit section view…", Op("render_image")),
+    ("partStudio:Edit text", Op("sketch_text")),
     ("partStudio:Edit image", Op("sketch_edit_image")),
     ("partStudio:Edit sketch appearance…", Op("part_set_appearance")),
     ("partStudio:Insert spline points", Op("sketch_spline_point")),
