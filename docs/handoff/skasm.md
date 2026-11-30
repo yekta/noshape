@@ -1,9 +1,39 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-11-30 14:04 UTC. Read docs/DECISIONS.md
+Updated 2026-11-30 23:42 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
+- 11-30 23:42 (read first). QUEUED land33 03946ed3 (38 commits: land32's 35 + ff97b31b3f sk39 sketch fixes (ellipse
+  Min radius readout, polygon side per tenth of the radius, Transform ✓ deselects) + 8580e5e76d display-state focus
+  (ASM-DISPLAY-STATE-CREATE: ui.ds_name_let_go drops the name box from the parity focus after Enter; T1
+  display_states_enter_saves_the_typed_name asserts focus none; TICKETS row updated "to verify"). Lead: in the land
+  batch with live and psui. Mac before land: scene 313/0, ps-ui 865/0, asm-ui display_states 2/0.
+- COMMITTED, NOT QUEUED (land with the next): 145a60c608 identity Transform applies nothing (no undo; T1
+  a_transform_drag_that_moves_nothing_changes_nothing), 1182715425 pasted dimension keeps its expression
+  (Sketch::paste_mapped; copy_selection JSON "dimension_exprs"; paste_entities takes exprs; ops copy op passes
+  src exprs), c24fbd2b0a pasted selection's readout = total Length (field `pasted`). Mac: scene 314/0, sketch 47+206/0,
+  ops copy 5/0, ps-ui transform/paste/pattern/readout/copy ok.
+- UNCOMMITTED in sketch_mode.rs: (1) dimension_click: a picked curve is unpicked only while picks < 2 (live
+  sk38-angle-on-horizontal s34: 2 lines picked, click by the 2nd places the ANGLE); test added in
+  an_arc_clicked_twice_in_dimension_is_unpicked, passes. (2) Inscribed polygon rim aligns with its centre: infer() uses
+  SketchTool::Other for Tool::Polygon with 1 click, and the polygon commit adds Horizontal/Vertical{centre, rim point}
+  from the rim's HorizontalLine/VerticalLine (live sk39-polygon-* s18 HORIZONTAL); polygon_second_click test asserts
+  Horizontal only for Tool::Polygon (passes). FAILING: a_dragged_polygon_side_midpoint_adds_no_second_midpoint: the
+  drag release adds a redundant Horizontal{rim pt 21, Origin 0} (Drop::Level, sketch_mode.rs ~5767, the
+  `!any(c.kind == kind)` check misses the equivalent Horizontal{centre, 21} with the centre on the Origin). Fix: skip a
+  Level drop when the point is already level (H) / plumb (V) with the target through existing constraints (or the
+  solver says redundant); live sketch-polygon-corner-drag keeps its constraints. Then the full scene lib
+  (skscx.sh ""), commit, land34 (touch -c first).
+- Replay b3839 (vibex8, before 145a/1182/c24f): 6/27, 1268/1535 (was 3/27). Left: sk39 polygon x4 (fix above),
+  paste x3 + transform-dimensioned-rect (fixed in the unqueued commits), angle-on-horizontal + angle-lengths-defined
+  s58 (fix (1); recheck lengths-defined), count-edit-later x3 s43 (live dblclick on the count/spacing label opens an
+  input "3"; data.patterns + edit_pattern exist now: wire the label dblclick to it), *-count-typed x3 s29 (live clears
+  the selection on the label dblclick), ellipse-rim-dim-then-drag s34 minor 2.36 vs 7.16, slot-line-end-drag s48 x
+  -21.58 vs 10.19 (land32's slot fix not in that build? recheck), spline derivatives 0.007% x3 (tolerance).
+  Our sketch points sit ~0.27 mm (1 px) lower in y than live's (polygon centre 14.732 vs 15.007): camera framing.
+  Rerun: NOSHAPE_RB_HOST=vibex8 rb.sh bash -c "$(cat skasm-scratch/bin/uipr2.sh)" _ <out> <names>; ours copied to
+  /root/tmp/skasm/ob39 (lvo.py NAME STEP keys /root/tmp/skasm/ob39).
 - 11-30 21:41 (read first). QUEUED land32 aae56016 (35 commits = 10900234's 29 + fb4e26dd angle fixes + handoffs +
   dd9348509b slot drag (sk38-slot-line-end-drag s48: coincident class of dragged points counts as dragged; drag first
   tried with analysis.redundant non-dimension constraints unheld, kept if they hold; T1 onshape_ux
