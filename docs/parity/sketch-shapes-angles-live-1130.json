@@ -1,0 +1,1685 @@
+{
+ "what": "live Onshape results of batch 38 (sketch pattern counts and spacing typed on their labels at creation and edited later, inscribed polygons, ellipses and slots drawn, dimensioned and dragged, angular dimensions placed and edited on free, horizontal and length-dimensioned lines): after each ✓ of each take, per sketch: every entity's position in mm on the Top plane (lines [start, end], circles centre and radius, arcs centre, radius, start, end, ellipses centre, radii and the raw API record; construction: true on construction geometry), the status, dimensions and constraint counts, and visible messages",
+ "recorded": "2026-11-30 10:25–11:29 UTC",
+ "takes": "tests/ui-parity/sk38-*.json (+ live/)",
+ "notes": [
+  "Positions are read after ✓; a read while the sketch is open returns the last committed state, so none is recorded. Held drags have shots only.",
+  "The first dimension in a sketch with none scales the whole sketch (batch 34).",
+  "Pattern labels are WebGL (no DOM): the takes double-click them at sketch points found from the probe's shots at this zoom: linear '3x' at (62.7,-17), the '25' spacing at (22.9,-16.8), circular '3x' at (35.4,0).",
+  "Inscribed polygon: not recorded. Its side count was 44 in this account (the first run drew 44 lines of 1.42 mm on a construction circle of r 9.91). Clicking that spinner's ◀ 45 times left two polygons of 16 lines in all, not a hexagon, so the polygon takes are left out."
+ ],
+ "results": {
+  "sk38-angle-free-lines": {
+   "about": "empty: free lines (10,10)-(40,14) and (10,10)-(25,30) sharing their start, ✓; the angle between them dimensioned 60 deg (lines picked at (30,12.67) and (17.5,20), placed (22,16)), ✓; then edited to 30 deg, ✓: which line turns",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "uepIpIHTJGSF": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.2,
+           14.18
+          ]
+         ]
+        },
+        "apgWztgeT1PB": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           25.06,
+           30.15
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "uepIpIHTJGSF": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.29,
+           6.63
+          ]
+         ]
+        },
+        "apgWztgeT1PB": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           25.06,
+           30.15
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "ANGLE=60 deg"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "uepIpIHTJGSF": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           37.97,
+           22.14
+          ]
+         ]
+        },
+        "apgWztgeT1PB": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           25.06,
+           30.15
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "ANGLE=30 deg"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-angle-lengths-defined": {
+   "about": "empty: a line (0,0)-(30,0) from the origin and a line (30,0)-(45,20), ✓; both lengths dimensioned (30 at (15,-6), 25 at (44,6)), then the angle 120 deg, ✓; the angle edited to 90 deg, ✓: the free end moves on its 25 mm circle?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "UYd6jmD6GIG0": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "rae5PsHiZjpw": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           45.16,
+           20.24
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "UYd6jmD6GIG0": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "rae5PsHiZjpw": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           42.5,
+           21.65
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=30 mm",
+        "LENGTH=25 mm",
+        "ANGLE=120 deg"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "UYd6jmD6GIG0": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ]
+         ]
+        },
+        "rae5PsHiZjpw": {
+         "line": [
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           25
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=30 mm",
+        "LENGTH=25 mm",
+        "ANGLE=90 deg"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-angle-on-horizontal": {
+   "about": "empty: a line (0,0)-(30,0) from the origin and a free line (30,0)-(45,20), ✓; the angle between them dimensioned 120 deg (picked at (15,0) and (37.5,10), placed (31,5)), ✓; edited to 100 deg, ✓: which line turns",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "gC9aLfVWBB7c": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "Q1NqQvH4jUgO": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           45.16,
+           20.24
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "gC9aLfVWBB7c": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "Q1NqQvH4jUgO": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           42.65,
+           21.89
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "ANGLE=120 deg"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "gC9aLfVWBB7c": {
+         "line": [
+          [
+           0,
+           0
+          ],
+          [
+           30.01,
+           0
+          ]
+         ]
+        },
+        "Q1NqQvH4jUgO": {
+         "line": [
+          [
+           30.01,
+           0
+          ],
+          [
+           34.4,
+           24.89
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "ANGLE=100 deg"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-circular-count-edit-later": {
+   "about": "empty: a circle (25,0) r5, ✓; Circular pattern at its defaults, ✓; the sketch reopened, the \"3x\" label double-clicked, 5, Enter, ✓: 5 instances?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "BDeODBkbV4bn": {
+         "circle": {
+          "center": [
+           25.06,
+           0
+          ],
+          "radius": 4.96
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "BDeODBkbV4bn": {
+         "circle": {
+          "center": [
+           25.06,
+           0
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           -12.53,
+           21.7
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           -12.53,
+           -21.7
+          ],
+          "radius": 4.96
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "BDeODBkbV4bn": {
+         "circle": {
+          "center": [
+           25.06,
+           0
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           7.74,
+           23.83
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           -20.27,
+           14.73
+          ],
+          "radius": 4.96
+         }
+        },
+        "1.3.0": {
+         "circle": {
+          "center": [
+           -20.27,
+           -14.73
+          ],
+          "radius": 4.96
+         }
+        },
+        "1.4.0": {
+         "circle": {
+          "center": [
+           7.74,
+           -23.83
+          ],
+          "radius": 4.96
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-circular-count-typed": {
+   "about": "empty: a circle (25,0) r5, ✓; picked on its rim (30,0), Circular pattern; the \"3x\" label double-clicked, 6, Enter; a click on empty space, ✓: 6 instances?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "NdEHRqe7Ton8": {
+         "circle": {
+          "center": [
+           25.06,
+           0
+          ],
+          "radius": 4.96
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "NdEHRqe7Ton8": {
+         "circle": {
+          "center": [
+           25.06,
+           0
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           12.53,
+           21.7
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           -12.53,
+           21.7
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.3.0": {
+         "circle": {
+          "center": [
+           -25.06,
+           0
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.4.0": {
+         "circle": {
+          "center": [
+           -12.53,
+           -21.7
+          ],
+          "radius": 4.96
+         }
+        },
+        "0.5.0": {
+         "circle": {
+          "center": [
+           12.53,
+           -21.7
+          ],
+          "radius": 4.96
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "CIRCULAR_PATTERN": 1,
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-ellipse-centre-drag": {
+   "about": "empty: an Ellipse centre (20,15), major end (35,15), minor point (20,22), ✓; the centre dragged (20,15)->(10,5), ✓: does it move whole",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "XkihJc4OOAXx": {
+         "ellipse": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "majorRadius": 15.15,
+          "minorRadius": 7.16,
+          "raw": "{\"id\":\"XkihJc4OOAXx\",\"entityType\":\"ellipse\",\"center\":[0.020101655274629593,0.01500740647315979],\"majorRadius\":0.015145082026720047,\"minorRadius\":0.007159493863582611,\"direction\":[1,0]}"
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dragged",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "XkihJc4OOAXx": {
+         "ellipse": {
+          "center": [
+           9.91,
+           5.23
+          ],
+          "majorRadius": 15.15,
+          "minorRadius": 7.16,
+          "raw": "{\"id\":\"XkihJc4OOAXx\",\"entityType\":\"ellipse\",\"center\":[0.009913145564496517,0.005231943912804127],\"majorRadius\":0.015145082026720047,\"minorRadius\":0.007159493863582611,\"direction\":[1,0]}"
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-ellipse-rim-dim-then-drag": {
+   "about": "empty: an Ellipse centre (20,15), major end (35,15), minor point (20,22), ✓; its top (20,22) dimensioned 10 mm placed above, ✓; the major end (25.1,15 after the dimension) dragged to (30,15), ✓",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "Vx4i2h5gtjNv": {
+         "ellipse": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "majorRadius": 15.15,
+          "minorRadius": 7.16,
+          "raw": "{\"id\":\"Vx4i2h5gtjNv\",\"entityType\":\"ellipse\",\"center\":[0.020101655274629593,0.01500740647315979],\"majorRadius\":0.015145082026720047,\"minorRadius\":0.007159493863582611,\"direction\":[1,0]}"
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "Vx4i2h5gtjNv": {
+         "ellipse": {
+          "center": [
+           20.1,
+           15.01
+          ],
+          "majorRadius": 5,
+          "minorRadius": 2.36,
+          "raw": "{\"id\":\"Vx4i2h5gtjNv\",\"entityType\":\"ellipse\",\"center\":[0.020101655274629593,0.01500740647315979],\"majorRadius\":0.005,\"minorRadius\":0.0023636365425262523,\"direction\":[1,0]}"
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "MAJOR_DIAMETER=10 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "dragged",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "Vx4i2h5gtjNv": {
+         "ellipse": {
+          "center": [
+           24.78,
+           15.03
+          ],
+          "majorRadius": 5,
+          "minorRadius": 6.84,
+          "raw": "{\"id\":\"Vx4i2h5gtjNv\",\"entityType\":\"ellipse\",\"center\":[0.02478119550437297,0.015028314520746216],\"majorRadius\":0.005,\"minorRadius\":0.006840156238152272,\"direction\":[1,0]}"
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "MAJOR_DIAMETER=10 mm"
+       ],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-linear-count-edit-later": {
+   "about": "empty: a circle (10,10) r4, ✓; Linear pattern at its defaults, ✓; the sketch reopened, the \"3x\" label double-clicked, 5, Enter, ✓: 5 instances?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "4tBHc3R6Ce52": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {}
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "4tBHc3R6Ce52": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           35.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           60.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "direction1": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           35.19,
+           10.05
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=25.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "LINEAR_PATTERN": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "4tBHc3R6Ce52": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           35.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           60.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "direction1": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           35.19,
+           10.05
+          ]
+         ],
+         "construction": true
+        },
+        "0.3.0": {
+         "circle": {
+          "center": [
+           85.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.4.0": {
+         "circle": {
+          "center": [
+           110.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=25.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "LINEAR_PATTERN": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-linear-count-typed": {
+   "about": "empty: a circle (10,10) r4, ✓; picked, Linear pattern; the \"3x\" label double-clicked, 4, Enter; a click on empty space, ✓: 4 instances?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "u7Atw9VSqvCq": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {}
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "u7Atw9VSqvCq": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           35.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           60.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.3.0": {
+         "circle": {
+          "center": [
+           85.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "direction1": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           35.19,
+           10.05
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=25.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "LINEAR_PATTERN": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-linear-spacing-edit-later": {
+   "about": "empty: a circle (10,10) r4, ✓; Linear pattern at its defaults, ✓; the sketch reopened, the \"25\" spacing dimension double-clicked, 10 mm, Enter, ✓: spacing 10?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ExvbSux1iZnY": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {}
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ExvbSux1iZnY": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           35.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           60.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "direction1": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           35.19,
+           10.05
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=25.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "LINEAR_PATTERN": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "edited",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ExvbSux1iZnY": {
+         "circle": {
+          "center": [
+           25.19,
+           10.05
+          ],
+          "radius": 1.54
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           35.19,
+           10.05
+          ],
+          "radius": 1.54
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           45.19,
+           10.05
+          ],
+          "radius": 1.54
+         }
+        },
+        "direction1": {
+         "line": [
+          [
+           25.19,
+           10.05
+          ],
+          [
+           35.19,
+           10.05
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=10 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "LINEAR_PATTERN": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-linear-spacing-typed": {
+   "about": "empty: a circle (10,10) r4, ✓; picked, Linear pattern; the \"25\" spacing label double-clicked, 15 mm, Enter; a click on empty space, ✓: spacing 15?",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ICVC6AKJsrgU": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {}
+      }
+     }
+    },
+    {
+     "at": "after",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "ICVC6AKJsrgU": {
+         "circle": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.1.0": {
+         "circle": {
+          "center": [
+           25.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "0.2.0": {
+         "circle": {
+          "center": [
+           40.19,
+           10.05
+          ],
+          "radius": 3.86
+         }
+        },
+        "direction1": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           25.19,
+           10.05
+          ]
+         ],
+         "construction": true
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "LENGTH=15 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 2,
+        "HORIZONTAL": 1,
+        "LINEAR_PATTERN": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-slot-line-end-drag": {
+   "about": "empty: a line (10,10)-(40,10), ✓; Slot on it, ✓; the centre line end dragged (40,10)->(45,25), ✓: does the slot follow",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "CPnKKD2u4UWC": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "slotted",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "CPnKKD2u4UWC": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ]
+        },
+        "0.startCap": {
+         "arc": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 10,
+          "start": [
+           10.19,
+           0.05
+          ],
+          "end": [
+           10.19,
+           20.05
+          ],
+          "clockwise": true
+         }
+        },
+        "0.endCap": {
+         "arc": {
+          "center": [
+           40.2,
+           10.05
+          ],
+          "radius": 10,
+          "start": [
+           40.2,
+           20.05
+          ],
+          "end": [
+           40.2,
+           0.05
+          ],
+          "clockwise": true
+         }
+        },
+        "0.left": {
+         "line": [
+          [
+           10.19,
+           20.05
+          ],
+          [
+           40.2,
+           20.05
+          ]
+         ]
+        },
+        "0.right": {
+         "line": [
+          [
+           10.19,
+           0.05
+          ],
+          [
+           40.2,
+           0.05
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=20.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 6,
+        "HORIZONTAL": 1,
+        "OFFSET": 3,
+        "TANGENT": 4
+       }
+      }
+     }
+    },
+    {
+     "at": "dragged",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "CPnKKD2u4UWC": {
+         "line": [
+          [
+           10.19,
+           25.06
+          ],
+          [
+           45.02,
+           25.06
+          ]
+         ]
+        },
+        "0.startCap": {
+         "arc": {
+          "center": [
+           10.19,
+           25.06
+          ],
+          "radius": 10,
+          "start": [
+           10.19,
+           15.06
+          ],
+          "end": [
+           10.19,
+           35.06
+          ],
+          "clockwise": true
+         }
+        },
+        "0.endCap": {
+         "arc": {
+          "center": [
+           45.02,
+           25.06
+          ],
+          "radius": 10,
+          "start": [
+           45.02,
+           35.06
+          ],
+          "end": [
+           45.02,
+           15.06
+          ],
+          "clockwise": true
+         }
+        },
+        "0.left": {
+         "line": [
+          [
+           10.19,
+           35.06
+          ],
+          [
+           45.02,
+           35.06
+          ]
+         ]
+        },
+        "0.right": {
+         "line": [
+          [
+           10.19,
+           15.06
+          ],
+          [
+           45.02,
+           15.06
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=20.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 6,
+        "HORIZONTAL": 1,
+        "OFFSET": 3,
+        "TANGENT": 4
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sk38-slot-line-then-width-dim": {
+   "about": "empty: a line (10,10)-(40,10), ✓; Slot (Offset menu) on it, a click away (25,40), ✓; the slot end arc (r10 default) dimensioned 6 mm at (50,10) placed (58,20), ✓",
+   "start": "empty",
+   "after": [
+    {
+     "at": "drawn",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "yS8ybTKFIxft": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [],
+       "constraintCounts": {
+        "HORIZONTAL": 1
+       }
+      }
+     }
+    },
+    {
+     "at": "slotted",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "yS8ybTKFIxft": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ]
+        },
+        "0.startCap": {
+         "arc": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 10,
+          "start": [
+           10.19,
+           0.05
+          ],
+          "end": [
+           10.19,
+           20.05
+          ],
+          "clockwise": true
+         }
+        },
+        "0.endCap": {
+         "arc": {
+          "center": [
+           40.2,
+           10.05
+          ],
+          "radius": 10,
+          "start": [
+           40.2,
+           20.05
+          ],
+          "end": [
+           40.2,
+           0.05
+          ],
+          "clockwise": true
+         }
+        },
+        "0.left": {
+         "line": [
+          [
+           10.19,
+           20.05
+          ],
+          [
+           40.2,
+           20.05
+          ]
+         ]
+        },
+        "0.right": {
+         "line": [
+          [
+           10.19,
+           0.05
+          ],
+          [
+           40.2,
+           0.05
+          ]
+         ]
+        }
+       },
+       "status": "OK",
+       "dimensions": [
+        "DIAMETER=20.0*mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 6,
+        "HORIZONTAL": 1,
+        "OFFSET": 3,
+        "TANGENT": 4
+       }
+      }
+     }
+    },
+    {
+     "at": "dim",
+     "sketchOpen": true,
+     "msgs": [
+      "Sketch could not be solved.",
+      "Sketch could not be solved."
+     ]
+    },
+    {
+     "at": "dims",
+     "sketches": {
+      "Sketch 1": {
+       "entities": {
+        "yS8ybTKFIxft": {
+         "line": [
+          [
+           10.19,
+           10.05
+          ],
+          [
+           40.2,
+           10.05
+          ]
+         ]
+        },
+        "0.startCap": {
+         "arc": {
+          "center": [
+           10.19,
+           10.05
+          ],
+          "radius": 10,
+          "start": [
+           10.19,
+           0.05
+          ],
+          "end": [
+           10.19,
+           20.05
+          ],
+          "clockwise": true
+         }
+        },
+        "0.endCap": {
+         "arc": {
+          "center": [
+           40.2,
+           10.05
+          ],
+          "radius": 10,
+          "start": [
+           40.2,
+           20.05
+          ],
+          "end": [
+           40.2,
+           0.05
+          ],
+          "clockwise": true
+         }
+        },
+        "0.left": {
+         "line": [
+          [
+           10.19,
+           20.05
+          ],
+          [
+           40.2,
+           20.05
+          ]
+         ]
+        },
+        "0.right": {
+         "line": [
+          [
+           10.19,
+           0.05
+          ],
+          [
+           40.2,
+           0.05
+          ]
+         ]
+        }
+       },
+       "status": "WARNING",
+       "dimensions": [
+        "DIAMETER=20.0*mm",
+        "RADIUS=6 mm"
+       ],
+       "constraintCounts": {
+        "COINCIDENT": 6,
+        "HORIZONTAL": 1,
+        "OFFSET": 3,
+        "TANGENT": 4
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}
