@@ -701,6 +701,23 @@ impl PartStudioView {
         }
     }
 
+    /// Each piece a trim drag trims is an undo step of its own (live sk28-trim-drag-through-undo s40), not the gesture.
+    fn checkpoint_trimmed_pieces(&mut self, cx: &mut Context<Self>) {
+        let Some(ed) = &mut self.sketch else { return };
+        if !ed.trimming_path() {
+            return;
+        }
+        let pieces = std::mem::take(&mut ed.trimmed_pieces);
+        let Some(e) = &mut self.edit else { return };
+        let current = e.dialog.read(cx).feature.clone();
+        let mut f = current.clone();
+        for d in pieces {
+            f.params.set("sketch", noshape_model::params::ParamValue::Sketch(std::sync::Arc::new(d)));
+            e.history.checkpoint(&f);
+        }
+        e.history.checkpoint(&current);
+    }
+
     fn apply_outcome(&mut self, out: EditOutcome, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(text) = self.sketch.as_mut().and_then(|s| s.toast.take()) {
             self.message = Some((noshape_model::display::FeatureStatus::Warning, text));
@@ -1904,12 +1921,18 @@ impl PartStudioView {
                 if self.ui.sketch_press_data.is_none() {
                     self.ui.sketch_press_data = self.sketch_data(cx);
                 }
+                // (The piece trimmed where the drag was pressed is a step of its own.)
+                self.checkpoint_trimmed_pieces(cx);
                 if self.ui.sketch_drag.is_some() {
                     self.ui.drag_next = Some(p);
                 } else if !self.drag_off_thread(p, window, cx)
                     && let Some(out) = self.with_sketch(cx, |ed, data| ed.tool_drag(data, p))
                 {
+                    let changed = out.changed;
                     self.apply_outcome(out, window, cx);
+                    if changed {
+                        self.checkpoint_trimmed_pieces(cx);
+                    }
                 }
                 self.sync_sketch_dragging(cx);
                 if let Some(h) = self.sketch.as_ref().and_then(|ed| ed.xf_arrow_dragged()) {

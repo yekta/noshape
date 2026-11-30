@@ -767,6 +767,9 @@ pub struct SketchEditor {
     pub offset_out: bool,
     /// A warning toast for the host to show (taken once shown).
     pub toast: Option<String>,
+    /// A trim drag's sketch after each piece it trimmed but the last of a pointer move (live: each piece is its own undo
+    /// step; taken by the host).
+    pub trimmed_pieces: Vec<SketchData>,
     /// Why the last constraint command added nothing (live 2270's banner: it stays until the next message, × or a
     /// constraint added; taken by the host).
     pub refusal: Option<String>,
@@ -1631,6 +1634,7 @@ impl SketchEditor {
             offset_flip: false,
             offset_out: false,
             toast: None,
+            trimmed_pieces: Vec::new(),
             refusal: None,
             offset_pending: None,
             offset_label_hovered: false,
@@ -2302,6 +2306,11 @@ impl SketchEditor {
     /// Geometry is being dragged (past the press): live hides the glyphs and the regions' fill until the release.
     pub fn geometry_dragging(&self) -> bool {
         matches!(self.drag, Some(DragState::Geometry { .. }))
+    }
+
+    /// A trim drag is in progress.
+    pub fn trimming_path(&self) -> bool {
+        matches!(self.drag, Some(DragState::TrimPath { .. }))
     }
 
     /// The point being dragged, if a point drag is in progress.
@@ -3006,6 +3015,7 @@ impl SketchEditor {
             }
             Tool::Fillet | Tool::Chamfer => self.corner_click(data, p, hovered),
             Tool::Trim => {
+                self.trimmed_pieces.clear();
                 self.drag = Some(DragState::TrimPath { points: vec![p] });
                 self.trim_at(data, p, hovered)
             }
@@ -5381,8 +5391,10 @@ impl SketchEditor {
                 for (_, q, entity) in hits {
                     // Trimming an earlier hit may have replaced this curve.
                     let hovered = data.sketch.entity(entity).map(|_| entity);
+                    let before = out.changed.then(|| data.clone());
                     let o = self.trim_at(data, q, hovered);
                     if o.changed {
+                        self.trimmed_pieces.extend(before);
                         out = o;
                     }
                 }

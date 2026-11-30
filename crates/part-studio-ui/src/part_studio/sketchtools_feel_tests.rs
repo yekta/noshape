@@ -684,6 +684,30 @@ fn trim_takes_a_short_end_near_its_end_point(cx: &mut TestAppContext) {
     assert!((after[0] / before[0] * 220.0 - 200.0).abs() < 1.0, "the horizontal line 220 → 200 px: {before:?} → {after:?}");
 }
 
+/// Live sk28-trim-drag-through-undo s40: a trim drag down through three level lines' right pieces, then one Undo,
+/// brings back only the last piece trimmed (each piece is its own undo step), here with one pointer move crossing all.
+#[gpui::test]
+fn each_piece_a_trim_drag_removes_is_its_own_undo_step(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "st-trim-drag-undo", Tool::Line);
+    for (a, b) in [((300., 260.), (500., 260.)), ((300., 300.), (500., 300.)), ((300., 340.), (500., 340.)), ((400., 220.), (400., 380.))] {
+        click(cx, window, &view, a);
+        click(cx, window, &view, b);
+        keys(cx, window, &["escape"]);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    }
+    let lengths = |cx: &mut TestAppContext| cx.update(|cx| line_lengths(&view.read(cx).sketch_data(cx).unwrap()));
+    let full = lengths(cx)[0];
+    let whole = |cx: &mut TestAppContext| lengths(cx).iter().filter(|l| (*l / full - 1.0).abs() < 1e-6).count();
+    assert_eq!((lines(cx, &view), whole(cx)), (4, 3), "{:?}", lengths(cx));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Trim, w, cx))).unwrap();
+    drag(cx, window, &view, (450., 230.), (450., 370.), 1);
+    assert_eq!((lines(cx, &view), whole(cx)), (4, 0), "the three right pieces trimmed: {:?}", lengths(cx));
+    keys(cx, window, &["secondary-z"]);
+    assert_eq!((lines(cx, &view), whole(cx)), (4, 1), "one undo: one piece back: {:?}", lengths(cx));
+    keys(cx, window, &["secondary-z", "secondary-z"]);
+    assert_eq!((lines(cx, &view), whole(cx)), (4, 3), "three undos: all back: {:?}", lengths(cx));
+}
+
 /// Qa 11-22 (SKETCH-MIRROR-LINE-LOOK, live workflows-1122 22 s35): after an entity is mirrored, live draws it plain
 /// under the still pointer; it lights again once the pointer moves. Ours kept it hovered.
 #[gpui::test]
