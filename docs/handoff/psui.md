@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-11-30 02:0x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-11-30 07:55 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,7 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-30 02:56 (start here)
+## STATE 11-30 07:55 (start here)
+- QUEUED 9fe4f65b (06:12; the d25b5374 chain rebased on skasm's queued e5cc8634 after the 05:10 rebase conflict in
+  sketch_ui_tests.rs, both test sets kept; carries skasm's 9 queued commits under mine; Windows P0 in it). part-studio-ui
+  lib 857/857 on vibex9 after the rebase.
+- LANDING (07:5x, resp/land303.log) bd02a74dc0 + 1306211142: run.py `select_other_rows_as_live` (a "*"+index row = live's
+  row text there) and `select_other_as_set` on the panel's dialog.text; the 3 batch 29 Fillet takes carry remembered
+  radius; ui_script wheel timed from its last notch (`interval_ms`); Variable table follows the dialog's applied value
+  (history.last, not typed text: var29-variable-table-edit s33); gpui-base GlobalState::menu_holds_keyboard: a field
+  keeps its selection while an os_menu holds the keyboard (cfg29-sml-variable-per-row s32, err29-config-var-deleted).
+  T1s a_right_click_on_a_selected_value_keeps_its_selection, the_variable_table_follows_an_open_variable_dialog (+typed).
+- Batch 29 replay 07:3x (binary 06:39, before those fixes): 9/21 incl. 4 sel27-other, 618/765. Waiting on live
+  (REQUESTS 03:45): cfg29-asm-change-configuration (doc_tab "Assembly 1" vs ours "start config-blocks asm"; behaviours
+  says config-blocks has "Assembly 1", older takes read "start config-blocks asm") and the timed config_param pick
+  (live's dropdown still open two reads: cfg29-sml-depth-switch s41, -row-only-error s39, -suppress-breaks-fillet s24,
+  -suppress-sml s19). Replay the rest after the land.
+- RUNNING batch 30 timings: vibex9 resp/b30t.sh -> resp/b30t.log (B30T-DONE; queued in slot behind qa), scenarios
+  /root/psui-scratch/b30sc (b30-cov2, b30-step; vibex9 ~/agents/psui-keep/b30/{cov2,step}.noshape; step = Combine to a
+  single Part Studio "8bf0237f68d19914af3307ae", 148 parts as live), binary ~/tmp/psui/noshape-r29, 5 rounds, medians
+  by tools/perf/ui-audit-medians.py. Compare with docs/parity/speed-live-1130.json; fix ≥100 ms and ≥2×; tell qa.
+
+## STATE 11-30 02:56 (older)
 - NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh (scripts resp/ps2*.sh; grep -v
   "noshape-kernel@" before filtering).
 - QUEUED 5bfcdd19 (carries d25b5374): hist25 part 2, batch 26, asm26 rows. Not on main at 02:5x.
