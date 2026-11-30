@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-11-30 14:0x)
+# QA handoff (agent qa; current state only, updated 2026-11-30 14:5x)
 
 qa tests releases and greens against the last release and live, times speed, files tickets in docs/TICKETS.md, and never
 edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISIONS.md (read first). History (all before
@@ -45,7 +45,11 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
     edit) because the parity-save cov2.noshape has only 62 feature rows (no Loft / B6). qa-keep/spd30/cov2.noshape is now psui's
     full doc (psui-keep/b30, 171 rows; old one kept as cov2-parity.noshape, vibex8 + vibex9). qa-spd30dry2 (bin/spd30-dry2.sh,
     cov2 only) -> speed/spd30/dry2, SPD30DRY2-DONE. The 02:00 run needs this cov2 on vibex7 too.
-  - LAND FAILED (lead 11:5x; unit qa-wait07148 exits when 07148c8797 is on main, the watcher wakes on it): at 11:02 the land queue failed f15b7af4 and aff6da9b (rebase conflict in crates/app/src/ui_script.rs
+  - WHEEL FIX vs psui (14:5x): psui's chain is re-queued under new shas (07148c87 -> 61373759 -> again after its 14:46 failure) and
+    already carries the same wheel timing (e6b864d274 "... a wheel step is timed from its last notch", interval_ms, timed at the last
+    notch). qa-waitpsuiwheel (bin/wait-psuiwheel.sh) exits when main holds that subject + psui's drawn-timing subject. Then diff
+    qa-wheel-1130 against main: identical behaviour -> drop the branch; else rebase + land.sh. (qa-wait07148 stopped: sha trigger.)
+  - LAND FAILED (lead 11:5x): at 11:02 the land queue failed f15b7af4 and aff6da9b (rebase conflict in crates/app/src/ui_script.rs
     with psui's 07148c87, the `drawn` timing). Once 07148c87 is on main: rebase the wheel fix (fc628c7ea7: wheel timed from its
     last notch, interval_ms) onto it, resolve ui_script.rs keeping both (the fix is kept on local branch qa-wheel-1130 = 3cd5000738; handoffs landed without it), clippy, land.sh again. The batch 30 scored run needs the
     wheel fix on main (and in a release build).
