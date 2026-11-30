@@ -6904,7 +6904,8 @@ impl SketchEditor {
 
     /// The Construction button's state (live 1853 addendum): construction
     /// mode, or a selection of construction curves only.
-    pub fn construction_shown(&self, sk: &Sketch) -> bool {
+    pub fn construction_shown(&self, data: &SketchData) -> bool {
+        let sk = &data.sketch;
         // (A handle line selected shows it too: live's ui-parity sketch-spline-handle-arm.)
         // (A model edge's reference line isn't: live sketch-mirror-model-edge, the edge as the mirror line, Mirror shown.)
         // (A circle's, arc's or ellipse's centre counts as construction, picked by a tool too: live sketch-dim-circle-centres;
@@ -6927,7 +6928,9 @@ impl SketchEditor {
         // (Model geometry counts as solid: live text23-dim-corner s26, the corner and a part's edge, Dimension shown.)
         let counted = |id: EntityId| centre(id) || lone(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.external || (!is_point(sk, id) && !e.reference_only));
         let mut shown = self.selection.iter().copied().chain(self.picks.iter().map(|p| p.0)).filter(|id| counted(*id)).peekable();
-        shown.peek().is_some() && shown.all(|id| centre(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.construction))
+        // (A selected text, its box lines, is one solid entity: live text23-hover-select s24, nothing shown.)
+        let text_line = |id: EntityId| !is_point(sk, id) && data.text_of_entity(id).is_some();
+        shown.peek().is_some() && shown.all(|id| centre(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.construction && !text_line(id)))
     }
 
     /// Apply a constraint tool to the current selection if it fits; a selection that more picks could complete
@@ -11653,7 +11656,7 @@ mod tests {
             };
             ed.tool_down(&mut d, p, Some(e), false, false);
             ed.tool_up(&mut d, p);
-            assert_eq!((ed.picks.len(), ed.construction_shown(&d.sketch)), (1, centre));
+            assert_eq!((ed.picks.len(), ed.construction_shown(&d)), (1, centre));
         }
         // A point of construction lines only (a text box's corner) does too (live text23-dim-corner).
         let (mut ed, mut d) = editor(Tool::Dimension);
@@ -11662,7 +11665,7 @@ mod tests {
         d.sketch.set_construction(a, true).unwrap();
         ed.tool_down(&mut d, v(0.0, 0.02), Some(corner), false, false);
         ed.tool_up(&mut d, v(0.0, 0.02));
-        assert!(ed.construction_shown(&d.sketch), "a construction corner");
+        assert!(ed.construction_shown(&d), "a construction corner");
         // With a model edge or vertex picked too, none (live text23-dim-corner s26: Dimension shown).
         let edge = d.sketch.add_line(v(-0.01, 0.0), v(0.04, 0.0));
         let (vertex, _) = d.sketch.endpoints(edge).unwrap();
@@ -11670,8 +11673,16 @@ mod tests {
             d.sketch.set_external(model, true).unwrap();
             let (mut sel, _) = editor(Tool::Select);
             sel.selection = vec![corner, model];
-            assert!(!sel.construction_shown(&d.sketch), "{model:?}");
+            assert!(!sel.construction_shown(&d), "{model:?}");
         }
+        // A selected text (its construction box lines) is one solid entity (live text23-hover-select s24: nothing shown).
+        let (mut ed, mut d) = editor(Tool::Text);
+        click(&mut ed, &mut d, v(0.01, 0.01));
+        click(&mut ed, &mut d, v(0.03, 0.02));
+        ed.text_string = "NOSHAPE".into();
+        assert!(ed.accept_text(&mut d).changed);
+        ed.selection = d.texts[0].box_lines.iter().map(|l| EntityId(*l)).collect();
+        assert!(!ed.construction_shown(&d));
     }
 
     /// Live sketch-constraint-refusals (step 48): a lone point and a circle's centre selected show no Construction;
@@ -11683,9 +11694,9 @@ mod tests {
         let centre = d.sketch.entity(circle).unwrap().center().unwrap();
         let point = d.sketch.add_point(v(0.06, 0.02));
         ed.selection = vec![centre];
-        assert!(ed.construction_shown(&d.sketch));
+        assert!(ed.construction_shown(&d));
         ed.selection = vec![point, centre];
-        assert!(!ed.construction_shown(&d.sketch));
+        assert!(!ed.construction_shown(&d));
     }
 
     #[test]
@@ -15101,7 +15112,7 @@ mod tests {
     fn construction_mode_as_live() {
         let (mut ed, mut d) = editor(Tool::Select);
         ed.toggle_construction(&mut d);
-        assert!(ed.construction_shown(&d.sketch));
+        assert!(ed.construction_shown(&d));
         ed.set_tool(Tool::Line);
         click(&mut ed, &mut d, v(0.0, 0.0));
         click(&mut ed, &mut d, v(0.02, 0.0));
@@ -15109,20 +15120,20 @@ mod tests {
         while ed.tool != Tool::Select {
             ed.cancel();
         }
-        assert!(!ed.construction_shown(&d.sketch), "Escape out of Line ends it");
+        assert!(!ed.construction_shown(&d), "Escape out of Line ends it");
         let l = d.sketch.add_line(v(0.0, 0.01), v(0.02, 0.01));
         ed.selection = vec![l];
-        assert!(!ed.construction_shown(&d.sketch));
+        assert!(!ed.construction_shown(&d));
         assert!(ed.toggle_construction(&mut d));
-        assert!(d.sketch.entity(l).unwrap().construction && ed.construction && ed.construction_shown(&d.sketch));
+        assert!(d.sketch.entity(l).unwrap().construction && ed.construction && ed.construction_shown(&d));
         ed.construction = false;
-        assert!(ed.construction_shown(&d.sketch), "a construction line selected alone");
+        assert!(ed.construction_shown(&d), "a construction line selected alone");
         // (Live mistake-sketch-dimension-construction: q on it, Escape, d: Dimension shown, the mode kept for a curve.)
         ed.construction = true;
         ed.set_tool(Tool::Dimension);
-        assert!(!ed.construction_shown(&d.sketch), "Dimension shown, not Construction");
+        assert!(!ed.construction_shown(&d), "Dimension shown, not Construction");
         ed.set_tool(Tool::Line);
-        assert!(ed.construction_shown(&d.sketch), "the next line construction");
+        assert!(ed.construction_shown(&d), "the next line construction");
         // (Live used22-box-construction: a used line made construction, selected, shows it too.)
         while ed.tool != Tool::Select {
             ed.cancel();
@@ -15132,7 +15143,7 @@ mod tests {
         d.sketch.entity_mut(used).unwrap().external = true;
         d.sketch.set_construction(used, true).unwrap();
         ed.selection = vec![used];
-        assert!(ed.construction_shown(&d.sketch), "a used construction line selected");
+        assert!(ed.construction_shown(&d), "a used construction line selected");
     }
 
     /// Live sketch-construction-mixed-selection: `q` on a solid and a construction line makes both construction; an
@@ -15146,9 +15157,9 @@ mod tests {
         ed.selection = vec![a, b];
         assert!(ed.toggle_construction(&mut d));
         assert!([a, b].iter().all(|id| d.sketch.entity(*id).unwrap().construction));
-        assert!(ed.construction_shown(&d.sketch));
+        assert!(ed.construction_shown(&d));
         ed.selection.clear();
-        assert!(!ed.construction_shown(&d.sketch), "deselected: the button off");
+        assert!(!ed.construction_shown(&d), "deselected: the button off");
         ed.set_tool(Tool::Line);
         click(&mut ed, &mut d, v(0.0, 0.03));
         click(&mut ed, &mut d, v(0.02, 0.03));

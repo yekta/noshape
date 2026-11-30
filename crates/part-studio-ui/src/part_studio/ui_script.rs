@@ -635,7 +635,7 @@ impl PartStudioView {
             ed.tool,
             T::Select | T::Fillet | T::Chamfer | T::Trim | T::Extend | T::Split | T::Offset | T::Slot | T::Mirror | T::LinearPattern | T::CircularPattern | T::Transform | T::InsertDxf | T::InsertImage | T::Dimension | T::Constraint(_)
         );
-        let tool = if right_of_construction && ed.construction_shown(sk) {
+        let tool = if right_of_construction && ed.construction_shown(&data) {
             Some("Construction".to_string())
         } else {
             let shown = ed.shown_tool();

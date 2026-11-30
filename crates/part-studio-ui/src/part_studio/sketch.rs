@@ -3263,7 +3263,13 @@ impl PartStudioView {
         // The Text dialog edits its own copy; ✓ applies it (live Onshape).
         if let Some(ed) = &mut self.sketch {
             match style {
-                TextStyle::Font(f) => ed.text_font = f.to_string(),
+                TextStyle::Font(f) => {
+                    // A font without the face drops it, and the next Text remembers it off (live text23-font-orbitron s33).
+                    let font = noshape_sketch::text::SKETCH_FONTS.iter().find(|x| x.name == f);
+                    ed.text_bold &= font.is_none_or(|x| x.bold);
+                    ed.text_italic &= font.is_none_or(|x| x.italic);
+                    ed.text_font = f.to_string();
+                }
                 TextStyle::Bold => ed.text_bold = !ed.text_bold,
                 TextStyle::Italic => ed.text_italic = !ed.text_italic,
                 TextStyle::FlipHorizontal => ed.text_flip_horizontal = !ed.text_flip_horizontal,
@@ -6137,7 +6143,7 @@ impl PartStudioView {
         let disabled = self.sketch.is_none();
         let data = self.sketch_data(cx);
         let (active, construction) = match &self.sketch {
-            Some(ed) => (ed.shown_tool(), data.as_ref().is_some_and(|d| ed.construction_shown(&d.sketch))),
+            Some(ed) => (ed.shown_tool(), data.as_ref().is_some_and(|d| ed.construction_shown(d))),
             None => (Tool::Select, false),
         };
         // Onshape's sketch toolbar has the feature toolbar's metrics (§3.10).

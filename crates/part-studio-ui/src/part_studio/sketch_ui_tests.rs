@@ -10820,6 +10820,21 @@ fn the_text_dialog_is_laid_out_as_live(cx: &mut TestAppContext) {
     assert_eq!(count, Some(12), "\"Default text\": 12/250 characters");
 }
 
+/// Live text23-font-orbitron: Italic on, then Orbitron (no italic face) drops it; Open Sans after it keeps it off (s33).
+#[gpui::test]
+fn a_font_without_italic_drops_it_for_good(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "text-orbitron", Tool::Text);
+    click(cx, window, &view, (400., 300.));
+    click(cx, window, &view, (500., 340.));
+    let italic = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.text_italic));
+    view.update(cx, |v, cx| v.set_text_style(super::TextStyle::Italic, cx));
+    assert_eq!(italic(cx), Some(true));
+    view.update(cx, |v, cx| v.set_text_style(super::TextStyle::Font("Orbitron"), cx));
+    assert_eq!(italic(cx), Some(false), "Orbitron has no italic");
+    view.update(cx, |v, cx| v.set_text_style(super::TextStyle::Font("Open Sans"), cx));
+    assert_eq!(italic(cx), Some(false), "not back with Open Sans");
+}
+
 /// Live sketch-tools-1123 text.md: with a new text's dialog open a canvas click starts and commits nothing (the
 /// dialog stays, its field focused again); Enter types a new line; one Esc closes the dialog, the tool off, nothing
 /// kept.
