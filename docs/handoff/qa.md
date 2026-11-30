@@ -43,6 +43,10 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   - The scenario dir needs a starts.json ({}; gen-spd30 writes it): the first dry run died on it at 11:52 (out in dry-1).
   - Dry run (unit qa-spd30dry, bin/spd30-dry.sh, green 175bc6c4 binary on vibex9, display 512) -> speed/spd30/dry: check every
     step resolves and both finish under the 180 s watchdog; fix targets (Parts list rows shown? feature rows off view?).
+  - LAND FAILED (lead 11:5x): at 11:02 the land queue failed f15b7af4 and aff6da9b (rebase conflict in crates/app/src/ui_script.rs
+    with psui's 07148c87, the `drawn` timing). Once 07148c87 is on main: rebase the wheel fix (fc628c7ea7: wheel timed from its
+    last notch, interval_ms) onto it, resolve ui_script.rs keeping both, clippy, land.sh again. The batch 30 scored run needs the
+    wheel fix on main (and in a release build).
   - Wheel timing: qa fc628c7ea7 (wheel timed from its last notch, interval_ms) QUEUED with e60bfe0b (#2 at 08:4x). The scored
     run needs a release build holding it (v0.4.77 from the 17:00 cut if it lands before) -> arm a 02:00 vibex7 run like
     spd15-rel.sh, score with a spd30-cmp.py (pattern spd15-cmp.py; live medians from the JSON, hover idle minus its hold),
