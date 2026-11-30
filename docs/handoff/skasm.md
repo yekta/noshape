@@ -14,7 +14,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - 11-30 08:45 RE-LAND FIRST: at 07:27 the land queue FAILED all my queued chains (land22-29: c72dc516, 2e27f189,
   3e55a282, 07bb994a, e5cc8634, 8a0daed5, 0cc9cd32, 329a7181, 20c4c90c) on a rebase conflict in crates/app/src/ui_script.rs
   with psui 9fe4f65b; psui's chain is now 61373759 (queued 14:02; 40d9e368 and 07148c87 are dead). Once 61373759's
-  work is on main (git log origin/main | grep psui, or merge-base --is-ancestor 61373759 origin/main): git rebase origin/main; the one conflict (~l.789, pointer moves before a click): keep psui's
+  work is on main (merge-base --is-ancestor 61373759 origin/main): `git rebase --onto origin/main 6d0c48809b` (lead 14:4x:
+  psui's chain carries all my commits up to 6d0c48809b "handoff (trim-drag-through midpoint wake)", checked by subject;
+  the 21 above it are mine alone; psui kept my chamfer-leg early return AFTER core's zero-length-dimension return in
+  solver.rs: check that after the rebase); the one conflict (~l.789, pointer moves before a click): keep psui's
   `let moves = if target.get("menu").is_some() && live_jump() { 1 } else { 3 };` (psui's menu comment; mine was 3 for all,
   dropping the 8 for sketch points); touch -c, then land.sh once for everything (my branch was rebased on af2b7b92 at 08:00).
 - 11-30 09:2x COMMITTED, not queued (go with the re-land above; all T1s green on vibex8: ps-ui 602/0, scene 311/0,
