@@ -10019,16 +10019,46 @@ fn coincident_target(sk: &Sketch, at: DVec2, target: EntityId) -> Option<DVec2> 
     }
 }
 
-/// A lone free line's end made coincident with what can't move (a used edge, a fixed point): the whole line is carried
-/// there, its length and direction kept (live maker-coincident-to-used s16: the end (40.19, 6.09) onto the used bottom
-/// line y 0 moved both ends 6.09 mm down; the solve alone moved only that end).
+/// A lone free line's end made coincident with what can't move (a used edge, a fixed point), or with another free line's
+/// end, or a bare line's end made the midpoint of a free line: the whole line is carried there, its length and direction
+/// kept (live maker-coincident-to-used s16: the end (40.19, 6.09) onto the used bottom line y 0 moved both ends 6.09 mm
+/// down; the solve alone moved only that end).
 fn carry_free_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let [a, b] = ids else { return };
-    if c != ConstraintTool::Coincident {
+    if !matches!(c, ConstraintTool::Coincident | ConstraintTool::Midpoint) {
         return;
     }
     let pinned = |e: EntityId| sk.entity(e).is_some_and(|x| x.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: e });
-    let (end, target) = if is_point(sk, *a) && pinned(*b) { (*a, *b) } else if is_point(sk, *b) && pinned(*a) { (*b, *a) } else { return };
+    // A bare line's end: a lone line with no constraint of its own, the new one aside.
+    let line_of = |p: EntityId| sk.entities().filter(|x| x.kind() == EntityKind::Line && !x.external).find_map(|x| sk.endpoints(x.id).filter(|(s, e)| *s == p || *e == p).map(|(s, e)| [x.id, s, e]));
+    let bare = |p: EntityId| {
+        line_of(p).is_some_and(|own| {
+            sk.constraints().filter(|k| k.kind.entities().iter().any(|x| own.contains(x))).count() == 1
+                && !sk.entities().any(|x| x.id != own[0] && x.point_refs().iter().any(|q| own[1..].contains(q)))
+        })
+    };
+    let coincident = c == ConstraintTool::Coincident;
+    let (end, target) = if coincident && is_point(sk, *a) && pinned(*b) {
+        (*a, *b)
+    } else if coincident && is_point(sk, *b) && pinned(*a) {
+        (*b, *a)
+    } else if !coincident {
+        // Onto a free line's middle, a bare line goes along (live sk35-midpoint-point-line).
+        let (p, l) = if is_point(sk, *a) { (*a, *b) } else { (*b, *a) };
+        let (Some([_, s, e]), Some(Curve2::Line { a: la, b: lb }), Some(at)) = (line_of(p).filter(|own| own[0] != l && bare(p)), sk.curve(l), sk.point(p)) else { return };
+        let shift = (la + lb) * 0.5 - at;
+        for q in [s, e] {
+            if let Some(x) = sk.point(q) {
+                let _ = sk.set_point(q, x + shift);
+            }
+        }
+        return;
+    } else if is_point(sk, *a) && is_point(sk, *b) && bare(*a) != bare(*b) {
+        // Two free lines' ends: the bare one goes along, in either pick order (live sk35-coincident-points-ab/-ba).
+        if bare(*a) { (*a, *b) } else { (*b, *a) }
+    } else {
+        return;
+    };
     if pinned(end) {
         return;
     }
@@ -14548,6 +14578,35 @@ mod tests {
         assert_eq!(a_now, a_at, "A as it was");
     }
 
+    /// Live sk35: a free slanted line's start made Coincident with a level line's end (either pick order) or the Midpoint
+    /// of a level line goes there whole, its length and direction kept; made Coincident with the level line itself, the
+    /// level line comes up to it.
+    #[test]
+    fn a_bare_lines_end_constrained_to_a_level_line_carries_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let cases = [
+            (ConstraintTool::Coincident, true, true, [5.23, 15.01, 45.16, 15.01], [15.15, 15.01, 25.06, 25.2]),
+            (ConstraintTool::Midpoint, true, true, [5.23, 5.09, 45.16, 5.09], [25.2, 5.09, 35.11, 15.28]),
+            (ConstraintTool::Coincident, false, false, [5.23, 5.09, 25.06, 5.09], [25.06, 5.09, 39.93, 15.28]),
+            (ConstraintTool::Coincident, false, true, [5.23, 5.09, 25.06, 5.09], [25.06, 5.09, 39.93, 15.28]),
+        ];
+        for (c, onto_line, point_first, want_level, want_slant) in cases {
+            let mut sk = Sketch::new();
+            let level = if onto_line { sk.add_line(mm(5.23, 5.09), mm(45.16, 5.09)) } else { sk.add_line(mm(5.23, 5.09), mm(25.06, 5.09)) };
+            sk.add_constraint(ConstraintKind::Horizontal { a: level, b: None }).unwrap();
+            let slant = if onto_line { sk.add_line(mm(15.15, 15.01), mm(25.06, 25.2)) } else { sk.add_line(mm(35.25, 15.01), mm(50.12, 25.2)) };
+            let p = sk.endpoints(slant).unwrap().0;
+            let target = if onto_line { level } else { sk.endpoints(level).unwrap().1 };
+            let ids = if point_first { [p, target] } else { [target, p] };
+            assert_eq!(apply_constraint(&mut sk, c, &ids), Ok(1), "{c:?}");
+            assert!(solve_after_constraint(&mut sk, c, &ids), "{c:?}");
+            for (l, want) in [(level, want_level), (slant, want_slant)] {
+                let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
+                assert!((a - mm(want[0], want[1])).length() < 0.02e-3 && (b - mm(want[2], want[3])).length() < 0.02e-3, "{c:?} {point_first}: {a} {b}, live {want:?}");
+            }
+        }
+    }
+
     /// Live sk35-equal-lines-ab/-ba and sk35-equal-circles-ab: Equal changes the bigger of two free lines or circles in
     /// either pick order, a level line from its start ((5.23,20.24)-(45.16,20.24) to (5.23,20.24)-(25.06,20.24)), a
     /// circle about its centre (r9.91 to r4.96); the smaller stays.
@@ -17142,4 +17201,3 @@ mod dash_dot_tests {
         assert!((pieces[2][0].x - 46.0).abs() < 1e-9);
     }
 }
-
