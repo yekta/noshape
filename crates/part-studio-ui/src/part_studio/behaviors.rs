@@ -4327,6 +4327,9 @@ impl PartStudioView {
         };
         self.ui.midpoint_armed = if snap { edge } else if armed { raw_edge } else { None };
         let changed = target != self.hover;
+        if changed {
+            noshape_render::perf::arm_frame_milestone(noshape_render::perf::HOVER_DRAWN);
+        }
         self.hover = target;
         changed
     }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Medians of the UI audit's rounds (tools/perf/ui-audit.sh): one line per timed step, ms. Exits 1 when a step's median
-first frame is over 100 ms or the UI thread's CPU to it over 50 ms.
+first frame is over 100 ms or the UI thread's CPU to it over 50 ms. `drawn`: when the graphics showed the hover
+highlight or the click's result (NOSHAPE_PERF), "-" when nothing new was drawn.
 
   tools/perf/ui-audit-medians.py <out dir with round*/> <scenario names...>
 """
@@ -17,7 +18,7 @@ def main():
     over = []
     for name in names:
         runs = [json.load(open(f))["steps"] for f in sorted(glob.glob(f"{out}/round*/{name}.json"))]
-        print(f"== {name} ({len(runs)} rounds)   handler / UI cpu / first frame (max) / idle")
+        print(f"== {name} ({len(runs)} rounds)   handler / UI cpu / first frame (max) / idle / drawn")
         for i, step in enumerate(runs[0] if runs else []):
             do = step["do"]
             if do["do"] == "wait":
@@ -37,7 +38,7 @@ def main():
                 return statistics.median(v) if v else float("nan")
 
             frames = [t["frame"] for t in ts if t.get("frame") is not None]
-            print(f"{step['step']:3} {what:66} {med('dispatch'):6.1f} {med('cpu'):6.1f} {med('frame'):6.1f} ({max(frames, default=float('nan')):6.1f}) {med('idle'):6.0f}")
+            print(f"{step['step']:3} {what:66} {med('dispatch'):6.1f} {med('cpu'):6.1f} {med('frame'):6.1f} ({max(frames, default=float('nan')):6.1f}) {med('idle'):6.0f} {med('drawn'):6.0f}".replace("   nan", "     -"))
             if med("frame") > FRAME_MS or med("cpu") > CPU_MS:
                 over.append(f"{name} step {step['step']} {what}")
     for o in over:

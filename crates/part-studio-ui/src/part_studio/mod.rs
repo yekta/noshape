@@ -2328,6 +2328,9 @@ impl PartStudioView {
         // manip-feel-1122 tr-release-focus; qa FEEL-TRIAD-RELEASE-FOCUS.)
         let on_triad = matches!(ev, ViewportEvent::ToolDown { position, .. } if self.current_triad(cx).is_some_and(|t| self.triad_handle_at(&t, *position, cx).is_some()));
         let press = !on_triad && matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::ContextMenu { .. } | ViewportEvent::ToolDown { .. } | ViewportEvent::BoxSelect { .. });
+        if matches!(ev, ViewportEvent::Click { .. }) {
+            noshape_render::perf::arm_frame_milestone(noshape_render::perf::CLICK_DRAWN);
+        }
         let target = match &self.edit {
             Some(e) => e.dialog.read(cx).focus_handle(cx),
             None => self.focus.clone(),

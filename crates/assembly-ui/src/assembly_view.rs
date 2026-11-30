@@ -4354,7 +4354,7 @@ impl AssemblyView {
             }
             self.triad_at_click(position, cx);
         }
-        noshape_render::perf::arm_frame_milestone("select: click drawn");
+        noshape_render::perf::arm_frame_milestone(noshape_render::perf::CLICK_DRAWN);
         self.ui.scroll_to_selection = true;
     }
 

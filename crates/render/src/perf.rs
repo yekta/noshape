@@ -41,6 +41,7 @@ pub fn process_start() -> Instant {
 /// Log a one-off milestone (startup) with the time since [`process_start`].
 pub fn milestone(what: &str) {
     if enabled() {
+        shown().lock().insert(what.to_string(), Instant::now());
         log::info!(target: "perf", "{what}: {:.1} ms since start", process_start().elapsed().as_secs_f64() * 1000.0);
     }
 }
@@ -50,6 +51,20 @@ pub fn frame_milestone(seq: u64, what: &str) {
     if (1..=6).contains(&seq) && enabled() {
         milestone(&format!("frame {seq} {what}"));
     }
+}
+
+/// The frame that draws a new hover highlight, and the one after a click in the graphics (UI timing's `drawn`).
+pub const HOVER_DRAWN: &str = "hover: drawn";
+pub const CLICK_DRAWN: &str = "select: click drawn";
+
+fn shown() -> &'static Mutex<BTreeMap<String, Instant>> {
+    static S: OnceLock<Mutex<BTreeMap<String, Instant>>> = OnceLock::new();
+    S.get_or_init(Default::default)
+}
+
+/// When the milestone `what` was last logged (an armed one: when its frame showed).
+pub fn last_shown(what: &str) -> Option<Instant> {
+    shown().lock().get(what).copied()
 }
 
 fn armed() -> &'static Mutex<Vec<String>> {
