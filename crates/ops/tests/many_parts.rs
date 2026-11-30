@@ -287,3 +287,49 @@ fn thousand_pins_frame_time() {
     eprintln!("settle: orbit at 1x mean {orbit_mean:.1} ms, worst {:.1} ms; settled at {}x {settled:.1?} ms", orbit.iter().cloned().fold(0.0, f64::max), style.msaa);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A big Part Studio's frame and full pick pass on this machine's GPU (psui 11-30: the 148-part STEP's hover took
+/// ~700 ms on a software rasteriser): `NOSHAPE_PERF_DOCS=<copy of a.noshape> NOSHAPE_PERF_TAB=<Part Studio>`, a
+/// 1600 x 1000 window at 2x, isometric.
+#[test]
+#[ignore = "T2: big model / perf"]
+fn big_studio_frame_and_pick_time() {
+    let (Ok(path), Ok(tab)) = (std::env::var("NOSHAPE_PERF_DOCS"), std::env::var("NOSHAPE_PERF_TAB")) else { return };
+    let mut ctx = Ctx::new();
+    let od = ctx.doc(Some(&path)).unwrap();
+    let tab = noshape_ops::doc::find_tab(od.doc(), &tab).unwrap();
+    let t = std::time::Instant::now();
+    let r = od.regenerate(tab, None).unwrap();
+    let regen = t.elapsed();
+    let _gpu = noshape_ops::doc::gpu_lock();
+    let off = ctx.offscreen().unwrap();
+    let up = off.renderer.uploader();
+    let opts = SceneOptions { display_mode: DisplayMode::ShadedWithEdges, ..Default::default() };
+    let t = std::time::Instant::now();
+    let built = builder::build(&r.display, &opts, &mut off.cache, &up);
+    let build = t.elapsed();
+    let style = noshape_scene::png::viewport_style(&noshape_scene::GraphicsPrefs::default());
+    let (lo, hi) = built.scene.bounds().map(|(l, h)| (l.as_dvec3(), h.as_dvec3())).expect("bounds");
+    let (w, h, dpr) = (3200u32, 2000u32, 2.0f32);
+    let cam = noshape_scene::png::fit_camera(lo, hi, f64::from(w) / f64::from(h), Some(noshape_render::StandardView::Isometric));
+    let mut time = |pick: bool| {
+        let t = std::time::Instant::now();
+        off.renderer.render(RenderParams { scene: &built.scene, camera: &cam, width: w, height: h, device_pixel_ratio: dpr, style: &style, pick }).unwrap();
+        t.elapsed().as_secs_f64() * 1000.0
+    };
+    let first = time(false);
+    let frames: Vec<f64> = (0..6).map(|_| time(false)).collect();
+    let picked: Vec<f64> = (0..6).map(|_| time(true)).collect();
+    let median = |v: &[f64]| {
+        let mut v = v.to_vec();
+        v.sort_by(f64::total_cmp);
+        v[v.len() / 2]
+    };
+    let tris: usize = r.display.bodies.iter().map(|b| b.mesh.indices.len() / 3).sum();
+    eprintln!(
+        "BENCH big studio: {} bodies, {tris} triangles, regen {regen:.2?}, scene build {build:.2?}, {w}x{h}: first frame {first:.1} ms, frame {:.1} ms, frame + pick pass {:.1} ms",
+        r.display.bodies.len(),
+        median(&frames),
+        median(&picked)
+    );
+}
