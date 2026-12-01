@@ -8218,9 +8218,10 @@ impl AssemblyView {
 impl Render for AssemblyView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        // Width taken from the graphics area by a docked pane: its 712 px
-        // and the 33 px strip at its left edge (live 181).
-        let dock_w = if self.pane_docked() { 33. + crate::ui::right_panel_w() } else { 0. };
+        // Width taken from the graphics area by a docked pane: its 712 px and
+        // the 6 px splitter; the strip at its left edge is over the graphics
+        // (live asm43-explode-step: 1673 px wide, 955 with Exploded views).
+        let dock_w = if self.pane_docked() { crate::ui::right_panel_w() + 6. } else { 0. };
         self.ui.dock_w = dock_w;
         // What GPUI still draws that follows the camera (perf: otherwise
         // camera moves are only presented): mate values and their edit
