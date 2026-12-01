@@ -913,14 +913,19 @@ fn import_files(dir: &Path, features: &mut Value) {
 /// into `features`' `featureStudios`.
 fn read_studios(dir: &Path, features: &mut Value) {
     // Files the studios import (icons, CSVs): <eid>.blob, named in <eid>.json.
-    for e in std::fs::read_dir(dir.join("studios")).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "blob")) {
+    let mut blobs: Vec<PathBuf> = std::fs::read_dir(dir.join("studios")).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "blob")).collect();
+    blobs.sort();
+    for e in blobs {
         let meta: Value = std::fs::read_to_string(e.with_extension("json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
         if let (Some(id), Some(name)) = (e.file_stem().map(|s| s.to_string_lossy().to_string()), meta["name"].as_str()) {
             features["fileElements"][id.as_str()] = json!({ "path": e.to_string_lossy(), "name": name });
         }
     }
     if let Ok(entries) = std::fs::read_dir(dir.join("studios")) {
-        for e in entries.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "fs")) {
+        // By name: the directory's order is the file system's (it differs by host), and the studios compile in this order.
+        let mut paths: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "fs")).collect();
+        paths.sort();
+        for e in paths {
             let (Some(id), Ok(source)) = (e.file_stem().map(|s| s.to_string_lossy().to_string()), std::fs::read_to_string(&e)) else { continue };
             let meta: Value = std::fs::read_to_string(e.with_extension("json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
             let mut studio = if meta.is_object() { meta } else { json!({}) };

@@ -504,6 +504,16 @@ pub fn operator_overloads(name: &str) -> Option<Arc<OverloadSet>> {
 
 // ---------------------------------------------------------------- symbol tables
 
+/// One declaration, whichever compile made it: a studio compiled on its own and again inside another studio's import
+/// (the document's studios compile in tab order, the editor's alone) gives two cells for each of its constants.
+fn same_global(a: &GlobalCell, b: &GlobalCell) -> bool {
+    std::ptr::eq(a, b) || (a.pos == b.pos && a.name == b.name && a.module == b.module)
+}
+
+fn same_fn(a: &FnDecl, b: &FnDecl) -> bool {
+    a.pos == b.pos && a.name == b.name && a.module == b.module
+}
+
 fn merge_symbol(table: &mut SymbolTable, name: &Name, sym: &Symbol) {
     match table.get_mut(name) {
         None => {
@@ -522,14 +532,14 @@ fn merge_symbol(table: &mut SymbolTable, name: &Name, sym: &Symbol) {
                     } else {
                         let mut fns = a.fns.clone();
                         for f in &b.fns {
-                            if !fns.iter().any(|g| Arc::ptr_eq(g, f)) {
+                            if !fns.iter().any(|g| Arc::ptr_eq(g, f) || same_fn(g, f)) {
                                 fns.push(f.clone());
                             }
                         }
                         Some(ValueSym::Funcs(Arc::new(OverloadSet { name: name.clone(), fns })))
                     }
                 }
-                (Some(ValueSym::Const(a)), Some(ValueSym::Const(b))) if Arc::ptr_eq(&a, b) => Some(ValueSym::Const(a)),
+                (Some(ValueSym::Const(a)), Some(ValueSym::Const(b))) if same_global(&a, b) => Some(ValueSym::Const(a)),
                 _ => Some(ValueSym::Ambiguous),
             };
         }
@@ -581,7 +591,7 @@ fn build_module(path: Arc<str>, ast: Arc<ast::Module>, imports: Vec<Option<Arc<C
                     // different constants of one name (every file import
                     // exports BLOB_DATA) do not compile.
                     if let (Some(ValueSym::Const(a)), Some(ValueSym::Const(b))) = (scope.symbols.get(n).and_then(|c| c.value.as_ref()), s.value.as_ref())
-                        && !Arc::ptr_eq(a, b)
+                        && !same_global(a, b)
                     {
                         err(&mut errors, item.pos, format!("Duplicate top level symbol name '{n}'"));
                     }

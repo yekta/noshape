@@ -2250,6 +2250,50 @@ fn a_studio_imported_twice_is_one_module() {
     }
 }
 
+/// cf-sheet-metal-overcut-dogbone's import shape: the feature's studio export-imports a common studio (bounds, an
+/// enum, overloads) and imports one that export-imports it too. In any tab order (the parity harness read them in its
+/// host's directory order: vibex9 compiled the middle one first, "Duplicate top level symbol name"), and after the
+/// editor compiled the middle one alone, the common studio's symbols are one each and the feature builds.
+#[test]
+fn a_studio_imported_twice_builds_in_any_tab_order() {
+    let common_src = studio(
+        "export const SIDE_BOUNDS = { (meter) : [1e-3, 0.01, 1] } as LengthBoundSpec;\nexport enum Choice\n{\n    A,\n    B\n}\nexport function factor(c is Choice) returns number\n{\n    return c == Choice.B ? 2 : 1;\n}\nexport function factor(c is string) returns number\n{\n    return 3;\n}\n",
+    );
+    let orders: [[usize; 3]; 6] = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+    for order in orders {
+        let mut doc = Document::new();
+        let mut tabs = [TabId(0); 3];
+        for i in order {
+            tabs[i] = doc.add_tab(["common", "middle", "feature"][i], TabContent::FeatureStudio(FeatureStudio::new("")));
+        }
+        let [common, middle, feature] = tabs;
+        let middle_src = studio(&format!("export import(path : \"{common}\", version : \"0\");\nexport function side(size is ValueWithUnits, c is Choice) returns ValueWithUnits\n{{\n    return size * factor(c);\n}}\n"));
+        let feature_src = studio(&format!(
+            "export import(path : \"{common}\", version : \"0\");\nimport(path : \"{middle}\", version : \"0\");\nannotation {{ \"Feature Type Name\" : \"Overcut cube\" }}\nexport const overcutCube = defineFeature(function(context is Context, id is Id, definition is map)\n    precondition\n    {{\n        annotation {{ \"Name\" : \"Size\" }}\n        isLength(definition.size, SIDE_BOUNDS);\n    }}\n    {{\n        const s = side(definition.size, Choice.B) * factor(\"x\") / 3;\n        fCuboid(context, id + \"cube\", {{ \"corner1\" : vector(0, 0, 0) * meter, \"corner2\" : vector(s, s, s) }});\n    }});\n"
+        ));
+        for (tab, src) in [(common, &common_src), (middle, &middle_src), (feature, &feature_src)] {
+            if let Some(TabContent::FeatureStudio(f)) = doc.tab_mut(tab).map(|t| &mut t.content) {
+                f.source = src.clone();
+            }
+        }
+        // The editor's compile of the middle studio alone (its own copy of the common one, cached).
+        assert!(!custom::compile_in_document(&doc, middle, &middle_src).has_errors());
+        let scripts = DocumentScripts::from_document(&doc);
+        for (tab, name, compiled) in scripts.studios() {
+            assert!(!compiled.has_errors(), "order {order:?}: {name} ({tab}): {:?}", compiled.diagnostics);
+        }
+        let units = UnitPrefs::default();
+        let mut ps = PartStudio::new();
+        let mut f = ps.new_feature(&custom::type_id(feature, "overcutCube"), &units).expect("the feature type is registered");
+        f.params.set("size", expr("10 mm"));
+        ps.features.push(f);
+        let opts = RegenOptions { custom_features: Some(scripts), ..Default::default() };
+        let r = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &opts);
+        assert_ok(&r);
+        assert!((total_volume(&r) - 0.02f64.powi(3)).abs() < 1e-12, "order {order:?}: {}", total_volume(&r));
+    }
+}
+
 /// A studio may import another studio of a newer FeatureScript version
 /// (live: cf-drive-train-generator's 608 Drive Train Generator imports the
 /// 1301 Spur Gear at that version and builds); only a newer std is refused.
