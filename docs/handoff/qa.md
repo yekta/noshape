@@ -92,7 +92,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   DEPTH 75-77: qa-dep7577 (bin/uipdep7577.sh, display 527, suites/uipdep7577-1201): [a-z]+(75|76|77)-* + ahc68-*below* retakes
   (live bdf8b91d); waits for a *77 and an ahc68 below take on main, then green holding them 30 min.
   OPEN: live asked 22:2x whether Fillet's 4 mm (ch53-tangent-propagation, mi54-feature-fillet, fv51-asymmetric) and Gusset's
-  Length 20 mm (gu57 x4) are leftovers (then remembered) or defaults (then psui rows). Tell psui the dep5060 rows (it was compacting).
+  Length 20 mm (gu57 x4) are leftovers (then remembered) or defaults (then psui rows). psui, core, live, lead told 22:3x.
   qa-spdnm (bin/spdnm.sh, tmp/spdnm.log): core's one-check fix 3e0eb13a02 vs 0.4.79 on hat8/AWD/hat15/hat15b once on main.
   crash957 DONE 19:11 (44feae2a54, sent to core): Shell 1 Warning (shells), Shell 2 Error in 650 ms, 12100.56 mm3; doc 33.06 -> 3.88 s.
   core 19:2x: ticket Chamfer 3 (ours 1075 ms on the shelled body) only if live is >= 2x and >= 100 ms faster. Asked live
