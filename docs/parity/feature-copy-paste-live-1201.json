@@ -1,0 +1,49 @@
+{
+ "source": "live Onshape, 2026-12-01, depth batch 48",
+ "start": "doc-tabs: Part Studio 1 = Sketch 1 + Extrude 1 (12000 mm³), Part Studio 2 empty",
+ "featureCopyPaste": {
+  "recorded": false,
+  "multiSelectMenuHasCopyFeatures": false,
+  "planeMenuHasPasteFeatures": false,
+  "realKeys": {
+   "how": "xdotool windowfocus on the Chrome window, key ctrl+c / ctrl+v",
+   "copyWithSketch1AndExtrude1Selected": {
+    "events": [
+     "keydown Control",
+     "keydown c",
+     "copy"
+    ],
+    "trusted": true,
+    "focus": "page (no field)"
+   },
+   "paste": {
+    "events": [
+     "keydown Control",
+     "keydown v",
+     "paste"
+    ],
+    "pasteClipboardTypes": [],
+    "featuresAdded": {
+     "Part Studio 2, Right plane selected": 0,
+     "Part Studio 2, nothing selected": 0,
+     "Part Studio 1, the two features selected": 0
+    }
+   }
+  },
+  "open": "how live copies features: a different focus, or a menu this account doesn't show",
+  "clipboardPermissionsGranted": {
+   "how": "CDP Browser.grantPermissions (clipboardReadWrite, clipboardSanitizedWrite) for https://cad.onshape.com on the tab's context, then Browser.setPermission clipboard-read / clipboard-write granted",
+   "calls": "all returned ok",
+   "pageQuery": "clipboard-read read granted at the start of the next run; right after each grant it read denied; clipboard-write granted",
+   "featuresAdded": {
+    "Part Studio 1, the two features selected": 0,
+    "Part Studio 2, nothing selected": 0
+   }
+  }
+ },
+ "retakes": {
+  "exp44-stl-custom-typed": "Custom STL fields as click field, Ctrl+A, type, Tab, each step with its own state",
+  "der46-derived-edit-source": "Derived Part Studio pick as two steps: click field \"Part Studio\", then row \"Part Studio 1\"",
+  "notRetaken": "the other batch 44/45 takes have no merged steps"
+ }
+}
