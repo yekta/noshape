@@ -818,8 +818,8 @@ fn a_gear_relations_ok_is_on_with_its_first_mate(cx: &mut TestAppContext) {
     assert_eq!(dialog(cx), ("error".into(), "enabled".into()), "one of its two mates");
 }
 
-/// Interaction-feel "Mate row hover": a hovered mate row lights both its parts and shows its glyph in the frame it
-/// arrives; off the row both go (the flyout's rows: `a_mate_rows_flyout_shows_the_type_alone_until_a_parameter_is_set`).
+/// Interaction-feel "Mate row hover": a hovered mate row lights both its parts and shows its glyph after live's delay;
+/// off the row both go after theirs (the flyout's rows: `a_mate_rows_flyout_shows_the_type_alone_until_a_parameter_is_set`).
 #[gpui::test]
 fn a_hovered_mate_row_lights_both_parts_and_its_glyph(cx: &mut TestAppContext) {
     hovered_mate_row(cx, "mate-row-hover", false);
@@ -855,12 +855,22 @@ fn hovered_mate_row(cx: &mut TestAppContext, name: &str, both_fixed: bool) {
     });
     assert_eq!(lit(cx), (vec![], false), "at rest, mates hidden: nothing lit, no glyph");
     let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mate-row Fastened 1").expect("Fastened 1's row").center();
+    // Live psui/asm-row-hover-delay-1201: the mate lights ~240 ms after the pointer arrives, goes ~200 ms after it leaves.
+    let wait = |cx: &mut TestAppContext, ms: u64| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(ms));
+        cx.run_until_parked();
+        draw(cx, window);
+    };
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
-    draw(cx, window);
+    wait(cx, 200);
+    assert_eq!(lit(cx), (vec![], false), "200 ms on the row: not yet");
+    wait(cx, 50);
     assert_eq!(lit(cx), (vec!["Part 1 <1>".to_string(), "Part 2 <1>".to_string()], true), "hovered: both parts and the glyph");
     let off = at_window(cx, &view, DVec2::new(20.0, 20.0));
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(off, None, Modifiers::default());
-    draw(cx, window);
+    wait(cx, 150);
+    assert!(lit(cx).1, "150 ms off the row: still lit");
+    wait(cx, 60);
     assert_eq!(lit(cx), (vec![], false), "off the row: gone");
 }
 

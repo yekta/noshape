@@ -4856,20 +4856,48 @@ fn selected_names(cx: &mut TestAppContext, view: &Entity<AssemblyView>) -> Vec<S
     })
 }
 
-/// Live2 fields.json: a hovered instance row lights its instance in the graphics at once (live's ~0.85 s is its
-/// software-GL host, live2 18:20 (6)), and the light goes when the pointer leaves the row.
+/// Live psui/asm-row-hover-delay-1201: a hovered instance row lights its instance ~190 ms after the pointer arrives and
+/// lets it go ~200 ms after it leaves (the Part Studio list's 100 ms in the same session: not load). In a sweep the
+/// row passed over never lights; the last one entered lights at its time though the pointer has gone on to empty space.
 #[gpui::test]
-fn a_hovered_instance_row_lights_its_instance_at_once(cx: &mut TestAppContext) {
+fn a_hovered_instance_row_lights_its_instance_after_lives_delay(cx: &mut TestAppContext) {
     let (window, view) = list_assembly(cx, "row-hover-lit");
     draw(cx, window);
-    let block = cx.update(|cx| instance(view.read(cx), "Part 1 <1>", cx));
-    let at = row_at(cx, window, "Part 1 <1>");
-    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, gpui_kit::Modifiers::none());
-    draw(cx, window);
-    assert_eq!(cx.update(|cx| view.read(cx).ui.list_hover), Some(block), "lit in the first frame");
-    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(px(700.), px(400.)), None, gpui_kit::Modifiers::none());
-    draw(cx, window);
-    assert_eq!(cx.update(|cx| view.read(cx).ui.list_hover), None, "off the row: unlit");
+    let (p1, p2) = cx.update(|cx| (instance(view.read(cx), "Part 1 <1>", cx), instance(view.read(cx), "Part 2 <1>", cx)));
+    let move_to = |cx: &mut TestAppContext, at: Point<gpui_kit::Pixels>| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, gpui_kit::Modifiers::none());
+        draw(cx, window);
+    };
+    let wait = |cx: &mut TestAppContext, ms: u64| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(ms));
+        cx.run_until_parked();
+    };
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.list_hover);
+    let away = gpui_kit::point(px(700.), px(400.));
+
+    let (r1, r2) = (row_at(cx, window, "Part 1 <1>"), row_at(cx, window, "Part 2 <1>"));
+    move_to(cx, r1);
+    wait(cx, 150);
+    assert_eq!(lit(cx), None, "150 ms on the row: not yet");
+    wait(cx, 50);
+    assert_eq!(lit(cx), Some(p1), "200 ms on the row: lit");
+    move_to(cx, away);
+    wait(cx, 150);
+    assert_eq!(lit(cx), Some(p1), "150 ms off the row: still lit");
+    wait(cx, 60);
+    assert_eq!(lit(cx), None, "210 ms off the row: unlit");
+
+    move_to(cx, r1);
+    wait(cx, 60);
+    move_to(cx, r2);
+    wait(cx, 60);
+    move_to(cx, away);
+    wait(cx, 80);
+    assert_eq!(lit(cx), None, "a sweep: nothing lit yet");
+    wait(cx, 60);
+    assert_eq!(lit(cx), Some(p2), "the last row entered lights 190 ms after its entry, the pointer gone");
+    wait(cx, 80);
+    assert_eq!(lit(cx), None, "and goes 200 ms after the pointer left it; Part 1 never lit");
 }
 
 /// Live2 18:20 and behaviours "skb (10-24)" (3): Ctrl+click on a row opens its menu, the selection as it was; a

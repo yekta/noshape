@@ -203,6 +203,9 @@ struct BallSnap {
 const BALL_RING_PX: f64 = 8.0;
 
 /// W's prompt while the zoom-window mode is armed (live keys-1118, as the Part Studio's).
+const ROW_LIGHT_DELAY: Duration = Duration::from_millis(190);
+const MATE_ROW_LIGHT_DELAY: Duration = Duration::from_millis(240);
+const ROW_CLEAR_DELAY: Duration = Duration::from_millis(200);
 const ZOOM_WINDOW_PROMPT: &str = "Drag to create zoom bounding box.";
 /// A mate dialog's first-picked connector, faded (live2 recheck-1119 asm2: alpha 0.20 on all three channels).
 const FIRST_PICK_OPACITY: f32 = 0.2;
@@ -2510,6 +2513,56 @@ impl AssemblyView {
     /// tessellation setting" (the same slot, live assembly/110).
     pub(super) fn set_best_tessellation(&mut self, ids: Vec<InstanceId>, on: bool, cx: &mut Context<Self>) {
         self.edit(noshape_ops::assembly::best_tessellation_description(on), cx, |a| noshape_ops::assembly::set_best_tessellation(a, &ids, on));
+    }
+
+    /// A hovered instance or mate row lights its geometry after live's delay (~190 ms, a mate's ~240) and lets it go
+    /// ~200 ms after the pointer leaves (live psui/asm-row-hover-delay-1201). Entering another such row restarts the
+    /// light's timer; leaving for empty space doesn't stop it.
+    fn list_row_hover(&mut self, row: ListRow, hovered: bool, cx: &mut Context<Self>) {
+        if hovered {
+            self.ui.list_pointer = Some(row);
+            let delay = match row {
+                ListRow::Instance(_) => ROW_LIGHT_DELAY,
+                ListRow::Mate(_) => MATE_ROW_LIGHT_DELAY,
+            };
+            let task = cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(delay).await;
+                let _ = this.update(cx, |this, cx| {
+                    this.ui.list_light_next = None;
+                    this.light_list_row(row, true, cx);
+                });
+            });
+            self.ui.list_light_next = Some((row, task));
+            return;
+        }
+        if self.ui.list_pointer == Some(row) {
+            self.ui.list_pointer = None;
+        }
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(ROW_CLEAR_DELAY).await;
+            let _ = this.update(cx, |this, cx| {
+                if this.ui.list_pointer == Some(row) {
+                    return;
+                }
+                if this.ui.list_light_next.as_ref().is_some_and(|(r, _)| *r == row) {
+                    this.ui.list_light_next = None;
+                }
+                this.light_list_row(row, false, cx);
+            });
+        })
+        .detach();
+    }
+
+    fn light_list_row(&mut self, row: ListRow, lit: bool, cx: &mut Context<Self>) {
+        let changed = match row {
+            ListRow::Instance(id) if lit => self.ui.list_hover.replace(id) != Some(id),
+            ListRow::Instance(id) => self.ui.list_hover == Some(id) && self.ui.list_hover.take().is_some(),
+            ListRow::Mate(id) if lit => self.list_hover_mate.replace(id) != Some(id),
+            ListRow::Mate(id) => self.list_hover_mate == Some(id) && self.list_hover_mate.take().is_some(),
+        };
+        if changed {
+            self.refresh_scene(false, cx);
+        }
     }
 
     fn set_hidden(&mut self, ids: Vec<InstanceId>, hidden: bool, cx: &mut Context<Self>) {
@@ -5049,14 +5102,7 @@ impl AssemblyView {
                     ),
                 )
             })
-            .on_hover(cx.listener(move |this, h: &bool, _, cx| {
-                // Hovering a row highlights the instance in the graphics area.
-                let new = if *h { Some(top) } else { None };
-                if this.ui.list_hover != new && (*h || this.ui.list_hover == Some(top)) {
-                    this.ui.list_hover = new;
-                    this.refresh_scene(false, cx);
-                }
-            }))
+            .on_hover(cx.listener(move |this, h: &bool, _, cx| this.list_row_hover(ListRow::Instance(top), *h, cx)))
             .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                 this.ui.root_selected = false;
                 if this.ui.interference.is_some() {
@@ -5380,13 +5426,7 @@ impl AssemblyView {
                     });
                 }
             }))
-            .on_hover(cx.listener(move |this, h: &bool, _, cx| {
-                let new = if *h { Some(id) } else { None };
-                if this.list_hover_mate != new && (*h || this.list_hover_mate == Some(id)) {
-                    this.list_hover_mate = new;
-                    this.refresh_scene(false, cx);
-                }
-            }))
+            .on_hover(cx.listener(move |this, h: &bool, _, cx| this.list_row_hover(ListRow::Mate(id), *h, cx)))
             .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                 if ev.click_count() >= 2 {
                     this.edit_mate(id, window, cx);
