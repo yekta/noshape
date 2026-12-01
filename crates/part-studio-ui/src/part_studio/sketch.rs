@@ -254,6 +254,10 @@ fn glyph_linger_redraw(cx: &mut Context<PartStudioView>) -> Task<()> {
 const PREVIEW_TEXT_PX: f64 = 9.0;
 /// How near a dimension's line the pointer hovers it, in px.
 const DIM_LINE_REACH_PX: f64 = 4.0;
+/// Sketch geometry takes the pointer from a dimension's label over it only this close (live sk38-angle-on-horizontal s52:
+/// the turned line 6 px off leaves the label its double-click; speed-1125 S50, sketch-delete-key-dimensioned s17: the
+/// corner and the line right under the pointer win).
+const GEOMETRY_OVER_LABEL_PX: f64 = 4.0;
 const PREVIEW_TEXT_COLOR: u32 = 0x449ccd;
 /// A line's active on-the-fly box in the sketch plane: 24 px high, 5 px side padding, 1 px border and 14 px text in
 /// `#788188` on white at 80 % (live workflow 05: (235,241,245) over the face's (155,187,206)).
@@ -816,7 +820,16 @@ impl PartStudioView {
     /// shows lit (live speed-1125 S50: the rectangle's corner dragged under the width's label; sketch-delete-key-dimensioned
     /// s17: the line under its length's label selected).
     fn geometry_lit_over_label(&self, cx: &App) -> bool {
-        self.hovered_sketch_entity(cx).is_some()
+        self.hovered_sketch_entity(cx).is_some_and(|e| self.under_pointer_over_label(e, cx))
+    }
+
+    fn under_pointer_over_label(&self, e: noshape_sketch::EntityId, cx: &App) -> bool {
+        let Some(ed) = self.sketch.as_ref() else { return false };
+        let vp = self.viewport.read(cx);
+        let (o, d) = vp.ray(vp.pointer_position() + DVec2::splat(0.5));
+        let Some(at) = ed.plane_point(o, d) else { return true };
+        let Some(data) = self.sketch_data(cx) else { return false };
+        data.sketch.distance_to(e, at).is_none_or(|d| d <= ed.world_per_px * GEOMETRY_OVER_LABEL_PX)
     }
 
     /// A used curve lies on the model edge the GPU picks: the menu takes the curve under the cursor, as a click does
@@ -1342,11 +1355,11 @@ impl PartStudioView {
         matches!(id.and_then(|i| self.built.as_ref()?.picks.get(i)).map(|t| &t.reference), Some(Reference::SketchEntity { sketch, .. }) if self.sketch.as_ref().is_some_and(|s| s.feature == *sketch))
     }
 
-    /// Pick `id` is a point of the open sketch.
-    /// The sketch's own geometry (a point or a curve) picked under the pointer.
+    /// The sketch's own geometry (a point or a curve) picked under the pointer, close enough to take it from a label.
     fn picked_sketch_geometry(&self, id: Option<u32>, cx: &App) -> bool {
         let Some(Reference::SketchEntity { entity, .. }) = id.and_then(|i| self.built.as_ref()?.picks.get(i)).map(|t| &t.reference) else { return false };
-        self.sketch_data(cx).is_some_and(|d| d.sketch.entity(noshape_sketch::EntityId(*entity)).is_some())
+        let e = noshape_sketch::EntityId(*entity);
+        self.sketch_data(cx).is_some_and(|d| d.sketch.entity(e).is_some()) && self.under_pointer_over_label(e, cx)
     }
 
     /// Nothing under the pointer hovers until it moves (an entity just mirrored, a chain ended by Esc).

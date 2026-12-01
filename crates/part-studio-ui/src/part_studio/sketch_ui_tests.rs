@@ -12134,6 +12134,7 @@ fn a_lit_point_under_a_dimension_label_drags(cx: &mut TestAppContext) {
     let event = |cx: &mut TestAppContext, ev: ViewportEvent| {
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
             let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(press));
             v.on_viewport_event(&vp, &ev, w, cx);
         })).unwrap();
         draw(cx, window);
@@ -12276,6 +12277,46 @@ fn a_line_under_a_dimension_label_takes_the_hover_and_the_click(cx: &mut TestApp
     event(cx, ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 });
     event(cx, ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() });
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone()), vec![line], "the line selected");
+}
+
+/// Live sk38-angle-on-horizontal s52: a double-click on an angle's label 6 px from the line it turned opens the value
+/// box; the line lit within its reach doesn't take the label's press (ours: the line selected and unselected, no box).
+/// Right on the line it still does (sketch-delete-key-dimensioned s17).
+#[gpui::test]
+fn a_line_6px_off_under_a_dimension_label_leaves_it_the_double_click(cx: &mut TestAppContext) {
+    let RectWithWidth { window, view, width, .. } = rect_with_width(cx, "line-near-label");
+    let (feature, line) = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let ends = |e: &noshape_sketch::Entity| e.endpoints().and_then(|(a, b)| Some((d.sketch.point(a)?, d.sketch.point(b)?)));
+        let bottom = d.sketch.entities().filter_map(|e| Some((e.id, ends(e)?))).filter(|(_, (a, b))| (a.y - b.y).abs() < 1e-9).min_by(|x, y| x.1.0.y.total_cmp(&y.1.0.y));
+        (v.sketch.as_ref().unwrap().feature, bottom.map(|(id, _)| id).expect("the bottom line"))
+    });
+    let pick = cx.update(|cx| view.read(cx).built.as_ref().unwrap().picks.ids_for(&Reference::SketchEntity { sketch: feature, entity: line.0 }).first().copied()).expect("the line's pick");
+    let on_line = on_screen(cx, &view, DVec2::new(0.03, 0.008));
+    let event = |cx: &mut TestAppContext, at: DVec2, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(at));
+            v.on_viewport_event(&vp, &ev, w, cx);
+        })).unwrap();
+        draw(cx, window);
+    };
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.hover, ed.hover_constraint)).unwrap());
+    let near = on_line + DVec2::new(0., 6.);
+    event(cx, near, ViewportEvent::LabelHover(Some(super::dim_label_hit(width))));
+    event(cx, near, ViewportEvent::Hover(Some(pick)));
+    assert_eq!(lit(cx), (None, Some(width)), "6 px off the line: the label lit");
+    for n in [1, 2] {
+        event(cx, near, ViewportEvent::LabelDown { id: super::dim_label_hit(width), button: gpui_kit::MouseButton::Left, click_count: n, modifiers: Modifiers::default() });
+        event(cx, near, ViewportEvent::ToolDown { position: near, modifiers: Modifiers::default(), click_count: n });
+        event(cx, near, ViewportEvent::ToolUp { position: near, modifiers: Modifiers::default() });
+    }
+    let (open, selected) = cx.update(|cx| { let v = view.read(cx); (v.dim_input.as_ref().map(|d| d.0), v.sketch.as_ref().unwrap().selection.clone()) });
+    assert_eq!((open, selected.contains(&line)), (Some(width), false), "the width's box open, the line not selected");
+    cx.update(|cx| view.update(cx, |v, _| v.dim_input = None));
+    event(cx, on_line + DVec2::new(0., 2.), ViewportEvent::Hover(Some(pick)));
+    assert_eq!(lit(cx), (Some(line), None), "2 px off: the line lit under the label");
 }
 
 /// Qa SKETCH-MIRROR-PRESELECTED-CLICK (live mistake-sketch-mirror-no-line s11-s13): a circle selected, the sketch Mirror,
