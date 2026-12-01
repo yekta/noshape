@@ -1014,7 +1014,11 @@ impl C2 {
                 let w = a - c;
                 let (qa, qb, qc) = (e.length_squared(), w.dot(e), w.length_squared() - r * r);
                 let disc = qb * qb - qa * qc;
-                if disc >= 0.0 && qa > 0.0 {
+                // (Tangent within the tolerance, the line inside the circle by less: one point, where it is nearest, as
+                // OCCT's; the two roots there are apart by the square root of the gap (a slab's straight edge tangent
+                // to a round's circle at 4e-11 cut 1 um either side of the touch, fuzz shell 8b2df1c3).)
+                let near = (qa > 0.0).then(|| -qb / qa).filter(|t| (0.0..=1.0).contains(t) && ((w + e * *t).length() - r).abs() <= tol);
+                if disc >= 0.0 && qa > 0.0 && near.is_none() {
                     for t in [(-qb - disc.sqrt()) / qa, (-qb + disc.sqrt()) / qa] {
                         let p = w + e * t;
                         if (0.0..=1.0).contains(&t)
@@ -1023,15 +1027,11 @@ impl C2 {
                             out.push((t, u));
                         }
                     }
-                } else if qa > 0.0 {
-                    // (Touching within the tolerance, the line clear of the circle by less: where it is nearest, as
+                } else if let Some(t) = near {
+                    // (Touching within the tolerance, the line clear of the circle by less too: where it is nearest, as
                     // OCCT makes a vertex there.)
-                    let t = -qb / qa;
                     let p = w + e * t;
-                    if (p.length() - r).abs() <= tol
-                        && (0.0..=1.0).contains(&t)
-                        && let Some(u) = C2::arc_t(a0, sweep, p.y.atan2(p.x))
-                    {
+                    if let Some(u) = C2::arc_t(a0, sweep, p.y.atan2(p.x)) {
                         out.push((t, u));
                     }
                 }
@@ -1203,6 +1203,13 @@ mod tests {
         assert!(inside(DVec2::new(0.0, -0.5), &[half, C2::Seg { a: DVec2::new(-1.0, 0.0), b: DVec2::new(1.0, 0.0) }]));
         let line = C2::Seg { a: DVec2::new(-3.0, 1.0), b: DVec2::new(3.0, 1.0) };
         assert_eq!(line.intersections(&disk, 1e-9).len(), 2);
+        // A line touching it, inside by 4e-11 (its two roots 2.5e-5 apart) or outside by as much: one point, the touch.
+        for gap in [-4e-11, 4e-11] {
+            let touch = C2::Seg { a: DVec2::new(-3.0, 2.0 + gap), b: DVec2::new(3.0, 2.0 + gap) };
+            let x = touch.intersections(&disk, 1e-7);
+            assert_eq!(x.len(), 1, "{gap}: {x:?}");
+            assert!(touch.at(x[0].0).distance(DVec2::new(0.0, 2.0 + gap)) < 1e-12, "{gap}: {x:?}");
+        }
         let mut hits = Vec::new();
         disk.ray_hits(DVec2::ZERO, DVec2::X, &mut hits);
         assert_eq!(hits.len(), 1);
