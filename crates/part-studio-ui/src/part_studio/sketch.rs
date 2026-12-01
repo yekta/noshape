@@ -176,6 +176,8 @@ pub(super) struct SketchUi {
     /// The dimension box's `#` variable autofill list (live, qa4
     /// DIM-AUTOCOMPLETE: "(x) #var 10 mm", then "(x) New variable…").
     dim_completion: Option<crate::var_complete::VarCompletion>,
+    /// A pattern's spacing box's autofill list (live sk38-linear-spacing-edit-later s46: "mm", "max(", "min(").
+    count_completion: Option<crate::var_complete::VarCompletion>,
     /// Insert DXF or DWG / Insert image: the select-item dialog, and the
     /// DXF or DWG picked for its ✓.
     insert_panel: Option<(Entity<crate::select_item::SelectItemPanel>, Subscription)>,
@@ -549,6 +551,13 @@ impl PartStudioView {
             ed.ui = Some(Box::new(SketchUi::default()));
         }
         ed.ui.as_mut()?.downcast_mut::<SketchUi>()
+    }
+
+    /// A pattern box's open autofill list (`state.list` of the parity suite).
+    pub(super) fn count_completion_state(&self, cx: &App) -> Option<serde_json::Value> {
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let ui = self.ui_ref().filter(|u| u.count_edit.is_some())?;
+        ui.count_completion.as_ref().map(|c| c.ui_state(Some((&self.sketch_variables(cx), &units))))
     }
 
     /// The dimension box's open autofill list (`state.list` of the parity suite).
@@ -3244,6 +3253,14 @@ impl PartStudioView {
             match ev {
                 InputEvent::PressEnter { .. } => {
                     let text = st.read(cx).value().to_string();
+                    // As the dimension box's: Enter takes the list's entry when that changes the text.
+                    if this.ui_ref().and_then(|u| u.count_completion.as_ref()).is_some_and(|c| !c.picks_new(None) && c.enter_inserts(&text)) {
+                        this.accept_count_completion(None, window, cx);
+                        return;
+                    }
+                    if let Some(ui) = this.ui_mut() {
+                        ui.count_completion = None;
+                    }
                     if let Some(id) = this.ui_mut().and_then(|u| u.finished_edit.take()) {
                         this.finish_pattern_label_edit(id, h, &text, window, cx);
                         return;
@@ -3286,6 +3303,15 @@ impl PartStudioView {
                     if let Some(ui) = this.ui_mut() {
                         ui.count_edit = None;
                         ui.finished_edit = None;
+                        ui.count_completion = None;
+                    }
+                    cx.notify();
+                }
+                InputEvent::Change => {
+                    let Some(dim) = pattern_value_dim(h) else { return };
+                    let list = crate::var_complete::VarCompletion::compute("pattern", st.read(cx), &this.sketch_variables(cx), Some(dim));
+                    if let Some(ui) = this.ui_mut() {
+                        ui.count_completion = list;
                     }
                     cx.notify();
                 }
@@ -3298,8 +3324,44 @@ impl PartStudioView {
         });
         if let Some(ui) = self.ui_mut() {
             ui.count_edit = Some((h, state, sub));
+            ui.count_completion = None;
         }
         cx.notify();
+    }
+
+    fn accept_count_completion(&mut self, index: Option<usize>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(c) = self.ui_mut().and_then(|u| u.count_completion.take()) else { return };
+        let Some(st) = self.ui_ref().and_then(|u| u.count_edit.as_ref()).map(|e| e.1.clone()) else { return };
+        if !c.picks_new(index) {
+            c.accept(index, &st, window, cx);
+        }
+        cx.notify();
+    }
+
+    /// A pattern's count or spacing box, its autofill list under it taking ↑ / ↓ and Tab.
+    fn pattern_box(&self, st: &Entity<InputState>, cx: &mut Context<Self>) -> Div {
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let list = self.ui_ref().and_then(|u| u.count_completion.as_ref()).map(|c| {
+            let view = cx.entity();
+            c.render_end(&self.sketch_variables(cx), &units, move |i, window, cx| view.update(cx, |this, cx| this.accept_count_completion(Some(i), window, cx)))
+        });
+        div().child(Input::new(st).xsmall()).children(list).capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
+            let k = &e.keystroke;
+            if k.modifiers.modified() || this.ui_ref().is_none_or(|u| u.count_completion.is_none()) {
+                return;
+            }
+            match k.key.as_str() {
+                "up" | "down" => {
+                    if let Some(c) = this.ui_mut().and_then(|u| u.count_completion.as_mut()) {
+                        c.move_selection(if k.key == "up" { -1 } else { 1 });
+                    }
+                }
+                "tab" => this.accept_count_completion(None, window, cx),
+                _ => return,
+            }
+            cx.stop_propagation();
+            cx.notify();
+        }))
     }
 
     fn close_otf_input(&mut self) {
@@ -5096,6 +5158,8 @@ impl PartStudioView {
         let tol_panel = self.dimension_tolerance_panel(&data, window, cx);
         let mut tol_panel = tol_panel;
         let mut tol_popup: Option<AnyElement> = None;
+        // (One pattern box is open at a time.)
+        let mut pattern_box = self.ui_ref().and_then(|u| u.count_edit.as_ref()).map(|e| e.1.clone()).map(|st| self.pattern_box(&st, cx));
 
         let ed = self.sketch.as_ref().expect("sketch");
         let frame = ed.frame;
@@ -5139,10 +5203,10 @@ impl PartStudioView {
         let picked = self.ui_ref().and_then(|u| u.pattern_label_picked);
         for (h, at, n) in ed.pattern_count_labels(&data.sketch) {
             let Some((x, y)) = project(at) else { continue };
-            if let Some((eh, st)) = &count_edit
+            if let Some((eh, _)) = &count_edit
                 && *eh == h
             {
-                out.push(div().absolute().left(px(x - 4.)).top(px(y - 12.)).w(px(56.)).occlude().child(Input::new(st).xsmall()).into_any_element());
+                out.extend(pattern_box.take().map(|b| b.absolute().left(px(x - 4.)).top(px(y - 12.)).w(px(56.)).occlude().into_any_element()));
                 continue;
             }
             // Centred on the editor's anchor (live sketch-gaps3).
@@ -5166,11 +5230,12 @@ impl PartStudioView {
             // editing-gaps4); Esc closes it and the tool stays (live sk2-1121 transform).
             use crate::sketch_mode::PatternHandle as H;
             let transform = matches!(h, H::Rotate | H::Scale | H::MoveX | H::MoveY);
-            if let Some((eh, st)) = &count_edit
+            if let Some((eh, _)) = &count_edit
                 && *eh == h
             {
                 let w = if transform { 75. } else { 80. };
-                let mut boxed = div().absolute().left(px(x - w * 0.5)).top(px(y - 13.)).w(px(w)).occlude().child(Input::new(st).xsmall());
+                let Some(boxed) = pattern_box.take() else { continue };
+                let mut boxed = boxed.absolute().left(px(x - w * 0.5)).top(px(y - 13.)).w(px(w)).occlude();
                 if transform {
                     boxed = boxed.key_context("SketchEntry").on_action(cx.listener(|this, _: &SketchEntryCancel, window, cx| {
                         if let Some(ui) = this.ui_mut() {
@@ -5240,11 +5305,11 @@ impl PartStudioView {
         let finished = self.ui_ref().and_then(|u| u.finished_edit);
         for (id, h, at, v) in ed.finished_pattern_labels(&data) {
             let Some((x, y)) = project(at) else { continue };
-            if let Some((eh, st)) = &count_edit
+            if let Some((eh, _)) = &count_edit
                 && *eh == h
                 && finished == Some(id)
             {
-                out.push(div().absolute().left(px(x - 40.)).top(px(y - 13.)).w(px(80.)).occlude().child(Input::new(st).xsmall()).into_any_element());
+                out.extend(pattern_box.take().map(|b| b.absolute().left(px(x - 40.)).top(px(y - 13.)).w(px(80.)).occlude().into_any_element()));
                 continue;
             }
             let (text, init) = match pattern_value_dim(h) {

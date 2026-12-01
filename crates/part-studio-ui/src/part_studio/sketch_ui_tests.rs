@@ -492,9 +492,12 @@ fn pattern_labels_pick_on_a_click_and_open_on_a_double_click_as_live(cx: &mut Te
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().map(|e| e.tool)), Some(Tool::LinearPattern), "the pattern still open");
     // Live sk38-linear-count-typed s29-s34: no selection while the box is open, the seed again after Enter.
     let selected = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["count"].clone()).unwrap();
+    let related = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["features"]["rows"][0]["related"].clone()).unwrap();
     assert_eq!(selected(cx), serde_json::json!(0), "none while the box is open");
+    assert_eq!(related(cx), serde_json::json!(false), "the sketch's row unlit while the box is open");
     keys(cx, window, &["4", "enter"]);
     assert_eq!(selected(cx), serde_json::json!(1), "the seed after Enter");
+    assert_eq!(related(cx), serde_json::json!(true), "the row lit again");
 }
 
 /// Live sk38-linear-count-edit-later s43-s48: a finished pattern keeps its "3x" label with no tool on; a double-click
@@ -538,6 +541,22 @@ fn a_finished_patterns_count_label_retypes_its_count(cx: &mut TestAppContext) {
     assert_eq!(circles(cx), 5, "patterned again with 5");
     let ed = cx.update(|cx| view.read(cx).sketch.as_ref().map(|e| (e.tool, e.selection.len())));
     assert_eq!(ed, Some((Tool::Select, 0)), "no tool on, nothing selected");
+    // Live sk38-linear-spacing-edit-later s43-s48: the spacing's box lists "mm", "max(", "min(" for "10 mm"; Enter
+    // takes the typed text.
+    draw(cx, window);
+    let label = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("sk-pattern-1-LinearStep").expect("the spacing label");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: label.center(), modifiers: Modifiers::default(), click_count: 2, first_mouse: false });
+    vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: label.center(), modifiers: Modifiers::default(), click_count: 2 });
+    draw(cx, window);
+    keys(cx, window, &["secondary-a", "1", "0", "space", "m", "m"]);
+    let list = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["list"].clone()).unwrap();
+    assert_eq!(list(cx)["rows"], serde_json::json!(["mm", "max(", "min("]), "the autofill list");
+    keys(cx, window, &["enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(list(cx), serde_json::Value::Null, "the list closed");
+    let spacing = cx.update(|cx| view.read(cx).sketch_data(cx).and_then(|d| d.patterns.first().map(|p| p.distance)));
+    assert!(spacing.is_some_and(|d| (d - 0.01).abs() < 1e-12), "{spacing:?}");
 }
 
 /// Live everyday-1125: a circle copied in Sketch 1 (Top) and pasted with Ctrl+V in Sketch 2 (Front) lands centred on

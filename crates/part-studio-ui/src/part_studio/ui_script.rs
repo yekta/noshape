@@ -124,6 +124,7 @@ impl PartStudioView {
             .or_else(|| self.context_menu.as_ref().and_then(|(_, m, _)| crate::os_menu::menu_state(m, cx)))
             .or_else(|| dialog.and_then(|d| d.ui_list()))
             .or_else(|| self.dim_completion_state(cx))
+            .or_else(|| self.count_completion_state(cx))
             .or_else(|| {
                 let c = self.ui.cell_completion.as_ref()?;
                 let units = self.doc.read(cx).session.doc.settings.units;

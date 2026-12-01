@@ -1534,7 +1534,8 @@ impl PartStudioView {
             let source = |e: &noshape_sketch::EntityId| {
                 data.as_ref().filter(|d| d.sketch.entity(*e).is_some_and(|x| x.reference_only)).and_then(|d| d.external_refs.get(&e.0).cloned())
             };
-            let own = ed.selection.iter().any(|e| source(e).is_none());
+            // (Not while a pattern's count or spacing box is open: live reads nothing selected, sk38-*-count-typed s29.)
+            let own = !self.pattern_box_open() && ed.selection.iter().any(|e| source(e).is_none());
             // The Dimension or a constraint tool's picks, but the Origin (live sketch-dim-to-origin: it lights nothing;
             // sketch-key-t-after-line s10: Tangent's first pick lights the sketch).
             let picking = matches!(ed.tool, crate::sketch_mode::Tool::Dimension | crate::sketch_mode::Tool::Constraint(_));
