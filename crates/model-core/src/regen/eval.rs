@@ -1429,9 +1429,15 @@ impl<'a> EvalCtx<'a> {
             // was, the tools become parts of their own (live request 1594: a
             // pattern's instances touching along a line, "Boolean resulted in
             // no geometry change", 3 faces each; qa TOUCH-PATTERN-ADD: the
-            // touching line had split the part's face).
+            // touching line had split the part's face). OCCT may join them into one solid pinched along that line (live
+            // mirror-line-touch-1130: two half-cylinders touching along their common edge, two parts with that info).
             let solids = |s: &Shape| s.count(ShapeType::Solid);
-            if op == k::BooleanOp::Fuse && target.kind == BodyKind::Solid && solids(&target.shape) == 1 && near.iter().all(|&i| solids(&tool_shapes[i]) == 1) && solids(&res.shape) == 1 + near.len() {
+            if op == k::BooleanOp::Fuse
+                && target.kind == BodyKind::Solid
+                && solids(&target.shape) == 1
+                && near.iter().all(|&i| solids(&tool_shapes[i]) == 1)
+                && (solids(&res.shape) == 1 + near.len() || (non_manifold(&res.shape) && !non_manifold(&target.shape) && only_touching(&res.shape, &target.shape, &near_shapes)))
+            {
                 let mut bodies = vec![target.clone()];
                 for (j, &i) in near.iter().enumerate() {
                     let name = self.ctx.alloc_part_name(target.kind);
@@ -2288,6 +2294,17 @@ fn tools_engulf(target: &Shape, tools: &[Shape]) -> bool {
     let Ok(v) = target.volume() else { return true };
     let t: f64 = tools.iter().filter_map(|t| t.volume().ok()).map(f64::abs).sum();
     t >= v.abs() * (1.0 - 1e-6)
+}
+
+/// `res`, the union of `target` and `tools`, is all of them with nothing shared: no volume and no face area (they touch
+/// along lines or at points only).
+fn only_touching(res: &Shape, target: &Shape, tools: &[Shape]) -> bool {
+    let sum = |f: &dyn Fn(&Shape) -> k::Result<f64>| -> Option<(f64, f64)> {
+        let parts = tools.iter().try_fold(f(target).ok()?, |acc, t| f(t).ok().map(|x| acc + x))?;
+        Some((f(res).ok()?, parts))
+    };
+    let same = |x: Option<(f64, f64)>| x.is_some_and(|(r, p)| (r - p).abs() <= p.abs() * 1e-7);
+    same(sum(&|s| s.volume())) && same(sum(&|s| s.area()))
 }
 
 /// An edge of `shape` (of one of its solids: solids touching along an edge are each manifold, live's separate parts,

@@ -2717,6 +2717,33 @@ fn crescents_added_touching_along_lines_fail_as_non_manifold() {
     assert!((v - 12000.0).abs() < 1e-6, "{v}");
 }
 
+/// Live mirror-line-touch-1130: a 60 x 40 x 20 block with R20 fillets on its bottom long edges is a half-cylinder; mirrored
+/// about Top with Add, the copies touch only along the line y 20, z 0. Live keeps the two parts with the info "Boolean
+/// resulted in no geometry change" (no non-manifold error); at R19.9 they overlap and Add makes one part; New gives two.
+#[test]
+fn a_mirror_touching_its_part_along_a_line_adds_nothing_as_live() {
+    for (r, op, parts, faces, edges, each) in [("20 mm", "ADD", 2, 4, 6, 37699.1118), ("19.9 mm", "ADD", 1, 12, 30, 75603.7264), ("20 mm", "NEW", 2, 4, 6, 37699.1118)] {
+        let mut t = T::new();
+        t.block(60.0, 40.0, 20.0);
+        let bottom = t.edges_where(|i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9 && (i.start.y - i.end.y).abs() < 1e-9 && (i.start.x - i.end.x).abs() > 0.05);
+        assert_eq!(bottom.len(), 2);
+        t.fillet(bottom, r);
+        let id = t.regen().context.bodies[0].id.clone();
+        let m = t.add("mirror", &[("entities", q(vec![Reference::Body(id)])), ("mirrorPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("operationType", en(op)), ("defaultScope", ParamValue::Bool(true))]);
+        let res = t.regen();
+        let st = res.display.features.iter().find(|s| s.id == m).unwrap();
+        let info = (op, parts) == ("ADD", 2);
+        let expect = if info { (FeatureStatus::Info, Some(noshape_model::regen::eval::NO_GEOMETRY_CHANGE)) } else { (FeatureStatus::Ok, None) };
+        assert_eq!((st.status, st.message.as_deref()), expect, "R{r} {op}");
+        assert_eq!(res.context.bodies.len(), parts, "R{r} {op}");
+        for b in &res.context.bodies {
+            let v = b.shape.volume().unwrap() * 1e9;
+            assert!(b.shape.is_valid() && (v - each).abs() < 1e-3, "R{r} {op}: {v} mm³");
+            assert_eq!((b.shape.faces().len(), b.shape.edges().len()), (faces, edges), "R{r} {op}");
+        }
+    }
+}
+
 /// qa5 SF2: two adjacent sketch regions extruded together are one part
 /// without a seam (live: 8000 mm³, 6 faces).
 #[test]
