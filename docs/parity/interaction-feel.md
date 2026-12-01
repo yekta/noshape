@@ -284,9 +284,9 @@ per matrix (17:18 UTC): **mates 26 / 28, views 14 / 15, instance list 21 / 22, 3
 
 | Item | Live | Ours (where) | Test | Status |
 |---|---|---|---|---|
-| Hovered row | light blue, an eye at the right end | the same | GPUI `a_hovered_instance_row_lights_its_instance_at_once` | = |
+| Hovered row | light blue, an eye at the right end | the same | GPUI `a_hovered_instance_row_lights_its_instance_after_lives_delay` | = |
 | Row tooltip | every instance row's name area tips its name, cut off or not; an icon column its icon's own tip ("Part is fixed", a lock's named position) or none (live2 asm-feel2 (a) 11-17, which retracts 11-14's "a row whose name fits has none": probed over the icon columns) | the same, at 80 ms (`ROW_TIP_DELAY`); the next row's at once | every_instance_row_tooltips_its_name | = |
-| 3D highlight on hover | ~0.85 s after the pointer arrives on live2's software-GL host; its graphics hover takes ~0.73 s too (live2 18:20 (6)): the host, not a delay of Onshape's | at once | GPUI `a_hovered_instance_row_lights_its_instance_at_once` | = |
+| 3D highlight on hover | an instance row ~190 ms after the pointer arrives, a mate row ~240 ms; both clear ~200 ms after it leaves; in a sweep a row passed over never lights, the last one entered lights at its time though the pointer has gone on (live psui/asm-row-hover-delay-1201, preselection sampled every 10 ms; the Part Studio list ~100 ms in the same session; the 0.85 s of live2 18:20 (6) was its screencast) | the same (`list_row_hover`; was at once) | GPUI `a_hovered_instance_row_lights_its_instance_after_lives_delay`, `a_hovered_mate_row_lights_both_parts_and_its_glyph` | = (fixed psui 8be5ec21) |
 | Plain click | toggles the row | the same (`list_click`) | ui-parity asm-select-mate-row | = |
 | Ctrl+click | opens the context menu (live2 18:20; behaviours "skb (10-24)" (3)) | the same | GPUI `ctrl_click_opens_a_rows_menu_and_a_right_click_adds_its_row` | = |
 | Shift+click | the range from the last clicked row, added; after a deselecting click from the top row | the same (17:18: the top row) | GPUI `shift_click_adds_the_rows_from_the_last_clicked_one` | = |
@@ -1008,7 +1008,7 @@ matrix"; ours: asm's frames of the same cells, one Part 1 instance after `f`, to
 
 | Cell | Live | Ours | Status |
 |---|---|---|---|
-| instance row hovered | the instance's 2 px #FFC685 silhouette; the row #DEF1FB, eye icon, name tooltip; the viewport lights ~880–1030 ms after the pointer stops | the silhouette, row, eye and tooltip the same; the viewport lit at once (the 880–1030 ms is from a software-GL screencast; live asked: asm-row-hover-delay-1201) | = (delay ?) |
+| instance row hovered | the instance's 2 px #FFC685 silhouette; the row #DEF1FB, eye icon, name tooltip; the viewport lights ~190 ms after the pointer arrives, clears ~200 ms after it leaves (live psui/asm-row-hover-delay-1201) | the silhouette, row, eye and tooltip the same; the same (8be5ec21; was at once) | = |
 | Origin row hovered | the origin glyph lit orange (live a03 picture; an earlier note said nothing lit) | lit: its ring in the hover orange over an 18 px light orange disc (asm ede393a3b; test hovering_the_origin_row_lights_the_origin) | = |
 | face / edge hovered in the viewport | the face's boundary / edge band, and the whole instance's silhouette #FFC20E; no row lit | the same | = |
 | face selected in the viewport | the row selected #B2DDF6; the face #E5A222 with a #FFA90A boundary; the move triad at the click, its ring white under the still pointer; "Area: …" in the status bar | the same (#E6A423); the ring unlit until the pointer moves (fixed asm, FEEL-ASM-TRIAD-STILL-POINTER) | = |
