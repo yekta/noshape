@@ -13128,6 +13128,42 @@ bool ruled_normal(const RuledFace& f, double s, double w, gp_Vec& n)
 // end at the profiles' rulings and each end is a cap ruled from the profile edge to its offset row (the wall's end
 // normal to it, the top past its plane). Two-profile ruled lofts whose faces turn outward about the profiles' axis
 // only; an error otherwise.
+// A loft's flat side (made a plane, live 1784) as the ruled B-spline between its straight edges in `pl0` and `pl1`
+// (c2-opt-loft-periodic-trim-thin's Loft 4: a square lofted to a smaller one, thin without Trim ends); null when its
+// edges in the planes aren't one line each.
+static occ::handle<Geom_BSplineSurface> flat_as_ruled(const TopoDS_Face& face, const gp_Pln& pl0, const gp_Pln& pl1, double tol)
+{
+  std::vector<std::pair<gp_Pnt, gp_Pnt>> on[2];
+  for (TopExp_Explorer x(face, TopAbs_EDGE); x.More(); x.Next())
+  {
+    TopoDS_Vertex a, b;
+    TopExp::Vertices(TopoDS::Edge(x.Current()), a, b);
+    if (a.IsNull() || b.IsNull())
+      return nullptr;
+    const BRepAdaptor_Curve c(TopoDS::Edge(x.Current()));
+    const gp_Pnt            pa = BRep_Tool::Pnt(a), pb = BRep_Tool::Pnt(b), mid = c.Value(0.5 * (c.FirstParameter() + c.LastParameter()));
+    for (int k = 0; k < 2; ++k)
+      if ((k ? pl1 : pl0).Distance(pa) < tol && (k ? pl1 : pl0).Distance(pb) < tol)
+      {
+        if (gp_Lin(pa, gp_Dir(gp_Vec(pa, pb))).Distance(mid) > tol)
+          return nullptr;
+        on[k].emplace_back(pa, pb);
+      }
+  }
+  if (on[0].size() != 1 || on[1].size() != 1)
+    return nullptr;
+  auto [b0, b1] = on[0][0];
+  auto [t0, t1] = on[1][0];
+  if (b0.Distance(t0) + b1.Distance(t1) > b0.Distance(t1) + b1.Distance(t0))
+    std::swap(t0, t1);
+  NCollection_Array2<gp_Pnt> poles(1, 2, 1, 2);
+  poles(1, 1) = b0, poles(2, 1) = b1, poles(1, 2) = t0, poles(2, 2) = t1;
+  NCollection_Array1<double> knots(1, 2);
+  NCollection_Array1<int>    mults(1, 2);
+  knots(1) = 0, knots(2) = 1, mults(1) = mults(2) = 2;
+  return new Geom_BSplineSurface(poles, knots, knots, mults, mults, 1, 1);
+}
+
 OpOut op_thicken_loft_out(const OcShape& sheet_in, double t_in, double t_inner_in, const PlaneF& p0, const PlaneF& p1, bool trim_ends)
 {
   require_non_null(sheet_in.shape, "sheet");
@@ -13183,14 +13219,20 @@ OpOut op_thicken_loft_out(const OcShape& sheet_in, double t_in, double t_inner_i
   if (c0.Distance(c1) < 1e-6)
     fail_invalid("thicken loft: the profiles' planes coincide");
   const gp_Lin axis(c0, gp_Dir(gp_Vec(c0, c1)));
-  // The faces, ruled, with their first profile on pl0.
+  // The faces, ruled, with their first profile on pl0 (flat ones, without Trim ends, too: their walls planes).
   std::vector<RuledFace> fs;
+  bool                   flat = false;
   for (TopExp_Explorer x(sheet, TopAbs_FACE); x.More(); x.Next())
   {
     RuledFace f;
     f.face = TopoDS::Face(x.Current());
     f.s    = occ::down_cast<Geom_BSplineSurface>(BRep_Tool::Surface(f.face));
-    if (f.s.IsNull() || !BRep_Tool::Surface(f.face)->IsKind(STANDARD_TYPE(Geom_BSplineSurface)))
+    if (f.s.IsNull() && !trim_ends && BRep_Tool::Surface(f.face)->IsKind(STANDARD_TYPE(Geom_Plane)))
+    {
+      f.s  = flat_as_ruled(f.face, pl0, pl1, tol);
+      flat = true;
+    }
+    if (f.s.IsNull())
       fail_op("thicken loft: a face not a ruled B-spline");
     double u0, u1, v0, v1;
     f.s->Bounds(u0, u1, v0, v1);
@@ -13504,8 +13546,12 @@ OpOut op_thicken_loft_out(const OcShape& sheet_in, double t_in, double t_inner_i
     if (!BRepCheck_Analyzer(r).IsValid())
       fail_op("thicken loft: the wall came out invalid");
     lap("solid");
+    TopoDS_Shape out = r;
+    HHist        planes;
+    if (flat && !planar_sides(r, out, planes))
+      out = r;
     HHist h;
-    return make_result({sheet_in.shape}, sc.unscale(r, h), nullptr);
+    return make_result({sheet_in.shape}, sc.unscale(out, h), nullptr);
   }
   // The outer faces cut by the planes: the pieces between.
   BRepBuilderAPI_Sewing tube_sew(1e-5);
@@ -13601,8 +13647,12 @@ OpOut op_thicken_loft_out(const OcShape& sheet_in, double t_in, double t_inner_i
   if (!valid)
     fail_op("thicken loft: the wall came out invalid");
   lap("solid");
+  TopoDS_Shape out = r;
+  HHist        planes;
+  if (flat && !planar_sides(r, out, planes))
+    out = r;
   HHist h;
-  return make_result({sheet_in.shape}, sc.unscale(r, h), nullptr);
+  return make_result({sheet_in.shape}, sc.unscale(out, h), nullptr);
 }
 
 } // namespace noshape

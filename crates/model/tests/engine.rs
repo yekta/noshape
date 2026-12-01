@@ -721,6 +721,22 @@ fn thin_loft_of_a_tapered_square_offsets_its_sides_as_live() {
     let lines = body.shape.edges().iter().filter(|e| matches!(e.edge_info().map(|i| i.curve), Ok(noshape_kernel::Curve::Line { .. }))).count();
     assert!((v - 8712.257748298569).abs() < 1e-3, "{v} mm³");
     assert_eq!((body.shape.faces().len(), body.shape.edges().len(), lines), (10, 24, 24));
+    // Without Trim ends (c2-opt-loft-periodic-trim-thin's Loft 4, 20 to 10 mm): the flat sides offset along their
+    // normals, each end a cap ruled from the profile's edge to its offset, the top past its plane: live 16/32/16.
+    let mut t = T::new();
+    let a = t.sketch(Reference::Plane(DatumPlane::Top), rect(-0.01, -0.01, 0.01, 0.01));
+    let p40 = t.top_plane("40 mm");
+    let b2 = t.sketch(Reference::FeaturePlane(p40), rect(-0.005, -0.005, 0.005, 0.005));
+    t.add("loft", &[("bodyType", en("THIN")), ("wireProfilesArray", ParamValue::Array(vec![item(a), item(b2)])), ("thickness1", e("2 mm")), ("trimEnds", b(false))]);
+    let res = t.ok();
+    let body = res.context.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+    let v = total_volume(&res.context) * 1e9;
+    let bb = body.shape.bounding_box(true).unwrap();
+    assert!((v - 5477.354649).abs() < 1e-3, "{v} mm³");
+    let planes = body.shape.faces().iter().filter(|f| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Plane(_)))).count();
+    let lines = body.shape.edges().iter().filter(|e| matches!(e.edge_info().map(|i| i.curve), Ok(noshape_kernel::Curve::Line { .. }))).count();
+    assert_eq!((body.shape.faces().len(), body.shape.edges().len(), body.shape.vertices().len(), planes, lines), (16, 32, 16, 16, 32));
+    assert!((bb.max.z - 0.040248069).abs() < 1e-8 && (bb.max.x - 0.011984556).abs() < 1e-8 && bb.min.z.abs() < 1e-9, "{bb:?}");
 }
 
 /// Live (behaviours "skasm (2026-10-31, P2 feature-sweep Loft 8)" (a)): a thin loft from a 20 x 20 square to a

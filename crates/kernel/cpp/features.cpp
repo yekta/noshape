@@ -5094,7 +5094,7 @@ static bool merge_tangent_sides(const TopoDS_Shape& loft, TopoDS_Shape& result, 
 
 // Loft faces lying in a plane made planes (live 1784: two rounded rectangles lofted, each pair of straight segments a
 // PLANE face; ours were the ruled surface's B-spline). `hist`: each such face Modified to its plane face.
-static bool planar_sides(const TopoDS_Shape& loft, TopoDS_Shape& result, HHist& hist)
+bool planar_sides(const TopoDS_Shape& loft, TopoDS_Shape& result, HHist& hist)
 {
   Bnd_Box box;
   BRepBndLib::Add(loft, box);

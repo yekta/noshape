@@ -1551,8 +1551,11 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
                 && let Ok(wall) = k::thicken_loft_out(&res.shape, t1, t2, &p0, &p1, trim)
                 && wall.shape.count(ShapeType::Solid) == 1
             {
-                let names = super::helpers_a::name_new(ev, &wall.shape);
-                let tools = vec![NamedShape::new(wall.shape, names)];
+                // (A loft of flat sides walled by planes: its straight edges lines, as live's.)
+                let flat = res.shape.faces().iter().all(|f| matches!(f.face_surface(), Ok(k::Surface::Plane(_))));
+                let wall = if flat { k::straighten_edges(&wall.shape, 1e-9).ok().filter(|s| s.count(ShapeType::Face) == wall.shape.count(ShapeType::Face) && s.is_valid()).unwrap_or(wall.shape) } else { wall.shape };
+                let names = super::helpers_a::name_new(ev, &wall);
+                let tools = vec![NamedShape::new(wall, names)];
                 let op = ev.enum_("operationType").to_string();
                 let scope = super::extrude::scope(ev);
                 return ev.apply_operation(tools, &op, scope, BodyKind::Solid);

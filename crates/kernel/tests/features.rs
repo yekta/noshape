@@ -337,6 +337,25 @@ fn a_surface_loft_through_three_profiles_along_curved_guides_is_live_s_face() {
 /// Live 2291 (c2-hunting-knife's Loft 3, its face to 0.01 µm): between two profiles and two guides along its sides
 /// the face blends the profiles linearly and fades each guide's difference from that across by the cubic Hermite
 /// 1 - 3u² + 2u³; a guide of several curves pairs by each piece's share of its length, a spline in its own parameter.
+/// Two lines lofted between two slanted line guides in their plane, the profiles trimmed by the guides
+/// (c2-opt-loft-periodic-trim-thin's Loft 3): live's face is a plane bounded by 4 LINE edges, the trapezoid between.
+#[test]
+fn a_flat_loft_between_line_guides_has_line_edges() {
+    let v = |x: f64, z: f64| DVec3::new(x, 0.0, z);
+    let line = |a: DVec3, b: DVec3| make_wire(&[make_line(a, b).unwrap()]).unwrap();
+    let profiles = [line(v(150.0, 0.0), v(210.0, 0.0)), line(v(150.0, 40.0), v(210.0, 40.0))];
+    let guides = [line(v(160.0, -10.0), v(166.0, 50.0)), line(v(200.0, -10.0), v(194.0, 50.0))];
+    let r = loft_guided_open(&profiles, &guides, true, true).unwrap();
+    let faces = r.faces();
+    assert_eq!(faces.len(), 1);
+    assert!(faces[0].is_valid());
+    assert!(matches!(faces[0].face_surface(), Ok(Surface::Plane(_))));
+    let lines = r.edges().iter().filter(|e| matches!(e.edge_curve(), Ok(Curve::Line { .. }))).count();
+    assert_eq!((r.edges().len(), lines), (4, 4), "live's 4 line edges");
+    let area = faces[0].area().unwrap();
+    assert!((area - 1360.0).abs() < 1e-6, "the trapezoid 38 and 30 wide, 40 high: {area}");
+}
+
 /// Straight profiles, a guide of a cubic spline and a line, a straight guide: the face's points at u = 1/2 (the
 /// pairing) and 1/4 (the Hermite) level with the spline's end.
 #[test]

@@ -1189,7 +1189,43 @@ struct Open
 
 // The face through a grid, as a plane or cylinder (Parasolid's simplest
 // surface) when the grid lies on one.
-// The face on the plane, cylinder, ... its surface lies on within `tol`, bounded by its edges; else as it is.
+// `w` with its straight edges (each sample of the curve within `tol` of the chord) as lines between the same vertices:
+// live's flat guided loft between lines has 4 LINE edges (c2-opt-loft-periodic-trim-thin's Loft 3).
+static TopoDS_Wire straight_as_lines(const TopoDS_Wire& w, double tol)
+{
+  BRepBuilderAPI_MakeWire mw;
+  for (BRepTools_WireExplorer x(w); x.More(); x.Next())
+  {
+    const TopoDS_Edge& e = x.Current();
+    double             t0 = 0, t1 = 0;
+    const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, t0, t1);
+    TopoDS_Vertex a, b;
+    TopExp::Vertices(e, a, b);
+    const gp_Pnt pa = a.IsNull() ? gp_Pnt() : BRep_Tool::Pnt(a), pb = b.IsNull() ? gp_Pnt() : BRep_Tool::Pnt(b);
+    bool straight = !c.IsNull() && !a.IsNull() && !b.IsNull() && !a.IsSame(b) && pa.Distance(pb) > 10 * tol && c->DynamicType() != STANDARD_TYPE(Geom_Line);
+    if (straight)
+    {
+      const gp_Lin line(pa, gp_Dir(gp_Vec(pa, pb)));
+      for (int k = 0; k <= 32 && straight; ++k)
+        straight = line.Distance(c->Value(t0 + (t1 - t0) * k / 32)) <= tol;
+    }
+    if (!straight)
+    {
+      mw.Add(e);
+      continue;
+    }
+    BRepBuilderAPI_MakeEdge me(new Geom_Line(gp_Lin(pa, gp_Dir(gp_Vec(pa, pb)))), a, b, 0, pa.Distance(pb));
+    if (!me.IsDone())
+      return w;
+    mw.Add(TopoDS::Edge(me.Edge().Oriented(e.Orientation() == TopAbs_REVERSED ? TopAbs_REVERSED : TopAbs_FORWARD)));
+  }
+  if (!mw.IsDone() || !mw.Wire().Closed())
+    return w;
+  return mw.Wire();
+}
+
+// The face on the plane, cylinder, ... its surface lies on within `tol`, bounded by its edges (the straight ones lines);
+// else as it is.
 TopoDS_Face as_analytic(const TopoDS_Face& f, double tol)
 {
   occ::handle<Geom_Surface> s(BRep_Tool::Surface(f));
@@ -1201,7 +1237,8 @@ TopoDS_Face as_analytic(const TopoDS_Face& f, double tol)
   GProp_GProps a;
   BRepGProp::SurfaceProperties(f, a);
   // The wire both ways round: the one bounding the face (a surface facing the other way runs it reversed).
-  for (const TopoDS_Wire& w : {BRepTools::OuterWire(f), TopoDS::Wire(BRepTools::OuterWire(f).Reversed())})
+  const TopoDS_Wire outer = straight_as_lines(BRepTools::OuterWire(f), tol);
+  for (const TopoDS_Wire& w : {outer, TopoDS::Wire(outer.Reversed())})
   {
     BRepBuilderAPI_MakeFace mf(ana, w, true);
     if (!mf.IsDone())

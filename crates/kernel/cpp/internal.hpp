@@ -116,6 +116,8 @@ bool bop_parallel();
 // `r` valid where it differs from `input`: its faces not the input's in full,
 // the whole shape for closure and orientation (features.cpp).
 bool valid_changed(const TopoDS_Shape& input, const TopoDS_Shape& r);
+// The flat B-spline faces of `loft` as planes, their edges kept (features.cpp); false when none or not valid.
+bool planar_sides(const TopoDS_Shape& loft, TopoDS_Shape& result, occ::handle<BRepTools_History>& hist);
 // Planar face `f`, its edges lines and arcs, valid as BRepCheck's wire and face checks have it; false where it can't
 // tell (rust_boolean.cpp).
 bool planar_valid(const TopoDS_Face& f);
