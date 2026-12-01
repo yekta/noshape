@@ -2100,6 +2100,8 @@ fn mesh_parts_split_transform_union() {
 
 /// qa5 NAME3: imported parts keep the file's names and order, even names
 /// like "Part 2" listed first ("Part N" renumbering is for parts made here).
+/// They hold their places: a part made after them is "Part 3" (live
+/// de49-offset-thicken: "Part 2" after an imported "Hole block").
 #[test]
 fn imported_part_names_are_not_renumbered() {
     use noshape_model::features::importing::ImportPartInfo;
@@ -2119,6 +2121,13 @@ fn imported_part_names_are_not_renumbered() {
     let r = s.ok();
     let names: Vec<&str> = r.display.bodies.iter().map(|b| b.name.as_str()).collect();
     assert_eq!(names, ["Part 2", "Part 1"]);
+    let mut sk = noshape_sketch::Sketch::new();
+    rect(&mut sk, 0.05, 0.0, 0.01, 0.01);
+    let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    s.extrude_largest(id, "10 mm");
+    let r = s.ok();
+    let names: Vec<&str> = r.display.bodies.iter().map(|b| b.name.as_str()).collect();
+    assert_eq!(names, ["Part 2", "Part 1", "Part 3"]);
 }
 
 /// Live L28 ("psb L28 boundary", 2099/2100): one U and one V profile meeting

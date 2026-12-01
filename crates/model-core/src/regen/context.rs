@@ -1178,7 +1178,8 @@ impl Context {
     /// Onshape numbers default names by list order ("Part 1", "Part 2", …):
     /// when a part goes, the ones after it move up (live "qa5 booleans": the
     /// old Part 3 becomes "Part 2"). Other names (renamed, derived, imported)
-    /// are left alone; new parts continue the numbering.
+    /// are left alone but hold their place: a new part after an imported
+    /// "Hole block" is "Part 2" (live de49-offset-thicken s30).
     pub fn renumber_default_names(&mut self) {
         let mut n = [0usize; 3];
         for b in self.bodies.iter_mut() {
@@ -1191,7 +1192,11 @@ impl Context {
             // face › Leave open) becomes "Surface n" (live request 1547, qa
             // BODY-NAME-BY-TYPE).
             let numbered = |p: &str| b.name.strip_prefix(p).is_some_and(|r| !r.is_empty() && r.bytes().all(|c| c.is_ascii_digit()));
-            let default = b.composite.is_none() && !self.own_names.contains(&b.id) && ["Part ", "Surface ", "Curve "].into_iter().any(numbered);
+            if b.composite.is_none() && self.own_names.contains(&b.id) {
+                n[k] += 1;
+                continue;
+            }
+            let default = b.composite.is_none() && ["Part ", "Surface ", "Curve "].into_iter().any(numbered);
             if !default {
                 continue;
             }
