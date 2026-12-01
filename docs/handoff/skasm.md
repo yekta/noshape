@@ -1,9 +1,16 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-01 00:51 UTC. Read docs/DECISIONS.md
+Updated 2026-12-01 01:26 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
+- 12-01 01:26 RESUME HERE: worktree clean. On wake: (1) both replays done? vibex8 b3839b log
+  /root/tmp/skasm/uip-b3839b.log (UIPRDONE; out ~/tmp/skasm/uip-b3839b there; built before ff14/cba7/0b49, so the
+  pattern/ellipse takes still fail there), vibex9 asm43 log /root/tmp/skasm/uip-asm43.log (check s14 undo true, and
+  later steps not broken by the undoable move). (2) If asm43 is OK: touch -c, land35 (e930800f14 sub-assembly undo +
+  ff149871bd + cba7d30da2 + 0b492998f7), report land33/34/35 to the lead (<=5 lines, roster.md first). (3) Then the
+  open items: slot-line-end-drag s48, angle-lengths-defined s58, the ellipse drag s52 (live: major held at 5, end
+  dragged 25.1->30: centre 20.10->24.78, minor 2.36->6.84), spline derivatives 0.007%.
 - 12-01 00:50 (read first). QUEUED land33 03946ed3 (sk39 sketch fixes + display-state focus; in the batch with live
   and psui) and land34 b0d94b49 (44 commits: land33 + 145a60c608 identity Transform applies nothing, 1182715425
   pasted dimension keeps its expression, c24fbd2b0a pasted selection reads its total Length, + the dimension/polygon
