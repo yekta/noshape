@@ -65,7 +65,22 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   tonight. Removing the non_manifold checks changed nothing (tmp/ab715/ab.log); per-feature regen_ms level (tmp/ftimes). a61c066d's HOLD
   was real (release-CLI A/Bs). COMPAT FIXED 18:0x (lead): compat-check.sh builds the candidate's release noshape-cli in qa-bisect on
   vibex8 (~/qa-speed/bin/noshape-compat-cli, qa-compat.lock) and times every document with it vs the release CLI; build fails = no
-  verdict. TODO: compat-loop3.sh still downloads the CI artifact (unused now): drop it at the next loop restart.
+  verdict.
+- HOSTS RULING (DECISIONS 12-01 22:xx, lead/user):
+  - (1) ui-parity parts run 3 app instances in one slot ticket. bin/uipparts.sh is 3-wide (UIP_SHARDS=3, displays <display>0..2,
+    UIP_PART=75, UIP_RESUME=1 skips done out/<take>.json; bak .bak-1201). qa-dep5060switch: after dep5060's part 3, it stops dep5060
+    and resumes the last 5 takes 3-wide (bin/uipdep5060r.sh). Each part logs which green's app it used: parts copy the newest green
+    app, not the rerun's.
+  - (2) A timing run holds its host: ~/qa-speed/bin/qatime <what> <cmd> on vibex8/9 (bin/qatime) = a SLOT_QUIET_OK qa ticket +
+    ~/.slot-quiet (the cargo wrapper refuses builds) while it runs; builds already running get <=45 min; the mark goes on exit or
+    hang-up (tested). Used by the cut compat checks (cut-auto.sh sets COMPAT_TIMING=1) and A/Bs (hb15.sh).
+  - The per-green compat loop stays on a plain qaslot ticket (lead 22:1x): its speed numbers are ADVISORY. No speed alert or HOLD
+    from them without a qatime A/B first (quiet host, like for like); the loop alerts on feature changes only.
+  - compat-check.sh: no app binary at all now (COMPAT_BIN, the green/artifact upload and the green==G check are gone; it builds
+    G's release CLI). compat-loop3.sh and cut-auto.sh no longer download CI artifacts. Baks *.bak-1201b. vibex8's
+    noshape-compat / noshape-cand* deleted.
+  - v0.4.80 published 21:43. qa-relbase480 installed its CLI (SHA256 ok) and restarts the loop on 0.4.80 when the running a684ebda
+    check (vs 0.4.79) ends.
   NEXT (lead 18:5x): (1) DONE 19:01: qa-suites stopped after ui part 1/5 of 1201-1648-f8d9f243 (parts 2-5 dropped, no orphans)
   and runs bin/qa-suites-loop2.sh (depth reruns first; ui parts <= 450 scenarios). (2) crash957 DONE (below).
   (3) qa-relbase480 (bin/rel-baseline.sh 0.4.80): baseline switch once v0.4.80 (d715) publishes. (4) cut timers 03:45/04:50.
