@@ -1465,6 +1465,42 @@ fn replace_face_onto_a_cylinder_rolls_every_corner_as_a_sphere() {
     assert!((c.x - mm(50.0)).abs() < 1e-8 && (c.y - mm(25.0)).abs() < 1e-8, "centre {c:?}");
 }
 
+/// Live c2-genesis-trunk-hanger: a side face tilted by Move face keeps its edges' directions (Parasolid tilts the face,
+/// its top edge runs as before), so a Move face rotating about that edge turns as live.
+#[test]
+fn move_face_rotate_keeps_the_tilted_faces_edge_directions() {
+    // The top edge of the x = 0 side: along y at z 25, the one nearest x 0.
+    let top_left = |r: &RegenResult| -> DVec3 {
+        let edges = r.context.bodies[0].shape.edges();
+        let (a, b) = edges
+            .iter()
+            .filter_map(|e| e.endpoints().ok())
+            .filter(|(a, b)| (a.z - mm(25.0)).abs() < 1e-9 && (b.z - mm(25.0)).abs() < 1e-9 && (a.x - b.x).abs() < 1e-9 && (a.x + b.x).abs() < mm(30.0))
+            .min_by(|x, y| x.0.x.abs().total_cmp(&y.0.x.abs()))
+            .expect("the top left edge");
+        (b - a).normalize()
+    };
+    for angle in ["20 deg", "-20 deg"] {
+        let mut s = block();
+        let r = s.ok();
+        let before = top_left(&r);
+        let left = face_at(&r, 0, DVec3::new(0.0, mm(25.0), mm(12.5)));
+        let axis = edge_mid(&r, DVec3::new(0.0, mm(25.0), 0.0));
+        s.add("moveFace", move |p| {
+            p.set("moveFaces", q(left));
+            p.set("moveFaceType", en("ROTATE"));
+            p.set("axis", q(axis));
+            p.set("angle", expr(angle));
+        });
+        let r = s.ok();
+        let t = mm(25.0) * 20f64.to_radians().tan();
+        let v = mm(100.0) * mm(50.0) * mm(25.0);
+        let got = volume(&r, 0);
+        assert!(near(got, v + 0.5 * mm(50.0) * mm(25.0) * t, 1e-12) || near(got, v - 0.5 * mm(50.0) * mm(25.0) * t, 1e-12), "{angle}: {got}");
+        assert!(top_left(&r).dot(before) > 1.0 - 1e-9, "{angle}: the tilted face's top edge runs {:?}, before {before:?}", top_left(&r));
+    }
+}
+
 #[test]
 fn move_face_rotate_up_to_translate_and_create() {
     // Rotate the top face about its back edge by 10 degrees (tilts down to the front).

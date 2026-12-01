@@ -485,6 +485,7 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
                     let name = body.faces[fi].clone();
                     replace_with(ev, bi, &name, &template, 1.0).map_err(|_| fe(failed_msg))?;
                 }
+                keep_edge_senses(ev, bi, &body)?;
             } else if !tweak(ev, bi, &faces, &m) {
                 move_rigid(ev, bi, &faces, &m).map_err(|_| fe(failed_msg))?;
             }
@@ -1266,6 +1267,51 @@ fn prism_in_walls(shape: &Shape, fi: usize, face: &Shape, dir: DVec3, plain: &Sh
         return None;
     }
     Some(tool)
+}
+
+/// Parasolid tilts a face keeping its edges: an edge between faces that met before (or the faces this feature made of
+/// them) runs as it ran (live c2-genesis-trunk-hanger: Move face 2's top edge runs +y as Extrude 4's did, which a
+/// rotation about it follows). `old`: the body before.
+fn keep_edge_senses(ev: &mut EvalCtx, bi: usize, old: &Body) -> FResult<()> {
+    let feature = ev.feature;
+    let new = ev.ctx.bodies[bi].clone();
+    let from = |n: &Name, o: &Name| {
+        n == o
+            || matches!(&**n, TopoName::Face { feature: g, role: Role::Generated(t) }
+                if *g == feature && matches!(&**t, TopoName::Split { parent, by, .. } if parent == o && *by == feature))
+    };
+    let (old_edges, old_ef) = (old.shape.edges(), old.shape.edge_faces()?);
+    let new_edges = new.shape.edges();
+    let mut flip = Vec::new();
+    for (e, fs) in new.shape.edge_faces()?.iter().enumerate() {
+        let (&[a, b], Ok((s, t))) = (fs.as_slice(), new_edges[e].endpoints()) else { continue };
+        let (Some(na), Some(nb)) = (new.faces.get(a as usize), new.faces.get(b as usize)) else { continue };
+        if (t - s).length() < 1e-9 {
+            continue;
+        }
+        let mid = (s + t) / 2.0;
+        let was = old_ef
+            .iter()
+            .enumerate()
+            .filter(|(_, g)| {
+                let &[c, d] = g.as_slice() else { return false };
+                let (Some(oc), Some(od)) = (old.faces.get(c as usize), old.faces.get(d as usize)) else { return false };
+                (from(na, oc) && from(nb, od)) || (from(na, od) && from(nb, oc))
+            })
+            .filter_map(|(i, _)| old_edges[i].endpoints().ok())
+            .min_by(|x, y| ((x.0 + x.1) / 2.0).distance(mid).total_cmp(&((y.0 + y.1) / 2.0).distance(mid)));
+        if was.is_some_and(|(p, q)| (q - p).dot(t - s) < 0.0) {
+            flip.push(new_edges[e].clone());
+        }
+    }
+    if flip.is_empty() {
+        return Ok(());
+    }
+    let Ok(shape) = k::reverse_edge_curves(&new.shape, &flip) else { return Ok(()) };
+    if shape.is_valid() && shape.count(ShapeType::Face) == new.shape.count(ShapeType::Face) {
+        ev.replace_body(bi, shape, new.faces.clone());
+    }
+    Ok(())
 }
 
 fn replace_with(ev: &mut EvalCtx, bi: usize, fi_name: &Name, template: &Shape, sense: f64) -> FResult<()> {
