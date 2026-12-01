@@ -11,6 +11,12 @@
    }
   }
  },
+ "live_defects": [
+  {
+   "from_step": 13,
+   "why": "Onshape's Frame trim goes to ERROR CANNOT_RESOLVE_ENTITIES once Opposite direction is clicked on the Face tab (OK at steps 11-12, ERROR from 13 to \u2713; volumes unchanged; live batch 63, 12-01). A failure we can do the work for, not copied (core 12-01 via qa, AGENTS.md parity rule): ours trims with the flip."
+  }
+ ],
  "steps": [
   {
    "do": "click",

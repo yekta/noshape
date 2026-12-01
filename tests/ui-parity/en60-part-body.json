@@ -7,6 +7,12 @@
  "remembered": {
   "enclose": {}
  },
+ "live_defects": [
+  {
+   "from_step": 4,
+   "why": "Onshape's Enclose takes Part 1 picked from the parts list as a body chip but stays ERROR ENCLOSE_NO_REGION with Surface 2 (a solid is not taken as a boundary, its faces are; live batch 60, 12-01). A failure we can do the work for, not copied (core 12-01 via qa, AGENTS.md parity rule): ours encloses with the part."
+  }
+ ],
  "steps": [
   {
    "do": "click",
