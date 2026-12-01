@@ -6108,7 +6108,7 @@ impl SketchEditor {
 
     /// A finished pattern's count or spacing typed in its label: patterned again, one step, no tool left on and
     /// nothing selected (live sk38-linear-count-edit-later s48).
-    pub fn edit_finished_pattern(&mut self, data: &mut SketchData, id: u32, h: PatternHandle, v: f64) -> EditOutcome {
+    pub fn edit_finished_pattern(&mut self, data: &mut SketchData, id: u32, h: PatternHandle, v: f64, typed: Option<&str>) -> EditOutcome {
         if data.patterns.iter().any(|p| p.id == id && p.polygon) {
             return match h {
                 PatternHandle::CircularCount => self.set_polygon_count(data, id, v.round().max(3.0) as usize),
@@ -6122,7 +6122,26 @@ impl SketchEditor {
             PatternHandle::LinearCount | PatternHandle::LinearSecondCount | PatternHandle::CircularCount => self.set_pattern_count(h, v.round().max(1.0) as usize),
             _ => self.set_pattern_value(h, v),
         }
+        let last = data.sketch.constraints().map(|c| c.id.0).max();
+        let dims_before: Vec<ConstraintId> = data.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).map(|c| c.id).collect();
         let out = self.apply_pattern(data);
+        // The spacing dimensions made again keep their texts, the one retyped the text typed (live
+        // sk38-linear-spacing-edit-later s47: "10 mm").
+        let made = pattern_dimensions_after(data, last);
+        let gone = dims_before.into_iter().filter(|c| data.sketch.constraint(*c).is_none());
+        for (old, new) in gone.zip(&made) {
+            if let Some(e) = data.dimension_exprs.remove(&old.0) {
+                data.dimension_exprs.insert(new.0, e);
+            }
+        }
+        let k = match h {
+            PatternHandle::LinearStep => Some(0),
+            PatternHandle::LinearSecondStep => Some(1),
+            _ => None,
+        };
+        if let (Some(text), Some(cid)) = (typed, k.and_then(|k| made.get(k))) {
+            data.dimension_exprs.insert(cid.0, ExprValue::new(text));
+        }
         self.selection.clear();
         self.editing_pattern = None;
         self.message = None;
@@ -9053,6 +9072,13 @@ fn record_pattern(data: &mut SketchData, mut p: noshape_model::sketch_feature::S
     let id = p.id;
     data.patterns.push(p);
     id
+}
+
+/// The lengths dimensioned after constraint `last`, in the order made (a linear pattern's first direction first).
+fn pattern_dimensions_after(data: &SketchData, last: Option<u32>) -> Vec<ConstraintId> {
+    let mut made: Vec<ConstraintId> = data.sketch.constraints().filter(|c| Some(c.id.0) > last && matches!(c.kind, ConstraintKind::Length { .. })).map(|c| c.id).collect();
+    made.sort_by_key(|c| c.0);
+    made
 }
 
 fn link_linear_pattern(data: &mut SketchData, seeds: &[EntityId], groups: &[Vec<EntityId>], step: DVec2, wpp: f64) -> Option<EntityId> {
@@ -14422,6 +14448,30 @@ mod tests {
         }
     }
 
+    /// Live sk38-linear-spacing-edit-later s47: a finished pattern's spacing retyped as "10 mm" is its dimension's
+    /// expression; each direction's own.
+    #[test]
+    fn a_finished_patterns_typed_spacing_is_its_dimensions_expression() {
+        let (mut ed, mut d) = editor(Tool::LinearPattern);
+        let c = d.sketch.add_circle(v(0.01, 0.01), 0.002);
+        ed.selection = vec![c];
+        (ed.pattern_distance, ed.pattern_second_distance, ed.pattern_second_count) = (0.025, 0.015, 2);
+        assert!(ed.apply_pattern(&mut d).changed);
+        ed.set_tool(Tool::Select);
+        let id = d.patterns[0].id;
+        let typed = |d: &SketchData| {
+            let mut out: Vec<(f64, Option<String>)> = d.sketch.constraints().filter_map(|c| match c.kind { ConstraintKind::Length { value, .. } => Some(((value * 1e6).round() / 1e3, d.dimension_exprs.get(&c.id.0).map(|e| e.text.clone()))), _ => None }).collect();
+            out.sort_by(|a, b| a.0.total_cmp(&b.0));
+            out
+        };
+        assert_eq!(typed(&d), vec![(15.0, None), (25.0, None)]);
+        assert!(ed.edit_finished_pattern(&mut d, id, PatternHandle::LinearStep, 0.01, Some("10 mm")).changed);
+        assert_eq!(typed(&d), vec![(10.0, Some("10 mm".into())), (15.0, None)]);
+        let id = d.patterns[0].id;
+        assert!(ed.edit_finished_pattern(&mut d, id, PatternHandle::LinearSecondStep, 0.02, Some("20 mm")).changed);
+        assert_eq!(typed(&d), vec![(10.0, Some("10 mm".into())), (20.0, Some("20 mm".into()))], "the first direction's text kept");
+    }
+
     #[test]
     fn linear_pattern_second_direction_links_grid_and_round_trips_edit() {
         let (mut ed, mut d) = editor(Tool::LinearPattern);
@@ -16011,7 +16061,7 @@ mod tests {
         let (id, h, at, n) = labels[0];
         assert_eq!((h, n), (PatternHandle::CircularCount, 44.0));
         assert!((at - (mid + v(PX * POLYGON_COUNT_LABEL_PX, 0.0))).length() < 1e-9, "the label {at} out from the side's middle");
-        assert!(ed.edit_finished_pattern(&mut d, id, h, 6.0).changed, "retyped");
+        assert!(ed.edit_finished_pattern(&mut d, id, h, 6.0, None).changed, "retyped");
         let sides: Vec<(DVec2, DVec2)> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line && !e.construction).filter_map(|e| { let (a, b) = e.endpoints()?; Some((d.sketch.point(a)?, d.sketch.point(b)?)) }).collect();
         assert_eq!(sides.len(), 6);
         let (centre, r) = d.sketch.entities().find_map(|e| match d.sketch.curve(e.id) { Some(Curve2::Circle { center, radius }) => Some((center, radius)), _ => None }).unwrap();

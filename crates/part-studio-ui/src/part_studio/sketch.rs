@@ -3254,7 +3254,8 @@ impl PartStudioView {
             ui.count_edit = None;
         }
         window.focus(&self.focus, cx);
-        match self.with_sketch(cx, |ed, data| ed.edit_finished_pattern(data, id, h, v)) {
+        let typed = pattern_value_dim(h).map(|_| text.trim());
+        match self.with_sketch(cx, |ed, data| ed.edit_finished_pattern(data, id, h, v, typed)) {
             Some(out) => self.apply_outcome(out, window, cx),
             None => cx.notify(),
         }
@@ -5118,6 +5119,15 @@ impl PartStudioView {
         self.ui.sketch_mixed_measure.as_ref().filter(|(k, _)| *k == key).map(|(_, rows)| rows.clone())
     }
 
+    /// The selection's one-line readout; none while a pattern's count or spacing box is open (live
+    /// sk38-*-count-typed s29: no measure until Enter).
+    pub(super) fn sketch_readout(&self, ed: &SketchEditor, data: &SketchData, units: &noshape_units::UnitPrefs, cx: &App) -> Vec<(String, String)> {
+        if self.pattern_box_open() {
+            return Vec::new();
+        }
+        self.sketch_mixed_readout(cx).or_else(|| self.sketch_text_readout(cx)).unwrap_or_else(|| ed.selection_readout(data, units))
+    }
+
     /// A selected text measures as its letters' area (live text23-hover-select s24: "Area 46.430 mm2").
     pub(super) fn sketch_text_readout(&self, cx: &App) -> Option<Vec<(String, String)>> {
         let ed = self.sketch.as_ref()?;
@@ -5358,7 +5368,7 @@ impl PartStudioView {
         // ---- one-line measurement of the selection, left of the evaluation
         // tools at the bottom right (live: `Length: 1.003 in`, monospace value)
         // (the one element so far that doesn't follow the camera)
-        let readout = self.sketch_mixed_readout(cx).or_else(|| self.sketch_text_readout(cx)).unwrap_or_else(|| ed.selection_readout(&data, &units));
+        let readout = self.sketch_readout(ed, &data, &units, cx);
         let fixed = usize::from(!readout.is_empty());
         if !readout.is_empty() {
             // Live psui/sketch-readouts: a circle or an arc alone leads with its tool's icon; the value as the model's

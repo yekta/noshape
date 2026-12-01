@@ -517,7 +517,7 @@ fn pattern(ctx: &mut Ctx, a: &Args, tool: Tool, set: impl FnOnce(&mut SketchEdit
                 if n < 3 {
                     return Err(OpError::param("count", "a polygon needs at least 3 sides"));
                 }
-                let changed = ed.edit_finished_pattern(&mut t.data, pid, PatternHandle::CircularCount, n as f64).changed;
+                let changed = ed.edit_finished_pattern(&mut t.data, pid, PatternHandle::CircularCount, n as f64, None).changed;
                 let mut out = finish(od, t, &ed, changed, &before)?;
                 out.value["pattern"] = json!(pid);
                 return Ok(out);

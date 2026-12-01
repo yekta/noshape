@@ -495,9 +495,12 @@ fn pattern_labels_pick_on_a_click_and_open_on_a_double_click_as_live(cx: &mut Te
     let related = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["features"]["rows"][0]["related"].clone()).unwrap();
     assert_eq!(selected(cx), serde_json::json!(0), "none while the box is open");
     assert_eq!(related(cx), serde_json::json!(false), "the sketch's row unlit while the box is open");
+    let measured = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"]["readout"][0]["name"].clone()).unwrap();
+    assert_eq!(measured(cx), serde_json::Value::Null, "no readout while the box is open (live sk38-linear-count-typed s28-s32)");
     keys(cx, window, &["4", "enter"]);
     assert_eq!(selected(cx), serde_json::json!(1), "the seed after Enter");
     assert_eq!(related(cx), serde_json::json!(true), "the row lit again");
+    assert_eq!(measured(cx), serde_json::json!("Diameter"), "the seed's Diameter again after Enter (s33)");
 }
 
 /// Live sk39-polygon-count-label-6 s32-s37: a finished polygon shows its "44x" label with no tool on; a double-click
