@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 22:05 UTC). LEAD ORDER after compaction: the core-ch3 suite pair, then land core-ch3; then the queue.
+TOP (12-01 22:10 UTC). LEAD ORDER after compaction: the core-ch3 suite pair, then land core-ch3; then the queue.
  LANDING: core-wl QUEUED 21:4x as 4dcfc78b ("a loft's added vertices split a spline edge at even parameter steps";
    surf-workshop-loft 12 -> 13/18; base A/B on 7 docs: every first difference the same, pipe #9 600.162 both). When on
    main: rm vibex9 ~/agents/core-wl target + worktree core-wl. LANDED: fp1 as da7d76cd27 (core-fp1, core-olf2,
@@ -19,10 +19,19 @@ TOP (12-01 22:05 UTC). LEAD ORDER after compaction: the core-ch3 suite pair, the
    /root/core-scratch/chamfer3-probe2.patch. SUITE PAIR RUNNING (unit core-ch3pair, /root/core-scratch/ch3pair.log;
    vibex8 ~/tmp/core/g/run-ch3base.log (worktree core-ch3b at 9db74ef898) and run-ch3new.log): if SAME-PER-DOC (and
    no speed loss), touch -c + land.sh from core-ch3; then rm core-ch3b + its vibex8 target.
+   PAIR STATE 22:10: base (core-ch3b) release ops build still compiling on vibex8; no score lines yet. The pair script
+   runs base then new sequentially via ~/bin/slot; read both run-*.log "features match" lines per doc (SAME-PER-DOC)
+   and "speed:" lines. If the pair died, rerun: bash /root/core-scratch/ch3pair.sh (detached systemd-run).
+ psui (22:1x): all three rc56 Replace face takes (offset-past, two-faces, top-s1) match live on today's main: nothing
+   left there (closed).
  TRUNK-HANGER #62 "3.7" (next): conic fillet r 3.5 rho 0.35, tangent propagation, allowEdgeOverflow. Live: body 35 ->
    69 faces, +34 SPLINE faces, nothing else added. Ours 113: the fillet makes 28 "extruded" + 50 PLANE faces (planes
    3.1 mm2 x20, 12.25 x12, 0.16..2.23 pairs), area 5611 vs live 5281. Saved doc vibex8 ~/tmp/core/th62 (rollback
    after 3.7; query entities --created_by 3.7 with ~/agents/qa-bisect/target/release/noshape-cli).
+   Route: conic -> section_blend (detail.rs fillet special) -> rolling_balls (curved faces) else sections(). Whole-doc
+   NOSHAPE_BLEND_DEBUG: rolling balls failed x9, "rounds meeting three at a corner" x8, "could not orient a face at the
+   edge" x10, "rounds' Booleans left the part open" x8 (all fillets of the doc mixed). Next: dump only #62's input
+   (blend dump env, cf. NOSHAPE_DUMP_ONLY) and find why its arcs come out as flat facets.
  NEXT: trunk-hanger #62 "3.7" conic fillet, lofts-projected #21 Ruled surface 1, projected-curve-enclose #5 Mutual trim
    1, surf-workshop-loft #13 Loft - With guide (guides with >2 profiles unsupported), Boundary surface, transform #104,
    extend #33. P3: exact-RMF mode-0 sweep default behind an A/B over every sweep doc.
