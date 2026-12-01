@@ -77,6 +77,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
 ## NEXT (12-01 19:12, start here)
+19:14 UPDATE: tasks bqujubj5j, bzs5ww0n9 and the chain blopixtdl were stopped at the 2 h cap (qa held vibex9's slot
+  17:12-19:0x). Part 2's A/B still RUNS on vibex9 detached (ab.sh pid 3140414, out ~/tmp/psui/ab-2/score.log + shard
+  logs; read when gone). Part 4 never ran: rerun it, then the r64 line (x 3), each as its own background rb.sh.
 BRANCH agent/psui (rebased on main 19:10; 3626010c + 2d81af7a LANDED as ecb5b43a4a / 0a05326fe7), 2 local commits:
 - d7d0599776 (was dea985d54b) NOT LANDED: ui-parity click rule (DECISIONS 12-01 SKETCH-CLICK-ONE-PIXEL + cde5149a7d):
   floor(take's `atExact`) else floor(our projection); sketch_point targets in takes from 11-26 14:05 keep round(px)
