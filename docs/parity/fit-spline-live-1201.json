@@ -1,0 +1,2025 @@
+{
+ "source": "live batch 70 (standing approval: 3D fit spline)",
+ "start": "curves: the block (40 x 30 x 10) and two sketch lines outside it: Sketch 2 on Top, y -20 from x -10 to 50; Sketch 3 on Front, z 20 from x -10 to 50; tests/ui-parity/starts.json",
+ "note": "3D fit spline on curves: the block 40 x 30 x 10 and two sketch lines, Sketch 2 on Top and Sketch 3 on Front. Most takes run through three top corners of the block: (40, 30, 10), (0, 30, 10), (40, 0, 10). Wire lengths, degree, pole and knot counts come from /featurescript, and parameters from /features. 3D fit spline remembers nothing: a peek after Closed spline and Approximate takes opened on Vertices with every box unticked, Start and End magnitude 1. The flip is the flip icon beside each magnitude; its icon reads flip-direction-opposite until it is toggled.",
+ "takes": {
+  "fs70-three": {
+   "about": "3D fit spline through the box's top corners (40, 30, 10), (0, 30, 10), (40, 0, 10), ✓; re-edit (the dialog), Escape. Live: 3D fit spline opens as '3D fit spline 1' on the Vertices tab (Vertices, Edges). Its title is red and Vertices is in error. The fields are Vertices, Closed spline, Start direction, Start magnitude (1) with a flip, Match curvature at start, the same three for the end, and Approximate. Three top corners fill Vertices with three 'Vertex of Extrude 1' chips, and the title turns black. ✓ gives a 91.6926 mm degree-3 spline from (40, 30, 10) to (40, 0, 10), with 5 poles and 9 knots, all at z 10. Re-edit shows the same three chips.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 91.6926,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs70-closed": {
+   "about": "3D fit spline, three corners, Closed spline ticked (the dialog), ✓. Live: Closed spline hides the start and end fields, leaving Vertices, Closed spline and Approximate. ✓ gives a closed 134.2274 mm degree-3 spline that starts and ends at (40, 30, 10), with 6 poles and 10 knots, all at z 10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 134.2274,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": true,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs70-start-dir": {
+   "about": "3D fit spline, three corners; Start direction the vertical edge at (40, 30, 5), Start magnitude 2, ✓. Live: Start direction takes the vertical edge at (40, 30, 5) as an 'Edge of Extrude 1' chip. With Start magnitude 2, ✓ gives a 114.4797 mm spline with 5 poles; its poles run from z -23.33 to 26.14.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 114.4797,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         -23.3333,
+         26.1401
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#1",
+       "startMagnitude": "2",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": true,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs70-start-flip": {
+   "about": "3D fit spline, three corners; Start direction the vertical edge at (40, 30, 5), its flip toggled, ✓. Live: the start flip toggled with the same vertical edge and magnitude 1 changes its icon from flip-direction-opposite to flip-direction. /features stores oppositeDirectionStart true. ✓ gives a 101.0894 mm spline with 5 poles, its poles from z 1.93 to 26.67.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 101.0894,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         1.9299,
+         26.6667
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#1",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": true,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": true,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs70-end-match": {
+   "about": "3D fit spline, three corners; End direction the top edge at (20, 0, 10), Match curvature at end ticked, ✓. Live: End direction takes the top edge at (20, 0, 10). With Match curvature at end ticked, ✓ gives a 97.395 mm spline with 6 poles and 10 knots, all at z 10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 97.395,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#1",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": true,
+       "hasStartDirection": false,
+       "hasEndDirection": true,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs70-approx": {
+   "about": "3D fit spline, three corners, Approximate ticked (Target degree 3, Maximum control points 15, Tolerance 0.01 mm), ✓. Live: Approximate adds Target degree (3), Maximum control points (15), Tolerance (0.01 mm), Keep start derivative, Keep end derivative and Show deviation. Through the three corners, ✓ gives a 91.2023 mm degree-3 spline with 15 poles and 19 knots.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 91.2023,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 15,
+        "knots": 19,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": true,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs70-approx-tol": {
+   "about": "3D fit spline, three corners, Approximate, Target degree 2, Tolerance 1 mm, Show deviation ticked (the state), ✓. Live: Approximate with Target degree 2 and Tolerance 1 mm. Show deviation adds a disabled 'Maximum deviation' reading 0.566 mm. ✓ gives a 90.9397 mm degree-2 spline with 10 poles and 13 knots.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 90.9397,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "degree": 2,
+        "controlPoints": 10,
+        "knots": 13,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": true,
+       "approximationDegree": "2",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "1 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": true,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs70-edges-one": {
+   "about": "3D fit spline, the Edges tab, Sketch 2's line (y -20 on Top) picked, ✓. Live: the Edges tab shows only Edges (red while empty) and Approximate. Sketch 2's line fills Edges with 'Edge of Sketch 2'. ✓ gives a 60 mm degree-3 spline from (-10, -20, 0) to (50, -20, 0) with 4 poles and 8 knots.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         50,
+         -20,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "EDGES",
+       "vertices": "#0",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs70-edges-two": {
+   "about": "3D fit spline, the Edges tab, Sketch 2's and Sketch 3's lines (not connected) picked (the error), ✓. Live: Sketch 2's and Sketch 3's lines, which don't touch, give two chips and a red title. After ✓ the feature is in ERROR with SPLINE_THROUGH_EDGES_SELECTED_EDGES_DONT_FORM_CHAIN and makes no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 2",
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "EDGES",
+       "vertices": "#0",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "3D fit spline 1": [
+       "SPLINE_THROUGH_EDGES_SELECTED_EDGES_DONT_FORM_CHAIN"
+      ]
+     }
+    }
+   ]
+  },
+  "fs70-edges-chain": {
+   "about": "3D fit spline, the Edges tab, the box's top edge at (20, 0, 10) and its vertical edge at (40, 0, 5), meeting at (40, 0, 10), picked, ✓. Live: two box edges that meet at a corner, the top edge at (20, 0, 10) and the vertical edge at (40, 0, 5), give two 'Edge of Extrude 1' chips and a red title. After ✓ the feature is in ERROR with SPLINE_THROUGH_EDGES_TANGENT_DISCONTINUITY_AT_EDGE_ENDS and makes no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "EDGES",
+       "vertices": "#0",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "3D fit spline 1": [
+       "SPLINE_THROUGH_EDGES_TANGENT_DISCONTINUITY_AT_EDGE_ENDS"
+      ]
+     }
+    }
+   ]
+  },
+  "fs70-two": {
+   "about": "3D fit spline through two corners (40, 30, 10), (0, 30, 10) only, ✓. Live: with two corners, (40, 30, 10) and (0, 30, 10), the title is black. ✓ gives a straight 40 mm edge between them, which is a line, not a B-spline.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         0,
+         30,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#2",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs70-undo": {
+   "about": "3D fit spline, one corner only (the state), then two more, ✓; Ctrl+Z. Live: with one corner, Vertices has one chip but stays in error and the title stays red. Two more corners and ✓ give the 91.6926 mm spline. Ctrl+Z removes the feature and leaves no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 91.6926,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
