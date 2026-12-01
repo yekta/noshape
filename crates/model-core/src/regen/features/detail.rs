@@ -598,6 +598,118 @@ fn round_overrun(shape: &Shape, edges: &[usize], amount: &dyn Fn(usize, f64) -> 
     }
 }
 
+/// A round of a straight convex edge between planar faces, in its cross-section: the edge's start and direction, its
+/// length, the ball centre's offset from the edge, the faces' outward normals and the radius.
+struct Round {
+    a: DVec3,
+    d: DVec3,
+    len: f64,
+    centre: DVec3,
+    n: [DVec3; 2],
+    r: f64,
+}
+
+impl Round {
+    /// The cross-section point `q` (from the ball centre) as `x·n0 + y·n1`.
+    fn along_normals(&self, q: DVec3) -> (f64, f64) {
+        let g = self.n[0].dot(self.n[1]);
+        let (u, v) = (q.dot(self.n[0]), q.dot(self.n[1]));
+        ((u - g * v) / (1.0 - g * g), (v - g * u) / (1.0 - g * g))
+    }
+
+    /// Whether `p` is cut off by the round, `tol` inside its bounds: beside the edge, between the edge and the ball's
+    /// tangent lines and outside the ball.
+    fn removes(&self, p: DVec3, tol: f64) -> bool {
+        let s = (p - self.a).dot(self.d);
+        let q = p - self.a - self.d * s - self.centre;
+        let (x, y) = self.along_normals(q);
+        s > tol && s < self.len - tol && x > tol && y > tol && q.length() > self.r + tol && self.n.iter().all(|n| (p - self.a).dot(*n) < -tol)
+    }
+
+    /// The box of the corner the round cuts off.
+    fn bounds(&self) -> (DVec3, DVec3) {
+        let section = [DVec3::ZERO, self.centre, self.centre + self.n[0] * self.r, self.centre + self.n[1] * self.r];
+        let corners = section.iter().flat_map(|&o| [self.a + o, self.a + self.d * self.len + o]);
+        corners.fold((DVec3::splat(f64::MAX), DVec3::splat(f64::MIN)), |(lo, hi), p| (lo.min(p), hi.max(p)))
+    }
+}
+
+/// Live's FILLET_OVERLAP "Overlapping fillets." (live core mirror-top-pinch-1201: on a 20 mm high plate, R20 on a back
+/// bottom edge and a right top edge, which cross at the unfilleted corner between them): rounds of two selected
+/// straight edges that aren't parallel, don't meet and aren't joined by a selected edge, cutting into each other.
+/// (Parallel rounds that overlap are intersected, behaviours FILLET-OVERSIZE-OK.)
+fn crossing_rounds_overlap(shape: &Shape, edges: &[usize], radius_of: &dyn Fn(usize) -> f64) -> bool {
+    if edges.len() < 2 {
+        return false;
+    }
+    let (Ok(ef), Ok(ve), faces, all) = (shape.edge_faces(), shape.vertex_edges(), shape.faces(), shape.edges()) else { return false };
+    let mut ends = vec![Vec::new(); all.len()];
+    for (v, es) in ve.iter().enumerate() {
+        for &e in es {
+            if let Some(l) = ends.get_mut(e as usize) {
+                l.push(v);
+            }
+        }
+    }
+    let round = |i: usize, e: usize| -> Option<Round> {
+        let info = all.get(e)?.edge_info().ok()?;
+        let k::Curve::Line { .. } = info.curve else { return None };
+        let fs = ef.get(e)?;
+        if fs.len() != 2 || !fs.iter().all(|&f| matches!(faces.get(f as usize).map(|f| f.face_surface()), Some(Ok(k::Surface::Plane(_))))) {
+            return None;
+        }
+        let (a, len) = (info.start, (info.end - info.start).length());
+        let d = (info.end - a).normalize_or_zero();
+        let mid = a + d * (len / 2.0);
+        let n = [faces[fs[0] as usize].normal_at_point(mid).ok()?.normalize(), faces[fs[1] as usize].normal_at_point(mid).ok()?.normalize()];
+        let g = n[0].dot(n[1]);
+        // Convex: each face runs away from the other face's outside.
+        let inward = |k: usize| {
+            let w = n[k].cross(d).normalize_or_zero();
+            let reach = |w: DVec3| faces[fs[k] as usize].vertices().iter().filter_map(|v| v.vertex_point().ok()).map(|p| (p - a).dot(w)).fold(0.0, f64::max);
+            if reach(w) >= reach(-w) { w } else { -w }
+        };
+        if len < 1e-9 || g.abs() > 1.0 - 1e-9 || (0..2).any(|k| inward(k).dot(n[1 - k]) > -1e-9) {
+            return None;
+        }
+        let r = radius_of(i);
+        Some(Round { a, d, len, centre: -(n[0] + n[1]) * (r / (1.0 + g)), n, r })
+    };
+    let rounds: Vec<(usize, Round)> = edges.iter().enumerate().filter_map(|(i, &e)| Some((e, round(i, e)?))).collect();
+    let joined = |e: usize, f: usize| {
+        let (ve, vf) = (&ends[e], &ends[f]);
+        ve.iter().any(|v| vf.contains(v)) || edges.iter().any(|&g| g != e && g != f && ends[g].iter().any(|v| ve.contains(v)) && ends[g].iter().any(|v| vf.contains(v)))
+    };
+    rounds.iter().enumerate().any(|(i, (e, ra))| {
+        rounds[i + 1..].iter().any(|(f, rb)| {
+            if ra.d.dot(rb.d).abs() > 1.0 - 1e-9 || joined(*e, *f) {
+                return false;
+            }
+            let tol = 1e-6 * (ra.r + rb.r);
+            let ((alo, ahi), (blo, bhi)) = (ra.bounds(), rb.bounds());
+            let (lo, hi) = (alo.max(blo), ahi.min(bhi));
+            if (hi - lo).min_element() <= tol {
+                return false;
+            }
+            // Points of A's cut-off corner where the boxes meet (a grid over that stretch and the cross-section), any
+            // one cut off by B too.
+            let box_s = [lo.x, hi.x].into_iter().flat_map(|x| [lo.y, hi.y].map(|y| (x, y))).flat_map(|(x, y)| [lo.z, hi.z].map(|z| (DVec3::new(x, y, z) - ra.a).dot(ra.d)));
+            let (s0, s1) = box_s.fold((f64::MAX, f64::MIN), |(a, b), s| (a.min(s), b.max(s)));
+            let (s0, s1) = (s0.max(0.0), s1.min(ra.len));
+            const N: usize = 24;
+            (0..=N).any(|si| {
+                let s = s0 + (s1 - s0) * si as f64 / N as f64;
+                (1..N).any(|xi| {
+                    (1..N).any(|yi| {
+                        let p = ra.a + ra.d * s + ra.centre + ra.n[0] * (ra.r * xi as f64 / N as f64) + ra.n[1] * (ra.r * yi as f64 / N as f64);
+                        ra.removes(p, tol) && rb.removes(p, tol)
+                    })
+                })
+            })
+        })
+    })
+}
+
 /// A fillet's partial bounds (std fillet.fs: the end offset is measured from the chain's end), if Partial is on.
 fn partial_of(ev: &EvalCtx) -> FResult<Option<super::blend_section::Partial>> {
     use super::blend_section::{Bound, Partial};
@@ -886,6 +998,9 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
             Some(Overrun::PastSelected) => return err("End boundary intersects unfilleted edge."),
             Some(Overrun::PastUnselected) => return err("Failed to fillet selections."),
             None => {}
+        }
+        if crossing_rounds_overlap(&body.shape, &edges, &radius_of) {
+            return err("Overlapping fillets.");
         }
         // Boss rims whose wall is shorter than the round, overflow off: the ball rolls over the wall's far edge.
         if !ev.bool("allowEdgeOverflow") && super::blend_section::cliff_rim_blend(ev, bi, &edges, &radii)? {

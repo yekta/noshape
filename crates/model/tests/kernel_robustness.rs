@@ -3135,6 +3135,42 @@ fn oversize_fillets_like_onshape() {
     }
 }
 
+/// Live core mirror-top-pinch-1201: on a 20 mm high plate, R20 rounds of the back bottom edge and the right top edge
+/// cross at the unfilleted corner between them, "Overlapping fillets." (with the back top edge too), the plate left as
+/// it was; the back bottom edge alone rolls up to the top edge.
+#[test]
+fn crossing_rounds_of_edges_that_dont_meet_overlap_as_live() {
+    let mut base = T::new();
+    base.block(120.0, 40.0, 20.0);
+    let along_x = |i: &noshape_kernel::EdgeInfo, y: f64, z: f64| (i.start.y - y * 1e-3).abs() < 1e-9 && (i.end.y - y * 1e-3).abs() < 1e-9 && (i.start.z - z * 1e-3).abs() < 1e-9 && (i.end.z - z * 1e-3).abs() < 1e-9;
+    let back_bottom = base.edges_where(|i| along_x(i, 40.0, 0.0));
+    let back_top = base.edges_where(|i| along_x(i, 40.0, 20.0));
+    let right_top = base.edges_where(|i| !vertical(i) && (i.start.x - 0.12).abs() < 1e-9 && (i.end.x - 0.12).abs() < 1e-9 && (i.start.z - 0.02).abs() < 1e-9);
+    assert_eq!((back_bottom.len(), back_top.len(), right_top.len()), (1, 1, 1));
+    let pick = |sets: &[&Vec<Reference>]| sets.iter().flat_map(|s| s.iter().cloned()).collect::<Vec<_>>();
+    let cases = [
+        ("back bottom, right top R20", pick(&[&back_bottom, &right_top]), "20 mm", None),
+        ("back top, back bottom, right top R20", pick(&[&back_top, &back_bottom, &right_top]), "20 mm", None),
+        ("back bottom R20", pick(&[&back_bottom]), "20 mm", Some(96000.0 - 120.0 * (400.0 - 100.0 * std::f64::consts::PI))),
+        ("back bottom, right top R5", pick(&[&back_bottom, &right_top]), "5 mm", Some(96000.0 - 160.0 * (25.0 - 6.25 * std::f64::consts::PI))),
+    ];
+    for (what, edges, r, want) in cases {
+        let mut t = base.fork();
+        let f = t.fillet(edges, r);
+        let (st, msg, v) = status(&mut t, f);
+        match want {
+            Some(want) => {
+                assert_eq!(st, FeatureStatus::Ok, "{what}: {msg:?}");
+                assert!((v - want).abs() < 1e-3, "{what}: {v} vs {want}");
+            }
+            None => {
+                assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Overlapping fillets.")), "{what}");
+                assert!((v - 96000.0).abs() < 1e-3, "{what}: the plate changed, {v} mm³");
+            }
+        }
+    }
+}
+
 /// A round or chamfer far larger than the block it's on fails as live's (psui's 40 × 30 × 10 start block: R100 on a top
 /// edge regenerated "OK" with a body of no faces), the block left as it was; never an empty body. Short of that, a
 /// single edge's round rolls over as live's (2986).
