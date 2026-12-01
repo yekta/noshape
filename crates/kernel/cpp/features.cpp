@@ -3770,9 +3770,10 @@ static bool match_vertex_counts(std::vector<TopoDS_Wire>& wires, HHist& hist)
       if (cost < best_cost - 1e-12)
         best_cost = cost, best_t = tw, best_rot = rot;
     }
-    // Split our edges at the inserted points (params not at our vertices), an edge's evenly along it (live 2162:
-    // c2-impeller-loft's circle, two arcs, gets the D's two other corners as its long arc's thirds, 3 x 92.88 deg;
-    // G12's triangle the square's fourth corner at its edge's middle). `best_t` follows them (the start below).
+    // Split our edges at the inserted points (params not at our vertices), an edge's at even steps of its parameter
+    // (live 2162: c2-impeller-loft's circle, two arcs, gets the D's two other corners as its long arc's thirds, 3 x
+    // 92.88 deg; G12's triangle the square's fourth corner at its edge's middle; c2-surf-workshop-loft's quintic
+    // Bezier 25.48 / 19.52 / 23.05 mm). `best_t` follows them (the start below).
     std::vector<TopoDS_Edge> out;
     std::vector<double>      cuts;
     for (double t : best_t)
@@ -3787,8 +3788,19 @@ static bool match_vertex_counts(std::vector<TopoDS_Wire>& wires, HHist& hist)
         for (size_t c = 0; c < cuts.size(); ++c)
           if (point_at(q, cuts[c]).first == e)
             on.push_back(c);
+        if (on.empty())
+          continue;
+        // (A line's or a circle's parameter runs with its length: its even lengths, the same cuts to the last bit.)
+        BRepAdaptor_Curve cv(q.edges[e]);
+        const bool        uniform = cv.GetType() == GeomAbs_Line || cv.GetType() == GeomAbs_Circle;
+        const bool        fwd     = q.edges[e].Orientation() != TopAbs_REVERSED;
+        const double      f = cv.FirstParameter(), l = cv.LastParameter();
         for (size_t j = 0; j < on.size(); ++j)
-          even[on[j]] = sw[e] + q.len[e] / q.total * double(j + 1) / double(on.size() + 1);
+        {
+          const double p = f + (l - f) * double(fwd ? j + 1 : on.size() - j) / double(on.size() + 1);
+          even[on[j]]    = uniform ? sw[e] + q.len[e] / q.total * double(j + 1) / double(on.size() + 1)
+                                   : sw[e] + (fwd ? GCPnts_AbscissaPoint::Length(cv, f, p) : GCPnts_AbscissaPoint::Length(cv, p, l)) / q.total;
+        }
       }
       for (double& t : best_t)
         for (size_t c = 0; c < cuts.size(); ++c)

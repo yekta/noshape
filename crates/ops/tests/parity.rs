@@ -144,6 +144,16 @@ const LIVE_SCATTER: &[LiveScatter] = &[
     // to the path live's 0.0054881 lies 1.48 % above A * L, which no exact sweep can; scaled x10 +0.17 %, x25.4
     // +0.09 %. Here Part 1's area, live 6.350944 mm2 against ours (exact) 6.175627, its top 1.2 um above live's box.
     LiveScatter { doc: "c2-loft-guide-curves-driven-pattern", from_feature: "Sweep 1", readings: &[(6.350943650786693, 6.175627)], widen_box: true },
+    // core 12-01: live's evArea of Loft 2's sheet, 4,775.755741 mm², against the sum of its three faces' evArea,
+    // 4,776.286898; Loft - With single line's 6,301.533859 against 6,300.730046. Its lengths of the exact sketch quintic's
+    // thirds run 2e-4 short (25.4816 / 19.5247 / 23.0474 mm, exact 25.4869 / 19.5309 / 23.0530); our edges lie within
+    // 0.006 mm of its, our faces within 2.5 mm² (4,775.658291 and 6,300.920662 mm²).
+    LiveScatter {
+        doc: "c2-surf-workshop-loft",
+        from_feature: "Loft 2",
+        readings: &[(4775.755741125719, 4776.286897766668), (6301.533859095867, 6300.730045697759)],
+        widen_box: false,
+    },
 ];
 
 /// Imported parts live's STEP importer refits, written next to their evidence (PARITY-SUITES.md): in `docs`, a part whose

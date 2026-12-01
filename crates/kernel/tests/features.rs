@@ -682,6 +682,31 @@ fn a_lofts_added_vertices_split_their_edge_evenly() {
     assert!((arcs[0] - 81.36).abs() < 1e-6 && arcs[1..].iter().all(|x| (x - 92.88).abs() < 1e-6), "{arcs:?}");
 }
 
+/// Live c2-surf-workshop-loft's Loft 2: three lines lofted to a quintic Bezier cut it at even steps of its parameter,
+/// 25.4816 / 19.5247 / 23.0474 mm (live's lengths, 2e-4 short of the exact curve's); by arc length it was 3 x 22.69.
+#[test]
+fn a_lofts_added_vertices_split_a_spline_at_even_parameters() {
+    let p = |x: f64, u: f64, v: f64| DVec3::new(x, u, v) * 1e-3;
+    let lines = make_wire(&[
+        make_line(p(0.0, 0.0, 57.8308), p(0.0, -33.5192, 57.8308)).unwrap(),
+        make_line(p(0.0, -33.5192, 57.8308), p(0.0, -63.5651, 32.6307)).unwrap(),
+        make_line(p(0.0, -63.5651, 32.6307), p(0.0, -69.2192, 0.0)).unwrap(),
+    ])
+    .unwrap();
+    let poles = [(0.0, 39.856141), (-22.685007, 39.856141), (-21.4116, 19.231975), (-28.335111, 15.129153), (-50.6442, 20.367741), (-50.6442, 0.0)].map(|(u, v)| p(50.0, u, v));
+    let spline = make_wire(&[make_bspline(&poles, None, &[0.0, 1.0], &[6, 6], 5, false).unwrap()]).unwrap();
+    let bezier = |t: f64| (0..6).map(|i| poles[i] * [1.0, 5.0, 10.0, 10.0, 5.0, 1.0][i] * t.powi(i as i32) * (1.0 - t).powi(5 - i as i32)).sum::<DVec3>();
+    let r = loft(&[lines, spline], &LoftOptions { solid: false, ..Default::default() }).unwrap().shape;
+    assert_eq!((r.faces().len(), r.edges().len()), (3, 10));
+    let cuts: Vec<DVec3> = r.vertices().iter().map(|v| v.vertex_point().unwrap()).filter(|q| (q.x - 0.05).abs() < 1e-9 && q.z > 1e-6 && q.y < -1e-6).collect();
+    for t in [1.0 / 3.0, 2.0 / 3.0] {
+        assert!(cuts.iter().any(|q| q.distance(bezier(t)) < 1e-9), "a cut at t {t}: {cuts:?}");
+    }
+    let mut pieces: Vec<f64> = r.edges().iter().filter_map(|e| e.edge_info().ok()).filter(|i| (i.start.x - 0.05).abs() < 1e-9 && (i.end.x - 0.05).abs() < 1e-9).map(|i| i.length * 1e3).collect();
+    pieces.sort_by(f64::total_cmp);
+    assert!(pieces.len() == 3 && [19.5247, 23.0474, 25.4816].iter().zip(&pieces).all(|(w, g)| close(*g, *w, 3e-4 * w)), "{pieces:?} mm");
+}
+
 /// Live 2162: a polygon lofted to a circle between parallel planes cuts the circle into as many equal arcs, one cut at
 /// the polygon's first corner's angle about the circle's centre (60 x 30 rectangles to a Ø65 circle 40 above: centred,
 /// -153.435 / -63.435 / 26.565 / 116.565 deg; centred at (20, 0), -123.69 / -33.69 / 56.31 / 146.31).
