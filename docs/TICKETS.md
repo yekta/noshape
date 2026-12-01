@@ -5,6 +5,16 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 12-01 19:4x: crash957's Chamfer 3 on the shelled body (core 19:2x: ticket if live >= 2x and >= 100 ms faster; live qa/chamfer3-957)
+- [ ] P1 **SPEED-CHAMFER-TANGENT-ARC (core)** (qa 12-01; ticket doc crash957-after-del-sk4, vibex8 ~/qa/tickets; live
+  qa/chamfer3-957): on Part 1 just before Chamfer 3 (qa-scratch/live-in/c3-957/pre-chamfer3.x_t, 12122.606 mm³), a 2 mm
+  equal-distance Chamfer, tangent propagation on, of the one 3.767 mm r 12.722 arc (52.063,0,0)-(51.321,0,-3.679): live 7 ms
+  (regen panel, 7/7/7), ours 735 ms (27e9fd3dbe release CLI, median of 3: 733/737/735). Ours also takes more: 149 -> 171 edges,
+  12120.065 mm³ after; live 153 -> 156 edges (one new cone face, 0.857 mm²), 12121.452 mm³; live's qTangentConnectedEdges of
+  the arc is the arc alone, though the 773 mm² face's arc continues it at (52.063,0,0). The saved Chamfer 3 resolves to two
+  arcs (that one + the 23.75 mm arc (43.686,0,-11.314)-(26.653,0,0), no shared vertex): ours Ok, 1441 ms, 12100.564 mm³;
+  live ERROR with both picked. Fix the propagation set first (likely most of the time), then the time.
+
 ## qa 11-29 19:4x: depth batch 22, used geometry through its whole life (e4cb33df, 31 takes + chk21-section-top on green 295071c38, suites/uipdep22-1129): 10/32 scenarios, 857/1100 states
 
 - [ ] P2 **SKETCH-USED-BOX-SELECT (psui)** (used22-box-crossing s19, -box-window s21, -box-held s22, -box-construction s24, -box-failed s55, -hover-select-held s30): in a sketch on the block's top face with the front and back edges used, a crossing box (30,35)-(5,-3) or a window box around both used lines selects both in live (count 2; the construction used line too, the failed lines of -box-failed 4); ours selects nothing (0). A click on the used line after hovering it (-hover-select-held s30): live 1, ours 0.
