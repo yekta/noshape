@@ -5,6 +5,22 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 12-01 21:3x: depth batches 45-49 (41 takes on green aa4cf0fb3 of 07:20: it waited all day for vibex9's slot; suites/uipdep4549-1201): 17/41 scenarios, 1335/1551 states
+Owners: check on today's main first, some may be fixed since 07:20.
+- [ ] P2 **VAR-FIELD-FOCUS-AFTER-CLOSE (psui)** (var45-create-from-field s10, var45-ps-order s25, var45-ps-use-edit s54, var45-undefined-selfref s14, vs45-errors s47): after the Variable dialog's OK / Cancel / Escape (and a double-click on Extrude 1 after a variable edit) live's focus is a field (kind "field"), ours none.
+- [ ] P2 **CFG-TABLE-AUTOCOMPLETE (psui)** (cfg45-list-checkbox s17, cfg45-row-added s22): in a configuration table cell, mod+a then typing "40 mm" / "30 mm": live opens the autocomplete list (rows mm, max(, min(; highlighted 0); ours none.
+- [ ] P3 **CFG-PIN-NOT-CONFIGURED-TWICE (psui)** (cfg46-pin-suppression s11, cfg46-pin-switch s11): after OK, live shows "No features are configured" twice (two notices), ours once.
+- [ ] P2 **VER-TAB-NOT-IN-WORKSPACE (psui)** (ver46-branch-tab-merge s24, ver46-version-tabs s23): switching to Main (history row) or V1 while the open tab is not in it: live says "Can't open tab. The tab does not exist in this document workspace." / "... in this document version."; ours no message.
+- [ ] P2 **VER-MERGE-HISTORY-AND-VIEW-UNDO (psui)** (ver46-branch-edit-merge s40, ver46-version-keep-editing-view s39): after the merge's OK, live's newest history entry is "Fixture" (the branch), ours "Main"; viewing V2 from History, live has no undo (undo false), ours true.
+- [ ] P2 **TAB-DELETE-ACTIVE-NEXT (psui)** (tab46-delete-active-reorder s7): Delete on the active tab: live moves to the Assembly tab ("Assembly N" rows), ours to a Part Studio (Sketch 1).
+- [ ] P2 **DERIVED-EDIT-SOURCE-FIELD (psui)** (der46-derived-edit-source s10): in Derived's chooser on re-edit, live has a "Part Studio" field to click; ours does not show it.
+- [ ] P2 **APPEARANCE-TESSELLATION-DROPDOWN (psui)** (app45-tessellation s6): live's dialog has the "Tessellation quality" dropdown (pick Fine); ours does not show it.
+- [ ] P3 **EXPORT-3MF-YUP-DEFAULT (psui)** (exp45-3mf-part-yup s3): Export of a part as 3MF, fresh profile: live's 5th field (Y axis up) is off, ours on.
+- [ ] P2 **PASTE-SKETCH-READOUT (psui)** (cp47-copy-paste-sketch s13): after Paste sketch, live shows the Length readout 140.000 mm; ours no readout.
+- [ ] P3 **FEATURE-LIST-FOLDER-CLICK (psui)** (fl47-folders s17, fl47-reorder-above-input s19): a click on the "Boss" row: live selects nothing (count 0), ours 1; hovering "Sketch 2" (hidden): ours shows the tooltip "Sketch 2 (Hidden) is not fully defined", live none.
+- [ ] P2 **PARTS-ROW-AFTER-SHOW-ALL (psui)** (pl47-hide-show-isolate s47): after Show all, live right-clicks the "Parts (2)" row; ours does not show that row.
+- [ ] P2 **DIRECT-EDIT-REPLAYS (psui)** (de49-offset-thicken s15, de49-replaceface-follows-plane s34, de49-moveface-rotate s42): on the imported uip-hole-block, Offset surface opens with 2 mm in live, ours 5 mm; a click on Plane 1 in the list selects a FACE in live, ours a PLANE; after Move face's OK, live still shows the toast "uip-hole-block.step has been imported. Open document", ours none (44/45; maybe toast timing).
+
 ## qa 12-01 19:4x: crash957's Chamfer 3 on the shelled body (core 19:2x: ticket if live >= 2x and >= 100 ms faster; live qa/chamfer3-957)
 - [ ] P1 **SPEED-CHAMFER-TANGENT-ARC (core)** (qa 12-01; ticket doc crash957-after-del-sk4, vibex8 ~/qa/tickets; live
   qa/chamfer3-957): on Part 1 just before Chamfer 3 (qa-scratch/live-in/c3-957/pre-chamfer3.x_t, 12122.606 mm³), a 2 mm
