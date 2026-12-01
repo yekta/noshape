@@ -1,0 +1,101 @@
+{
+ "name": "os74-surface",
+ "about": "Offset surface, Surface 1 (20, -20, 12), Offset 4 mm, \u2713. Live: Surface 1 (the spline surface, z 12..25) at 4 mm gives Surface 2: one B-spline face, 4 edges, 4254.3414 mm\u00b2, box x -12.18..52.18, y -30..30, z 8..21.6462 (offset along the surface's normal, downward).",
+ "area": "part-studio",
+ "source": "live batch 74 (standing approval: Offset surface)",
+ "start": "curves-fillet",
+ "remembered": {
+  "offsetSurface": {
+   "": {
+    "offset": "0 mm"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     -20,
+     12
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Offset"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "4"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "surf4"
+  }
+ ]
+}

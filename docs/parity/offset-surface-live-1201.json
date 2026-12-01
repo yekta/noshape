@@ -1,0 +1,2285 @@
+{
+ "source": "live batch 74 (standing approval: Offset surface)",
+ "start": "curves-fillet: the block 40 x 30 x 20 with its four top edges R5 (Fillet 1); Surface 1, a Front spline through (x -10, z 25), (20, 12), (50, 25) extruded symmetric 60 mm (y -30..30), dipping into the block; Sketch 3, a Top spline outside the block; tests/ui-parity/starts.json",
+ "note": "Offset surface on curves-fillet: the block 40 x 30 x 20 with its top edges R5 (Part 1), and Surface 1, a Front spline surface (y -30..30, z 12..25) dipping into it. The top face is picked at (20, 15, 20), the front fillet face at (20, 1.464, 18.536), the right face at (40, 15, 5) and Surface 1 at (20, -20, 12). Offset surface REMEMBERS Offset: each new one opens with the last value committed, even from a feature that ended in ERROR (os74-fillet-in-4 opened at 5 mm after os74-fillet-in-5). It does not remember the flip: os74-fillet-in-5 opened unflipped after os74-flip. Each take types its own Offset, and its 'remembered' gives the value it opened with. Before the batch it was 3 mm, unflipped; os74-restore committed 3 mm unflipped and os74-peek2 verified it. In /features: featureType offsetSurface with surfacesAndFaces, offset and oppositeDirection.",
+ "takes": {
+  "os74-top": {
+   "about": "Offset surface, the top face (20, 15, 20), Offset 2 mm, ✓ (the surface: faces, area, box); re-edit (the dialog), Escape. Live: Offset surface opens as 'Offset surface 1' with 'Faces, surfaces, and sketch regions to offset' (red while empty), Offset (the remembered value, 3 mm before the batch) and its flip. The top face (z 20, x 5..35, y 5..25 between the R5 fillets) at 2 mm gives Surface 2: one plane face, 4 edges, 600 mm², at z 22 with the same x/y extent (not enlarged). Re-edit shows the face chip and 2 mm.",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 600,
+       "bbox": [
+        5,
+        5,
+        22,
+        35,
+        25,
+        22
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#1",
+       "offset": "2 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "os74-zero": {
+   "about": "Offset surface, the top face, Offset 0 (the state), ✓. Live: Offset 0 is accepted. ✓ gives Surface 2, a 600 mm² copy of the top face at z 20.",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 600,
+       "bbox": [
+        5,
+        5,
+        20,
+        35,
+        25,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#1",
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "os74-fillet-out": {
+   "about": "Offset surface, the front fillet face (R5), Offset 3 mm (outward), ✓. Live: the front R5 fillet face at 3 mm outward gives Surface 2: one cylinder face (r 8), 4 edges, 456.9911 mm², box x 0..40, y -3..5, z 15..23.",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "CYLINDER": 1
+       },
+       "area": 456.9911,
+       "bbox": [
+        0,
+        -3,
+        15,
+        40,
+        5,
+        23
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#1",
+       "offset": "3 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "os74-surface": {
+   "about": "Offset surface, Surface 1 (20, -20, 12), Offset 4 mm, ✓. Live: Surface 1 (the spline surface, z 12..25) at 4 mm gives Surface 2: one B-spline face, 4 edges, 4254.3414 mm², box x -12.18..52.18, y -30..30, z 8..21.6462 (offset along the surface's normal, downward).",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "OTHER": 1
+       },
+       "area": 4254.3414,
+       "bbox": [
+        -12.18,
+        -30,
+        8,
+        52.18,
+        30,
+        21.6462
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#1",
+       "offset": "4 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "os74-two-faces": {
+   "about": "Offset surface, the top face and the right face (40, 15, 5), Offset 2 mm, ✓ (one surface or two). Live: the top face and the right face (x 40) at 2 mm give two separate surfaces: Surface 2 (600 mm², z 22) and Surface 3 (450 mm², x 42, y 0..30, z 0..15).",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (3)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (3)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (3)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (3)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 600,
+       "bbox": [
+        5,
+        5,
+        22,
+        35,
+        25,
+        22
+       ]
+      },
+      {
+       "name": "Surface 3",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 450,
+       "bbox": [
+        42,
+        0,
+        0,
+        42,
+        30,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#2",
+       "offset": "2 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "os74-top-fillet": {
+   "about": "Offset surface, the top face and the tangent front fillet face, Offset 2 mm, ✓. Live: the top face with the tangent front fillet face at 2 mm gives one Surface 2 of 2 faces (a plane and an r 7 cylinder), 7 edges, 999.8672 mm², box x 0..40, y -2..25, z 15..22.",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 2,
+       "edges": 7,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 1
+       },
+       "area": 999.8672,
+       "bbox": [
+        0,
+        -2,
+        15,
+        40,
+        25,
+        22
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#2",
+       "offset": "2 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "os74-part": {
+   "about": "Offset surface, Part 1 from the parts list (all its faces), Offset 1 mm (the state), ✓. Live: clicking Part 1 in the parts list does not fill the faces field, which stays red. After ✓ the feature is in ERROR with DIRECT_EDIT_MOVE_FACE_CREATE_SELECT and no surface.",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "2 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#0",
+       "offset": "1 mm",
+       "oppositeDirection": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Offset surface 1": [
+       "DIRECT_EDIT_MOVE_FACE_CREATE_SELECT"
+      ]
+     }
+    }
+   ]
+  },
+  "os74-negative": {
+   "about": "Offset surface, the top face, Offset -2 typed (the state: the field and the flip), ✓. Live: typing -2 turns the Offset field and the title red, and the flip does not change. ✓ does not apply and makes no surface.",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "2 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Offset"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "os74-undo": {
+   "about": "Offset surface, the top face, Offset 2 mm, ✓; Ctrl+Z. Live: the top face at 2 mm gives Surface 2. Ctrl+Z removes Offset surface 1 and Surface 2.",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "1 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 600,
+       "bbox": [
+        5,
+        5,
+        22,
+        35,
+        25,
+        22
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#1",
+       "offset": "2 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "os74-flip": {
+   "about": "Offset surface, the top face, Offset 2 mm, the flip clicked (the state), ✓ (the surface inside the block). Live: the flip changes its icon to flip-direction (oppositeDirection true). ✓ gives Surface 2, 600 mm², at z 18, inside the block.",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "2 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 600,
+       "bbox": [
+        5,
+        5,
+        18,
+        35,
+        25,
+        18
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#1",
+       "offset": "2 mm",
+       "oppositeDirection": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "os74-fillet-in-5": {
+   "about": "Offset surface, the front fillet face, Offset 5 mm (its radius), flipped inward (the state), ✓. Live: the front fillet face (R5) flipped inward by 5 mm, its radius, keeps the dialog's fields ok but turns the title red. After ✓ the feature is in ERROR with DIRECT_EDIT_OFFSET_FACE_FAILED and no surface.",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "2 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#1",
+       "offset": "5 mm",
+       "oppositeDirection": true,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Offset surface 1": [
+       "DIRECT_EDIT_OFFSET_FACE_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "os74-fillet-in-4": {
+   "about": "Offset surface, the front fillet face, Offset 4 mm, flipped inward (the state), ✓ (a r 1 surface). Live: the front fillet face flipped inward by 4 mm gives Surface 2: one r 1 cylinder face, 4 edges, 57.1239 mm², box x 0..40, y 4..5, z 15..16.",
+   "remembered": {
+    "offsetSurface": {
+     "": {
+      "offset": "5 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces, surfaces, and sketch regions to offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "CYLINDER": 1
+       },
+       "area": 57.1239,
+       "bbox": [
+        0,
+        4,
+        15,
+        40,
+        5,
+        16
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Offset surface 1": {
+       "surfacesAndFaces": "#1",
+       "offset": "4 mm",
+       "oppositeDirection": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}

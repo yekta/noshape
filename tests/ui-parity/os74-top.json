@@ -1,0 +1,129 @@
+{
+ "name": "os74-top",
+ "about": "Offset surface, the top face (20, 15, 20), Offset 2 mm, \u2713 (the surface: faces, area, box); re-edit (the dialog), Escape. Live: Offset surface opens as 'Offset surface 1' with 'Faces, surfaces, and sketch regions to offset' (red while empty), Offset (the remembered value, 3 mm before the batch) and its flip. The top face (z 20, x 5..35, y 5..25 between the R5 fillets) at 2 mm gives Surface 2: one plane face, 4 edges, 600 mm\u00b2, at z 22 with the same x/y extent (not enlarged). Re-edit shows the face chip and 2 mm.",
+ "area": "part-studio",
+ "source": "live batch 74 (standing approval: Offset surface)",
+ "start": "curves-fillet",
+ "remembered": {
+  "offsetSurface": {
+   "": {
+    "offset": "3 mm"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Offset"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Offset surface 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
