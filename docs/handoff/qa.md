@@ -66,19 +66,20 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   was real (release-CLI A/Bs). COMPAT FIXED 18:0x (lead): compat-check.sh builds the candidate's release noshape-cli in qa-bisect on
   vibex8 (~/qa-speed/bin/noshape-compat-cli, qa-compat.lock) and times every document with it vs the release CLI; build fails = no
   verdict. TODO: compat-loop3.sh still downloads the CI artifact (unused now): drop it at the next loop restart.
-  NEXT (lead 18:5x): (1) qa-suites-yield (bin/suites-yield.sh, tmp/suites-swap.log): after ui part 1/5 of 1201-1648-f8d9f243 it stops
-  qa-suites and restarts it on bin/qa-suites-loop2.sh (depth reruns first; qa-suites.sh now cuts ui parts at <= 450 scenarios, 740
-  took 1 h 45); parts 2-5 of that suite dropped; check the swap happened. (2) crash957 rerun (qa-fix957, waits for nothing now) result
-  -> core. (3) qa-relbase480 (bin/rel-baseline.sh 0.4.80): baseline switch once v0.4.80 (d715) publishes. (4) cut timers 03:45/04:50.
+  NEXT (lead 18:5x): (1) DONE 19:01: qa-suites stopped after ui part 1/5 of 1201-1648-f8d9f243 (parts 2-5 dropped, no orphans)
+  and runs bin/qa-suites-loop2.sh (depth reruns first; ui parts <= 450 scenarios). (2) crash957 rerun (qa-fix957) result -> core.
+  (3) qa-relbase480 (bin/rel-baseline.sh 0.4.80): baseline switch once v0.4.80 (d715) publishes. (4) cut timers 03:45/04:50.
   DEPTH 61-69: qa-dep6169 (bin/uipdep6169.sh, display 525, suites/uipdep6169-1201) waits for cl69 on main (live 08001a1d), 101 takes;
   replaces the 61-68 unit.
   qa-spdnm (bin/spdnm.sh, tmp/spdnm.log): core's one-check fix 3e0eb13a02 vs 0.4.79 on hat8/AWD/hat15/hat15b once on main.
   qa-fix957 (18:1x): crash957 on 44feae2a54 (core's Shell fix 8c47933db8): expect Shell 1 Ok, Shell 2 fails in ~0.8 s, 12100.56 mm3.
-  qa-dogbone (bin/dogbone.sh, tmp/dogbone.log): cf-sheet-metal-overcut-dogbone alone on vibex9 for core's fsdup 7f9c8b4157 (suite
+  qa-dogbone (bin/dogbone2.sh since 18:57, tmp/dogbone.log; own worktree qa-scratch/wt-x9/qa-bisect at 3385161de2 + lock
+  qa-bisect-x9.lock: dogbone.sh held qa-bisect.lock through the vibex9 slot wait and blocked crash957/spdnm; remove the worktree
+  after DOGBONE-DONE): cf-sheet-metal-overcut-dogbone alone on vibex9 for core's fsdup 7f9c8b4157 (suite
   781893ec: 2/10, duplicate top level symbols) -> core. Cut timers qa-cut-0345/0450 (and 1545/1650) armed daily.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units
   qa-dep4549 qa-dep5060 qa-dep6169 qa-spdnm qa-dogbone qa-fix957
-  qa-relbase480 qa-suites-yield. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+  qa-relbase480. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 ARMED 16:4x as qa-dep5060 (bin/uipdep5060.sh, display 524, suites/uipdep5060-1201, UIPDEP5060-DONE); 61-64 queued
   then; DEPTH 61-69: see NEXT (pc61..cl69, ahc68, retakes 66694ad269). RULE (lead 17:0x): one rerun per new batch group, newest first;
   old reruns dep19..dep44 DROPPED (units stopped 17:0x; their takes run in the next full ui-parity suite). Depth reruns go ahead of
