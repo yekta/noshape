@@ -860,6 +860,12 @@ pub struct SketchEditor {
     slot_session: Option<EntityId>,
     /// Pattern being edited (Edit pattern): replaced on commit.
     pub editing_pattern: Option<u32>,
+    /// A finished pattern's retyped spacing moves its seeds by this, the first copy kept (live
+    /// sk38-linear-spacing-edit-later s48).
+    pattern_seed_shift: DVec2,
+    /// The spacings typed in the pattern tool's boxes (each direction's value and text): their dimensions' expressions
+    /// once made (live sk38-linear-spacing-typed s37: "15 mm").
+    pattern_typed: [Option<(f64, String)>; 2],
     /// World units per pixel when the pattern tool started: its labels' offsets (live sketch-gaps3).
     pattern_label_wpp: f64,
     /// Insert image: the chosen file (name, bytes, width / height) waiting for its rectangle.
@@ -1715,6 +1721,8 @@ impl SketchEditor {
             dxf_unit_scale: None,
             dxf_use_origin: false,
             editing_pattern: None,
+            pattern_seed_shift: DVec2::ZERO,
+            pattern_typed: [None, None],
             pattern_label_wpp: 0.0,
             otf: None,
             otf_typing: false,
@@ -5987,7 +5995,18 @@ impl SketchEditor {
             let old = data.patterns.remove(i);
             let gone: Vec<EntityId> = old.instances.iter().flatten().map(|e| EntityId(*e)).filter(|e| data.sketch.entity(*e).is_some()).collect();
             data.sketch.remove_entities(&gone);
+            // Seeds something else holds stay where they are.
+            let shift = std::mem::take(&mut self.pattern_seed_shift);
+            let mine: std::collections::HashSet<EntityId> = ids.iter().flat_map(|e| std::iter::once(*e).chain(data.sketch.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default())).collect();
+            let held = data.sketch.constraints().any(|c| {
+                let es = c.kind.entities();
+                es.iter().any(|e| mine.contains(e)) && (matches!(c.kind, ConstraintKind::Fix { .. }) || es.iter().any(|e| !mine.contains(e)))
+            });
+            if shift.length() > 1e-12 && !held {
+                let _ = data.sketch.transform(&ids, Transform::Translate(shift));
+            }
         }
+        let last = data.sketch.constraints().map(|c| c.id.0).max();
         let sk = &mut data.sketch;
         let groups = match self.tool {
             Tool::LinearPattern => Some(linear_grid_pattern(data, &ids,
@@ -6016,6 +6035,15 @@ impl SketchEditor {
                         second_angle: self.pattern_second_angle,
                         polygon: false,
                     });
+                    let typed = std::mem::take(&mut self.pattern_typed);
+                    if !circular {
+                        let made = pattern_dimensions_after(data, last);
+                        for ((t, now), cid) in typed.into_iter().zip([self.pattern_distance, self.pattern_second_distance]).zip(made) {
+                            if let Some((_, text)) = t.filter(|(v, _)| (v - now).abs() < 1e-12) {
+                                data.dimension_exprs.insert(cid.0, ExprValue::new(&text));
+                            }
+                        }
+                    }
                     self.finish_create(data, &created);
                     self.selection.clear();
                     EditOutcome::changed()
@@ -6118,6 +6146,11 @@ impl SketchEditor {
         if !self.edit_pattern(data, id) {
             return EditOutcome::redraw();
         }
+        self.pattern_seed_shift = match h {
+            PatternHandle::LinearStep if v > 0.0 => DVec2::from_angle(self.pattern_angle) * (self.pattern_distance - v),
+            PatternHandle::LinearSecondStep if v > 0.0 => DVec2::from_angle(self.pattern_second_angle) * (self.pattern_second_distance - v),
+            _ => DVec2::ZERO,
+        };
         match h {
             PatternHandle::LinearCount | PatternHandle::LinearSecondCount | PatternHandle::CircularCount => self.set_pattern_count(h, v.round().max(1.0) as usize),
             _ => self.set_pattern_value(h, v),
@@ -6125,6 +6158,7 @@ impl SketchEditor {
         let last = data.sketch.constraints().map(|c| c.id.0).max();
         let dims_before: Vec<ConstraintId> = data.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).map(|c| c.id).collect();
         let out = self.apply_pattern(data);
+        self.pattern_seed_shift = DVec2::ZERO;
         // The spacing dimensions made again keep their texts, the one retyped the text typed (live
         // sk38-linear-spacing-edit-later s47: "10 mm").
         let made = pattern_dimensions_after(data, last);
@@ -6385,6 +6419,17 @@ impl SketchEditor {
     }
 
     /// Set a value typed into an on-canvas pattern / transform label.
+    /// A pattern box's typed value: set, its text kept for the spacing's dimension.
+    pub fn type_pattern_value(&mut self, h: PatternHandle, v: f64, text: &str) {
+        self.set_pattern_value(h, v);
+        let k = match h {
+            PatternHandle::LinearStep => 0,
+            PatternHandle::LinearSecondStep => 1,
+            _ => return,
+        };
+        self.pattern_typed[k] = Some((v, text.to_string()));
+    }
+
     pub fn set_pattern_value(&mut self, h: PatternHandle, v: f64) {
         if !v.is_finite() {
             return;
@@ -11845,13 +11890,28 @@ mod tests {
     #[test]
     fn a_transform_drag_that_moves_nothing_changes_nothing() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        let setup = || {
+        // Held by Fix, or as the take's: a corner on the Origin, 30 and 20 dimensioned.
+        let setup = |fixed: bool| {
             let (mut ed, mut d) = editor(Tool::CornerRect);
             click(&mut ed, &mut d, mm(0.0, 0.0));
             click(&mut ed, &mut d, mm(30.0, 20.0));
             let lines: Vec<EntityId> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).collect();
-            for l in &lines {
-                d.sketch.add_constraint(ConstraintKind::Fix { entity: *l }).unwrap();
+            if fixed {
+                for l in &lines {
+                    d.sketch.add_constraint(ConstraintKind::Fix { entity: *l }).unwrap();
+                }
+            } else {
+                let o = origin_point(&mut d.sketch);
+                let corner = d.sketch.entities().find(|e| e.kind() == EntityKind::Point && d.sketch.point(e.id).is_some_and(|p| p.length() < 1e-9) && e.id != o).map(|e| e.id).unwrap();
+                d.sketch.add_constraint(ConstraintKind::Coincident { a: corner, b: o }).unwrap();
+                for l in &lines {
+                    let (a, b) = d.sketch.endpoints(*l).unwrap();
+                    let len = (d.sketch.point(b).unwrap() - d.sketch.point(a).unwrap()).length();
+                    if (len - 30e-3).abs() < 1e-9 && !d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Length { value, .. } if (value - 30e-3).abs() < 1e-9)) || (len - 20e-3).abs() < 1e-9 && !d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Length { value, .. } if (value - 20e-3).abs() < 1e-9)) {
+                        d.sketch.add_constraint(ConstraintKind::Length { curve: *l, value: len }).unwrap();
+                    }
+                }
+                d.sketch.solve();
             }
             ed.set_tool(Tool::Select);
             ed.selection = lines;
@@ -11859,12 +11919,14 @@ mod tests {
             ed.apply_preselection(&mut d);
             (ed, d)
         };
-        let (ed, d) = setup();
+        let mut bad = Vec::new();
+        for fixed in [true, false] {
+        let (ed, d) = setup(fixed);
         let mut starts: Vec<(String, DVec2)> = ed.pattern_handles(&d.sketch).into_iter().map(|h| (format!("{:?}", h.0), h.1)).collect();
         starts.push(("inside".into(), mm(9.0, 9.0)));
-        let mut bad = Vec::new();
         for (name, a) in starts {
-            let (mut ed, mut d) = setup();
+            let (mut ed, mut d) = setup(fixed);
+            let before = d.clone();
             let b = a + mm(10.0, 5.0);
             ed.pointer_move(&mut d, a, false, false);
             let h = d.sketch.pick(a, PX * 4.0);
@@ -11874,9 +11936,10 @@ mod tests {
                 outs.push(ed.tool_drag(&mut d, a.lerp(b, k as f64 / 4.0)).changed);
             }
             outs.push(ed.tool_up(&mut d, b).changed);
-            if outs.iter().any(|c| *c) || ed.selection.len() != 4 {
-                bad.push(format!("{name}: changed {outs:?}, selected {}", ed.selection.len()));
+            if outs.iter().any(|c| *c) || ed.selection.len() != 4 || d != before {
+                bad.push(format!("{name} (fixed {fixed}): changed {outs:?}, data changed {}, selected {}", d != before, ed.selection.len()));
             }
+        }
         }
         assert!(bad.is_empty(), "{bad:?}");
     }
@@ -14470,6 +14533,46 @@ mod tests {
         let id = d.patterns[0].id;
         assert!(ed.edit_finished_pattern(&mut d, id, PatternHandle::LinearSecondStep, 0.02, Some("20 mm")).changed);
         assert_eq!(typed(&d), vec![(10.0, Some("10 mm".into())), (20.0, Some("20 mm".into()))], "the first direction's text kept");
+    }
+
+    /// Live sk38-linear-spacing-typed s37: a spacing typed in the pattern tool's box is its dimension's expression once
+    /// the pattern is made; one changed after (a drag) is not.
+    #[test]
+    fn a_spacing_typed_in_the_pattern_tool_is_its_dimensions_expression() {
+        for dragged in [false, true] {
+            let (mut ed, mut d) = editor(Tool::LinearPattern);
+            ed.selection = vec![d.sketch.add_circle(v(0.01, 0.01), 0.002)];
+            ed.type_pattern_value(PatternHandle::LinearStep, 0.015, "15 mm");
+            if dragged {
+                ed.set_pattern_value(PatternHandle::LinearStep, 0.02);
+            }
+            assert!(ed.apply_pattern(&mut d).changed);
+            let exprs: Vec<Option<String>> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).map(|c| d.dimension_exprs.get(&c.id.0).map(|e| e.text.clone())).collect();
+            assert_eq!(exprs, vec![if dragged { None } else { Some("15 mm".to_string()) }], "dragged {dragged}");
+        }
+    }
+
+    /// Live sk38-linear-spacing-edit-later s48: a finished pattern's spacing retyped 25 -> 10 keeps its first copy, the
+    /// original and the rest moving (centres 10, 35, 60 -> 25, 35, 45); a seed something else holds stays (10, 20, 30).
+    #[test]
+    fn a_finished_patterns_retyped_spacing_keeps_its_first_copy() {
+        for held in [false, true] {
+            let (mut ed, mut d) = editor(Tool::LinearPattern);
+            let c = d.sketch.add_circle(v(0.01, 0.01), 0.002);
+            if held {
+                d.sketch.add_constraint(ConstraintKind::Fix { entity: c }).unwrap();
+            }
+            ed.selection = vec![c];
+            ed.pattern_distance = 0.025;
+            assert!(ed.apply_pattern(&mut d).changed);
+            ed.set_tool(Tool::Select);
+            let id = d.patterns[0].id;
+            assert!(ed.edit_finished_pattern(&mut d, id, PatternHandle::LinearStep, 0.01, None).changed);
+            assert!(d.sketch.solve().is_solved());
+            let mut xs: Vec<f64> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Circle).filter_map(|e| d.sketch.point(e.center()?)).map(|p| (p.x * 1e5).round() / 1e2).collect();
+            xs.sort_by(f64::total_cmp);
+            assert_eq!(xs, if held { vec![10.0, 20.0, 30.0] } else { vec![25.0, 35.0, 45.0] }, "held {held}");
+        }
     }
 
     #[test]

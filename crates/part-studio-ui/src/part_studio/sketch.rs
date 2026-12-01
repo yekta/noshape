@@ -3285,7 +3285,7 @@ impl PartStudioView {
                         match noshape_units::evaluate_as(text.trim().trim_start_matches('='), dim, &units, &vars) {
                             Ok(q) => {
                                 if let Some(ed) = &mut this.sketch {
-                                    ed.set_pattern_value(h, q.value);
+                                    ed.type_pattern_value(h, q.value, text.trim());
                                 }
                             }
                             Err(e) => {
