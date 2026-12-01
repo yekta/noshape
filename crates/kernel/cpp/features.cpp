@@ -5493,13 +5493,14 @@ static bool orient_ring(std::vector<TopoDS_Wire>& wires)
   return true;
 }
 
-// Two profiles of matching segments (closed ones not split to match) are paired as pair_as_parasolid pairs a natural loft's sections (live 2228):
+// Two open profiles of matching segments are paired as pair_as_parasolid pairs a natural loft's sections (live 2228):
 // along each chain of segments meeting smoothly on both profiles, one parameter u, each vertex at the mean of its length
 // fractions on the two, each profile's own parameter a cubic in u, at the chain's ends at its own speed and at a vertex
 // between at the geometric mean of the two segments' speeds; a ruling joins the two profiles' points at one u
 // (c2-genesis-trunk-hanger Loft 4, an arc, a line and an arc lofted to a line in thirds: 218.7430 mm² as live; each
 // segment at its own fractions 218.7276). Each face of such a chain that isn't flat is rebuilt in place as live's:
-// cubic in u through C1 spans (8 a quarter turn of a circle), linear across.
+// cubic in u through C1 spans (8 a quarter turn of a circle), linear across. Not closed profiles: c2-impeller-loft's
+// Loft Gehäuse, rebuilt so, left Fillet 3 an edge short of live's.
 static void chain_rulings(const TopoDS_Shape& loft, const std::vector<TopoDS_Wire>& wires)
 {
   if (wires.size() != 2)
@@ -5533,36 +5534,22 @@ static void chain_rulings(const TopoDS_Shape& loft, const std::vector<TopoDS_Wir
       pieces[i].push_back(p);
     }
   const size_t m = pieces[0].size();
-  const bool   closed = !open_wire(wires[0]);
-  if (m < 2 || pieces[1].size() != m || open_wire(wires[1]) == closed)
+  if (m < 2 || pieces[1].size() != m || !open_wire(wires[0]) || !open_wire(wires[1]))
     return;
   // Smooth on both profiles where piece j - 1 meets piece j.
   auto smooth = [&](size_t j) {
     for (int i = 0; i < 2; ++i)
     {
-      const gp_Vec a = pieces[i][(j + m - 1) % m].d(1), b = pieces[i][j].d(0);
+      const gp_Vec a = pieces[i][j - 1].d(1), b = pieces[i][j].d(0);
       if (a.Magnitude() < 1e-12 || b.Magnitude() < 1e-12 || !a.IsParallel(b, 1e-6) || a.Dot(b) < 0)
         return false;
     }
     return true;
   };
-  size_t first = 0;
-  bool   loop  = false;
-  if (closed)
-  {
-    first = m;
-    for (size_t j = 0; j < m && first == m; ++j)
-      if (!smooth(j))
-        first = j;
-    loop = first == m;
-    if (loop)
-      first = 0;
-  }
   std::vector<std::vector<size_t>> chains;
-  for (size_t c = 0; c < m; ++c)
+  for (size_t j = 0; j < m; ++j)
   {
-    const size_t j = (first + c) % m;
-    if (c == 0 || !smooth(j))
+    if (j == 0 || !smooth(j))
       chains.emplace_back();
     chains.back().push_back(j);
   }
@@ -5573,7 +5560,6 @@ static void chain_rulings(const TopoDS_Shape& loft, const std::vector<TopoDS_Wir
     const size_t q = chain.size();
     if (q < 2)
       continue;
-    const bool          wrap = loop && chains.size() == 1;
     std::vector<double> U(q + 1, 0.0), F[2];
     for (int i = 0; i < 2; ++i)
     {
@@ -5609,16 +5595,10 @@ static void chain_rulings(const TopoDS_Shape& loft, const std::vector<TopoDS_Wir
       {
         const double es = pieces[i][j].d(0).Magnitude() / h[c], ee = pieces[i][j].d(1).Magnitude() / h[c];
         a[i] = b[i] = 1;
-        if (c > 0 || wrap)
-        {
-          const size_t pc = c > 0 ? c - 1 : q - 1;
-          a[i] = std::sqrt(pieces[i][chain[pc]].d(1).Magnitude() / h[pc] / es);
-        }
-        if (c + 1 < q || wrap)
-        {
-          const size_t nc = c + 1 < q ? c + 1 : 0;
-          b[i] = std::sqrt(pieces[i][chain[nc]].d(0).Magnitude() / h[nc] / ee);
-        }
+        if (c > 0)
+          a[i] = std::sqrt(pieces[i][chain[c - 1]].d(1).Magnitude() / h[c - 1] / es);
+        if (c + 1 < q)
+          b[i] = std::sqrt(pieces[i][chain[c + 1]].d(0).Magnitude() / h[c + 1] / ee);
         if (!(a[i] > 0 && a[i] <= 3 && b[i] > 0 && b[i] <= 3))
           return;
       }
@@ -5921,8 +5901,7 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
     if (!natural_loft(ts.Shape(), ring, {}, -1, true) || !BRepCheck_Analyzer(ts.Shape()).IsValid())
       return loft_impl(sections, solid, ruled, closed, start_points, ends, false, path, path_count);
   }
-  if (allow_natural && !natural && !periodic && !along && !points && !closed && n == 2 && !circles && !connected
-      && (!counts || open_wire(wires.front())))
+  if (allow_natural && !natural && !periodic && !along && !points && !closed && n == 2 && !circles && !connected)
     chain_rulings(ts.Shape(), wires);
   // A profile to a point, Tangent to profile at the point and the profile's end free.
   if (allow_natural && points && n == 2 && !ruled && !closed && path.IsNull())
