@@ -55,11 +55,13 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   Cause (bool): e8c9da7289's Cut film check measured volume on every Cut; fix e624f79744 (bool-filmspeed, "bool: a Cut measures
   its part's volume only when a piece of it is under 2 um thick"). ARMED: qa-filmtrack (bin/filmtrack.sh, tmp/filmtrack.log):
   once on main, the compat loop's first finished check of a green holding it -> its speed line to the lead.
-  qa-relbase479 (bin/rel-baseline.sh 0.4.79, compat/baseline-0.4.79.log): baseline -> 0.4.79 once its assets publish.
+  Compat baseline is v0.4.79 since 12:17 (qa-relbase479 DONE; qa-compat-loop runs compat-loop3.sh 0.4.79, out
+  compat/loop3-0479.out; last-checked 2232d6ec). 08:56: stopped qa-cut-0345/0450's leftover a61c066d re-checks (started 04:58 and
+  06:04, after their verdict), which held the switch; check cut-auto.sh for why it re-runs a check after the verdict.
   qa-abe8c9 DONE 04:54: hat8 parent c60426c8 17.82 s vs e8c9da7289 21.59 s (+21%, median of 5, SAME): cause confirmed; lead + bool told.
-  NEXT (lead 05:0x): (1) 0.4.79 baseline via qa-relbase479; (2) the film fix on hat8/AWD via qa-filmtrack (speedtab line of the
-  first checked green holding it; expect level with 0.4.79); (3) batch 30 is DONE (scored 02:47, below); (4) qa-fix957,
-  qa-drill9b, qa-dep4549 as they finish.
+  NEXT (lead 05:0x): (1) DONE 12:17; (2) the film fix (on main 4ad0e2e44b 11:23) on hat8/AWD via qa-filmtrack (speedtab line of the
+  first checked green holding it; expect level with 0.4.79); (3) batch 30 is DONE (scored 02:47, below); (4) qa-fix957 and
+  qa-drill9b DONE (above); qa-dep4549 when it finishes.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units qa-fix957 qa-drill9b
   qa-abe8c9 qa-relbase479 qa-filmtrack. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 45-49 (live, on main e69ea20a 12-01): ARMED qa-dep4549 (bin/uipdep4549.sh, display 523, suites/uipdep4549-1201, UIPDEP4549-DONE):
