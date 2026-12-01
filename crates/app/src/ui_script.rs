@@ -151,7 +151,8 @@ pub fn page_start() -> Option<String> {
     read_json(&starts).ok()?[name]["page"].as_str().map(str::to_string)
 }
 
-/// The tab the scenario start opens on: its assembly ("start <name> asm") or its drawing ("<part> Drawing 1").
+/// The tab the scenario start opens on: its assembly ("start <name> asm") or its drawing ("<part> Drawing 1"); none for the
+/// Part Studio.
 fn opens_on_tab() -> Option<String> {
     let path = scenario_path();
     let scenario = read_json(&path).ok()?;
@@ -183,7 +184,11 @@ fn opens_on_tab() -> Option<String> {
         };
         return Some(format!("{of} Drawing 1"));
     }
-    start.get("assembly").map(|_| format!("start {name} asm"))
+    // Live2's runner opens a Part Studio scenario on the start's Part Studio (its studioOnly, 12-01); the older ones that
+    // click an instance (mass-properties-asm-two-instances) were recorded on the assembly.
+    let names_instance = scenario["steps"].as_array().is_some_and(|steps| steps.iter().any(|s| s["on"].get("instance").is_some()));
+    let studio_only = scenario["area"] == "part-studio" && !names_instance;
+    start.get("assembly").filter(|_| !studio_only).map(|_| format!("start {name} asm"))
 }
 
 /// A key name of the scenario format as a GPUI keystroke ("Enter", "mod+z", "shift+e", "#").
