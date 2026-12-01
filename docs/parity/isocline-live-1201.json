@@ -1,0 +1,3023 @@
+{
+ "source": "live batch 75 (standing approval: Isocline)",
+ "start": "curves-fillet: the block 40 x 30 x 20 with its four top edges R5 (Fillet 1); Surface 1, a Front spline through (x -10, z 25), (20, 12), (50, 25) extruded symmetric 60 mm (y -30..30), dipping into the block; Sketch 3, a Top spline outside the block; tests/ui-parity/starts.json",
+ "note": "Isocline on curves-fillet: Part 1 is the block 40 x 30 x 20 with its top edges R5, and Surface 1 is a Front spline surface. The front fillet face is picked at (20, 1.464, 18.536), the right fillet face at (38.536, 15, 18.536), the top face at (20, 15, 20) and Surface 1 at (20, -20, 12). Isocline remembers nothing: iso75-rem committed Angle 30, the flip and Split faces on (WARNING ISOCLINE_NO_RESULT), and iso75-peek then opened with Angle 3 deg, no flip and Split faces off. Wires are read from the Part Studio's wire bodies (length, end points), and parameters from /features.",
+ "takes": {
+  "iso75-fillet-30": {
+   "about": "Isocline, the front fillet face, Direction the Top plane, Angle 30, ✓ (the curve); re-edit (the dialog), Escape. Live: Isocline opens as 'Isocline 1' with Faces (red while empty), Direction, the flip, Angle 3 deg and Split faces off. The front R5 fillet face with Direction the Top plane at 30 deg gives one line of 38.6603 mm along x, from (39.3301, 0.6699, 17.5) to (0.6699, 0.6699, 17.5). The feature is OK and Part 1 is unchanged (10 faces, 20 edges). Re-edit shows 'Face of Fillet 1', 'Top plane' and 30 deg.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 38.6603,
+        "from": [
+         39.3301,
+         0.6699,
+         17.5
+        ],
+        "to": [
+         0.6699,
+         0.6699,
+         17.5
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isocline 1": {
+       "faces": "#1",
+       "direction": "#1",
+       "oppositeDirection": false,
+       "angle": "30 deg",
+       "split": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso75-fillet-60": {
+   "about": "Isocline, the front fillet face, Direction Top, Angle 60, ✓. Live: at 60 deg the line is 35 mm, from (37.5, 2.5, 19.3301) to (2.5, 2.5, 19.3301).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 35,
+        "from": [
+         37.5,
+         2.5,
+         19.3301
+        ],
+        "to": [
+         2.5,
+         2.5,
+         19.3301
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isocline 1": {
+       "faces": "#1",
+       "direction": "#1",
+       "oppositeDirection": false,
+       "angle": "60 deg",
+       "split": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso75-flip": {
+   "about": "Isocline, the front fillet face, Direction Top, Angle 30, the direction flipped (the state), ✓. Live: the flip changes its icon to flip-direction (oppositeDirection true) and turns the title red. After ✓ the feature has WARNING ISOCLINE_NO_RESULT and makes no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 23,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Isocline 1": {
+       "faces": "#1",
+       "direction": "#1",
+       "oppositeDirection": true,
+       "angle": "30 deg",
+       "split": false,
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Isocline 1": [
+       "ISOCLINE_NO_RESULT"
+      ]
+     }
+    }
+   ]
+  },
+  "iso75-split": {
+   "about": "Isocline, the front fillet face, Direction Top, Angle 30, Split faces on, ✓ (Part 1's faces and edges). Live: Split faces on at 30 deg makes no curve. Part 1 goes from 10 faces and 20 edges to 11 faces and 23 edges, and the feature is OK.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 11,
+       "edges": 23,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "volume": 23297.2296,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 23,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Isocline 1": {
+       "faces": "#1",
+       "direction": "#1",
+       "oppositeDirection": false,
+       "angle": "30 deg",
+       "split": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso75-dir-face": {
+   "about": "Isocline, the front fillet face, Direction the top face (20, 15, 20), Angle 30, ✓. Live: the top face as Direction shows the chip 'Face of Extrude 1' and gives the same 38.6603 mm line as the Top plane.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 21,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 38.6603,
+        "from": [
+         39.3301,
+         0.6699,
+         17.5
+        ],
+        "to": [
+         0.6699,
+         0.6699,
+         17.5
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isocline 1": {
+       "faces": "#1",
+       "direction": "#1",
+       "oppositeDirection": false,
+       "angle": "30 deg",
+       "split": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso75-dir-edge": {
+   "about": "Isocline, the front fillet face, Direction the vertical edge (40, 0, 8), Angle 30, ✓. Live: the vertical edge (40, 0, 8) as Direction shows the chip 'Edge of Extrude 1'. At 30 deg the feature has WARNING ISOCLINE_NO_RESULT and makes no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 21,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Isocline 1": {
+       "faces": "#1",
+       "direction": "#1",
+       "oppositeDirection": false,
+       "angle": "30 deg",
+       "split": false,
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Isocline 1": [
+       "ISOCLINE_NO_RESULT"
+      ]
+     }
+    }
+   ]
+  },
+  "iso75-surface": {
+   "about": "Isocline, Surface 1 (20, -20, 12), Direction Top, Angle 30, ✓. Live: Surface 1 with Direction Top at 30 deg gives WARNING ISOCLINE_NO_RESULT and no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Isocline 1": {
+       "faces": "#1",
+       "direction": "#1",
+       "oppositeDirection": false,
+       "angle": "30 deg",
+       "split": false,
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Isocline 1": [
+       "ISOCLINE_NO_RESULT"
+      ]
+     }
+    }
+   ]
+  },
+  "iso75-two-faces": {
+   "about": "Isocline, the front and right fillet faces, Direction Top, Angle 45, ✓ (one curve per face or joined). Live: the front and right fillet faces at 45 deg give one wire of two lines meeting at (38.5355, 1.4645, 18.5355): 37.0711 mm on the front fillet (y 1.4645, z 18.5355) and 27.0711 mm on the right fillet (x 38.5355, y 1.4645..28.5355).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 22,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 37.0711,
+        "from": [
+         38.5355,
+         1.4645,
+         18.5355
+        ],
+        "to": [
+         1.4645,
+         1.4645,
+         18.5355
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 27.0711,
+        "from": [
+         38.5355,
+         28.5355,
+         18.5355
+        ],
+        "to": [
+         38.5355,
+         1.4645,
+         18.5355
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isocline 1": {
+       "faces": "#2",
+       "direction": "#1",
+       "oppositeDirection": false,
+       "angle": "45 deg",
+       "split": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso75-no-dir": {
+   "about": "Isocline, the front fillet face only (no direction), Angle 30 (the state), ✓. Live: with no Direction the Direction field and the title are red. ✓ applies anyway: Isocline 1 is in ERROR with ISOCLINE_SELECT_DIRECTION and makes no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 17,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Isocline 1": {
+       "faces": "#1",
+       "direction": "#0",
+       "oppositeDirection": false,
+       "angle": "30 deg",
+       "split": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Isocline 1": [
+       "ISOCLINE_SELECT_DIRECTION"
+      ]
+     }
+    }
+   ]
+  },
+  "iso75-no-face": {
+   "about": "Isocline, Direction Top only (no faces), Angle 30 (the state), ✓. Live: with no faces the Faces field and the title stay red. ✓ applies anyway: Isocline 1 is in ERROR with ISOCLINE_SELECT_FACES.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Isocline 1": {
+       "faces": "#0",
+       "direction": "#1",
+       "oppositeDirection": false,
+       "angle": "30 deg",
+       "split": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Isocline 1": [
+       "ISOCLINE_SELECT_FACES"
+      ]
+     }
+    }
+   ]
+  },
+  "iso75-angle-100": {
+   "about": "Isocline, the front fillet face, Direction Top, Angle 100 typed (the state), ✓. Live: typing 100 turns the Angle field and the title red, and ✓ does not apply: the dialog stays open with 100 deg and no feature is added.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Angle"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Angle"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Angle"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 21,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Angle"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "iso75-undo": {
+   "about": "Isocline, the front fillet face, Direction Top, Angle 30, ✓; Ctrl+Z. Live: the 30 deg line is made, and Ctrl+Z removes Isocline 1 and its curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ],
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 38.6603,
+        "from": [
+         39.3301,
+         0.6699,
+         17.5
+        ],
+        "to": [
+         0.6699,
+         0.6699,
+         17.5
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isocline 1": {
+       "faces": "#1",
+       "direction": "#1",
+       "oppositeDirection": false,
+       "angle": "30 deg",
+       "split": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": []
+    },
+    {
+     "afterStep": 24,
+     "featureRows": [],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
