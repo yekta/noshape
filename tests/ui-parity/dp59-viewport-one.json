@@ -1,0 +1,98 @@
+{
+ "name": "dp59-viewport-one",
+ "about": "two-blocks: Delete part, Part 1's top face clicked in the viewport, \u2713, re-edit. Live: Entities to delete red and empty on open, Delete composite parts in the list; Part 1's top face clicked: the chip 'Part 1', the title black, the preview hides Part 1 and the parts list shows one row, 'Part 1' (Part 2 renamed); \u2713: OK (compositePartOption DELETE), one part left, named Part 1, 4000 mm\u00b3; re-edit shows Delete composite parts and the chip 'Part 1'.",
+ "area": "part-studio",
+ "source": "live batch 59 (standing approval: Delete part on two-blocks and overlap)",
+ "start": "two-blocks",
+ "remembered": {
+  "deleteBodies": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Delete part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Delete part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  }
+ ]
+}

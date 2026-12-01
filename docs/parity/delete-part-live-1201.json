@@ -1,0 +1,670 @@
+{
+ "source": "live batch 59 (standing approval: Delete part)",
+ "start": "two-blocks (Part 1 40 x 40 x 20 at the origin, 32000 mm³; Part 2 20 x 20 x 10 at x 60..80, 4000 mm³) and overlap (Part 1 40 x 30 x 10, 12000 mm³; Part 2 20 x 10 x 15 over its right edge), tests/ui-parity/starts.json; the two-blocks takes in the Part Studio alone",
+ "note": "volumes (mm³), faces from FS reads (bodies with a name); feature status and compositePartOption from /features; chips = Entities to delete, partsList = the parts list's rows while the dialog is open (the preview drops the picked parts and the rest are renumbered); Delete part remembers nothing",
+ "takes": {
+  "dp59-viewport-one": {
+   "about": "two-blocks: Delete part, Part 1's top face clicked in the viewport, ✓, re-edit. Live: Entities to delete red and empty on open, Delete composite parts in the list; Part 1's top face clicked: the chip 'Part 1', the title black, the preview hides Part 1 and the parts list shows one row, 'Part 1' (Part 2 renamed); ✓: OK (compositePartOption DELETE), one part left, named Part 1, 4000 mm³; re-edit shows Delete composite parts and the chip 'Part 1'.",
+   "remembered": {
+    "deleteBodies": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000
+      }
+     ],
+     "featureRows": [
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete part 1": {
+       "compositePartOption": "DELETE",
+       "entities": "#1",
+       "nonCompositeEntities": "#1",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "dp59-list-both": {
+   "about": "two-blocks: Delete part, Part 1 clicked in the parts list, then the list's one remaining row (Part 2, renamed Part 1 while Part 1 is picked) clicked, ✓ (no parts left). Live: Part 1 clicked in the parts list fills the chip 'Part 1' and the list shows one row, 'Part 1' (Part 2 renamed); a click on that row adds Part 2 (chips 'Part 1', 'Part 2'; the list empty); ✓: OK, no parts left.",
+   "remembered": {
+    "deleteBodies": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 11,
+     "bodies": [],
+     "featureRows": [
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete part 1": {
+       "compositePartOption": "DELETE",
+       "entities": "#2",
+       "nonCompositeEntities": "#2",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "dp59-reclick-deselect": {
+   "about": "two-blocks: Delete part, Part 1 then Part 2 clicked in the viewport, then Part 1 clicked again (deselect?), ✓. Live: Part 1 then Part 2 clicked in the viewport (both chips, the parts list empty), then Part 1's face clicked again removes Part 1 (selection Part 2 alone; the list shows 'Part 1'); ✓: OK, Part 1 32000 mm³ left.",
+   "remembered": {
+    "deleteBodies": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 32000
+      }
+     ],
+     "featureRows": [
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete part 1": {
+       "compositePartOption": "DELETE",
+       "entities": "#1",
+       "nonCompositeEntities": "#1",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "dp59-preselect": {
+   "about": "two-blocks: Part 2 selected in the parts list first, then the Delete part tool (preselection taken?), ✓. Live: Part 2 selected in the parts list before the tool; Delete part opens with it taken (the title black, the preview hides it); ✓: OK, Part 1 32000 mm³ left.",
+   "remembered": {
+    "deleteBodies": {}
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "chips": [
+      [
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 32000
+      }
+     ],
+     "featureRows": [
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete part 1": {
+       "compositePartOption": "DELETE",
+       "entities": "#1",
+       "nonCompositeEntities": "#1",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "dp59-undo": {
+   "about": "two-blocks: Delete part of Part 1 (viewport), ✓, then Ctrl+Z. Live: Part 1 deleted (✓: one part left, named Part 1, 4000 mm³); Ctrl+Z removes Delete part 1 from the list: Part 1 32000 and Part 2 4000 mm³ back.",
+   "remembered": {
+    "deleteBodies": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000
+      }
+     ],
+     "featureRows": [
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete part 1": {
+       "compositePartOption": "DELETE",
+       "entities": "#1",
+       "nonCompositeEntities": "#1",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 32000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000
+      }
+     ],
+     "featureRows": []
+    }
+   ]
+  },
+  "dp59-suppress": {
+   "about": "two-blocks: Delete part of Part 2 (viewport), ✓, then Delete part 1 suppressed from its context menu. Live: Part 2 deleted (✓: Part 1 32000 mm³ left); Suppress from Delete part 1's context menu: the row suppressed, Part 1 32000 and Part 2 4000 mm³ back.",
+   "remembered": {
+    "deleteBodies": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 32000
+      }
+     ],
+     "featureRows": [
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete part 1": {
+       "compositePartOption": "DELETE",
+       "entities": "#1",
+       "nonCompositeEntities": "#1",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 32000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000
+      }
+     ],
+     "featureRows": [
+      [
+       "Delete part 1",
+       "suppressed"
+      ]
+     ],
+     "params": {
+      "Delete part 1": {
+       "compositePartOption": "DELETE",
+       "entities": "#1",
+       "nonCompositeEntities": "#1",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "dp59-dissolve-ok-peek": {
+   "about": "overlap: Delete part with Dissolve composite parts and Part 2 picked (45,15,15), ✓; a new Delete part dialog opened after it (remembered?); then the list set back to Delete composite parts and ✓ on Part 1. Live: the list set to Dissolve composite parts, Part 2 (45,15,15) picked, ✓: OK (compositePartOption DISSOLVE), Part 1 12000 mm³ left; a new Delete part (Delete part 2) opens with Delete composite parts, so the option is not remembered (the take's step putting the list back failed for that reason and is dropped); Part 1 picked, ✓: no parts left; Delete part 3 opens with Delete composite parts again; Escape.",
+   "remembered": {
+    "deleteBodies": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Delete part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete part 1": {
+       "compositePartOption": "DISSOLVE",
+       "entities": "#1",
+       "nonCompositeEntities": "#1",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 22,
+     "bodies": [],
+     "featureRows": [
+      [
+       "Delete part 1",
+       "ok"
+      ],
+      [
+       "Delete part 2",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete part 1": {
+       "compositePartOption": "DISSOLVE",
+       "entities": "#1",
+       "nonCompositeEntities": "#1",
+       "status": "OK"
+      },
+      "Delete part 2": {
+       "compositePartOption": "DELETE",
+       "entities": "#1",
+       "nonCompositeEntities": "#1",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Entities to delete"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}

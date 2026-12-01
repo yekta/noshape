@@ -1,0 +1,77 @@
+{
+ "name": "dp59-list-both",
+ "about": "two-blocks: Delete part, Part 1 clicked in the parts list, then the list's one remaining row (Part 2, renamed Part 1 while Part 1 is picked) clicked, \u2713 (no parts left). Live: Part 1 clicked in the parts list fills the chip 'Part 1' and the list shows one row, 'Part 1' (Part 2 renamed); a click on that row adds Part 2 (chips 'Part 1', 'Part 2'; the list empty); \u2713: OK, no parts left.",
+ "area": "part-studio",
+ "source": "live batch 59 (standing approval: Delete part on two-blocks and overlap)",
+ "start": "two-blocks",
+ "remembered": {
+  "deleteBodies": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Delete part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  }
+ ]
+}

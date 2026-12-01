@@ -1,0 +1,66 @@
+{
+ "name": "dp59-preselect",
+ "about": "two-blocks: Part 2 selected in the parts list first, then the Delete part tool (preselection taken?), \u2713. Live: Part 2 selected in the parts list before the tool; Delete part opens with it taken (the title black, the preview hides it); \u2713: OK, Part 1 32000 mm\u00b3 left.",
+ "area": "part-studio",
+ "source": "live batch 59 (standing approval: Delete part on two-blocks and overlap)",
+ "start": "two-blocks",
+ "remembered": {
+  "deleteBodies": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Delete part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  }
+ ]
+}
