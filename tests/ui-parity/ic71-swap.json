@@ -1,0 +1,122 @@
+{
+ "name": "ic71-swap",
+ "about": "Intersection curve, Group 1 Part 1 (parts list), Group 2 Surface 1 (20, -20, 12), \u2713 (the curves); re-edit (the dialog), Escape. Live: Intersection curve opens as 'Intersection curve 1' with Group 1 (red while empty), Group 2 and Approximate. Part 1 in Group 1 and Surface 1 in Group 2 ('Face of Extrude 2') give the same 8 edges as the other order, 136.4988 mm in all. Two 27.8162 mm lines at z 18.1188 run along the side fillets. Two 26.2767 mm degree-3 splines (5 poles) run on the front and back faces (y 0 and 30) between points at z 15, with poles down to z 10.84. Four 7.0782 mm curves join them across the corner fillets. Re-edit shows the same chips.",
+ "area": "part-studio",
+ "source": "live batch 71 (standing approval: Intersection curve)",
+ "start": "curves-fillet",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Intersection curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Group 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     -20,
+     12
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "swap"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "swap"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Intersection curve 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

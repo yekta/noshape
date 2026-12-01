@@ -1,0 +1,2154 @@
+{
+ "source": "live batch 71 (standing approval: Intersection curve)",
+ "start": "curves-fillet: the block 40 x 30 x 20 with its four top edges R5 (Fillet 1); Surface 1, a Front spline through (x -10, z 25), (20, 12), (50, 25) extruded symmetric 60 mm (y -30..30), dipping into the block; Sketch 3, a Top spline outside the block; tests/ui-parity/starts.json",
+ "note": "Intersection curve on curves-fillet: the block 40 x 30 x 20 with its top edges R5, and Surface 1, a Front spline surface (y -30..30) dipping into it. Surface 1 is picked at (20, -20, 12) and Part 1 from the parts list; the Front and Top planes are clicked in the feature list. Wire lengths, degree and poles come from /featurescript, parameters from /features. Intersection curve remembers nothing: a peek after an Approximate take opened with Approximate unticked. A pair that doesn't meet is a WARNING (FACE_INTERSECTION_NO_RESULT); an empty group or the same body twice is an ERROR.",
+ "takes": {
+  "ic71-swap": {
+   "about": "Intersection curve, Group 1 Part 1 (parts list), Group 2 Surface 1 (20, -20, 12), ✓ (the curves); re-edit (the dialog), Escape. Live: Intersection curve opens as 'Intersection curve 1' with Group 1 (red while empty), Group 2 and Approximate. Part 1 in Group 1 and Surface 1 in Group 2 ('Face of Extrude 2') give the same 8 edges as the other order, 136.4988 mm in all. Two 27.8162 mm lines at z 18.1188 run along the side fillets. Two 26.2767 mm degree-3 splines (5 poles) run on the front and back faces (y 0 and 30) between points at z 15, with poles down to z 10.84. Four 7.0782 mm curves join them across the corner fillets. Re-edit shows the same chips.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 27.8162,
+        "from": [
+         38.9081,
+         1.0919,
+         18.1188
+        ],
+        "to": [
+         38.9081,
+         28.9081,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 27.8162,
+        "from": [
+         1.0919,
+         28.9081,
+         18.1188
+        ],
+        "to": [
+         1.0919,
+         1.0919,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 26.2767,
+        "from": [
+         32.6966,
+         0,
+         15
+        ],
+        "to": [
+         7.3034,
+         0,
+         15
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.8358,
+         15.0
+        ]
+       },
+       {
+        "length": 26.2767,
+        "from": [
+         7.3034,
+         30,
+         15
+        ],
+        "to": [
+         32.6966,
+         30,
+         15
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.8358,
+         15
+        ]
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         32.6966,
+         0,
+         15
+        ],
+        "to": [
+         38.9081,
+         1.0919,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         1.0919,
+         1.0919,
+         18.1188
+        ],
+        "to": [
+         7.3034,
+         0,
+         15
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         38.9081,
+         28.9081,
+         18.1188
+        ],
+        "to": [
+         32.6966,
+         30,
+         15
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         7.3034,
+         30,
+         15
+        ],
+        "to": [
+         1.0919,
+         28.9081,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ic71-surface-top": {
+   "about": "Intersection curve, Group 1 Surface 1, Group 2 the block's top face (20, 15, 20), ✓. Live: Surface 1 against the block's top face (z 20, flat between the R5 fillets) turns the title red, with no preview curve. After ✓ the feature is a WARNING with FACE_INTERSECTION_NO_RESULT and no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Intersection curve 1": [
+       "FACE_INTERSECTION_NO_RESULT"
+      ]
+     }
+    }
+   ]
+  },
+  "ic71-surface-faces": {
+   "about": "Intersection curve, Group 1 Surface 1, Group 2 the top face (20, 15, 20) and the right face (40, 15, 5), ✓. Live: Surface 1 against the top face and the right face (x 40) gives two 'Face of Extrude 1' chips in Group 2 and a red title. After ✓ it is a WARNING with FACE_INTERSECTION_NO_RESULT and no curve: the surface crosses neither face, only the fillets.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Intersection curve 1": [
+       "FACE_INTERSECTION_NO_RESULT"
+      ]
+     }
+    }
+   ]
+  },
+  "ic71-front-surface": {
+   "about": "Intersection curve, Group 1 the Front plane (feature list), Group 2 Surface 1, ✓. Live: the Front plane clicked in the feature list fills Group 1 with 'Front plane'. With Surface 1 in Group 2, ✓ gives one 66.2947 mm degree-3 spline from (50, 0, 25) to (-10, 0, 25), the surface's profile at y 0, with 5 poles from z 5.5 to 25.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Front plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Front plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Front plane"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 66.2947,
+        "from": [
+         50,
+         0,
+         25
+        ],
+        "to": [
+         -10,
+         0,
+         25
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         5.5,
+         25
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ic71-front-part": {
+   "about": "Intersection curve, Group 1 the Front plane (y 0, the block's front face lies in it), Group 2 Part 1, ✓. Live: the Front plane against Part 1, whose front face lies in the plane, gives that face's outline: four lines, 40 mm at z 0 and z 15 and 15 mm at x 0 and x 40. The face ends at z 15, where the R5 fillet starts.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Front plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Front plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Front plane"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         0
+        ],
+        "to": [
+         40,
+         0,
+         0
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         15
+        ],
+        "to": [
+         40,
+         0,
+         15
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 15,
+        "from": [
+         40,
+         0,
+         0
+        ],
+        "to": [
+         40,
+         0,
+         15
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 15,
+        "from": [
+         0,
+         0,
+         15
+        ],
+        "to": [
+         0,
+         0,
+         0
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ic71-top-miss": {
+   "about": "Intersection curve, Group 1 the Top plane (z 0, below Surface 1), Group 2 Surface 1 (the state), ✓. Live: the Top plane (z 0) against Surface 1, which never comes below z 12, turns the title red. After ✓ the feature is a WARNING with FACE_INTERSECTION_NO_RESULT and no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Top plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Top plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Top plane"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Intersection curve 1": [
+       "FACE_INTERSECTION_NO_RESULT"
+      ]
+     }
+    }
+   ]
+  },
+  "ic71-group1-only": {
+   "about": "Intersection curve, Group 1 Surface 1 only (the state), ✓. Live: with Surface 1 in Group 1 only, Group 2 is red and so is the title. After ✓ the feature is in ERROR with CANNOT_RESOLVE_ENTITIES.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Intersection curve 1": [
+       "CANNOT_RESOLVE_ENTITIES"
+      ]
+     }
+    }
+   ]
+  },
+  "ic71-same": {
+   "about": "Intersection curve, Group 1 Part 1, Group 2 Part 1 again (the state), ✓. Live: Part 1 in both groups is accepted as two chips and the title is red. After ✓ the feature is in ERROR with FACE_INTERSECTION_UNIQUE_SELECTION.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Intersection curve 1": [
+       "FACE_INTERSECTION_UNIQUE_SELECTION"
+      ]
+     }
+    }
+   ]
+  },
+  "ic71-approx": {
+   "about": "Intersection curve, Surface 1 and Part 1, Approximate ticked (Target degree 3, Maximum control points 15, Tolerance 0.01 mm), ✓. Live: Approximate adds Target degree (3), Maximum control points (15), Tolerance (0.01 mm), Keep start derivative, Keep end derivative and Show deviation. ✓ joins the 8 edges into one closed 132.3383 mm degree-3 spline with 15 poles, starting and ending at (38.3082, 28.1464, 17.7462).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 132.3383,
+        "from": [
+         38.3082,
+         28.1464,
+         17.7462
+        ],
+        "to": [
+         38.3082,
+         28.1464,
+         17.7462
+        ],
+        "degree": 3,
+        "controlPoints": 15,
+        "knots": 19,
+        "rational": false,
+        "poleZ": [
+         11.0196,
+         19.209
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#1",
+       "approximate": true,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ic71-approx-tol": {
+   "about": "Intersection curve, Surface 1 and Part 1, Approximate, Tolerance 1 mm, Show deviation ticked (the state), ✓. Live: Approximate with Tolerance 1 mm gives the same closed 132.3383 mm spline with 15 poles as 0.01 mm. Show deviation adds a disabled 'Maximum deviation' reading 1.668 mm, more than the tolerance.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 132.3383,
+        "from": [
+         38.3082,
+         28.1464,
+         17.7462
+        ],
+        "to": [
+         38.3082,
+         28.1464,
+         17.7462
+        ],
+        "degree": 3,
+        "controlPoints": 15,
+        "knots": 19,
+        "rational": false,
+        "poleZ": [
+         11.0196,
+         19.209
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#1",
+       "approximate": true,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "1 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": true,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ic71-undo": {
+   "about": "Intersection curve, Surface 1 and Part 1, ✓; Ctrl+Z. Live: Surface 1 and Part 1 give the 8-edge result. Ctrl+Z removes Intersection curve 1 and leaves no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 27.8162,
+        "from": [
+         38.9081,
+         28.9081,
+         18.1188
+        ],
+        "to": [
+         38.9081,
+         1.0919,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 27.8162,
+        "from": [
+         1.0919,
+         1.0919,
+         18.1188
+        ],
+        "to": [
+         1.0919,
+         28.9081,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 26.2767,
+        "from": [
+         7.3034,
+         0,
+         15
+        ],
+        "to": [
+         32.6966,
+         0,
+         15
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.8358,
+         15.0
+        ]
+       },
+       {
+        "length": 26.2767,
+        "from": [
+         32.6966,
+         30,
+         15
+        ],
+        "to": [
+         7.3034,
+         30,
+         15
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.8358,
+         15.0
+        ]
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         38.9081,
+         1.0919,
+         18.1188
+        ],
+        "to": [
+         32.6966,
+         0,
+         15
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         7.3034,
+         0,
+         15
+        ],
+        "to": [
+         1.0919,
+         1.0919,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         32.6966,
+         30,
+         15
+        ],
+        "to": [
+         38.9081,
+         28.9081,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         1.0919,
+         28.9081,
+         18.1188
+        ],
+        "to": [
+         7.3034,
+         30,
+         15
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "ic71-remove-chip": {
+   "about": "Intersection curve, Surface 1 and Part 1, ✓; re-edit, Group 2's chip removed with its × (the state), ✓. Live: on re-edit, the × on Group 2's 'Part 1' chip empties Group 2, which turns red, and turns the title red. After ✓ the feature is in ERROR with CANNOT_RESOLVE_ENTITIES and makes no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Group 1"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 27.8162,
+        "from": [
+         38.9081,
+         28.9081,
+         18.1188
+        ],
+        "to": [
+         38.9081,
+         1.0919,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 27.8162,
+        "from": [
+         1.0919,
+         1.0919,
+         18.1188
+        ],
+        "to": [
+         1.0919,
+         28.9081,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 26.2767,
+        "from": [
+         7.3034,
+         0,
+         15
+        ],
+        "to": [
+         32.6966,
+         0,
+         15
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.8358,
+         15.0
+        ]
+       },
+       {
+        "length": 26.2767,
+        "from": [
+         32.6966,
+         30,
+         15
+        ],
+        "to": [
+         7.3034,
+         30,
+         15
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.8358,
+         15.0
+        ]
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         38.9081,
+         1.0919,
+         18.1188
+        ],
+        "to": [
+         32.6966,
+         0,
+         15
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         7.3034,
+         0,
+         15
+        ],
+        "to": [
+         1.0919,
+         1.0919,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         32.6966,
+         30,
+         15
+        ],
+        "to": [
+         38.9081,
+         28.9081,
+         18.1188
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 7.0782,
+        "from": [
+         1.0919,
+         28.9081,
+         18.1188
+        ],
+        "to": [
+         7.3034,
+         30,
+         15
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Group 2"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Intersection curve 1": {
+       "group1": "#1",
+       "group2": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Intersection curve 1": [
+       "CANNOT_RESOLVE_ENTITIES"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
