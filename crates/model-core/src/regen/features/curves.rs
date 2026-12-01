@@ -1021,18 +1021,31 @@ pub fn offset_curve(ev: &mut EvalCtx) -> FResult<()> {
     }
     let targets = face_shapes(ev, ev.query("targets"), false, "targets")?;
     let edges: Vec<Shape> = found.iter().map(|&(bi, ei)| ev.edge_shape(bi, ei)).collect::<FResult<_>>()?;
-    // Candidate faces: targets, else the faces adjacent to the first edge.
+    // Candidate faces: targets, else the face the first edge runs onto.
+    let flip = ev.bool("oppositeDirection");
     let face = if let Some(f) = targets.first() {
         f.clone()
     } else {
         let (bi, ei) = found[0];
-        let b = &ev.ctx.bodies[bi];
-        let ef = b.shape.edge_faces()?;
-        let adj = ef.get(ei).cloned().unwrap_or_default();
-        let pick = if ev.bool("oppositeDirection") { adj.get(1).or(adj.first()) } else { adj.first() };
-        let Some(&fi) = pick else { return crate::regen::eval::err_at(&["edges"], "Offset only works on non-curve edges.") };
-        b.shape.sub_shape(ShapeType::Face, fi as usize)?
+        let Some(f) = offset_face(&ev.ctx.bodies[bi].shape, ei, &edges[0], flip)? else { return crate::regen::eval::err_at(&["edges"], "Offset only works on non-curve edges.") };
+        f
     };
+    if targets.is_empty() && !extend && ev.is("offsetType", "GEODESIC") && !ev.is("gapFill", "ROUND") {
+        let mut picks = Vec::new();
+        for (&(bi, ei), e) in found.iter().zip(&edges) {
+            let Some(f) = offset_face(&ev.ctx.bodies[bi].shape, ei, e, flip)? else { break };
+            picks.push((e.clone(), f));
+        }
+        let one_plane = face.face_plane()?.is_some() && picks.iter().all(|(_, f)| f.is_same(&face));
+        if picks.len() == edges.len()
+            && !one_plane
+            && found.iter().all(|&(bi, _)| bi == found[0].0)
+            && let Some(wires) = prismatic_offset(&ev.ctx.bodies[found[0].0].shape, &picks, d)?
+        {
+            let wires = wires.iter().map(|es| k::make_wire(es)).collect::<Result<Vec<_>, _>>()?;
+            return add_wire_bodies(ev, wires);
+        }
+    }
     let Some(pl) = face.face_plane()? else {
         let new_edges = offset_parallels(&face, &edges, d, ev.is("offsetType", "EUCLIDEAN"))?;
         return finish_offset(ev, &face, new_edges, extend, split);
@@ -1122,6 +1135,151 @@ pub fn offset_curve(ev: &mut EvalCtx) -> FResult<()> {
         }
     }
     finish_offset(ev, &face, new_edges, extend, split)
+}
+
+/// The face an edge's offset runs onto without targets: the one it borders reversed (Flip: forward), as live, off the
+/// face the edges bound (1813's front wall, the pin's side, cv50's fillets round a top face).
+fn offset_face(body: &Shape, ei: usize, edge: &Shape, flip: bool) -> FResult<Option<Shape>> {
+    let want = if flip { k::Orientation::Forward } else { k::Orientation::Reversed };
+    let adj = body.edge_faces()?.get(ei).cloned().unwrap_or_default();
+    let faces = adj.iter().map(|&fi| body.sub_shape(ShapeType::Face, fi as usize)).collect::<Result<Vec<_>, _>>()?;
+    let mut pick = None;
+    for f in &faces {
+        if f.edge_orientation_in(edge)? == want {
+            pick = Some(f.clone());
+            break;
+        }
+    }
+    Ok(pick.or_else(|| faces.first().cloned()))
+}
+
+/// Straight edges on faces running along them (planes, cylinders round a parallel axis: live cv50's top face edges on
+/// their R5 fillets), each moved `d` along the part's cross-section through its middle (geodesic). While all stay on
+/// their own faces the offsets join with linear gap fill, each extended to where it meets the next as an edge of its
+/// own (cv50 3 mm: 30, 20 and eight 2.8232 mm pieces); else each is a curve of its own as long as its edge (12 mm: 30,
+/// 20, 30, 20). None where it doesn't apply.
+fn prismatic_offset(body: &Shape, picks: &[(Shape, Shape)], d: f64) -> FResult<Option<Vec<Vec<Shape>>>> {
+    let chain = order_chain(&picks.iter().map(|(e, _)| e.clone()).collect::<Vec<_>>(), 1e-6)?;
+    let boundary = Shape::compound(&body.faces());
+    let on_boundary = |p: DVec3| k::make_vertex(p).and_then(|v| k::distance(&boundary, &v)).is_ok_and(|x| x.distance < 1e-7);
+    let mut lines: Vec<(DVec3, DVec3)> = Vec::new();
+    let mut stays = true;
+    for (e, rev) in &chain {
+        let Some((_, face)) = picks.iter().find(|(p, _)| p.is_same(e)) else { return Ok(None) };
+        if !matches!(e.edge_curve()?, k::Curve::Line { .. }) {
+            return Ok(None);
+        }
+        let (mut a, mut b) = e.endpoints()?;
+        if *rev {
+            std::mem::swap(&mut a, &mut b);
+        }
+        let mid = (a + b) / 2.0;
+        let Some((q, stayed)) = section_walk(body, face, mid, (b - a).normalize(), d)? else { return Ok(None) };
+        let shift = q - mid;
+        if ![a + shift, q, b + shift].into_iter().all(on_boundary) {
+            return Ok(None);
+        }
+        stays &= stayed;
+        lines.push((a + shift, b + shift));
+    }
+    let separate = || -> FResult<Option<Vec<Vec<Shape>>>> { Ok(Some(lines.iter().map(|&(a, b)| Ok(vec![k::make_line(a, b)?])).collect::<FResult<_>>()?)) };
+    if !stays {
+        return separate();
+    }
+    let m = lines.len();
+    let first = chain[0].0.endpoints()?;
+    let last = chain[m - 1].0.endpoints()?;
+    let start = if chain[0].1 { first.1 } else { first.0 };
+    let end = if chain[m - 1].1 { last.0 } else { last.1 };
+    let closed = m > 1 && (start - end).length() < 1e-6;
+    // Where line i (a + s u) meets line j: (s on i, r on j, the point).
+    let meet = |(a, b): (DVec3, DVec3), (c, e): (DVec3, DVec3)| -> Option<(f64, f64, DVec3)> {
+        let (u, v) = ((b - a).normalize(), (e - c).normalize());
+        let w = a - c;
+        let (uv, uw, vw) = (u.dot(v), u.dot(w), v.dot(w));
+        let den = 1.0 - uv * uv;
+        if den < 1e-12 {
+            return None;
+        }
+        let (s, r) = ((uv * vw - uw) / den, (vw - uv * uw) / den);
+        let (p, q) = (a + u * s, c + v * r);
+        ((p - q).length() < 1e-7).then_some((s, r, p))
+    };
+    let mut trimmed = lines.clone();
+    let mut before: Vec<Option<Shape>> = vec![None; m];
+    let mut after: Vec<Option<Shape>> = vec![None; m];
+    for i in 0..if closed { m } else { m - 1 } {
+        let j = (i + 1) % m;
+        let Some((s, r, c)) = meet(lines[i], lines[j]) else { return separate() };
+        if s > (lines[i].1 - lines[i].0).length() + 1e-9 {
+            after[i] = Some(k::make_line(lines[i].1, c)?);
+        } else {
+            trimmed[i].1 = c;
+        }
+        if r < -1e-9 {
+            before[j] = Some(k::make_line(c, lines[j].0)?);
+        } else {
+            trimmed[j].0 = c;
+        }
+    }
+    let mut edges = Vec::new();
+    for i in 0..m {
+        edges.extend(before[i].take());
+        edges.push(k::make_line(trimmed[i].0, trimmed[i].1)?);
+        edges.extend(after[i].take());
+    }
+    Ok(Some(vec![edges]))
+}
+
+/// The point `d` from `p` along the cross-section of `body` normal to `t`, setting off onto `face`, and whether it is
+/// still on `face` there. None without a cross-section loop through `p` that runs onto `face`, or one shorter than `d`.
+fn section_walk(body: &Shape, face: &Shape, p: DVec3, t: DVec3, d: f64) -> FResult<Option<(DVec3, bool)>> {
+    let near = |s: &Shape, q: DVec3| k::make_vertex(q).and_then(|v| k::distance(s, &v)).map(|x| x.distance).unwrap_or(f64::INFINITY);
+    let wires = k::section_wires(body, &k::Plane::new(p, t, t.any_orthonormal_vector()))?;
+    let Some(w) = wires.into_iter().find(|w| near(w, p) < 1e-7) else { return Ok(None) };
+    let chain = order_chain(&w.edges(), 1e-6)?;
+    // The loop's points in order (the last is the first), and whether each segment lies on `face`.
+    let mut pts: Vec<DVec3> = Vec::new();
+    let mut on: Vec<bool> = Vec::new();
+    for c in &chain {
+        let s = sample_chain(std::slice::from_ref(c), 512)?;
+        let f = near(face, s[s.len() / 2]) < 1e-7;
+        if pts.is_empty() {
+            pts.push(s[0]);
+        }
+        for q in &s[1..] {
+            pts.push(*q);
+            on.push(f);
+        }
+    }
+    let n = on.len();
+    if n < 3 || (pts[n] - pts[0]).length() > 1e-6 {
+        return Ok(None);
+    }
+    let Some(start) = (0..n).min_by(|&i, &j| (pts[i] - p).length().total_cmp(&(pts[j] - p).length())) else { return Ok(None) };
+    if (pts[start] - p).length() > 1e-6 {
+        return Ok(None);
+    }
+    let forward = if on[start] {
+        true
+    } else if on[(start + n - 1) % n] {
+        false
+    } else {
+        return Ok(None);
+    };
+    let (mut i, mut left, mut stayed) = (start, d, true);
+    for _ in 0..n {
+        let (j, seg) = if forward { ((i + 1) % n, i) } else { ((i + n - 1) % n, (i + n - 1) % n) };
+        let (a, b) = (pts[i], pts[j]);
+        let len = (b - a).length();
+        stayed &= on[seg];
+        if left <= len {
+            return Ok(Some((a + (b - a) * (left / len.max(1e-300)), stayed)));
+        }
+        left -= len;
+        i = j;
+    }
+    Ok(None)
 }
 
 /// The offset's scope: extended to the face's boundary, imprinted on it, trimmed.

@@ -6820,3 +6820,45 @@ fn a_hole_off_its_part_draws_its_body_red() {
     let (lo, hi) = m.positions.iter().map(|p| p[0] as f64).fold((f64::MAX, f64::MIN), |(a, b), x| (a.min(x), b.max(x)));
     assert!((lo - mm(77.5)).abs() < 1e-6 && (hi - mm(82.5)).abs() < 1e-6, "{lo} {hi}");
 }
+
+/// Live cv50-offset-curve-top-loop: Offset curve of the 4 tangent edges round the top face of a 40 x 30 x 20 block with
+/// R5 fillets, no targets, runs down the fillets: 3 mm is one curve of 12 edges, 122.5857 mm (each offset extended
+/// 2.8232 mm to the mitres); at 12 mm (on the walls) and 25 mm each edge is a curve of its own (30, 20, 30, 20 mm).
+#[test]
+fn offset_curve_runs_down_the_fillets_round_a_top_face() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("20 mm"));
+    });
+    let r = s.ok();
+    let edges: Vec<Reference> = [(20.0, 0.0), (40.0, 15.0), (20.0, 30.0), (0.0, 15.0)].iter().map(|&(x, y)| edge_near(&r, 0, DVec3::new(mm(x), mm(y), mm(20.0)))).collect();
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(edges));
+        p.set("radius", expr("5 mm"));
+    });
+    let r = s.ok();
+    let picks: Vec<Reference> = [(20.0, 5.0), (35.0, 15.0), (20.0, 25.0), (5.0, 15.0)].iter().map(|&(x, y)| edge_near(&r, 0, DVec3::new(mm(x), mm(y), mm(20.0)))).collect();
+    let mut curves = |n: usize, d: &'static str| -> Vec<Vec<f64>> {
+        let pk = picks[..n].to_vec();
+        s.add("offsetCurveOnFace", move |p| {
+            p.set("edges", ParamValue::Query(pk));
+            p.set("distance", expr(d));
+        });
+        let r = s.ok();
+        s.ps.features.pop();
+        r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).map(|b| b.shape.edges().iter().map(|e| e.length().unwrap() * 1e3).collect()).collect()
+    };
+    let loop3 = curves(4, "3 mm");
+    let total: f64 = loop3.iter().flatten().sum();
+    assert!(loop3.len() == 1 && loop3[0].len() == 12 && (total - 122.5857).abs() < 1e-3, "3 mm: {loop3:?}, live one curve of 12 edges, 122.5857 mm");
+    assert_eq!(loop3[0].iter().filter(|l| (*l - 2.8232).abs() < 1e-3).count(), 8, "the corner pieces {loop3:?}");
+    let mut apart: Vec<f64> = curves(4, "12 mm").iter().map(|c| c.iter().sum()).collect();
+    apart.sort_by(f64::total_cmp);
+    assert!(apart.len() == 4 && [20.0, 20.0, 30.0, 30.0].iter().zip(&apart).all(|(a, b)| (a - b).abs() < 1e-6), "12 mm: {apart:?}, live 30, 20, 30, 20");
+    assert_eq!((curves(1, "25 mm").len(), curves(2, "25 mm").len(), curves(4, "25 mm").len()), (1, 2, 4), "live at 25 mm: a curve per edge");
+}
