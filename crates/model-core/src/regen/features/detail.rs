@@ -276,6 +276,89 @@ fn meeting_strips_overlap(shape: &Shape, edges: &[usize], d: f64) -> bool {
     })
 }
 
+/// Equal chamfers OCCT can't build at once, built in pieces split at the picked edges' convex corners: there each
+/// chamfer only cuts what the other keeps, so one after the other is the same solid, while a reflex corner's chamfers
+/// run on into each other and stay in one piece (live asm-hand-drill-pinslot's Chamfer 1 on a rod's threaded end: the
+/// thread's start line with the root arc, then the crest arc). Largest piece first; None if nothing splits.
+fn chamfer_by_convex_corners(shape: &Shape, edges: &[usize], d: f64) -> Option<k::OpResult> {
+    let (ef, ve, all, faces, vertices) = (shape.edge_faces().ok()?, shape.vertex_edges().ok()?, shape.edges(), shape.faces(), shape.vertices());
+    // The unit direction leaving `v` along edge `e`.
+    let leaving = |e: usize, v: DVec3| -> Option<DVec3> {
+        let (s, i) = (all.get(e)?, all.get(e)?.edge_info().ok()?);
+        let (first, last) = (i.first_param, i.last_param);
+        let near_first = (s.point_at(first).ok()? - v).length() < (s.point_at(last).ok()? - v).length();
+        let step = (last - first) * (d * 0.5 / i.length).min(0.25);
+        let q = s.point_at(if near_first { first + step } else { last - step }).ok()?;
+        (q - v).try_normalize()
+    };
+    let convex = |a: usize, b: usize, v: DVec3| -> bool {
+        let (Some(fa), Some(fb)) = (ef.get(a), ef.get(b)) else { return false };
+        let (Some(ua), Some(ub)) = (leaving(a, v), leaving(b, v)) else { return false };
+        let Some(bisector) = (ua + ub).try_normalize().filter(|_| ua.dot(ub) > -0.999) else { return false };
+        // Convex where the bisector runs into the face both edges bound.
+        fa.iter().copied().filter(|f| fb.contains(f)).any(|f| {
+            let Some(face) = faces.get(f as usize) else { return false };
+            face.project_point(v + bisector * d * 0.25).is_ok_and(|p| p.distance < d * 0.05 && face.contains_uv(p.u, p.v, 1e-9).unwrap_or(false))
+        })
+    };
+    let mut piece: Vec<usize> = (0..edges.len()).collect();
+    fn root(piece: &mut [usize], i: usize) -> usize {
+        let mut r = i;
+        while piece[r] != r {
+            r = piece[r];
+        }
+        piece[i] = r;
+        r
+    }
+    let mut splits = false;
+    for (vi, es) in ve.iter().enumerate() {
+        let picked: Vec<usize> = es.iter().filter_map(|&e| edges.iter().position(|&x| x == e as usize)).collect();
+        let Some(v) = vertices.get(vi).and_then(|x| x.vertex_point().ok()) else { continue };
+        for (n, &i) in picked.iter().enumerate() {
+            for &j in &picked[n + 1..] {
+                if convex(edges[i], edges[j], v) {
+                    splits = true;
+                    continue;
+                }
+                let (ri, rj) = (root(&mut piece, i), root(&mut piece, j));
+                piece[ri] = rj;
+            }
+        }
+    }
+    if !splits {
+        return None;
+    }
+    let mut pieces: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
+    for (i, &e) in edges.iter().enumerate() {
+        let r = root(&mut piece, i);
+        pieces.entry(r).or_default().push(e);
+    }
+    if pieces.len() < 2 {
+        return None;
+    }
+    let length = |p: &Vec<usize>| p.iter().filter_map(|&e| all.get(e)?.edge_info().ok()).map(|i| i.length).sum::<f64>();
+    let mut pieces: Vec<Vec<usize>> = pieces.into_values().collect();
+    pieces.sort_by(|a, b| length(b).total_cmp(&length(a)));
+    let mut done: Option<k::OpResult> = None;
+    for p in pieces {
+        let (now, picks): (&Shape, Vec<u32>) = match &done {
+            None => (shape, p.iter().map(|&e| e as u32).collect()),
+            Some(r) => (&r.shape, p.iter().flat_map(|&e| r.history.modified(0, ShapeType::Edge, e as u32)).collect()),
+        };
+        let subs = now.edges();
+        let picks: Vec<Shape> = picks.iter().filter_map(|&e| subs.get(e as usize).cloned()).collect();
+        if picks.is_empty() {
+            return None;
+        }
+        let next = k::chamfer_checked(now, &picks, k::ChamferSpec::Equal(d), &[]).ok()?;
+        done = Some(match done {
+            None => next,
+            Some(r) => k::OpResult { history: r.history.then(&next.history), shape: next.shape },
+        });
+    }
+    done
+}
+
 /// Live's "Overlapping chamfers." (c2-rings-loft's Chamfer 1 after the Ø20.5 -> 21.32 edit, live bool rings-shell-edit-1123:
 /// Fillet 1's rounds cut each notch arc in two): two chains of the edges that don't touch but share a face, whose chamfers
 /// built together take material neither takes alone. (At Ø20.5 they share a sliver, at Extrude 1 9.6 mm neither: both
@@ -1615,6 +1698,10 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
         // chamfer, sections to fall back on: OCCT's invalid result not retried at slightly smaller sizes, 0.2 s there.)
         let quick = !matches!(spec, k::ChamferSpec::Equal(_));
         let first = if quick { k::without_blend_retries(|| k::chamfer_checked(&body.shape, &shapes, spec, &reference)) } else { k::chamfer_checked(&body.shape, &shapes, spec, &reference) };
+        let first = match (first, spec) {
+            (Err(e), k::ChamferSpec::Equal(d)) => chamfer_by_convex_corners(&body.shape, &edges, d).ok_or(e),
+            (first, _) => first,
+        };
         let res = match first {
             Ok(r) => r,
             Err(e) => {

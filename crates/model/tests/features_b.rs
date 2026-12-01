@@ -1843,14 +1843,12 @@ fn a_split_by_a_plane_through_its_own_face_leaves_the_box_whole() {
     assert!((parts[0].2 - 1000.0).abs() < 1e-3 && (parts[1].2 - 12000.0).abs() < 1e-3, "{parts:?}");
 }
 
-/// Split part by the plane at a threaded rod's end, its thread running past the end (asm-hand-drill-pinslot's chuck,
-/// Split 1): the cut and the end face are one face, as live's (rod 21 -> 20 faces), and both pieces are valid solids on
-/// every build (the cut's edge on the 11-turn crest face once came out whole turns off, the piece invalid on some).
-#[test]
-fn a_split_at_a_threaded_rods_end_merges_its_cut_with_the_end_face() {
+/// A 20 mm rod of radius 4.1 mm up from the Top plane with a 1 mm pitch thread 12 mm long (crest 4.411 mm) fused on,
+/// its profile at `z0` (as asm-hand-drill-pinslot's chuck before its Split 1), as BREP text.
+fn threaded_rod(z0: f64) -> String {
     use noshape_kernel as k;
     let _ = k::set_working_scale(1000.0);
-    let (r, crest, z0, pitch) = (0.0041, 0.004411, -0.0004, 0.001);
+    let (r, crest, pitch) = (0.0041, 0.004411, 0.001);
     let cyl = k::make_cylinder(&k::Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), r, 0.02, std::f64::consts::TAU).unwrap();
     let helix = k::make_helix(&k::Plane::new(DVec3::new(0.0, 0.0, z0), DVec3::Z, DVec3::X), r - 0.0001, pitch, 0.012, false, 0.0).unwrap();
     let (hw, cw) = (pitch * 0.4, pitch * 0.125);
@@ -1858,7 +1856,15 @@ fn a_split_at_a_threaded_rods_end_merges_its_cut_with_the_end_face() {
     let profile = k::make_face_from_wire(&k::make_polyline(&[p(r - 0.0001, -hw), p(crest, -cw), p(crest, cw), p(r - 0.0001, hw)], true).unwrap(), true).unwrap();
     let thread = k::sweep(&profile, &helix, &k::SweepOptions::default()).unwrap().shape;
     let rod = k::boolean(k::BooleanOp::Fuse, &[cyl], &[thread], &Default::default()).unwrap().shape;
-    let brep = String::from_utf8(rod.to_brep_bytes().unwrap()).unwrap();
+    String::from_utf8(rod.to_brep_bytes().unwrap()).unwrap()
+}
+
+/// Split part by the plane at a threaded rod's end, its thread running past the end (asm-hand-drill-pinslot's chuck,
+/// Split 1): the cut and the end face are one face, as live's (rod 21 -> 20 faces), and both pieces are valid solids on
+/// every build (the cut's edge on the 11-turn crest face once came out whole turns off, the piece invalid on some).
+#[test]
+fn a_split_at_a_threaded_rods_end_merges_its_cut_with_the_end_face() {
+    let brep = threaded_rod(-0.0004);
     let mut s = Studio::new();
     s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
     let pl = s.add("cPlane", |p| {
@@ -1877,6 +1883,57 @@ fn a_split_at_a_threaded_rods_end_merges_its_cut_with_the_end_face() {
     assert_eq!(parts[1].0, 19, "the rod, its cut and end face one face: {parts:?}");
     assert!(r.context.bodies.iter().all(|b| b.shape.is_valid()), "{parts:?}");
     assert!((parts[0].1 - 2.261).abs() < 0.01 && (parts[1].1 - 1100.146).abs() < 0.1, "{parts:?}");
+}
+
+/// Chamfer of a threaded rod's end where its thread starts (asm-hand-drill-pinslot's Chamfer 1, 0.2 mm: live 20/28/10 ->
+/// 23/36/15): the crest arc, the thread's start line and the root arc. OCCT fails on them together; split at the line's
+/// convex corner with the crest, they build as live's three faces: a plane on the line (normal (0, -0.707, -0.707)) and
+/// a cone on each arc, the root's running on past its reflex corner with the line.
+#[test]
+fn a_chamfer_of_a_threaded_rods_end_round_its_thread_start_is_three_faces() {
+    let brep = threaded_rod(0.0);
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let pl = s.add("cPlane", |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+        p.set("offset", expr("0 mm"));
+    });
+    let id = s.ok().context.bodies[0].id.clone();
+    s.add("splitPart", move |p| {
+        p.set("targets", ParamValue::Query(vec![Reference::Body(id)]));
+        p.set("tool", ParamValue::Query(vec![Reference::FeaturePlane(pl)]));
+    });
+    let r = s.ok();
+    let bi = (0..r.context.bodies.len()).max_by(|&a, &b| r.context.bodies[a].shape.volume().unwrap().total_cmp(&r.context.bodies[b].shape.volume().unwrap())).unwrap();
+    let rod = &r.context.bodies[bi];
+    let shown_faces = |sh: &noshape_kernel::Shape| sh.shown_topology().unwrap().faces_joined.iter().collect::<std::collections::BTreeSet<_>>().len();
+    let before = shown_faces(&rod.shape);
+    let on_end: Vec<Reference> = rod
+        .shape
+        .edges()
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.edge_info().is_ok_and(|i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9 && i.length > 1e-4))
+        .filter(|(_, e)| match e.edge_info().unwrap().curve {
+            noshape_kernel::Curve::Circle { radius, .. } => (radius - 0.004411).abs() < 1e-7 || (radius - 0.0041).abs() < 1e-7,
+            noshape_kernel::Curve::Line { .. } => true,
+            _ => false,
+        })
+        .map(|(i, _)| Reference::Edge((*rod.edges[i]).clone()))
+        .collect();
+    assert_eq!(on_end.len(), 3, "crest arc, start line, root arc");
+    s.add("chamfer", move |p| {
+        p.set("entities", ParamValue::Query(on_end));
+        p.set("width", expr("0.2 mm"));
+    });
+    let r = s.ok();
+    let rod = &r.context.bodies[bi];
+    assert!(rod.shape.is_valid());
+    assert_eq!(shown_faces(&rod.shape), before + 3);
+    let surfaces: Vec<noshape_kernel::Surface> = rod.shape.faces().iter().filter_map(|f| f.face_surface().ok()).collect();
+    let cones = surfaces.iter().filter(|f| matches!(f, noshape_kernel::Surface::Cone { .. })).count();
+    let mitre = surfaces.iter().filter(|f| matches!(f, noshape_kernel::Surface::Plane(p) if p.normal.dot(DVec3::new(0.0, 1.0, 1.0).normalize()).abs() > 1.0 - 1e-9)).count();
+    assert_eq!((cones, mitre), (2, 1), "{surfaces:?}");
 }
 
 /// A Subtract whose tool's hole lies 1.6 um off the part's (asm-isaac-ball's a04711 Extrude 23, its holes um apart from
