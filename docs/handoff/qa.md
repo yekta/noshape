@@ -69,9 +69,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   NEXT (lead 18:5x): (1) DONE 19:01: qa-suites stopped after ui part 1/5 of 1201-1648-f8d9f243 (parts 2-5 dropped, no orphans)
   and runs bin/qa-suites-loop2.sh (depth reruns first; ui parts <= 450 scenarios). (2) crash957 DONE (below).
   (3) qa-relbase480 (bin/rel-baseline.sh 0.4.80): baseline switch once v0.4.80 (d715) publishes. (4) cut timers 03:45/04:50.
-  qa-hb15 (bin/hb15.sh + ab5.py, tmp/hb15/log, HB15-DONE; lead 19:5x, low priority): hat15b +19 % (27e9fd3dbe vs 0.4.79) bisected
-  like for like (release CLIs from qa-bisect on vibex8, alternating median of 5, bad = ratio >= 1.10, waits for vibex8 load < 4);
-  v0.4.80 point = d715aad2ed (the tag is a release commit off main). FIRST BAD + its own step vs parent -> its owner.
+  qa-hb15 DONE 20:05: hat15b level like for like (0.4.79 13.85 s, 27e9fd3dbe 13.80 s, runs 12.9-16.5 s): spdnm's +19 % was load
+  noise; lead told. bin/hb15.sh + ab5.py kept for a rerun (v0.4.80 point = d715aad2ed; the tag is a release commit off main).
   DEPTH 61-69: qa-dep6169 (bin/uipdep6169.sh, display 525, suites/uipdep6169-1201) waits for cl69 on main (live 08001a1d), 101 takes;
   replaces the 61-68 unit.
   qa-spdnm (bin/spdnm.sh, tmp/spdnm.log): core's one-check fix 3e0eb13a02 vs 0.4.79 on hat8/AWD/hat15/hat15b once on main.
