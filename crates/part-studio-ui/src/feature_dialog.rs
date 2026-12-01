@@ -983,17 +983,21 @@ impl FeatureDialog {
         if let Some(spec) = self.spec_for_path(&path)
             && let ParamKind::Array { item, .. } = &spec.kind
         {
-            let before = self.feature.params.array(spec.id).len();
+            let mut added = false;
+            let mut removed = false;
             for r in refs {
-                self.toggle_driven_item(spec.id, item_slice(item), r);
+                match self.toggle_driven_item(spec.id, item_slice(item), spec.max_picks, r) {
+                    true => added = true,
+                    false => removed = true,
+                }
             }
             // Filled to its "MaxNumberOfPicks" (bsurf.fs: 2), the next field takes the selection (live2 11-15:
             // Boundary surface's second U pick makes V profiles active).
             let now = self.feature.params.array(spec.id).len();
-            if now < before {
+            if removed {
                 self.advance_disarmed = Some(path.clone());
             }
-            if now > before && spec.max_picks.is_some_and(|n| now >= n) && self.advance_disarmed.as_deref() != Some(path.as_str()) {
+            if added && spec.max_picks.is_some_and(|n| now >= n) && self.advance_disarmed.as_deref() != Some(path.as_str()) {
                 self.advance_query_focus(&path);
                 // The next field takes the keyboard too (live fb55-bnd-lines s6: V profiles focused after the click).
                 self.keyboard_left = false;
@@ -1084,17 +1088,25 @@ impl FeatureDialog {
     /// A pick in a driven array ("Vertices"): the item holding `r` goes
     /// away, otherwise a new item takes it, its "match last item" values
     /// copied from the previous item (Onshape).
-    fn toggle_driven_item(&mut self, arr: &'static str, item_specs: &'static [ParamSpec], r: Reference) {
-        let Some(q) = item_specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. })) else { return };
+    /// A pick into a driven array: the entry holding it removed (false), else a new entry (true); a full array loses
+    /// its first entry for it (live ahc68-bnd-below: the open second profile then shows first).
+    fn toggle_driven_item(&mut self, arr: &'static str, item_specs: &'static [ParamSpec], max: Option<usize>, r: Reference) -> bool {
+        let Some(q) = item_specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. })) else { return false };
         let mut v = ParamValues::default();
         fill_defaults(item_specs, &mut v, &self.units);
         let entry = self.feature.params.0.entry(arr.to_string()).or_insert_with(|| ParamValue::Array(vec![]));
-        let ParamValue::Array(items) = entry else { return };
-        if let Some(k) = items.iter().position(|it| it.query(q.id).contains(&r)) {
+        let ParamValue::Array(items) = entry else { return false };
+        let held = items.iter().position(|it| it.query(q.id).contains(&r));
+        let gone = held.or_else(|| max.filter(|n| *n > 0 && items.len() >= *n).map(|_| 0));
+        if let Some(k) = gone {
             items.remove(k);
             self.inputs.retain(|p, _| !p.starts_with(&format!("{arr}.")));
-            return;
+            self.shift_items(arr, k);
         }
+        if held.is_some() {
+            return false;
+        }
+        let ParamValue::Array(items) = self.feature.params.0.entry(arr.to_string()).or_insert_with(|| ParamValue::Array(vec![])) else { return false };
         if let Some(last) = items.last() {
             for spec in item_specs.iter().filter(|p| p.hints.has(Hints::MATCH_LAST_ARRAY_ITEM)) {
                 if let Some(val) = last.get(spec.id) {
@@ -1104,6 +1116,22 @@ impl FeatureDialog {
         }
         v.set(q.id, ParamValue::Query(vec![r]));
         items.push(v);
+        true
+    }
+
+    /// Entry `k` of `arr` removed: the open and closed marks of the entries after it move up with them.
+    fn shift_items(&mut self, arr: &str, k: usize) {
+        let prefix = format!("{arr}.");
+        for set in [&mut self.open_items, &mut self.closed_items] {
+            *set = set
+                .drain()
+                .filter_map(|key| match key.strip_prefix(&prefix).and_then(|i| i.parse::<usize>().ok()) {
+                    Some(i) if i == k => None,
+                    Some(i) if i > k => Some(format!("{prefix}{}", i - 1)),
+                    _ => Some(key),
+                })
+                .collect();
+        }
     }
 
     /// Set or clear the tolerance of a top-level quantity (`key` =
@@ -3780,12 +3808,22 @@ impl FeatureDialog {
                 let items = values.array(s.id).len();
                 let arr_id = s.id;
                 let item_specs: &'static [ParamSpec] = item_slice(item);
+                // A collapsed array's × stays with the array (the field's own click would open an entry).
+                let x_path = s.hints.has(Hints::COLLAPSE_ARRAY_ITEMS).then(|| path.to_string());
                 let remove = move |k: usize| {
-                    move |this: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
+                    let x_path = x_path.clone();
+                    move |this: &mut Self, _: &ClickEvent, window: &mut Window, cx: &mut Context<Self>| {
                         if let Some(ParamValue::Array(a)) = this.feature.params.0.get_mut(arr_id)
                             && k < a.len()
                         {
                             a.remove(k);
+                            this.shift_items(arr_id, k);
+                        }
+                        if let Some(p) = &x_path {
+                            cx.stop_propagation();
+                            this.active_query = Some(p.clone());
+                            window.focus(&this.focus, cx);
+                            cx.emit(DialogEvent::QueryFocused);
                         }
                         this.inputs.retain(|p, _| !p.starts_with(&format!("{arr_id}.")));
                         this.changed(cx);
@@ -3820,7 +3858,7 @@ impl FeatureDialog {
                         .border_color(if error { pal.error } else if active || inner_active { pal.accent } else { pal.border })
                         .bg(if active { pal.query_active } else if error { gpui_kit::rgb(0xf9ebec) } else { pal.panel })
                         .cursor_pointer()
-                        .child(div().px(px(6.)).when(items == 0, |d| d.pt(px(6.)).pb(px(5.)).text_size(px(12.)).line_height(px(13.33))).when(items > 0, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
+                        .child(div().debug_selector(|| format!("qh-{path}")).px(px(6.)).when(items == 0, |d| d.pt(px(6.)).pb(px(5.)).text_size(px(12.)).line_height(px(13.33))).when(items > 0, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
                     // Arrays may be reordered (live: unless PREVENT_ARRAY_REORDER)
                     // once they have 2+ items: the reorder button and mode.
                     let can_reorder = items >= 2 && !s.hints.has(Hints::PREVENT_ARRAY_REORDER);
@@ -3842,6 +3880,7 @@ impl FeatureDialog {
                         let item_key = format!("{arr_id}.{k}");
                         let open = if rows { !self.closed_items.contains(&item_key) } else { collapse && self.open_items.contains(&item_key) };
                         let toggle_key = item_key.clone();
+                        let open_key = item_key.clone();
                         let expander = (collapse || rows).then(|| {
                             let q_id = q.map(|q| q.id);
                             div()
@@ -3887,6 +3926,7 @@ impl FeatureDialog {
                             .child(
                                 div()
                                     .id(SharedString::from(format!("dqt-{path}-{k}")))
+                                    .debug_selector(|| format!("dqt-{path}-{k}"))
                                     .flex_1()
                                     .truncate()
                                     .child(label.clone())
@@ -3896,6 +3936,18 @@ impl FeatureDialog {
                                             if !this.closed_items.remove(&toggle_key) {
                                                 this.closed_items.insert(toggle_key.clone());
                                             }
+                                            cx.notify();
+                                        }))
+                                    })
+                                    // A collapsed entry's title opens it, the array active (live ahc68-bnd-below).
+                                    .when(collapse, |d| {
+                                        let (key, arr_path) = (open_key, path.to_string());
+                                        d.on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                                            cx.stop_propagation();
+                                            this.open_items.insert(key.clone());
+                                            this.active_query = Some(arr_path.clone());
+                                            window.focus(&this.focus, cx);
+                                            cx.emit(DialogEvent::QueryFocused);
                                             cx.notify();
                                         }))
                                     }),
@@ -3966,8 +4018,19 @@ impl FeatureDialog {
                                 cx.notify();
                             }))
                     });
+                    let first_q = q.map(|q| q.id);
                     let field = field.relative().children(clear).when(can_reorder, |d| d.child(self.reorder_button(arr_id, cx))).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
-                        this.active_query = Some(path_s.clone());
+                        // Collapsed entries (live ahc68-*): the first click opens the first entry, the array active;
+                        // the next, the array active, makes the open entry's field active.
+                        let open = (0..items).find(|k| this.open_items.contains(&format!("{arr_id}.{k}")));
+                        this.active_query = Some(match (collapse, open, first_q) {
+                            (true, None, _) if items > 0 => {
+                                this.open_items.insert(format!("{arr_id}.0"));
+                                path_s.clone()
+                            }
+                            (true, Some(k), Some(q)) if this.active_query.as_deref() == Some(path_s.as_str()) => item_path(arr_id, k, q),
+                            _ => path_s.clone(),
+                        });
                         window.focus(&this.focus, cx);
                         cx.emit(DialogEvent::QueryFocused);
                         cx.notify();

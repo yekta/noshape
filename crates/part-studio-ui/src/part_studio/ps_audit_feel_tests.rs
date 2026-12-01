@@ -280,6 +280,40 @@ fn a_loft_profiles_expander_opens_its_field_as_the_active_one(cx: &mut TestAppCo
     assert_eq!((profiles, got), (2, vec![(item(0), 1), (item(1), 2), (item(1), 1)]), "(profiles, (active field, items open) after › on 1, › on 2, ⌄ on 1)");
 }
 
+/// Live ahc68-loft-profiles / ahc68-bnd-below (request array-heading-click-1201): a click on a collapsed array's heading
+/// opens its first entry with the array active, the next one makes that entry's field active; a click on another
+/// entry's title opens it, the array active again. The recorder then reads the array as a selection of the titles, an
+/// open entry's chips after its title, and the open entries' fields after it.
+#[gpui::test]
+fn a_collapsed_array_heading_click_opens_its_first_entry(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-10, -10], [10, 10]] }] },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Front", "shapes": [{ "circle": [[0, 30], [10, 30]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-loft-heading", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 2);
+    let regions: Vec<Reference> = cx.update(|cx| view.read(cx).display.sketches.iter().filter_map(|s| s.regions.first().map(|r| Reference::SketchRegion { sketch: s.feature, key: r.key.clone() })).collect());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("loft", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    for r in regions {
+        cx.update(|cx| d.update(cx, |d, cx| { d.add_pick(r, cx); }));
+    }
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let mut got = Vec::new();
+    for sel in ["qh-sheetProfilesArray", "qh-sheetProfilesArray", "dqt-sheetProfilesArray-1"] {
+        assert!(click_on(cx, window, sel), "no {sel}");
+        got.push((active(cx, &d), cx.update(|cx| d.read(cx).open_items_len())));
+    }
+    let arr = Some("sheetProfilesArray".to_string());
+    assert_eq!(got, vec![(arr.clone(), 1), (Some("sheetProfilesArray.0.sheetProfileEntities".into()), 1), (arr, 2)], "(active field, entries open) after the heading, the heading, the second title");
+    let fields = cx.update_window(window, |_, w, cx| d.read(cx).ui_state(w, cx)["fields"].clone()).unwrap();
+    let kinds: Vec<(String, String)> = fields.as_array().into_iter().flatten().take(3).map(|f| (f["label"].as_str().unwrap_or("").into(), f["kind"].as_str().unwrap_or("").into())).collect();
+    let pair = |l: &str, k: &str| (l.to_string(), k.to_string());
+    assert_eq!(kinds, vec![pair("Profiles", "query"), pair("Faces and sketch regions", "query"), pair("Faces and sketch regions", "query")], "{fields:#}");
+    assert_eq!(fields[0]["items"].as_array().map(Vec::len), Some(4), "both titles, each open entry's chip: {fields:#}");
+}
+
 /// Live 10-28 (request 1562): with Sketch 1, the Top plane and the part hidden, the empty-space menu's Show all brings
 /// back all three; Show all parts (from the same setup) brings back only the part.
 #[gpui::test]

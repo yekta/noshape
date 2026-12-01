@@ -331,6 +331,24 @@ impl FeatureDialog {
                         fields.extend(entries);
                         continue;
                     }
+                    // Collapsed entries, some open (live ahc68-bnd-u): a selection of each entry's title, an open one's
+                    // chips after it, then the open entries' fields.
+                    let open: Vec<usize> = (0..values.array(s.id).len()).filter(|k| self.open_items.contains(&format!("{}.{k}", s.id))).collect();
+                    if s.hints.has(Hints::COLLAPSE_ARRAY_ITEMS) && !open.is_empty() {
+                        let inner: Vec<Vec<Value>> = open.iter().map(|k| self.item_fields(s.id, *k, specs)).collect();
+                        let mut items = Vec::new();
+                        for (k, it) in values.array(s.id).iter().enumerate() {
+                            items.push(Value::from(self.entry_label(s, specs, it, k)));
+                            let Some(at) = open.iter().position(|o| *o == k) else { continue };
+                            let chips = inner[at].iter().find(|f| f["kind"] == "query").and_then(|f| f["items"].as_array().cloned());
+                            items.extend(chips.unwrap_or_default());
+                        }
+                        let active = self.active_query.as_deref().is_some_and(|a| a == s.id || a.starts_with(&format!("{}.", s.id)));
+                        let state = if self.field_error(s.id).is_some() { "error" } else { "ok" };
+                        fields.push(json!({ "label": label, "kind": "query", "items": items, "active": active, "state": state }));
+                        fields.extend(inner.into_iter().flatten());
+                        continue;
+                    }
                     let picked = s.hints.has(Hints::DRIVEN_QUERY) || s.hints.has(Hints::ALLOW_ARRAY_FOCUS);
                     let mut text = vec![crate::i18n::spec(s.label).to_string()];
                     for (k, it) in values.array(s.id).iter().enumerate() {
