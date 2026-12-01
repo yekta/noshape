@@ -1,32 +1,43 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 19:41 UTC). LEAD ORDER after compaction: SPEED-CHAMFER-TANGENT-ARC first (match live's edge set; the speed
- probably follows), then core-wl (surf-workshop-loft) to land, then the queue.
- LANDING: fp1 QUEUED 18:3x as d50dcbac (9 commits; checks above in archive: kernel 64/64, loft 35/35, parity:: 144/144).
-   Not yet seen on main at 18:38. When on main: rm core-fp1, core-olf2 + vibex9 ~/agents/core-fp1, ~/tmp/core/th.
-   LANDED: core-nm as 27e9fd3dbe (worktree + vibex9 dir removed). Shell fix 8c47933d/44feae2a VERIFIED by qa: crash957
-   Shell 1 shells (warning), Shell 2 fails in 650 ms, final 12100.56 mm3; doc open+regen 33.06 -> 3.88 s.
- SPEED-CHAMFER-TANGENT-ARC (P1, qa TICKETS 2a8e4e1a7e; live/qa/chamfer3-957/index.md): crash957 Chamfer 3, 2 mm, tangent
-   propagation on, one 3.767 mm arc (52.063,0,0)->(51.321,0,-3.679) between the y 0 plane (4020.792 mm2) and a 75.332
-   mm2 face of the r 12.722 cylinder. LIVE: chamfers only that arc (qTangentConnectedEdges = the arc alone, though the
-   773 mm2 face's arc continues it on the circle), one CONE face 0.857 mm2, 51 faces/156 edges, 12121.452 mm3 (-1.148),
-   7 ms. Both arcs picked explicitly: live ERROR. OURS: +22 edges, 12120.065 (feature alone) / 12100.56 (doc), 735 ms;
-   saved Chamfer 3 (2 arcs) ours OK 1441 ms vs live ERROR. FOUND: our propagate_tangent from the arc returns the arc
-   only (probe), so OCCT's own spine runs on along the tangent arc. FIX IN core-wl (detail.rs chamfer_in, UNTESTED):
-   stops ||= propagate && tangent_chain(shape, edges, false).len() > edges.len() -> the section_blend path (as with
-   propagation off). TMPPROBE_NOFIX env toggle in it = REMOVE before commit. Probe test (TMPPROBE, remove):
-   features_b::tmpprobe_chamfer3_957 (TMPPROBE_XT=~/tmp/core/c3/pre-chamfer3.x_t on vibex9; local copy
-   /root/qa-scratch/live-in/c3-957/). Run wl7 (/root/core-scratch/wl7.log) = kernel features:: + chamfer FIX vs NOFIX.
-   Check: 1 cone face, 12121.45 mm3, fast; then the 2-arc case should ERROR as live; then fillet/chamfer suites.
- core-wl (base d50dcbac; NOT committed): surf-workshop-loft #9. Parasolid splits an edge the matching adds vertices to
-   at EVEN PARAMETER steps (Loft 2's quintic Bezier: live 25.4816/19.5247/23.0474 = param thirds; ours were arc-length
-   thirds 3 x 22.69, faces off ~200 mm2 each, totals hid it). features.cpp match_vertex_counts: even by parameter; lines
-   and circles keep the old arc-length expression bit for bit (a 1-ulp change broke kernel
-   a_lofts_added_vertices_stay_for_good's impeller Shell). New kernel T1
-   a_lofts_added_vertices_split_a_spline_at_even_parameters. parity.rs LiveScatter c2-surf-workshop-loft from Loft 2
-   (live evArea vs its face sums: 4775.7557/4776.2869, 6301.5339/6300.7300; ours 4775.6583, 6300.9207; edges within
-   0.006 mm). Before land: kernel features:: all pass, model loft, ops parity::, loftset A/B (.loftset.sh new vs base
-   ~/agents/core-fp1, via ~/bin/slot; vibex9 slot was 4 deep -> NOSHAPE_RB_HOST=vibex8), GCC 13. Split the chamfer fix
-   into its own commit.
+TOP (12-01 20:57 UTC). LEAD ORDER after compaction: finish core-wl's A/B, land core-wl; then SPEED-CHAMFER-TANGENT-ARC
+ in core-ch3 (live answered); then the queue.
+ LANDING: fp1 QUEUED 18:3x as d50dcbac, not on main at 19:56. When on main: rm core-fp1, core-olf2 + vibex9
+   ~/agents/core-fp1, ~/tmp/core/th. LANDED: core-nm 27e9fd3dbe. qa VERIFIED: crash957 Shell fix (33.06 -> 3.88 s);
+   dogbone fsdup 7f9c8b4157 (cf-sheet-metal-overcut-dogbone 2/10 -> 10/10 at 3385161de2, 229 ms vs live 257).
+ core-wl (base d50dcbac; NOT committed; ONLY the loft change now): surf-workshop-loft #9. Parasolid splits an edge the
+   matching adds vertices to at EVEN PARAMETER steps (Loft 2's quintic Bezier: live 25.4816/19.5247/23.0474 = param
+   thirds; ours were arc-length thirds). features.cpp match_vertex_counts: even by parameter; lines and circles keep the
+   old arc-length expression bit for bit (1 ulp broke kernel a_lofts_added_vertices_stay_for_good). New kernel T1
+   a_lofts_added_vertices_split_a_spline_at_even_parameters; parity.rs LiveScatter c2-surf-workshop-loft from Loft 2.
+   CHECKS DONE (20:0x, vibex9): kernel features:: 65/65, model loft 35/35, ops parity:: 144/144, GCC 13 kernel build OK.
+   A/B NEW (/root/core-scratch/wl14.log, all 21 loft docs): surf-workshop-loft 12/18 -> 13/18 (first diff #13 Loft
+   with guide). First diffs: cov2 #104 Loft thin midplane, trunk-hanger #62, hex/config/wave-washer/paths-guides/
+   lofted-basic/intersect/periodic/rings full; hunting-knife #51 Fillet 8, impeller #29, opt-loft-continuity #11 (known
+   P3), surf-intro-simple #14 (known), knifehandle #29 Mutual trim, manualblend #11 Sweep 2 (known), pipe #9 Loft
+   (600.16 vs live 596.66), singularities #8, lofts-projected #21, cf-surface-pattern #36. BASE: core-fp1 had no ops
+   binary, so base = core-ch3 (d50dcbac + chamfer probes, inert without TMPPROBE env) on vibex8, 7 docs not known:
+   cov2, hunting-knife, impeller, knifehandle, pipe, singularities, cf-surface-pattern (unit core-ch3base, log
+   /root/core-scratch/ch3base.log, ~/tmp/core/loftset/base on vibex8; .loftsub.sh). Land if every base first diff
+   equals new's (pipe #9 is a loft: check it first). Then commit "core: ..." + land.sh from core-wl.
+ SPEED-CHAMFER-TANGENT-ARC (P1; live/qa/chamfer3-957 + live/core/chamfer3-957-faces): crash957 Chamfer 3, 2 mm,
+   tangent propagation on, one 3.767 mm arc (52.063,0,0)->(51.321,0,-3.679), plane y 0 / cylinder A r 12.722 centre
+   (39.358, z +0.649). EDGE SET ALREADY MATCHES (ours, OCCT's contour and live's: the arc alone). The 773 mm2 face is
+   cylinder B, same r, centre z -0.649: a 5.85 deg kink at (52.063,0,0). Beside the arc the material is a crescent up to
+   the x - z = 55 face, ending in a 34 deg knife edge. LIVE (faces): one 45 deg CONE TRIANGLE 0.857311 mm2, vertices
+   (52.0634,2,0), (51.3213,2,-3.6787), (51.8271,1.6803,-3.1729); edges: the arc moved to y 2 (A's face 75.332 ->
+   67.799, loses its y 0..2 strip), a 3.206 mm B-spline on B (773.374 -> 779.240), a 0.784 mm B-spline on the x-z=55
+   face (124.426 -> 123.108). NO EDGE ON y 0, yet it loses 0.606 mm2 (4020.792 -> 4020.186). No face split or gone;
+   50/153/99 -> 51/156/101 faces/edges/vertices; -1.147563 mm3. MODEL (python, matches live 1.1463 mm3 / 0.6055 mm2):
+   removed = {outside A, inside B, x-z<55, y>=0, r_A + y < 2}: the chamfer ring capped by B and x-z=55 EXTENDED.
+   OURS: OCCT fails (that is the 735 ms: retries), then arc_chamfer_run_on (blend_section.rs) cuts 2.54 mm3, 15 faces.
+   WIP core-ch3 (branch core-ch3 at d50dcbac; vibex8 via NOSHAPE_RB_HOST=vibex8; x_t at vibex8 ~/tmp/core/c3 and
+   /root/core-scratch/pre-chamfer3.x_t): arc_chamfer_run_on also trims by cylinders the run-ons meet (not A's own),
+   keeping the arc middle's side (k::common/k::cut with a drum). First run: 12121.870 (-0.73), no cone, x-z=55 face
+   107.5: over-trims. Probe running (unit core-ch3c, /root/core-scratch/ch3.log: walls, rounds, kept volumes): suspect
+   a plane wall from run0 over the top cutting the lens. Then: cone named Blend, the 2-arc case ERROR as live, the time
+   (try arc_chamfer_run_on before OCCT's retries when the arc ends at a kink), fillet/chamfer suites. REMOVE all
+   TMPPROBE (detail.rs, blend_section.rs, features_b tmpprobe_chamfer3_957) before commit; T1 needs a synthetic body
+   (two r R circles 1.3 mm apart + a 45 deg cut).
  rc56 REPLACE FACE: psui's build predated 8d3381f523 (the fix, on main 15:13); psui reruns the 3 takes on main, reports
    only remaining diffs.
  NEXT: trunk-hanger #62 "3.7" conic fillet, lofts-projected #21 Ruled surface 1, projected-curve-enclose #5 Mutual trim
