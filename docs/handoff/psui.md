@@ -76,60 +76,62 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 08:27, start here)
+## NEXT (12-01 10:26, start here)
 - QUEUED aef8e573 (3 commits: export batch 44, rail/Exit context/relation ✓/yup seed, dock_w); the lead reports it.
-- UNCOMMITTED in worktree psui. Commit as "psui: replays as live batches 49-54: ..." and land.sh once r57 + m59 are
-  read clean. git diff origin/main --stat lists everything. Contents:
-  * The 07:30 list: ERROR_BUBBLES; WIRE_BODY picks; Plane row selected; FeaturePlane item; new row red = title_red;
-    tol (±) label; with_dialog_input_tooltip unrecorded; tess marked; relation picks selected/related; Units comparer
-    rule; offset seeds.
-  * NEW 08:xx: assembly relation picks + × are Undo steps (RelationSnap.a; test
-    a_relation_dialogs_mate_pick_is_an_undo_step; asm42 x8 + asm43 s42 undo).
-  * NEW: Hole ✓ off on "Depth, tapped depth… inconsistent." (feature_dialog OK_BLOCKING; live leaves the dialog open,
-    behaviours 50290).
-  * NEW: custom run.rs editing_value writes Integer/Real as format!("{n}") (JS digits: hole-tapped-blind-ok s11
-    "1.8897637795275588").
-  * NEW: app ui_script.rs locate: {plane} with no dialog/sketch open clicks the plane's list row (live runner
-    run.mjs:198/242).
-  * NEW: Shift on a default row with no feature anchor selects Origin..that plane (behaviors select_defaults_through;
-    list_feel row "Shift / a part, then a default plane's row"; mi54-preselect s3 = core gap 5).
-  * NEW: PartStudioView::dialog_open().
-  * NEW: run.py late_tabs + import_toast_again (live slow translation) + the Units rule accepts "Import to Noshape";
-    imp44-stl-inch, import24-stl-flow and import24-stl-split-plane match on a compare-only of the r56 outputs.
-- Mac m58 (before the 08:xx edits): assembly-ui 269 ok, part-studio-ui 862 ok. m59 RUNNING (resp/m59.sh, log
-  resp/m59.log, M59-DONE: assembly-ui, part-studio-ui, custom --lib, check -p noshape --tests).
-- r56 (resp/r56.log) scored 6/23; its fixes are above. r57 RUNNING on vibex9 (resp/r57.sh, log resp/r57.log, R57-DONE;
-  remote out ~/tmp/psui/r57a, run.log for main takes, runb.log for the b5254 takes from ~/tmp/psui/b5254).
-  * Main takes: asm42 x8, asm43-gear-ratio1, the two hole takes, imp44-stl-inch, import24-stl-flow/split-plane.
-  * b5254 takes: mi54-face-mirror, mi54-preselect, ch53-restore/-equal-distance/-distance-angle, hl52-errors.
-  * Use r57's mi54-face-mirror output for gap 4.
-- For core (tell the lead in the land report):
-  * import24-step-split-plane s37: live Split keeps the imported name ("Blend block" x2); ours renumbers Part 1/2.
-  * import24-stl-offset-surface s17: Offset surface of an STL face errors (no message).
-  * import24-stl-boolean-union s31: Extrude on the STL part opens New, live Add (std touch test on mesh?).
-- core's batch 52-54 gaps (core rp /root/core-scratch/rp; takes copied to /root/psui-scratch/b5254 and
-  vibex9:~/tmp/psui/b5254; not on main):
-  * 1 Tab label: fixed. 3 tooltip: fixed. 5 preselect: fixed (verify in r57).
-  * 2 Fillet Radius "4 mm": once on main, seed ch53-tangent-propagation (merge into its chamfer seed) and
-    mi54-feature-fillet with fillet length radius "4 mm".
-  * 4 mi54-face-mirror s21: the re-edit's Mirror plane holds Right plane; a click on the Right plane in the viewport
-    (dialog open, so live's runner clicks the view too) empties it in live, ours keeps it. Guess: our click hits the
-    own preview's mirrored face (made_by guard). Read r57's output and take a shot before changing the hit test.
-- Left from r55 (49/50 gaps):
-  * app44-appearance s17: focus after a runner pick on a native select.
-  * asm43-explode-step/-edit s9: explode drag z 0 vs live +6; needs a shot.
-  * de49-offset-thicken s30: part-name counter "Part 2" vs ours "Part 1" (core?).
-  * Batch 50 (82d22d2875) on main: seed cv50-bridging-spline-to-corner bridgingCurve editControlPoints true, replay
-    cv50-* (copies in /root/psui-scratch/b4950).
-- exp44-stl-custom-typed retake (12dfddedd0), once on main: rerun.
-- asm, open:
-  * side-face-connector-x: ANSWERED by live 12-01 (live/psui/side-face-connector-x-1201): our X rule holds on all 12
-    faces. A frames-equal Fastened gives our pose; live's asm41-over-two-fastened s25 preview is a further -90° about
-    the normal, probably its over-defined solve (unverified), so low priority.
-  * Revolute drags: hinge-drag-anchor-1130.
-  * Small drags turn our part ~4 deg where live only translates (solver.rs solve_dragged_only; asm41-planar s37,
-    asm41-parallel s24, asm42-linear-pattern-drag s29).
-  * asm41-ball s9.
+- UNCOMMITTED in worktree psui (git diff origin/main --stat). Commit as "psui: replays as live batches 49-57: ..." and
+  land.sh once r58 + m61 read clean (and a small Mac run for the post-m61 edits, below). Contents:
+  * From 08:27: ERROR_BUBBLES; WIRE_BODY picks; Plane row selected; FeaturePlane item; title_red; tol label;
+    with_dialog_input_tooltip; tess mark; relation picks related + Undo steps (RelationSnap.a); custom editing_value
+    JS digits; app locate {plane} -> list row with no dialog; Shift default rows (select_defaults_through);
+    dialog_open(); run.py late_tabs / import_toast_again / Units rule; offset seeds.
+  * Hole "Depth, tapped depth… inconsistent.": ✓ stays ENABLED (r57: live "enabled"), accept refused
+    (FeatureDialog::accept_refused, ACCEPT_REFUSED; accept_edit guard).
+  * Preselect: a selected Origin never goes into a BODY field (mod.rs preselect; test
+    a_part_mirror_leaves_a_preselected_origin_out; mi54-preselect s5).
+  * Relation value Enter: applies, writes the unit (Screw/Rack), selects all (assembly_view ratio_sub subscribe_in;
+    test enter_in_a_relations_distance_writes_its_unit_and_selects_it; asm42 rack/screw/gear-typed s52).
+  * Lookup table level 0 pick blurs for every feature (et52-iso-m10 s6, core; test
+    an_external_threads_standard_picked_leaves_no_focus).
+  * run.py select_kept_steps (native select pick keeps live's focus: app44 s17) + test_compare case.
+  * NEW QueryFilter::CURVED_FACE (model-data params.rs, 1<<19): Modify fillet faces; surface_fits, kind_matches,
+    eval.rs FACES, ops values name; test a_curved_face_field_takes_no_plane (mf57-top-face).
+  * measure.rs owners(): an entity resolves in its part before a composite (rc56-cp-open-select 1200 vs 2400; test
+    a_composite_parts_member_owns_its_entities).
+  * ui_script.rs selection owner: a composite's face/edge/vertex names its member part (rc56-cp-then-fillet s16).
+  * Driven array filled to max_picks: the next field also gets the keyboard (keyboard_left=false; fb55-bnd-* s6).
+  * AFTER m61 started (untested): set_value activates a newly shown empty selection field of an array item
+    (item_selection_fields; fb55-fill-tangent/-curvature s16; test fills_tangency_activates_the_edges_adjacent_faces).
+    Run: cargo test -p noshape-part-studio-ui --lib fills_tangency (Mac) before land.
+- RUNNING:
+  * r58 on VIBEX8 (moved from vibex9's 2-deep slot; resp/r58b.sh, log resp/r58.log, R58-DONE; out vibex8
+    ~/tmp/psui/r58a, b5254 takes copied to vibex8 ~/tmp/psui/b5254): asm42 gear/rack/screw-typed, gear-drag-driven,
+    mistake-hole-tapped-blind-5-inconsistent, app44-appearance; b5254 mi54-face-mirror, mi54-preselect, et52-iso-m10.
+  * m61 on Mac (resp/m61.sh, log resp/m61.log, M61-DONE): model-core composite test, FULL part-studio-ui lib,
+    assembly-ui relation, ops + app checks.
+  * m59 clean (asm-ui 270, ps-ui 862, custom 18, app check); m60 clean (new tests).
+- r57 (resp/r57.log): 9/20 match. Live-only artefacts (no fix): asm43-gear-ratio1 s55 / gear-reverse-edit s54 (live's
+  first drag after a relation ✓ doesn't move: undo stays); mf57-then-fillet-edit s21 (live's dialog 1.8 s late).
+- Report to the lead after landing (core is >200k, don't message it): core 52-57 UI gaps fixed as above; gu57 Length
+  20 mm + gap 2 Fillet 4 mm seeds wait for batches 52-57 on main (not on main at 10:2x); core items below.
+- For core: import24-step-split-plane s37 Split naming; import24-stl-offset-surface s17; import24-stl-boolean-union s31
+  New vs Add.
+- Open (psui):
+  * mi54-face-mirror s21 (gap 4): re-edit, Mirror plane holds Right; a viewport click on Right (980,431, the same
+    point that picked it at s9) should empty it; ours keeps it. add_picks toggles; so the click doesn't reach it
+    (preview self-pick guard? hidden by the preview?). Needs a shot of r58's output.
+  * mf57-preselect3 s2: live picks the fillet's EDGE at ~6.5 px from it (camera equal, mmPerPixel 0.1947); ours FACE.
+    Edge-over-face reach is 7 on paper: check with a GPU test.
+  * fb55-bnd-one-profile s13-14: a click on the U profiles heading opens its row: live field kind "query", items
+    [row label, its chips…], active, then the item's fields (Edges, curves and sketches; Boundary condition). Ours
+    stays "other".
+  * rc56-cp-open-select s16: list click on "Composite part 1" under "Composite parts (1)": live adds FEATURE to the
+    selection; ours nothing.
+  * asm43-explode-step/-edit s9 (explode triad drag z +6 live, 0 ours): needs our output (not in r58).
+  * de49-offset-thicken s30 part counter (core?); cv50 bridging seed (batch 50 on main); exp44-stl-custom-typed rerun.
+  * hinge-drag-anchor-1130 (live 12-01, live/psui/hinge-drag-anchor-1130): the grab point heads to the pointer's
+    direction in the rotation plane (right -> 30°, left 210°, matches if the press radius is at +45°); compare ours.
+  * asm: small drags turn ~4 deg (solve_dragged_only); asm41-ball s9; asm41-over-two-fastened low priority.
+  * vibex9 has an Xvfb :393 (pid 1626577, 8 h, ppid 1), probably an old psui leftover; left running.
 - After compaction: read logs/code with sed ranges <=60 lines, never whole replay JSON.
 
 ## STATE 11-30 16:49 (older)
@@ -213,26 +215,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   to "B6" = live's 14 rows up; scroll1/spin upward over "Body draft edges"). Binary ~/tmp/psui/noshape-r29b (10:03).
   Then: compare with docs/parity/speed-live-1130.json, fix ≥100 ms and ≥2×, tell qa (ids from roster.md) + lead.
 - A stray probe (b30-probe, my slot ticket from 09:00) may still run on vibex9 into ~/tmp/psui/b30p: ignore it.
-
-## STATE 11-30 07:55 (older)
-- QUEUED 9fe4f65b (06:12; the d25b5374 chain rebased on skasm's queued e5cc8634 after the 05:10 rebase conflict in
-  sketch_ui_tests.rs, both test sets kept; carries skasm's 9 queued commits under mine; Windows P0 in it). part-studio-ui
-  lib 857/857 on vibex9 after the rebase.
-- LANDING (07:5x, resp/land303.log) bd02a74dc0 + 1306211142: run.py `select_other_rows_as_live` (a "*"+index row = live's
-  row text there) and `select_other_as_set` on the panel's dialog.text; the 3 batch 29 Fillet takes carry remembered
-  radius; ui_script wheel timed from its last notch (`interval_ms`); Variable table follows the dialog's applied value
-  (history.last, not typed text: var29-variable-table-edit s33); gpui-base GlobalState::menu_holds_keyboard: a field
-  keeps its selection while an os_menu holds the keyboard (cfg29-sml-variable-per-row s32, err29-config-var-deleted).
-  T1s a_right_click_on_a_selected_value_keeps_its_selection, the_variable_table_follows_an_open_variable_dialog (+typed).
-- Batch 29 replay 07:3x (binary 06:39, before those fixes): 9/21 incl. 4 sel27-other, 618/765. Waiting on live
-  (REQUESTS 03:45): cfg29-asm-change-configuration (doc_tab "Assembly 1" vs ours "start config-blocks asm"; behaviours
-  says config-blocks has "Assembly 1", older takes read "start config-blocks asm") and the timed config_param pick
-  (live's dropdown still open two reads: cfg29-sml-depth-switch s41, -row-only-error s39, -suppress-breaks-fillet s24,
-  -suppress-sml s19). Replay the rest after the land.
-- RUNNING batch 30 timings: vibex9 resp/b30t.sh -> resp/b30t.log (B30T-DONE; queued in slot behind qa), scenarios
-  /root/psui-scratch/b30sc (b30-cov2, b30-step; vibex9 ~/agents/psui-keep/b30/{cov2,step}.noshape; step = Combine to a
-  single Part Studio "8bf0237f68d19914af3307ae", 148 parts as live), binary ~/tmp/psui/noshape-r29, 5 rounds, medians
-  by tools/perf/ui-audit-medians.py. Compare with docs/parity/speed-live-1130.json; fix ≥100 ms and ≥2×; tell qa.
 
 ## EARLIER
 - sketch-tool-insert-image s3: retake asked (REQUESTS "psui 11-27 15:42").
