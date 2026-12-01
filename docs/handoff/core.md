@@ -1,11 +1,12 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 14:0x UTC). LEAD ORDER: (1) land core-sw2 (A/B to vibex8 if vibex9's slot queue >= 2) -> (2) Transform by
+TOP (12-01 14:11 UTC). LEAD ORDER: (1) land core-sw2 (A/B to vibex8 if vibex9's slot queue >= 2) -> (2) Transform by
  MCs (102) -> (3) Extend up to body (31) -> (4) Sweep 2 and Fill 1 -> (5) trunk-hanger with live's answers.
- QUEUED (vibe2 queue slow; rm each worktree once on main): core-pmr 932e8831, core-ch1c 63ab22ec, core-mir ed0245e7,
-   core-etl cf17a111, core-fov 8d90833b, core-dfc 93645e08, core-rf56 903a565b, core-sso 23ac9d9c, core-fsdup cea733f9,
-   core-ocf d3d78dc7 (re-queued 13:1x, features_c conflict resolved, both tests kept). When fsdup is on main: tell qa
-   (vibex9 suite -8 features / 5 custom on dogbone) + lead. When fov on main: tell qa crash957 = live (1 part
-   173443.2105). Then rm core-fdab, core-rsab, vibex8 ~/tmp/core/fdab, vibex9 ~/tmp/core/rsab.
+ LANDED 13:48: core-pmr (c466d3de27 Sketch 7), core-ch1c (e5edd79cc4 Chamfer 1), core-mir (ad6c3ba7ec Mirror), core-etl
+   (7eb92c9b64 External thread): rm those 4 worktrees + their rb targets.
+ QUEUED (vibe2 queue slow; rm each worktree once on main): core-fov 8d90833b, core-dfc 93645e08, core-rf56 903a565b,
+   core-sso 23ac9d9c, core-fsdup cea733f9, core-ocf d3d78dc7 (re-queued 13:1x, features_c conflict resolved, both tests
+   kept). When fsdup is on main: tell qa (vibex9 suite -8 features / 5 custom on dogbone) + lead. When fov on main: tell
+   qa crash957 = live (1 part 173443.2105). Then rm core-fdab, core-rsab, vibex8 ~/tmp/core/fdab, vibex9 ~/tmp/core/rsab.
  4dba2403 (old periodic loft, core-sfa-land) FAILED 00:02 on a handoff conflict and was never re-queued: DROPPED, replaced
    by core-sw2 (a). Its stack (00f6092898 Loft 3/4, 225f729780 trunk Loft 1) cherry-picked onto core-sw2 = branch
    core-olf2 (worktree core-olf2). Then rm core-olf, core-sfa, core-sfa-land, core-thd (+ vibex8 ~/tmp/core/thd).
@@ -13,7 +14,8 @@ TOP (12-01 14:0x UTC). LEAD ORDER: (1) land core-sw2 (A/B to vibex8 if vibex9's 
    up to body + curved inward trim, 16a5cd494d Split face trimmed to the face); clippy clean. First A/B (13:3x) caught
    c2-hunting-knife 51 -> 19 and c2-rings-loft 32 -> 8 (Chamfer: blend_section's closed lofts took the new periodic
    rebuild). FIX squashed into (a): LoftOptions::periodic (conditions[11], LoftEnds.periodic), set only by the Loft
-   feature's makePeriodic. RE-TEST unit core-lperab4 (vibex9, log core-scratch/lperab4.log, full run -> ~/tmp/core/lper/
+   feature's makePeriodic. Re-test docs 14:0x: hunting-knife 51/52, rings-loft 32/32 (= baseline), loft-periodic 10/14.
+   Full run still going in unit core-lperab4 (vibex9, log core-scratch/lperab4.log, full run -> ~/tmp/core/lper/
    mC.txt). Compare: core-scratch/bin/mcmp.py core-scratch/ab/mA.txt mC.txt (mA = all-off baseline; old B = ab/mB.txt).
    If only UPs: land.sh in core-sw2 (rm .ab.sh first).
  CORE-OLF2 (vibex8 unit core-olf2ab, log core-scratch/olf2ab.log, ~/tmp/core/olf2/m.txt vs ab/mB.txt) is on the OLD sw2:
