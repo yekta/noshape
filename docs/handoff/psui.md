@@ -76,39 +76,41 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 11:57, start here)
-LANDING: 4cf33a18 (queued 11:4x; amended twice for clippy: measure.rs owners() lifetime, feature_dialog.rs blank line
-after a doc): core's 52-57 gaps, et52 focus, Hole ✓ refused, Fill Tangency, composite picks, Part mirror origin,
-relation Enter. r58 (vibex8, 11:28): et52-iso-m10, hole-inconsistent, mi54-preselect match; asm42 gear takes stop at
-live's first-drag-after-✓ lag (not ours).
-
-UNCOMMITTED in worktree psui (Mac m63/m64/m65: clippy clean, remember 4/4, asm drag 27/27, dialogs 41/42):
-- mi54-face-mirror s22: `before_plane_under` (part_studio/mod.rs, before before_face_under in the click chain): a
-  click on the open feature's own preview takes a shown plane behind it when nearer than the model before it.
-  Its test `a_click_through_the_preview_takes_the_plane_behind_unless_the_model_is_in_front` FAILS on its point only:
-  (0, 5, 3) mm gives Front plane (in front of Right from iso). Move the point (e.g. y 25 or a point not behind Front).
-- run.py select_kept rule: checks focus kind only (ours carries extra keys) -> app44 s17.
-- Face-of chips (live face-of-chips-1130): Revolve/Thicken get the hidden groupedSketches param (solid.rs); reopen
-  groups only recorded row picks when the feature records them (mod.rs whole_sketches). Test
-  `reopened_region_clicks_stay_a_chip_each_and_a_thickens_row_pick_reads_its_faces` (passed in m65's 41).
-  (Reapply script if ever lost: /root/psui-scratch/faceof/apply.py <worktree>.)
-- fr58 (core 11:5x): (1) flips also marked "button:Opposite direction" (mark_first, not when labelled so or
-  circular); (2) enum dropdowns also marked "field:<label>"; (4) apply_remembered reads a seeded Enum as Text for Text
-  params (Frame profileSketch). (3) lock-faces s4 = live lag (live activates Faces to lock 1.5 s later). Core told.
-- Revolute drag (interaction-feel row 332 updated): Revolute-only parts grab at the press ray ∩ screen-parallel plane
-  through the part's bounds centre, drag plane = view (assembly_view.rs; revolute_axis normal removed). Fits live
-  hinge-drag-anchor-1130 18/18 within 1.4° and rev-drag-1127 within 0.3° with a GLOBAL screen-nearest angle
-  (scripts /root/psui-scratch/hinge3.py, hinge4.py). Ours solves locally from the start pose: a branch jump (65,5 down
-  at 40 px) may differ. Test renamed `a_part_on_a_revolute_is_held_at_its_centres_depth_in_the_view_plane` (passed).
-Then: fix the plane test point, Mac-run dialogs (filter `sketch::ui_tests::dialogs::`), commit "psui: ..." + land.
-
-RUNNING: r59 (vibex9, task beovf532a, log resp/r59.log, R59-DONE): app44, b32/b33 region takes, feat19-revolve-
-pick-flow, de49-offset-thicken, mi54-face-mirror/-preselect. Built before the fr58/hinge edits.
-NEXT replay: fr58 takes copied to vibex9 ~/tmp/psui/b58 (scenarios + live/ + starts.json; copy in
-/root/psui-scratch/b58); run with --scenarios ~/tmp/psui/b58 as r58b.sh's U list (use one display, :395).
-Open: mf57-preselect3 edge reach, fb55-bnd heading click, rc56-cp-open-select row click, asm43-explode triad,
-de49 counter, seeds waiting for takes on main (cv50, exp44, gu57 Length, gap 2 Fillet), core items (import24).
-Interaction-feel: every scored row is = except assembly rows' Shift+click (no live data).
+## NEXT (12-01 14:00, start here)
+LANDING (queue ~19 deep, 3-4 jobs/h; the lead reports lands):
+- 4cf33a18 (queued 11:4x): core's 52-57 gaps, et52 focus, Hole refused, Fill Tangency, composite picks, relation Enter.
+- 3626010c (queued 13:5x, = 510c5b1571 + 4cf33a18): dimension click-away (below), plane fallback, fr58 gaps 1/2/4,
+  revolute drag at centre depth, Face-of chips per live fo-1130, run.py focus-kind rule. Mac m66/m68/m69 green
+  (dialogs 42/42, sketch ui_tests 797/798 before the plane fix, preview/plane 109/109, clippy clean).
+- Counter fix (commit after 510c, land.sh RUNNING at 14:00, log resp/land-cnt.log): context.rs
+  renumber_default_names counts own-named (imported/derived) bodies, so a new part after an imported "Hole block"
+  is "Part 2" (live de49 s30). features_b `imported_part_names_are_not_renumbered` extended (+ extrude -> "Part 3").
+  Mac m70: model names/split/import 60/60, model-core lib 140/140. If land-cnt.log shows FAILED, fix and re-land.
+Behaviour now on its way to main:
+- Dimension box click-away (live dim-click-away-1129, all 7 cases): `leave_dim_box` applies the typed value to the
+  sketch (apply_dimension) with the box left open, blurred, formatted; a reopened (not created) box saves the sketch
+  before in `ui.dim_restore`, and `canvas_escape` puts it back; a new box's Esc keeps the value and ends the tool.
+  Tests `a_click_away_applies_a_dimension_box_and_esc_restores_only_a_reopened_one`,
+  `dimension_box_click_away_shows_tab_formats_enter_applies`. Left: an untouched new box doesn't round its text to
+  workspace precision ("30.0148 mm" -> "30.015 mm"): set_value would mark it typed. interaction-feel row added.
+- Plane through a preview (`before_plane_under`): a plane only where the model before the feature has NO face on the
+  ray (ordinary picks: faces beat plane interiors). The first rule (plane nearer than the model) broke hover_matrix
+  `a_fillets_preview_band_picks_the_faces_it_was_built_on` (Front plane in front of the top face above the block).
+Replays: r59 (vibex9): mi54-face-mirror/-preselect, b32/b33, feat19 match; app44 s17 = live-take artefact (live's
+"Fine" pick never took: Auto through ✓ and reopen); de49 s30 = the counter (fixed above). r60: fr58 10/11 (183/184;
+lock-faces s4 = live lag), skdim18-dblclick-click-away + point-line-order match. Lead told 13:55.
+NEXT: after land-cnt queues, run r61 (resp/r61.sh, vibex9: de49-offset-thicken + mi54-face-mirror/-preselect from
+~/tmp/psui/b5254; checks the counter and the stricter plane rule). If b5254 was pruned, recopy from the live-takes
+worktree (tests/ui-parity, batches 52-54) as before.
+WAITING ON LIVE: mf57-preselect3 (live takes the fillet's tangent edge JIF at the take's click, ours the fillet
+face; ~6.8 px by our projection vs our 6.5 px EDGE_OVER_FACE_REACH, app-core viewport.rs). REQUESTS.md "psui 12-01
+13:58 ... an edge's reach across a fillet face" -> live/psui/fillet-edge-reach-1201/. Don't move the reach before
+it (1127 overlap: 7 px lit over own face; 1122 R4: 7 not).
+Ask live (not filed yet): retake skdim18-dblclick-click-away (batch 18 says the box closes with 45 applied; the
+dim-click-away-1129 capture shows it stays open) and app44-appearance's Tessellation pick.
+Open: fb55-bnd heading click, rc56-cp-open-select row click, asm43-explode triad, seeds waiting for takes on main
+(cv50, exp44, gu57 Length, gap 2 Fillet), core items (import24). Interaction-feel: all scored rows = except
+assembly Shift+click (no live data) and the untouched dim box rounding.
 
 ## STATE 11-30 16:49 (older)
 - CELL 6 committed and queued after 90807546 (hover under a reopened Extrude's preview as live: end cap lights only the
