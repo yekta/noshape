@@ -45,7 +45,10 @@ SHELLS = f"{CORPORA}/shellcorpus/cases"
 # as a lone INTERNAL vertex in a face with OCCT (187 vertices against ours 186, all else equal; the Shell 97/64 edges and
 # vertices against 95/62 from it alone, its Common as OCCT's on the same input, volume 75012.91 mm3 both): the same
 # junk as SLAB_VERTEX_OFF_PLANE.)
-SHELLS_KNOWN = set("""99b55ec93fe844a6 f815832ccf431fc5 b6d529b594ff0c2e""".split())
+# (7606a33eda4bd853 and d4d9563e5d068eb0, one geometry, lead 12-01: OCCT's union of their 50 slabs is broken, -1.2 mm3
+# in 10 faces, ours 427.48 mm3 in 188; the Common with the solid is the whole solid either way (62/42 edges and
+# vertices, 23469.04 mm3 both), only the history differs, from OCCT's broken union.)
+SHELLS_KNOWN = set("""99b55ec93fe844a6 f815832ccf431fc5 b6d529b594ff0c2e 7606a33eda4bd853 d4d9563e5d068eb0""".split())
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
 SLAB_VERTEX_OFF_PLANE = (
