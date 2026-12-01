@@ -59,6 +59,10 @@ REPLAY_EXCEPTIONS = {
     "b0c36850ebb3b255": SLAB_VERTEX_OFF_PLANE,
     "9f2625292f252147": SLAB_VERTEX_OFF_PLANE,
     "3cca316c2fd10dc9": SLAB_VERTEX_OFF_PLANE,
+    "ba29571089c4a8f5": "lead 12-01: a user doc's Shell slab fuse of a part and its mirror image across x=0; ours unifies "
+                        "the two halves' coplanar faces into one (26 faces), OCCT keeps them apart (28; its +X half "
+                        "1362.607 mm2, the mirror 1362.610, edges equal); live merges them (live/bool/"
+                        "mirror-union-tilted-plane-1201: a drafted block mirrored and unioned, one face across x=0)",
 }
 # (A case is named by its file: a recorded one by its 16-digit hash, a hand-made one (kall's k25x2) any way.)
 NAME = r"[\w.-]+"

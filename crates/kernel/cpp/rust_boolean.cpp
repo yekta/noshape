@@ -7744,20 +7744,9 @@ static bool edges_apart(const OcShape& a, const OcShape& b)
   return true;
 }
 
-// A Shell's slab Boolean (quick_boolean's; the replay's of one, set_boolean_slab) with an input of OCCT's nominal
-// tolerance, 1e-4: OCCT's (its tolerant interferences there are its own: on the Shell corpus ours kept a slab's end
-// vertex OCCT drops, unified otherwise; elsewhere such inputs come out as OCCT's, so only here).
+// A Shell's slab Boolean (quick_boolean's; the replay's of one, set_boolean_slab): ours, its one band.
 static thread_local bool t_slab = false;
 NOSHAPE_THREAD_SCOPE(t_slab);
-static bool slab_too_tolerant(const std::vector<TopoDS_Shape>& args)
-{
-  if (!t_slab && !brep_slab())
-    return false;
-  for (const TopoDS_Shape& x : args)
-    if (BRep_Tool::MaxTolerance(x, TopAbs_EDGE) >= 5e-5)
-      return true;
-  return false;
-}
 
 static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args, std::vector<const OcShape*>& srcs,
                                std::vector<std::unique_ptr<OcShape>>& own, TopoDS_Shape& out,
@@ -7788,8 +7777,6 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
                                bool or_plain)
 {
   t_full_checked = false;
-  if (slab_too_tolerant(args))
-    return decline("a Shell slab of 50 um tolerance or more");
   // A stale regeneration's Boolean stops (as OCCT's does through its progress indicator).
   const std::atomic<bool>* cancel = thread_cancel_flag();
   auto stop = [&] {
