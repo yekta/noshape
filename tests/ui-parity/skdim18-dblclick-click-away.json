@@ -1,6 +1,6 @@
 {
  "name": "skdim18-dblclick-click-away",
- "about": "a line (0,0)-(30,0) dimensioned 30: the label double-clicked, 45 typed, then a click on empty sketch space (commit or cancel?)",
+ "about": "a line (0,0)-(30,0) dimensioned 30: the label double-clicked, 45 typed, then a click on empty sketch space (commit or cancel?), then one Escape. Retaken 12-01 (psui): Normal to sketch (n) added after the plane pick and the line picked at (22,0), label at (22,-8), because batch 18's steps (iso view, the line picked at (15,0)) make no dimension in live today. Live: after the click away at (40,30) the edit box stays on screen, blurred, reading '45 mm'; the sketch shows 45 (the line 0..45), nothing is selected; one Escape removes the box and the dimension is back to 30 (the line 0..30).",
  "area": "sketch",
  "source": "live batch 18 (lead 11-29: sketch dimensions and constraints as makers use them)",
  "start": "empty",
@@ -21,6 +21,15 @@
    "do": "wait",
    "until": "ms",
    "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
   },
   {
    "do": "key",
@@ -60,7 +69,7 @@
    "do": "click",
    "on": {
     "sketch_point": [
-     15,
+     22,
      0
     ]
    }
@@ -69,7 +78,7 @@
    "do": "click",
    "on": {
     "sketch_point": [
-     15,
+     22,
      -8
     ]
    }
@@ -110,7 +119,7 @@
    "do": "dblclick",
    "on": {
     "sketch_point": [
-     15,
+     22,
      -8
     ]
    }
@@ -146,6 +155,24 @@
   {
    "do": "shot",
    "name": "away"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
   }
  ]
 }

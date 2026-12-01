@@ -1,6 +1,6 @@
 {
  "scenario": "app44-appearance",
- "recorded": "2026-11-30T23:25:57.162Z",
+ "recorded": "2026-12-01T14:23:14.875Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
  },
  "live": {
-  "document": "2a44c2118ab128b006c33095",
-  "workspace": "5d45554e610285a80f8aab47",
-  "element": "5ca055469f3883d7af28f9f4",
+  "document": "347c5fa8d2a147660347109c",
+  "workspace": "d12c17bf6e9e9ee73ee7158f",
+  "element": "251791bf1ac9c0225f89c5fd",
   "start": "doc-pin-block",
-  "startElement": "5ca055469f3883d7af28f9f4",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "251791bf1ac9c0225f89c5fd",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -146,10 +146,10 @@
     }
    },
    "ok": true,
-   "ti": 21887,
-   "tmove": 22268,
+   "ti": 26980,
+   "tmove": 27389,
    "moves": 1,
-   "tdown": 22575,
+   "tdown": 27726,
    "at": [
     112,
     691
@@ -295,8 +295,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 24621,
-   "te": 24621
+   "t": 30142,
+   "te": 30142
   },
   {
    "step": 2,
@@ -306,7 +306,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 24621,
+   "ti": 30142,
    "state": {
     "focus": {
      "kind": "none"
@@ -448,42 +448,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 27745,
-   "te": 27745,
-   "liveRead": [
-    {
-     "read": "menu2",
-     "result": {
-      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
-      "rect": [
-       122,
-       281,
-       184,
-       404
-      ],
-      "items": [
-       "Rename",
-       "Properties\u2026",
-       "Assign material\u2026",
-       "Edit appearance\u2026",
-       "Copy here\u2026",
-       "Copy Part 1",
-       "Create Drawing of Part 1\u2026",
-       "Export\u2026",
-       "Where used\u2026",
-       "Create task\u2026",
-       "Hide",
-       "Hide other parts",
-       "Hide all parts",
-       "Isolate\u2026",
-       "Make transparent\u2026",
-       "Add comment",
-       "Zoom to selection",
-       "Delete\u2026"
-      ]
-     }
-    }
-   ]
+   "t": 33432,
+   "te": 33432
   },
   {
    "step": 3,
@@ -494,10 +460,10 @@
     }
    },
    "ok": true,
-   "ti": 29665,
-   "tmove": 29729,
+   "ti": 33432,
+   "tmove": 33540,
    "moves": 2,
-   "tdown": 30772,
+   "tdown": 34698,
    "at": [
     214,
     359
@@ -690,8 +656,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 32860,
-   "te": 32860
+   "t": 37017,
+   "te": 37017
   },
   {
    "step": 4,
@@ -701,7 +667,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 32860,
+   "ti": 37017,
    "state": {
     "focus": {
      "kind": "field",
@@ -890,42 +856,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 36542,
-   "te": 36542,
-   "liveRead": [
-    {
-     "read": "panel",
-     "result": {
-      "selects": [
-       {
-        "select": [
-         "Auto",
-         "Coarse",
-         "Medium",
-         "Fine",
-         "Very fine"
-        ],
-        "value": "Auto",
-        "near": "Tessellation quality Auto Coarse Medium Fine Very fine"
-       }
-      ],
-      "panels": [
-       {
-        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
-        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
-       },
-       {
-        "cls": "panel-content-pane os-row-splitter-container",
-        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
-       },
-       {
-        "cls": "left-panel-header",
-        "text": "Features (8)"
-       }
-      ]
-     }
-    }
-   ]
+   "t": 40988,
+   "te": 40988
   },
   {
    "step": 5,
@@ -934,7 +866,7 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 38412,
+   "ti": 40988,
    "shot": "/root/live-scratch/uipshots/app44-appearance-open.png",
    "state": {
     "focus": {
@@ -1124,79 +1056,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 40435,
-   "te": 40435,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "appearance-dialog ns-dialog",
-       "text": "Appearance | Palette | Mixer | A | # | R | G | B | Custom colors | Tessellation quality | Auto | Coarse | Medium | Fine | Very fine | 1 fine part",
-       "inputs": [
-        {
-         "l": "A",
-         "t": "text",
-         "v": "1.00"
-        },
-        {
-         "l": "#",
-         "t": "text",
-         "v": "9DCFED"
-        },
-        {
-         "l": "R",
-         "t": "text",
-         "v": "157"
-        },
-        {
-         "l": "G",
-         "t": "text",
-         "v": "207"
-        },
-        {
-         "l": "B",
-         "t": "text",
-         "v": "237"
-        },
-        {
-         "l": "Tessellation quality Auto Coarse Medium Fine Very fine",
-         "t": "select-one",
-         "v": "AUTO",
-         "o": [
-          "Auto",
-          "Coarse",
-          "Medium",
-          "Fine",
-          "Very fine"
-         ]
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 43443,
+   "te": 43443
   },
   {
    "step": 6,
@@ -1207,10 +1068,10 @@
     }
    },
    "ok": true,
-   "ti": 42260,
-   "tmove": 42295,
+   "ti": 43443,
+   "tmove": 43556,
    "moves": 1,
-   "tdown": 42589,
+   "tdown": 43894,
    "at": [
     283,
     818
@@ -1403,8 +1264,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 44428,
-   "te": 44428
+   "t": 46410,
+   "te": 46410
   },
   {
    "step": 7,
@@ -1413,7 +1274,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 44428,
+   "ti": 46410,
    "pointer": {
     "at": [
      283,
@@ -1610,8 +1471,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 46276,
-   "te": 46276
+   "t": 48558,
+   "te": 48558
   },
   {
    "step": 8,
@@ -1620,8 +1481,8 @@
     "text": "FF0000"
    },
    "ok": true,
-   "ti": 46276,
-   "tdown": 46276,
+   "ti": 48558,
+   "tdown": 48559,
    "state": {
     "focus": {
      "kind": "field",
@@ -1810,8 +1671,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 48729,
-   "te": 48729
+   "t": 51289,
+   "te": 51289
   },
   {
    "step": 9,
@@ -1820,7 +1681,7 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 48729,
+   "ti": 51289,
    "pointer": {
     "at": [
      283,
@@ -1829,7 +1690,7 @@
     "hover": [],
     "element": "input#hex-input.appearance-input.name-text"
    },
-   "tdown": 48734,
+   "tdown": 51298,
    "state": {
     "focus": {
      "kind": "field",
@@ -2018,8 +1879,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 50595,
-   "te": 50595
+   "t": 53286,
+   "te": 53286
   },
   {
    "step": 10,
@@ -2029,7 +1890,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 50595,
+   "ti": 53286,
    "state": {
     "focus": {
      "kind": "field",
@@ -2218,8 +2079,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 53358,
-   "te": 53358
+   "t": 56292,
+   "te": 56292
   },
   {
    "step": 11,
@@ -2230,10 +2091,10 @@
     }
    },
    "ok": true,
-   "ti": 53358,
-   "tmove": 53418,
+   "ti": 56293,
+   "tmove": 56383,
    "moves": 1,
-   "tdown": 53725,
+   "tdown": 56827,
    "at": [
     437,
     791
@@ -2426,8 +2287,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 55613,
-   "te": 55613
+   "t": 58936,
+   "te": 58936
   },
   {
    "step": 12,
@@ -2436,7 +2297,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 55613,
+   "ti": 58936,
    "pointer": {
     "at": [
      437,
@@ -2633,8 +2494,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 57480,
-   "te": 57480
+   "t": 61052,
+   "te": 61052
   },
   {
    "step": 13,
@@ -2643,8 +2504,8 @@
     "text": "0.5"
    },
    "ok": true,
-   "ti": 57480,
-   "tdown": 57480,
+   "ti": 61052,
+   "tdown": 61052,
    "state": {
     "focus": {
      "kind": "field",
@@ -2833,8 +2694,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 59678,
-   "te": 59678
+   "t": 63441,
+   "te": 63441
   },
   {
    "step": 14,
@@ -2843,7 +2704,7 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 59678,
+   "ti": 63441,
    "pointer": {
     "at": [
      437,
@@ -2852,7 +2713,7 @@
     "hover": [],
     "element": "input#alpha-input.appearance-input.name-text"
    },
-   "tdown": 59682,
+   "tdown": 63448,
    "state": {
     "focus": {
      "kind": "field",
@@ -3041,8 +2902,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 61548,
-   "te": 61548
+   "t": 65511,
+   "te": 65511
   },
   {
    "step": 15,
@@ -3052,7 +2913,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 61548,
+   "ti": 65511,
    "state": {
     "focus": {
      "kind": "field",
@@ -3241,42 +3102,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 64322,
-   "te": 64322,
-   "liveRead": [
-    {
-     "read": "panel",
-     "result": {
-      "selects": [
-       {
-        "select": [
-         "Auto",
-         "Coarse",
-         "Medium",
-         "Fine",
-         "Very fine"
-        ],
-        "value": "Auto",
-        "near": "Tessellation quality Auto Coarse Medium Fine Very fine"
-       }
-      ],
-      "panels": [
-       {
-        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
-        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
-       },
-       {
-        "cls": "panel-content-pane os-row-splitter-container",
-        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
-       },
-       {
-        "cls": "left-panel-header",
-        "text": "Features (8)"
-       }
-      ]
-     }
-    }
-   ]
+   "t": 68458,
+   "te": 68458
   },
   {
    "step": 16,
@@ -3285,7 +3112,7 @@
     "name": "alpha"
    },
    "ok": true,
-   "ti": 66180,
+   "ti": 68458,
    "shot": "/root/live-scratch/uipshots/app44-appearance-alpha.png",
    "state": {
     "focus": {
@@ -3475,79 +3302,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 68257,
-   "te": 68257,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "appearance-dialog ns-dialog",
-       "text": "Appearance | Palette | Mixer | A | # | R | G | B | Custom colors | Tessellation quality | Auto | Coarse | Medium | Fine | Very fine | 1 fine part",
-       "inputs": [
-        {
-         "l": "A",
-         "t": "text",
-         "v": "0.5"
-        },
-        {
-         "l": "#",
-         "t": "text",
-         "v": "FF0000"
-        },
-        {
-         "l": "R",
-         "t": "text",
-         "v": "255"
-        },
-        {
-         "l": "G",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "B",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "Tessellation quality Auto Coarse Medium Fine Very fine",
-         "t": "select-one",
-         "v": "AUTO",
-         "o": [
-          "Auto",
-          "Coarse",
-          "Medium",
-          "Fine",
-          "Very fine"
-         ]
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 70873,
+   "te": 70873
   },
   {
    "step": 17,
@@ -3559,7 +3315,14 @@
     }
    },
    "ok": true,
-   "ti": 70144,
+   "ti": 70873,
+   "tmove": 71318,
+   "moves": 1,
+   "at": [
+    403,
+    899
+   ],
+   "via": "native select: option picked by its label",
    "state": {
     "focus": {
      "kind": "field",
@@ -3614,7 +3377,7 @@
       {
        "label": "Tessellation quality",
        "kind": "select",
-       "value": "Auto"
+       "value": "Fine"
       }
      ],
      "error": null,
@@ -3748,12 +3511,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 72129,
-   "te": 72129,
-   "liveSet": {
-    "label": "Tessellation quality",
-    "miss": true
-   }
+   "t": 73923,
+   "te": 73923
   },
   {
    "step": 18,
@@ -3763,7 +3522,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 72129,
+   "ti": 73923,
    "state": {
     "focus": {
      "kind": "field",
@@ -3818,7 +3577,7 @@
       {
        "label": "Tessellation quality",
        "kind": "select",
-       "value": "Auto"
+       "value": "Fine"
       }
      ],
      "error": null,
@@ -3952,42 +3711,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 74952,
-   "te": 74952,
-   "liveRead": [
-    {
-     "read": "panel",
-     "result": {
-      "selects": [
-       {
-        "select": [
-         "Auto",
-         "Coarse",
-         "Medium",
-         "Fine",
-         "Very fine"
-        ],
-        "value": "Auto",
-        "near": "Tessellation quality Auto Coarse Medium Fine Very fine"
-       }
-      ],
-      "panels": [
-       {
-        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
-        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
-       },
-       {
-        "cls": "panel-content-pane os-row-splitter-container",
-        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
-       },
-       {
-        "cls": "left-panel-header",
-        "text": "Features (8)"
-       }
-      ]
-     }
-    }
-   ]
+   "t": 76881,
+   "te": 76881
   },
   {
    "step": 19,
@@ -3996,7 +3721,7 @@
     "name": "tess"
    },
    "ok": true,
-   "ti": 77003,
+   "ti": 76881,
    "shot": "/root/live-scratch/uipshots/app44-appearance-tess.png",
    "state": {
     "focus": {
@@ -4052,7 +3777,7 @@
       {
        "label": "Tessellation quality",
        "kind": "select",
-       "value": "Auto"
+       "value": "Fine"
       }
      ],
      "error": null,
@@ -4186,79 +3911,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 79395,
-   "te": 79395,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "appearance-dialog ns-dialog",
-       "text": "Appearance | Palette | Mixer | A | # | R | G | B | Custom colors | Tessellation quality | Auto | Coarse | Medium | Fine | Very fine | 1 fine part",
-       "inputs": [
-        {
-         "l": "A",
-         "t": "text",
-         "v": "0.5"
-        },
-        {
-         "l": "#",
-         "t": "text",
-         "v": "FF0000"
-        },
-        {
-         "l": "R",
-         "t": "text",
-         "v": "255"
-        },
-        {
-         "l": "G",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "B",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "Tessellation quality Auto Coarse Medium Fine Very fine",
-         "t": "select-one",
-         "v": "AUTO",
-         "o": [
-          "Auto",
-          "Coarse",
-          "Medium",
-          "Fine",
-          "Very fine"
-         ]
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 79537,
+   "te": 79537
   },
   {
    "step": 20,
@@ -4269,10 +3923,10 @@
     }
    },
    "ok": true,
-   "ti": 82267,
-   "tmove": 82370,
+   "ti": 79537,
+   "tmove": 79692,
    "moves": 1,
-   "tdown": 82662,
+   "tdown": 80218,
    "at": [
     419,
     574
@@ -4339,7 +3993,7 @@
      "undo": true,
      "redo": false
     },
-    "message": "uip-blend-block.step has been imported. Open document \u00d7 Close",
+    "message": null,
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -4394,8 +4048,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 84626,
-   "te": 84626
+   "t": 82612,
+   "te": 82612
   },
   {
    "step": 21,
@@ -4405,7 +4059,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 84626,
+   "ti": 82612,
    "state": {
     "focus": {
      "kind": "none"
@@ -4523,60 +4177,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 89495,
-   "te": 89495,
-   "liveRead": [
-    {
-     "read": "partsapi",
-     "result": {
-      "parts": [
-       {
-        "name": "Part 1",
-        "el": "5ca055469f3883d7af28f9f4",
-        "appearance": {
-         "color": {
-          "red": 255,
-          "green": 0,
-          "blue": 0
-         },
-         "isGenerated": false,
-         "opacity": 127
-        }
-       },
-       {
-        "name": "Part 2",
-        "el": "5ca055469f3883d7af28f9f4",
-        "appearance": {
-         "color": {
-          "red": 165,
-          "green": 165,
-          "blue": 165
-         },
-         "isGenerated": true,
-         "opacity": 255
-        }
-       }
-      ],
-      "tabs": [
-       {
-        "name": "Part Studio 1",
-        "type": "PARTSTUDIO",
-        "dataType": "onshape/partstudio"
-       },
-       {
-        "name": "Assembly 1",
-        "type": "ASSEMBLY",
-        "dataType": "onshape/assembly"
-       },
-       {
-        "name": "BOM : Assembly 1",
-        "type": "BILLOFMATERIALS",
-        "dataType": "onshape/billofmaterials"
-       }
-      ]
-     }
-    }
-   ]
+   "t": 87490,
+   "te": 87490
   },
   {
    "step": 22,
@@ -4585,7 +4187,7 @@
     "name": "done"
    },
    "ok": true,
-   "ti": 91769,
+   "ti": 87491,
    "shot": "/root/live-scratch/uipshots/app44-appearance-done.png",
    "state": {
     "focus": {
@@ -4704,35 +4306,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 93835,
-   "te": 93835,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 89633,
+   "te": 89633
   },
   {
    "step": 23,
@@ -4743,10 +4318,10 @@
     }
    },
    "ok": true,
-   "ti": 95718,
-   "tmove": 96072,
+   "ti": 89633,
+   "tmove": 89993,
    "moves": 1,
-   "tdown": 96361,
+   "tdown": 90296,
    "at": [
     112,
     691
@@ -4892,8 +4467,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 98352,
-   "te": 98352
+   "t": 92368,
+   "te": 92368
   },
   {
    "step": 24,
@@ -4903,7 +4478,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 98352,
+   "ti": 92368,
    "state": {
     "focus": {
      "kind": "none"
@@ -5045,8 +4620,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 101396,
-   "te": 101396
+   "t": 95649,
+   "te": 95649
   },
   {
    "step": 25,
@@ -5057,10 +4632,10 @@
     }
    },
    "ok": true,
-   "ti": 101396,
-   "tmove": 101453,
+   "ti": 95649,
+   "tmove": 95721,
    "moves": 2,
-   "tdown": 102499,
+   "tdown": 96794,
    "at": [
     214,
     359
@@ -5119,7 +4694,7 @@
       {
        "label": "Tessellation quality",
        "kind": "select",
-       "value": "Auto"
+       "value": "Fine"
       }
      ],
      "error": null,
@@ -5253,8 +4828,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 104540,
-   "te": 104540
+   "t": 99145,
+   "te": 99145
   },
   {
    "step": 26,
@@ -5264,7 +4839,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 104540,
+   "ti": 99145,
    "state": {
     "focus": {
      "kind": "field",
@@ -5319,7 +4894,7 @@
       {
        "label": "Tessellation quality",
        "kind": "select",
-       "value": "Auto"
+       "value": "Fine"
       }
      ],
      "error": null,
@@ -5453,42 +5028,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 108209,
-   "te": 108209,
-   "liveRead": [
-    {
-     "read": "panel",
-     "result": {
-      "selects": [
-       {
-        "select": [
-         "Auto",
-         "Coarse",
-         "Medium",
-         "Fine",
-         "Very fine"
-        ],
-        "value": "Auto",
-        "near": "Tessellation quality Auto Coarse Medium Fine Very fine"
-       }
-      ],
-      "panels": [
-       {
-        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
-        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
-       },
-       {
-        "cls": "panel-content-pane os-row-splitter-container",
-        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
-       },
-       {
-        "cls": "left-panel-header",
-        "text": "Features (8)"
-       }
-      ]
-     }
-    }
-   ]
+   "t": 102952,
+   "te": 102952
   },
   {
    "step": 27,
@@ -5497,7 +5038,7 @@
     "name": "reopened"
    },
    "ok": true,
-   "ti": 110051,
+   "ti": 102952,
    "shot": "/root/live-scratch/uipshots/app44-appearance-reopened.png",
    "state": {
     "focus": {
@@ -5553,7 +5094,7 @@
       {
        "label": "Tessellation quality",
        "kind": "select",
-       "value": "Auto"
+       "value": "Fine"
       }
      ],
      "error": null,
@@ -5687,79 +5228,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 112109,
-   "te": 112109,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "appearance-dialog ns-dialog",
-       "text": "Appearance | Palette | Mixer | A | # | R | G | B | Custom colors | Tessellation quality | Auto | Coarse | Medium | Fine | Very fine | 1 fine part",
-       "inputs": [
-        {
-         "l": "A",
-         "t": "text",
-         "v": "0.50"
-        },
-        {
-         "l": "#",
-         "t": "text",
-         "v": "FF0000"
-        },
-        {
-         "l": "R",
-         "t": "text",
-         "v": "255"
-        },
-        {
-         "l": "G",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "B",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "Tessellation quality Auto Coarse Medium Fine Very fine",
-         "t": "select-one",
-         "v": "AUTO",
-         "o": [
-          "Auto",
-          "Coarse",
-          "Medium",
-          "Fine",
-          "Very fine"
-         ]
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 105051,
+   "te": 105051
   },
   {
    "step": 28,
@@ -5768,7 +5238,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 113951,
+   "ti": 105051,
    "pointer": {
     "at": [
      214,
@@ -5777,7 +5247,7 @@
     "hover": [],
     "element": "span.os-list-item-name"
    },
-   "tdown": 113955,
+   "tdown": 105057,
    "state": {
     "focus": {
      "kind": "none"
@@ -5895,8 +5365,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 117369,
-   "te": 117369
+   "t": 108695,
+   "te": 108695
   },
   {
    "step": 29,
@@ -5906,7 +5376,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 117369,
+   "ti": 108695,
    "state": {
     "focus": {
      "kind": "none"
@@ -6024,9 +5494,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 120167,
-   "te": 120167
+   "t": 111591,
+   "te": 111591
   }
  ],
- "t0_epoch_ms": 1796081135440
+ "t0_epoch_ms": 1796134968097
 }
