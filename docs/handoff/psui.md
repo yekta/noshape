@@ -76,39 +76,43 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 16:26, start here)
-LANDING (the lead reports lands):
-- 3626010c (= 510c5b1571: dim click-away, plane-through-preview rule, fr58 gaps, revolute drag depth, Face-of chips)
-  and 2d81af7a (part counter: own-named imported/derived parts hold their Part N place, live de49 s30) QUEUED.
-  r61 (vibex8, 15:34): de49-offset-thicken 40/40, mi54-face-mirror + mi54-preselect 44/44 (all match).
-- dea985d54b LOCAL, NOT LANDED (land once the 10-part replay shows no regressions; lead OK 15:4x): ui-parity
-  click rule (DECISIONS 12-01 SKETCH-CLICK-ONE-PIXEL + cde5149a7d): replays click floor(exact) = floor(take's
-  `atExact` (recorded from 12-01 14:58)) else floor(our projection); sketch_point targets in takes from 11-26 14:05
-  keep round(px) at `at` (recorder 11-26.1). run.py live_clicks -> (at, exact, rounded); env NOSHAPE_UI_LIVE_AT,
-  NOSHAPE_UI_LIVE_EXACT, NOSHAPE_UI_SKETCH_POINTS_ROUND; app ui_script.rs `whole` (live_exact, sketch_points_round,
-  live_click). tools/ui-parity/test_compare.py passes. (Old NOSHAPE_UI_CLICKS_ROUND gone from the new code.)
-10-PART REPLAY (the 1159 takes since 11-26 14:05 with projected non-sketch clicks: /root/psui-scratch/resp/affected.txt,
-  also ~/tmp/psui/affected.txt on vibex8/vibex9). Script resp/r63.sh: `NOSHAPE_RB_HOST=<h> tools/tiers/rb.sh bash -c
-  "$(cat /root/psui-scratch/resp/r63.sh)" r63 10 <part>` > resp/r63-<part>.log (ONE part per background run: 2 h cap;
-  ~40 min each; out ~/tmp/psui/r63-<part>/score.log on the host). Even parts on vibex9, odd on vibex8.
-  - part 0 DONE (vibex9 16:20): 75/116, 2746/3258; 40 differ + sketch-hover-face not run (list resp/nm-0.txt).
-  - part 1 RUNNING vibex8 (task bzyjow12w, resp/r63-1.log); part 2 RUNNING vibex9 (task bh5241b05, resp/r63-2.log).
-  - A/B of part 0's non-matching on the OLD rule RUNNING vibex9 (task boceicnyb, ssh `bash ~/tmp/psui/ab.sh
-    ~/tmp/psui/nm-0.txt ~/tmp/psui/ab-0`, log resp/ab-0.log, AB-DONE): old binary ~/tmp/psui/noshape-old (r61's
-    build, on vibex8 + vibex9) with NOSHAPE_UI_CLICKS_ROUND=1 = the old rule. Regression = matched old, not new.
-  - Then parts 3-9 (one per host at a time), each followed by its A/B (nm-<p>.txt from `grep -E ": (step|recorded|
-    no live|error|FAIL)" r63-<p>.log | sed 's/:.*//' | sort -u`, scp to the host). Fix regressions, then land dea985d54b.
-  Part 0 diffs look pre-existing (asm transforms, titleState, focus kinds; fb55-bnd-block-edges s16 fields[0].kind =
-  likely the "fb55 heading click"; app44 s17 = old take, live retake 86336590aa not on main yet).
-mf57 SOLVED (no reach change): live fillet-edge-reach-1201 + follow-up: every hover fits "pointer pixel centre within
-  ~6.7 px of the edge's projected line"; the take clicked floor(1121.22, 499.72) = (1121, 499) = JIF; our runner
-  clicked `at` (1121, 500) = face. dea985d54b fixes it. Ours (drawn-pixel centres, 6.5) misses 2 of 24 live hover
-  points by ~0.3 px (JIB at 6.32 px-centre / 6.77 analytic): an analytic line fit would match all; low priority.
-Live retakes committed 86336590aa (lands with batches 57-61): skdim18-dblclick-click-away (needs Normal to sketch +
-  the line at (22,0); box blurred with 45, one Esc -> 30) and app44-appearance (Fine lands). Replay both once on main.
+## NEXT (12-01 19:12, start here)
+BRANCH agent/psui (rebased on main 19:10; 3626010c + 2d81af7a LANDED as ecb5b43a4a / 0a05326fe7), 2 local commits:
+- d7d0599776 (was dea985d54b) NOT LANDED: ui-parity click rule (DECISIONS 12-01 SKETCH-CLICK-ONE-PIXEL + cde5149a7d):
+  floor(take's `atExact`) else floor(our projection); sketch_point targets in takes from 11-26 14:05 keep round(px)
+  at `at`. run.py live_clicks -> (at, exact, rounded); env NOSHAPE_UI_LIVE_AT / _LIVE_EXACT / _SKETCH_POINTS_ROUND;
+  ui_script.rs `whole`. Land once the 10-part replay shows no regressions (lead OK).
+- 92a4c003f8 NOT LANDED (Mac crate tests pass: ui_tests::audit:: 17, feature_dialog 9, loft 3, boundary 1, new
+  a_collapsed_array_heading_click_opens_its_first_entry): live array-heading-click-1201 / ahc68-* (on main):
+  COLLAPSE_ARRAY_ITEMS arrays: heading click 1 opens entry 0 (array active), click 2 makes the open entry's field
+  active; an entry title click opens it (array active); a pick with the ARRAY active goes to the array (full: drops
+  the first entry, shift_items moves open/closed marks); × keeps the array active; ui_state reads an opened array as
+  query [titles + open entry chips] + the open entries' fields. Mac warnings action_context/open_menu_context are
+  vendor/gpui-component (not ours). Land with d7d0599776 after the replay (or alone if the replay drags).
+10-PART REPLAY (1159 takes, resp/affected.txt = ~/tmp/psui/affected.txt on vibex8/9). LEAD 17:40: vibex8 QUIET
+  (qa speed timing P0) -> everything on vibex9 until qa reports. qa's run holds vibex9's slot since 17:12.
+  - parts 0/1/2 DONE: 75/73/80 of 116. A/B on the OLD rule (ab.sh, ~/tmp/psui/noshape-old, NOSHAPE_UI_CLICKS_ROUND=1):
+    part 0 and 1 NO regressions (asm26-hinge-limits-edit 31->44/48, feat20-moveface-arrow-drag 12->20/27 improve).
+  - part 2 A/B QUEUED vibex9 (task bqujubj5j, ssh ab.sh nm-2 -> ~/tmp/psui/ab-2, log resp/ab-2.log, AB-DONE).
+  - part 4 QUEUED vibex9 (task bzs5ww0n9, resp/r63-4.log, built 17:23 = before 92a4c003f8).
+  - CHAINED (task blopixtdl): when r63-4.log has R63-DONE, `rb.sh ... r64.sh r64 10 x 3` on vibex9 -> resp/r64.log:
+    part x = ~/tmp/psui/extra.txt (31: rc56-rf-offset-past/two-faces/top-s1 for core, ahc68-*, fb55-bnd-*, loft-*,
+    skdim18-dblclick-click-away, app44-appearance; out ~/tmp/psui/r63-x), then part 3 (out r63-3). Built on main +
+    both commits. 2 h cap includes the wait: if killed, rerun the rb.sh line alone.
+  - Then: A/B of parts 4 and 3 (nm-<p>.txt = `grep -E ": (step|recorded|no live|error|FAIL)" r63-<p>.log |
+    sed 's/:.*//' | sort -u`, scp to vibex9, `ssh vibex9 'bash ~/tmp/psui/ab.sh ~/tmp/psui/nm-<p>.txt
+    ~/tmp/psui/ab-<p>'`), then parts 5-9 on vibex9 one at a time (vibex8 only when the lead frees it).
+    Compare per take: `(x/y states)` new vs old (part 0/1 method); regression = fewer states / matched old only.
+    Parts built after 92a4c003f8 also carry the array change: check collapsed-array takes against both.
+CORE rc56 (core 4228e11f, via agent_status first): 8d3381f523 (main 15:13) fixes rc56-rf-offset-past/two-faces/
+  top-s1; send core ONLY the ones still differing in part x of r64. (Our picks matched live; no doc dump needed.)
+fb55-bnd-block-edges / line-condition: the heading click, fixed by 92a4c003f8; check in part x.
+rc56-cp-open-select (lead's "row click"): affected index 705 -> part 5; read its diff there.
 Dimension box left: an untouched new box doesn't round its text to workspace precision ("30.0148 mm" -> "30.015 mm").
-Open: fb55-bnd heading click, rc56-cp-open-select row click (both in the 10-part replay: read their diffs there),
-  asm43-explode triad, seeds waiting for takes on main (cv50, exp44, gu57 Length, gap 2 Fillet), core items (import24).
+mf57 SOLVED by the click rule (Chrome truncation; an analytic edge-distance fit would match 2 more hover points, low).
+Open: asm43-explode triad, seeds waiting for takes (cv50, exp44, gu57 Length, gap 2 Fillet), core items (import24).
+Live on main 12-01: batches 57-68, retakes 86336590aa, ahc68; batch 69 (Cut list) queued 08001a1d; all since
+  14:58/15:02 record atExact.
 
 ## STATE 11-30 16:49 (older)
 - CELL 6 committed and queued after 90807546 (hover under a reopened Extrude's preview as live: end cap lights only the
