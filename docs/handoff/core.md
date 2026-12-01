@@ -1,5 +1,27 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 22:41 UTC). LEAD ORDER after compaction: the core-ch3 suite pair, then land core-ch3; then trunk-hanger #62.
+TOP (12-01 23:3x UTC). LEAD ORDER: land core-tag when green, core-ch3 when its pair is SAME-PER-DOC; then trunk-hanger #62.
+ core-tag (worktree /root/projects/noshape-wt/core-tag, UNCOMMITTED, on origin/main 040feac7a8): qa 22:4x rows (TICKETS
+   b9ed937e71). TEST RUN: unit core-tagt2, log /root/core-scratch/tagt2.log (vibex9; ps_audit a_tags*/a_mesh_only, custom
+   approximate_spline, model features_b::, T2 sheetmetal_frames::frame_trim_groups_and_face --ignored). Green -> commit
+   "core: ..." + touch -c + land.sh. Changes: (1) TAG-PROFILE-FACE: behaviors.rs sketch_for_field (a region/line under a
+   whole-sketch field -> Reference::Sketch; pick, field_takes, hover); (2) CONSTRAINED-SURFACE-MESH-FACE: QueryFilter::MESH_ONLY
+   (1<<20) on constrainedSurface meshes, behaviors.rs mesh_fits in face_fits + part_for_field; (3) EDIT-CURVE-APPROXIMATE:
+   custom evaluate.rs least_squares_bspline(.., ends) keeps end tangent directions (solve_dense), fit used with derivatives
+   (6 cp not 202); (4) PROJECTED-CURVE-TO-FACE-MISS: direction checked before targets; (5) TRIM-CURVE-EXTEND-ERRORS:
+   Extend UP_TO_ENTITY no extendTo -> [extendTo] "Select a boundary to extend to."; no help point -> [wires, helpPoint]
+   "Select help point to choose end of curve to extend from."; (6) TRIM-CURVE-ERRORS: trim without help point keeps the
+   chain END side (live 59.0504; flip -> start); (7) FRAME-TRIM-RESULTS: groups not touching / face trim cutting nothing ->
+   info "Failed to trim some segments." (push_trim_failed); (8) ROUTING lengths: derivatives x box diagonal, end-only ->
+   fit_spline_edge (live 93.916 / 95.005). Tests added: features_b a_curve_to_face_projection_asks_for_its_direction_before_its_targets,
+   a_curve_extension_asks_for_its_boundary_then_its_help_point, a_routing_curves_end_derivative_scales_with_the_points_span,
+   a_curve_trimmed_without_a_help_point_keeps_its_end_side; custom approximate_spline_keeps_end_tangents_within_the_maximum;
+   ps_audit a_tags_sketch_profile_takes_the_sketch_of_a_clicked_region_or_line, a_mesh_only_field_leaves_a_blocks_face_out;
+   sheetmetal_frames T2 extended (no-cut info). Not core / not targets (say in report to qa): rc68 Process works via CLI
+   (5 points OK) -> the app click/replay is psui's; en60-part-body live refusal (solid as Enclose boundary) not a target;
+   ft63-face-flip live CANNOT_RESOLVE not a target; message toasts (No projections / Failed to trim) psui; EDGE-LENGTH-
+   CURVES-FILLET: REQUESTS curves-fillet-sketch3-spline-1201 (22:53) (ours centripetal natural = 71.8076).
+ core-ch3 PAIR: unit core-ch3pair still running (base 135+ docs done 23:2x on vibex8 ~/tmp/core/g/run-ch3base.log, then
+   run-ch3new.log). Compare per-doc "features match" + speed; same -> land core-ch3 (see below), rm core-ch3b + target.
  core-bnd QUEUED 22:4x as 57ec04dc (commit 970f841694): Boundary surface as live (psui/qa fb55-bnd-block-edges s18,
    fb55-bnd-uv s10, ahc68-bnd-u s22): profile_conditions() (bsurf.fs createProfileConditions): Match tangent/curvature
    with no faces and no sheet free edge (laminar_face) -> err_at [u/vProfilesArray]; direction rows without a direction
