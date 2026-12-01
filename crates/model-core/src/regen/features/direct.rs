@@ -159,6 +159,12 @@ pub fn delete_face(ev: &mut EvalCtx) -> FResult<()> {
                 ev.replace_body(bi, res.shape, names);
             }
             "CAP" | "VOID" => {
+                if heal == "CAP" {
+                    set = cap_groups(&body.shape, &set)?;
+                    if set.is_empty() {
+                        continue;
+                    }
+                }
                 let keep: Vec<usize> = (0..all.len()).filter(|f| !set.contains(f)).collect();
                 let mut inputs: Vec<Shape> = keep.iter().map(|f| all[*f].clone()).collect();
                 let mut arg_names: Vec<ShapeNames> = keep.iter().map(|f| ShapeNames { faces: vec![body.faces[*f].clone()], ..Default::default() }).collect();
@@ -198,6 +204,57 @@ pub fn delete_face(ev: &mut EvalCtx) -> FResult<()> {
         }
     }
     Ok(())
+}
+
+/// The faces Cap deletes (live core delete-face-cap-1201): a face deleted alone comes back as it was (a block's top or
+/// side, a hole's wall), and faces deleted together are capped by one plane, so their boundary loops must lie in one
+/// (a boss's side and top, a blind hole's wall and floor); the top with a through hole's wall fails.
+fn cap_groups(shape: &Shape, set: &BTreeSet<usize>) -> FResult<BTreeSet<usize>> {
+    let ef = shape.edge_faces()?;
+    let mut root: BTreeMap<usize, usize> = set.iter().map(|&f| (f, f)).collect();
+    fn find(root: &mut BTreeMap<usize, usize>, f: usize) -> usize {
+        let up = root[&f];
+        if up == f {
+            return f;
+        }
+        let top = find(root, up);
+        root.insert(f, top);
+        top
+    }
+    for fs in &ef {
+        let picked: Vec<usize> = fs.iter().map(|&f| f as usize).filter(|f| set.contains(f)).collect();
+        for w in picked.windows(2) {
+            let (a, b) = (find(&mut root, w[0]), find(&mut root, w[1]));
+            root.insert(a, b);
+        }
+    }
+    let mut groups: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+    for &f in set {
+        let r = find(&mut root, f);
+        groups.entry(r).or_default().insert(f);
+    }
+    let mut out = BTreeSet::new();
+    for group in groups.into_values().filter(|g| g.len() > 1) {
+        let boundary: Vec<Shape> = ef
+            .iter()
+            .enumerate()
+            .filter(|(_, fs)| fs.iter().any(|f| group.contains(&(*f as usize))) && fs.iter().any(|f| !group.contains(&(*f as usize))))
+            .filter_map(|(ei, _)| shape.sub_shape(ShapeType::Edge, ei).ok())
+            .collect();
+        let wires = k::edges_to_wires(&Shape::compound(&boundary), 1e-6).map_err(failed)?;
+        let mut planes = Vec::new();
+        for w in &wires {
+            let face = k::make_face_from_wire(w, false).map_err(failed)?;
+            let Some(pl) = face.face_plane()? else { return err(DELETE_FAILED) };
+            planes.push(pl);
+        }
+        let one = planes.first().is_some_and(|p| planes.iter().all(|q| q.unit_normal().dot(p.unit_normal()).abs() > 1.0 - 1e-9 && p.signed_distance(q.origin).abs() < 1e-7));
+        if !one {
+            return err(DELETE_FAILED);
+        }
+        out.extend(group);
+    }
+    Ok(out)
 }
 
 /// Faces closing boundary loops: coplanar nested loops become one face with

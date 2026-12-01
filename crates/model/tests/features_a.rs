@@ -2318,6 +2318,53 @@ fn delete_face_heal_cap_void() {
     assert_eq!(res.context.bodies[0].kind, noshape_model::display::BodyKind::Surface);
 }
 
+/// Live core delete-face-cap-1201: Cap gives a face deleted alone back as it was (a hole's wall, the top), caps a blind
+/// hole's wall and floor together by a plane (the hole filled), and fails on the top with a through hole's wall.
+#[test]
+fn delete_face_cap_keeps_a_lone_face_and_caps_a_group_by_one_plane() {
+    let block = 0.1 * 0.02 * 0.01;
+    let pocket = PI * 0.003f64.powi(2) * 0.005;
+    let cases = [
+        (false, "wall", Some(block - pocket)),
+        (false, "wall and floor", Some(block)),
+        (false, "top", Some(block - pocket)),
+        (true, "wall", Some(block - 2.0 * pocket)),
+        (true, "wall and top", None),
+        (true, "top", Some(block - 2.0 * pocket)),
+    ];
+    for (through, what, want) in cases {
+        let mut t = T::new();
+        let (_, x, cut) = pocket_setup(&mut t);
+        if through {
+            t.set(cut, "depth", e("10 mm"));
+        }
+        let b = t.ok().context.bodies[0].clone();
+        let faces = b.shape.faces();
+        let up = |i: usize| matches!(faces[i].face_plane(), Ok(Some(pl)) if pl.unit_normal().dot(DVec3::Z).abs() > 0.999);
+        let pick = |keep: &dyn Fn(usize) -> bool| -> Vec<Reference> { b.faces.iter().enumerate().filter(|(i, _)| keep(*i)).map(|(_, n)| Reference::Face((**n).clone())).collect() };
+        let wall = pick(&|i| b.faces[i].creator() == Some(cut) && !up(i));
+        let floor = pick(&|i| b.faces[i].creator() == Some(cut) && up(i));
+        let top = pick(&|i| b.faces[i].creator() == Some(x) && up(i) && faces[i].centroid().is_ok_and(|c| c.z > 0.009));
+        assert_eq!((wall.len(), floor.len(), top.len()), (1, usize::from(!through), 1), "{through} {what}");
+        let del = match what {
+            "wall and floor" => [wall, floor].concat(),
+            "wall and top" => [wall, top].concat(),
+            "top" => top,
+            _ => wall,
+        };
+        let d = t.add("deleteFace", &[("deleteFaces", q(del)), ("healType", en("CAP"))]);
+        let r = t.regen();
+        let st = r.display.features.iter().find(|s| s.id == d).unwrap();
+        match want {
+            Some(v) => {
+                assert_eq!(st.status, FeatureStatus::Ok, "{through} {what}: {:?}", st.message);
+                assert!(near(total_volume(&r.context), v, 1e-6), "{through} {what}: {}", total_volume(&r.context));
+            }
+            None => assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Could not delete selected faces.")), "{through} {what}"),
+        }
+    }
+}
+
 /// qa BODY-NAME-BY-TYPE (live request 1547): Delete face › Leave open turns
 /// "Part 1" into "Surface 1" (the same body), and the next new solid is
 /// "Part 1" again.
