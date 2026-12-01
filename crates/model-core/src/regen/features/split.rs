@@ -242,8 +242,13 @@ fn project_onto(curve: &Shape, face: &Shape, dir: Option<DVec3>) -> FResult<Vec<
         let pts: Vec<DVec3> = curve.vertices().iter().filter_map(|v| v.vertex_point().ok()).chain(edge_mid(curve)).collect();
         let h: Vec<f64> = pts.iter().map(|p| pl.signed_distance(*p)).collect();
         if d.dot(n).abs() > 1e-9 && h.iter().all(|x| (x - h[0]).abs() < 1e-9) {
+            // Only the part over the face (c2-cov2-transform-curvepattern-split-moveface-draft-loft's Split face normal
+            // to target on face: a line across both halves of a split top face splits only the picked half).
             let moved = curve.translated(-d * (h[0] / d.dot(n)))?;
-            return Ok(moved.edges());
+            return Ok(match k::common(&moved, face) {
+                Ok(r) if !r.shape.edges().is_empty() => r.shape.edges(),
+                _ => moved.edges(),
+            });
         }
     }
     let proj = k::project_curves(curve, face, dir).map_err(kerr("Tool entity cannot split the selected part/face."))?;

@@ -1890,6 +1890,37 @@ fn split_face_curve_over_one_of_the_faces() {
     assert_eq!(res.context.bodies[0].shape.faces().len(), 7);
 }
 
+/// Normal to target splits only the picked face, not the coplanar ones the line runs on over (live
+/// c2-cov2-transform-curvepattern-split-moveface-draft-loft's Split face normal to target on face: a top face split in
+/// two halves, a line across both splits the picked half: 8 faces, 18 edges, 12 vertices).
+#[test]
+fn split_face_normal_to_target_splits_only_the_picked_face() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.04, 0.02, "20 mm");
+    let res = t.ok();
+    let top = face_with_normal(&res.context.bodies[0], DVec3::Z);
+    let line = |t: &mut T, a: DVec2, b: DVec2| {
+        let mut sk = noshape_sketch::Sketch::new();
+        let l = sk.add_line(a, b).0;
+        let s = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+        Reference::SketchEntity { sketch: s, entity: l }
+    };
+    let across = line(&mut t, DVec2::new(-0.005, 0.01), DVec2::new(0.045, 0.01));
+    let split = |t: &mut T, face: Reference, tool: Reference| {
+        t.add("splitPart", &[("splitType", en("FACE")), ("faceTargets", q(vec![face])), ("faceTools", q(vec![tool])), ("projectionType", en("NORMAL_TO_TARGET"))]);
+    };
+    split(&mut t, top, across);
+    let res = t.ok();
+    let body = &res.context.bodies[0];
+    let half = body.shape.faces().iter().position(|f| f.centroid().is_ok_and(|c| near(c.z, 0.02, 1e-9) && c.y > 0.01)).unwrap();
+    let half = Reference::Face((*body.faces[half]).clone());
+    let down = line(&mut t, DVec2::new(0.02, -0.005), DVec2::new(0.02, 0.025));
+    split(&mut t, half, down);
+    let res = t.ok();
+    let shape = &res.context.bodies[0].shape;
+    assert_eq!((shape.faces().len(), shape.edges().len(), shape.vertices().len()), (8, 18, 12));
+}
+
 // ------------------------------------------------------------------ patterns
 
 fn x_axis_dir() -> Reference {
