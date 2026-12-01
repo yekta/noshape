@@ -1,5 +1,18 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 22:10 UTC). LEAD ORDER after compaction: the core-ch3 suite pair, then land core-ch3; then the queue.
+TOP (12-01 22:41 UTC). LEAD ORDER after compaction: the core-ch3 suite pair, then land core-ch3; then trunk-hanger #62.
+ core-bnd QUEUED 22:4x as 57ec04dc (commit 970f841694): Boundary surface as live (psui/qa fb55-bnd-block-edges s18,
+   fb55-bnd-uv s10, ahc68-bnd-u s22): profile_conditions() (bsurf.fs createProfileConditions): Match tangent/curvature
+   with no faces and no sheet free edge (laminar_face) -> err_at [u/vProfilesArray]; direction rows without a direction
+   likewise; a row of edges that don't chain -> BSURF_OPEN_CHAIN at [array, entities]; 2U apart + 1V across their ends
+   -> Coons with a straight 4th side (across_ends). Also qa FILLET-VARIABLE-AND-CONIC fv51-conic-rho-bounds: rho 0 (in
+   FILLET_RHO_BOUNDS) section = the chord (blend_section.rs, both Conic arms). T1s features_b
+   boundary_on_block_edges_as_live, features_c a_conic_fillet_at_rho_0_is_the_chord; boundary 21, fillet 38, chamfer
+   30, model-core lib 140 green. When on main: rm worktree core-bnd + vibex9 ~/agents/core-bnd target. Texts guessed
+   ("Select faces to match for the start profile."): REQUESTS bsurf-condition-texts-1201 (22:22) asks live for them and
+   for 2U+1V's area/face type; fix the texts when answered. UI part (psui): the "[None] 2 selections" chip, field kinds.
+ qa 22:2x rows (TICKETS 6f02d927d2): EDIT-CURVE-APPROXIMATE-COUNT, TRIM-CURVE-ERRORS, ENCLOSE-ERRORS-AND-EDIT (en60
+   Part 1 picked: live error, ours ok) still open. Told qa the Move boundary 3 text change ("outward" dropped,
+   ab60af0ef8) is intended -> compat/accepted.
  LANDING: core-wl QUEUED 21:4x as 4dcfc78b ("a loft's added vertices split a spline edge at even parameter steps";
    surf-workshop-loft 12 -> 13/18; base A/B on 7 docs: every first difference the same, pipe #9 600.162 both). When on
    main: rm vibex9 ~/agents/core-wl target + worktree core-wl. LANDED: fp1 as da7d76cd27 (core-fp1, core-olf2,
@@ -19,7 +32,7 @@ TOP (12-01 22:10 UTC). LEAD ORDER after compaction: the core-ch3 suite pair, the
    /root/core-scratch/chamfer3-probe2.patch. SUITE PAIR RUNNING (unit core-ch3pair, /root/core-scratch/ch3pair.log;
    vibex8 ~/tmp/core/g/run-ch3base.log (worktree core-ch3b at 9db74ef898) and run-ch3new.log): if SAME-PER-DOC (and
    no speed loss), touch -c + land.sh from core-ch3; then rm core-ch3b + its vibex8 target.
-   PAIR STATE 22:10: base (core-ch3b) release ops build still compiling on vibex8; no score lines yet. The pair script
+   PAIR STATE 22:41: base still waiting for vibex8's slot (a bool gate held it since 22:13); log empty so far. The pair script
    runs base then new sequentially via ~/bin/slot; read both run-*.log "features match" lines per doc (SAME-PER-DOC)
    and "speed:" lines. If the pair died, rerun: bash /root/core-scratch/ch3pair.sh (detached systemd-run).
  psui (22:1x): all three rc56 Replace face takes (offset-past, two-faces, top-s1) match live on today's main: nothing
