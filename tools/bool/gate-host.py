@@ -41,7 +41,7 @@ SPEED = ["k25-15", "k25-25", "cf-spur-gear"]
 # with OCCT's inputs; here ours' results feed the next step (a slab union unified otherwise changes the Shell's faces).
 SHELLS = f"{CORPORA}/shellcorpus/cases"
 # The shells where ours already differs from OCCT's alone on main (11-19): fixed ones come off.
-SHELLS_KNOWN = set("""17488d26389dbcfc 99b55ec93fe844a6 f815832ccf431fc5""".split())
+SHELLS_KNOWN = set("""99b55ec93fe844a6 f815832ccf431fc5""".split())
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
 SLAB_VERTEX_OFF_PLANE = (

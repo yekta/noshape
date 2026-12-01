@@ -1,0 +1,24 @@
+--- a/src/ModelingAlgorithms/TKShHealing/ShapeUpgrade/ShapeUpgrade_UnifySameDomain.cxx
++++ b/src/ModelingAlgorithms/TKShHealing/ShapeUpgrade/ShapeUpgrade_UnifySameDomain.cxx
+@@ -30,6 +30,7 @@
+ #include <Geom_BSplineSurface.hxx>
+ #include <Geom_Circle.hxx>
+ #include <Geom_Ellipse.hxx>
++#include <Geom_ConicalSurface.hxx>
+ #include <Geom_CylindricalSurface.hxx>
+ #include <Geom_ElementarySurface.hxx>
+ #include <Geom_Line.hxx>
+@@ -1130,6 +1131,13 @@ static void TransformPCurves(
+     if (std::abs(aParam) > Precision::PConfusion())
+     {
+       aTranslation = -aParam;
++      // noshape (patch 0039): a cone's v runs along its generator, so an axial shift d is d / cos(semi-angle) in v
++      // (two pieces of one cone whose origins differ merged into a face whose pcurves were off by the difference).
++      const occ::handle<Geom_ConicalSurface> aCone = occ::down_cast<Geom_ConicalSurface>(SurfFace);
++      if (!aCone.IsNull())
++      {
++        aTranslation /= std::cos(aCone->SemiAngle());
++      }
+     }
+ 
+     gp_Dir VdirSurfFace = AxisOfSurfFace.Direction();

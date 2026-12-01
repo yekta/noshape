@@ -1675,14 +1675,15 @@ fn slotted_coaxial_cylinder_bands_unify_as_live() {
 
 /// Shell's fuse of 38 slabs (1b121fc3), our result (tests/data/unify): walls on one cylinder in faces of one frame
 /// that USD leaves apart (its result depending on the faces' order and wires' starts). Merged after it as those whose
-/// frames differ: OCCT's counts (32 faces, 77 edges), valid (it stopped at 33 / 80 on ours).
+/// frames differ, valid (it stopped at 33 / 80 on ours); the three pieces of one 45-deg cone one face (OCCT 0039: 32 / 77
+/// before): 30 faces, 71 edges.
 #[test]
 fn walls_usd_leaves_apart_are_merged_after_it() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/unify/walls-usd-leaves-apart.brep");
     let ours = k::read_brep(&path).expect("our result");
     let u = k::unify_same_domain(&ours).expect("unified").shape;
     assert!(u.is_valid(), "unified invalid");
-    assert_eq!((u.count(k::ShapeType::Face), u.count(k::ShapeType::Edge)), (32, 77));
+    assert_eq!((u.count(k::ShapeType::Face), u.count(k::ShapeType::Edge)), (30, 71));
 }
 
 /// c2-sm-louver's Linear pattern 3 fuse (bool's trace, 11-06), its result (tests/data/unify): 1382 faces, invalid (ten
@@ -1724,14 +1725,15 @@ fn draft_fallback_face_deletion_probe() {
 
 /// Shell's common with hyperbola edges (14218a58), our result (tests/data/unify): walls on one cylinder USD leaves
 /// apart, merged after it. Their merge once left the shape invalid and was dropped (OCCT's 42 faces); with the group's
-/// curves projected in its surface's own frame each wall is one face, valid, the volume kept: 33 faces, 80 edges.
+/// curves projected in its surface's own frame each wall is one face, valid, the volume kept; the three pieces of one
+/// 45-deg cone one face of their area (OCCT 0039: 33 / 80 before): 30 faces, 71 edges.
 #[test]
 fn walls_usd_leaves_apart_are_merged_valid() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/unify/hyperbola-edges-walls.brep");
     let ours = k::read_brep(&path).expect("our result");
     let u = k::unify_same_domain(&ours).expect("unified").shape;
     assert!(u.is_valid(), "unified invalid");
-    assert_eq!((u.count(k::ShapeType::Face), u.count(k::ShapeType::Edge)), (33, 80));
+    assert_eq!((u.count(k::ShapeType::Face), u.count(k::ShapeType::Edge)), (30, 71));
     let (v, vo) = (u.volume().unwrap(), ours.volume().unwrap());
     assert!((v - vo).abs() <= 1e-9 * vo.abs(), "volume {v} against {vo}");
 }

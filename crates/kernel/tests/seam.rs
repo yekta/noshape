@@ -145,3 +145,24 @@ fn a_rings_pieces_on_cylinder_copies_with_opposite_x_axes_merge_alike_in_either_
         assert_eq!((forward, backward), (21, 21), "{tag}");
     }
 }
+
+
+/// A Shell's slabs' common (fuzz shell 2756e521, OCCT's) holds a sector of a 45 degree cone in two pieces whose surfaces'
+/// origins lie 2 mm apart on the axis: the unify merges them into one face of their area (44.34 mm2), the volume kept, in
+/// either face order (OCCT patch 0039: it moved one piece's pcurves by the axial distance, not by the slant one: 36.1 or
+/// 34.2 mm2 by the order, the Shell 77 or 95 mm3 over). Binary: the text BREP's rounding may hide such bugs.
+#[test]
+fn a_cones_pieces_on_surfaces_with_origins_apart_merge_into_one_face_of_their_area() {
+    let path = format!("{}/tests/data/unify/shell-slabs-cone-pieces.bin", env!("CARGO_MANIFEST_DIR"));
+    let solid = Shape::from_bin_bytes(&std::fs::read(path).unwrap()).unwrap();
+    let volume = solid.volume().unwrap();
+    let mut faces = solid.faces();
+    for order in ["forward", "backward"] {
+        let merged = unify_same_domain(&Shape::shell(&faces).unwrap()).unwrap().shape;
+        let v = merged.volume().unwrap();
+        assert!((v - volume).abs() < 1e-7 * volume, "{order}: volume {v} against {volume}");
+        let areas: Vec<f64> = merged.faces().iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Cone { .. }))).map(|f| f.area().unwrap() * 1e6).collect();
+        assert!(areas.iter().any(|a| (a - 44.3416).abs() < 1e-3), "{order}: cone faces {areas:?} mm2");
+        faces.reverse();
+    }
+}
