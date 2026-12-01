@@ -1404,7 +1404,7 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
         let scope = super::extrude::scope(ev);
         return ev.apply_operation(vec![NamedShape::new(shape, names)], &op, scope, BodyKind::Solid);
     }
-    let mut opts = k::LoftOptions { solid, closed: ev.bool("makePeriodic"), ..Default::default() };
+    let mut opts = k::LoftOptions { solid, closed: ev.bool("makePeriodic"), periodic: ev.bool("makePeriodic"), ..Default::default() };
     // loft.fs createProfileConditions ("End conditions" is only a group
     // header: the conditions apply whether it's open or not).
     let vals = ev.params;

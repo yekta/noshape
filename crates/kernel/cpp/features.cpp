@@ -2425,6 +2425,8 @@ struct LoftEnds
   // A loft made before Onshape's rule change (its FeatureScript version): the start step per pole column is
   // (0.9 (c·n)² + 0.1 |c|²) / |c| (live 2228 / 2317: c2-impeller-loft's Loft Gehäuse at V255), not 0.9 (c·n) + 0.1 |c|.
   bool squared_rule = false;
+  // The Loft feature's Make periodic (LoftOptions::periodic).
+  bool periodic = false;
   // Match tangent / curvature: the faces the start / end profile meets.
   TopoDS_Shape start_faces, end_faces;
 };
@@ -5141,6 +5143,64 @@ static bool planar_sides(const TopoDS_Shape& loft, TopoDS_Shape& result, HHist& 
   return true;
 }
 
+// A ring's planar faces closed across a seam (both its sides in the face's one wire): each loop a wire of its own, as
+// Parasolid's (c2-opt-loft-periodic-trim-thin's Loft 1: an annulus top and bottom, 4 faces, 4 edges, no vertices).
+static bool planar_seams_out(const TopoDS_Shape& loft, TopoDS_Shape& result, HHist& hist)
+{
+  BRepTools_ReShape rs;
+  bool              any = false;
+  hist                  = new BRepTools_History();
+  for (TopExp_Explorer x(loft, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Face f = TopoDS::Face(x.Current());
+    if (BRepAdaptor_Surface(f).GetType() != GeomAbs_Plane)
+      continue;
+    const TopoDS_Face           fwd = TopoDS::Face(f.Oriented(TopAbs_FORWARD));
+    std::vector<TopoDS_Edge>    edges;
+    ShapeIMap                   seen, twice;
+    for (TopExp_Explorer e(fwd, TopAbs_EDGE); e.More(); e.Next())
+    {
+      edges.push_back(TopoDS::Edge(e.Current()));
+      if (seen.Contains(e.Current()))
+        twice.Add(e.Current());
+      seen.Add(e.Current());
+    }
+    if (twice.IsEmpty())
+      continue;
+    BRep_Builder bld;
+    TopoDS_Face  nf;
+    TopLoc_Location loc;
+    bld.MakeFace(nf, BRep_Tool::Surface(fwd, loc), loc, BRep_Tool::Tolerance(f));
+    bool loops = true;
+    for (const TopoDS_Edge& e : edges)
+    {
+      if (twice.Contains(e))
+        continue;
+      TopoDS_Vertex a, b;
+      TopExp::Vertices(e, a, b);
+      loops = loops && a.IsSame(b);
+      TopoDS_Wire w;
+      bld.MakeWire(w);
+      bld.Add(w, e);
+      w.Closed(true);
+      bld.Add(nf, w);
+    }
+    if (!loops)
+      continue;
+    const TopoDS_Face placed = TopoDS::Face(nf.Oriented(f.Orientation()));
+    rs.Replace(f, placed);
+    hist->AddModified(f, placed);
+    any = true;
+  }
+  if (!any)
+    return false;
+  TopoDS_Shape r = rs.Apply(loft);
+  if (!BRepCheck_Analyzer(r).IsValid())
+    return false;
+  result = r;
+  return true;
+}
+
 // The loft's edges that are pieces of its sections (its ends' rims) on the sections' own curves (lines, circles, the
 // sketch's splines), as Parasolid keeps them; ThruSections leaves its own B-spline copies (c2-impeller-loft's ten
 // edges all splines, live's 4 circles, 3 lines, 3 splines). Each edge whose ends and middle are a piece's takes its
@@ -5321,6 +5381,82 @@ static int edge_count(const TopoDS_Wire& w)
   return n;
 }
 
+// Make periodic without a path: each section turned to run round the ring and started at the vertex nearest the first
+// section's start angle about the ring's direction. OCCT's pairing by nearest vertices twisted a ring whose sketches
+// wind opposite ways (c2-opt-loft-periodic-trim-thin's Loft 1: two squares each on Front and Right). False if the
+// sections' edge counts differ (left to OCCT).
+static bool orient_ring(std::vector<TopoDS_Wire>& wires)
+{
+  const size_t n = wires.size();
+  if (n < 3)
+    return false;
+  std::vector<gp_Pnt> c(n);
+  gp_XYZ              mid(0, 0, 0);
+  for (size_t i = 0; i < n; ++i)
+  {
+    if (edge_count(wires[i]) != edge_count(wires[0]))
+      return false;
+    GProp_GProps g;
+    BRepGProp::LinearProperties(wires[i], g);
+    c[i] = g.CentreOfMass();
+    mid += c[i].XYZ() / (double)n;
+  }
+  auto points = [](const TopoDS_Wire& w) {
+    std::vector<gp_Pnt> p;
+    for (BRepTools_WireExplorer ex(w); ex.More(); ex.Next())
+    {
+      BRepAdaptor_Curve a(ex.Current());
+      const bool        fwd = ex.Current().Orientation() != TopAbs_REVERSED;
+      for (int k = 0; k < 8; ++k)
+      {
+        const double s = (double)k / 8;
+        p.push_back(a.Value(fwd ? a.FirstParameter() + s * (a.LastParameter() - a.FirstParameter())
+                                : a.LastParameter() - s * (a.LastParameter() - a.FirstParameter())));
+      }
+    }
+    return p;
+  };
+  // A section's start angle about the ring's tangent there, from the direction out of the ring's middle.
+  auto angle = [&](size_t i, const gp_Vec& t, const gp_Pnt& v) {
+    gp_Vec r(gp_Pnt(mid), c[i]);
+    r -= t * r.Dot(t);
+    const gp_Vec b(c[i], v);
+    return r.Magnitude() < 1e-12 ? 0.0 : r.AngleWithRef(b, t);
+  };
+  double a0 = 0;
+  for (size_t i = 0; i < n; ++i)
+  {
+    gp_Vec t(c[(i + n - 1) % n], c[(i + 1) % n]);
+    if (t.Magnitude() < 1e-12)
+      return false;
+    t.Normalize();
+    const std::vector<gp_Pnt> p = points(wires[i]);
+    gp_Vec                    area(0, 0, 0);
+    for (size_t k = 0; k < p.size(); ++k)
+      area += gp_Vec(c[i], p[k]).Crossed(gp_Vec(c[i], p[(k + 1) % p.size()]));
+    if (area.Dot(t) < 0)
+      wires[i] = TopoDS::Wire(wires[i].Reversed());
+    std::vector<gp_Pnt> starts;
+    for (BRepTools_WireExplorer ex(wires[i]); ex.More(); ex.Next())
+      starts.push_back(BRep_Tool::Pnt(ex.CurrentVertex()));
+    if (i == 0)
+    {
+      a0 = angle(0, t, starts[0]);
+      continue;
+    }
+    size_t best = 0;
+    double bd   = 1e300;
+    for (size_t k = 0; k < starts.size(); ++k)
+    {
+      const double d = std::abs(std::remainder(angle(i, t, starts[k]) - a0, 2 * M_PI));
+      if (d < bd - 1e-9)
+        bd = d, best = k;
+    }
+    wires[i] = rotate_wire_start(wires[i], starts[best]);
+  }
+  return true;
+}
+
 static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool closed,
                        rust::Slice<const double> start_points, const LoftEnds& ends, bool allow_natural,
                        const TopoDS_Shape& path = TopoDS_Shape(), int path_count = 0, bool bare = false)
@@ -5431,7 +5567,12 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
     else
       ts.SetSmoothing(closed);
   }
-  const bool matched = circles || counts || connected || along;
+  // A ring without a path (Make periodic) is rebuilt periodic below, through sections it finds at even steps of v.
+  const bool periodic = closed && allow_natural && !ruled && !points && (along || ends.periodic);
+  const bool ringed = periodic && !along && start_points.empty() && !circles && !counts && !connected && orient_ring(wires);
+  if (periodic && !along)
+    ts.SetParType(Approx_IsoParametric);
+  const bool matched = circles || counts || connected || along || ringed;
   ts.CheckCompatibility(!matched);
   // Unchecked, OCCT takes every section to have the first one's edges: one with more crashed it (a section cut where the
   // profiles carried along a path fold over a tight bend or cross: c2-loft-guide-curves-wave-washer's ring, 10 against 4).
@@ -5480,8 +5621,9 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
   if (natural && (!natural_loft(ts.Shape(), smooth, ends, drop) || !BRepCheck_Analyzer(ts.Shape()).IsValid()))
     return loft_impl(sections, solid, ruled, closed, start_points, ends, false, path, path_count);
   // Round a ring: periodic C2 through its sections at chord-length parameters, as live's (OCCT's smoothed surface ran
-  // 2.8 mm off live's between c2-loft-guide-curves-wave-washer's sections).
-  if (closed && along && allow_natural && !ruled)
+  // 2.8 mm off live's between c2-loft-guide-curves-wave-washer's sections; with no path, Make periodic through the
+  // profiles: c2-opt-loft-periodic-trim-thin's Loft 1 was open at its first profile).
+  if (periodic)
   {
     std::vector<TopoDS_Wire> ring = wires;
     ring.push_back(wires.front());
@@ -5551,6 +5693,11 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
       out = m;
     }
     if (!std::getenv("NOSHAPE_LOFT_NO_PLANES") && planar_sides(out, m, mh))
+    {
+      h   = compose(compound_of(args), h, mh);
+      out = m;
+    }
+    if (ringed && planar_seams_out(out, m, mh))
     {
       h   = compose(compound_of(args), h, mh);
       out = m;
@@ -5680,6 +5827,7 @@ OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
   {
     const auto& c = conditions;
     ends = {(int)c[0], c[1], gp_Vec(c[2], c[3], c[4]), (int)c[5], c[6], gp_Vec(c[7], c[8], c[9]), conditions.size() > 10 && c[10] != 0};
+    ends.periodic = conditions.size() > 11 && c[11] != 0;
   }
   auto compound = [](const OcShapeList& l) {
     TopoDS_Compound c;

@@ -2120,3 +2120,36 @@ fn a_loft_round_a_closed_path_mixes_its_sections_from_every_profile() {
         assert!(if out { close(d, 0.05, 0.01) } else { d < 1e-6 }, "z {z}: {d} mm from the ring");
     }
 }
+
+/// Make periodic with no path: a ring through its profiles in order, each point on a periodic cubic through the four
+/// (live c2-opt-loft-periodic-trim-thin's Loft 1: 20 mm squares 40 to 60 mm out on Front and Right, 4 faces, the top and
+/// bottom planes of 6100 mm², 122000 mm³; ours was open at the first profile, 87714 mm³).
+#[test]
+fn a_periodic_loft_without_a_path_closes_through_its_profiles() {
+    // Rotated copies of one square, and c2-opt-loft-periodic-trim-thin's: two squares on Front and two on Right, each
+    // sketch's pair wound alike (so opposite ways round the ring).
+    let rotated = |deg: f64| {
+        let d = DVec3::new(deg.to_radians().cos(), deg.to_radians().sin(), 0.0);
+        [d * 40.0 - DVec3::Z * 10.0, d * 60.0 - DVec3::Z * 10.0, d * 60.0 + DVec3::Z * 10.0, d * 40.0 + DVec3::Z * 10.0]
+    };
+    let sketched = |axis: DVec3, centre: f64| [(-10.0, -10.0), (10.0, -10.0), (10.0, 10.0), (-10.0, 10.0)].map(|(u, v)| axis * (centre + u) + DVec3::Z * v);
+    let square = |p: [DVec3; 4]| make_wire(&(0..4).map(|i| make_line(p[i], p[(i + 1) % 4]).unwrap()).collect::<Vec<_>>()).unwrap();
+    let rings = [
+        [rotated(0.0), rotated(90.0), rotated(180.0), rotated(270.0)],
+        [sketched(DVec3::X, 50.0), sketched(DVec3::Y, 50.0), sketched(DVec3::X, -50.0), sketched(DVec3::Y, -50.0)],
+    ];
+    for corners in rings {
+        let profiles = corners.map(square);
+        let ring = loft(&profiles, &LoftOptions { solid: true, closed: true, periodic: true, ..Default::default() }).unwrap().shape;
+        assert!(ring.is_valid());
+        assert_eq!(ring.faces().len(), 4, "a face per square side, closed round");
+        let planes = ring.faces().iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Plane(_)))).count();
+        assert_eq!(planes, 2, "the top and bottom are planes");
+        let shown = ring.shown_topology().unwrap();
+        assert_eq!((shown.edge_count(), shown.vertex_count()), (4, 0), "live's rings: no seam, no vertex");
+        let v = ring.volume().unwrap();
+        assert!(close(v, 122000.0, 1.0), "{v} mm3, live 122000");
+        let c = ring.centroid().unwrap();
+        assert!(c.length() < 1e-6, "centroid {c}");
+    }
+}

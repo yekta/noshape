@@ -273,6 +273,10 @@ pub struct LoftOptions {
     /// column, 3 × the first step = (0.9 (c·n)² + 0.1 |c|²) / |c| instead of 0.9 (c·n) + 0.1 |c|.
     #[serde(default)]
     pub squared_start_rule: bool,
+    /// The Loft feature's Make periodic: a ring without a path rebuilt periodic through its sections (a blend's closed
+    /// lofts keep ThruSections' own surface).
+    #[serde(default)]
+    pub periodic: bool,
     /// The faces a Match tangent / curvature start / end profile meets.
     #[serde(skip)]
     pub start_faces: Vec<Shape>,
@@ -335,7 +339,7 @@ pub fn loft(sections: &[Shape], opts: &LoftOptions) -> Result<OpResult> {
         None => Vec::new(),
     };
     let l = vec_to_list(sections);
-    let conditions: Vec<f64> = opts.start.ffi().into_iter().chain(opts.end.ffi()).chain([if opts.squared_start_rule { 1.0 } else { 0.0 }]).collect();
+    let conditions: Vec<f64> = opts.start.ffi().into_iter().chain(opts.end.ffi()).chain([f64::from(u8::from(opts.squared_start_rule)), f64::from(u8::from(opts.periodic))]).collect();
     let (path, count) = match &opts.path {
         Some((p, n)) => (p.clone(), *n as i32),
         None => (Shape::default(), 0),
