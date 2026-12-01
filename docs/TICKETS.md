@@ -487,7 +487,7 @@ Measure, Interference, Replicate's placement, Group (both parts move by the same
   dereferences an empty pcurve sequence when no edge of a chain has a pcurve on a (replaced) face; any unify of such a
   shape faults into the crash guard. A patch (`if (aPCurveSeq.IsEmpty()) continue;` and skip that face) would close it
   for all 25 USD call sites; repro BREP in vibex7 ~/agents/core-keep/f18-unify-44.brep (parity-derived: not for the repo).
-- [ ] P2 **OCCT-UNIFY-PCURVE-PI (bool, lead 12-01: OCCT patch)**: ShapeUpgrade_UnifySameDomain's TransformPCurves turns a
+- [x] P2 **OCCT-UNIFY-PCURVE-PI (bool, lead 12-01: OCCT patch)** (bool 12-01: OCCT patch 0038 on main, 05123e49; Shell's slab merge workaround dropped): ShapeUpgrade_UnifySameDomain's TransformPCurves turns a
   face's pcurves onto a coincident cylinder copy whose x axis is opposite by AngleWithRef, +pi or -pi depending on the
   last bits, so whether the copies merge depends on the faces' order (shell 8eebe1e2's hole wall: 21 or 22 faces), and a
   merge can differ between builds and OSes. Fix at the cause: pick the turn by a rule independent of a near-pi angle's
