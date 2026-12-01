@@ -8583,6 +8583,15 @@ fn upgrade(ty: &str, params: &mut Map<String, Value>, unknown: &mut Vec<String>)
                 params.entry("pathType").or_insert(json!(path));
             }
         }
+        // Fillets before nonCircularRadius: a conic or curvature section's radius was `radius` (c2-genesis-trunk-hanger's
+        // conic "3.7", 3.5 mm).
+        "fillet" => {
+            if !params.contains_key("nonCircularRadius")
+                && let Some(r) = params.get("radius").cloned()
+            {
+                params.insert("nonCircularRadius".into(), r);
+            }
+        }
         "assignVariable" => {
             if let Some(v) = done("value", params) {
                 params.entry(variable_value_key_of(params.get("variableType").and_then(Value::as_str))).or_insert(v);
@@ -11570,6 +11579,21 @@ mod tests {
         assert_eq!(ids(mate_picks(&f, "width")), ["T1", "W1", "W2", "T2"]);
         let f = json!({ "featureType": "geometryMate", "featureId": "Fg", "parameters": [] });
         assert_eq!(ids(mate_picks(&f, "tangent")), ["Fg/first", "Fg/second"]);
+    }
+
+    /// A fillet saved before nonCircularRadius (c2-genesis-trunk-hanger's conic "3.7") takes its radius for the conic;
+    /// one that has it keeps its own.
+    #[test]
+    fn an_older_fillets_conic_radius_is_its_radius() {
+        let mut old = Map::new();
+        old.insert("crossSection".into(), json!("CONIC"));
+        old.insert("radius".into(), json!("3.5 mm"));
+        upgrade("fillet", &mut old, &mut Vec::new());
+        assert_eq!(old.get("nonCircularRadius"), Some(&json!("3.5 mm")));
+        let mut new = old.clone();
+        new.insert("nonCircularRadius".into(), json!("2 mm"));
+        upgrade("fillet", &mut new, &mut Vec::new());
+        assert_eq!(new.get("nonCircularRadius"), Some(&json!("2 mm")));
     }
 
     /// A Form's tool from Onshape's form library (c2-sheet-metal-forms' Form 1: the Louver at V4) is our built-in form,
