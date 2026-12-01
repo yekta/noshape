@@ -1012,9 +1012,26 @@ impl Sketch {
         let (kind, driving) = (c.kind.clone(), c.driving);
         if driving {
             self.apply_rho(&kind);
+            self.scale_free_minor(&kind);
         }
         self.touch();
         Ok(())
+    }
+
+    /// A major radius typed on an ellipse whose minor radius no dimension holds scales the minor with it (live
+    /// sk38-ellipse-rim-dim-then-drag s34: 15.145 mm to 5 mm took the minor from 7.160 mm to 2.364 mm).
+    fn scale_free_minor(&mut self, kind: &ConstraintKind) {
+        let ConstraintKind::EllipseRadius { ellipse, major: true, value } = *kind else { return };
+        let held = self.constraints.values().any(|c| c.driving && matches!(c.kind, ConstraintKind::EllipseRadius { ellipse: e, major: false, .. } if e == ellipse));
+        if held {
+            return;
+        }
+        if let Some(e) = self.entities.get_mut(&ellipse)
+            && let Geometry::Ellipse { major, minor, .. } = &mut e.geometry
+            && major.length() > 1e-12
+        {
+            *minor *= value / major.length();
+        }
     }
 
     /// A driving rho dimension sets its conic's rho.

@@ -166,6 +166,26 @@ fn remaining_constraint_types_converge() {
     assert!(major.x.abs() < 1e-9 && (minor - 0.25).abs() < 1e-9, "{major} {minor}");
 }
 
+/// Live sk38-ellipse-rim-dim-then-drag s30-s34: the major diameter dimensioned at 30.29 and typed 10 mm scales the
+/// free minor radius with it (7.1595 to 2.3636); a dimensioned minor stays.
+#[test]
+fn a_typed_major_radius_scales_a_free_minor() {
+    let mut sk = Sketch::new();
+    let e = sk.add_ellipse(v(20.1017e-3, 15.0074e-3), v(15.1451e-3, 0.0), 7.1595e-3);
+    sk.add_constraint(ConstraintKind::Horizontal { a: e, b: None }).unwrap();
+    let d = sk.add_constraint(ConstraintKind::EllipseRadius { ellipse: e, major: true, value: 15.1451e-3 }).unwrap();
+    solved(&mut sk);
+    sk.set_dimension_value(d, 5e-3).unwrap();
+    solved(&mut sk);
+    let Geometry::Ellipse { major, minor, .. } = sk.entity(e).unwrap().geometry else { panic!() };
+    assert!((major.length() - 5e-3).abs() < 1e-9 && (minor - 2.3636e-3).abs() < 1e-7, "{major} {minor}");
+    sk.add_constraint(ConstraintKind::EllipseRadius { ellipse: e, major: false, value: minor }).unwrap();
+    sk.set_dimension_value(d, 4e-3).unwrap();
+    solved(&mut sk);
+    let Geometry::Ellipse { minor: held, .. } = sk.entity(e).unwrap().geometry else { panic!() };
+    assert!((held - minor).abs() < 1e-9, "{held} {minor}");
+}
+
 #[test]
 fn angle_dimension_quadrant_is_stable() {
     let mut sk = Sketch::new();
