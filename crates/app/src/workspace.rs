@@ -2401,6 +2401,7 @@ fn ui_tab_kind(c: &TabContent) -> &'static str {
             Some("png" | "jpg" | "jpeg" | "gif" | "bmp") => "image-element",
             Some("pdf") => "pdf-element",
             Some("step" | "stp") => "step-element",
+            Some("stl") => "stl-element",
             Some("txt") => "txt-element",
             _ => "file",
         },

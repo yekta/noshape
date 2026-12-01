@@ -162,6 +162,7 @@ pub struct ExportSettings {
 /// angle and an STL's facet width ([`mesh_params`]); the chord length is kept
 /// but not applied.
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct CustomResolution {
     pub chordal_mm: f64,
     pub angular_deg: f64,

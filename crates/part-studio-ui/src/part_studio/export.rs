@@ -379,13 +379,13 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
         match f {
             _ if cad_file => {}
             PartFormat::Parasolid => {
-                rows.push(sel("ex-version", "Version", &PARASOLID_VERSIONS, s.version, s.latest, |s, i| s.version = i));
-                rows.push(chk("ex-latest", "Use latest version", s.latest, |s, v| s.latest = v));
+                rows.push(sel("ex-version", "Version", &PARASOLID_VERSIONS, if s.latest { 0 } else { s.version }, s.latest, |s, i| s.version = i));
+                rows.push(chk("ex-latest", "Use latest version", s.latest, |s, v| (s.latest, s.version) = (v, 0)));
             }
             PartFormat::Step => {
                 rows.push(sel("ex-pre", "Preprocessing", &STEP_PREPROCESSING, s.preprocessing, false, |s, i| s.preprocessing = i));
-                rows.push(sel("ex-version", "Version", &STEP_VERSIONS, s.version, s.latest, |s, i| s.version = i));
-                rows.push(chk("ex-latest", "Use latest version", s.latest, |s, v| s.latest = v));
+                rows.push(sel("ex-version", "Version", &STEP_VERSIONS, if s.latest { 0 } else { s.version }, s.latest, |s, i| s.version = i));
+                rows.push(chk("ex-latest", "Use latest version", s.latest, |s, v| (s.latest, s.version) = (v, 0)));
                 rows.push(chk("ex-custom-units", "Use custom units for export", s.custom_units, |s, v| s.custom_units = v));
                 if s.custom_units {
                     rows.push(sel("ex-units", "Units", &units[..noshape_ops::export::STEP_UNITS], s.units, false, |s, i| s.units = i));
@@ -402,8 +402,8 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
             PartFormat::Iges => rows.push(chk("ex-iges", "Use compatibility mode for surfaces and curves", s.iges_compat, |s, v| s.iges_compat = v)),
             PartFormat::Pvz => rows.push(chk("ex-pvz", "Group composite parts into a single part file", s.pvz_group, |s, v| s.pvz_group = v)),
             PartFormat::Rhino => {
-                rows.push(sel("ex-version", "Version", &RHINO_VERSIONS, s.version, s.latest, |s, i| s.version = i));
-                rows.push(chk("ex-latest", "Use latest version", s.latest, |s, v| s.latest = v));
+                rows.push(sel("ex-version", "Version", &RHINO_VERSIONS, if s.latest { 0 } else { s.version }, s.latest, |s, i| s.version = i));
+                rows.push(chk("ex-latest", "Use latest version", s.latest, |s, v| (s.latest, s.version) = (v, 0)));
             }
             PartFormat::Gltf | PartFormat::Glb => {
                 rows.push(sel("ex-res", "Resolution", &RESOLUTIONS, s.resolution, false, |s, i| s.resolution = i));

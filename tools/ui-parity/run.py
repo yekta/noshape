@@ -82,8 +82,8 @@ def remembered_export(seed):
     if index(EXPORT_OPTIONS, seed.get("Options")) is not None:
         out["options"] = EXPORT_OPTIONS.index(seed["Options"])
     res = index(EXPORT_RESOLUTIONS, seed.get("Resolution"))
-    # Live remembers each format's own fields: {"STL": {label: value}} (or "STEP") is that format's while the last export
-    # was another one.
+    # Live remembers each format's own fields: {"STL": {label: value}} (or "STEP", "PARASOLID", "3MF"...) is that
+    # format's while the last export was another one.
     stl = seed if fmt == "STL" else seed.get("STL") or {}
     if index(EXPORT_RESOLUTIONS, stl.get("Resolution")) is not None:
         out["stl_resolution"] = EXPORT_RESOLUTIONS.index(stl["Resolution"])
@@ -97,6 +97,9 @@ def remembered_export(seed):
         out["custom"] = custom
     if fmt != "STL" and res is not None:
         out["mesh_resolution"] = res
+    for mesh in ("3MF", "OBJ", "GLTF", "GLB"):
+        if fmt != mesh and index(EXPORT_RESOLUTIONS, (seed.get(mesh) or {}).get("Resolution")) is not None:
+            out["mesh_resolution"] = EXPORT_RESOLUTIONS.index(seed[mesh]["Resolution"])
     version = lambda s, f: {"latest": bool(s.get("Use latest version", True)), "version": index(EXPORT_VERSIONS.get(f, []), s.get("Version")) or 0}
     stp = seed if fmt == "STEP" else seed.get("STEP")
     if stp:
@@ -110,8 +113,10 @@ def remembered_export(seed):
                 step[key] = bool(stp[label])
         if index(EXPORT_UNITS, stp.get("Units")) is not None:
             step["units"] = EXPORT_UNITS.index(stp["Units"])
-    if fmt in ("PARASOLID", "RHINO"):
-        out[fmt.lower()] = version(seed, fmt)
+    for f in ("PARASOLID", "RHINO"):
+        own = seed if fmt == f else seed.get(f)
+        if own:
+            out[f.lower()] = version(own, f)
     return out
 
 

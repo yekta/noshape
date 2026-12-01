@@ -6821,6 +6821,11 @@ fn export_dialog_opens_with_the_last_exports_choices(cx: &mut TestAppContext) {
     d.open(cx, false);
     let again = d.export(cx);
     assert_eq!((again.format, again.version, again.latest, again.derived_tolerances, again.y_up), (PartFormat::Step, 1, false, true, true), "reopened on STEP AP214 with its options");
+    d.open(cx, false);
+    d.press(cx, "ex-latest");
+    d.press(cx, "ex-latest");
+    let unticked = d.export(cx);
+    assert_eq!((unticked.version, unticked.latest), (0, false), "ticking Use latest version shows AP242, unticking keeps it (live exp44-step-part-latest s10, export-step-version-ap214 s4)");
 
     d.open(cx, false);
     d.pick(cx, "ex-format", "PARASOLID");
