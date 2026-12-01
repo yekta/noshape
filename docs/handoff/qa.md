@@ -59,11 +59,18 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   compat/loop3-0479.out; last-checked 2232d6ec). 08:56: stopped qa-cut-0345/0450's leftover a61c066d re-checks (started 04:58 and
   06:04, after their verdict), which held the switch; check cut-auto.sh for why it re-runs a check after the verdict.
   qa-abe8c9 DONE 04:54: hat8 parent c60426c8 17.82 s vs e8c9da7289 21.59 s (+21%, median of 5, SAME): cause confirmed; lead + bool told.
+  SPEED 16:1x: compat d715aad2 (has the film fix) vs 0.4.79 still slow: hat8 22.59 -> 28.35 s (+25%), AWD 9.14 -> 12.6 (+38%),
+  hat15 +9%, hat15b +17%, results ALL-SAME; lead: no 17:00 cut, 0.4.79 stays. Suspects: per-Boolean non_manifold checks of bool
+  21c3137d33 (every Cut; bool A/Bs it) and core fbcf559f94 (Fuse). qa-ab715 (bin/ab-d715.sh, tmp/ab715/ab.log, AB715-DONE): d715 vs
+  d715 without both; then qa-ab715f (bin/ab-d715f.sh, abf.log, AB715F-DONE): without fbcf's only. First bad commit -> bool + lead.
   NEXT (lead 05:0x): (1) DONE 12:17; (2) the film fix (on main 4ad0e2e44b 11:23) on hat8/AWD via qa-filmtrack (speedtab line of the
   first checked green holding it; expect level with 0.4.79); (3) batch 30 is DONE (scored 02:47, below); (4) qa-fix957 and
   qa-drill9b DONE (above); qa-dep4549 when it finishes.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units qa-fix957 qa-drill9b
   qa-abe8c9 qa-relbase479 qa-filmtrack. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+- DEPTH 50-60 ARMED 16:4x as qa-dep5060 (bin/uipdep5060.sh, display 524, suites/uipdep5060-1201, UIPDEP5060-DONE); 61-64 queued
+  (live 17fe06ef), 65 (tg65-*) after: arm a dep6165 the same way once on main. BACKLOG: 17 dep reruns (dep19..dep4549) wait one at a
+  time on uip.lock behind qa-suites on vibex9's qa slot; lead asked 16:4x (pause qa-suites or drop old reruns).
 - DEPTH 45-49 (live, on main e69ea20a 12-01): ARMED qa-dep4549 (bin/uipdep4549.sh, display 523, suites/uipdep4549-1201, UIPDEP4549-DONE):
   app45 cfg45 exp45 var45 vs45 cfg46 der46 tab46 ver46 cp47 fl47 pl47 de49 (50 takes; 48 = der46 retaken, 47 also retook app44 and
   imp44-step: compare those in dep44). Batches 50 (3D curves) and 51 (fillet variants) are entering the land queue: arm when on main.
