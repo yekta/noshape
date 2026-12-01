@@ -1,110 +1,43 @@
 # Core modelling (agent "core"): current state
-TOP (11-30 20:4x UTC):
- 0 HAND-DRILL CHAMFER 1 -> P2 HANDDRILL-CHAMFER1-THREAD-RUNON (TICKETS; lead 11-30 21:4x: in my queue after bool's
-   Split f1527fcfe9 lands, its own land, not stacked). The hand-drill's 43/67 mates on bool's build are Split 1 crashing
-   (signal 11) in the AssemblyEvaluator's fresh regen of 7ed710 (body Fa5bf10a28aa9.1 missing, Chuck instance lost),
-   sent to bool as P1 21:4x. Chamfer findings + plan are in the ticket. Worktree core-ch1 (detached f1527fcfe9) holds
-   TMPPROBEs (never commit): detail.rs PCH (NOSHAPE_PROBE_CH=1, path N, occt error) + NOSHAPE_PROBE_CH_DUMP=<file>
-   (Chamfer 1's input body), assembly eval.rs PLOST (NOSHAPE_PROBE_DUMP=1), features_b zz_probe_chamfer_on_threaded_rods_end
-   (PE_SETS "a,b;c", PE_BREP=<dump>, PE_FACES=1; run .cht.sh '<sets>' [brep] [1] via rb.sh vibex9). Live per-face
-   data: studios/7ed710….live.jsonl index 23/24 body JrD. Assembly run: vibex9 ~/tmp/core/ch/as7.sh <bin> <tag> [env].
-   Cleanup when done: worktrees core-hd + core-ch1; Mac ~/noshape-host/core-keep/hd (+ agents/core-hd target);
-   vibex9 ~/tmp/core/ch (ch1.brep is parity-derived), ~/agents/core-ch1.
- 0a IN FLIGHT (11-30 22:4x, worktree core-sfa, UNCOMMITTED): c2-opt-loft-periodic-trim-thin Loft 1 (makePeriodic, 4
-   squares r 40-60, z +-10, two per sketch mirrored; live 4/4/0 faces/edges/vertices, 2 planes, 122000 mm3; ours was
-   87714, twisted). features.cpp: align_ring_sections (each section turned onto the next's plane about the planes'
-   line, then direction + start vertex by least squared distance), ringed -> matched + periodic natural_loft (as
-   along-path rings), not for bare blend tools. T1 features::a_periodic_loft_round_mirrored_squares_runs_them_alike
-   PASSES (4 faces, 2 planes, 122000.0, centred); kernel loft 45 ok, model loft 35 ok. Parity on the doc: only
-   4/6/4 vs live 4/4/0 left (the flat bands keep the ring's start cut as an edge). JUST WRITTEN, UNTESTED:
-   without_seam() in planar_sides (a wire running an edge both ways -> its closed edges as loops). Next: add the
-   counts to the T1 (shown_topology edges 4, vertices 0), run .lt.sh (prints parity; vibex9, or vibex8 when vibex9's
-   queue >= 2), g++-13 kernel build, land. Then c2-genesis-trunk-hanger #51 Move face 4 (+604 mm3, 39 vs 37 faces;
-   gate cache vibex8 ~/agents/bool-gate/cache/deca52ffb7619f83-0c9ddf6200fa-suite.tsv).
- 0c CRASH957 (11-30 22:4x, P0 for the 05:00 cut) ANSWERED: 64fceb4f22's union non-manifold check is right there.
-   Mirror 2 (Part 1 about Top, merged) pinches: one edge with 4 faces (2 R20 fillet cylinders + 2 y=20 planes) at
-   x 26.7..52.1, y 20, z 0 (2 wedges tip to tip), like live b33/Bo3. Told lead + qa. Probe reverted; worktree core-nm
-   (clean, origin/main) + vibex8 ~/tmp/core/nm (doc copy, cli) to delete once the lead accepts.
- 0b boss-zero-width QUEUED 5719fb89 (orig 72ac6e3248; interaction::sketch_picks_exist + sync_sketch_visibility; T1
-   a_sketch_shows_while_its_extrudes_region_is_gone); b33 13/15 748/756 with it. After land: rm vibex9 ~/agents/core-b33.
- 1 Manualblend: Split 1 fix + importer LANDED (7338ee7aa7, 492a06754b). Sweep 2 PARKED as P2 MANUALBLEND-SWEEP1-FIT
-   (TICKETS; tighter sweep tol changes nothing). Revert core-bs1's TMPPROBE/ICCMP probe, rm worktree core-bs1.
-   Sheet split ORDER: waiting on live REQUESTS sheet-split-piece-order-1130; change only with the capture.
-   Probe dumps vibex9 ~/tmp/core/mb (parity-derived, 600; never in the repo; delete).
- 2 HALTER #29 PARKED as P2 IMPELLER-HALTER-F29-MITRE (lead 11-30 04:1x: ~2 h cap; TICKETS has the findings): extended
-   rolling-ball loft with >= 24 sections + walls at all 3 junctions fuses: 49 faces (live 39), +2.57 mm3 (live +2.48).
-   Left: rounds 59/55 poke 0.24 mm out through plane x 0 at their free end (6 faces), exposed walls at +-0.279 (4).
-   Probe diff core-scratch/hl/halter-wip.diff (+ .hl19.sh/.kt21.sh); core-f3m worktree kept with the TMPDBG code
-   (strip before any commit). Parity-derived dumps vibex9 ~/tmp/core/hl (600/700; never in the repo; delete when done).
- LANDED 11-30: Fillet 3 kept ends 8395a26b6f; Wrap per piece 6db2098a80.
- Cleanups: vibex9 ~/tmp/core/imp4, ~/tmp/core/f3, full-imerge.*, full-isqc.*;
-   core-f3m after Halter.
-NEXT (11-29 09:4x UTC; lead 02:2x: CI is the lead's, don't watch it):
- 2 Loft LANDED (1fed70d890): rm core-lmt + vibex7 dirs. Residual LOFT-DIRECTION-MIDSIDE (TICKETS).
- 3 manualblend 48f801aacc (core-vlv) QUEUED 08:3x (land-vlv.log EXIT 0; first try fetch race). Valve speed + FL-EDIT
-   rows closed in it. A/B vs base clean. After land: rm core-vlv + vibex7 ~/agents/core-vlv; Mac rm
-   ~/noshape-host/core-full-{base,new}.{log,sum}, core-mb.log.
- 4a FEATURE-PATTERN-BOSS-NOREAPPLY c8525b70c9 (core-fpb) QUEUED 09:2x (land-fpb.log EXIT 0): copies_fail overlap only
-   for non-ADD; manifold_kept/pinched after feature patterns (ADD; bosses touching along a line -> "Could not pattern
-   selected features."; OCCT leaves NO edge there: faces share 2 vertices, midpoint on both). T1s in kernel_robustness;
-   model 683/0; Mac release parity: no feature-pattern change. TICKETS row [x] in it. After land: rm core-fpb +
-   vibex7 ~/agents/core-fpb. core-cpx LANDED 29c118a7 (removed).
-  Cleanups (their commits all on main): core-lmt,
-   core-vlv, core-fpb worktrees + vibex7 ~/agents dirs, Mac ~/noshape-host/core-full-{base,new,fpb}.{log,sum},
-   core-mb.log once all landed.
- 4 HK-FILLET8-TIP-RING PARKED (lead 12:3x agreed): live's Loft 1 is an exact u-periodic C1 66x8 skin, ours (loft_guided.cpp)
-   a closed 256x27 approximation, so OCCT splits the stripe at the closure + sphere seam; live's loft-side vertex rule
-   is NOT "curvature jump" (live/core/hk-loft1-kinks-1129.json: 8 jump knots, 6 vertices). Probes core-scratch/hk,
-   vibex9 ~/tmp/core/hk (model copy 600, tip.py, kstep.py; delete when done).
- BSURF WAITING ON LIVE (REQUESTS 11-29 13:31 bsurf-held-bottom-1129). core-uip3 reset to c67c87b5 (clean code);
-   WIP with temporary NOSHAPE_BSX_{ARC,CUBIC,OLD} env switches in core-scratch/bs/bsurf-wip2.diff (switches REMOVE
-   before commit). The "plain Coons cross derivative in the support's plane" rule (matches live's captured Top side
-   derivatives to 3 digits) gives bridging 7/8 -> 8/8 but britatap 20/22 -> 15/22 (Bottom patch 13 mm2 low).
-   Patch face areas (Top, Bottom, bridging JNK); live 2084.38, ~2019.8 (base matched), 6953.75:
-     base (arc, cubic, old cross) 2084.63 2019.82 6837.3 | new (param, quintic, Coons) 2082.5 2006.36 6957.22
-     arc+quintic+Coons 2087.61 2008.95 6975.02 | arc+cubic+Coons 2087.43 2007.95 6919.52 | param+cubic+Coons 2080.59 2007.4 6892.18
-     param+quintic+old 2081.62 2015.73 6836.48 | arc+quintic+old 2089.11 2026.9 6869.05 | param+cubic+old 2078.2 2014.5 6797.77
-   No combination fits all three: the Bottom patch needs live's capture (which sides held, its surface). Scripts
-   core-scratch/bs/.bs5.sh (parity save + fq.py) / .bs6.sh (8 combos); vibex9 ~/tmp/core/pbt (cli, save/ 600).
- 6 f43 "Fillet Flansch zum Stroemungskanal": LANDED (d771f0b1); notes moved to the archive.
- 5 singularities Loft 3 Match tangent: PARKED in TICKETS LOFT-GUIDED-END-TANGENT (core-lmt, lands with 2) with the
-   findings (core-scratch/blend*.py): default poles + Delta(u) f(v) + E(u) on pole column 1; split rule not found.
-
+TOP (12-01 11:2x UTC):
+ IN FLIGHT / QUEUED (rm each worktree once its commit is on main; the lead reports lands):
+  - Chamfer 1 63ab22ec (core-ch1c), Sketch 7 932e8831 (core-pmr; hand-drill then 35/35), External thread length
+    cf17a111 (core-etl), Mirror ed0245e7 (core-mir; then replay mi54-feature-fillet), split-face 28ca0db789 (core-sp),
+    Isoparametric 8d02927c21 (core-iso), Offset curve e1324083 (core-ocf; failed 09:48 on a features_c conflict, rebased
+    clean, re-queued 10:46; then replay cv50-offset-curve-top-loop).
+  - LANDING 11:2x (core-scratch/land4.log): Fillet overlap ad98534b21 (core-fov; live FILLET_OVERLAP "Overlapping
+    fillets." for crossing rounds of non-meeting edges), Delete face Cap 1499a7a1f3 (core-dfc; a lone face comes back,
+    a group capped by one plane; then replay de49-deleteface-hole-cap), Replace face e190cf1a8a (core-rf56; offset along
+    the template's own normal, a single planar template extended), sheet split order 31cdf0a3c2 (core-sso; the piece
+    holding the strip's start first). A/Bs clean: fdab 139/189, 2273/2681 both (DFCHIT 2, FOVHIT 0); rsab 138/189,
+    2265/2681 both (RFHIT 42, SSOHIT 10). After core-fov is on main: tell qa crash957 = live (1 part 173443.2105).
+    rm core-fdab, core-rsab, vibex8 ~/tmp/core/fdab, vibex9 ~/tmp/core/rsab.
+  - Fill 1 loft fix 225f729780 (core-olf, stacked on 4dba2403 -> 00f6092898): land.sh once 4dba2403 is on main; then
+    rm core-sfa, core-sfa-land, core-thd (+ vibex8 ~/tmp/core/thd). Trunk-hanger then 57/73.
+ NOW (lead 11:1x): (1) batch 58 Frame replay RUNNING (scratch core-rp58 = origin/main + cherry-pick -n f9974de09c,
+   NEVER commit; unit core-rp58 vibex9, log core-scratch/rp58.log; 55-57 done: 16/36, 575/789, UI gaps to psui).
+   (2) trunk-hanger's remaining diffs: #51 Move face 4 axis (b) below; #57 Loft 4 area 0.006 mm2; #59 Fill 2 +33 mm3.
+ TRUNK-HANGER #51 Move face 4 (ROTATE 40 deg about edge x -22.04 y 13.75..18.75 z 24.58): live's axis runs +y, ours -y
+   on the -x faces. The edge comes from Split 4 (face split by a mate-connector plane z 24.58). Live
+   (live/core/split-face-edge-sense-1201): all 5 y edges +y on both sides; RFCB on tool y 8.75 runs n_face x n_tool.
+   Fits: largest component positive, or n_surface x n_tool with the -x faces' surfaces reversed. Ours: split.rs
+   split_faces (section + imprint_kept). Probe: vibex9 ~/tmp/core/th (save/ 600, cli), ~/agents/core-keep/lib pc.py.
+ BSURF (P2; live bsurf-held-bottom-1129 answered 11:03): live's Boundary surface is EXACTLY a quintic Hermite Coons
+   patch with positions, first AND second cross derivatives per side (core-scratch/bs/blendfit.py rebuilds live's Bottom
+   patch from its own side data to 0.0000 mm; cubic 1.49 mm off, quintic without 2nd derivatives 1.81 mm). First
+   derivatives: plain Coons put in the support's tangent plane on all 4 sides (live_cross.py bottom-wrapped.json).
+   Ours sets 2nd derivatives to 0 = the gap (Bottom 2006-2020 vs live 2013.614). 2nd-derivative rule (second*.py,
+   sens.py): curvature sides ~ a cubic Hermite Coons' (normal part from the support's curvature); Tangent /
+   Normal-to-profile sides UNKNOWN (each moves the area ~4-5 mm2). Asked live 11:07 (REQUESTS
+   bsurf-g1-second-derivative-1201, a planar case). WIP kernel diff core-scratch/bs/bsurf-wip2.diff (env switches REMOVE).
+ PARKED: Edit curve Elevate + Approximate 39 vs live 37 control points; HALTER #29 (TICKETS IMPELLER-HALTER-F29-MITRE,
+   core-f3m keeps TMPDBG code, vibex9 ~/tmp/core/hl); manualblend Sweep 2 (TICKETS MANUALBLEND-SWEEP1-FIT).
+ CLEANUPS: core-nm2 + vibex8 ~/tmp/core/nm2 once bool has e8c9da7289; core-de49 (probe); core-bs1 TMPPROBE + worktree;
+   vibex9 ~/tmp/core/{mb,imp4,f3}, full-imerge.*, full-isqc.*; vibex9 ~/agents/core-b33.
+ HANDOFF RULE (lead 12-01): handoffs land alone, docs-only, from worktree core-ho, never in a code stack.
 Updated 11-29 12:4x UTC. HOST (lead 11-29 10:1x): core builds + parity on vibex9 (NOSHAPE_RB_HOST=vibex9 until rb-hosts lands; vibex7 = watcher). Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here). Land NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh
 (vibe2 is the user's own server: only ~ngyekta and /opt/occt). Never kill a process tree from a computed pid.
-## NOW (lead 11-27 10:5x, list approved; one land each with a corpus A/B, fix from the top)
-- Suite 1126-2043 (190bd1b8; report vibex8 ~/tmp/qa/report.json, snapshot ~/tmp/qa/models-1126-2043-190bd1b8/<doc>/;
-  copy core-scratch/suite/). blend parked: blend_direct.cpp is core's for now (note added to blend.md, acbf4dcd5).
-  1 QUEUED 76bdd135: evAxis of a cylinder face follows the face's sense (eval.rs faces_axis; live cpax-1121); corpus
-    ALL-SAME, model 664/0. 2 QUEUED fefa2000: harness (LIVE_SCATTER + LIVE_LINES_AS_OTHER; live's asym fillet is a
-    B-spline fit). 3b QUEUED 49995530: parity translator reads variableStudios (3 passes; vars retried). Lead told.
-  3 QUEUED 65e8a5e8 13:0x (commit 30439ec5e): G2 fill = fair_g1_fill(..., curvature) (after the G1 pass, 3 passes of
-    N.S_dd = k_support |S_d|^2, wg2 1e3; op_fill sends orders 0..2) + rebuilt edges matched by curve (edges whose ends
-    aren't shared: ConnectEdgesToWires copies them). body-draft Fill 1 120.35 -> 121.21 (live 121.95), vol 38233.07 ->
-    38236.65 (live 38239.53): half the gap, rest PARKED (Parasolid's fill-hole surface; spans sweeps = tuning, rejected).
-    Fillet 1 row LIVE_LINES_AS_OTHER. bridging Boundary surface 1 Warning -> Ok, 20866 -> 17289 mm2 (live 17559, row
-    open). Corpus A/B: only bridging; kernel 621 ok, model 664 ok, g++-13 ok. T1 surfacing::a_g2_fill_of_a_hole_in_a_
-    sphere_follows_the_sphere (G2 0.3 um off at r 10 mm, G1 3x). LEAD NOT YET TOLD (lead at 215k at 13:04): report.
-  4 QUEUED 434c2a49 (11-28 01:0x, commit 5e870683) c2-curve-pattern-composite Fillet 2: parity 3/11 -> 9/11 (next diff
-    Curve pattern 1 Part 8/9, pre-existing). Details in IN FLIGHT above.
-  5 PARKED 13:4x c2-impeller-loft (parity 13:2x on 30439ec5e: 27/48; Fillet 3 34/93/60 vs live 34/95/62, faces and volume
-    as live; then zum Halter ERROR "Failed to fillet selections." and the cascade to 47). Fillet 3 edges by type+length
-    (.imp3.sh, vibex7 ~/tmp/core/imp3): (a) vertex splits along the y=+-27 run-ons and label kinds (live LINE/SPLINE vs
-    our OTHER): 11-16 known-difference class; (b) the conic end at x=5: live 0.19+0.56 each side + a 0.36 edge across
-    (5,-0.144,-44.007), ours 2 x 0.75 meeting at y 0, plus live's 0.05 edge at (0.023,4.132,-63.209). (b) is the layout
-    zum Halter's 4th reference needs (archive 11-25 note; crease-turn WIP core-scratch/imp/crease-turn-wip3.patch, parked).
-  6 QUEUED bf790398 13:5x psui SPLIT-TRIMMED-PARTIAL-ERRORS: split.rs pieces < 2 with an INTERNAL face/edge (a slit)
-    -> err "Tool entity cannot split the selected part/face." (ours kept Part 1 whole with an Info = not doing the work).
-    T1 features_b::a_trimmed_face_part_way_through_a_part_cannot_split_it. A/B .ab19: ALL-SAME, model 665 ok. Tell psui "fixed".
-  7 DONE 14:3x c2-body-draft-naming after Fill 1 (.bd3.sh/.bd4.sh): Intersection curve 1 = Fill's Surface 1 x the part
-    face made from it (one surface): live WARNING + no curve, ours their 3-edge boundary (ours does the work, kept).
-    Draft 2 12/27/17 vs live 13/28/17: face for face as live except live's 0.1 mm sliver face at the Fill corner (its
-    11.778 edge split 11.678 + 0.1, two 0.1 OTHER edges at (50.634,14.575,63.93)): Parasolid artefact, not matched. The
-    doc's only real difference left: Fill 1's 2.88 mm3 (#3, parked).
-  LEAD NOT YET TOLD (lead 245k at 14:12): #3 queued 65e8a5e8 (half the gap + bridging Warning->Ok), #4 + #5 parked with the
-  findings above, #6 status. Lead FYI still open: qa's ~13:xx verdict on impeller "Select a sketch plane." (69eae144).
-  Not ours: c2-surf-intro-* Tail fin (skasm). QUEUED 45a536cf 10:5x (chamfer run-on + Fillet 2 + full round).
 ## P0s (lead 11-26; block v0.4.72)
 - LEAD 22:1x ORDER: (1) Move face 1 repeated booleans try skipped; (2) sliver rule; land; (3) screws Move face 3.
 - **ZUM HALTER CORNER: PARKED (lead 11-27 07:4x; Error as in 0.4.72 and main): native-blend-faces candidate.** WIP
