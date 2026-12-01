@@ -59,6 +59,9 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   qa-abe8c9 (bin/ab-e8c9.sh, tmp/ab-e8c9.log, AB-DONE): hat8 release CLIs c60426c8c7 vs e8c9da7289 on vibex8 (confirmation).
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units qa-fix957 qa-drill9b
   qa-abe8c9 qa-relbase479 qa-filmtrack. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+- DEPTH 45-49 (live, on main e69ea20a 12-01): ARMED qa-dep4549 (bin/uipdep4549.sh, display 523, suites/uipdep4549-1201, UIPDEP4549-DONE):
+  app45 cfg45 exp45 var45 vs45 cfg46 der46 tab46 ver46 cp47 fl47 pl47 de49 (50 takes; 48 = der46 retaken, 47 also retook app44 and
+  imp44-step: compare those in dep44). Batches 50 (3D curves) and 51 (fillet variants) are entering the land queue: arm when on main.
 - BATCH 30: DONE 02:47 12-01, GAPS none (alert 02:4x). Release 101ffc6f81 (vibex7 ~/qa-speed/spd30/noshape-rel), 02:00 window,
   5 reps per model vs live docs/parity/speed-live-1130.json (copy tmp/speed-live-1130.json). cov2 (116 features): ours <=25 ms to
   the first frame, <=615 ms settled (earlyok; live 3990); step board (148 parts): <=14 / <=121 ms vs live 40-3230. Results
