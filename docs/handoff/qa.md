@@ -37,11 +37,9 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   No core change; crash957 dropped from the fix957 expectation. Lead asked whether to re-add the 3 rows to accepted.txt (.bak-1201).
   Compat baseline is v0.4.78 since 19:35 (qa-relbase done: release CLI SHA256 ok -> vibex8 ~/qa-rel/0.4.78; qa-compat-loop runs
   compat-loop3.sh 0.4.78, out compat/loop3-0478.out; cut-check reads 0.4.78 from it; last-checked e6ace2bc).
-- HAND DRILL NEXT (lead 23:4x): ARMED 23:57 as qa-drill9b (bin/drill9b.sh, log tmp/drill9b.log, ends DRILL9B-DONE): waits for
-  bool's ThreadScopes fix (9b8cd8334d in bool2; subject "bool: a recovered kernel fault no longer leaves a unify's keep map") on
-  main AND bool's Split edge fix f1527fcfe9 ("bool: Split puts a cut's edge on a many-turn thread face back in the turn of its
-  neighbours"; bool 00:4x: ThreadScopes queued alone as 8eee16de, f1527fcfe9 after it), runs origin/main then; then for qa-isaacrel (same qa-bisect worktree), then asm-hand-drill-pinslot release then debug on vibex8; expect 67/67 on
-  both; logs tmp/drill9b-{rel,dbg}-asm-hand-drill-pinslot.log; removes vibex8 qa-bisect target after. qa-isaacrel DONE 23:59 (release
+- HAND DRILL RESCORED (qa-drill9b DONE 11:37, logs tmp/drill9b-{rel,dbg}-asm-hand-drill-pinslot.log): main 5a92aa3c87 with both bool
+  fixes: release AND debug 40/40 occurrences, 67/67 mates, 20/20 BOM as live (debug was 43/67). bool + lead told 11:3x.
+  qa-isaacrel DONE 23:59 (release
   e8c9da7289): 126/129 mates, 60/62 BOM as bool said; the turned mate is Ball 9 itself (row stays open per bool). NEW vs live in
   a04711: Extrudes 27/40/41/42 "non-manifold body" (live OK) + Fillets 7/8/10/12 errors: core's 64fceb4f22 or bool's e8c9da7289;
   bool, core, lead told 00:00; bool 00:4x: the Extrude errors are core's eval.rs refusal, bool rechecks Fillets 7/8/10/12 after core's fix. Log tmp/isaacrel-asm-isaac-ball.log (earlier debug run 781893ec90: drillrescore-asm-isaac-ball.log).
