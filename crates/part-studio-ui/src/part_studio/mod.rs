@@ -76,7 +76,7 @@ use crate::ui::TipExt as _;
 use noshape_model::display::{FeatureStatus, StudioDisplay};
 use noshape_model::document::TabId;
 use noshape_model::features::{self, FeatureType};
-use noshape_model::params::{ParamKind, ParamValue, QueryFilter};
+use noshape_model::params::{Hints, ParamKind, ParamValue, ParamValues, QueryFilter};
 use noshape_model::partstudio::{Feature, PartStudio};
 use noshape_model::reference::{BodyId, DatumPlane, FeatureId, Reference, TopoName};
 use noshape_model::regen::{RegenOptions, Regenerator};
@@ -7914,38 +7914,59 @@ impl PartStudioView {
 /// `std_init`: a hidden `initEntities` / `preselectedEntities` / `preselection` takes them
 /// (std's editing logic reads it).
 fn preselect(ty: &FeatureType, feature: &mut Feature, selection: &[Reference], built: Option<&BuiltScene>, fits: &dyn Fn(&Reference, QueryFilter) -> bool, std_init: bool) {
+    let takes = |r: &Reference, filter: QueryFilter| {
+        // A preselected Origin is no part's mate connector (live mi54-preselect: Part mirror keeps Part 1 only).
+        if *r == Reference::Origin && filter.intersects(QueryFilter::BODY) {
+            return false;
+        }
+        let kind = built.and_then(|b| b.picks.ids_for(r).first().and_then(|id| b.picks.get(*id)).map(|t| t.kind));
+        match kind {
+            // Live (behaviours "psui (2026-10-27, P1) BOX-FILLET-FACES"): a field keeps the preselected
+            // entities its filter accepts, faces by their surface too (Extrude: the planar ones only).
+            Some(k) => kind_matches(k, r, filter) && fits(r, filter),
+            None => match r {
+                Reference::Body(_) => filter.intersects(QueryFilter::BODY),
+                Reference::Sketch(_) => filter.intersects(QueryFilter::SKETCH),
+                Reference::Feature(_) => filter.intersects(QueryFilter::FEATURE),
+                Reference::SketchRegion { .. } => filter.intersects(QueryFilter::SKETCH_REGION),
+                Reference::SketchEntity { .. } => filter.intersects(QueryFilter::SKETCH_EDGE),
+                Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } => filter.intersects(QueryFilter::PLANE),
+                // A face of a sheet metal flat (the flat view's New sketch…, live 2468): planar, in no scene.
+                Reference::Face(n) if noshape_model::sheetmetal::flat_face_of(n).is_some() => filter.intersects(QueryFilter::FACE) || filter.intersects(QueryFilter::PLANE),
+                _ => false,
+            },
+        }
+    };
     for s in &ty.params {
         if !s.is_visible(&feature.params) && !(std_init && matches!(s.id, "initEntities" | "preselectedEntities" | "preselection")) {
             continue;
         }
-        if let ParamKind::Query { filter, max_picks } = s.kind {
-            let fits: Vec<Reference> = selection
+        // A driven array (Constrained surface's Vertices) takes an entry per entity (live cs62-preselect); the dialog
+        // fills the entries' other values.
+        if let ParamKind::Array { item, .. } = &s.kind
+            && s.hints.has(Hints::DRIVEN_QUERY)
+            && let Some((q, filter)) = item.iter().find_map(|p| match p.kind {
+                ParamKind::Query { filter, .. } => Some((p.id, filter)),
+                _ => None,
+            })
+        {
+            let items: Vec<ParamValues> = selection
                 .iter()
-                .filter(|r| {
-                    // A preselected Origin is no part's mate connector (live mi54-preselect: Part mirror keeps Part 1 only).
-                    if **r == Reference::Origin && filter.intersects(QueryFilter::BODY) {
-                        return false;
-                    }
-                    let kind = built.and_then(|b| b.picks.ids_for(r).first().and_then(|id| b.picks.get(*id)).map(|t| t.kind));
-                    match kind {
-                        // Live (behaviours "psui (2026-10-27, P1) BOX-FILLET-FACES"): a field keeps the preselected
-                        // entities its filter accepts, faces by their surface too (Extrude: the planar ones only).
-                        Some(k) => kind_matches(k, r, filter) && fits(r, filter),
-                        None => match r {
-                            Reference::Body(_) => filter.intersects(QueryFilter::BODY),
-                            Reference::Sketch(_) => filter.intersects(QueryFilter::SKETCH),
-                            Reference::Feature(_) => filter.intersects(QueryFilter::FEATURE),
-                            Reference::SketchRegion { .. } => filter.intersects(QueryFilter::SKETCH_REGION),
-                            Reference::SketchEntity { .. } => filter.intersects(QueryFilter::SKETCH_EDGE),
-                            Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } => filter.intersects(QueryFilter::PLANE),
-                            // A face of a sheet metal flat (the flat view's New sketch…, live 2468): planar, in no scene.
-                            Reference::Face(n) if noshape_model::sheetmetal::flat_face_of(n).is_some() => filter.intersects(QueryFilter::FACE) || filter.intersects(QueryFilter::PLANE),
-                            _ => false,
-                        },
-                    }
+                .filter(|r| takes(r, filter))
+                .map(|r| {
+                    let mut v = ParamValues::default();
+                    v.set(q, ParamValue::Query(vec![r.clone()]));
+                    v
                 })
-                .cloned()
                 .collect();
+            if !items.is_empty() {
+                feature.params.set(s.id, ParamValue::Array(items));
+                return;
+            }
+            continue;
+        }
+        if let ParamKind::Query { filter, max_picks } = s.kind {
+            let fits: Vec<Reference> = selection.iter().filter(|r| takes(r, filter)).cloned().collect();
             if !fits.is_empty() {
                 let q = feature.params.query_mut(s.id);
                 q.extend(fits.into_iter().take(max_picks.unwrap_or(usize::MAX)));
