@@ -12153,6 +12153,37 @@ fn tab_in_an_offset_focuses_measure_and_enter_commits_it_and_opens_measure(cx: &
     assert_eq!(got, (false, Tool::Select, vec![5.0], true), "(offset pending, tool, dimensions in mm, Measure open)");
 }
 
+/// Live skasm/hm-sk-1122 c3b and sk-hover-combined-1201 6: the selection cursor's digit counts a selected region like a
+/// selected line, while a selected glyph (the sketch's own selection) leaves the cursor at default.
+#[gpui::test]
+fn the_selection_cursor_counts_a_sketch_region_but_not_a_glyph(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "cursor-count", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (650., 420.));
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    let count = |cx: &mut TestAppContext, set: &dyn Fn(&mut crate::sketch_mode::SketchEditor, &noshape_sketch::Sketch)| {
+        view.update(cx, |v, cx| {
+            let sketch = v.sketch_data(cx).unwrap().sketch.clone();
+            let ed = v.sketch.as_mut().unwrap();
+            ed.selection.clear();
+            ed.selected_regions.clear();
+            ed.selected_constraints.clear();
+            set(ed, &sketch);
+            v.refresh_scene(false, cx);
+        });
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).selection_cursor_count(cx))
+    };
+    let glyph = count(cx, &|ed, sk| ed.selected_constraints = sk.constraints().map(|c| c.id).take(1).collect());
+    let region = count(cx, &|ed, _| ed.selected_regions = vec![vec![0]]);
+    let both = count(cx, &|ed, sk| {
+        ed.selected_regions = vec![vec![0]];
+        ed.selection = sk.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).take(1).collect();
+    });
+    assert_eq!((glyph, region, both), (0, 1, 2), "(the cursor's count with a glyph, a region, a region and a line selected)");
+}
+
 /// Live ui-parity sketch-offset (11-25 retake): a rectangle's bottom side picked with Offset, a click 7 px outside it
 /// lands on the picked side and drops it: nothing previewed, nothing selected, no distance box, nothing made.
 #[gpui::test]

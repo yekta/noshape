@@ -1949,13 +1949,14 @@ impl PartStudioView {
             }
         }
         let (fit_bounds, fit_inset) = (self.zoom_fit_bounds(), self.fit_inset_left());
-        // The selection-count cursor: sketch entities while sketching,
+        // The selection-count cursor: sketch entities, regions and model picks while sketching (a selected glyph is the
+        // sketch's own: live skasm/hm-sk-1122 c3b a region gives 1, sk-hover-combined-1201 6 a glyph default),
         // otherwise the Part Studio selection (not a dialog's picks).
         // With a feature dialog open, the dialog's picks (live dom/cursors-count:
         // a new Extrude with 0 / 1 / 2 faces shows default / 1 / 2, Fillet with
         // 3 edges 3).
         let count = match (&self.sketch, &self.edit) {
-            (Some(ed), _) => ed.selection.len(),
+            (Some(ed), _) => ed.selection.len() + ed.selected_regions.len() + ed.model_selection.len(),
             (None, None) => self.selection.len(),
             (None, Some(e)) => count_picks(&e.dialog.read(cx).feature.params),
         };
