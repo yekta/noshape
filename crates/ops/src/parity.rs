@@ -6883,7 +6883,11 @@ impl<'a> Translator<'a> {
                 let gone = c["parameters"].as_array().into_iter().flatten().filter(|p| p["parameterId"].as_str().is_some_and(|n| n.starts_with("external"))).any(|p| {
                     p["queries"].as_array().is_some_and(|qs| !qs.is_empty() && qs.iter().all(empty_live_query))
                 });
-                if gone && let Some(point) = entities.first() {
+                // (A Concentric between points took the circle for its centre: the centre is the point pinned,
+                // hand-drill 7ed710's Sketch 7.)
+                let centre = par("localFirst").filter(|v| points_only && v.ends_with(".center")).and_then(|v| self.sketch_entities.get(&(oid.to_string(), v)).cloned());
+                let mut pinned = false;
+                for point in centre.iter().chain(entities.first()).filter(|_| gone) {
                     let mut args = json!({ "sketch": id, "entity": point });
                     if let Some(tab) = &self.tab {
                         args["tab"] = json!(tab);
@@ -6891,8 +6895,12 @@ impl<'a> Translator<'a> {
                     self.sketch_cache.clear();
                     self.query_cache.clear();
                     if crate::ops::pin_to_missing_reference(self.ctx, &args).is_ok() {
-                        continue;
+                        pinned = true;
+                        break;
                     }
+                }
+                if pinned {
+                    continue;
                 }
                 *missed.entry(format!("{ty} to external geometry")).or_default() += 1;
                 continue;

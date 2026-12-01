@@ -3333,6 +3333,22 @@ fn a_missing_external_reference_warns_as_live() {
     assert!(!s.problems.iter().any(|p| p.contains("external geometry")), "{:?}", s.problems);
 }
 
+/// A Concentric of a circle's centre to model geometry live no longer finds (asm-hand-drill-pinslot 7ed710's Sketch 7):
+/// the centre points at nothing, so the sketch warns as live's.
+#[test]
+fn a_concentric_to_a_missing_external_reference_warns_as_live() {
+    let (mut features, _, refs) = block_model();
+    let gone = json!({ "btType": "BTMSketchConstraint-2", "constraintType": "CONCENTRIC", "entityId": "cc", "parameters": [
+        { "btType": "BTMParameterString-149", "parameterId": "localFirst", "value": "c1.center" },
+        { "btType": "BTMParameterQueryList-148", "parameterId": "externalSecond", "queries": [{ "btType": "BTMIndividualQuery-138", "deterministicIds": [""], "queryString": "" }] }] });
+    features["features"][0]["constraints"].as_array_mut().unwrap().push(gone);
+    let mut ctx = Ctx::new();
+    let mut t = Translator::open(&mut ctx, &scratch("missing-concentric.noshape"), &features, parse_refs(&refs)).unwrap();
+    let s = t.step(0);
+    assert_eq!((s.status.as_deref(), s.message.as_deref()), (Some("Warning"), Some("Some external references are missing.")), "{:?}", s.problems);
+    assert!(!s.problems.iter().any(|p| p.contains("external geometry")), "{:?}", s.problems);
+}
+
 /// A sketch constraint's model query live's fetch gives no ids for (c2-hunting-knife's co-edge queries): the ids
 /// live's refs line gives for that constraint and parameter (refs.jsonl `constraintId`, `parameter`).
 #[test]
