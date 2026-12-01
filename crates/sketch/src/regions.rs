@@ -483,6 +483,9 @@ struct Edge {
     v1: usize,
     /// An end moved onto a Use'd end ([`join_use_ends`]): a line runs between its vertices.
     snapped: bool,
+    /// Where its leaving directions are measured: its ends, or past a dropped piece shorter than the merge (a near-tangent
+    /// crossing just past the vertex sorts the piece by the side it then runs on).
+    dir_t: (f64, f64),
 }
 
 /// A Use'd curve's end (or a pattern copy's of one) joins the nearest other curve end closer than this, as live's
@@ -579,6 +582,8 @@ impl Sketch {
 const T_END_JOIN: f64 = 1.5e-8;
 /// Live closes a region over two free ends within 0.2 µm, not 0.3, at any scale (sketch-gap-1121).
 pub(crate) const FREE_END_JOIN: f64 = 2.5e-7;
+/// An imprinted face edge's pieces shorter than this are a vertex (live a04711 Sketch 1: 0.71 µm).
+const IMPRINT_PIECE_JOIN: f64 = 1e-6;
 
 fn tolerance(boxes: &[BBox]) -> f64 {
     let bb = boxes.iter().fold(BBox::EMPTY, |a, b| a.union(b));
@@ -645,13 +650,65 @@ fn merge_points(pts: &[DVec2], tol: f64) -> (Vec<usize>, Vec<DVec2>) {
     (cluster, pos)
 }
 
+/// An imprinted face edge's piece shorter than [`IMPRINT_PIECE_JOIN`] joins its two ends into one vertex (live a04711
+/// Sketch 1: the face's ellipse crosses line 4 0.71 µm from the line's end on arc 20, and live's profile has one vertex
+/// II there, not a 0.71 µm side).
+fn join_short_imprint_pieces(raw: &[(usize, f64, f64)], own: usize, pts: &[DVec2], cl: &mut [usize], pos: &mut Vec<DVec2>) {
+    let mut root: Vec<usize> = (0..pos.len()).collect();
+    fn find(root: &mut [usize], mut i: usize) -> usize {
+        while root[i] != i {
+            root[i] = root[root[i]];
+            i = root[i];
+        }
+        i
+    }
+    let mut joined = false;
+    for (k, &(i, _, _)) in raw.iter().enumerate() {
+        if i < own || (pts[2 * k] - pts[2 * k + 1]).length() >= IMPRINT_PIECE_JOIN {
+            continue;
+        }
+        let (a, b) = (find(&mut root, cl[2 * k]), find(&mut root, cl[2 * k + 1]));
+        if a != b {
+            root[a.max(b)] = a.min(b);
+            joined = true;
+        }
+    }
+    if !joined {
+        return;
+    }
+    let mut index = vec![usize::MAX; pos.len()];
+    let mut kept = Vec::new();
+    for v in 0..pos.len() {
+        let r = find(&mut root, v);
+        if index[r] == usize::MAX {
+            index[r] = kept.len();
+            kept.push(pos[r]);
+        }
+        index[v] = index[r];
+    }
+    for c in cl.iter_mut() {
+        *c = index[*c];
+    }
+    *pos = kept;
+}
+
 /// Curve pairs' crossings `(t1, t2)` by (tolerance, the two curves' exact
 /// values) ([`build_edges`]).
 static CROSSINGS: ExactMemo<Vec<(f64, f64)>> = std::sync::LazyLock::new(Default::default);
 /// Pairs kept at most (cleared when full).
 const CROSSINGS_KEPT: usize = 200_000;
 
-fn build_edges(curves: &[(EntityId, Curve2)], boxes: &[BBox], tol: f64, reach: &[bool]) -> (Vec<Edge>, Vec<DVec2>) {
+/// Lines, circular, elliptical and spline curves are each one kind ([`build_edges`]).
+fn curve_kind(c: &Curve2) -> u8 {
+    match c {
+        Curve2::Line { .. } => 0,
+        Curve2::Circle { .. } | Curve2::Arc { .. } => 1,
+        Curve2::Ellipse { .. } | Curve2::EllipticalArc { .. } => 2,
+        Curve2::Nurbs(_) => 3,
+    }
+}
+
+fn build_edges(curves: &[(EntityId, Curve2)], own: usize, boxes: &[BBox], tol: f64, reach: &[bool]) -> (Vec<Edge>, Vec<DVec2>) {
     let n = curves.len();
     let prep: Vec<Prepared> = curves.iter().zip(boxes).map(|((_, c), b)| Prepared::with_bbox(c, *b)).collect();
     let bbs: Vec<BBox> = prep.iter().map(|g| g.bbox.expanded(tol)).collect();
@@ -758,18 +815,19 @@ fn build_edges(curves: &[(EntityId, Curve2)], boxes: &[BBox], tol: f64, reach: &
         pts.push(curves[i].1.point(t0));
         pts.push(curves[i].1.point(t1));
     }
-    let (cl, pos) = merge_points(&pts, (tol * 4.0).max(FREE_END_JOIN));
+    let (mut cl, mut pos) = merge_points(&pts, (tol * 4.0).max(FREE_END_JOIN));
+    join_short_imprint_pieces(&raw2, own, &pts, &mut cl, &mut pos);
     let mut edges: Vec<Edge> = Vec::new();
-    // vertex pair -> midpoints of edges already present (duplicate removal)
-    let mut by_pair: std::collections::HashMap<(usize, usize), Vec<DVec2>> = std::collections::HashMap::new();
+    // vertex pair -> midpoints and indices of edges already present (duplicate removal)
+    let mut by_pair: std::collections::HashMap<(usize, usize), Vec<(DVec2, usize)>> = std::collections::HashMap::new();
     // A piece shorter than the merge (two crossings 0.24 µm apart, a04711 Sketch 1's arc and a near-tangent face edge)
     // is dropped; the curve's next piece then starts where it started, on the vertex, so loops stay closed.
     let mut carry: Option<(usize, f64, f64)> = None;
     for (k, &(i, t0, t1)) in raw2.iter().enumerate() {
         let (v0, v1) = (cl[2 * k], cl[2 * k + 1]);
-        let t0 = match carry.take() {
-            Some((ci, end, start)) if ci == i && end == t0 => start,
-            _ => t0,
+        let (t0, dir_t0) = match carry.take() {
+            Some((ci, end, start)) if ci == i && end == t0 => (start, t0),
+            _ => (t0, t0),
         };
         if v0 == v1 {
             carry = Some((i, t1, t0));
@@ -777,11 +835,18 @@ fn build_edges(curves: &[(EntityId, Curve2)], boxes: &[BBox], tol: f64, reach: &
         }
         let mid = curves[i].1.point(0.5 * (t0 + t1));
         let mids = by_pair.entry((v0.min(v1), v0.max(v1))).or_default();
-        if mids.iter().any(|m| (*m - mid).length() <= tol * 100.0) {
+        let edge = Edge { curve: i, t0, t1, v0, v1, snapped: false, dir_t: (dir_t0, t1) };
+        // A sketch curve over an imprinted face edge of another kind: the face's edge keeps the piece (live a04711 Sketch
+        // 1: arc 20 on the face's ellipse from vertex II for 1.71 mm, extruded as the ellipse's own face). Over one of its
+        // own kind the sketch curve keeps it (c2-sm-jog-panel Sketch 2's rectangle on the panel's edge).
+        if let Some(&(_, at)) = mids.iter().find(|(m, _)| (*m - mid).length() <= tol * 100.0) {
+            if i >= own && edges[at].curve < own && curve_kind(&curves[i].1) != curve_kind(&curves[edges[at].curve].1) {
+                edges[at] = edge;
+            }
             continue;
         }
-        mids.push(mid);
-        edges.push(Edge { curve: i, t0, t1, v0, v1, snapped: false });
+        mids.push((mid, edges.len()));
+        edges.push(edge);
     }
     join_use_ends(&mut edges, &pos, curves, reach);
     edges.retain(|e| !(e.snapped && e.v0 == e.v1));
@@ -799,12 +864,13 @@ struct Arrangement {
 impl Arrangement {
     fn new(sk: &Sketch, extra: &[(EntityId, Curve2)]) -> Arrangement {
         let mut curves = sketch_curves(sk);
+        let own = curves.len();
         curves.extend_from_slice(extra);
         // Each curve's box once (a spline's is a tessellation).
         let boxes: Vec<BBox> = curves.iter().map(|(_, c)| c.bbox()).collect();
         let tol = tolerance(&boxes);
         let reach = use_reach(sk, &curves);
-        let (edges, verts) = build_edges(&curves, &boxes, tol, &reach);
+        let (edges, verts) = build_edges(&curves, own, &boxes, tol, &reach);
         let sizes = boxes.iter().map(|b| b.size().max_element()).collect();
         Arrangement { curves, sizes, edges, verts }
     }
@@ -836,7 +902,7 @@ impl Arrangement {
     fn he_dir(&self, h: usize) -> (f64, f64) {
         let e = &self.edges[h / 2];
         let c = &self.curves[e.curve].1;
-        let (t, sign) = if h.is_multiple_of(2) { (e.t0, 1.0) } else { (e.t1, -1.0) };
+        let (t, sign) = if h.is_multiple_of(2) { (e.dir_t.0, 1.0) } else { (e.dir_t.1, -1.0) };
         let d = c.ders(t);
         let mut dir = d[1] * sign;
         if dir.length() < 1e-12 * self.sizes[e.curve].max(1e-12) {

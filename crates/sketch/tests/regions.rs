@@ -446,3 +446,47 @@ fn regions_sharing_an_arc_at_a_cusp_unite() {
     let right = [at(v(0.009, 0.0)), at(v(0.004, 0.002))];
     assert_eq!(regions::union_touching(&right).into_iter().flatten().count(), 2);
 }
+
+/// Live a04711 Sketch 1: where a sketch arc runs over an imprinted face ellipse, the face's edge bounds the region
+/// there (arc 20 on the face's ellipse from vertex II for 1.71 mm; Extrude 1 makes that piece the ellipse's face).
+#[test]
+fn an_imprinted_face_edge_of_another_kind_keeps_the_piece_a_sketch_curve_shares() {
+    let mut sk = Sketch::new();
+    let circle = sk.add_circle(v(0.0, 0.0), 0.01);
+    let face = EntityId(1 << 30);
+    let quarter = Curve2::EllipticalArc { center: v(0.0, 0.0), major: v(0.01, 0.0), minor: 0.01, start_param: 0.0, end_param: PI / 2.0 };
+    let regions = sk.regions_with(&[(face, quarter)]);
+    assert_eq!(regions.len(), 1);
+    let r = &regions[0];
+    let on = |id: EntityId| r.id.boundary.iter().filter(|s| s.entity == id).count();
+    assert_eq!((on(face), on(circle)), (1, 1), "the first quarter is the face's edge, the rest the circle: {:?}", r.id);
+}
+
+/// c2-sm-jog-panel Sketch 2: a sketch line over a straight face edge keeps the piece they share, so Extrude 1 finds
+/// its region by the sketch's lines.
+#[test]
+fn a_sketch_line_keeps_the_piece_it_shares_with_a_face_line() {
+    let mut sk = Sketch::new();
+    let sides = rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+    let face = EntityId(1 << 30);
+    let regions = sk.regions_with(&[(face, Curve2::Line { a: v(-0.01, 0.0), b: v(0.02, 0.0) })]);
+    assert_eq!(regions.len(), 1);
+    let r = &regions[0];
+    let on = |id: EntityId| r.id.boundary.iter().filter(|s| s.entity == id).count();
+    assert_eq!(on(face), 0, "the bottom is the sketch's line: {:?}", r.id);
+    assert!(on(sides[0]) >= 1, "{:?}", r.id);
+}
+
+/// Live a04711 Sketch 1: the face's ellipse passes through vertex II and crosses line 4 0.71 µm from it; live's
+/// profile has the one vertex there, no 0.71 µm side (Extrude 1: 9 faces, not 10).
+#[test]
+fn an_imprinted_face_edges_piece_under_a_micron_is_a_vertex() {
+    let mut sk = Sketch::new();
+    let sides = rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+    let face = EntityId(1 << 30);
+    let regions = sk.regions_with(&[(face, Curve2::Line { a: v(-0.01, (0.01 + 0.7e-6) / 700.0), b: v(0.02, -(0.02 - 0.7e-6) / 700.0) })]);
+    assert_eq!(regions.len(), 1);
+    let r = &regions[0];
+    let on = |id: EntityId| r.id.boundary.iter().filter(|s| s.entity == id).count();
+    assert_eq!((on(face), on(sides[0]), r.id.boundary.len()), (0, 1, 4), "the rectangle's four sides: {:?}", r.id);
+}

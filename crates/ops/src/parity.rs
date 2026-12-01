@@ -7977,7 +7977,8 @@ fn context_face(face: &Value, edges: &[&Value]) -> Result<noshape_kernel::Shape,
             }
             Some("CIRCLE") => k::Segment2d::Arc3 { a, mid: v3(&e["mid"]).map(local).ok_or_else(|| format!("edge {}: an arc without its midpoint", e["id"]))?, b },
             // A spline's or ellipse's points along it (live's 10), through which ours is interpolated.
-            Some("SPLINE" | "ELLIPSE") => k::Segment2d::Interpolated { points: context_points(e, closed)?.into_iter().map(local).collect(), periodic: closed },
+            Some("SPLINE") => k::Segment2d::Interpolated { points: context_points(e, closed)?.into_iter().map(local).collect(), periodic: closed },
+            Some("ELLIPSE") => k::Segment2d::Interpolated { points: on_fitted_ellipse(context_points(e, closed)?.into_iter().map(local).collect(), closed), periodic: closed },
             other => return Err(format!("edge {}: a {} edge isn't rebuilt", e["id"], other.unwrap_or("?"))),
         };
         if closed { loops.push(vec![seg]) } else { open.push((a, b, seg)) }
@@ -8055,7 +8056,8 @@ fn context_wire(edges: &[&Value]) -> Result<noshape_kernel::Shape, String> {
                 k::make_circle(c, axis, r)
             }
             Some("CIRCLE") => k::make_arc_3pts(a, v3(&e["mid"]).ok_or_else(|| format!("edge {}: an arc without its midpoint", e["id"]))?, b),
-            Some("SPLINE" | "ELLIPSE") => k::make_interpolated_spline(&context_points(e, closed)?, &[], closed),
+            Some("SPLINE") => k::make_interpolated_spline(&context_points(e, closed)?, &[], closed),
+            Some("ELLIPSE") => k::make_interpolated_spline(&on_fitted_ellipse_3d(context_points(e, closed)?, closed), &[], closed),
             other => return Err(format!("edge {}: a {} edge isn't rebuilt", e["id"], other.unwrap_or("?"))),
         };
         made.push(edge.map_err(|err| format!("edge {}: {err}", e["id"]))?);
@@ -8084,6 +8086,100 @@ fn self_made_edges<'a>(refs: impl Iterator<Item = &'a LiveRef>) -> Result<Vec<no
         edges.push(made.map_err(|e| e.to_string())?);
     }
     Ok(edges)
+}
+
+/// Points along the ellipse through live's few points of an ELLIPSE edge (in order, in its plane), many of them: an
+/// interpolation through live's 10 strays some µm off the ellipse, which put a04711's imprinted edge on the wrong side
+/// of the near-tangent slot arc there (live's Extrude 1 has a face along it). As they were if they fit no ellipse.
+fn on_fitted_ellipse(points: Vec<glam::DVec2>, closed: bool) -> Vec<glam::DVec2> {
+    use glam::DVec2;
+    let n = points.len();
+    if n < 5 {
+        return points;
+    }
+    let mean = points.iter().copied().sum::<DVec2>() / n as f64;
+    let scale = points.iter().map(|p| (*p - mean).length()).fold(0.0, f64::max);
+    if scale <= 0.0 {
+        return points;
+    }
+    let q: Vec<DVec2> = points.iter().map(|p| (*p - mean) / scale).collect();
+    // a x² + b xy + c y² + d x + e y + f = 0 with a + c = 1, least squares: [xy, y²−x², x, y, 1]·[b, c, d, e, f] = −x².
+    let mut m = [[0.0f64; 6]; 5];
+    for p in &q {
+        let row = [p.x * p.y, p.y * p.y - p.x * p.x, p.x, p.y, 1.0, -p.x * p.x];
+        for (mi, ri) in m.iter_mut().zip(row) {
+            for (x, rj) in mi.iter_mut().zip(row) {
+                *x += ri * rj;
+            }
+        }
+    }
+    for c in 0..5 {
+        let Some(piv) = (c..5).max_by(|&i, &j| m[i][c].abs().total_cmp(&m[j][c].abs())) else { return points };
+        if m[piv][c].abs() < 1e-14 {
+            return points;
+        }
+        m.swap(c, piv);
+        let pivot = m[c];
+        for (r, row) in m.iter_mut().enumerate() {
+            if r != c {
+                let k = row[c] / pivot[c];
+                for (x, pv) in row.iter_mut().zip(pivot) {
+                    *x -= k * pv;
+                }
+            }
+        }
+    }
+    let [b, c, d, e, f] = std::array::from_fn(|i| m[i][5] / m[i][i]);
+    let a = 1.0 - c;
+    let det = 4.0 * a * c - b * b;
+    if det <= 0.0 {
+        return points;
+    }
+    let center = DVec2::new((b * e - 2.0 * c * d) / det, (b * d - 2.0 * a * e) / det);
+    let f0 = f + (d * center.x + e * center.y) / 2.0;
+    let rot = 0.5 * b.atan2(a - c);
+    let (sn, cs) = rot.sin_cos();
+    let (aa, cc) = (a * cs * cs + b * cs * sn + c * sn * sn, a * sn * sn - b * cs * sn + c * cs * cs);
+    if -f0 / aa <= 0.0 || -f0 / cc <= 0.0 {
+        return points;
+    }
+    let (ru, rv) = ((-f0 / aa).sqrt(), (-f0 / cc).sqrt());
+    let (u, v) = (DVec2::new(cs, sn), DVec2::new(-sn, cs));
+    let at = |t: f64| center + u * (ru * t.cos()) + v * (rv * t.sin());
+    let param = |p: DVec2| ((p - center).dot(v) / rv).atan2((p - center).dot(u) / ru);
+    if q.iter().any(|p| (at(param(*p)) - *p).length() > 1e-6) {
+        return points;
+    }
+    // The parameters along the points, unwrapped, give the sweep and its direction.
+    let mut t = vec![param(q[0])];
+    for p in &q[1..] {
+        let last = t[t.len() - 1];
+        t.push(last + (param(*p) - last + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU) - std::f64::consts::PI);
+    }
+    let (t0, t1) = if closed { (t[0], t[0] + std::f64::consts::TAU * (t[n - 1] - t[0]).signum()) } else { (t[0], t[n - 1]) };
+    const N: usize = 160;
+    let count = if closed { N } else { N + 1 };
+    let mut out: Vec<DVec2> = (0..count).map(|i| mean + at(t0 + (t1 - t0) * i as f64 / N as f64) * scale).collect();
+    if !closed {
+        out[0] = points[0];
+        out[N] = points[n - 1];
+    }
+    out
+}
+
+/// [`on_fitted_ellipse`] for an edge in space: in the points' plane. As they were if they aren't planar.
+fn on_fitted_ellipse_3d(points: Vec<glam::DVec3>, closed: bool) -> Vec<glam::DVec3> {
+    use glam::{DVec2, DVec3};
+    let c = points.iter().sum::<DVec3>() / points.len().max(1) as f64;
+    let n = points.iter().zip(points.iter().cycle().skip(1)).map(|(p, q)| (*p - c).cross(*q - c)).sum::<DVec3>().normalize_or_zero();
+    let size = points.iter().map(|p| p.distance(c)).fold(0.0, f64::max);
+    let u = (points[0] - c).reject_from_normalized(n).normalize_or_zero();
+    if n == DVec3::ZERO || u == DVec3::ZERO || points.iter().any(|p| (*p - c).dot(n).abs() > size * 1e-7) {
+        return points;
+    }
+    let v = n.cross(u);
+    let flat = points.iter().map(|p| DVec2::new((*p - c).dot(u), (*p - c).dot(v))).collect();
+    on_fitted_ellipse(flat, closed).into_iter().map(|q| c + u * q.x + v * q.y).collect()
 }
 
 /// A context.jsonl spline's `points` (a closed one's repeated end dropped).
@@ -11730,6 +11826,34 @@ mod tests {
         assert_eq!(refs.len(), 2);
         assert_eq!(refs[&(2, "JHs".to_string())].point, Some([0.0, 0.0, 0.0024]));
         assert_eq!(parse_refs(&refs_in_configuration(&text, None)).len(), 1, "no configuration: only the lines for any");
+    }
+
+    /// An ELLIPSE edge's 10 points (an arc of a tilted 3 × 1.2 mm ellipse, run clockwise; a whole one): many points
+    /// on that ellipse, the arc from the first point to the last the same way round.
+    #[test]
+    fn a_live_ellipse_edge_is_rebuilt_on_its_ellipse() {
+        use glam::DVec2;
+        let (c, r, (ra, rb)) = (DVec2::new(0.41, -0.05), 0.7f64, (0.003, 0.0012));
+        let (u, v) = (DVec2::new(r.cos(), r.sin()), DVec2::new(-r.sin(), r.cos()));
+        let at = |t: f64| c + u * (ra * t.cos()) + v * (rb * t.sin());
+        let on = |p: DVec2| {
+            let q = p - c;
+            ((q.dot(u) / ra).powi(2) + (q.dot(v) / rb).powi(2) - 1.0).abs() < 1e-9
+        };
+        let arc: Vec<DVec2> = (0..10).map(|i| at(2.0 - 0.3 * i as f64)).collect();
+        let got = super::on_fitted_ellipse(arc.clone(), false);
+        assert!(got.len() > 100 && got.iter().all(|p| on(*p)));
+        assert_eq!((got[0], got[got.len() - 1]), (arc[0], arc[9]));
+        assert!((got[1] - at(2.0 - 2.7 / 160.0)).length() < 1e-12, "clockwise, as the points run");
+        let whole: Vec<DVec2> = (0..10).map(|i| at(0.628 * i as f64)).collect();
+        let got = super::on_fitted_ellipse(whole, true);
+        assert!(got.len() > 100 && got.iter().all(|p| on(*p)));
+        // The same arc on a tilted plane in space (a sketch wire body's edge).
+        let (o, x, y) = (glam::DVec3::new(-0.42, 0.01, -0.06), glam::DVec3::new(0.6, 0.8, 0.0), glam::DVec3::new(0.0, 0.0, 1.0));
+        let lift = |p: DVec2| o + x * p.x + y * p.y;
+        let got = super::on_fitted_ellipse_3d(arc.iter().map(|p| lift(*p)).collect(), false);
+        assert!(got.len() > 100 && got.iter().all(|p| (*p - o).dot(x.cross(y)).abs() < 1e-12 && on(DVec2::new((*p - o).dot(x), (*p - o).dot(y)))));
+        assert!((got[0] - lift(arc[0])).length() < 1e-12 && (got[got.len() - 1] - lift(arc[9])).length() < 1e-12);
     }
 
     /// Live's in-context face from its context.jsonl lines, its edges in any order and sense: a line, a half circle by
