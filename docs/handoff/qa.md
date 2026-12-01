@@ -63,11 +63,14 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   hat15 +9%, hat15b +17%, results ALL-SAME; lead: no 17:00 cut, 0.4.79 stays. Suspects: per-Boolean non_manifold checks of bool
   21c3137d33 (every Cut; bool A/Bs it) and core fbcf559f94 (Fuse). qa-ab715 (bin/ab-d715.sh, tmp/ab715/ab.log, AB715-DONE): d715 vs
   d715 without both; then qa-ab715f (bin/ab-d715f.sh, abf.log, AB715F-DONE): without fbcf's only. First bad commit -> bool + lead.
+  17:17 compat d715 done: speed HOLD (hat8/AWD), else GO. Core found the cause: non_manifold ran twice per Fuse since fbcf559f94;
+  fix 3e0eb13a02 queued. qa-spdnm (bin/spdnm.sh, tmp/spdnm.log, SPDNM-DONE): once on main, release CLI vs 0.4.79 on hat8, AWD,
+  hat15, hat15b -> numbers to lead + core. Cut timers qa-cut-0345/0450 (and 1545/1650) armed daily.
   NEXT (lead 05:0x): (1) DONE 12:17; (2) the film fix (on main 4ad0e2e44b 11:23) on hat8/AWD via qa-filmtrack (speedtab line of the
   first checked green holding it; expect level with 0.4.79); (3) batch 30 is DONE (scored 02:47, below); (4) qa-fix957 and
   qa-drill9b DONE (above); qa-dep4549 when it finishes.
-  Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units qa-fix957 qa-drill9b
-  qa-abe8c9 qa-relbase479 qa-filmtrack. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+  Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units qa-filmtrack
+  qa-dep4549 qa-dep5060 qa-ab715 qa-ab715f qa-spdnm. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 ARMED 16:4x as qa-dep5060 (bin/uipdep5060.sh, display 524, suites/uipdep5060-1201, UIPDEP5060-DONE); 61-64 queued
   (live 17fe06ef), 65 (tg65-*) after: arm a dep6165 the same way once on main. RULE (lead 17:0x): one rerun per new batch group, newest first;
   old reruns dep19..dep44 DROPPED (units stopped 17:0x; their takes run in the next full ui-parity suite). Depth reruns go ahead of
