@@ -1,0 +1,3707 @@
+{
+ "source": "live batch 78 (standing approval: Gusset)",
+ "start": "frame-l: an L of two lines on Top (100 mm along +x, 60 mm along -y) and Frame 1 (8020 10 Series 1001, 25.4 mm square): Part 1 32936.1503 mm³ (x -12.7..100), Part 2 19761.7092 mm³ (y -60..12.7); the Gusset edge is the inner corner edge through (12.7, -12.7, 5); tests/ui-parity/starts.json",
+ "note": "Gusset on frame-l: Frame 1 (8020 10 Series 1001, 25.4 mm square) along an L on Top: Part 1 along +x (x -12.7..100), Part 2 along -y (y -60..12.7); the Gusset edge is the inner corner edge through (12.7, -12.7, 5). Gusset remembers, per account, Gusset type, Gusset position, Length, Thickness, Offset distance and Chamfer (not the flips and not Alignment entity); a re-edit's ✓ also sets them, and a ✓ that ends in ERROR does too. std's spec default for Length and Thickness is 25 mm; this account's values before the batch were Triangle, Centered, 20 mm, 10 mm, 0 mm, Chamfer off (gu78-probe), so each take's remembered holds what its first dialog showed. The takes ran one at a time on one lane; afterwards the account was restored to those values and a peek confirmed them. Alignment entity takes one line edge of a solid (std filter GeometryType.LINE && BodyType.SOLID, one pick), and the Top plane from the feature list does not fill it.",
+ "takes": {
+  "gu78-length-30": {
+   "about": "Gusset on the inner corner edge, Triangle, Centered, Length 30, Thickness 10, Offset 0, ✓ (the part); re-edit (the dialog), Escape. Live: Gusset opened with the account's values (Length 30, Thickness 5, Offset distance 3 mm from gu78-rem). Triangle, Centered, Length 30, Thickness 10, Offset 0: OK, a new Part 3 with 5 faces and 9 edges, 4500 mm³, box 12.7..42.7 x -42.7..-12.7 x -5..5; Part 1 (32936.1503 mm³) and Part 2 (19761.7092 mm³) unchanged. The re-edit shows the same values.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": false
+     },
+     "length:Millimeter": {
+      "length": "30 mm",
+      "thickness": "5 mm",
+      "offset": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 5,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 5
+       },
+       "volume": 4500,
+       "bbox": [
+        12.7,
+        -42.7,
+        -5,
+        42.7,
+        -12.7,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "TRIANGLE",
+       "length": "30 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": false,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "gu78-thick-4": {
+   "about": "Gusset on the edge, Triangle, Centered, Length 20, Thickness 4, Offset 0, ✓. Live: Length 20, Thickness 4: OK, Part 3 800 mm³, box 12.7..32.7 x -32.7..-12.7 x -2..2.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": false
+     },
+     "length:Millimeter": {
+      "length": "30 mm",
+      "thickness": "10 mm",
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 5,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 5
+       },
+       "volume": 800,
+       "bbox": [
+        12.7,
+        -32.7,
+        -2,
+        32.7,
+        -12.7,
+        2
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "TRIANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "4 mm",
+       "chamfer": false,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "gu78-offset-5": {
+   "about": "Gusset on the edge, Triangle, Centered, Length 20, Thickness 10, Offset distance 5, ✓. Live: Offset distance 5 mm: OK, Part 3 2000 mm³, box 12.7..32.7 x -32.7..-12.7 x -10..0 (moved 5 mm down from centred).",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": false
+     },
+     "length:Millimeter": {
+      "length": "20 mm",
+      "thickness": "4 mm",
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 5,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 5
+       },
+       "volume": 2000,
+       "bbox": [
+        12.7,
+        -32.7,
+        -10,
+        32.7,
+        -12.7,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "TRIANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": false,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "5 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "gu78-offset-flip": {
+   "about": "Gusset on the edge, Triangle, Centered, Length 20, Thickness 10, Offset distance 5 flipped (the state), ✓. Live: the Offset distance flip changes its icon to flip-direction (shouldFlipOffset true): Part 3 2000 mm³, box z 0..10 (moved 5 mm up).",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": false
+     },
+     "length:Millimeter": {
+      "length": "20 mm",
+      "thickness": "10 mm",
+      "offset": "5 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 5,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 5
+       },
+       "volume": 2000,
+       "bbox": [
+        12.7,
+        -32.7,
+        0,
+        32.7,
+        -12.7,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "TRIANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": false,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "5 mm",
+       "shouldFlipOffset": true,
+       "baseSweptFaces": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "gu78-reedit-change": {
+   "about": "Gusset on the edge, Triangle, Centered, Length 20, Thickness 10, Offset 0, ✓; re-edit, Length 25, ✓ (the part). Live: Length 20 gives Part 3 2000 mm³ (z -5..5); re-edited to Length 25 and ✓: Part 3 3125 mm³, box 12.7..37.7 x -37.7..-12.7 x -5..5. The next Gusset opened at Length 25: a re-edit's ✓ also sets the remembered Length.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": false
+     },
+     "length:Millimeter": {
+      "length": "20 mm",
+      "thickness": "10 mm",
+      "offset": "5 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 5,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 5
+       },
+       "volume": 2000,
+       "bbox": [
+        12.7,
+        -32.7,
+        -5,
+        32.7,
+        -12.7,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "TRIANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": false,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 34,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 39,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 5,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 5
+       },
+       "volume": 3125,
+       "bbox": [
+        12.7,
+        -37.7,
+        -5,
+        37.7,
+        -12.7,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "TRIANGLE",
+       "length": "25 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": false,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "gu78-length-0": {
+   "about": "Gusset on the edge, Triangle, Centered, Length 0 (the state), ✓ (applies?), Escape. Live: Length 0 turns the field and the title red, and ✓ does not apply: no feature is added.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": false
+     },
+     "length:Millimeter": {
+      "length": "25 mm",
+      "thickness": "10 mm",
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "gu78-no-edge": {
+   "about": "Gusset with no edges, Triangle, Centered, Length 20, Thickness 10, Offset 0 (the state), ✓. Live: with no edges Edges and the title stay red; ✓ applies anyway: Gusset 1 is in ERROR with EMPTY_GUSSET_SELECTION and no part is added.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": false
+     },
+     "length:Millimeter": {
+      "length": "25 mm",
+      "thickness": "10 mm",
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#0",
+       "gussetType": "TRIANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": false,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Gusset 1": [
+       "EMPTY_GUSSET_SELECTION"
+      ]
+     }
+    }
+   ]
+  },
+  "gu78-rect": {
+   "about": "Gusset on the edge, Rectangle, Centered, Length 20, Thickness 10, Offset 0, ✓. Live: Rectangle at Length 20, Thickness 10: OK, Part 3 with 6 faces and 12 edges, 4000 mm³, box 12.7..32.7 x -32.7..-12.7 x -5..5.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": false
+     },
+     "length:Millimeter": {
+      "length": "20 mm",
+      "thickness": "10 mm",
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000,
+       "bbox": [
+        12.7,
+        -32.7,
+        -5,
+        32.7,
+        -12.7,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "RECTANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": false,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "gu78-rect-chamfer": {
+   "about": "Gusset on the edge, Rectangle, Centered, Length 20, Thickness 10, Offset 0, Chamfer on at its default size (the state), ✓. Live: Chamfer on shows an unlabelled size field at 1 mm. ✓: Part 3 with 7 faces and 15 edges, 3995 mm³, the same box.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "RECTANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": false
+     },
+     "length:Millimeter": {
+      "length": "20 mm",
+      "thickness": "10 mm",
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 3995,
+       "bbox": [
+        12.7,
+        -32.7,
+        -5,
+        32.7,
+        -12.7,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "RECTANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": true,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "gu78-rect-flip": {
+   "about": "Gusset on the edge (opens after gu78-rect-chamfer: Chamfer remembered?), Rectangle, Centered, Length 20 with its flip, Thickness 10, Offset 0, ✓. Live: the dialog opened with Chamfer on (Chamfer is remembered). The flip after Length changes its icon to flip-direction (shouldFlipBaseSides true); Part 3 is the same: 7 faces, 15 edges, 3995 mm³, the same box.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "RECTANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": true
+     },
+     "length:Millimeter": {
+      "length": "20 mm",
+      "thickness": "10 mm",
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 3995,
+       "bbox": [
+        12.7,
+        -32.7,
+        -5,
+        32.7,
+        -12.7,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "RECTANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": true,
+       "thickness": "10 mm",
+       "chamfer": true,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "gu78-aligned-top": {
+   "about": "Gusset on the edge, Triangle, Aligned, Alignment entity a click at (50, 9, 12.7) on Part 1's top (it fills with a line edge of the slot lip, which does not cross the gusset edge's line), Length 20, Thickness 10, Offset 0, ✓. Live: Aligned adds Alignment entity and its flip. The click at (50, 9, 12.7) fills Alignment entity with 'Edge of Frame 1' (it takes only a line edge of a solid), and Edges and Alignment entity turn red. ✓: Gusset 1 ERROR GUSSET_ALIGNMENT_NO_INTERSECTION, no part. /features shows chamfer true, carried from the remembered Chamfer while the type is Triangle.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "RECTANGLE",
+      "gussetPosition": "CENTERED",
+      "chamfer": true
+     },
+     "length:Millimeter": {
+      "length": "20 mm",
+      "thickness": "10 mm",
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 30,
+     "dialogError": [
+      "Edges",
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 30,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "dialogError": [
+      "Edges",
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 35,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "TRIANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": true,
+       "chamferSize": "1 mm",
+       "gussetPosition": "ALIGNED",
+       "alignedReference": "#1",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Gusset 1": [
+       "GUSSET_ALIGNMENT_NO_INTERSECTION"
+      ]
+     }
+    }
+   ]
+  },
+  "gu78-aligned-flip": {
+   "about": "Gusset on the edge, Triangle, Aligned, Alignment entity a click at (50, -12.7, 12.7) near Part 1's front top edge, Length 20, Thickness 10, Offset 0, ✓; re-edit, the alignment flip (the state), ✓. Live: the dialog opened Aligned with Alignment entity empty and its flip off (the entity and the flip are not remembered). The click at (50, -12.7, 12.7) fills Alignment entity with 'Edge of Frame 1'; Edges and Alignment entity turn red and ✓ ends ERROR GUSSET_ALIGNMENT_NO_INTERSECTION. Re-edit, the alignment flip (shouldFlipAlignment true): still ERROR GUSSET_ALIGNMENT_NO_INTERSECTION, no part.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "ALIGNED",
+      "chamfer": true
+     },
+     "length:Millimeter": {
+      "length": "20 mm",
+      "thickness": "10 mm",
+      "offset": "0 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [
+      "Edges",
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Edges",
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "TRIANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": true,
+       "chamferSize": "1 mm",
+       "gussetPosition": "ALIGNED",
+       "alignedReference": "#1",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Gusset 1": [
+       "GUSSET_ALIGNMENT_NO_INTERSECTION"
+      ]
+     }
+    },
+    {
+     "afterStep": 33,
+     "dialogError": [
+      "Edges",
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 36,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      [
+       "Edge of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 37,
+     "dialogError": [
+      "Edges",
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 41,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "TRIANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": true,
+       "chamferSize": "1 mm",
+       "gussetPosition": "ALIGNED",
+       "alignedReference": "#1",
+       "shouldFlipAlignment": true,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Gusset 1": [
+       "GUSSET_ALIGNMENT_NO_INTERSECTION"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
