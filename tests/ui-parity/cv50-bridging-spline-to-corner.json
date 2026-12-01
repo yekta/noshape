@@ -1,0 +1,165 @@
+{
+ "name": "cv50-bridging-spline-to-corner",
+ "about": "Bridging curve, Start Sketch 3's spline clicked near its (50, -40) end at (43.573, -45.232, 0) (Start shows 'Edge of Sketch 3'), End a click on the block's right bottom edge (x 40, z 0): live puts an 'Edge point' in End, not the edge; with Match tangent at both: the error 'Select a single edge or face for tangency matching.', \u2713, the row's tooltip; re-edit Start magnitude 2, \u2713: still the error. Live: Bridging curve 1 red, tooltip 'Select a single edge or face for tangency matching.' (the End holds an Edge point); still red after Start magnitude 2. Earlier attempts: the spline's end vertex and the spline as Start with the corner vertex and an edge as End gave 'Select a vertex or edge at the start position, and optionally an edge or face with the starting direction/curvature.'; a through-point vertex as Start and a face as End gave 'Select a vertex or an edge on each side.'. Bridging's Match is remembered per account.",
+ "area": "part-studio",
+ "source": "live batch 50 (lead 12-01: 3D curves on a filleted block plus a spline)",
+ "start": "curves-fillet",
+ "remembered": {
+  "bridgingCurve": {
+   "": {
+    "match1": "TANGENCY"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Bridging curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     43.573,
+     -45.232,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "End"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "bridge"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Bridging curve 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Bridging curve 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Start magnitude"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "magnitude-2"
+  }
+ ]
+}

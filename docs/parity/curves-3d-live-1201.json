@@ -1,0 +1,1256 @@
+{
+ "source": "live batch 50 (lead 12-01): 3D curves on a filleted block plus a spline; FS reads of the open Part Studio's wire bodies (not sketches): edges, vertices, lengths in mm",
+ "start": "curves-fillet (tests/ui-parity/starts.json)",
+ "note": "lengths from evLength per edge; solids' faces and edges from qOwnedByBody",
+ "takes": {
+  "cv50-bridging-spline-to-corner": {
+   "about": "Bridging curve, Start Sketch 3's spline clicked near its (50, -40) end at (43.573, -45.232, 0) (Start shows 'Edge of Sketch 3'), End a click on the block's right bottom edge (x 40, z 0): live puts an 'Edge point' in End, not the edge; with Match tangent at both: the error 'Select a single edge or face for tangency matching.', ✓, the row's tooltip; re-edit Start magnitude 2, ✓: still the error. Live: Bridging curve 1 red, tooltip 'Select a single edge or face for tangency matching.' (the End holds an Edge point); still red after Start magnitude 2. Earlier attempts: the spline's end vertex and the spline as Start with the corner vertex and an edge as End gave 'Select a vertex or edge at the start position, and optionally an edge or face with the starting direction/curvature.'; a through-point vertex as Start and a face as End gave 'Select a vertex or an edge on each side.'. Bridging's Match is remembered per account.",
+   "remembered": {
+    "bridgingCurve": {
+     "": {
+      "match1": "TANGENCY"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "error"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "tooltip": "Bridging curve 1 did not regenerate properly: Select a single edge or face for tangency matching."
+    },
+    {
+     "afterStep": 27,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "error"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    }
+   ]
+  },
+  "cv50-composite-closed-open": {
+   "about": "Composite curve of the top face's 4 tangent edges (a closed loop), ✓; Composite curve 2 of Sketch 3's spline and the block's front right vertical edge (apart), ✓: curves, edges, vertices, the rows. Live: the closed loop: Curve 1, 4 edges (30, 20, 30, 20), 4 vertices, 100 mm; the two apart edges: Composite curve 2 ok with two curves (15 mm and 71.7513 mm), no error.",
+   "remembered": null,
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "curves": [
+      {
+       "edgeLengths": [
+        30,
+        20,
+        30,
+        20
+       ],
+       "edges": 4,
+       "length": 100,
+       "name": "Curve 1",
+       "vertices": 4
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "curves": [
+      {
+       "edgeLengths": [
+        30,
+        20,
+        30,
+        20
+       ],
+       "edges": 4,
+       "length": 100,
+       "name": "Curve 1",
+       "vertices": 4
+      },
+      {
+       "edgeLengths": [
+        15
+       ],
+       "edges": 1,
+       "length": 15,
+       "name": "Curve 2",
+       "vertices": 2
+      },
+      {
+       "edgeLengths": [
+        71.7513
+       ],
+       "edges": 1,
+       "length": 71.7513,
+       "name": "Curve 3",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Composite curve 2",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (3)"
+     ]
+    }
+   ]
+  },
+  "cv50-edit-curve-elevate": {
+   "about": "Edit curve on Sketch 3's spline: the details; Elevate on, Degree 5, ✓; re-edit Approximate on, ✓: degree, control points and spans as the dialog shows them. Live: picking the spline shows Degree 3, Control points 6, Spans 3; Elevate adds Target degree (3); at 5: Degree 5, Control points 12, Spans 3, the length unchanged 71.7513 mm; Approximate on (Target degree 3, Maximum control points 15, Tolerance 0.01 mm): 71.7504 mm.",
+   "remembered": null,
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "message": "Curve degree is already equal or above elevation target degree. × Close"
+    },
+    {
+     "afterStep": 9,
+     "message": "Curve degree is already equal or above elevation target degree. × Close"
+    },
+    {
+     "afterStep": 10,
+     "message": "Curve degree is already equal or above elevation target degree. × Close"
+    },
+    {
+     "afterStep": 11,
+     "message": "Curve degree is already equal or above elevation target degree. × Close"
+    },
+    {
+     "afterStep": 12,
+     "message": "Curve degree is already equal or above elevation target degree. × Close"
+    },
+    {
+     "afterStep": 17,
+     "curves": [
+      {
+       "edgeLengths": [
+        71.7513
+       ],
+       "edges": 1,
+       "length": 71.7513,
+       "name": "Curve 1",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "curves": [
+      {
+       "edgeLengths": [
+        71.7504
+       ],
+       "edges": 1,
+       "length": 71.7504,
+       "name": "Curve 1",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    }
+   ]
+  },
+  "cv50-intersection-miss": {
+   "about": "Intersection curve: Group 1 Surface 1, Group 2 the block's right face (x 40), which the surface passes above: the error, ✓, the row's tooltip. Live: Intersection curve 1 red, tooltip 'No intersections found with current selections.'; no curve.",
+   "remembered": null,
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "message": "No intersections found with current selections. × Close"
+    },
+    {
+     "afterStep": 11,
+     "message": "No intersections found with current selections. × Close"
+    },
+    {
+     "afterStep": 14,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "error"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "tooltip": "Intersection curve 1 did not regenerate properly: No intersections found with current selections."
+    }
+   ]
+  },
+  "cv50-intersection-surface-part": {
+   "about": "Intersection curve: Group 1 Surface 1 (the spline surface dipping into the block), Group 2 Part 1 from the parts list; ✓: the curves, their count and lengths; re-edit Approximate on, ✓. Live: Intersection curve 1 ok, Curves (1): Curve 1 of 8 edges, 136.4988 mm (27.8162 x2, 26.2767 x2, 7.0782 x4); Approximate on: one closed edge, 132.3383 mm.",
+   "remembered": null,
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "curves": [
+      {
+       "edgeLengths": [
+        27.8162,
+        27.8162,
+        26.2767,
+        26.2767,
+        7.0782,
+        7.0782,
+        7.0782,
+        7.0782
+       ],
+       "edges": 8,
+       "length": 136.4988,
+       "name": "Curve 1",
+       "vertices": 8
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "curves": [
+      {
+       "edgeLengths": [
+        132.3383
+       ],
+       "edges": 1,
+       "length": 132.3383,
+       "name": "Curve 1",
+       "vertices": 0
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Intersection curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    }
+   ]
+  },
+  "cv50-isocline-angle-0-90": {
+   "about": "Isocline on the front R5 fillet face, Direction Top: Angle 0 (the fillet's tangent edge with the top face), then 90 (its edge with the front face): errors, ✓, the tooltip. Live: at 0 and at 90 Isocline 1 is red: 'The given faces do not have isoclines for the given direction and angle.' (tooltip adds 'A parameter value is not valid.').",
+   "remembered": null,
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 16,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 17,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 18,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 19,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 20,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 21,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 22,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 23,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 24,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 25,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "error"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 26,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    },
+    {
+     "afterStep": 27,
+     "tooltip": "Isocline 1 did not regenerate properly: The given faces do not have isoclines for the given direction and angle. A parameter value is not valid."
+    },
+    {
+     "afterStep": 27,
+     "message": "The given faces do not have isoclines for the given direction and angle. × Close"
+    }
+   ]
+  },
+  "cv50-isocline-fillet-45": {
+   "about": "Isocline on the front R5 fillet face, Direction the Top plane, Angle 45, ✓: the curve and its length; re-edit Split faces on, ✓: the part's faces. Live: Curve 1, one edge of 37.0711 mm; Split faces on: no curve, Part 1 goes from 10 faces, 20 edges to 11 faces, 23 edges.",
+   "remembered": null,
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "curves": [
+      {
+       "edgeLengths": [
+        37.0711
+       ],
+       "edges": 1,
+       "length": 37.0711,
+       "name": "Curve 1",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 11,
+       "edges": 23,
+       "volume": 23297.2151
+      }
+     ],
+     "featureRows": [
+      [
+       "Isocline 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    }
+   ]
+  },
+  "cv50-isoparametric-fillet": {
+   "about": "Isoparametric curve on the front R5 fillet face, Equal spacing, Instance count 3, ✓: the curves and lengths; re-edit Direction V, ✓. Live: U, 3 equally spaced: Curves (3) of 40, 37.0711 and 30 mm; re-edited to V: Curves (1), one 7.854 mm quarter circle.",
+   "remembered": null,
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "curves": [
+      {
+       "edgeLengths": [
+        40
+       ],
+       "edges": 1,
+       "length": 40,
+       "name": "Curve 1",
+       "vertices": 2
+      },
+      {
+       "edgeLengths": [
+        37.0711
+       ],
+       "edges": 1,
+       "length": 37.0711,
+       "name": "Curve 2",
+       "vertices": 2
+      },
+      {
+       "edgeLengths": [
+        30
+       ],
+       "edges": 1,
+       "length": 30,
+       "name": "Curve 3",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (3)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "message": "Some curves could not be created. × Close"
+    },
+    {
+     "afterStep": 23,
+     "message": "Some curves could not be created. × Close"
+    },
+    {
+     "afterStep": 26,
+     "curves": [
+      {
+       "edgeLengths": [
+        7.854
+       ],
+       "edges": 1,
+       "length": 7.854,
+       "name": "Curve 1",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    }
+   ]
+  },
+  "cv50-isoparametric-surface": {
+   "about": "Isoparametric curve on Surface 1 (the spline surface), V direction, Equal spacing, Instance count 5, ✓: the curves and lengths. Live: Curves (5), each 66.2947 mm.",
+   "remembered": null,
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "curves": [
+      {
+       "edgeLengths": [
+        66.2947
+       ],
+       "edges": 1,
+       "length": 66.2947,
+       "name": "Curve 1",
+       "vertices": 2
+      },
+      {
+       "edgeLengths": [
+        66.2947
+       ],
+       "edges": 1,
+       "length": 66.2947,
+       "name": "Curve 2",
+       "vertices": 2
+      },
+      {
+       "edgeLengths": [
+        66.2947
+       ],
+       "edges": 1,
+       "length": 66.2947,
+       "name": "Curve 3",
+       "vertices": 2
+      },
+      {
+       "edgeLengths": [
+        66.2947
+       ],
+       "edges": 1,
+       "length": 66.2947,
+       "name": "Curve 4",
+       "vertices": 2
+      },
+      {
+       "edgeLengths": [
+        66.2947
+       ],
+       "edges": 1,
+       "length": 66.2947,
+       "name": "Curve 5",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (5)"
+     ]
+    }
+   ]
+  },
+  "cv50-offset-curve-top-loop": {
+   "about": "Offset curve of the top face's 4 tangent edges: the default 25 mm (past the 30 x 20 face), then 3 mm, ✓; re-edit to 12 mm (past the 10 mm half width), ✓, the tooltip. Live: no error at any distance: the default 25 mm previews Curves (4) in the open dialog; 3 mm one curve of 12 edges, 122.5857 mm (the loop grown outward with 2.8232 mm pieces); 12 mm Curves (4) of 30, 20, 30, 20 mm.",
+   "remembered": null,
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "curves": [
+      {
+       "edgeLengths": [
+        2.8232,
+        2.8232,
+        2.8232,
+        2.8232,
+        30,
+        2.8232,
+        2.8232,
+        20,
+        2.8232,
+        2.8232,
+        30,
+        20
+       ],
+       "edges": 12,
+       "length": 122.5857,
+       "name": "Curve 1",
+       "vertices": 12
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 34,
+     "curves": [
+      {
+       "edgeLengths": [
+        30
+       ],
+       "edges": 1,
+       "length": 30,
+       "name": "Curve 1",
+       "vertices": 2
+      },
+      {
+       "edgeLengths": [
+        20
+       ],
+       "edges": 1,
+       "length": 20,
+       "name": "Curve 2",
+       "vertices": 2
+      },
+      {
+       "edgeLengths": [
+        30
+       ],
+       "edges": 1,
+       "length": 30,
+       "name": "Curve 3",
+       "vertices": 2
+      },
+      {
+       "edgeLengths": [
+        20
+       ],
+       "edges": 1,
+       "length": 20,
+       "name": "Curve 4",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (4)"
+     ]
+    }
+   ]
+  },
+  "cv50-trim-curve-extend": {
+   "about": "Composite curve of Sketch 3's spline; Trim curve, Extend tab (remembered), on that curve, Blind 10 mm: the error (no help point), then Help point the curve's end (50, -40, 0), ✓: the length; re-edit to 30 mm, ✓. Live: Extend with no help point is red: 'Select help point to choose end of curve to extend from.'; with the end as Help point: 10 mm gives 81.7513 mm, 30 mm 101.7513 mm.",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "TRIM"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "curves": [
+      {
+       "edgeLengths": [
+        71.7513
+       ],
+       "edges": 1,
+       "length": 71.7513,
+       "name": "Curve 1",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "curves": [
+      {
+       "edgeLengths": [
+        81.7513
+       ],
+       "edges": 1,
+       "length": 81.7513,
+       "name": "Curve 1",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 43,
+     "curves": [
+      {
+       "edgeLengths": [
+        101.7513
+       ],
+       "edges": 1,
+       "length": 101.7513,
+       "name": "Curve 1",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    }
+   ]
+  },
+  "cv50-trim-curve-planes": {
+   "about": "Composite curve of Sketch 3's spline (Trim curve takes no sketch curves); Trim curve, Trim tab, on that curve up to the Right plane (x 0), ✓: the length; then Trim curve 2 on it up to the Front plane, which it never reaches: the error, ✓, the tooltip. Live: the Composite curve of the spline is 71.7513 mm; Trim curve 1 to Right: 59.0504 mm; Trim curve 2 to Front red, tooltip 'Curve does not intersect boundary.'. Trim curve takes no sketch curves (Curves to adjust filters wire bodies, SketchObject.NO). The Trim/Extend tab is remembered per account.",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "EXTEND"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 2,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "curves": [
+      {
+       "edgeLengths": [
+        71.7513
+       ],
+       "edges": 1,
+       "length": 71.7513,
+       "name": "Curve 1",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "curves": [
+      {
+       "edgeLengths": [
+        59.0504
+       ],
+       "edges": 1,
+       "length": 59.0504,
+       "name": "Curve 1",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 38,
+     "curves": [
+      {
+       "edgeLengths": [
+        59.0504
+       ],
+       "edges": 1,
+       "length": 59.0504,
+       "name": "Curve 1",
+       "vertices": 2
+      }
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "volume": 23297.6052
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 2",
+       "error"
+      ]
+     ],
+     "parts": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 40,
+     "tooltip": "Trim curve 2 did not regenerate properly: Curve does not intersect boundary."
+    }
+   ]
+  }
+ }
+}
