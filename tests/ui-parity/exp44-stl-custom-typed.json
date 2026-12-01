@@ -6,14 +6,21 @@
  "start": "doc-pin-block",
  "remembered": {
   "export": {
-   "Format": "STL",
-   "Export models oriented Y axis up": false,
-   "STL Format": "Binary",
-   "Units": "Inch",
+   "Format": "3MF",
+   "Export models oriented Y axis up": true,
    "Resolution": "Fine",
    "Options": "Download",
    "Export unique parts as individual files": false,
-   "Include hidden instances in export": false
+   "Include hidden instances in export": false,
+   "STL": {
+    "Export models oriented Y axis up": true,
+    "STL Format": "Binary",
+    "Units": "Millimeter",
+    "Resolution": "Medium",
+    "Options": "Download",
+    "Export unique parts as individual files": false,
+    "Include hidden instances in export": false
+   }
   }
  },
  "steps": [
@@ -107,6 +114,11 @@
    "ms": 900
   },
   {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
    "do": "click",
    "on": {
     "field": "Angular deviation (deg)"
@@ -130,6 +142,11 @@
    "ms": 900
   },
   {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
    "do": "click",
    "on": {
     "field": "Minimum facet width (mm)"
@@ -146,6 +163,11 @@
   {
    "do": "key",
    "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
   },
   {
    "do": "wait",

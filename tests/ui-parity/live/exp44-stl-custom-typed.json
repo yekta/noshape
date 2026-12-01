@@ -1,6 +1,6 @@
 {
  "scenario": "exp44-stl-custom-typed",
- "recorded": "2026-11-30T17:27:17.426Z",
+ "recorded": "2026-11-30T23:32:19.160Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,11 +12,11 @@
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
  },
  "live": {
-  "document": "f6b00a42570d94856cccae34",
-  "workspace": "c893ab6b53390f27f3d0eb54",
-  "element": "25486364631b56315d5fe1de",
+  "document": "576e1d2f307fd75027ef88b2",
+  "workspace": "aca03f97f7fe2c1adda1e39d",
+  "element": "a6a0ef64987d5e0be5da2d12",
   "start": "doc-pin-block",
-  "startElement": "25486364631b56315d5fe1de",
+  "startElement": "a6a0ef64987d5e0be5da2d12",
   "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
@@ -146,10 +146,10 @@
     }
    },
    "ok": true,
-   "ti": 33774,
-   "tmove": 33844,
+   "ti": 23685,
+   "tmove": 23733,
    "moves": 1,
-   "tdown": 34138,
+   "tdown": 24016,
    "at": [
     179,
     976
@@ -288,8 +288,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 36244,
-   "te": 36244
+   "t": 25997,
+   "te": 25997
   },
   {
    "step": 2,
@@ -299,7 +299,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 36244,
+   "ti": 25997,
    "state": {
     "focus": {
      "kind": "none"
@@ -434,8 +434,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 39338,
-   "te": 39338,
+   "t": 29028,
+   "te": 29028,
    "liveRead": [
     {
      "read": "menu2",
@@ -473,10 +473,10 @@
     }
    },
    "ok": true,
-   "ti": 41312,
-   "tmove": 41423,
+   "ti": 30887,
+   "tmove": 30960,
    "moves": 2,
-   "tdown": 42477,
+   "tdown": 32006,
    "at": [
     183,
     928
@@ -498,22 +498,12 @@
       {
        "label": "Format",
        "kind": "select",
-       "value": "STL"
+       "value": "3MF"
       },
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "STL Format",
-       "kind": "select",
-       "value": "Binary"
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "Inch"
+       "value": true
       },
       {
        "label": "Resolution",
@@ -540,7 +530,7 @@
       "Export",
       "Cancel"
      ],
-     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Resolution Coarse Medium Fine Custom Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
     },
     "dialogs": [],
     "panels": null,
@@ -654,8 +644,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 44645,
-   "te": 44645
+   "t": 34041,
+   "te": 34041
   },
   {
    "step": 4,
@@ -665,7 +655,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 44645,
+   "ti": 34041,
    "state": {
     "focus": {
      "kind": "other",
@@ -683,22 +673,12 @@
       {
        "label": "Format",
        "kind": "select",
-       "value": "STL"
+       "value": "3MF"
       },
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "STL Format",
-       "kind": "select",
-       "value": "Binary"
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "Inch"
+       "value": true
       },
       {
        "label": "Resolution",
@@ -725,7 +705,7 @@
       "Export",
       "Cancel"
      ],
-     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Resolution Coarse Medium Fine Custom Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
     },
     "dialogs": [],
     "panels": null,
@@ -839,8 +819,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 49556,
-   "te": 49556,
+   "t": 38896,
+   "te": 38896,
    "liveRead": [
     {
      "read": "panel",
@@ -861,28 +841,8 @@
          "3MF",
          "STL"
         ],
-        "value": "STL",
+        "value": "3MF",
         "near": "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M"
-       },
-       {
-        "select": [
-         "Text",
-         "Binary"
-        ],
-        "value": "Binary",
-        "near": "STL Format Text Binary"
-       },
-       {
-        "select": [
-         "Centimeter",
-         "Foot",
-         "Inch",
-         "Meter",
-         "Millimeter",
-         "Yard"
-        ],
-        "value": "Inch",
-        "near": "Units Centimeter Foot Inch Meter Millimeter Yard"
        },
        {
         "select": [
@@ -930,7 +890,7 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 51551,
+   "ti": 40743,
    "shot": "/root/live-scratch/uipshots/exp44-stl-custom-typed-open.png",
    "state": {
     "focus": {
@@ -949,22 +909,12 @@
       {
        "label": "Format",
        "kind": "select",
-       "value": "STL"
+       "value": "3MF"
       },
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "STL Format",
-       "kind": "select",
-       "value": "Binary"
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "Inch"
+       "value": true
       },
       {
        "label": "Resolution",
@@ -991,7 +941,7 @@
       "Export",
       "Cancel"
      ],
-     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up Resolution Coarse Medium Fine Custom Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
     },
     "dialogs": [],
     "panels": null,
@@ -1105,15 +1055,15 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 53722,
-   "te": 53722,
+   "t": 42777,
+   "te": 42777,
    "liveRead": [
     {
      "read": "deep",
      "result": [
       {
        "cls": "modal export-dialog fade show",
-       "text": "Export | File name View export rules | Format | PARASOLID | ACIS | STEP | IGES | PVZ | JT | RHINO | GLTF | GLB | OBJ | 3MF | STL | Export models oriented Y axis up | STL Format | Text | Binary | Units | Centimeter | Foot | Inch | Meter | Millimeter | Yard | Resolution | Coarse | Medium | Fine | Custom | Options | Download | Download and store file in a new tab | Email with file download link | Store file in a new tab | Export unique parts as individual files | Include hidden instances in export | Export | Cancel",
+       "text": "Export | File name View export rules | Format | PARASOLID | ACIS | STEP | IGES | PVZ | JT | RHINO | GLTF | GLB | OBJ | 3MF | STL | Export models oriented Y axis up | Resolution | Coarse | Medium | Fine | Custom | Options | Download | Download and store file in a new tab | Email with file download link | Store file in a new tab | Export unique parts as individual files | Include hidden instances in export | Export | Cancel",
        "inputs": [
         {
          "l": "File name View export rules",
@@ -1142,34 +1092,12 @@
         {
          "l": "Export models oriented Y axis up",
          "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "STL Format Text Binary",
-         "t": "select-one",
-         "v": "object:282",
-         "o": [
-          "Text",
-          "Binary"
-         ]
-        },
-        {
-         "l": "Units Centimeter Foot Inch Meter Millimeter Yard",
-         "t": "select-one",
-         "v": "object:266",
-         "o": [
-          "Centimeter",
-          "Foot",
-          "Inch",
-          "Meter",
-          "Millimeter",
-          "Yard"
-         ]
+         "v": true
         },
         {
          "l": "Resolution Coarse Medium Fine Custom",
          "t": "select-one",
-         "v": "object:286",
+         "v": "object:296",
          "o": [
           "Coarse",
           "Medium",
@@ -1238,8 +1166,8 @@
     }
    },
    "ok": true,
-   "ti": 55707,
-   "tmove": 55958,
+   "ti": 44654,
+   "tmove": 44850,
    "moves": 1,
    "at": [
     961,
@@ -1268,7 +1196,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -1278,12 +1206,12 @@
       {
        "label": "Units",
        "kind": "select",
-       "value": "Inch"
+       "value": "Millimeter"
       },
       {
        "label": "Resolution",
        "kind": "select",
-       "value": "Fine"
+       "value": "Medium"
       },
       {
        "label": "Options",
@@ -1419,8 +1347,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 57958,
-   "te": 57958
+   "t": 46800,
+   "te": 46800
   },
   {
    "step": 7,
@@ -1430,7 +1358,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 57958,
+   "ti": 46800,
    "state": {
     "focus": {
      "kind": "other",
@@ -1453,7 +1381,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -1463,12 +1391,12 @@
       {
        "label": "Units",
        "kind": "select",
-       "value": "Inch"
+       "value": "Millimeter"
       },
       {
        "label": "Resolution",
        "kind": "select",
-       "value": "Fine"
+       "value": "Medium"
       },
       {
        "label": "Options",
@@ -1604,8 +1532,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 61470,
-   "te": 61470
+   "t": 50235,
+   "te": 50235
   },
   {
    "step": 8,
@@ -1617,8 +1545,8 @@
     }
    },
    "ok": true,
-   "ti": 61471,
-   "tmove": 61528,
+   "ti": 50235,
+   "tmove": 50284,
    "moves": 1,
    "at": [
     961,
@@ -1647,7 +1575,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -1662,7 +1590,7 @@
       {
        "label": "Resolution",
        "kind": "select",
-       "value": "Fine"
+       "value": "Medium"
       },
       {
        "label": "Options",
@@ -1798,8 +1726,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 63603,
-   "te": 63603
+   "t": 52233,
+   "te": 52234
   },
   {
    "step": 9,
@@ -1809,7 +1737,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 63603,
+   "ti": 52234,
    "state": {
     "focus": {
      "kind": "other",
@@ -1832,7 +1760,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -1847,7 +1775,7 @@
       {
        "label": "Resolution",
        "kind": "select",
-       "value": "Fine"
+       "value": "Medium"
       },
       {
        "label": "Options",
@@ -1983,8 +1911,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 67050,
-   "te": 67050
+   "t": 55598,
+   "te": 55598
   },
   {
    "step": 10,
@@ -1996,8 +1924,8 @@
     }
    },
    "ok": true,
-   "ti": 67050,
-   "tmove": 67104,
+   "ti": 55598,
+   "tmove": 55640,
    "moves": 1,
    "at": [
     961,
@@ -2026,7 +1954,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -2046,17 +1974,17 @@
       {
        "label": "Chordal tolerance (mm)",
        "kind": "input",
-       "value": "0.06"
+       "value": "0.12"
       },
       {
        "label": "Angular deviation (deg)",
        "kind": "input",
-       "value": "2.5"
+       "value": "6.25"
       },
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -2192,8 +2120,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 69103,
-   "te": 69103
+   "t": 57558,
+   "te": 57558
   },
   {
    "step": 11,
@@ -2203,7 +2131,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 69103,
+   "ti": 57558,
    "state": {
     "focus": {
      "kind": "other",
@@ -2226,7 +2154,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -2246,17 +2174,17 @@
       {
        "label": "Chordal tolerance (mm)",
        "kind": "input",
-       "value": "0.06"
+       "value": "0.12"
       },
       {
        "label": "Angular deviation (deg)",
        "kind": "input",
-       "value": "2.5"
+       "value": "6.25"
       },
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -2392,8 +2320,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 72575,
-   "te": 72575,
+   "t": 60897,
+   "te": 60897,
    "liveRead": [
     {
      "read": "panel",
@@ -2483,7 +2411,7 @@
     "name": "custom"
    },
    "ok": true,
-   "ti": 74624,
+   "ti": 62731,
    "shot": "/root/live-scratch/uipshots/exp44-stl-custom-typed-custom.png",
    "state": {
     "focus": {
@@ -2507,7 +2435,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -2527,17 +2455,17 @@
       {
        "label": "Chordal tolerance (mm)",
        "kind": "input",
-       "value": "0.06"
+       "value": "0.12"
       },
       {
        "label": "Angular deviation (deg)",
        "kind": "input",
-       "value": "2.5"
+       "value": "6.25"
       },
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -2673,8 +2601,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 77099,
-   "te": 77100,
+   "t": 64848,
+   "te": 64848,
    "liveRead": [
     {
      "read": "deep",
@@ -2691,7 +2619,7 @@
         {
          "l": "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M",
          "t": "select-one",
-         "v": "object:304",
+         "v": "object:315",
          "o": [
           "PARASOLID",
           "ACIS",
@@ -2710,7 +2638,7 @@
         {
          "l": "Export models oriented Y axis up",
          "t": "checkbox",
-         "v": false
+         "v": true
         },
         {
          "l": "STL Format Text Binary",
@@ -2748,17 +2676,17 @@
         {
          "l": "Chordal tolerance (mm)",
          "t": "text",
-         "v": "0.06"
+         "v": "0.12"
         },
         {
          "l": "Angular deviation (deg)",
          "t": "text",
-         "v": "2.5"
+         "v": "6.25"
         },
         {
          "l": "Minimum facet width (mm)",
          "t": "text",
-         "v": "0.0254"
+         "v": "0.254"
         },
         {
          "l": "Options Download Download and store file in a new tab Email ",
@@ -2820,18 +2748,18 @@
     }
    },
    "ok": true,
-   "ti": 79403,
-   "tdown": 79431,
+   "ti": 66755,
+   "tdown": 66764,
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "2.5",
+     "text": "0.12",
      "selection": [
       0,
-      3
+      0
      ],
-     "all": true
+     "all": false
     },
     "dialog": {
      "kind": "modal",
@@ -2850,7 +2778,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -2870,17 +2798,17 @@
       {
        "label": "Chordal tolerance (mm)",
        "kind": "input",
-       "value": "0.01"
+       "value": "0.12"
       },
       {
        "label": "Angular deviation (deg)",
        "kind": "input",
-       "value": "2.5"
+       "value": "6.25"
       },
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -3016,13 +2944,15 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 83142,
-   "te": 83142,
-   "liveSet": {
-    "field": "Chordal tolerance (mm)",
-    "before": "0.06",
-    "typed": "0.01",
-    "after": "0.01"
+   "t": 68677,
+   "te": 68677,
+   "liveAction": {
+    "js": "fc-Chordaltolerancemm001",
+    "result": {
+     "field": "Chordal tolerance (mm)",
+     "before": "0.12",
+     "value": "0.01"
+    }
    }
   },
   {
@@ -3032,16 +2962,23 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 79403,
-   "tdown": 79431,
+   "ti": 68677,
+   "pointer": {
+    "at": [
+     960,
+     512
+    ],
+    "hover": [],
+    "element": "input.form-control.os-export-detail-number-field"
+   },
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "2.5",
+     "text": "0.12",
      "selection": [
       0,
-      3
+      4
      ],
      "all": true
     },
@@ -3062,7 +2999,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -3082,17 +3019,17 @@
       {
        "label": "Chordal tolerance (mm)",
        "kind": "input",
-       "value": "0.01"
+       "value": "0.12"
       },
       {
        "label": "Angular deviation (deg)",
        "kind": "input",
-       "value": "2.5"
+       "value": "6.25"
       },
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -3228,14 +3165,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 83142,
-   "te": 83142,
-   "liveSet": {
-    "field": "Chordal tolerance (mm)",
-    "before": "0.06",
-    "typed": "0.01",
-    "after": "0.01"
-   }
+   "t": 70585,
+   "te": 70585
   },
   {
    "step": 15,
@@ -3244,18 +3175,18 @@
     "text": "0.01"
    },
    "ok": true,
-   "ti": 79403,
-   "tdown": 79431,
+   "ti": 70585,
+   "tdown": 70585,
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "2.5",
+     "text": "0.01",
      "selection": [
-      0,
-      3
+      4,
+      4
      ],
-     "all": true
+     "all": false
     },
     "dialog": {
      "kind": "modal",
@@ -3274,7 +3205,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -3299,12 +3230,12 @@
       {
        "label": "Angular deviation (deg)",
        "kind": "input",
-       "value": "2.5"
+       "value": "6.25"
       },
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -3440,14 +3371,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 83142,
-   "te": 83142,
-   "liveSet": {
-    "field": "Chordal tolerance (mm)",
-    "before": "0.06",
-    "typed": "0.01",
-    "after": "0.01"
-   }
+   "t": 72951,
+   "te": 72951
   },
   {
    "step": 16,
@@ -3456,16 +3381,24 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 79403,
-   "tdown": 79431,
+   "ti": 72952,
+   "pointer": {
+    "at": [
+     960,
+     512
+    ],
+    "hover": [],
+    "element": "input.form-control.os-export-detail-number-field"
+   },
+   "tdown": 72959,
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "2.5",
+     "text": "6.25",
      "selection": [
       0,
-      3
+      4
      ],
      "all": true
     },
@@ -3486,7 +3419,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -3511,12 +3444,12 @@
       {
        "label": "Angular deviation (deg)",
        "kind": "input",
-       "value": "2.5"
+       "value": "6.25"
       },
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -3652,14 +3585,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 83142,
-   "te": 83142,
-   "liveSet": {
-    "field": "Chordal tolerance (mm)",
-    "before": "0.06",
-    "typed": "0.01",
-    "after": "0.01"
-   }
+   "t": 74895,
+   "te": 74896
   },
   {
    "step": 17,
@@ -3669,15 +3596,15 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 83142,
+   "ti": 74896,
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "2.5",
+     "text": "6.25",
      "selection": [
       0,
-      3
+      4
      ],
      "all": true
     },
@@ -3698,7 +3625,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -3723,12 +3650,12 @@
       {
        "label": "Angular deviation (deg)",
        "kind": "input",
-       "value": "2.5"
+       "value": "6.25"
       },
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -3809,7 +3736,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "uip-box.stl has been imported. Open document \u00d7 Close",
+    "message": null,
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -3864,11 +3791,217 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 86216,
-   "te": 86216
+   "t": 77645,
+   "te": 77645
   },
   {
    "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 77645,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "6.25",
+     "selection": [
+      0,
+      4
+     ],
+     "all": true
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STL"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "STL Format",
+       "kind": "select",
+       "value": "Binary"
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Resolution",
+       "kind": "select",
+       "value": "Custom"
+      },
+      {
+       "label": "Chordal tolerance (mm)",
+       "kind": "input",
+       "value": "0.01"
+      },
+      {
+       "label": "Angular deviation (deg)",
+       "kind": "input",
+       "value": "6.25"
+      },
+      {
+       "label": "Minimum facet width (mm)",
+       "kind": "input",
+       "value": "0.254"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Chordal tolerance (mm) Angular deviation (deg) Minimum facet width (mm) Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 80398,
+   "te": 80398
+  },
+  {
+   "step": 19,
    "do": {
     "do": "click",
     "on": {
@@ -3876,18 +4009,18 @@
     }
    },
    "ok": true,
-   "ti": 86216,
-   "tdown": 86229,
+   "ti": 80398,
+   "tdown": 80406,
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "0.0254",
+     "text": "6.25",
      "selection": [
       0,
-      6
+      0
      ],
-     "all": true
+     "all": false
     },
     "dialog": {
      "kind": "modal",
@@ -3906,7 +4039,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -3931,12 +4064,12 @@
       {
        "label": "Angular deviation (deg)",
        "kind": "input",
-       "value": "2"
+       "value": "6.25"
       },
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -4072,244 +4205,41 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 90252,
-   "te": 90252,
-   "liveSet": {
-    "field": "Angular deviation (deg)",
-    "before": "2.5",
-    "typed": "2",
-    "after": "2"
-   }
-  },
-  {
-   "step": 19,
-   "do": {
-    "do": "key",
-    "key": "mod+a"
-   },
-   "ok": true,
-   "ti": 86216,
-   "tdown": 86229,
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "0.0254",
-     "selection": [
-      0,
-      6
-     ],
-     "all": true
-    },
-    "dialog": {
-     "kind": "modal",
-     "title": "Export",
-     "fields": [
-      {
-       "label": "File name",
-       "kind": "input",
-       "value": "Part Studio 1"
-      },
-      {
-       "label": "Format",
-       "kind": "select",
-       "value": "STL"
-      },
-      {
-       "label": "Export models oriented Y axis up",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "STL Format",
-       "kind": "select",
-       "value": "Binary"
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "Millimeter"
-      },
-      {
-       "label": "Resolution",
-       "kind": "select",
-       "value": "Custom"
-      },
-      {
-       "label": "Chordal tolerance (mm)",
-       "kind": "input",
-       "value": "0.01"
-      },
-      {
-       "label": "Angular deviation (deg)",
-       "kind": "input",
-       "value": "2"
-      },
-      {
-       "label": "Minimum facet width (mm)",
-       "kind": "input",
-       "value": "0.0254"
-      },
-      {
-       "label": "Options",
-       "kind": "select",
-       "value": "Download"
-      },
-      {
-       "label": "Export unique parts as individual files",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "Include hidden instances in export",
-       "kind": "checkbox",
-       "value": false
-      }
-     ],
-     "buttons": [
-      "Export",
-      "Cancel"
-     ],
-     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Chordal tolerance (mm) Angular deviation (deg) Minimum facet width (mm) Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2"
-    ],
-    "partsHeading": "Parts (2)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": true
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": null,
-    "featurestudio": null
-   },
-   "t": 90252,
-   "te": 90252,
-   "liveSet": {
-    "field": "Angular deviation (deg)",
-    "before": "2.5",
-    "typed": "2",
-    "after": "2"
+   "t": 82289,
+   "te": 82289,
+   "liveAction": {
+    "js": "fc-Angulardeviationdeg2",
+    "result": {
+     "field": "Angular deviation (deg)",
+     "before": "6.25",
+     "value": "2"
+    }
    }
   },
   {
    "step": 20,
    "do": {
-    "do": "type",
-    "text": "2"
+    "do": "key",
+    "key": "mod+a"
    },
    "ok": true,
-   "ti": 86216,
-   "tdown": 86229,
+   "ti": 82289,
+   "pointer": {
+    "at": [
+     960,
+     583
+    ],
+    "hover": [],
+    "element": "input.form-control.os-export-detail-number-field"
+   },
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "0.0254",
+     "text": "6.25",
      "selection": [
       0,
-      6
+      4
      ],
      "all": true
     },
@@ -4330,7 +4260,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -4355,12 +4285,12 @@
       {
        "label": "Angular deviation (deg)",
        "kind": "input",
-       "value": "2"
+       "value": "6.25"
       },
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -4496,32 +4426,240 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 90252,
-   "te": 90252,
-   "liveSet": {
-    "field": "Angular deviation (deg)",
-    "before": "2.5",
-    "typed": "2",
-    "after": "2"
-   }
+   "t": 84148,
+   "te": 84148
   },
   {
    "step": 21,
+   "do": {
+    "do": "type",
+    "text": "2"
+   },
+   "ok": true,
+   "ti": 84148,
+   "tdown": 84148,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "2",
+     "selection": [
+      1,
+      1
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STL"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "STL Format",
+       "kind": "select",
+       "value": "Binary"
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Resolution",
+       "kind": "select",
+       "value": "Custom"
+      },
+      {
+       "label": "Chordal tolerance (mm)",
+       "kind": "input",
+       "value": "0.01"
+      },
+      {
+       "label": "Angular deviation (deg)",
+       "kind": "input",
+       "value": "2"
+      },
+      {
+       "label": "Minimum facet width (mm)",
+       "kind": "input",
+       "value": "0.254"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Chordal tolerance (mm) Angular deviation (deg) Minimum facet width (mm) Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 86103,
+   "te": 86103
+  },
+  {
+   "step": 22,
    "do": {
     "do": "key",
     "key": "Tab"
    },
    "ok": true,
-   "ti": 86216,
-   "tdown": 86229,
+   "ti": 86103,
+   "pointer": {
+    "at": [
+     960,
+     583
+    ],
+    "hover": [],
+    "element": "input.form-control.os-export-detail-number-field"
+   },
+   "tdown": 86107,
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "0.0254",
+     "text": "0.254",
      "selection": [
       0,
-      6
+      5
      ],
      "all": true
     },
@@ -4542,7 +4680,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -4572,7 +4710,7 @@
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -4708,32 +4846,26 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 90252,
-   "te": 90252,
-   "liveSet": {
-    "field": "Angular deviation (deg)",
-    "before": "2.5",
-    "typed": "2",
-    "after": "2"
-   }
+   "t": 87996,
+   "te": 87996
   },
   {
-   "step": 22,
+   "step": 23,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 90252,
+   "ti": 87996,
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "0.0254",
+     "text": "0.254",
      "selection": [
       0,
-      6
+      5
      ],
      "all": true
     },
@@ -4754,7 +4886,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -4784,7 +4916,7 @@
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.0254"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -4920,11 +5052,217 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 93044,
-   "te": 93044
+   "t": 90749,
+   "te": 90749
   },
   {
-   "step": 23,
+   "step": 24,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 90749,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "0.254",
+     "selection": [
+      0,
+      5
+     ],
+     "all": true
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STL"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "STL Format",
+       "kind": "select",
+       "value": "Binary"
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Resolution",
+       "kind": "select",
+       "value": "Custom"
+      },
+      {
+       "label": "Chordal tolerance (mm)",
+       "kind": "input",
+       "value": "0.01"
+      },
+      {
+       "label": "Angular deviation (deg)",
+       "kind": "input",
+       "value": "2"
+      },
+      {
+       "label": "Minimum facet width (mm)",
+       "kind": "input",
+       "value": "0.254"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Chordal tolerance (mm) Angular deviation (deg) Minimum facet width (mm) Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 93523,
+   "te": 93523
+  },
+  {
+   "step": 25,
    "do": {
     "do": "click",
     "on": {
@@ -4932,16 +5270,16 @@
     }
    },
    "ok": true,
-   "ti": 93044,
-   "tdown": 93053,
+   "ti": 93523,
+   "tdown": 93536,
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "individual",
+     "text": "0.254",
      "selection": [
-      null,
-      null
+      0,
+      0
      ],
      "all": false
     },
@@ -4962,7 +5300,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -4992,7 +5330,7 @@
       {
        "label": "Minimum facet width (mm)",
        "kind": "input",
-       "value": "0.1"
+       "value": "0.254"
       },
       {
        "label": "Options",
@@ -5128,456 +5466,247 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 96023,
-   "te": 96023,
-   "liveSet": {
-    "field": "Minimum facet width (mm)",
-    "before": "0.0254",
-    "typed": "0.1",
-    "after": "0.1"
-   }
-  },
-  {
-   "step": 24,
-   "do": {
-    "do": "key",
-    "key": "mod+a"
-   },
-   "ok": true,
-   "ti": 93044,
-   "tdown": 93053,
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "individual",
-     "selection": [
-      null,
-      null
-     ],
-     "all": false
-    },
-    "dialog": {
-     "kind": "modal",
-     "title": "Export",
-     "fields": [
-      {
-       "label": "File name",
-       "kind": "input",
-       "value": "Part Studio 1"
-      },
-      {
-       "label": "Format",
-       "kind": "select",
-       "value": "STL"
-      },
-      {
-       "label": "Export models oriented Y axis up",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "STL Format",
-       "kind": "select",
-       "value": "Binary"
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "Millimeter"
-      },
-      {
-       "label": "Resolution",
-       "kind": "select",
-       "value": "Custom"
-      },
-      {
-       "label": "Chordal tolerance (mm)",
-       "kind": "input",
-       "value": "0.01"
-      },
-      {
-       "label": "Angular deviation (deg)",
-       "kind": "input",
-       "value": "2"
-      },
-      {
-       "label": "Minimum facet width (mm)",
-       "kind": "input",
-       "value": "0.1"
-      },
-      {
-       "label": "Options",
-       "kind": "select",
-       "value": "Download"
-      },
-      {
-       "label": "Export unique parts as individual files",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "Include hidden instances in export",
-       "kind": "checkbox",
-       "value": false
-      }
-     ],
-     "buttons": [
-      "Export",
-      "Cancel"
-     ],
-     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Chordal tolerance (mm) Angular deviation (deg) Minimum facet width (mm) Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2"
-    ],
-    "partsHeading": "Parts (2)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": true
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": null,
-    "featurestudio": null
-   },
-   "t": 96023,
-   "te": 96023,
-   "liveSet": {
-    "field": "Minimum facet width (mm)",
-    "before": "0.0254",
-    "typed": "0.1",
-    "after": "0.1"
-   }
-  },
-  {
-   "step": 25,
-   "do": {
-    "do": "type",
-    "text": "0.1"
-   },
-   "ok": true,
-   "ti": 93044,
-   "tdown": 93053,
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "individual",
-     "selection": [
-      null,
-      null
-     ],
-     "all": false
-    },
-    "dialog": {
-     "kind": "modal",
-     "title": "Export",
-     "fields": [
-      {
-       "label": "File name",
-       "kind": "input",
-       "value": "Part Studio 1"
-      },
-      {
-       "label": "Format",
-       "kind": "select",
-       "value": "STL"
-      },
-      {
-       "label": "Export models oriented Y axis up",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "STL Format",
-       "kind": "select",
-       "value": "Binary"
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "Millimeter"
-      },
-      {
-       "label": "Resolution",
-       "kind": "select",
-       "value": "Custom"
-      },
-      {
-       "label": "Chordal tolerance (mm)",
-       "kind": "input",
-       "value": "0.01"
-      },
-      {
-       "label": "Angular deviation (deg)",
-       "kind": "input",
-       "value": "2"
-      },
-      {
-       "label": "Minimum facet width (mm)",
-       "kind": "input",
-       "value": "0.1"
-      },
-      {
-       "label": "Options",
-       "kind": "select",
-       "value": "Download"
-      },
-      {
-       "label": "Export unique parts as individual files",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "Include hidden instances in export",
-       "kind": "checkbox",
-       "value": false
-      }
-     ],
-     "buttons": [
-      "Export",
-      "Cancel"
-     ],
-     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Chordal tolerance (mm) Angular deviation (deg) Minimum facet width (mm) Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2"
-    ],
-    "partsHeading": "Parts (2)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": true
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": null,
-    "featurestudio": null
-   },
-   "t": 96023,
-   "te": 96023,
-   "liveSet": {
-    "field": "Minimum facet width (mm)",
-    "before": "0.0254",
-    "typed": "0.1",
-    "after": "0.1"
+   "t": 95434,
+   "te": 95435,
+   "liveAction": {
+    "js": "fc-Minimumfacetwidthmm01",
+    "result": {
+     "field": "Minimum facet width (mm)",
+     "before": "0.254",
+     "value": "0.1"
+    }
    }
   },
   {
    "step": 26,
    "do": {
     "do": "key",
-    "key": "Tab"
+    "key": "mod+a"
    },
    "ok": true,
-   "ti": 93044,
-   "tdown": 93053,
+   "ti": 95435,
+   "pointer": {
+    "at": [
+     960,
+     654
+    ],
+    "hover": [],
+    "element": "input.form-control.os-export-detail-number-field"
+   },
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "individual",
+     "text": "0.254",
      "selection": [
-      null,
-      null
+      0,
+      5
+     ],
+     "all": true
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STL"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "STL Format",
+       "kind": "select",
+       "value": "Binary"
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Resolution",
+       "kind": "select",
+       "value": "Custom"
+      },
+      {
+       "label": "Chordal tolerance (mm)",
+       "kind": "input",
+       "value": "0.01"
+      },
+      {
+       "label": "Angular deviation (deg)",
+       "kind": "input",
+       "value": "2"
+      },
+      {
+       "label": "Minimum facet width (mm)",
+       "kind": "input",
+       "value": "0.254"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Chordal tolerance (mm) Angular deviation (deg) Minimum facet width (mm) Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 97315,
+   "te": 97315
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "type",
+    "text": "0.1"
+   },
+   "ok": true,
+   "ti": 97315,
+   "tdown": 97315,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "0.1",
+     "selection": [
+      3,
+      3
      ],
      "all": false
     },
@@ -5598,7 +5727,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -5764,24 +5893,232 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 96023,
-   "te": 96023,
-   "liveSet": {
-    "field": "Minimum facet width (mm)",
-    "before": "0.0254",
-    "typed": "0.1",
-    "after": "0.1"
-   }
+   "t": 99537,
+   "te": 99537
   },
   {
-   "step": 27,
+   "step": 28,
+   "do": {
+    "do": "key",
+    "key": "Tab"
+   },
+   "ok": true,
+   "ti": 99537,
+   "pointer": {
+    "at": [
+     960,
+     654
+    ],
+    "hover": [],
+    "element": "input.form-control.os-export-detail-number-field"
+   },
+   "tdown": 99542,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "individual",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STL"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "STL Format",
+       "kind": "select",
+       "value": "Binary"
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Resolution",
+       "kind": "select",
+       "value": "Custom"
+      },
+      {
+       "label": "Chordal tolerance (mm)",
+       "kind": "input",
+       "value": "0.01"
+      },
+      {
+       "label": "Angular deviation (deg)",
+       "kind": "input",
+       "value": "2"
+      },
+      {
+       "label": "Minimum facet width (mm)",
+       "kind": "input",
+       "value": "0.1"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Chordal tolerance (mm) Angular deviation (deg) Minimum facet width (mm) Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 101455,
+   "te": 101455
+  },
+  {
+   "step": 29,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 96023,
+   "ti": 101455,
    "state": {
     "focus": {
      "kind": "other",
@@ -5810,7 +6147,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -5976,8 +6313,214 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 98873,
-   "te": 98873,
+   "t": 104211,
+   "te": 104211
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 104211,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "individual",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export",
+     "fields": [
+      {
+       "label": "File name",
+       "kind": "input",
+       "value": "Part Studio 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "STL"
+      },
+      {
+       "label": "Export models oriented Y axis up",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "STL Format",
+       "kind": "select",
+       "value": "Binary"
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Resolution",
+       "kind": "select",
+       "value": "Custom"
+      },
+      {
+       "label": "Chordal tolerance (mm)",
+       "kind": "input",
+       "value": "0.01"
+      },
+      {
+       "label": "Angular deviation (deg)",
+       "kind": "input",
+       "value": "2"
+      },
+      {
+       "label": "Minimum facet width (mm)",
+       "kind": "input",
+       "value": "0.1"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export unique parts as individual files",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Include hidden instances in export",
+       "kind": "checkbox",
+       "value": false
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3MF STL Export models oriented Y axis up STL Format Text Binary Units Centimeter Foot Inch Meter Millimeter Yard Resolution Coarse Medium Fine Custom Chordal tolerance (mm) Angular deviation (deg) Minimum facet width (mm) Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export unique parts as individual files Include hidden instances in export"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 106986,
+   "te": 106986,
    "liveRead": [
     {
      "read": "panel",
@@ -6061,13 +6604,13 @@
    ]
   },
   {
-   "step": 28,
+   "step": 31,
    "do": {
     "do": "shot",
     "name": "set"
    },
    "ok": true,
-   "ti": 100742,
+   "ti": 108828,
    "shot": "/root/live-scratch/uipshots/exp44-stl-custom-typed-set.png",
    "state": {
     "focus": {
@@ -6097,7 +6640,7 @@
       {
        "label": "Export models oriented Y axis up",
        "kind": "checkbox",
-       "value": false
+       "value": true
       },
       {
        "label": "STL Format",
@@ -6263,8 +6806,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 102792,
-   "te": 102792,
+   "t": 110853,
+   "te": 110853,
    "liveRead": [
     {
      "read": "deep",
@@ -6281,7 +6824,7 @@
         {
          "l": "Format PARASOLID ACIS STEP IGES PVZ JT RHINO GLTF GLB OBJ 3M",
          "t": "select-one",
-         "v": "object:304",
+         "v": "object:315",
          "o": [
           "PARASOLID",
           "ACIS",
@@ -6300,7 +6843,7 @@
         {
          "l": "Export models oriented Y axis up",
          "t": "checkbox",
-         "v": false
+         "v": true
         },
         {
          "l": "STL Format Text Binary",
@@ -6402,7 +6945,7 @@
    ]
   },
   {
-   "step": 29,
+   "step": 32,
    "do": {
     "do": "click",
     "on": {
@@ -6410,10 +6953,10 @@
     }
    },
    "ok": true,
-   "ti": 104656,
-   "tmove": 104701,
+   "ti": 112688,
+   "tmove": 112723,
    "moves": 1,
-   "tdown": 105019,
+   "tdown": 113021,
    "at": [
     1139,
     872
@@ -6535,18 +7078,18 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 107040,
-   "te": 107040
+   "t": 115069,
+   "te": 115069
   },
   {
-   "step": 30,
+   "step": 33,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 107040,
+   "ti": 115069,
    "state": {
     "focus": {
      "kind": "none"
@@ -6664,13 +7207,13 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 111349,
-   "te": 111349,
+   "t": 119355,
+   "te": 119355,
    "liveRead": [
     {
      "read": "dlwait",
      "result": {
-      "waitedMs": 2002,
+      "waitedMs": 2004,
       "moved": [
        {
         "f": "Part Studio 1.stl",
@@ -6688,14 +7231,14 @@
    ]
   },
   {
-   "step": 31,
+   "step": 34,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1000
    },
    "ok": true,
-   "ti": 115231,
+   "ti": 123225,
    "state": {
     "focus": {
      "kind": "none"
@@ -6813,17 +7356,17 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 118081,
-   "te": 118081
+   "t": 126095,
+   "te": 126095
   },
   {
-   "step": 32,
+   "step": 35,
    "do": {
     "do": "shot",
     "name": "exported"
    },
    "ok": true,
-   "ti": 118081,
+   "ti": 126095,
    "shot": "/root/live-scratch/uipshots/exp44-stl-custom-typed-exported.png",
    "state": {
     "focus": {
@@ -6942,8 +7485,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 120140,
-   "te": 120140,
+   "t": 128179,
+   "te": 128179,
    "liveRead": [
     {
      "read": "deep",
@@ -6974,28 +7517,28 @@
      "read": "titles",
      "result": {
       "top": {
-       "live2 uip doc-pin-block 2026-11-30T17:26:35": [
+       "live2 uip doc-pin-block 2026-11-30T23:31:46": [
         171,
         2
        ],
        "Main": [
-        639,
+        640,
         9
        ],
        "Copy document URL at this tab and workspace or version": [
-        678,
+        679,
         0
        ],
        "Copies": [
-        732,
+        733,
         10
        ],
        "Links": [
-        779,
+        780,
         10
        ],
        "Like": [
-        827,
+        828,
         0
        ],
        "FeatureScript notices": [
@@ -7250,5 +7793,5 @@
    ]
   }
  ],
- "t0_epoch_ms": 1796059605914
+ "t0_epoch_ms": 1796081517439
 }
