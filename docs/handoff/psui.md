@@ -76,32 +76,56 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 22:30, start here)
+## NEXT (12-01 22:57, start here)
 HOSTS (user 21:45): replays + builds on VIBEX9 only; never build on vibex8 while a qa timing run holds its slot.
-RUNNING (task bhnr9zoip, one bash): `ssh vibex9 ab.sh nm-4 -> ~/tmp/psui/ab-4` (log resp/ab-4.log, AB-DONE; waits for
-  the slot behind another agent's ahc68 run since 22:10), THEN `rb.sh vibex9 r65.sh r65 10 3` -> resp/r63-3.log.
-  If killed at the 2 h cap: rerun what's missing alone. Part 3's build includes b9fc67f493 (collapsed-array takes:
-  check against both). Then A/B part 3 (nm-3 from r63-3.log), parts 5-9 one at a time on vibex9 (r65 10 <p>).
-  A/B compare: per take `(x/y states)` new (r63-<p>.log) vs old (ab-<p>/score.log); regression = fewer states or matched
-  only on the old rule. Done: parts 0/1/2/4 = 75/73/80/81 of 116; A/B 0/1/2 NO regressions.
-  When parts 3-9 are clean: land d7d0599776 (click rule) alone (rebase first; 92a4c003f8 + b9fc67f493 drop as on main).
-DONE 21:4x-22:2x: part x 24/31 (rc56 three all MATCH -> core needs nothing; told the lead since core >200k). part q
-  (qa's 24 takes, TICKETS "qa 12-01 21:3x") on today's main: 21 still fail (all rows stand except app45-tessellation,
-  de49-offset-thicken, de49-replaceface pass) -> work those rows after the replay.
-LANDED/QUEUED: a175e8976a (collapsed heading, on main); 8be5ec21 (assembly row hover delays) queued; b9fc67f493
-  ("N selections" entry title; a filled LAST selection field leaves nothing focused: keyboard_left only when
-  advance_query_focus moved) queued as 28d98455. Mac tests for it: ui_tests::audit 17, feature_dialog 9,
-  collapsed_array_heading 1, boundary_surface|loft|selections|focus 15: all pass.
-FOLLOW-UPS: rerun ahc68-bnd-below / ahc68-loft-below once live's retake (bdf8b91d, box click now a step) is on main.
-  Core (via lead): Boundary model diffs fb55-bnd-block-edges s18 (Match tangent, empty Faces: live ERROR, U red),
-  fb55-bnd-uv s10 (2 U + 1 V: live ok, ours error), ahc68-bnd-u s22 (2 disjoint edges in one U entry: live error).
-  loft-surface-thin-tabs s5 (Thin tab drops focus, Surface tab doesn't): no rule found, left.
-  P2 after the replay (lead): make feel_tests::a_dragged_fixed_part_shows_the_ground_glyph_where_the_drag_started
-  deterministic (Mac flake: wgpu-core 29.0.4 device/resource.rs:941 panic on noshape-render, then no presented frame,
-  assembly_feel_tests.rs:1070; log psui-scratch/flake-ground-glyph-1201.log, panic text filtered: rerun unfiltered;
-  suspects GPU lock, shared device, resize race).
-TOOLS: resp/r65.sh (part x = extra.txt, other names = ~/tmp/psui/list-<name>.txt); psui-scratch/stepdiff.py <take> a b
-  (live tests/ui-parity/live/<take>.json vs our resp/<take>.json, focus + first 4 fields per step).
+RUNNING: (1) task bhnr9zoip: ab-4 DONE 22:36; now `rb.sh vibex9 r65.sh r65 10 3` -> resp/r63-3.log (BUILT 22:49,
+  waits for vibex9's slot behind qa's uishards run). (2) task by5jk21wr: Mac `cargo clippy -p noshape-app` (clip-app.sh
+  -> resp/clip-app.log), still building at 22:55. When it ends run `NOSHAPE_RB_HOST=mac tools/tiers/rb.sh bash -c
+  "$(cat /root/psui-scratch/poll-mac.sh)" > resp/poll-mac.log` (clippy render+app+part-studio-ui; psui lib tests
+  presel/loft/fill/boundary/constrained/feature_dialog/collapsed_array; render tests; assembly feel_tests x3).
+NEXT REPLAY: after part 3, `rb.sh vibex9 r65.sh r65 10 q2` (~/tmp/psui/list-q2.txt = 58 takes: qa's dep5060 +
+  dep6169 psui rows, the ahc68 six, rc68 all, cs62, mt64, ft63-groups-overlap*, ec67-override, cl69-reedit-pick, dp59
+  six, sk28-chamfer-corner-typed-drag) -> read each with stepdiff.py (copy outputs from ~/tmp/psui/r63-q2 to resp/).
+  Then A/B part 3 (nm-3), parts 5-9 one at a time. Click rule land (d7d0599776, alone) when 3-9 clean.
+A/B PART 4 (ab-4 vs r63-4.log): sk35-coincident-points-ba 38->44, sk36-trim-dimensioned-line 28->44 better;
+  sk28-chamfer-corner-typed-drag matched OLD only (new fails s20 geometry 35.10 vs live 39.82) -- but its only click
+  that changes is the Top plane pick (sketch points identical: recorded 11-29, round at `at`): likely a flake; it's in
+  q2: if it fails again, investigate before landing the click rule.
+BRANCH COMMITS since b9fc67f493 (none landed, Mac checks pending in poll-mac):
+- b5a2ce2756 UI-SCRIPT-PART-STUDIO-ON-ASM-START (dp59 x6): live2's runner runs every part-studio scenario with
+  `studioOnly` (start's asm dropped) and pops the flag on commit; ui_script.rs opens_on_tab now opens area
+  "part-studio" on the Part Studio unless a step names an instance (mass-properties-asm-two-instances,
+  section-view-asm-instance were recorded on the asm). README start section updated.
+- 20f66c33c7 P2 flake: wgpu-core 29.0.4 resource.rs:941 assert ("queue empty but fence < wait index") = two render
+  threads in Device::maintain on the ONE shared offscreen device (renderer.rs shared_device; a previous test's
+  noshape-render thread still waiting): renderer.rs `poll()` serializes device.poll with a static Mutex. No test
+  (racy by nature); poll-mac runs the feel tests 3x.
+- 59c691821f FIELD-TEXT-80-CHARS (cs62 x7): ui_state.rs cuts "other" rows' text at 80 chars (live state.js:57).
+- 373fab5fe8 MUTUAL-TRIM-SECOND-FLIP: {"button":"Opposite direction","index":k} clicks the k-th flip in screen order
+  (marks `flip-icon:<path>`; live runner: k-th visible flip icon). Only mt64-flip1/-flip2/-flip-both use index.
+- 52329f49b5 CONSTRAINED-SURFACE-PRESELECT: part_studio/mod.rs preselect() fills a DRIVEN_QUERY array (an entry per
+  entity; dialog fills defaults); test audit::a_preselected_vertex_fills_constrained_surface_vertices. Touches Loft
+  profiles / Fill / Boundary / variable fillet preselection too: watch poll-mac + q2.
+QA ROWS (TICKETS "qa 12-01 22:2x" dep5060 + "qa 12-01 22:4x" dep6169; qa ran on e5f9e8215/37c1e7927, WITHOUT
+  b9fc67f493 / a175 / click rule): to mark in TICKETS after q2 confirms:
+  - QUERY-FIELD-CHIPS-KIND / BOUNDARY-SURFACE-PROFILES (ahc68 x6, fb55-bnd-*): expected fixed by a175e8976a +
+    b9fc67f493 (28d98455, queued since ~21:5x, not on main at 22:48) + bdf8b91d retakes; fb55-bnd-uv s10 is core.
+  - FRAME-PROFILE-NAME (ft63-groups-overlap*): LIVE LEFTOVER: every Frame take of the morning opens on "1001" like
+    ours; these two (15:17) on "Rectangular tube" remembered from an earlier take -> live retake, no psui change.
+  - FRAME-LOCK-FACES-FOCUS (fr58 s4): live's state read before its >2 s round trip shows the new field; s5 live =
+    "Faces to lock" focused. Ours immediate -> live slowness, not a target, if our s5 matches.
+  - CUT-LIST-SELECT-ALL-FOCUS (cl69 s15): live focuses the revealed Frames; suspect focus_new_empty_field's `keep`
+    (active Overrides array counted as an empty active field). Check our output first.
+  - EDIT-CURVE-POINT-OVERRIDE (ec67 s10): check our "Add point override" click lands (controlPointEdits array,
+    curve.rs:312); live adds "0: 0 mm;0 mm;0 mm", focus Points overrides.
+  - ROUTING-CURVE (rc68 x8): title "(60 mm)" length is core; target length text, Orthogonal path "Previous" vs
+    "Confirm", Bend radius rows (poly-override), re-edit focus Bend radius: read q2 output.
+  - BRIDGING-CURVE-PICKS, FILL-POSITION-CONTINUITY, FILLET-VARIABLE-AND-CONIC, FILLET-PRESELECT-EDGE (mf57: click
+    rule), COMPOSITE-PART-ROW-AND-EDGE-OWNER (rc56: matched in part x): read q2 output.
+  - qa's Fillet 4 mm / Gusset 20 mm note: DROPPED (live: account leftovers).
+FOLLOW-UPS: core Boundary diffs (fb55-bnd-block-edges s18, fb55-bnd-uv s10, ahc68-bnd-u s22) went via the lead.
+  loft-surface-thin-tabs s5: no rule found. Lead report 22:36 sent (b5a2/20f6); report the rest after q2.
+TOOLS: resp/r65.sh (x = extra.txt, other names = ~/tmp/psui/list-<name>.txt); psui-scratch/stepdiff.py <take> a b.
 BRANCH agent/psui (rebased on main 19:10; 3626010c + 2d81af7a LANDED as ecb5b43a4a / 0a05326fe7), 2 local commits:
 - d7d0599776 (was dea985d54b) NOT LANDED: ui-parity click rule (DECISIONS 12-01 SKETCH-CLICK-ONE-PIXEL + cde5149a7d):
   floor(take's `atExact`) else floor(our projection); sketch_point targets in takes from 11-26 14:05 keep round(px)
