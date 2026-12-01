@@ -54,13 +54,14 @@ struct ModelResult {
 }
 
 /// A live mass-property reading the suite allows past, written next to its evidence (PARITY-SUITES.md): from
-/// `from_feature` on, `part` may lie `volume_above` mm³ above live's volume, `area_below` mm² below its area and `centroid` mm
-/// from its centroid. Topology is still compared.
+/// `from_feature` on, `part` may lie `volume_above` mm³ above live's volume or `volume_below` below it, `area_below` mm² below
+/// its area and `centroid` mm from its centroid. Topology is still compared.
 struct LiveReading {
     doc: &'static str,
     from_feature: &'static str,
     part: &'static str,
     volume_above: f64,
+    volume_below: f64,
     area_below: f64,
     centroid: f64,
 }
@@ -68,17 +69,23 @@ const LIVE_VOLUME_ALLOWANCES: &[LiveReading] = &[
     // live 2484: evVolume HIGH reads 45,272.919 mm³ as massproperties does, its own tessellation of the part converges to
     // about 45,277.97 mm³ / 32,144.50 mm² (ours 45,277.36 / 32,144.49; its evArea reads 32,145.58): evVolume and evArea
     // mis-integrate the 3 mm offset face JKG, which stays in Part 1, and the centroid moves with them (5-7 µm).
-    LiveReading { doc: "c2-impeller-loft", from_feature: "Shell Gehäuse", part: "Part 1", volume_above: 5.05, area_below: 1.2, centroid: 0.01 },
+    LiveReading { doc: "c2-impeller-loft", from_feature: "Shell Gehäuse", part: "Part 1", volume_above: 5.05, volume_below: 0.0, area_below: 1.2, centroid: 0.01 },
     // live sweep2-tube-volume-1201 (lead 12-01): Part 2, a 2.2401014 mm circle (the same radius in live and ours) swept 32°
     // oblique along Curve 4. Live's tessellation converges to 994.992 mm³ (its evVolume HIGH 994.9912); the exact
     // rotation-minimizing sweep, whose caps live's match to 5e-5 rad, is 995.081, ours 995.079: ours is the exact tube,
     // live's v-cubic approximation of it lies 0.09 µm inside, its centroid 1.4 µm off. (Our area, 0.03 mm² above live's,
     // is within the freeform widening already.)
-    LiveReading { doc: "c2-surfaces-lofts-projected", from_feature: "Sweep 2", part: "Part 2", volume_above: 0.09, area_below: 0.0, centroid: 0.002 },
+    LiveReading { doc: "c2-surfaces-lofts-projected", from_feature: "Sweep 2", part: "Part 2", volume_above: 0.09, volume_below: 0.0, area_below: 0.0, centroid: 0.002 },
+    // live sweep1-volume-1201 (lead 12-01): Part 3, a 2.3 mm circle swept both ways from its sketch along Projected curve 1.
+    // Live's side face is cubic in v with 9 knots: exact r 2.3 circles at the knots, up to 3e-4 mm out of round between,
+    // which reads 1097.0627 mm³ against its evVolume 1097.0633. With r 2.3 on its own centre path the solid is 1097.0456 and
+    // ours, round to 7e-6 mm, 1097.0550; our path lies on both extrusions to 0.002 µm, live's sweep passes 9.6 µm off it near
+    // y 34 (its centroid 1.1 µm off ours).
+    LiveReading { doc: "c2-surfaces-lofts-projected", from_feature: "Sweep 1", part: "Part 3", volume_above: 0.0, volume_below: 0.02, area_below: 0.02, centroid: 0.0015 },
     // live trunk-fill2-loft4-surfaces-1201 (lead 12-01): Fill 2's face is the rounded rectangle 64.4 × 34.4 mm with r 10.8
     // corners, exactly 64.4·34.4 − (4 − π)·10.8² = 2115.23537 mm² (ours); live's r 10.8 arcs over-run a quarter turn by
     // 0.06-0.11 µm (16.96466-16.96471 mm long), so its evArea reads 2115.24024, and Part 14 0.005 mm² above ours.
-    LiveReading { doc: "c2-genesis-trunk-hanger", from_feature: "Fill 2", part: "Part 14", volume_above: 0.0, area_below: 0.006, centroid: 0.0 },
+    LiveReading { doc: "c2-genesis-trunk-hanger", from_feature: "Fill 2", part: "Part 14", volume_above: 0.0, volume_below: 0.0, area_below: 0.006, centroid: 0.0 },
 ];
 
 /// Live's own scatter in a document, derived from two of its readings of one quantity that disagree (PARITY-SUITES.md):
@@ -305,11 +312,11 @@ fn allow_live_readings(doc: &str, reached: &[&str], mut parts: Vec<PartState>) -
         if r.doc != doc || !reached.contains(&r.from_feature) {
             continue;
         }
-        let (mm3, mm2, mm) = (r.volume_above, r.area_below, r.centroid);
+        let (mm3, below, mm2, mm) = (r.volume_above, r.volume_below, r.area_below, r.centroid);
         for p in parts.iter_mut().filter(|p| p.name == r.part) {
             if let Some(v) = p.volume {
                 let [lo, hi] = p.volume_band.unwrap_or([v, v]);
-                p.volume_band = Some([lo.min(v), hi.max(v + mm3 * 1e-9)]);
+                p.volume_band = Some([lo.min(v - below * 1e-9), hi.max(v + mm3 * 1e-9)]);
             }
             if let Some(a) = p.area {
                 let [lo, hi] = p.area_band.unwrap_or([a, a]);
@@ -521,13 +528,17 @@ fn a_volume_band_holds_while_lives_volume_stays() {
 }
 
 #[test]
-fn live_volume_allowances_widen_from_their_feature_on_upward() {
+fn live_volume_allowances_widen_from_their_feature_on() {
     let live = |v: f64| PartState { name: "Part 1".into(), faces: 40, edges: 90, vertices: 52, volume: Some(v * 1e-9), ..Default::default() };
     let ours = |v: f64, faces: u64| vec![PartState { faces, ..live(v) }];
     let at = |feature: &str| allow_live_readings("c2-impeller-loft", &["Loft Gehäuse", feature], vec![live(45272.919231)]);
     assert!(differences(&at("Shell Gehäuse"), &ours(45277.36, 40)).is_empty(), "within live's tessellation (2484)");
     assert!(!differences(&at("Shell Gehäuse"), &ours(45278.5, 40)).is_empty(), "past it");
     assert!(!differences(&at("Shell Gehäuse"), &ours(45269.0, 40)).is_empty(), "below live's reading past its scatter (LIVE_SCATTER: 3.56 mm³ here)");
+    let sweep = |v: f64| allow_live_readings("c2-surfaces-lofts-projected", &["Sweep 1"], vec![PartState { name: "Part 3".into(), ..live(v) }]);
+    let part3 = |v: f64| vec![PartState { name: "Part 3".into(), ..live(v) }];
+    assert!(differences(&sweep(1097.06334), &part3(1097.05503)).is_empty(), "below live's out-of-round tube (sweep1-volume-1201)");
+    assert!(!differences(&sweep(1097.06334), &part3(1097.03)).is_empty(), "past it");
     assert!(!differences(&at("Shell Gehäuse"), &ours(45277.36, 41)).is_empty(), "topology still compared");
     assert!(!differences(&at("Loft Gehäuse"), &ours(45277.36, 40)).is_empty(), "not before the named feature");
     assert!(differences(&allow_live_readings("c2-impeller-loft", &["Shell Gehäuse", "Extrude Flansch"], vec![live(45272.919231)]), &ours(45277.36, 40)).is_empty(), "and on after it");
