@@ -1432,12 +1432,14 @@ impl<'a> EvalCtx<'a> {
             // touching line had split the part's face). OCCT may join them into one solid pinched along that line (live
             // mirror-line-touch-1130: two half-cylinders touching along their common edge, two parts with that info).
             let solids = |s: &Shape| s.count(ShapeType::Solid);
-            if op == k::BooleanOp::Fuse
+            let fuse_of_solids = op == k::BooleanOp::Fuse
                 && target.kind == BodyKind::Solid
                 && solids(&target.shape) == 1
-                && near.iter().all(|&i| solids(&tool_shapes[i]) == 1)
-                && (solids(&res.shape) == 1 + near.len() || (non_manifold(&res.shape) && !non_manifold(&target.shape) && only_touching(&res.shape, &target.shape, &near_shapes)))
-            {
+                && near.iter().all(|&i| solids(&tool_shapes[i]) == 1);
+            let apart = fuse_of_solids && solids(&res.shape) == 1 + near.len();
+            // One non-manifold check of the result per Boolean (it maps every edge of the part), shared below.
+            let mut pinched = !apart && target.kind == BodyKind::Solid && non_manifold(&res.shape) && !non_manifold(&target.shape);
+            if apart || (fuse_of_solids && pinched && only_touching(&res.shape, &target.shape, &near_shapes)) {
                 let mut bodies = vec![target.clone()];
                 for (j, &i) in near.iter().enumerate() {
                     let name = self.ctx.alloc_part_name(target.kind);
@@ -1450,18 +1452,19 @@ impl<'a> EvalCtx<'a> {
             }
             // A cut of a part whose edges are some um off its faces (asm-isaac-ball's a04711 after Extrude 14's fuzzy
             // re-fuse) can leave loops of edges on 3 faces (Extrude 27): cut again with the parts' tolerance.
-            if op == k::BooleanOp::Cut && target.kind == BodyKind::Solid && non_manifold(&res.shape) && !non_manifold(&target.shape)
+            if op == k::BooleanOp::Cut && pinched
                 && let Some(fuzzy) = parts_tolerance(&target.shape, &near_shapes)
             {
                 let r = run(&k::BooleanOptions { fuzzy, ..*opts })?;
                 if cut_again_keeps(&target.shape, &res.shape, &r.shape) {
                     res = r;
+                    pinched = false;
                 }
             }
             // Parasolid refuses a cut leaving faces that meet along an edge from both sides (live Bo3: a cylinder tangent to
             // the block's face, by Boolean or Extrude Remove); the parts stay as they were. Before the unify, which can
             // merge the cylinder's halves across that edge. A union too: two crescents Added touch along lines (live b33).
-            if target.kind == BodyKind::Solid && non_manifold(&res.shape) && !non_manifold(&target.shape) {
+            if pinched {
                 return Err(FeatureError::new("Boolean operation would result in non-manifold body.".to_string()));
             }
             let mut args: Vec<ShapeNames> = vec![target.shape_names()];
@@ -2346,12 +2349,10 @@ fn non_manifold(shape: &Shape) -> bool {
     if solids.len() > 1 {
         return solids.iter().any(non_manifold);
     }
-    shape.edge_faces().is_ok_and(|ef| {
-        ef.iter().any(|f| {
-            let mut f = f.clone();
-            f.sort_unstable();
-            f.dedup();
-            f.len() > 2
+    shape.ancestor_map(ShapeType::Edge, ShapeType::Face).is_ok_and(|m| {
+        (0..m.len()).any(|e| {
+            let f = m.get(e);
+            f.len() > 2 && f.iter().enumerate().filter(|&(i, x)| !f[..i].contains(x)).count() > 2
         })
     })
 }
