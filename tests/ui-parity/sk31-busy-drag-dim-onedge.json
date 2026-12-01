@@ -4,6 +4,7 @@
  "area": "skasm",
  "source": "live batch 31 (lead 11-30: sketch feel on a busy face)",
  "start": "block",
+ "live_defects": [{"steps": [[73, 78]], "keys": ["sketch.constraints"], "why": "the line end already COINCIDENT with the face edge JHd, dragged along it and dropped 1 mm off it, gets a second COINCIDENT with the same edge (live dim-onedge-drop-1130: 5 constraints, the same end and edge twice; dropped 2 mm off, nothing added); ours adds no duplicate (DUP-COINCIDENT). The end lands alike: 3.91 mm up the edge on both sides"}],
  "steps": [
   {
    "do": "click",
