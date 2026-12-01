@@ -5894,6 +5894,49 @@ fn an_arch_rims_chamfer_runs_on_round_its_axis_as_live() {
     assert_eq!(sides, 2, "the side planes the chamfer ends on (live 63.003 mm² each)");
 }
 
+/// crash957's Chamfer 3 (live chamfer3-957-faces): 2 mm on an arc where a plane meets a hole's r 12.722 cylinder, from
+/// where a second r 12.722 cylinder 1.3 mm over crosses it (a 5.85° kink, so nothing propagates) to a knife edge on a
+/// 45° face. OCCT's chamfer fails. Live: one cone triangle of 0.857311 mm² ending on the other cylinder and the 45°
+/// face, no face split or gone, one face more, -1.147563 mm³.
+#[test]
+fn an_arcs_chamfer_between_two_offset_cylinders_ends_on_them_as_live() {
+    use noshape_kernel::{Plane, common, cut, make_box, make_cylinder};
+    // (The hole: where the two cylinders overlap, A its wall below z 0 and B above; the block's corner cut at 45°.)
+    let (r, c) = (mm(12.721961), mm(0.648988));
+    let a = make_cylinder(&Plane::new(DVec3::new(0.0, mm(-1.0), c), DVec3::Y, DVec3::NEG_X), r, mm(22.0), std::f64::consts::TAU).unwrap();
+    let b = make_cylinder(&Plane::new(DVec3::new(0.0, mm(-1.0), -c), DVec3::Y, DVec3::NEG_X), r, mm(22.0), std::f64::consts::TAU).unwrap();
+    let hole = common(&a, &b).unwrap().shape;
+    let block = make_box(&Plane::new(DVec3::new(mm(-20.0), 0.0, mm(20.0)), DVec3::Y, DVec3::X), mm(40.0), mm(40.0), mm(20.0)).unwrap();
+    let n = DVec3::new(1.0, 0.0, -1.0).normalize();
+    let along = DVec3::new(1.0, 0.0, 1.0).normalize();
+    let origin = DVec3::new(mm(15.641984), mm(-5.0), 0.0) - along * mm(40.0);
+    let beyond = make_box(&Plane::new(origin, n, DVec3::Y), mm(30.0), mm(80.0), mm(40.0)).unwrap();
+    let part = cut(&cut(&block, &beyond).unwrap().shape, &hole).unwrap().shape;
+    assert_eq!(part.count(noshape_kernel::ShapeType::Solid), 1);
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r0 = s.ok();
+    let before = volume(&r0, 0) * 1e9;
+    let b = &r0.context.bodies[0];
+    let faces = b.shape.faces().len();
+    let e = b.shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| near(i.length, mm(3.766608), mm(0.01)) && near(i.start.y, 0.0, mm(1e-4)) && near(i.end.y, 0.0, mm(1e-4)))).expect("the arc");
+    let edge = Reference::Edge((*b.edges[e]).clone());
+    s.add("chamfer", move |p| {
+        p.set("entities", ParamValue::Query(vec![edge]));
+        p.set("width", expr("2 mm"));
+        p.set("tangentPropagation", ParamValue::Bool(true));
+    });
+    let r1 = s.ok();
+    let shape = &r1.context.bodies[0].shape;
+    let dv = volume(&r1, 0) * 1e9 - before;
+    assert!((dv + 1.147563).abs() < 0.005, "{dv} mm³ (live -1.147563)");
+    let areas = |sh: &noshape_kernel::Shape| sh.faces().iter().map(|f| format!("{:.4}", f.area().unwrap() / (mm(1.0) * mm(1.0)))).collect::<Vec<_>>();
+    assert_eq!(shape.faces().len(), faces + 1, "faces (mm²) {:?} -> {:?} (live: no face split or gone, one more)", areas(&b.shape), areas(shape));
+    let cones: Vec<f64> = shape.faces().iter().filter(|f| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Cone { .. }))).map(|f| f.area().unwrap() / (mm(1.0) * mm(1.0))).collect();
+    assert!(cones.len() == 1 && (cones[0] - 0.857311).abs() < 0.005, "the chamfer's faces {cones:?} mm² (live one cone, 0.857311)");
+}
+
 /// c2-impeller-loft's Fillet 4 on its part as feature 32 leaves it (live geo-1118): r 5 on the 54.87 mm B-spline rim
 /// of a 4 mm flange, overflow off. The ball is wider than the flange's side, so the round takes that whole side and
 /// rests on its top edge: one face from z -4 to 0, live's 372.45 mm² and 270.11 mm³ off (this input's side is 2.1 mm

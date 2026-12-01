@@ -4200,8 +4200,8 @@ pub fn rim_chamfer_cut(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::Ch
 /// A chamfer of arcs where a plane square to a cylinder's axis meets it, where OCCT's fails (asm-isaac-ball's e54410
 /// Chamfer 1: 2 / 5 mm on an arch's R 10.5 rim, ending at z 0 beside 0.19 mm ledges): the chamfer's section revolved, run
 /// on round the axis past each end, as live's (one cone face, ending on the side planes and the ledges). The part less
-/// the revolved section kept inside the plane faces its run-ons meet. False where it doesn't apply or doesn't come out
-/// one valid solid with less volume.
+/// the revolved section kept inside the faces along the axis its run-ons meet. False where it doesn't apply or doesn't
+/// come out one valid solid with less volume.
 pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::ChamferSpec, reference: &[Shape]) -> FResult<bool> {
     use super::sheetmetal_util::{body_named, bool_named};
     use std::f64::consts::{PI, TAU};
@@ -4268,22 +4268,66 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         };
         let (Some(run0), Some(run1)) = (beyond(info.start)?, beyond(info.end)?) else { return Ok(false) };
         let Some(middle) = cells.iter().find(|c| side(c).is_ok_and(|a| a.abs() < half)).cloned() else { return Ok(false) };
-        // The whole ring kept on the arc's side of the plane faces its run-ons meet, extended (e54410: the ledges at z 0
-        // and the side planes y 9.5 / 30.5: live's cone ends on them, the part going on past them).
+        // The whole ring kept on the arc's side of the faces along the axis its run-ons meet, extended: planes (e54410:
+        // the ledges at z 0 and the side planes y 9.5 / 30.5: live's cone ends on them, the part going on past them)
+        // and cylinders (crash957's Chamfer 3: the arc ends on the hole's other r 12.722 cylinder, its axis 1.3 mm
+        // over, and a 45° face: live's cone a 0.857 mm² triangle between them).
         let mut walls: Vec<k::Plane> = Vec::new();
+        let mut rounds: Vec<(DVec3, DVec3, f64)> = Vec::new();
+        let boxes = [run0.bounding_box(false)?, run1.bounding_box(false)?];
+        let near_box = |f: &Shape| {
+            f.bounding_box(false).is_ok_and(|b| boxes.iter().any(|r| (b.min - r.max).max_element() <= tol && (r.min - b.max).max_element() <= tol))
+        };
         for (i, f) in faces.iter().enumerate() {
-            if pair.contains(&i) || ![&run0, &run1].iter().any(|r| k::distance(r, f).is_ok_and(|x| x.distance <= tol)) {
+            if pair.contains(&i) || !near_box(f) || ![&run0, &run1].iter().any(|r| k::distance(r, f).is_ok_and(|x| x.distance <= tol)) {
                 continue;
             }
             if let Some(pl) = f.face_plane()? {
-                walls.push(pl);
+                if pl.normal.dot(rim.axis).abs() < 1e-9 {
+                    walls.push(pl);
+                }
+            } else if let k::Surface::Cylinder { origin, axis, radius, .. } = f.face_surface()?
+                && axis.normalize().dot(rim.axis).abs() > 1.0 - 1e-9
+            {
+                let off = origin - rim.origin;
+                let own = (off - rim.axis * off.dot(rim.axis)).length() <= tol && (radius - rim.rc).abs() <= tol;
+                if !own {
+                    rounds.push((origin, axis.normalize(), radius));
+                }
             }
         }
+        let corners = |c: &Shape| -> FResult<[DVec3; 8]> {
+            let b = c.bounding_box(false)?;
+            Ok(std::array::from_fn(|i| DVec3::new([b.min.x, b.max.x][i & 1], [b.min.y, b.max.y][(i >> 1) & 1], [b.min.z, b.max.z][i >> 2])))
+        };
+        let arc_cell = middle.clone();
         let mut pieces = vec![middle, run0, run1];
+        for &(origin, axis, radius) in &rounds {
+            let base = origin + axis * (rim.p - origin).dot(axis) - axis * (2.0 * scale);
+            let drum = k::make_cylinder(&k::Plane::from_normal(base, axis), radius, 4.0 * scale, TAU)?;
+            let off = rim.p - origin;
+            let inside = (off - axis * off.dot(axis)).length() < radius;
+            let mut next = Vec::new();
+            for c in &pieces {
+                // (A piece wholly inside the drum keeps as it is.)
+                if inside && corners(c)?.iter().all(|&q| (q - origin - axis * (q - origin).dot(axis)).length() < radius - tol) {
+                    next.push(c.clone());
+                    continue;
+                }
+                let r = if inside { k::common(c, &drum)? } else { k::cut(c, &drum)? };
+                next.extend(r.shape.solids());
+            }
+            pieces = next;
+        }
         for pl in &walls {
             let keep = (rim.p - pl.origin).dot(pl.normal);
             let mut next = Vec::new();
             for c in &pieces {
+                // (A piece wholly on the kept side keeps as it is.)
+                if corners(c)?.iter().all(|&q| (q - pl.origin).dot(pl.normal) * keep.signum() > tol) {
+                    next.push(c.clone());
+                    continue;
+                }
                 for cell in k::split_by_plane(c, pl)?.shape.solids() {
                     if (cell.centroid()? - pl.origin).dot(pl.normal) * keep > 0.0 {
                         next.push(cell);
@@ -4292,6 +4336,8 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
             }
             pieces = next;
         }
+        // (Only the cells joined to the arc's own: a run-on trimmed by a wall may come back round past it.)
+        let pieces: Vec<Shape> = pieces.into_iter().filter(|c| k::distance(c, &arc_cell).is_ok_and(|x| x.distance <= tol)).collect();
         let ename = body.edges[e].clone();
         let blend = Arc::new(TopoName::face(ev.feature, Role::Blend(ename.clone())));
         let generated = Arc::new(TopoName::face(ev.feature, Role::Generated(ename)));
