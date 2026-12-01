@@ -1448,6 +1448,16 @@ impl<'a> EvalCtx<'a> {
                 new_bodies.push((ti, bodies));
                 continue;
             }
+            // A cut of a part whose edges are some um off its faces (asm-isaac-ball's a04711 after Extrude 14's fuzzy
+            // re-fuse) can leave loops of edges on 3 faces (Extrude 27): cut again with the parts' tolerance.
+            if op == k::BooleanOp::Cut && target.kind == BodyKind::Solid && non_manifold(&res.shape) && !non_manifold(&target.shape)
+                && let Some(fuzzy) = parts_tolerance(&target.shape, &near_shapes)
+            {
+                let r = run(&k::BooleanOptions { fuzzy, ..*opts })?;
+                if cut_again_keeps(&target.shape, &res.shape, &r.shape) {
+                    res = r;
+                }
+            }
             // Parasolid refuses a cut leaving faces that meet along an edge from both sides (live Bo3: a cylinder tangent to
             // the block's face, by Boolean or Extrude Remove); the parts stay as they were. Before the unify, which can
             // merge the cylinder's halves across that edge. A union too: two crescents Added touch along lines (live b33).
@@ -2282,6 +2292,20 @@ fn same_edges(a: &Shape, b: &Shape, tol: f64) -> bool {
     })
 }
 
+/// The fuzzy tolerance to cut again with when the parts' edges are 1 um or more off their faces: twice that, 10 to 100 um.
+fn parts_tolerance(target: &Shape, tools: &[Shape]) -> Option<f64> {
+    let tol = std::iter::once(target).chain(tools).map(|s| s.max_edge_tolerance()).fold(0.0, f64::max);
+    (tol >= 1e-6).then(|| (2.0 * tol).clamp(1e-5, 1e-4))
+}
+
+/// Whether a cut done again with the parts' tolerance replaces the exact one: valid, manifold, and removing what the
+/// exact cut did (within 10%) unless that one is invalid.
+fn cut_again_keeps(target: &Shape, exact: &Shape, again: &Shape) -> bool {
+    let volume = |s: &Shape| s.volume().unwrap_or(0.0);
+    let removed_alike = !exact.is_valid() || (volume(again) - volume(exact)).abs() <= 0.1 * (volume(target) - volume(exact)).abs() + 1e-9;
+    again.count(ShapeType::Solid) > 0 && again.is_valid() && !non_manifold(again) && removed_alike
+}
+
 /// A solid under 2 um thick on average (volume over area under 1 um) and under 1e-4 of `of_volume`.
 fn is_film(solid: &Shape, of_volume: f64) -> bool {
     let (Ok(v), Ok(a)) = (solid.volume(), solid.area()) else { return false };
@@ -2430,4 +2454,29 @@ pub fn mesh_nodes(shape: &Shape) -> Vec<DVec3> {
     let Ok(t) = noshape_kernel::tessellate(shape, 1.0, 1.0, false) else { return Vec::new() };
     let mut seen = std::collections::HashSet::new();
     t.positions.iter().filter(|p| seen.insert(p.map(f32::to_bits))).map(|p| DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64)).collect()
+}
+
+#[cfg(test)]
+mod cut_again_tests {
+    use super::{cut_again_keeps, non_manifold, parts_tolerance};
+    use noshape_kernel::{boolean, BooleanOp, BooleanOptions, Shape, ShapeType};
+
+    /// asm-isaac-ball's a04711 Extrude 27: its part's edges are 5 um off its faces (Extrude 14's fuzzy re-fuse); the exact
+    /// cut leaves a loop of edges on 3 faces round the cut's end; cut again with the parts' tolerance it gives live's two
+    /// parts (2749.463 + 7278.815 mm3).
+    #[test]
+    fn a_cut_leaving_edges_on_3_faces_is_done_again_with_the_parts_tolerance() {
+        let inputs = Shape::from_bin_bytes(include_bytes!("../../tests/data/isaac-extrude27-cut.bin")).unwrap();
+        let parts = inputs.children();
+        let (target, tools) = (parts[0].children().remove(0), parts[1].children());
+        let opts = BooleanOptions { parallel: true, ..Default::default() };
+        let exact = boolean(BooleanOp::Cut, std::slice::from_ref(&target), &tools, &opts).unwrap();
+        assert!(non_manifold(&exact.shape) && !non_manifold(&target));
+        let fuzzy = parts_tolerance(&target, &tools).unwrap();
+        let again = boolean(BooleanOp::Cut, std::slice::from_ref(&target), &tools, &BooleanOptions { fuzzy, ..opts }).unwrap();
+        assert!(cut_again_keeps(&target, &exact.shape, &again.shape));
+        assert_eq!(again.shape.count(ShapeType::Solid), 2);
+        let volume = again.shape.volume().unwrap() * 1e9;
+        assert!((volume - 10028.278).abs() < 0.5, "{volume}");
+    }
 }
