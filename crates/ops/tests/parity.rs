@@ -75,6 +75,10 @@ const LIVE_VOLUME_ALLOWANCES: &[LiveReading] = &[
     // live's v-cubic approximation of it lies 0.09 µm inside, its centroid 1.4 µm off. (Our area, 0.03 mm² above live's,
     // is within the freeform widening already.)
     LiveReading { doc: "c2-surfaces-lofts-projected", from_feature: "Sweep 2", part: "Part 2", volume_above: 0.09, area_below: 0.0, centroid: 0.002 },
+    // live trunk-fill2-loft4-surfaces-1201 (lead 12-01): Fill 2's face is the rounded rectangle 64.4 × 34.4 mm with r 10.8
+    // corners, exactly 64.4·34.4 − (4 − π)·10.8² = 2115.23537 mm² (ours); live's r 10.8 arcs over-run a quarter turn by
+    // 0.06-0.11 µm (16.96466-16.96471 mm long), so its evArea reads 2115.24024, and Part 14 0.005 mm² above ours.
+    LiveReading { doc: "c2-genesis-trunk-hanger", from_feature: "Fill 2", part: "Part 14", volume_above: 0.0, area_below: 0.006, centroid: 0.0 },
 ];
 
 /// Live's own scatter in a document, derived from two of its readings of one quantity that disagree (PARITY-SUITES.md):
