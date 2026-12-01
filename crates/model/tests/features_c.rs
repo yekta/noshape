@@ -3017,6 +3017,36 @@ fn sweep_from_the_middle_of_the_path_as_live() {
     assert!((v - 7853.9816).abs() < 1e-3, "{v}");
 }
 
+/// A circle swept along a spline ends in circles, as live's (c2-surfaces-lofts-projected's Sweep 2: OCCT's sweep left
+/// them B-splines): a 3 mm circle on Right along a spline on Top from the origin, its two end edges circles of 3 mm
+/// round its caps' centres, the solid valid.
+#[test]
+fn a_circle_swept_along_a_spline_ends_in_circles() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let points: Vec<DVec2> = [(0.0, 0.0), (30.0, 10.0), (60.0, -5.0), (90.0, 0.0)].iter().map(|&(x, y)| DVec2::new(mm(x), mm(y))).collect();
+    let spline = sk.add_fit_spline(&points).unwrap();
+    let path_sketch = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::ZERO, mm(3.0));
+    let profile_sketch = s.sketch(Reference::Plane(DatumPlane::Right), sk);
+    let region = s.region(profile_sketch);
+    s.add("sweep", move |p| {
+        p.set("profiles", q(region));
+        p.set("path", q(Reference::SketchEntity { sketch: path_sketch, entity: spline.0 }));
+    });
+    let r = s.ok();
+    let b = &r.context.bodies[0].shape;
+    assert!(b.is_valid());
+    let caps: Vec<DVec3> = b.faces().iter().filter(|f| f.is_planar()).map(|f| f.centroid().unwrap()).collect();
+    assert_eq!(caps.len(), 2);
+    let circles: Vec<(DVec3, f64)> = b.edges().iter().filter_map(|e| if let Ok(noshape_kernel::Curve::Circle { center, radius, .. }) = e.edge_curve() { Some((center, radius)) } else { None }).collect();
+    assert_eq!(circles.len(), 2, "{:?}", b.edges().iter().map(|e| e.edge_curve()).collect::<Vec<_>>());
+    for (c, radius) in circles {
+        assert!((radius - mm(3.0)).abs() < 1e-9 && caps.iter().any(|p| (*p - c).length() < 1e-6), "{c} r {radius}, caps {caps:?}");
+    }
+}
+
 /// An Extrude with draft of a closed spline (OCCT's draft fails on its side, as on a gear's involutes): built, three
 /// faces, narrowing from the sketch, its volume Steiner's for the convex profile (A·h − L·tanα·h²/2 + π·tan²α·h³/3).
 #[test]

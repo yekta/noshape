@@ -815,6 +815,8 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
         } else {
             res.shape
         };
+        let size = path.bounding_box(false).map_or(1.0, |b| (b.max - b.min).length());
+        let shape = circular_ends(shape, &p.shape, (size * 2e-6).clamp(1e-9, 1e-4));
         tools.push(NamedShape::new(shape, names));
     }
     // Touching regions picked together are swept as one (`picked_regions`): its side faces split where the regions met
@@ -834,6 +836,46 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
     let op = ev.enum_("operationType").to_string();
     let scope = super::extrude::scope(ev);
     ev.apply_operation(tools, &op, scope, BodyKind::Solid)
+}
+
+/// OCCT's sweep leaves the profile's circles and arcs B-splines at its ends: circles, as live's (c2-surfaces-lofts-projected's
+/// Sweep 2: its two end edges). An edge is rebuilt where three of its points lie on a circle of one of the profile's
+/// radii and the rest within `tol` of it (`canonical_edges`, which keeps the shape where the result isn't valid).
+fn circular_ends(shape: Shape, profile: &Shape, tol: f64) -> Shape {
+    let radii: Vec<f64> = profile.edges().iter().filter_map(|e| if let Ok(k::Curve::Circle { radius, .. }) = e.edge_curve() { Some(radius) } else { None }).collect();
+    if radii.is_empty() {
+        return shape;
+    }
+    let mut mids = Vec::new();
+    let mut conics = Vec::new();
+    for e in shape.edges() {
+        let Ok(i) = e.edge_info() else { continue };
+        if !matches!(i.curve, k::Curve::BSpline { .. }) {
+            continue;
+        }
+        let at = |t: f64| e.point_at(i.first_param + (i.last_param - i.first_param) * t).ok();
+        let ts = if i.closed { [0.0, 1.0 / 3.0, 2.0 / 3.0] } else { [0.0, 0.5, 1.0] };
+        let (Some(a), Some(b), Some(c), Some(mid)) = (at(ts[0]), at(ts[1]), at(ts[2]), at(0.5)) else { continue };
+        let Some((centre, normal)) = circumcentre(a, b, c) else { continue };
+        let Some(&r) = radii.iter().find(|&&r| ((a - centre).length() - r).abs() <= 4.0 * tol) else { continue };
+        mids.push(mid);
+        conics.push(k::Conic { centre, normal, major_dir: (a - centre).normalize(), major: r, minor: r });
+    }
+    if conics.is_empty() {
+        return shape;
+    }
+    k::canonical_edges(&shape, &mids, &conics, tol).map_or(shape, |r| r.shape)
+}
+
+/// The centre of the circle through three points and its plane's normal; None where they are in line.
+fn circumcentre(a: DVec3, b: DVec3, c: DVec3) -> Option<(DVec3, DVec3)> {
+    let (u, v) = (b - a, c - a);
+    let n = u.cross(v);
+    let nn = n.length_squared();
+    if nn <= 1e-12 * u.length_squared() * v.length_squared() {
+        return None;
+    }
+    Some((a + (u.length_squared() * v.cross(n) + v.length_squared() * n.cross(u)) / (2.0 * nn), n / nn.sqrt()))
 }
 
 /// sweep.fs THIN_SWEEP_THICKEN_FAILED / THIN_SWEEP_TRIM_FAILED.
