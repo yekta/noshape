@@ -134,6 +134,12 @@ impl RelationSession {
         RelationSnap { kind: self.kind, b: self.b, reverse: self.reverse, ratio: self.ratio_applied.clone() }
     }
 
+    /// ✓ is on once the dialog was changed, the title still red (live asm-relation-type-switch,
+    /// asm-linear-relation-reverse; a first mate picked: asm43-gear-ratio1 s42).
+    fn changed(&self) -> bool {
+        self.a.is_some() || self.b.is_some() || !self.history.0.is_empty() || !self.history.1.is_empty()
+    }
+
     /// Before a change: remember the state for Undo.
     fn note(&mut self) {
         let snap = self.snap();
@@ -4802,7 +4808,8 @@ impl AssemblyView {
             .flex_col()
             .justify_center()
             // Centred as live's six buttons (Simulation, excluded, is the
-            // 5th): the others keep live's positions (assembly/62 y 455…554).
+            // 5th), with live's 17 px gap above Variable table: centres
+            // y 428 461 494 527 577 at 1080 (zz-rail-probe3).
             .pb(px(33.))
             // Live strip (assembly/181-*): BOM Table, Configuration panel,
             // Exploded views, Named positions, (Simulation: excluded),
@@ -4812,7 +4819,7 @@ impl AssemblyView {
             .child(btn("rail-config", "configuration", "Configuration panel", self.panel == Some(SidePanel::Configurations), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Configurations, cx))))
             .child(btn("rail-explode", "explode", "Exploded views", exploded || self.panel == Some(SidePanel::Explode), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_explode_panel(cx))))
             .child(btn("rail-named", "named-position", "Named positions", self.panel == Some(SidePanel::Positions), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Positions, cx))))
-            .child(btn("rail-variables", "variable-table", "Variable table", self.panel == Some(SidePanel::Variables), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Variables, cx))))
+            .child(btn("rail-variables", "variable-table", "Variable table", self.panel == Some(SidePanel::Variables), cx).mt(px(16.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Variables, cx))))
             .into_any_element()
     }
 
@@ -6806,6 +6813,7 @@ impl AssemblyView {
         let kind = r.kind;
         let name = self.relation_name(cx);
         let valid = self.relation_valid(cx);
+        let ok_on = valid || r.changed();
         // Live E6 / E7: "Gear 3 did not regenerate properly: Gear relations
         // require two rotational degrees of freedom.", also while the mates
         // are missing (live's empty dialog).
@@ -6924,8 +6932,8 @@ impl AssemblyView {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .bg(pal.accept).when(!valid, crate::ui::disabled_accept)
-                            .when(valid, |d| d.hover(|d| d.bg(gpui_kit::rgb(0x74ce3a))).cursor_pointer())
+                            .bg(pal.accept).when(!ok_on, crate::ui::disabled_accept)
+                            .when(ok_on, |d| d.hover(|d| d.bg(gpui_kit::rgb(0x74ce3a))).cursor_pointer())
                             .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_relation(cx))),
                     )

@@ -759,6 +759,25 @@ fn a_screw_relations_dialog_is_complete_with_one_mate(cx: &mut TestAppContext) {
     assert_eq!(title(cx), "ok", "its one mate");
 }
 
+/// Live asm43-gear-ratio1 s42: a Gear relation's first mate turns ✓ on; the title stays red until the second.
+#[gpui::test]
+fn a_gear_relations_ok_is_on_with_its_first_mate(cx: &mut TestAppContext) {
+    let (window, view) = mated_blocks(cx, "gear-one-mate");
+    let id = cx.update(|cx| view.read(cx).result.mates[0].id);
+    let dialog = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).ui_state(cx)["dialog"].clone();
+        (d["titleState"].clone(), d["ok"].clone())
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selected_mate = None;
+        v.open_relation(noshape_model::assembly::RelationType::Gear, None, w, cx);
+    }))
+    .unwrap();
+    assert_eq!(dialog(cx), ("error".into(), "disabled".into()), "no mate yet");
+    cx.update(|cx| view.update(cx, |v, cx| v.pick_relation_mate(id, cx)));
+    assert_eq!(dialog(cx), ("error".into(), "enabled".into()), "one of its two mates");
+}
+
 /// Interaction-feel "Mate row hover": a hovered mate row lights both its parts and shows its glyph in the frame it
 /// arrives; off the row both go (the flyout's rows: `a_mate_rows_flyout_shows_the_type_alone_until_a_parameter_is_set`).
 #[gpui::test]

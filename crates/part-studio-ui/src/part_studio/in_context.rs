@@ -411,7 +411,8 @@ impl PartStudioView {
                             .tooltip(crate::ui::tooltip("Exit context"))
                             // Bootstrap `btn-close` (live 551: an 11 px ✕).
                             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000)))
-                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.exit_context(cx))),
+                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.exit_context(cx)))
+                            .map(|d| crate::ui_script::mark(d, || "button:Exit context".to_string())),
                     )),
             )
             .child(

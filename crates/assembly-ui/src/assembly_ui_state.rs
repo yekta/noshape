@@ -881,8 +881,7 @@ impl AssemblyView {
                 number(json!(noshape_ops::assembly::relation_value_label(r.kind)), r.ratio.read(cx).value().to_string()),
                 check("Reverse direction", r.reverse),
             ];
-            // ✓ on once the dialog was changed, still red (live asm-relation-type-switch, asm-linear-relation-reverse).
-            out.push(dialog(self.relation_name(cx), complete, complete || !r.history.0.is_empty() || !r.history.1.is_empty(), fields));
+            out.push(dialog(self.relation_name(cx), complete, complete || r.changed(), fields));
         }
         if let Some(s) = &self.replace_panel {
             let fields = vec![
