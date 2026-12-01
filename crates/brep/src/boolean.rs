@@ -4418,6 +4418,10 @@ impl Ctx<'_> {
                 if (lo - p).max_element() > GREY * tol || (p - hi).max_element() > GREY * tol {
                     return Ok(());
                 }
+                // (Of unlike slopes, the apex alone: no section. Alike, one's other nappe is the other.)
+                if (k1.abs() - k2.abs()).abs() > 1e-9 {
+                    return Ok(());
+                }
                 return Err(Decline("cones meeting at an apex"));
             }
             let k = Circ { c: o1 + a1 * s, n: a1, x, y, r: rc };

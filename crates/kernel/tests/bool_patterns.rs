@@ -3917,3 +3917,38 @@ fn two_half_cones_from_the_apex_fuse_with_an_apex_edge_each_as_occt() {
     }
     assert!((ours.volume().unwrap() - occt.volume().unwrap()).abs() <= 1e-9 * occt.volume().unwrap(), "volume");
 }
+
+/// A countersink's cone and a narrower one opening the other way from its apex, in a slab round the apex (a user doc's
+/// Shell slabs): of unlike slopes the cones meet at the apex alone, no section; taken by noshape's Boolean, valid and as
+/// OCCT's, as the slab's halves fused and as the three cut from a block.
+#[test]
+fn cones_apex_to_apex_of_unlike_slopes_meet_at_the_apex_alone_as_occt() {
+    let _ = k::set_working_scale(1000.0);
+    let o = DVec3::new(0.015, 0.006, 0.003);
+    let cone = |n: DVec3, r: f64, h: f64, a: f64| k::make_cone(&k::Plane::new(o, n, DVec3::X), 0.0, r, h, a).unwrap();
+    let half = |x: f64, n: DVec3, r: f64, h: f64| k::make_cone(&k::Plane::new(o, n, DVec3::X * x), 0.0, r, h, TAU / 2.0).unwrap();
+    let (up, down) = ((DVec3::Z, 0.003175, 0.0019078), (-DVec3::Z, 0.0012876, 0.0021428));
+    let mid = k::make_box_corners(DVec3::new(0.01, 0.001, 0.0025), DVec3::new(0.02, 0.011, 0.0035)).unwrap();
+    let block = k::make_box_corners(DVec3::new(0.01, 0.001, 0.0), DVec3::new(0.02, 0.011, 0.005)).unwrap();
+    let halves = vec![half(1.0, up.0, up.1, up.2), half(-1.0, up.0, up.1, up.2), half(1.0, down.0, down.1, down.2), half(-1.0, down.0, down.1, down.2)];
+    let cases = [
+        (k::BooleanOp::Fuse, mid.clone(), halves),
+        (k::BooleanOp::Cut, block, vec![cone(up.0, up.1, up.2, TAU), cone(down.0, down.1, down.2, TAU), mid]),
+    ];
+    for (op, object, tools) in cases {
+        let run = |rust: bool| {
+            k::set_rust_boolean(Some(rust));
+            let r = k::boolean(op, std::slice::from_ref(&object), &tools, &k::BooleanOptions::default()).expect("the Boolean");
+            let path = k::last_boolean_path();
+            k::set_rust_boolean(None);
+            (r.shape, path)
+        };
+        let ((ours, path), (occt, _)) = (run(true), run(false));
+        assert_eq!(path, "rust", "{op:?}: {}", k::last_rust_decline());
+        assert!(ours.is_valid() && occt.is_valid(), "{op:?} valid");
+        for kind in [k::ShapeType::Solid, k::ShapeType::Face, k::ShapeType::Edge, k::ShapeType::Vertex] {
+            assert_eq!(ours.count(kind), occt.count(kind), "{op:?} {kind:?}");
+        }
+        assert!((ours.volume().unwrap() - occt.volume().unwrap()).abs() <= 1e-9 * occt.volume().unwrap(), "{op:?} volume");
+    }
+}
