@@ -1,0 +1,131 @@
+{
+ "name": "cl69-reedit-pick",
+ "about": "Cut list: Select all frames \u2713; re-edit, untick Select all frames (the state), Part 2 picked, \u2713. Live: on re-edit, unticking Select all frames brings back Frames, empty and red, and the composite part leaves the parts list. The title is red but \u2713 stays enabled. Picking Part 2 brings Composite parts (1) back, and \u2713 saves selectAllFrames false with one query.",
+ "area": "part-studio",
+ "source": "live batch 69 (standing approval: Cut list)",
+ "start": "frame-l",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Cut list"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Select all frames"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "all"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Cut list 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Select all frames"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "untick"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     0,
+     -30,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "p2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "p2"
+  }
+ ]
+}

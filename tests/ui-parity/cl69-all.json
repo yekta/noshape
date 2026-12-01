@@ -1,0 +1,103 @@
+{
+ "name": "cl69-all",
+ "about": "Cut list on frame-l: Select all frames, \u2713 (the composite part, the table rows); re-edit, Escape. Live: Cut list opens as 'Cut list 1' with the title red and \u2713 disabled. Fields: Select all frames (unticked), Frames (empty, red), and an Overrides array with Add Column and Override. Select all frames hides Frames, and Composite parts (1) appears at once. \u2713 makes one composite part over both members whose cutlist attribute is a table: Item, Qty, Standard, Description, Length, Angle 1, Angle 2. Row 1: 8020, 1001, 112.7 mm, Angle 1 45\u00b0, Angle 2 0\u00b0. Row 2: 8020, 1001, 72.7 mm, 0\u00b0 and 45\u00b0. The re-edit shows Select all frames ticked; Escape keeps it.",
+ "area": "part-studio",
+ "source": "live batch 69 (standing approval: Cut list)",
+ "start": "frame-l",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Cut list"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Select all frames"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "all"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "all"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Cut list 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}
