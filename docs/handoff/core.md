@@ -14,20 +14,36 @@ TOP (12-01 11:4x UTC):
     rm core-fdab, core-rsab, vibex8 ~/tmp/core/fdab, vibex9 ~/tmp/core/rsab.
   - Fill 1 loft fix 225f729780 (core-olf, stacked on 4dba2403 -> 00f6092898): land.sh once 4dba2403 is on main; then
     rm core-sfa, core-sfa-land, core-thd (+ vibex8 ~/tmp/core/thd). Trunk-hanger then 57/73.
- P1 FIRST (lead 11:4x, dx parked -> mine; before trunk-hanger): FS DUPLICATE-SYMBOL ORDER BUG. Worktree core-fsdup
-   (branch core-fsdup off 4ad0e2e44b, UNCOMMITTED): (1) compile.rs same_global/same_fn: a const/fn is one symbol when
-   module+name+pos match (not Arc::ptr_eq) in merge_symbol (Const arm, fn dedupe) and the un-namespaced import check;
-   cause: DocumentScripts::from_sources compiles studios in tab order and cached() reuses only earlier ones, so a studio
-   compiled first builds its own copy of a shared import (editor's compile_with_imports too). (2) parity.rs read_studios
-   sorts .fs and .blob paths by name (hosts' readdir order differs). T1 custom_features::a_studio_imported_twice_builds_
-   in_any_tab_order (6 tab orders + editor compile of the middle first, volume 8e-6). RUNNING: unit core-fsdupt vibex9,
-   log core-scratch/fsdupt.log (.t.sh: T1 with fix, then WITHOUT (patch -R .fsdup.diff; must fail), then clippy
-   featurescript+model). Remove .t.sh/.fsdup.diff before commit. Then: NOSHAPE_PARITY_ONLY=cf-sheet-metal-overcut-dogbone
-   parity_models on vibex9 (10/10), commit "core: FeatureScript: ...", land.sh; tell lead + qa (qa's vibex9 suite scores
-   carry -8 features / 5 custom features on that doc; vibex8/7 unaffected). Base sha both A/Bs 9a463cdcac (no main regression).
- NOW (lead 11:1x): (1) batch 58 Frame replay RUNNING (scratch core-rp58 = origin/main + cherry-pick -n f9974de09c,
-   NEVER commit; unit core-rp58 vibex9, log core-scratch/rp58.log; 55-57 done: 16/36, 575/789, UI gaps to psui).
-   (2) trunk-hanger's remaining diffs: #51 Move face 4 axis (b) below; #57 Loft 4 area 0.006 mm2; #59 Fill 2 +33 mm3.
+ NOW (12-01 12:34, lead 12:1x order by features blocked): (1) Loft 1 periodic -> (2) Transform by MCs (102) -> (3) Extend
+   up to body (31) -> (4) Sweep 2 -> (5) Fill 1 (8). Ranking: core-scratch/rank.txt (main 9a463cdcac mA, 189 docs).
+   WORKTREE core-sw2 (off 057176ade8, UNCOMMITTED, 3 fixes -> 3 commits, each `git add -p`):
+   a) Loft periodic (kernel features.cpp loft_impl: `periodic` flag; closed w/o path -> IsoParametric + natural_loft ring;
+      TMPPROBE NOSHAPE_PROBE_OFF guard + LPHIT fprintf to remove) + T1 kernel features::a_periodic_loft_without_a_path_
+      closes_through_its_profiles (live 122000 mm3 = periodic cubic through 4 squares, faces 2 planes). A/B RUNNING unit
+      core-lperab vibex9 (slot), log core-scratch/lperab.log (ABDONE; diff mA/mB; LPHIT count); its T1 line had a cargo
+      arg error, T1 runs in (b)'s run.
+   b) Transform: ops/src/parity.rs mate_connector_from_query also takes qCreatedBy(makeId("F…"), BODY) of a mateConnector
+      feature (harness translation; c2-cov2-transform-... #14). T1 ops parity::a_transform_takes_mate_connector_features_
+      picked_by_their_bodies (NOT YET RUN: added after (c)'s run synced).
+   c) Extend UP_TO_BODY (model-core surfaces.rs: UpTo.body = part offset_faces(all, offset); reach() = strip common;
+      sheet already in the part -> unsupported error; no target w/o offset -> NO_TARGET, no field (live)). T1 model
+      features_b::move_boundary_up_to_a_part_stops_the_offset_short_of_it (box 15 mm high).
+   RUNNING unit core-sw2t vibex9: log core-scratch/sw2t.log (T1s a,c + parity ONLY transform/extend/loft docs; TDONE).
+   Next: read sw2t + lperab; run (b) T1; clippy; split commits; land each (remove .ab.sh .t.sh). FeatureScript P1 fix
+   QUEUED cea733f9 (dogbone 10/10 vibex9): when on main tell qa (vibex9 suite -8 features / 5 custom) + lead. Fillet
+   overlap 8d90833b queued: when on main tell qa crash957 matches live. Batch 58 replay done (6/11), gaps sent to psui
+   (it fixes 3; lock-faces = live lag). Worktrees core-rp58/core-sp/core-iso removed.
+ SWEEP 2 (c2-surfaces-lofts-projected #18, 27 blocked): circle r 2.2401 mm along Curve 4 (B-spline, our path 73.718 mm
+   whole, profile plane y -31.7); ours and live both a 63.12 mm tube (vol/A), so coverage same. Diffs: end edges
+   B-spline (live CIRCLE), vol 995.0794 vs 994.9912 (surface fit). Probe output core-scratch/sw2p.log.
+ FILL 1 (c2-projected-curve-enclose #3, 8): live fills with the CYLINDER (axis x, r 71.548 mm) the two-sketch projected
+   curve lies on (extrusion of sketch 2's arc). Ours: curves.rs two-sketch projection concat_edges loses the prism face;
+   idea: keep a pcurve on the arc's cylinder so fill's make_face_from_wire(w,false) finds it.
+ LIVE ANSWERS (12-01 12:3x, lead): split-face-surface-normals-1201: on all four faces the surface normal is the outward
+   normal; only the planes' x axes differ, (0,1,0) on +x and (0,-1,0) on -x. trunk-fill2-loft4-surfaces-1201: Loft 4 =
+   two B-spline faces (degree 3x1) + a plane; Fill 2 = one planar face closing the body into a solid of 8400.4604 mm3,
+   no side faces. bsurf-g1-second-derivative-1201 PARTIAL: All-Default 3061.36 mm2; (b)-(e) all error in live
+   (BSURF_INCONSISTENT_CONDITIONS_ERROR); live still checking.
  TRUNK-HANGER #51 Move face 4 (ROTATE 40 deg about edge x -22.04 y 13.75..18.75 z 24.58): live's axis runs +y, ours -y
    on the -x faces. The edge comes from Split 4 (face split by a mate-connector plane z 24.58). Live
    (live/core/split-face-edge-sense-1201): all 5 y edges +y on both sides; RFCB on tool y 8.75 runs n_face x n_tool.
