@@ -1081,9 +1081,17 @@ def click_placed_points(a, b, pixel):
         # A free spline's end derivatives follow its points (Onshape's fit is the natural centripetal cubic): read as
         # live's when both are that fit of their own points (sketch-used-click-line s13: 18.1242 from our points,
         # 17.8292 from live's 0.4 mm away).
+        # A drag then keeps both as stored, off the fit of the moved points: the pair read alike stays alike
+        # (sk39-spline-end-drag s33: live 45.5205 / ours 45.5173, as drawn one pixel apart).
         if x.get("kind") == "spline" and pa == pb and x.get("derivatives") != y.get("derivatives"):
-            if near(fit_derivatives(pa), x.get("derivatives")) and near(fit_derivatives(ours), y.get("derivatives")):
+            pair = json.dumps([x.get("derivatives"), y.get("derivatives")])
+            if pair in EQUATED_DERIVATIVES or (near(fit_derivatives(pa), x.get("derivatives")) and near(fit_derivatives(ours), y.get("derivatives"))):
+                EQUATED_DERIVATIVES.add(pair)
                 y["derivatives"] = x.get("derivatives")
+
+
+# Live's and our spline end derivatives once read alike as the fits of their own points (`click_placed_points`).
+EQUATED_DERIVATIVES = set()
 
 
 def near(fit, ds, tol=2e-3):

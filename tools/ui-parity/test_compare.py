@@ -109,3 +109,20 @@ steps = [{"step": 15, "do": {"do": "shot"}, "state": {"focus": hexf}},
          {"step": 17, "do": {"do": "wait"}, "state": {"focus": hexf}},
          {"step": 18, "do": {"do": "type", "text": "1"}, "state": {"focus": hexf}}]
 assert run.select_kept_steps(steps) == {"step 16", "step 17"}, run.select_kept_steps(steps)
+
+# Spline end derivatives read alike as the fits of their own click-placed points stay alike once a drag keeps them
+# (sk39-spline-end-drag s33).
+def drawn(y, end):
+    pts = [[0.0, 0.0], [15.1451, y], [30.0148, 0.0], end]
+    fit = [[round(c, 4) for c in d] for d in run.fit_derivatives([[0.0, 0.0], [15.1451, y], [30.0148, 0.0], [45.1599, y]])]
+    return {"sketch": {"geometry": [{"kind": "spline", "points": pts, "derivatives": fit}]}}
+a, b = drawn(10.0508, [45.1599, 10.0508]), drawn(9.7755, [45.1599, 9.7755])
+run.click_placed_points(a, b, 0.275)
+assert b == a, (a, b)
+a, b = drawn(10.0508, [49.8411, 20.0328]), drawn(9.7755, [49.8411, 19.964])
+run.click_placed_points(a, b, 0.275)
+assert b == a, (a, b)
+b = drawn(9.7755, [49.8411, 19.964])
+b["sketch"]["geometry"][0]["derivatives"][0][0] += 1
+run.click_placed_points(a, b, 0.275)
+assert b != a, "a pair never read alike differs"
