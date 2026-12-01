@@ -866,7 +866,13 @@ impl AssemblyView {
             out.push(dialog(title, complete && clean, complete, vec![query("Instances", ids.iter().filter_map(|i| names.get(i).cloned()).collect(), true, false)]));
         }
         if let Some(r) = &self.relation {
-            let mates: Vec<String> = [r.a, r.b].into_iter().flatten().map(mate_name).collect();
+            // As the chips read them: "⟳ - z - Revolute 1" (live asm43-gear-ratio1 s42).
+            let mates: Vec<String> = [r.a, r.b]
+                .into_iter()
+                .enumerate()
+                .filter_map(|(slot, id)| asm?.mates.iter().find(|m| Some(m.id) == id).map(|m| (slot, m)))
+                .map(|(slot, m)| noshape_ops::assembly::relation_mate_label(r.kind, slot, m.mate_type, &m.name))
+                .collect();
             // A Screw takes one mate (live asm42-screw-typed s17).
             let complete = r.a.is_some() && (r.b.is_some() || r.kind == RelationType::Screw);
             let fields = vec![

@@ -91,6 +91,10 @@ def remembered_export(seed):
         out["stl_units"] = EXPORT_UNITS.index(stl["Units"])
     if "STL Format" in stl:
         out["stl_text"] = stl["STL Format"] == "Text"
+    custom = {key: float(stl[label]) for label, key in (("Chordal tolerance (mm)", "chordal_mm"), ("Angular deviation (deg)", "angular_deg"),
+                                                     ("Minimum facet width (mm)", "min_facet_mm")) if label in stl}
+    if custom:
+        out["custom"] = custom
     if fmt != "STL" and res is not None:
         out["mesh_resolution"] = res
     version = lambda s, f: {"latest": bool(s.get("Use latest version", True)), "version": index(EXPORT_VERSIONS.get(f, []), s.get("Version")) or 0}

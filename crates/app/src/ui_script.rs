@@ -47,11 +47,16 @@ fn live_jump() -> bool {
     jump.get(STEP.load(std::sync::atomic::Ordering::Relaxed)).and_then(Value::as_bool).unwrap_or(false)
 }
 fn live_click(p: Point<Pixels>) -> Option<Point<Pixels>> {
+    let at = live_at()?;
+    ((f32::from(at.x) - f32::from(p.x)).abs() <= 1.5 && (f32::from(at.y) - f32::from(p.y)).abs() <= 1.5).then_some(at)
+}
+
+/// Where live's recorder clicked at this step (the take's `at`).
+fn live_at() -> Option<Point<Pixels>> {
     static AT: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
     let at = AT.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_AT").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
     let a = at.get(STEP.load(std::sync::atomic::Ordering::Relaxed))?;
-    let (x, y) = (a.get(0)?.as_f64()? as f32, a.get(1)?.as_f64()? as f32);
-    ((x - f32::from(p.x)).abs() <= 1.5 && (y - f32::from(p.y)).abs() <= 1.5).then(|| point(px(x), px(y)))
+    Some(point(px(a.get(0)?.as_f64()? as f32), px(a.get(1)?.as_f64()? as f32)))
 }
 
 fn read_json(path: &Path) -> Result<Value, String> {
@@ -451,13 +456,19 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
         noshape_app_core::ui_script::set_exact_pointer(if empty { None } else { same_pick.or(Some(p)) });
         at
     };
+    // Live's recorder clicking "empty" at its fixed pixel in the graphics too: there, where a readout over it keeps
+    // the selection (mea44-faces-edges s43: the two-pick readout reaches x 1560).
+    let fixed_empty = point(px(1560.), px(960.));
+    if empty && live_at() == Some(fixed_empty) {
+        return Ok(whole(fixed_empty));
+    }
     if let Some(ps) = studio.as_ref() {
         return ps.read(cx).ui_target_point(t, cx).map(whole);
     }
     // Elsewhere than a Part Studio's or an Assembly's graphics (a drawing, a Variable or Feature Studio), live's recorder
     // takes "empty" as window pixel (1560, 960) (live-pw uip/run.mjs; qa UIS-EMPTY-NON-PS).
     if empty && (drawing.is_some() || assembly.is_none()) {
-        return Ok(whole(point(px(1560.), px(960.))));
+        return Ok(whole(fixed_empty));
     }
     if let Some(d) = drawing.as_ref() {
         return d.read(cx).ui_target_point(t, cx).map(whole);
