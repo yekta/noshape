@@ -56,7 +56,10 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   its part's volume only when a piece of it is under 2 um thick"). ARMED: qa-filmtrack (bin/filmtrack.sh, tmp/filmtrack.log):
   once on main, the compat loop's first finished check of a green holding it -> its speed line to the lead.
   qa-relbase479 (bin/rel-baseline.sh 0.4.79, compat/baseline-0.4.79.log): baseline -> 0.4.79 once its assets publish.
-  qa-abe8c9 (bin/ab-e8c9.sh, tmp/ab-e8c9.log, AB-DONE): hat8 release CLIs c60426c8c7 vs e8c9da7289 on vibex8 (confirmation).
+  qa-abe8c9 DONE 04:54: hat8 parent c60426c8 17.82 s vs e8c9da7289 21.59 s (+21%, median of 5, SAME): cause confirmed; lead + bool told.
+  NEXT (lead 05:0x): (1) 0.4.79 baseline via qa-relbase479; (2) the film fix on hat8/AWD via qa-filmtrack (speedtab line of the
+  first checked green holding it; expect level with 0.4.79); (3) batch 30 is DONE (scored 02:47, below); (4) qa-fix957,
+  qa-drill9b, qa-dep4549 as they finish.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units qa-fix957 qa-drill9b
   qa-abe8c9 qa-relbase479 qa-filmtrack. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 45-49 (live, on main e69ea20a 12-01): ARMED qa-dep4549 (bin/uipdep4549.sh, display 523, suites/uipdep4549-1201, UIPDEP4549-DONE):
