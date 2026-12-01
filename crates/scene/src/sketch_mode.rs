@@ -15839,6 +15839,32 @@ mod tests {
         assert!(((d.sketch.point(h0).unwrap() - d.sketch.point(start).unwrap()).length() - 0.008).abs() < 1e-9);
     }
 
+    /// Live skdim18-circle-circle-previews s29: two free circles' horizontal centre distance, the sketch's first
+    /// dimension, 25.1728 -> 30 mm scales both ×1.19176, radii too, about their box's centre with the rims in it.
+    #[test]
+    fn a_first_distance_between_two_circles_scales_them_about_their_box() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for horizontal in [false, true] {
+            let mut sk = Sketch::new();
+            let a = sk.add_circle(mm(9.8584, 10.4612), 4.2033e-3);
+            let b = sk.add_circle(mm(35.0312, 10.3684), 3.9714e-3);
+            let kind = smart_dimension(&sk, &[a, b], mm(22.0, 25.0)).expect("a dimension");
+            let kind = match kind {
+                ConstraintKind::Distance { a, b, .. } if horizontal => ConstraintKind::HorizontalDistance { a, b, value: 0.0 },
+                k => k,
+            };
+            let d = sk.add_constraint(kind.clone()).unwrap();
+            sk.set_dimension_value(d, 0.030).unwrap();
+            let scaled = sk.scale_for_edit(d);
+            let solved = sk.solve_with(&sk.dimension_edit_options(d)).is_solved();
+            for (c, want, r) in [(a, mm(7.467, 10.4612), 5.0093e-3), (b, mm(37.467, 10.3506), 4.7329e-3)] {
+                let Some(noshape_sketch::Geometry::Circle { center, radius }) = sk.entity(c).map(|e| e.geometry.clone()) else { panic!() };
+                let at = sk.point(center).unwrap();
+                assert!(scaled && solved && (at - want).length() < 2e-6 && (radius - r).abs() < 2e-6, "{kind:?} scaled {scaled} solved {solved}: {:?} r {radius}, live {want:?} r {r}", at);
+            }
+        }
+    }
+
     #[test]
     fn dimension_tool_infers_type_from_picks_and_cursor() {
         let mut sk = Sketch::new();
