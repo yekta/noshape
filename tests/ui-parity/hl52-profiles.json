@@ -1,0 +1,104 @@
+{
+ "name": "hl52-profiles",
+ "about": "Helix on the side face, Input type Turns (Target revolutions 4, Clockwise, Start angle 0, as before the batch), Show start and end profiles on, \u2713: curves; then the Helix dialog opened again shows what the account remembers; Escape. Live: Show start and end profiles on: still one curve, 129.1951 mm (showStartEndProfiles true). A new Helix dialog opens as Turns, 4, Clockwise, Start angle 0, profiles off: Helix remembers none of its settings from the takes before.",
+ "area": "part-studio",
+ "source": "live batch 52 (lead 12-01: Helix and thread-like workflows)",
+ "start": "pin",
+ "remembered": {
+  "helix": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     0,
+     -5,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show start and end profiles"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "profiles-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "profiles"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "helix-next"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

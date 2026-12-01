@@ -1,0 +1,1154 @@
+{
+ "source": "live batch 52 (lead 12-01: Helix and thread-like workflows, the thinnest in ps-coverage-audit: Helix 8, External thread 4 takes before)",
+ "start": "pin (tests/ui-parity/starts.json): a Ø10 x 30 mm cylinder, z 0..30; Helix on its side face (0, -5, 15), External thread on its top edge (0, -5, 30)",
+ "note": "curve lengths (mm), volumes (mm³), faces, edges from FS reads; params from /features; dialogError lists the fields live drew red (an empty list: only the title)",
+ "takes": {
+  "hl52-turns-default": {
+   "about": "Helix on the pin's side face with the dialog's values (Turns, Target revolutions 4, Height, Clockwise, Start angle 0), ✓: curves, lengths, feature parameters; re-edit Target revolutions 2.5, ✓. Live: the Helix dialog opens as Turns, Target revolutions 4, End condition Height, Clockwise, Start angle 0; on the 30 mm face: one curve, 129.1951 mm (4 turns over the face's 30 mm); Target revolutions 2.5: 84.0744 mm. /features keeps actualRevolutions 4 after the edit.",
+   "remembered": {
+    "helix": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       129.1951
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 20,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       84.0744
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "2.5",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "hl52-pitch": {
+   "about": "Helix on the side face, Input type Turns > Pitch, Target pitch 3 mm, ✓; re-edit Target pitch 7 mm (30 / 7 turns), ✓. Live: Input type Pitch shows Target pitch; 3 mm: 315.5884 mm (10 turns over 30 mm); 7 mm: 137.9415 mm (30 / 7 turns).",
+   "remembered": {
+    "helix": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       315.5884
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "PITCH",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "3 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 27,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       137.9415
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "PITCH",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "7 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "hl52-turns-and-pitch": {
+   "about": "Helix on the side face, Input type Turns > Turns and pitch, Target revolutions 5, Target pitch 2 mm (10 mm of the 30 mm face), ✓; re-edit Target pitch 10 mm (50 mm, past the face), ✓. Live: Input type Turns and pitch shows Target revolutions and Target pitch and hides End condition; 5 turns at 2 mm: 157.3976 mm (10 mm high, shorter than the face); pitch 10 mm: 164.8454 mm (50 mm high, past the 30 mm face, no error).",
+   "remembered": {
+    "helix": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 20,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       157.3976
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS_PITCH",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "5",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "2 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 32,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       164.8454
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS_PITCH",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "5",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "10 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "hl52-ccw-start-angle": {
+   "about": "Helix on the side face, Counterclockwise, Start angle 90, ✓. Live: Counterclockwise, Start angle 90: 129.1951 mm (handedness CCW, startAngle 90 deg).",
+   "remembered": {
+    "helix": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       129.1951
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "90 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CCW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "hl52-flip": {
+   "about": "Helix on the side face, the flip icon beside Input type (Opposite direction), ✓; re-edit Counterclockwise, Start angle 45, ✓. Live: the flip icon beside Input type sets oppositeDirection (its icon changes); the curve stays 129.1951 mm; re-edit Counterclockwise, Start angle 45: 129.1951 mm.",
+   "remembered": {
+    "helix": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       129.1951
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": true,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 25,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       129.1951
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": true,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "45 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CCW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "hl52-errors": {
+   "about": "Helix on the side face: Target revolutions 0 (the field, the title, hovering the field); Input type Turns and pitch, Target pitch 0; Escape. Live: Target revolutions 0: the field and the title red, OK disabled; Turns and pitch with Target pitch 0 mm: the same; Escape leaves no curve.",
+   "remembered": {
+    "helix": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Target revolutions"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "Target pitch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 28,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": []
+    }
+   ]
+  },
+  "hl52-circle-tab": {
+   "about": "Helix, the Circle tab, the pin's top edge: the fields; ✓: curves. Live: the Circle tab takes the top circular edge and shows End condition Height 25 mm (the dialog's default, not the pin's height): 128.1264 mm (4 turns over 25 mm).",
+   "remembered": {
+    "helix": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Circular edge"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       128.1264
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "CIRCLE",
+       "entities": "#0",
+       "axis": "#0",
+       "edge": "#1",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "hl52-profiles": {
+   "about": "Helix on the side face, Input type Turns (Target revolutions 4, Clockwise, Start angle 0, as before the batch), Show start and end profiles on, ✓: curves; then the Helix dialog opened again shows what the account remembers; Escape. Live: Show start and end profiles on: still one curve, 129.1951 mm (showStartEndProfiles true). A new Helix dialog opens as Turns, 4, Clockwise, Start angle 0, profiles off: Helix remembers none of its settings from the takes before.",
+   "remembered": {
+    "helix": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "curves": [
+      [
+       "Curve 1",
+       1,
+       129.1951
+      ]
+     ],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "et52-ansi-default": {
+   "about": "External thread on the pin's top edge with the dialog's values (ANSI 3/8, 16 tpi, Blind 5 mm, Split face on), ✓: faces, volume, parameters, the row's tooltip. Live: External thread on the Ø10 pin opens as ANSI 3/8, 16 tpi, Blind, Length 5 mm, Split face on; ✓: the feature's status is INFO (no exact ANSI size for 10 mm); 4 faces (the side split), 3 edges, the volume unchanged (2356.1945 mm³).",
+   "remembered": {
+    "externalThread": {
+     "length:Millimeter": {
+      "threadDepth": "5 mm"
+     },
+     "": {
+      "branchOfStandard": [
+       "ANSI",
+       "3/8",
+       "16 tpi"
+      ],
+      "splitFace": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Cylinder edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 4,
+       "edges": 3,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "External thread 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "External thread 1": {
+       "entities": "#1",
+       "branchOfStandard": "{\"standard\":\"ANSI\",\"size\":\"3/8\",\"pitch\":\"16 tpi\"}",
+       "depthType": "Blind",
+       "threadDepth": "5 mm",
+       "addChamfer": false,
+       "chamferWidth": "1.15189 mm",
+       "chamferAngle": "30 deg",
+       "addUndercut": false,
+       "undercutDiameter": "7.22122 mm",
+       "undercutLength": "3.175 mm",
+       "splitFace": true,
+       "status": "INFO"
+      }
+     }
+    }
+   ]
+  },
+  "et52-iso-m10": {
+   "about": "External thread on the top edge, Standard ANSI > ISO (Size follows the 10 mm cylinder), ✓: faces, parameters, the row's tooltip. Live: Standard ISO picks M10 and Pitch 1.5 mm for the 10 mm cylinder; ✓: status OK, 4 faces, 3 edges.",
+   "remembered": {
+    "externalThread": {
+     "length:Millimeter": {
+      "threadDepth": "5 mm"
+     },
+     "": {
+      "branchOfStandard": [
+       "ANSI",
+       "3/8",
+       "16 tpi"
+      ],
+      "splitFace": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Cylinder edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 4,
+       "edges": 3,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "External thread 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "External thread 1": {
+       "entities": "#1",
+       "branchOfStandard": "{\"standard\":\"ISO\",\"size\":\"M10\",\"pitch\":\"1.5 mm\"}",
+       "depthType": "Blind",
+       "threadDepth": "5 mm",
+       "addChamfer": false,
+       "chamferWidth": "1.0025000000000004*mm",
+       "chamferAngle": "30 deg",
+       "addUndercut": false,
+       "undercutDiameter": "7.995*mm",
+       "undercutLength": "3.0*mm",
+       "splitFace": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "et52-length-past": {
+   "about": "External thread on the top edge (ANSI 3/8; Split face off, remembered from the take before), Length 40 mm on the 30 mm pin, ✓: the row and its tooltip; re-edit Length 5 mm, Split face on, ✓; then the External thread dialog opened again shows what the account remembers; Escape. Live: Length 40 mm on the 30 mm pin: ✓ keeps the feature with its row and title red (a regeneration error), the solid unchanged (3 faces); re-edit Length 5 mm and Split face on: INFO, 4 faces. Split face is remembered per account (off after the take before turned it off; the re-edit's ✓ turned it back on, and the next External thread dialog opens with it on); Standard is remembered too (ISO after a take committed ISO); Add chamfer and Add undercut are not.",
+   "remembered": {
+    "externalThread": {
+     "length:Millimeter": {
+      "threadDepth": "5 mm"
+     },
+     "": {
+      "branchOfStandard": [
+       "ANSI",
+       "3/8",
+       "16 tpi"
+      ],
+      "splitFace": false
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Cylinder edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "External thread 1",
+       "error"
+      ]
+     ],
+     "params": {}
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Length"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 28,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 4,
+       "edges": 3,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 2
+       },
+       "volume": 2356.1945
+      }
+     ],
+     "featureRows": [
+      [
+       "External thread 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "External thread 1": {
+       "entities": "#1",
+       "branchOfStandard": "{\"standard\":\"ANSI\",\"size\":\"3/8\",\"pitch\":\"16 tpi\"}",
+       "depthType": "Blind",
+       "threadDepth": "5 mm",
+       "addChamfer": false,
+       "chamferWidth": "1.15189 mm",
+       "chamferAngle": "30 deg",
+       "addUndercut": false,
+       "undercutDiameter": "7.22122 mm",
+       "undercutLength": "3.175 mm",
+       "splitFace": true,
+       "status": "INFO"
+      }
+     }
+    },
+    {
+     "afterStep": 30,
+     "dialogError": [
+      "Cylinder edges"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "et52-chamfer-undercut": {
+   "about": "External thread on the top edge (ISO remembered), Add chamfer and Add undercut on, ✓: volume, faces; re-edit Add undercut off (Split face is shown again only then), Split face off, ✓. Live: Add chamfer shows Length (1.15189 mm for ANSI 3/8) and Angle 30 deg; Add undercut shows Diameter (7.22122 mm) and Length (3.175 mm) and hides Split face; ✓: 2223.2353 mm³, 8 faces (a cone, 3 cylinders, 4 planes), 7 edges; Add undercut off brings Split face back; off: 2324.8964 mm³, 4 faces, 3 edges.",
+   "remembered": {
+    "externalThread": {
+     "length:Millimeter": {
+      "threadDepth": "5 mm"
+     },
+     "": {
+      "branchOfStandard": [
+       "ANSI",
+       "3/8",
+       "16 tpi"
+      ],
+      "splitFace": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Cylinder edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 8,
+       "edges": 7,
+       "faceTypes": {
+        "CONE": 1,
+        "CYLINDER": 3,
+        "PLANE": 4
+       },
+       "volume": 2223.2353
+      }
+     ],
+     "featureRows": [
+      [
+       "External thread 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "External thread 1": {
+       "entities": "#1",
+       "branchOfStandard": "{\"standard\":\"ANSI\",\"size\":\"3/8\",\"pitch\":\"16 tpi\"}",
+       "depthType": "Blind",
+       "threadDepth": "5 mm",
+       "addChamfer": true,
+       "chamferWidth": "1.15189 mm",
+       "chamferAngle": "30 deg",
+       "addUndercut": true,
+       "undercutDiameter": "7.22122 mm",
+       "undercutLength": "3.175 mm",
+       "splitFace": true,
+       "status": "INFO"
+      }
+     }
+    },
+    {
+     "afterStep": 26,
+     "curves": [],
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 4,
+       "edges": 3,
+       "faceTypes": {
+        "CONE": 1,
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2324.8964
+      }
+     ],
+     "featureRows": [
+      [
+       "External thread 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "External thread 1": {
+       "entities": "#1",
+       "branchOfStandard": "{\"standard\":\"ANSI\",\"size\":\"3/8\",\"pitch\":\"16 tpi\"}",
+       "depthType": "Blind",
+       "threadDepth": "5 mm",
+       "addChamfer": true,
+       "chamferWidth": "1.15189 mm",
+       "chamferAngle": "30 deg",
+       "addUndercut": false,
+       "undercutDiameter": "7.221220000000001*mm",
+       "undercutLength": "3.175 mm",
+       "splitFace": false,
+       "status": "INFO"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

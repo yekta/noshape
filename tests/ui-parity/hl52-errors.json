@@ -1,0 +1,154 @@
+{
+ "name": "hl52-errors",
+ "about": "Helix on the side face: Target revolutions 0 (the field, the title, hovering the field); Input type Turns and pitch, Target pitch 0; Escape. Live: Target revolutions 0: the field and the title red, OK disabled; Turns and pitch with Target pitch 0 mm: the same; Escape leaves no curve.",
+ "area": "part-studio",
+ "source": "live batch 52 (lead 12-01: Helix and thread-like workflows)",
+ "start": "pin",
+ "remembered": {
+  "helix": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     0,
+     -5,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Target revolutions"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "0"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Target revolutions"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "rev-0"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Target revolutions"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "4"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Turns",
+    "pick": "Turns and pitch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Target pitch"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "0"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Target pitch"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "pitch-0"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

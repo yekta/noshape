@@ -1,0 +1,166 @@
+{
+ "name": "et52-chamfer-undercut",
+ "about": "External thread on the top edge (ISO remembered), Add chamfer and Add undercut on, \u2713: volume, faces; re-edit Add undercut off (Split face is shown again only then), Split face off, \u2713. Live: Add chamfer shows Length (1.15189 mm for ANSI 3/8) and Angle 30 deg; Add undercut shows Diameter (7.22122 mm) and Length (3.175 mm) and hides Split face; \u2713: 2223.2353 mm\u00b3, 8 faces (a cone, 3 cylinders, 4 planes), 7 edges; Add undercut off brings Split face back; off: 2324.8964 mm\u00b3, 4 faces, 3 edges.",
+ "area": "part-studio",
+ "source": "live batch 52 (lead 12-01: Helix and thread-like workflows)",
+ "start": "pin",
+ "remembered": {
+  "externalThread": {
+   "length:Millimeter": {
+    "threadDepth": "5 mm"
+   },
+   "": {
+    "branchOfStandard": [
+     "ANSI",
+     "3/8",
+     "16 tpi"
+    ],
+    "splitFace": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "External thread"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     -5,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Add chamfer"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Add undercut"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "cu-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "chamfer-undercut"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "External thread 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "External thread 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Add undercut"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "undercut-off"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Split face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "no-split"
+  }
+ ]
+}
