@@ -3255,3 +3255,86 @@ sketch-slot-on-arc + /root/skasm-scratch/used.txt), add sketch-offset-open-chain
   again after the lands
   (crossing-lines s20 didn't reproduce in a UI test).
 - t23x: font-orbitron match; box-select s22 sel live 2/ours 1; hover-select s24 measure readout 46.43 vs 232.695: open.
+
+## Moved 2026-12-01 00:5x (11-30 state: land30-33 blocks, sk38/39 replay notes, text23)
+- UNCOMMITTED in worktree (git apply'd /root/skasm-scratch/sk39-wip.patch + the display-state fix below). Mac run
+  task scps (log /root/tmp/skasm/scps.log, SCPSDONE; script skasm-scratch/bin/skscps.sh): scene 313/0 green, ps-ui
+  lib was at 480/876, 0 failed. Then run assembly-ui --lib display_states on the Mac, commit (sk39 fixes, display state),
+  touch -c, land33.
+  (a) sketch_mode.rs selection_readout: an ellipse reads "Min radius" = the smaller radius (live sk38-ellipse-rim-
+  dim-then-drag s29 "Min radius 7.159"); T1 in selection_readout_matches_the_live_status_line.
+  (b) polygon side count: round(base + 10 (d - r) / r), a side per tenth of the 2nd click's radius (was floor per 10 px;
+  fits all 10 rows of behaviours "sketch polygon side count" and sk39-polygon-* s18: 44 sides, ours had 19). Tests
+  polygon_sides_typed_and_midpoint_line + polygon_side_count_follows_the_radial_distance updated, sk39 case added.
+  (c) part_studio/mod.rs accept_edit: ✓ with the Transform tool on keeps no selection (live: leaving Transform always
+  deselects, 12 cases: Esc, ✓, empty click; sk39-transform-free-rect s41, -dimensioned-* s71/74).
+- qa uipver2-1129 (TICKETS 38ce0d42d9): ASM-DISPLAY-STATE-CREATE REOPENED (s5 focus stayed on the name field): Enter did
+  let go (T1), but ui_state reported ds_name as focus whenever the panel was open. UNCOMMITTED fix: ui.ds_name_let_go
+  (set by Enter's save, cleared by toggle_display_states and a press on the box), ui_state filters on it; T1
+  display_states_enter_saves_the_typed_name now checks state focus. Run: assembly-ui --lib display_states (Mac).
+  ASM-DRAG-REVOLUTE-ANGLE NOT FIXED (s1 0.915 vs live 0.774): live rev-drag-1127 (REQUESTS ~7090, 14 usable takes;
+  fits in /root/skasm-scratch/revfit.py, revfit2.py, run with python3 -I): the general linear plane-hit model (any 2x2 map
+  screen -> plane, angle about the axis) is best at 1.59 deg rms with a pattern (small drags under, r150 over: live
+  saturates sooner); nearest point on the projected circle 3.6 deg rms. Neither is live's rule; next: perspective
+  (take files' camera) or ask live for the press point's 3-D position and the axis. SKT-INFER-STORED PARTLY (conic
+  matches; the other takes not rerun: wait for qa). ASM-PART-STUDIO-IN-CONTEXT-ORIGIN VERIFIED.
+- Replays (vibex9 uipr2.sh; ours copied to /root/tmp/skasm/b38o, ob39; skasm-scratch/bin/lvo.py NAME STEP keys [ourdir]):
+  sk38 2/13 (602/746) before the fixes; sk39 1/14 (629/789). Open:
+  PATTERN EDIT LATER (sk38 linear/circular-count-edit-later, linear-spacing-edit-later s43): live keeps a finished
+  pattern editable: reopening the sketch shows its count/spacing labels, double-click opens an inline input ("3" / "25 mm"
+  all selected), Enter re-counts. Ours keeps only PatternLink constraints: needs a persistent pattern record (count,
+  spacing) in SketchData. Same design change as separate pattern seeds (*-count-typed s29: live clears the selection
+  on the label double-click). Not started.
+  sk39-transform-dimensioned-rect s71: a Transform drag on a fixed rect moves nothing; live undo stays false, ours true.
+  Not the click path (apply_pattern clears the selection; ours kept 4) nor the handle release: write a scene test.
+  sk39-paste-dimensioned-line / paste-then-edit-original s51: live pastes the dimension too (dimensions[1] "30 mm").
+  sk39-paste-free-rect s34: live measure readout "Length 100.233" (perimeter?) ours none.
+  sk39-spline-* s33/s58: derivatives 45.5205 vs 45.5173 (0.007%): fit-spline end tangents, not looked at.
+- 03:5x P0 asm-robotic-arm DONE (reported to lead): main is 37/37 mates, 31/31, 18/18 (vibex8 debug parity_assemblies,
+  script /root/skasm-scratch/bin/armab.sh). Also 37/37 with cda's frames reverted and with 39c252f30c reverted: already
+  fixed on main, most likely by 4275832e30 (edge X away from centre replaced cda's binormal). No fix needed; qa reruns.
+- 03:0x QUEUED c72dc516 (land21): land20 8e83d0ef failed 02:34 on a rebase conflict with psui's 5bfcdd19; rebased on
+  origin/queue/psui-5bfcdd19 (psui's 7 commits under mine), conflict in assembly_ui_state.rs merged (psui's drawn/
+  restTransform + my on_pointer identity). Includes 90198048f0 text char-limit caret + empty ✓ unfocuses (text23 s19 both).
+  Dropped my mate-preview commit (psui's d25b5374 does it). engrave-wrong-way: rescore after live's f1cd3fd9 lands.
+- 11-30 17:41 QUEUED 10900234 (land30, 29 commits: re-land onto psui's chain, rebased --onto main from 6d0c48809b;
+  includes mirror-drag first-pass fix, split-rect follow_one_axis, used-edge toolbar, live-fuzz 1e-12, used-edge 3-D
+  readout). Mac pre-land: sketch green, scene 313/0, ps-ui 613/0. Lead told. If it FAILS: fix forward, land.sh again.
+- 11-30 18:41 COMMITTED (e8ccc04aaa), not landed (on top of 10900234): sk38 fixes (a) sketch readout Angle of two lines = from
+  where they meet toward each middle (sketch_mode.rs selection_readout; live sk38-angle-on-horizontal s32 126.807,
+  T1 in selection_readout_matches_the_live_status_line); (b) solver.rs scale_for_edit: an Angle whose first line is
+  free but for the corner turns that line exactly about the corner, length kept (free_angle_corner /
+  turn_free_angle_line; live sk38-angle-free-lines s37; T1 onshape_ux an_angle_between_free_lines_turns_the_first_line).
+  Mac: sketch 47+205/0, ps-ui 613/0, scene 313/0 (last readout-assert tweak: rerun scene lib, sksc.sh, then land).
+- sk38/sk39 replay (vibex9, ~/tmp/skasm/uip-b38 then uip-b39; logs /root/tmp/skasm/b38.log, b39.log; ours copied
+  to /root/tmp/skasm/ob38; LD=tests/ui-parity/live OD=/root/tmp/skasm/ob38 sd.py). First 5 of 13 sk38: angle-free-lines
+  s38 + angle-on-horizontal/lengths-defined readout: fixed above (rerun). circular-count-typed s29: live CLEARS the
+  selection when the count label is dblclicked (ours keeps the seed): our pattern tool takes seeds from ed.selection
+  (apply_pattern) -> needs separate pattern seeds: design change, open. circular-count-edit-later s43: focus live
+  "other" / ours "none": not looked at. Rest of b38 + b39: read the logs when done.
+- 11-30 09:2x COMMITTED, not queued (go with the re-land above; all T1s green on vibex8: ps-ui 602/0, scene 311/0,
+  sketch 47+200/0):
+  5b76cdf983 sk31: run.py skips live steps with no "state"; a press-drag line's release snaps onto model edges (ps-ui
+  link_external_snaps, editor press_released_at/release_inferred); a point dropped OnCurve goes onto the curve, the curve
+  stays. sk31 was 5/9 before these. OPEN busy-drag-dim-onedge s73: asked live REQUESTS 'dim-onedge-drop-1130'.
+  99278f8cc5 batch 34: first dimension scales about one Fixed point; a circle's rim counts in the box; a first distance
+  origin->line scales about the origin across the line, the box middle along it.
+  aadb6337aa batch 35: Equal changes the BIGGER of two lines/circles in either pick order (live data; the heads-up said
+  "smaller"), a level line's own Horizontal no longer blocks it.
+  59cada3689 batch 35: a bare line's end Coincident with a free line's end, or Midpoint of a line, carries the whole line.
+  8e4c3471fe batch 35: a drag holds arcs' free ends (Sketch::drag_weights still), so a tangent arc's centre/radius give.
+  Probed and already as live: Horizontal (about the middle), Tangent line-circle (circle along the normal, both orders),
+  point Coincident onto a level line (the line comes up), tangent-arc end/arc drags, over-define message.
+- 11-30 11:5x COMMITTED (go with the re-land; T1s green: scene 312, ps-ui 601 + text 21 on vibex8):
+  e1f5cf4468 Edit text shows the Text tool active (scene shown_tool; ui_script uses it).
+  dff1356826 text23: letter drags hold still with "Drag sketch text by its text box." (flash 3 s; live gone by 4.6 s)
+  and move on release; Area readout = letter regions only (text_letter_glyph); a lone box corner reads as a Point;
+  OK on an empty text: no "Enter text" message.
+- text23 replay (part 1 t23a -> /root/tmp/skasm/t23ao, part 2 t23b -> t23bout) 27/38 matched before these fixes.
+  STILL OPEN: box-select s22 (window box: live 2 entities JIJ/JIN, a crossing box over the middle adds JIB/JIF; ours
+  1; what are live's 2? needs a live capture); off-face s27 (whole-text Extrude: live 8 SKETCH_ENTITY + 1 FACE region,
+  ours 9 letter regions); pin-use-face s10 (Use on a cylinder face from Front: live 2 SILHOUETTED lines x=+-5, ours 6
+  PROJECTED: silhouette Use is missing); dim-corner s26 (origin click picks a block EDGE in live, ours the VERTEX).
+- RE-LAND: psui re-queued as 07148c87 (40d9e368 will never land). Watch task bmi7cdp5i waits for main to show
+  "psui: handoff: batch 29 diffs fixed"; then rebase + land as in the recipe above (all queued commits + the batch
+  36/37 commit below).
