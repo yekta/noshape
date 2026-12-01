@@ -188,6 +188,12 @@ pub fn make_face_on(on: &Shape, wire: &Shape) -> Result<Shape> {
     Shape::from_res(ffi::make_face_on(on.raw(), wire.raw()))
 }
 
+/// A copy of `edge` that also holds its curve on `face`'s surface when it lies on it, so a face found from a wire of such
+/// edges (`make_face_from_wire(_, false)`) is that surface; `edge` as it is otherwise.
+pub fn edge_on_face(edge: &Shape, face: &Shape) -> Result<Shape> {
+    Shape::from_res(ffi::edge_on_face(edge.raw(), face.raw()))
+}
+
 /// `face` with its edge `edge` replaced by `edges` (a run on the face's surface between that edge's ends, in any
 /// order): its other boundaries kept as they are (the suspension's tube and round taking in the pieces up to a canal).
 pub fn face_with_edge_replaced(face: &Shape, edge: &Shape, edges: &[Shape]) -> Result<Shape> {

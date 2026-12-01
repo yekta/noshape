@@ -536,6 +536,28 @@ std::unique_ptr<OcShape> make_face_on(const OcShape& on, const OcShape& wire)
   return wrap(fix.Face());
 }
 
+// A copy of `edge` that also holds its curve on `face`'s surface when it lies on it (every sample within 1e-7 m): a
+// face found from a wire of such edges is that surface. `edge` as it is when it doesn't lie on it.
+std::unique_ptr<OcShape> edge_on_face(const OcShape& edge, const OcShape& face)
+{
+  const TopoDS_Edge& e = as_edge(edge.shape, "edge");
+  const TopoDS_Face& f = as_face(face.shape, "face");
+  double             t0 = 0, t1 = 0;
+  const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, t0, t1);
+  if (c.IsNull())
+    return wrap(e);
+  const occ::handle<Geom_Surface> s = BRep_Tool::Surface(f);
+  for (int k = 0; k <= 16; ++k)
+  {
+    GeomAPI_ProjectPointOnSurf proj(c->Value(t0 + (t1 - t0) * k / 16), s);
+    if (!proj.IsDone() || proj.NbPoints() == 0 || proj.LowerDistance() > 1e-7)
+      return wrap(e);
+  }
+  const TopoDS_Edge copy = TopoDS::Edge(BRepBuilderAPI_Copy(e, false).Shape());
+  ShapeFix_Edge().FixAddPCurve(copy, f, false, 1e-7);
+  return wrap(copy);
+}
+
 // `on`'s face on its surface carried `len` past its edges (a template that must reach past the faces it replaces):
 // a B-spline extended in its non-periodic directions (GeomLib, curvature-continuous), another surface by its
 // parameters (a plane's by length, a periodic direction whole).

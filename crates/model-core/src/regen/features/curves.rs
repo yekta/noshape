@@ -460,6 +460,10 @@ pub fn project_curves(ev: &mut EvalCtx) -> FResult<()> {
     }
     let at_end = |p: DVec3| ends.iter().any(|(q, n)| (p - *q).reject_from_normalized(*n).length() < 1e-7);
     let joined = join_runs(sec.shape.edges(), at_end)?;
+    // Each curve keeps its curve on the curved face of an extrusion it lies on: live fills a loop of them with that
+    // surface (c2-projected-curve-enclose's Fill 1: the cylinder of sketch 2's arc).
+    let curved: Vec<Shape> = prisms.iter().flat_map(|p| p.faces()).filter(|f| matches!(f.face_surface(), Ok(k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))).collect();
+    let joined: Vec<Shape> = joined.into_iter().map(|e| curved.iter().try_fold(e, |e, f| k::edge_on_face(&e, f))).collect::<Result<_, _>>()?;
     let wires = chain_wires(&joined)?;
     if wires.is_empty() {
         return err("Error regenerating.");

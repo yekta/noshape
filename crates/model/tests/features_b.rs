@@ -1434,6 +1434,38 @@ fn a_two_sketch_projection_is_one_edge_between_the_profiles_ends() {
     assert!(lengths.iter().all(|l| (l - 135.5088).abs() < 1e-3), "{lengths:?}");
 }
 
+/// Fill of that two-sketch curve (c2-projected-curve-enclose's Fill 1): live's surface is the cylinder of the arc's
+/// extrusion the curve lies on (axis x, radius 71.548 mm), 5072.2167 mm².
+#[test]
+fn a_fill_of_a_two_sketch_curve_is_the_cylinder_it_lies_on() {
+    let mut s = Studio::new();
+    let mut a = noshape_sketch::Sketch::new();
+    let arc = a.add_arc_angles(DVec2::new(0.0, -0.051177438302144385), 0.07154809704785862, 0.7970349983821571, 2.344557655207636);
+    let sa = s.sketch(Reference::Plane(DatumPlane::Right), a);
+    let mut b = noshape_sketch::Sketch::new();
+    let ell = b.add_ellipse(DVec2::ZERO, DVec2::new(0.0, 0.05), 0.03);
+    let sb = s.sketch(Reference::Plane(DatumPlane::Top), b);
+    let curve = s.add("projectCurves", move |p| {
+        p.set("curveProjectionType", ParamValue::Enum("TWO_SKETCHES".into()));
+        p.set("sketchEdges1", ParamValue::Query(vec![Reference::SketchEntity { sketch: sa, entity: arc.0 }]));
+        p.set("sketchEdges2", ParamValue::Query(vec![Reference::SketchEntity { sketch: sb, entity: ell.0 }]));
+    });
+    s.add("fill", move |p| {
+        let mut row = ParamValues::default();
+        row.set("entities", ParamValue::Query(vec![Reference::Body(BodyId { feature: curve, index: 0 })]));
+        row.set("continuity", ParamValue::Enum("G0".into()));
+        p.set("edges", ParamValue::Array(vec![row]));
+    });
+    let r = s.ok();
+    let sheet = r.context.bodies.iter().find(|b| b.kind == BodyKind::Surface).expect("the fill");
+    let faces = sheet.shape.faces();
+    assert_eq!(faces.len(), 1);
+    let Ok(noshape_kernel::Surface::Cylinder { radius, axis, .. }) = faces[0].face_surface() else { panic!("{:?}", faces[0].face_surface()) };
+    assert!((radius - 0.07154809704785862).abs() < 1e-7 && axis.x.abs() > 1.0 - 1e-9, "{radius} {axis:?}");
+    let area = faces[0].area().unwrap() * 1e6;
+    assert!((area - 5072.2167).abs() < 1e-3, "{area}");
+}
+
 #[test]
 fn boundary_routing_edit_isoparametric() {
     let mut s = block();
