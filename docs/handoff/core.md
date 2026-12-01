@@ -1,52 +1,44 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 17:45 UTC). LEAD ORDER after compaction: (1) Sweep 1 verdict (allowance or surface fix), (2) land core-fp1,
- (3) the rest of the queue. Replace face rc56 x3 (psui) waits on psui's answer.
- QUEUED, not on main at 17:45: c68936c5 (core-ncr: P0 crash957 Shell fix a39ba07c4e + 582b404ac4 conic fillet radius),
-   3e0eb13a02 (core-nm: one non-manifold check per Boolean). When c68936c5 lands: tell qa to rerun crash957 (Shell 2
-   fails in 0.8 s; final 12100.56 = ours with Shell 1 shelling, no live capture past Mirror 2); write a synthetic T1 for
-   the shell fix (thin walls, thick shell); rm core-ncr + vibex9 ~/agents/core-ncr, ~/tmp/core/{ncr,c957}, vibex8
-   ~/tmp/core/c957. When 3e0eb13a02 lands: rm core-nm + vibex9 ~/agents/core-nm.
- SPEED (hat8/AWD +25-38%, bool+qa): NOT the non-manifold checks (qa A/B: both removed = same speed) and NOT 7cb397b631 /
-   d41ea2fa9c (hat8 has one moveFace, faster; no Split). Total regen_ms not slower; gap is outside regen (open / list /
-   query_parts), qa timing each call; bool suspects its 1b7a09a86e. 3e0eb13a02 still fine to land. AWD fillets a bit
-   slower (Rib Round Dizi 209->326 ms, <2x): look only if asked.
- CORE-FP1 (worktree core-fp1, NOT landed): sw2 x4 + olf2 x2 + ffa26df596 + b85669caeb + 5bb60181f5 + 6255d4d8d7 +
-   f6a8987808 + 5937c99c75 (NEW: chain_rulings open profiles only; closed-profile code removed). Checks on 5937c99c75:
-   kernel features:: 64/64, model loft 35/35, impeller 29/48 (DOWN fixed), trunk-hanger 62/73, GCC 13 OK. Base sw2
-   239aaf1d was CHECKING since 16:33 (batch of 4). Land fp1 after it (rebase), then rm core-olf2, core-sw2 + rb targets.
-   BEFORE LAND: revert the uncommitted Sweep 1 probes (solid_a.rs TMPPROBE_SW1 block; features.cpp TMPPROBE_RMF in
-   the sweep's `twisted` line and TMPPROBE_RMF_N in its twist `n` line) and rm untracked .ab*.sh .l4.sh .t1.sh .t2.sh
-   .fp.sh .imp.sh .g13.sh .chk.sh .sw1*.sh. `git diff` must be empty before land.sh.
- SWEEP 1 (lofts-projected #20, first diff 20/45; live/core/sweep1-volume-1201): FOUND: our default sweep (mode 0 =
-   OCCT CorrectedFrenet, features.cpp mk.SetMode(false)) twists 1.15e-3 rad off an exact rotation-minimizing frame.
-   A 200k-step double-reflection RMF along OUR path (degree 8, 58 poles, from Projected curve 1) from the profile's
-   plane y=-31.7 lands on LIVE's caps: start normal to 1e-6, end to 2e-5. Live's JjK passes through our profile
-   circle exactly (v=0.97518 knot, normal +-y to 1e-7): live sweeps both ways from the profile with exact RMF.
-   Experiment (TMPPROBE_RMF=1: mode 0 through the existing twist branch, double-reflection aux spine, twist 0):
-   caps = live's (start centroid within 3e-5 mm). BUT volume 1097.0517 (n=48: 1097.0524, n=200: 1097.0518) vs live
-   1097.0633, ours today 1097.0550; side area 1020.4571 vs live 1020.4728; one cap area 16.619117 (vs 16.619075:
-   aux-spine end error). Sweep 2 (path deg 7) also off RMF by ~1.1e-4 at its caps: its allowance 5bb60181f5 ("ours is
-   the exact RMF sweep") is probably WRONG: re-check with the RMF mode.
-   VERDICT PENDING: exact-volume integral in the probe gave 1097.4953 mm3 (0.43 off both: formula V = A * sum over
-   steps of (dX . n + w . (c x n)), w = t0 x t1, c = centroid offset from the crossing point, both transported;
-   something is missing: check the det for a profile tilted 28 deg to the path, or integrate the side surface by
-   divergence instead). If the exact volume = live's: tighten the surface (aux spine samples / OCCT approx tol) and
-   make RMF the default for mode 0 (full parity A/B, every sweep doc; speed check). If = ours: allowance with this
-   evidence. Scratch: core-scratch/sw1/live_circles.py (evaluates live's JjK circles), logs core-scratch/sw1{p..v}.log.
- REPLACE FACE rc56 (psui 17:3x, batch 56 replay): top-s1 step 8 ours dialog error / live ok; two-faces step 10 ours ok
-   / live error; offset-past step 13 ours ok / live error (flip reversed). Main's model test features_c
-   replace_face_onto_sheets_as_live (8d3381f5) runs all three on the same start and MATCHES live, and the dialog's
-   auto-tick (behaviors.rs "replaceFace", face_anchor normals) is the same rule. Asked psui 17:4x for our replay
-   states (replaceFaces / templateFace / oppositeSense at the failing step, out dir, build). Suspect: the clicks
-   (45,-5,5) / (50,-5,2.5) pick Surface 2 (through the box) instead of the box's faces. Wait for psui's answer.
- FP1 DONE / TRUNK-HANGER: with fp1 62/73, next #62 "3.7" CONIC fillet = 582b404ac4 (in c68936c5); verify after both land.
- NOT on main at 16:28: fsdup cea733f9, sso 23ac9d9c, ocf d3d78dc7 (ask lead if they failed; no --status polling).
-   When fsdup on main: tell qa (vibex9 suite -8 features / 5 custom on dogbone) + lead. rm core-rsab + vibex9
-   ~/agents/core-rsab once sso is on main.
- NEXT after those: surf-workshop-loft "Loft - With single line", Boundary surface, transform #104, extend #33.
+TOP (12-01 18:32 UTC). LEAD ORDER after compaction: the rest of the queue (below). rc56 Replace face waits on psui.
+ LANDING: core-fp1 land.sh started 18:31 (9 commits: ec030717 flat guided loft lines, b538097e open section to chain,
+   c739f350 projected curve keeps arc cylinder, a2fe7834 sweep end circles, d11b3288 Sweep 2 allowance, 110edfee loft
+   smooth-chain pairing, c4991eab trunk Fill 2 allowance, c08a2bea open profiles only, 9e79a184 NEW Sweep 1 allowance +
+   LiveReading.volume_below). Its own diff 15 files +639/-25 (a two-dot diff vs a newer main shows main's deletions:
+   not ours). Checks on the rebased stack (base 44feae2a): kernel --test all features:: 64/64, model loft 35/35, ops
+   parity:: 144/144; parity: lofts-projected 20 -> 21/45 (next #21 Ruled surface 1 area 4322.9528 vs 4322.9065),
+   projected-curve-enclose 3 -> 5/11 (next #5 Mutual trim 1: 1/3/2 vs 3/5/2), impeller 29/48, trunk-hanger 62/73,
+   opt-loft-periodic-trim-thin 14/14, surf-workshop-loft 12/18 (#9 Loft - With single line). GCC 13 OK on 5937c99c
+   (features.cpp unchanged since). If the land FAILS: fix forward in core-fp1. When on main: rm core-fp1, core-olf2 +
+   vibex9 ~/agents/core-fp1, ~/tmp/core/th.
+ LANDED 18:0x: sw2 239aaf1d -> 59ead5f0; crash957 Shell c68936c5 -> 8c47933d + 44feae2a; fsdup 7f9c8b41, sso 9a47d986,
+   ocf 67e3ed01 (worktrees + vibex9 dirs of sw2, ncr, fsdup, sso, ocf, rsab removed). STILL QUEUED: 3e0eb13a02 (core-nm,
+   one non-manifold check per Boolean): when on main rm core-nm + vibex9 ~/agents/core-nm.
+ QA ASKED 18:1x: rerun crash957 on main (Shell 1 shells; Shell 2 fails in ~0.8 s; final 12100.56, no live past Mirror 2)
+   and dogbone (fsdup: was -8 features / 5 custom). Wait for qa's numbers.
+ SHELL FIX T1: DROPPED. Synthetic thin-walled parts (tubs 0.5 mm walls with r2 outer/inner fillets, r1 floor, ribs +
+   bosses; shell 20 mm Slabs) never reach the check: Inside is refused before slabs, Outside's fuse succeeds. The path
+   needs a failing fuse with an inside-out slab (crash957 only): qa's rerun covers it.
+ SPEED hat8/AWD: qa 18:0x: a binary mismatch (local release CLI level with 0.4.79; CI app artifact +22/25%), not code.
+ SWEEP 1 VERDICT (lead approved 18:1x): ALLOWANCE (9e79a184). Live's side face JjK is cubic in v, 9 knots: exact r 2.3
+   circles at knots, up to 3e-4 mm out of round between (its sections integrate to 1097.0627 vs evVolume 1097.0633). r 2.3
+   on live's own centre path = 1097.0456; ours (round to 7e-6 mm) 1097.0550, closer. Our path (Projected curve 1) lies on
+   both extrusions to 0.002 um; live's sweep passes 9.6 um off it near y 34 (centroid 1.1 um). Allowance: volume_below
+   0.02, area_below 0.02, centroid 0.0015. Exact-RMF frame default for mode 0 = P3 later, only behind an A/B over every
+   sweep doc (it moves caps onto live's, ~1e-3 rad, but not the volume). Sweep 2 allowance still right (RMF 995.0809,
+   ours 995.0793, live 994.99). Side note: Sweep 2's path (Projected curve, 2 OCCT pieces concatenated) is up to 2.7 um
+   off one extrusion (concat_edges approximation): a small item if Sweep 2 ever needs it. Scripts core-scratch/sw1/
+   (vol_live.py, vol_grid.py, area_live.py, cmp_path.py; ours/ grids).
+ REPLACE FACE rc56 (psui 17:3x): top-s1 step 8 ours dialog error / live ok; two-faces step 10 ours ok / live error;
+   offset-past step 13 ours ok / live error. The takes' start (starts.json "surfaces") and picks are exactly main's
+   model test features_c replace_face_onto_sheets_as_live (passes, matches live); picks don't pass through Surface 2 from
+   the iso view. Asked psui 17:4x for our replay states (replaceFaces/templateFace/oppositeSense at the failing step,
+   out dir, build): no answer yet (psui busy). Likely a dialog/selection path (behaviors.rs replaceFace auto-tick) or a
+   stale build.
+ NEXT: surf-workshop-loft #9 "Loft - With single line" (area 6300.7758 vs 6301.5339), trunk-hanger #62 "3.7" conic
+   fillet (113/271/160 vs 69/179/112 with 44feae2a on main), lofts-projected #21 Ruled surface 1, projected-curve-enclose
+   #5 Mutual trim 1, Boundary surface, transform #104, extend #33.
  STALE WORKTREES (dirty: check before rm): core-b33, core-de49, core-ext, core-f3m (TMPDBG), core-fpb, core-g2mac2,
-   core-nm2, core-oc, core-rf, core-tw, core-vlv. vibex9 ~/agents: core-f3m, core-fsdup, core-keep, core-ocf, core-sso,
-   core-sw2, core-rsab, core-fp1, core-ncr, core-nm (over 3: trim after lands).
+   core-nm2, core-oc, core-rf, core-tw, core-vlv. vibex9 ~/agents: core-f3m, core-fp1, core-keep, core-nm.
  BSURF (P2): live's Boundary surface = quintic Hermite Coons with 2nd cross derivatives (core-scratch/bs/*.py; WIP
    core-scratch/bs/bsurf-wip2.diff). Live bsurf-g1-second-derivative-1201 answered (cases in live/core/...).
  PARKED: Edit curve Elevate+Approximate 39 vs 37 cp; HALTER #29 (TICKETS IMPELLER-HALTER-F29-MITRE); manualblend Sweep
