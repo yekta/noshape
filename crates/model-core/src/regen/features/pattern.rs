@@ -1326,11 +1326,15 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
         let group: Vec<FeatureId> = touching.iter().find(|g| g.contains(&f)).cloned().unwrap_or_else(|| vec![f]);
         patterned.extend(&group);
         let (tools, from_tools) = boolean_tool_faces(ev, &group);
+        // Faces on a part a picked feature made went with its copy (live mi54-feature-fillet: Extrude 1 and its
+        // Fillet 1 mirror as one Part 2, the fillet not mirrored again onto Part 1).
+        let on_copied = |b: &crate::regen::context::Body| b.faces.iter().any(|n| n.creator().is_some_and(|c| group.contains(&c)));
+        found |= ev.ctx.bodies.iter().any(|b| feats.contains(&b.id.feature) && on_copied(b));
         let groups: Vec<(BodyId, Vec<usize>)> = ev
             .ctx
             .bodies
             .iter()
-            .filter(|b| !group.contains(&b.id.feature) && b.id.feature != ev.feature && !tools.contains(&b.id))
+            .filter(|b| !feats.contains(&b.id.feature) && b.id.feature != ev.feature && !tools.contains(&b.id))
             .filter_map(|b| {
                 let fs: Vec<usize> = b.faces.iter().enumerate().filter(|(_, n)| n.creator().is_some_and(|c| group.contains(&c)) || from_tools.contains(n.root())).map(|(i, _)| i).collect();
                 (!fs.is_empty()).then(|| (b.id.clone(), fs))

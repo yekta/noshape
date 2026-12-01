@@ -950,6 +950,42 @@ fn isoparametric_curves_run_end_to_end_trimmed_to_the_face() {
 }
 
 #[test]
+fn feature_mirror_of_an_extrude_and_its_fillet_picked_fillet_first() {
+    // Live mi54-feature-fillet: Fillet 1 alone about the Right plane errors; Fillet 1 then Extrude 1 gives Part 2.
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    let ext = s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("10 mm"));
+    });
+    let r = s.ok();
+    let edge = edge_near(&r, 0, DVec3::new(mm(40.0), 0.0, mm(5.0)));
+    let fil = s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(vec![edge]));
+        p.set("radius", expr("4 mm"));
+    });
+    s.ok();
+    let mut mirror = |feats: Vec<Reference>| {
+        s.add("mirror", move |p| {
+            p.set("patternType", en("FEATURE"));
+            p.set("instanceFunction", ParamValue::Query(feats));
+            p.set("mirrorPlane", q(Reference::Plane(DatumPlane::Right)));
+            p.set("fullFeaturePattern", ParamValue::Bool(false));
+        });
+        let st = s.last_status();
+        let r = s.regen();
+        s.ps.features.pop();
+        (st, r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).map(|b| b.shape.volume().unwrap() * 1e9).collect::<Vec<f64>>())
+    };
+    assert_eq!(mirror(vec![Reference::Feature(fil)]).0.0, FeatureStatus::Error);
+    let (st, vols) = mirror(vec![Reference::Feature(fil), Reference::Feature(ext)]);
+    assert!(st.0 == FeatureStatus::Ok && vols.len() == 2 && vols.iter().all(|v| (v - 11965.6637).abs() < 1e-3), "{st:?} {vols:?}");
+}
+
+#[test]
 fn isocline_curves_and_split() {
     let mut s = Studio::new();
     let c = circle_sketch(&mut s, 20.0);
