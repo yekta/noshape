@@ -1,0 +1,188 @@
+{
+ "name": "fv51-conic-rho-bounds",
+ "about": "Fillet the top front edge, Control Distance > Conic, Radius 5: Rho 1 (the field's error and its tooltip), then 0 (accepted); then Rho 0.99, \u2713. Live: Rho 1: the field red (invalid), the title red, OK enabled, no tooltip text on hovering the field; Rho 0: accepted, title fine; 0.99: 11999.6202 mm\u00b3.",
+ "area": "part-studio",
+ "source": "live batch 51 (lead 12-01: fillet variants)",
+ "start": "block",
+ "remembered": {
+  "fillet": {
+   "": {
+    "blendControlType": "RADIUS",
+    "crossSection": "CIRCULAR"
+   },
+   "length:Millimeter": {
+    "radius": "4 mm"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Distance",
+    "pick": "Conic"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Rho"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "1"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Rho"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "rho-1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Rho"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "0"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "rho-0"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Rho"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "0.99"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "rho-099"
+  }
+ ]
+}

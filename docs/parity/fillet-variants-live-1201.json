@@ -1,0 +1,748 @@
+{
+ "source": "live batch 51 (lead 12-01: fillet variants, chosen as the thinnest of Hole, Fillet variants, Chamfer types in ps-coverage-audit)",
+ "start": "block (tests/ui-parity/starts.json): 40 x 30 x 10 mm, the fillets on its top front edge (20, 0, 10)",
+ "note": "volumes (mm³), faces, edges from FS qOwnedByBody reads; dialogError lists the fields live drew red (an empty list: only the title)",
+ "takes": {
+  "fv51-variable-two-vertices": {
+   "about": "Fillet the block's top front edge, Radius 3, Variable fillet on, its two end vertices: (0, 0, 10) radius 2, (40, 0, 10) radius 6, ✓: volume, faces, edges; re-edit Smooth transition on, ✓. Live: vertex radii 2 and 6 mm over Radius 3: 11851.2028 mm³, 7 faces (one spline), 15 edges; Smooth transition on: 11846.001 mm³.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CIRCULAR"
+     },
+     "length:Millimeter": {
+      "radius": "4 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 29,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11851.2028
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 38,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11846.001
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  },
+  "fv51-variable-point-on-edge": {
+   "about": "Fillet the top front edge, Radius 3, Variable fillet on, both end vertices at 3; Add point on edge: its fields (an error until its Edge is picked), its Edge the same edge, Radius 6 at the default position, ✓: volume, faces, edges. Live: Add point on edge adds Edge (empty), Location 0.5 and Radius (the fillet's 3 mm); the dialog title is red, with no message, until its Edge is picked; with the same edge and Radius 6 mm: 11788.6501 mm³.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CIRCULAR"
+     },
+     "length:Millimeter": {
+      "radius": "4 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11788.6501
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  },
+  "fv51-variable-too-big": {
+   "about": "Fillet the top front edge, Radius 3, Variable fillet on, both end vertices; the (40, 0, 10) vertex radius 12 (past the 10 mm height), ✓: no error, volume. Live: a 12 mm vertex radius on the 10 mm tall block is no error (Allow edge overflow on): 11459.4013 mm³, 7 faces, 15 edges.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CIRCULAR"
+     },
+     "length:Millimeter": {
+      "radius": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 24,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11459.4013
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  },
+  "fv51-conic-rho": {
+   "about": "Fillet the top front edge, Control Distance > Conic, Radius 5, Rho typed 0.5 over its 0.5 and Enter: the dialog closes and keeps the feature (no ✓ needed): volume; re-edit Rho 0.9, ✓; Rho 0.1, ✓: volume each. Live: Rho 0.5: 11833.3291 mm³ (a parabola: 40 x 25 / 6 mm³ off); 0.9: 11988.0992; 0.1: 11576.4352. Typing 0.5 over the 0.5 in Rho and Enter closed the dialog with the feature kept (Enter after typing 4 over Radius's 4 mm in another take kept the dialog open).",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CIRCULAR"
+     },
+     "length:Millimeter": {
+      "radius": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11833.3291
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 31,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11988.0992
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 43,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11576.4352
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  },
+  "fv51-conic-rho-bounds": {
+   "about": "Fillet the top front edge, Control Distance > Conic, Radius 5: Rho 1 (the field's error and its tooltip), then 0 (accepted); then Rho 0.99, ✓. Live: Rho 1: the field red (invalid), the title red, OK enabled, no tooltip text on hovering the field; Rho 0: accepted, title fine; 0.99: 11999.6202 mm³.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CIRCULAR"
+     },
+     "length:Millimeter": {
+      "radius": "4 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Rho"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 33,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11999.6202
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  },
+  "fv51-curvature-magnitude": {
+   "about": "Fillet the top front edge, Control Conic > Curvature, Radius 5: the fields (Magnitude 0.5 by default), ✓: volume; re-edit Magnitude 2: the field's error and its tooltip; ✓ does not close the dialog. Live: Control Curvature shows Radius and Magnitude (0.5); ✓: 11836.6595 mm³; Magnitude 2: the field red, no tooltip text on hovering it, ✓ leaves the dialog open and red.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CONIC"
+     },
+     "length:Millimeter": {
+      "radius": "5 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 16,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11836.6595
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Magnitude"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 29,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11836.6595
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 29,
+     "dialogError": [
+      "Magnitude"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "fv51-width-measurement": {
+   "about": "Fillet the top front edge, Measurement Radius > Width, Control Curvature > Distance, Width 6, ✓: volume; re-edit Width 14, ✓: volume. Live: Measurement Width shows Width in place of Radius; Width 6 mm: 11845.4867 mm³ (a cylinder face, radius 6/√2); Width 14 mm (radius 9.9) is no error: 11158.7608 mm³.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CURVATURE"
+     },
+     "length:Millimeter": {
+      "radius": "5 mm",
+      "width": "14 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11845.4867
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 29,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11158.7608
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  },
+  "fv51-asymmetric": {
+   "about": "Fillet the top front edge, Measurement Width > Radius, Radius 3, Asymmetric on, Second radius 7, ✓: volume; re-edit the flip icon beside Second radius, ✓. Live: Asymmetric shows Second radius and a flip icon; 3 and 7 mm: 11819.8628 mm³ (a spline face); flipped: 11819.8892 mm³.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "WIDTH",
+      "crossSection": "CIRCULAR"
+     },
+     "length:Millimeter": {
+      "width": "14 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 22,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11819.8628
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 31,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 6,
+        "SPLINE": 1
+       },
+       "volume": 11819.8892
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  },
+  "fv51-partial-position": {
+   "about": "Fillet the top front edge, Radius 3, Partial fillet on, Start position 0.25, Second bound on, End position 0.75, ✓: volume; re-edit the start's direction flipped, ✓. Live: Partial fillet shows End type (Position), Start position, a flip icon and Second bound; 0.25 to 0.75: 11961.3717 mm³, 9 faces, 21 edges; the start's flip icon: the same volume, 10 faces, 24 edges.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CIRCULAR",
+      "startPartialType": "PERCENTAGE"
+     },
+     "length:Millimeter": {
+      "radius": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 27,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 9,
+       "edges": 21,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 8
+       },
+       "volume": 11961.3717
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 36,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 8
+       },
+       "volume": 11961.3717
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  },
+  "fv51-partial-offset": {
+   "about": "Fillet the top front edge, Radius 3, Partial fillet on, End type Position > Offset, Start offset 10, ✓: volume; re-edit Start offset 50 (past the 40 mm edge): the field's error and its tooltip; ✓ does not close the dialog. Live: End type Offset, Start offset 10 mm: 11942.0575 mm³, 8 faces, 18 edges; 50 mm on the 40 mm edge: the field red and the title red, no tooltip text on hovering it, ✓ leaves the dialog open.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CIRCULAR",
+      "startPartialType": "PERCENTAGE"
+     },
+     "length:Millimeter": {
+      "radius": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 22,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 7
+       },
+       "volume": 11942.0575
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 30,
+     "dialogError": [
+      "Start offset"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 35,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 7
+       },
+       "volume": 11942.0575
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 35,
+     "dialogError": [
+      "Start offset"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "fv51-partial-position-restore": {
+   "about": "Fillet the top front edge, Radius 4, Partial fillet on, End type Offset (remembered) > Position, Start position 0.5, ✓: volume (this take leaves the account's End type Position and Radius 4 mm, as before the batch). Live: End type Position, Start position 0.5, Radius 4: 11931.3274 mm³, 8 faces, 18 edges.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CIRCULAR",
+      "startPartialType": "OFFSET"
+     },
+     "length:Millimeter": {
+      "radius": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 22,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 7
+       },
+       "volume": 11931.3274
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  },
+  "fv51-variable-and-partial": {
+   "about": "Fillet the top front edge, Radius 4: Variable fillet on, then Partial fillet on too: which fields stay; both end vertices, ✓: the result. Live: Partial fillet and Variable fillet can both be on: the dialog shows End type, Start position (0.01), Second bound and Vertices, Points on edges, Smooth transition together; the vertex clicks put one vertex in Vertices (its Radius 4 mm); ✓: 11864.0283 mm³, 8 faces (a cylinder), 18 edges.",
+   "remembered": {
+    "fillet": {
+     "": {
+      "blendControlType": "RADIUS",
+      "crossSection": "CIRCULAR",
+      "startPartialType": "PERCENTAGE"
+     },
+     "length:Millimeter": {
+      "radius": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 25,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 7
+       },
+       "volume": 11864.0283
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}
