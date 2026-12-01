@@ -2500,14 +2500,18 @@ def main():
         import_units_as_read(live_rec, ours)
         # A live defect or a left-out cloud feature's effect (README "live_defects", "excluded"): live's states from
         # that step on aren't compared.
-        defect = min((d["from_step"] for d in scenario.get("live_defects") or []), default=None)
+        defect = min((d["from_step"] for d in scenario.get("live_defects") or [] if "keys" not in d), default=None)
         excluded = min((d["from_step"] for d in scenario.get("excluded") or []), default=None)
         cut = min((c for c in (defect, excluded) if c is not None), default=None)
         if cut is not None:
             live_rec["steps"] = [s for s in live_rec.get("steps", []) if s.get("step", 0) < cut]
         note = "" if cut is None else f", live defect from step {cut} not compared" if cut == defect else f", excluded feature from step {cut} not compared"
         # Keys live's reader reads from committed data while its screen previews (README "reader_artefacts").
-        for r in scenario.get("reader_artefacts") or []:
+        # A live defect in some keys over some steps (README "live_defects"): those keys aren't compared there.
+        dropped = [{"step": n, "keys": d["keys"]} for d in scenario.get("live_defects") or [] if "keys" in d for a, b in d["steps"] for n in range(a, b + 1)]
+        if dropped:
+            note += f", live defect in {', '.join(dropped[0]['keys'])} over {len(dropped)} steps not compared"
+        for r in (scenario.get("reader_artefacts") or []) + dropped:
             for side in (live_rec, ours):
                 for s in side.get("steps") or []:
                     if s.get("step") == r["step"] and isinstance(s.get("state"), dict):

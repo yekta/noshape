@@ -106,6 +106,11 @@ comparison: live's states from `from_step` on aren't compared, and the result li
 
     "live_defects": [{"from_step": 20, "why": "Onshape drops the first click after a box select … (live2, 3 runs)"}]
 
+A defect in some keys only, with later steps still worth comparing, names the step ranges and the keys (dotted paths
+in the state) instead: those keys aren't compared on those steps, on either side.
+
+    "live_defects": [{"steps": [[19, 25]], "keys": ["sketch.dimensions"], "why": "Onshape stores 32.768453 under a 25.05823 mm box …"}]
+
 ### reader_artefacts (psui, 11-26)
 
 A step where live's reader reads committed data while live's screen already shows a preview (View properties' Scale
