@@ -240,25 +240,23 @@ pub fn default_flip_primary(result: &AssemblyResult, a: &noshape_model::assembly
     Some(flip_for_axes(fa.z(), fb.z()))
 }
 
-/// A new mate's secondary-axis turn (`reorient_secondary`, live's PLUS_X, PLUS_Y, MINUS_X, MINUS_Y): the one that
-/// brings the 2nd connector's Y (after the primary flip) closest to the 1st's, a tie to the first. Live
-/// mated-frame-turn-1129 matches it in 9 of 10 takes; (g) (Part 2's right face onto Part 1's top, all tied) is open.
+/// A new mate's secondary-axis turn (`reorient_secondary`, live's PLUS_X, PLUS_Y, MINUS_X, MINUS_Y): the quarter turn
+/// nearest the one bringing the 1st connector's X, turned back, onto the 2nd's X, a half way to the counter-clockwise
+/// one, MINUS_Y when the 2nd's X is along the 1st's Z (live mated-frame-turn-1129, mated-frame-tie-1129 and
+/// edge-pick-connectors-1129, all 22 takes; the primary flip and which part moves don't change it).
 pub fn default_reorient(result: &AssemblyResult, a: &noshape_model::assembly::MateConnectorRef, b: &noshape_model::assembly::MateConnectorRef, units: &noshape_units::UnitPrefs) -> Option<u8> {
     let (fa, fb) = (result.connector_world(a, units)?, result.connector_world(b, units)?);
-    Some(turn_for_axes(fa.y(), fb.x(), fb.y(), flip_for_axes(fa.z(), fb.z())))
+    Some(turn_for_axes(fa.x(), fa.y(), fb.x()))
 }
 
-/// [`default_reorient`] for the 1st connector's Y and the 2nd's X and Y (`aligned`: the Z axes agree, no flip).
-pub fn turn_for_axes(ya: glam::DVec3, xb: glam::DVec3, yb: glam::DVec3, aligned: bool) -> u8 {
-    let yb = if aligned { yb } else { -yb };
-    let turned = [yb, -xb, -yb, xb];
-    let mut best = 0;
-    for (i, y) in turned.iter().enumerate().skip(1) {
-        if y.dot(ya) > turned[best].dot(ya) + 1e-9 {
-            best = i;
-        }
+/// [`default_reorient`] for the 1st connector's X and Y and the 2nd's X.
+pub fn turn_for_axes(xa: glam::DVec3, ya: glam::DVec3, xb: glam::DVec3) -> u8 {
+    let (along, across) = (xa.dot(xb), ya.dot(xb));
+    if along.hypot(across) < 1e-9 {
+        return 3;
     }
-    best as u8
+    let quarters = ((-across).atan2(along) / std::f64::consts::FRAC_PI_2 + 0.5 + 1e-9).floor() as i64;
+    quarters.rem_euclid(4) as u8
 }
 
 /// [`default_flip_primary`] for two connector Z axes (true: aligned).
@@ -793,10 +791,11 @@ mod tests {
         assert!(!flip_for_axes(DVec3::NEG_Z, DVec3::Z));
     }
 
-    /// Live mated-frame-turn-1129 (angles.json): each take's connector frames (x, y, z, part axes; both parts unturned)
-    /// and the mate's secondaryAxisAlignment. (g), Part 2's right face onto Part 1's top (MINUS_Y, all four tied), is open.
+    /// Live mated-frame-turn-1129 (angles.json), mated-frame-tie-1129 (an2-out.json) and edge-pick-connectors-1129
+    /// (epc-out.json): each take's connector frames
+    /// (x, y, z, part axes; both parts unturned) and the mate's secondaryAxisAlignment.
     #[test]
-    fn default_turn_brings_the_y_axes_together_as_live() {
+    fn default_turn_brings_the_x_axes_together_as_live() {
         use glam::DVec3;
         let v = |a: [f64; 3]| DVec3::from_array(a);
         let identity = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
@@ -804,6 +803,11 @@ mod tests {
         let pin = [[1., 0., 0.], [0., -1., 0.], [0., 0., -1.]];
         let front = [[1., 0., 0.], [0., 0., 1.], [0., -1., 0.]];
         let right = [[0., 1., 0.], [0., 0., 1.], [1., 0., 0.]];
+        let left = [[0., 1., 0.], [0., 0., -1.], [-1., 0., 0.]];
+        let back = [[1., 0., 0.], [0., 0., -1.], [0., 1., 0.]];
+        let h = std::f64::consts::FRAC_1_SQRT_2;
+        let (arc, other_arc) = ([[h, h, 0.], [0., 0., 1.], [h, -h, 0.]], [[h, -h, 0.], [0., 0., 1.], [-h, -h, 0.]]);
+        let fillet_edge = [[1., -0.0008, 0.], [0., 0., 1.], [-0.0008, -1., 0.]];
         let takes = [
             ("a/c", spline_end, identity, 0),
             ("b/d", identity, spline_end, 3),
@@ -812,8 +816,17 @@ mod tests {
             ("e2", pin, front, 0),
             ("f2", front, pin, 0),
             ("h", identity, right, 3),
+            ("g/g1/g6, all four tied", right, identity, 3),
+            ("g2", left, identity, 3),
+            ("g3", front, identity, 0),
+            ("g4", back, identity, 0),
+            ("g5", right, front, 3),
+            ("g7", identity, left, 3),
+            ("e1", identity, fillet_edge, 0),
+            ("e4, PLUS_X and MINUS_Y tied", identity, arc, 0),
+            ("e5, PLUS_X and PLUS_Y tied", identity, other_arc, 1),
         ];
-        let got: Vec<_> = takes.iter().map(|(n, a, b, _)| (*n, turn_for_axes(v(a[1]), v(b[0]), v(b[1]), flip_for_axes(v(a[2]), v(b[2]))))).collect();
+        let got: Vec<_> = takes.iter().map(|(n, a, b, _)| (*n, turn_for_axes(v(a[0]), v(a[1]), v(b[0])))).collect();
         let want: Vec<_> = takes.iter().map(|(n, _, _, t)| (*n, *t)).collect();
         assert_eq!(got, want);
     }
