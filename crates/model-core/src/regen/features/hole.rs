@@ -934,6 +934,7 @@ pub fn external_thread(ev: &mut EvalCtx) -> FResult<()> {
     let mut radius: Option<f64> = None;
     // Per edge: body, circle centre and axis, and the thread's cylindrical face.
     let mut threads: Vec<(BodyId, DVec3, DVec3, f64, usize)> = Vec::new();
+    let mut shortest = f64::INFINITY;
     for (bi, ei) in edges {
         let e = ev.edge_shape(bi, ei)?;
         let (center, axis) = match e.edge_curve()? {
@@ -957,6 +958,7 @@ pub fn external_thread(ev: &mut EvalCtx) -> FResult<()> {
         let Some(cyl) = cyl else {
             return err("Unable to find a thread boundary.");
         };
+        shortest = shortest.min(axial_extent(&ev.ctx.bodies[bi].shape, cyl, center, axis).abs());
         threads.push((ev.ctx.bodies[bi].id.clone(), center, axis, radius.unwrap_or_default(), cyl));
     }
     let path = ht::complete_path(ht::TABLE_EXTERNAL_THREAD, ev.params.lookup("branchOfStandard"));
@@ -965,6 +967,10 @@ pub fn external_thread(ev: &mut EvalCtx) -> FResult<()> {
     }
     if ev.is("depthType", "Blind") && ev.length("threadDepth")? <= 0.0 {
         return crate::regen::eval::err_at(&["threadDepth"], "Error regenerating: a parameter is out of range.");
+    }
+    // std externalThread.fs THREAD_DEPTH_BEYOND_CYLINDER (et52-length-past).
+    if ev.is("depthType", "Blind") && ev.length("threadDepth")? > shortest + THREAD_TOL {
+        return crate::regen::eval::err_at(&["threadDepth"], "Thread length is greater than cylinder length.");
     }
     // std externalThread.fs checkNonMatchingSize: the standard's size nearest the cylinder, against the chosen one.
     let mut info = None;
@@ -1025,13 +1031,20 @@ fn nearest_thread_size(sizes: &[(Vec<String>, f64)], d: f64) -> Option<(Vec<Stri
 /// Split the cylindrical face `fi` of body `id` by the circle `depth` from
 /// the thread's start edge (centre `center`, axis `axis`), measured into the
 /// face. A thread that reaches the face's far end leaves it whole.
+/// Face `fi`'s farthest extent along `axis` from `center` (signed), sampled along its edges (std's box of the face).
+fn axial_extent(shape: &k::Shape, fi: usize, center: DVec3, axis: DVec3) -> f64 {
+    let Ok(face) = shape.sub_shape(ShapeType::Face, fi) else { return 0.0 };
+    let along = |e: &k::Shape| -> Vec<f64> {
+        let Ok(i) = e.edge_info() else { return Vec::new() };
+        (0..=32).filter_map(|n| e.point_at(i.first_param + (i.last_param - i.first_param) * n as f64 / 32.0).ok()).map(|p| (p - center).dot(axis)).collect()
+    };
+    face.edges().iter().flat_map(along).fold(0.0_f64, |a, t| if t.abs() > a.abs() { t } else { a })
+}
+
 fn split_thread_face(ev: &mut EvalCtx, id: &BodyId, center: DVec3, axis: DVec3, r: f64, fi: usize, depth: f64) -> FResult<()> {
     let Some(bi) = index_of_body(ev, id) else { return Ok(()) };
     let body = ev.ctx.bodies[bi].clone();
-    let face = body.shape.sub_shape(ShapeType::Face, fi).map_err(kerr("Thread failed"))?;
-    // The face's extent along the axis from the start edge (signed).
-    let ts: Vec<f64> = face.vertices().iter().filter_map(|v| v.vertex_point().ok()).map(|p| (p - center).dot(axis)).collect();
-    let far = ts.iter().copied().fold(0.0_f64, |a, t| if t.abs() > a.abs() { t } else { a });
+    let far = axial_extent(&body.shape, fi, center, axis);
     if far.abs() <= depth + 1e-9 {
         return Ok(());
     }

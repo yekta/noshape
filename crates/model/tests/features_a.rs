@@ -1168,6 +1168,25 @@ fn an_external_thread_says_when_its_size_isnt_the_cylinders() {
     assert_eq!(status(0.008, "M6"), (FeatureStatus::Info, "Non-matching thread size selected.".to_string()));
 }
 
+/// ui-parity et52-length-past: a Blind thread longer than its cylinder errors on Length; as long as it builds.
+#[test]
+fn an_external_thread_longer_than_its_cylinder_errors_on_length() {
+    let status = |depth: &str| {
+        let mut t = T::new();
+        let s = t.sketch(Reference::Plane(DatumPlane::Top), circle(DVec2::ZERO, 0.004));
+        let r = t.regions(s)[0].clone();
+        t.extrude(r, "20 mm", "NEW");
+        let res = t.ok();
+        let edge = edge_near(&res.context.bodies[0], DVec3::new(0.004, 0.0, 0.02));
+        t.add("externalThread", &[("entities", q(vec![edge])), ("branchOfStandard", ParamValue::Lookup(vec!["ISO".into(), "M8".into()])), ("depthType", en("Blind")), ("threadDepth", e(depth))]);
+        let res = t.regen();
+        let st = res.display.features.last().unwrap().clone();
+        (st.status, st.message.unwrap_or_default(), st.faulty)
+    };
+    assert_eq!(status("40 mm"), (FeatureStatus::Error, "Thread length is greater than cylinder length.".to_string(), vec!["threadDepth".to_string()]));
+    assert_eq!(status("20 mm"), (FeatureStatus::Ok, String::new(), vec![]));
+}
+
 /// Live workflow 21: a corner rectangle (0,0) -> (5,30) mm on Front, revolved in full about its left edge.
 fn revolved_pin(t: &mut T) -> RegenResult {
     let mut sk = noshape_sketch::Sketch::new();
