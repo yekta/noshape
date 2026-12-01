@@ -1,0 +1,651 @@
+{
+ "source": "live batch 58 (standing approval: Frame options on frame-l)",
+ "start": "frame-l (tests/ui-parity/starts.json): an L of two lines on Top (100 mm along +x, 60 mm along -y) and Frame 1 (8020 10 Series 1001, 25.4 mm square), Part 1 32936.1503 and Part 2 19761.7092 mm³",
+ "note": "areas (mm²), volumes (mm³), faces, edges from FS reads (bodies with a name; a Closed composite's parts read with an empty name); feature status from /features; dialogError lists the fields live drew red (an empty list: only the title)",
+ "takes": {
+  "fr58-angle-45": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): angle-45. Live: Frame 1 re-edited, Angle 45 deg, ✓: OK (angle 45 deg, mirrorProfile false), Part 1 32936.1503 -> 33062.5838, Part 2 19761.7092 -> 19888.1479 mm³ (71 faces each); re-edit shows the same.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 33062.5838
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19888.1479
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "45 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fr58-angle-flip": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): angle-flip. Live: Angle 30 deg (mod+A, 30, Tab) and the flip icon next to Angle clicked: the icon's class turns from svg-icon-flip-direction-opposite to svg-icon-flip-direction; ✓: OK (angle 30 deg, mirrorProfile true), Part 1 32846.8016, Part 2 19672.3277 mm³; re-edit shows the same.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32846.8016
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19672.3277
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "30 deg",
+       "mirrorProfile": true,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fr58-corner-butt": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): corner-butt. Live: Default corner type opens a list with a search box; Butt picked adds a second flip icon after Default corner type (defaultButtFlip false); ✓: OK (defaultCornerType BUTT), Part 1 37119.3728, Part 2 15578.9382 mm³ (71 faces each); re-edit shows Butt and the flip icon.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 37119.3728
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 15578.9382
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "BUTT",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fr58-lock-faces": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): lock-faces. Live: Lock profile faces ticked adds Faces to lock (empty) under it; ✓ with it empty: OK (lockProfile true), volumes unchanged (32936.1503 / 19761.7092 mm³); re-edit shows it ticked with Faces to lock.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": true,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fr58-merge-off": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): merge-off. Live: Merge tangent segments unticked, ✓: OK (mergeTangentSegments false), volumes unchanged (the L has no tangent segments); re-edit shows it unticked.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": false,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fr58-limit-ends": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): limit-ends. Live: Limit frame ends ticked adds Faces to trim to and Parts to trim to (both empty); ✓ with them empty: OK (trim true), volumes unchanged; re-edit shows the same fields.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": true,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fr58-remove-edge": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): remove-edge. Live: the first Selections chip's x removes it (one 'Edge of Sketch 1' left); ✓: OK (selections #1), one part, Part 1 19761.8666 mm³ (71 faces); re-edit shows one chip.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.8666
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#1",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fr58-new-part-edge": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): new-part-edge. Live: a new Frame (Frame 2) opens in error with Selections empty (drawn red); a click on Frame 1's edge at (50, 12.7, 12.7) fills 'Edge of Frame 1' and the title turns black; ✓: OK, a new Part 3 36425.0067 mm³ (71 faces, 39 of them cylinders, as the 1001 parts), Part 1 and Part 2 unchanged; re-edit shows 'Edge of Frame 1'.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Selections"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 36425.0067
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame 2",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame 2": {
+       "profileSketch": null,
+       "selections": "#1",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fr58-angle-ref": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): angle-ref. Live: Angle reference clicked, then the Front plane: 'Front plane'; ✓: OK (angleReference #1), volumes unchanged within 0.0002 mm³; re-edit shows 'Front plane'.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 11,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1502
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7094
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#1",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fr58-corner-overrides": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): corner-overrides. Live: a click on Corner overrides adds no row and no field (the dialog's text and inputs unchanged); Escape.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": []
+  },
+  "fr58-peek": {
+   "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): peek. Live: a new Frame opened after the batch: Sketch profile 1001, Selections empty (red), Lock profile faces off, Merge tangent segments on, Angle 0 deg, Angle reference empty, Default corner type Miter, Limit frame ends off: after Angle 45/30, the flip, Butt, Lock, Merge off, Limit ends and Front plane ✓s, Frame remembers none of them. The profile: a new Frame opened with 'Rectangular tube' before the batch (fr58-probe, the first take) and with 1001 after the batch's ✓s of Frame 1 (1001). Restored afterwards to Rectangular tube (ISO › Rectangular tube, its default size, picked and ✓ in a scratch Part Studio; the standard and size before the batch were not recorded), checked by a new Frame in another element.",
+   "remembered": {
+    "frame": {
+     "": {
+      "profileSketch": "frame-library:8020/1001"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Selections"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}

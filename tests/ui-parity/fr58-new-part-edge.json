@@ -1,0 +1,97 @@
+{
+ "name": "fr58-new-part-edge",
+ "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): new-part-edge. Live: a new Frame (Frame 2) opens in error with Selections empty (drawn red); a click on Frame 1's edge at (50, 12.7, 12.7) fills 'Edge of Frame 1' and the title turns black; \u2713: OK, a new Part 3 36425.0067 mm\u00b3 (71 faces, 39 of them cylinders, as the 1001 parts), Part 1 and Part 2 unchanged; re-edit shows 'Edge of Frame 1'.",
+ "area": "part-studio",
+ "source": "live batch 58 (Frame depth)",
+ "start": "frame-l",
+ "remembered": {
+  "frame": {
+   "": {
+    "profileSketch": "frame-library:8020/1001"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     50,
+     12.7,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "new-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "new"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Frame 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

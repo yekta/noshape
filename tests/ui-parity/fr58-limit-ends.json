@@ -1,0 +1,93 @@
+{
+ "name": "fr58-limit-ends",
+ "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): limit-ends. Live: Limit frame ends ticked adds Faces to trim to and Parts to trim to (both empty); \u2713 with them empty: OK (trim true), volumes unchanged; re-edit shows the same fields.",
+ "area": "part-studio",
+ "source": "live batch 58 (Frame depth)",
+ "start": "frame-l",
+ "remembered": {
+  "frame": {
+   "": {
+    "profileSketch": "frame-library:8020/1001"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Frame 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Limit frame ends"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "limit-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "limit"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Frame 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "name": "fr58-angle-flip",
+ "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): angle-flip. Live: Angle 30 deg (mod+A, 30, Tab) and the flip icon next to Angle clicked: the icon's class turns from svg-icon-flip-direction-opposite to svg-icon-flip-direction; \u2713: OK (angle 30 deg, mirrorProfile true), Part 1 32846.8016, Part 2 19672.3277 mm\u00b3; re-edit shows the same.",
+ "area": "part-studio",
+ "source": "live batch 58 (Frame depth)",
+ "start": "frame-l",
+ "remembered": {
+  "frame": {
+   "": {
+    "profileSketch": "frame-library:8020/1001"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Frame 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Angle"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "30"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "angle30-flip-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "angle30-flip"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Frame 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

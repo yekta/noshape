@@ -1,0 +1,105 @@
+{
+ "name": "fr58-angle-45",
+ "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): angle-45. Live: Frame 1 re-edited, Angle 45 deg, \u2713: OK (angle 45 deg, mirrorProfile false), Part 1 32936.1503 -> 33062.5838, Part 2 19761.7092 -> 19888.1479 mm\u00b3 (71 faces each); re-edit shows the same.",
+ "area": "part-studio",
+ "source": "live batch 58 (Frame depth)",
+ "start": "frame-l",
+ "remembered": {
+  "frame": {
+   "": {
+    "profileSketch": "frame-library:8020/1001"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Frame 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Angle"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "45"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "angle45-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "angle45"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Frame 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

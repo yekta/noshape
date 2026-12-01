@@ -1,0 +1,93 @@
+{
+ "name": "fr58-merge-off",
+ "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): merge-off. Live: Merge tangent segments unticked, \u2713: OK (mergeTangentSegments false), volumes unchanged (the L has no tangent segments); re-edit shows it unticked.",
+ "area": "part-studio",
+ "source": "live batch 58 (Frame depth)",
+ "start": "frame-l",
+ "remembered": {
+  "frame": {
+   "": {
+    "profileSketch": "frame-library:8020/1001"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Frame 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Merge tangent segments"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "merge-off-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "merge-off"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Frame 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

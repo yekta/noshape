@@ -1,0 +1,44 @@
+{
+ "name": "fr58-peek",
+ "about": "frame-l (L of two Top lines, Frame 1 with 8020 1001): peek. Live: a new Frame opened after the batch: Sketch profile 1001, Selections empty (red), Lock profile faces off, Merge tangent segments on, Angle 0 deg, Angle reference empty, Default corner type Miter, Limit frame ends off: after Angle 45/30, the flip, Butt, Lock, Merge off, Limit ends and Front plane \u2713s, Frame remembers none of them. The profile: a new Frame opened with 'Rectangular tube' before the batch (fr58-probe, the first take) and with 1001 after the batch's \u2713s of Frame 1 (1001). Restored afterwards to Rectangular tube (ISO \u203a Rectangular tube, its default size, picked and \u2713 in a scratch Part Studio; the standard and size before the batch were not recorded), checked by a new Frame in another element.",
+ "area": "part-studio",
+ "source": "live batch 58 (Frame depth)",
+ "start": "frame-l",
+ "remembered": {
+  "frame": {
+   "": {
+    "profileSketch": "frame-library:8020/1001"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
