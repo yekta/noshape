@@ -292,9 +292,6 @@ bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bo
                    occ::handle<BRepTools_History>& hist, bool slab_union = false, bool ours_only = false);
 // The kernel's unify of a whole shape (op_unify's; boolean.cpp).
 TopoDS_Shape unify_shape(const TopoDS_Shape& s, occ::handle<BRepTools_History>& hist);
-// Neighbouring faces on one cylinder, torus or surface of revolution held by copies of it put on one and merged
-// (op_merge_coincident_revolutions'; boolean.cpp); with `copies_only`, `s` itself unless a face is on a copy.
-TopoDS_Shape merge_coincident_revolutions(const TopoDS_Shape& s, occ::handle<BRepTools_History>& hist, bool copies_only);
 // A hole's cylinder between two rounded rims: the three seams at a vertex both tori's outer loops share, the pieces
 // the old seams split joined (boolean.cpp rim_chain_seams).
 TopoDS_Shape rim_chain_seams_joined(const TopoDS_Shape& s, occ::handle<BRepTools_History>& hist);
