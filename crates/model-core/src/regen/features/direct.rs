@@ -965,7 +965,9 @@ pub fn replace_face(ev: &mut EvalCtx) -> FResult<()> {
             }
             let faces: Vec<Shape> = found.iter().map(|&(tb, tf)| ev.face_shape(tb, tf)).collect::<FResult<_>>()?;
             if faces.len() == 1 {
-                faces.into_iter().next().unwrap_or_else(Shape::null)
+                // A plane beside the faces runs on over them (live rc56-rf-top-s1: a box's top onto a sheet beside it).
+                let face = faces.into_iter().next().unwrap_or_else(Shape::null);
+                if face.is_planar() { k::extend_face(&face, extent).unwrap_or(face) } else { face }
             } else {
                 let sewn = k::sew(&faces, 1e-6, false).map_err(|_| fe(REPLACE_FAILED))?.shape;
                 if sewn.count(ShapeType::Shell) != 1 || sewn.count(ShapeType::Face) != faces.len() {
@@ -979,9 +981,9 @@ pub fn replace_face(ev: &mut EvalCtx) -> FResult<()> {
             k::make_plane_face(&crate::regen::eval::kernel_plane(&p), -extent, extent, -extent, extent)?
         }
     };
-    // Flip alignment reverses the template's sense (live L7/L8): the
-    // replaced faces must then face the same way as the template, else it
-    // fails; the offset goes along the template's (flipped) normal.
+    // Flip alignment reverses the template's sense (live L7/L8): the replaced faces must then face the same way as the
+    // template, else it fails, and a face square to it fails too (live rc56-rf-two-faces). The offset goes along the
+    // template's own normal either way (live rc56-rf-offset-past).
     let sense = if ev.params.get("oppositeSense").is_some() && ev.bool("oppositeSense") { -1.0 } else { 1.0 };
     let template_normal = |p: DVec3| -> Option<DVec3> { nearest_on(&template, p).map(|(_, n)| n) };
     for (bi, faces) in &groups {
@@ -998,13 +1000,13 @@ pub fn replace_face(ev: &mut EvalCtx) -> FResult<()> {
             // (A point on the face: a whole cylinder's centroid is on its axis.)
             let c = point_on_face(&face).ok_or_else(|| fe(REPLACE_FAILED))?;
             if let (Ok(n), Some(t)) = (face.normal_at_point(c), template_normal(c))
-                && n.dot(t * sense) < 0.0
+                && n.dot(t * sense) < 1e-6
             {
                 return err(REPLACE_FAILED);
             }
         }
     }
-    let off = ev.length("offset")? * if ev.bool("oppositeDirection") { -1.0 } else { 1.0 } * sense;
+    let off = ev.length("offset")? * if ev.bool("oppositeDirection") { -1.0 } else { 1.0 };
     if off.abs() > 1e-12 {
         template = match template.face_plane()? {
             Some(pl) => template.translated(pl.unit_normal() * off)?,

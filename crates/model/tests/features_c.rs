@@ -2311,6 +2311,81 @@ fn replace_face_flip_alignment_as_live() {
     assert_eq!(s.last_status(), (FeatureStatus::Error, "Could not replace faces as requested.".to_string()));
 }
 
+/// Live ui-parity batch 56 (docs/parity/replace-composite-live-1201.json, the surfaces start): a box x 30..50, y -10..10,
+/// z 0..5, Surface 1 the plane z 10 beside it, Surface 2 the plane y 0 across it. The front face onto Surface 2 (Flip
+/// alignment ticked, as picking it does): 1000 mm³; Offset 1 mm goes along Surface 2's own normal (900), flipped 1100;
+/// 12 mm past the back face fails, flipped 2200. The top onto Surface 1 beside the box: 4000. The front and the right
+/// face (square to Surface 2) together fail.
+#[test]
+fn replace_face_onto_sheets_as_live() {
+    let sheet = |s: &mut Studio, plane: DatumPlane, a: (f64, f64), b: (f64, f64), depth: &'static str, symmetric: bool| {
+        let mut sk = noshape_sketch::Sketch::new();
+        let e = polyline(&mut sk, &[a, b], false);
+        let sid = s.sketch(Reference::Plane(plane), sk);
+        let ents: Vec<Reference> = e.iter().map(|&e| Reference::SketchEntity { sketch: sid, entity: e }).collect();
+        s.add("extrude", move |p| {
+            p.set("bodyType", en("SURFACE"));
+            p.set("surfaceEntities", ParamValue::Query(ents));
+            p.set("depth", expr(depth));
+            p.set("symmetric", ParamValue::Bool(symmetric));
+        });
+    };
+    // As the start (tests/ui-parity/starts.json "surfaces"): Surface 1 (0) the plane z 10 over x -20..20, y -20..20;
+    // Surface 2 (1) the plane y 0, x -60..60, z 0..20; Part 1 (2). Faces by their centroids.
+    let run = |faces: &[DVec3], template: (usize, DVec3), offset: &'static str, flip: bool| -> (FeatureStatus, f64) {
+        let mut s = Studio::new();
+        sheet(&mut s, DatumPlane::Front, (-20.0, 10.0), (20.0, 10.0), "40 mm", true);
+        sheet(&mut s, DatumPlane::Right, (0.0, 0.0), (0.0, 20.0), "120 mm", true);
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(30.0, -10.0), (50.0, -10.0), (50.0, 10.0), (30.0, 10.0)], true);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr("5 mm"));
+        });
+        let r = s.ok();
+        assert_eq!(r.context.bodies.len(), 3);
+        let normal = |bi: usize, p: DVec3| {
+            let b = &r.context.bodies[bi];
+            b.shape.faces().into_iter().find(|f| (f.centroid().unwrap() - p).length() < 1e-7).expect("face").normal_at_point(p).unwrap()
+        };
+        let picks: Vec<Reference> = faces.iter().map(|&p| face_at(&r, 2, p)).collect();
+        let tpl = face_at(&r, template.0, template.1);
+        // As picking the template does (std replaceFace's edit logic): Flip alignment when the normals oppose.
+        let opposite = normal(2, faces[0]).dot(normal(template.0, template.1)) < 0.0;
+        s.add("replaceFace", move |p| {
+            p.set("replaceFaces", ParamValue::Query(picks));
+            p.set("templateFace", q(tpl));
+            p.set("oppositeSense", ParamValue::Bool(opposite));
+            p.set("offset", expr(offset));
+            p.set("oppositeDirection", ParamValue::Bool(flip));
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap().status;
+        (st, volume(&r, 2) * 1e9)
+    };
+    let front = DVec3::new(mm(40.0), mm(-10.0), mm(2.5));
+    let right = DVec3::new(mm(50.0), 0.0, mm(2.5));
+    let top = DVec3::new(mm(40.0), 0.0, mm(5.0));
+    let (s1, s2) = ((0, DVec3::new(0.0, 0.0, mm(10.0))), (1, DVec3::new(0.0, 0.0, mm(10.0))));
+    for (what, faces, template, offset, flip, want) in [
+        ("front onto Surface 2", vec![front], s2, "0 mm", false, Some(1000.0)),
+        ("offset 1", vec![front], s2, "1 mm", false, Some(900.0)),
+        ("offset 1 flipped", vec![front], s2, "1 mm", true, Some(1100.0)),
+        ("offset 12 past the back", vec![front], s2, "12 mm", false, None),
+        ("offset 12 flipped", vec![front], s2, "12 mm", true, Some(2200.0)),
+        ("top onto Surface 1 beside", vec![top], s1, "0 mm", false, Some(4000.0)),
+        ("front and right", vec![front, right], s2, "0 mm", false, None),
+    ] {
+        let (st, v) = run(&faces, template, offset, flip);
+        match want {
+            Some(want) => assert!(st == FeatureStatus::Ok && (v - want).abs() < 1e-3, "{what}: {st:?} {v}"),
+            None => assert!(st == FeatureStatus::Error && (v - 2000.0).abs() < 1e-3, "{what}: {st:?} {v}"),
+        }
+    }
+}
+
 /// Live (qa5 workflow 27, BEND1 / JOG1): a 60 × 40 × 2 plate, radius 2, and
 /// a line (30,0)→(30,40) on its top through the middle. The side along line
 /// direction × face normal (x > 30) moves; Jog's default offset is 5 mm.
