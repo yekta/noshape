@@ -4027,3 +4027,74 @@ Context rule (lead 03:05): sed -n ranges ≤60 lines and grep only; never cat sh
   - open: delete-horizontal-glyph (px click (1361,543) misses our glyph: rerun with shots and find ours); matrix-circle-circle
     (live's box shows 25.05823 centre distance while the dimension is 32.768: likely a live defect → ask the lead).
 - Then batch 19 (feat19-*, 48 takes, behaviours "Depth batch 19") is psui's.
+
+## STATE 11-30 02:56 (older)
+- NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh (scripts resp/ps2*.sh; grep -v
+  "noshape-kernel@" before filtering).
+- QUEUED 5bfcdd19 (carries d25b5374): hist25 part 2, batch 26, asm26 rows. Not on main at 02:5x.
+  WHEN d25b5374 LANDS (lead 02:4x): replay ~5 old-recorder mate takes (recorded before live's page-read switch) to
+  confirm their REST transforms still match, plus asm26-fastened-infer-face / -hole (should pass with it). skasm dropped
+  its overlapping change for mine.
+- QUEUED 9c4f6b0d (03:00, resp/land271.log; was f4a6a1c85d): batch 27 fixes. Esc cancels a held box
+  (Viewport::cancel_box + Part Studio capture Cancel); a double-clicked face lights its feature+sketch only when the
+  feature has a source sketch (fillet face: nothing); ui_script: a menu row whose live step was timed (liveTiming, no
+  moves: run.py live_jumps -> NOSHAPE_UI_LIVE_JUMP) is reached in one move (3 moves crossed the main menu and closed
+  Select ▸); "mods": "ctrl" now sets control; run.py select_submenu_unread (live's 11-29 recorder reads Select ▸ open as
+  its menu with Select highlighted); live_pointer_from uses liveTiming.at; the 6 sel27 Fillet scenarios carry
+  remembered fillet radius 4 mm. T1s esc_while_a_box_is_held_cancels_it, a_fillet_face_double_clicked_lights_no_row
+  (+ test_compare.py rules). Not yet replayed: rebuild + replay sel27 (resp/s27r.sh; s27 baseline 11/31, 211/394).
+- QUEUED 380b9922 (lead 03:0x decision): Select other lists compare as a set with live's first row first (run.py
+  select_other_as_set; live's order varies at one pixel: other-key-boss vs other-twice-cycles). Left after it (s27):
+  other-keeps-pick first row (ours Edge of Extrude 1 at the edge pixel, live Face of Extrude 1: a depth tie), and
+  other-rclick-overlap set (live 11 rows: +2 Edge of Extrude 2, a 3rd Face of Extrude 2; ours 8). Look after the re-replay.
+- QUEUED 23d18c01 (04:0x, resp/land291.log): batch 29 fixes + carries the P0 675c7963 (one result for all).
+- NOW (lead 05:0x): batch 30 UI speed, ours vs live docs/parity/speed-live-1130.json (on live's 86b1e2f087; copy in
+  /root/psui-scratch/so/speed-live-1130.json). Ours: release build on vibex9, run.py timing mode (NOSHAPE_UI_TIMING=1
+  NOSHAPE_PERF=1, step `timing`: dispatch/frame/cpu/idle; tools/perf/ui-audit.sh shows the use). Actions: hover/select
+  face+edge on cov2 (face (10,-90,10), edge (10,-100,10) mm) and the STEP (face (0.70,-0.40,1.6), edge (31.45,-0.40,1.6));
+  feature-list wheel 1 and 15 notches (STEP: over the Parts list, expanded by default; target part:<name>); Loft
+  'Loft normal direction match tangent' dblclick open + Escape; rollback_to drags (above 'Body draft edges', then back
+  to the end). Bar: >=100 ms and >=2x live -> fix in psui's area; then tell qa what was measured.
+  RUNNING resp/b30a.sh -> resp/b30a.log (B30A-DONE): release noshape + noshape-cli, docs in vibex9
+  ~/agents/psui-keep/b30 (cov2.noshape copied from a parity run's tmp; step.noshape via CLI import_files), dumps
+  cov2's feature names and the import's tabs. Then write scenarios (start_file absolute) in scratch, run via ~/bin/slot.
+  UNCOMMITTED: crates/app/src/ui_script.rs wheel step timed from its last notch (touch -c before the next rb.sh).
+- sel27 re-replay DONE 05:0x on the pre-3320d5e6 binary: 21/31, 318/394 (was 11/31, 211/394). Left: clear-in-dialog,
+  fillet-field-box, fillet-field-select-menu (focus.kind field vs none), ctrl-click-menu (rows[0] Edit Extrude 1… vs Show
+  all), fillet-field-chained-click (items 2 vs 1), fillet-preselect-chain (Edge of Fillet 1), the 4 other-* takes:
+  their diffs are on .dialog.text, which run.py's select_other_as_set doesn't reorder: apply it to the select-other
+  panel's dialog.text too, then replay the 4 on a fresh build.
+- QUEUED 3320d5e6 (04:55, resp/land301.log; carries 23d18c01): Select other reach 8 -> 11 px (live rclick-overlap:
+  edges 10.1 px in, 11.9 px out, Euclidean); an edge in front of the nearest face sits at its depth and its unhit planar
+  face where the ray crosses that face's plane (keeps-pick: a face first); an edge behind still leads (face-menu).
+  Sims: /root/psui-scratch/so/*.py (live camera from the take's state.camera). T1s select_other_by_a_near_edge_lists_a_
+  face_first, select_other_reaches_edges_ten_px_away. NEXT: replay the 4 sel27-other-* takes on a fresh build.
+- RUNNING sel27 re-replay (04:1x): vibex9 build + replay, resp/s27run.sh -> resp/s27run2.log (S27-DONE), out vibex9
+  ~/tmp/psui/s27; baseline 11/31, 211/394. Then Select other keeps-pick / rclick-overlap (see QUEUED 380b9922 note).
+- (in 23d18c01) 675c7963 (lead P0 03:1x): Windows CI nav matrix "a triangle click turns as its arrow key": the view cube timed
+  a click's hold on the wall clock (490 ms); now the executor's clock (view_cube.rs). Carries 9c4f6b0d + 380b9922.
+- Batch 29 replay (03:2x, binary 00:14; vibex9 ~/tmp/psui/s29, scenarios copied from live's uncommitted f1cd3fd9): 6/17,
+  562/700. Fixed (in 23d18c01): Variable table follows the open dialog's draft (var29-variable-table-edit s34;
+  variable_table::with_draft, PartStudioView::variable_rows); the panel's shown row reads as typed (5 cfg29 takes s7).
+  Left: 3 fillet takes need "remembered" radius (cfg29-suppress-breaks-fillet 4 mm, err29-var-fillet-too-big and
+  var29-expr-depth-fillet-edit 2 mm) once f1cd3fd9 is on main; cfg29-asm-change-configuration (our start names the
+  assembly TAB "start config-blocks asm", live clicks "Assembly 1") and cfg29-suppress-sml (timed pick leaves live's
+  dropdown open two reads): both asked in live REQUESTS 03:45. Replay cfg29 again after f1cd3fd9 lands.
+- AFTER live's f1cd3fd9 lands: rescore asm26 (3 hinge drags) and hist25 (7 UI-picked starts).
+- OPEN hist25 branch-edit-merge s41 (✗ under the merge notice): rerun with NOSHAPE_UI_SHOTS.
+
+## STATE 11-30 02:0x (older)
+- NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh (scripts resp/ps22*.sh; grep -v
+  "noshape-kernel@" before filtering, C++ warnings fill the log).
+- QUEUED 5bfcdd19 (7 commits, carries d25b5374): hist25 part 2, batch 26 (Group menu, preview read as drawn via run.py
+  transforms_as_read by recorder version, Insert opens with Undo off), and asm26 rows: an instance whose part is gone
+  reads "error" in the state (node.error), pattern rows tooltip their name (or "has error"), a limited mate's tooltip lists
+  "Limits" without values; run.py drops live's trailing "Simulation connection" from tooltips (DECISIONS 11-16). T1s
+  a_pattern_rows_tooltip_is_its_name_a_limited_mates_leaves_out_the_values, an_instance_whose_part_is_gone_reads_in_error.
+  Lead told. asm26 expected 18/21; the 3 hinge drags and 7 hist25 takes wait on live's retakes (queued by live after
+  batch 29): rescore asm26/hist25 when they land.
+- RUNNING: batch 27 replay (sel27-*, 31 takes) on vibex9: resp/s27r.sh -> resp/s27r.log (S27-DONE), out ~/tmp/psui/s27,
+  binary ~/agents/psui/target/release/noshape (00:14 build). The first try waited 2 h on the slot queue and timed out.
+  NEXT: fix its diffs (behaviours "Depth batch 27": double-click selects nothing, Select ▸ chains/loops, Select other,
+  box select window/crossing counts, Shift = click, Ctrl-click = context menu, Fillet field entries), T1 each, small lands.
+- OPEN hist25 branch-edit-merge s41 (✗ under the merge notice): rerun with NOSHAPE_UI_SHOTS.

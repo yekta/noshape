@@ -32,7 +32,102 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 11-30 16:49 (start here)
+## STATE 11-30 21:11 (start here)
+- 657fa3d2 (batch 40 fixes, 18:58) queued; the lead reports the result.
+- r41a (asm41+asm42, 20:34): 3/29, 892/1379 states; diffs in /root/psui-scratch/r41a/*.json (ours) vs live.
+  UNCOMMITTED, Mac test RUNNING (resp/r41t.sh, log resp/r41t.log, R41T-DONE), then commit + land:
+  (1) an inserted instance on the pointer: identity only until the pointer moves over the graphics area, then where it
+      follows (asm41-insert-drop-*, asm42-gear-*/rack-* s6/s17: 8 takes).
+  (2) a Group holding two instances a mate joins: dialog title red (✓ on), its row red (open and made), the mate's REST
+      status OK (asm41-hinge-then-group s16-17).
+  (3) Screw relation dialog complete with its one mate (asm42-screw-* s17).
+  (4) a new Tangent's picks relate no row (asm41-tangent s3).
+  (5) an edited pattern's row selected + editing, its seed not related (asm42-linear-pattern-edit-later s28).
+  (6) Replicate's generated mates keep the seed mate's name (model-data; asm42-replicate-dissolve s14: 3x "Revolute 1").
+  (7) export zips and 3MF deflated (ops export.rs zip_files; live 2580 B zip).
+  Not ours: asm41-over-edit-into-conflict s1 title "Fastened" = live's transient before the server names it.
+  OPEN: asm41-ball s9 (Ball's Opposite direction re-seats the part flipped in live; ours leaves it: solver/preview);
+  asm41-planar s29 (our project() puts face (70,10,0) of the lifted part above the viewport, live at canvas y 40:
+  not the same camera: live's target (36.83,25.49,6.34), ours (40,20,10); world (20,20,40) projects 478 px above
+  centre in both views, and live's grab (815,41) isn't that point: find how live's runner picks a face's point); small drags turning parts that live keeps square
+  (asm41-parallel s24: a Parallel part dragged by its side turns 4.4 deg in ours, live keeps it square;
+  asm42-linear-pattern-drag s29: the seed tilts ~3.4 deg in ours, live only translates); asm41-over-two-fastened s25 (2nd
+  Fastened right face on front face: live rot [[0,0,1],[-1,0,0],[0,-1,0]] t (15,80,20), ours [[0,1,0],[-1,0,0],[0,0,1]]
+  t (10,80,5): connector frame of a side face); revolute drag model (below).
+  After compaction: read diffs with grep/sed ranges (<=60 lines), never whole replay JSON.
+- r41h DONE 21:34: 15/26, 631/879. asm40 all match but pin-revolute-drag s14, revolute-drag-then-limits s14 (Revolute
+  drag model), slider-drag-then-limits s24 (live z 30, ours 44.95). asm43: hide-show, isolate, measure match;
+  incontext/incontext-update/sub-move had no doc-two-blocks (tree before the rebase: rerun); suppress s3 (fixed: a
+  suppressed instance isn't listed); section s11 (fixed: "View normal to section plane" on a cap, cap_hover);
+  explode-step/-edit s3: the rail click px (1895,485) didn't open our Exploded views (find what is at that px in ours);
+  gear-ratio1 s17 the on-pointer insert (-11.57 vs 0: check whether r41h's build had fix (1)).
+- QUEUED bbdcc25b 22:2x (7 commits): fixes 1-7 + asm40/43 (Limits ticked puts the part home: "No minimum" was counted
+  as typed; suppressed instance not listed; View normal to section plane on a cap). Reported to the lead with the
+  mesher question (decision needed: kernel tessellate_export fans/even segments, mine or core's).
+- Export mesher (lead 22:1x: mine, tessellate_export only; display mesher untouched): kernel/cpp/mesh.cpp FanCapAlgo
+  (a planar disk: fan about its centre) + EvenDiskRims pre-processor (a full circle bounding a disk rounded up to even;
+  a hole's rim keeps 29, live 2994), only on `exact`. e2e a_pins_export_mesh_has_fan_caps_and_even_rims
+  (132/244/588/732). Mac r49t green (kernel 628, ops), GCC 13 on vibex9 clean (22:32, dirs deleted). Committed with
+  the zip_text e2e fix (bbdcc25b needs it) and LANDING 22:3x; bool told.
+- r44 (batch 44 exp/imp/app/mea; vibex9 slot, log resp/r44.log, R44-DONE, out ~/tmp/psui/r44): report scores to lead.
+- QUEUED 5f2706ac 22:34 (mesher + zip fix, carries bbdcc25b); lead told. r50 (asm43 rerun + asm40 slider limits +
+  probe) starts itself after R44-DONE (log resp/r50.log, R50-DONE, out ~/tmp/psui/r50). The probe zz-rail-probe
+  (UNTRACKED tests/ui-parity/zz-rail-probe.json + live/zz-rail-probe.json: never commit, delete after) hovers
+  px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
+  Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
+  covers 485 (hobbyist-1125: centre 495).
+- QUEUED 93b9cad6 (01:4x; 5 commits 18f2d415..93b9cad6: asm41/42, asm40/43, zip e2e, export mesher, batch 43/44 +
+  Gear chip), rebased after the 00:41 failure (handoff conflict). Lead: handoffs land ALONE, never in a code stack:
+  commit them in worktree noshape-wt/psui-handoff (branch agent/psui-handoff, reset to origin/main each time).
+  Unverified fixes (below) are in worktree psui as uncommitted (patch backup psui-scratch/wip-0150.patch). r51's local wrapper hit the 2 h task
+  limit; the remote run goes on (out ~/tmp/psui/r51a/b); a local loop starts r52 once no "tmp/psui/r51" process is left.
+  r51a so far: exp44 3mf-part-fine-yup, stl-part-text-fine-inch, stl-tab-coarse-mm MATCH; zz-rail-probe2 (click y 502)
+  opens Exploded views, y 485 doesn't (live's centres: BOM 428, Config 461, Explode 494, Named 527: zz-rail-probe3 in
+  r52 logs our centres, NOSHAPE_UIP_LOGS=1). Uncommitted, r52 checks: each format's own remembered fields in the seeds
+  (3MF Fine, PARASOLID 33.0); "Use latest version" shows/keeps the latest (export.rs, test in
+  export_dialog_opens_with_the_last_exports_choices); CustomResolution serde(default) (a partial Custom seed reset the
+  prefs: stl-individual-yup opened on Parasolid); a stored .stl tab is "stl-element"; step-part-latest's seed gets the
+  account's derived tolerances = true. Live's: step-ap214-inch s13 (a stale "uip-box.stl has been imported" toast),
+  imp44-step/stl-inch (tab latency, retaken). stl-custom-typed: no recording (r52 keeps its log).
+- r44 DONE 23:19: 0/15, 189/326. Fixes (r51 checks them):
+  * exp44 (10): live's Export dialog opens on the account's last export (the previous take's): each take seeded with
+    "remembered" from live's first dialog (psui-scratch/seed_remembered.py); run.py seeds Custom STL tolerances too.
+  * imp44-stl-inch s8: the import Units select marked dropdown:Units (import_dialog.rs).
+  * mea44 x2: live's "empty" is window px (1560,960), on its two-pick readout (selection kept); ui_script.rs now
+    clicks that px whenever live's `at` is it (also in Part Studios/Assemblies). 103 takes do: r51 runs them all
+    (a regression = a diff at an empty-click step).
+  * live bb0b6709e4 (lands with batch 46 after 45) retakes app44 (states per step) and imp44-step (OK read once its
+    tab opens): rerun both once on main. Batch 48 (proposed) retakes app45-tessellation, imp44-stl-inch, exp44 x5,
+    exp45-3mf-part-yup (same state lag); live asked to keep my exp44 "remembered" seeds.
+- r50 DONE 23:56 (asm43 rerun): incontext, section, suppress, asm40 slider limits MATCH. Open:
+  * explode-*: the probe shows our Exploded views covers y 485..519 (hover at 485 = Exploded views), yet the click
+    doesn't give "Add exploded view": zz-rail-probe/-probe2 (click y 485 / 502, then Add) are in r51 part a.
+  * gear-ratio1 s42: chips "⟳ - z - Revolute 1": state now uses relation_mate_label (uncommitted, r52 checks).
+  * incontext-update s34: no "Exit context" after a Plane on own geometry (chip "Face of Extrude 1", not Context 1):
+    probe zz-ctx-probe hovers Exit context / Done / Go to assembly / Hide/show instances (r52, chained after R51).
+  * sub-move s14: live keeps Undo on after Move to new subassembly (edits before it); ours purges (skasm
+    NOT_UNDOABLE_PURGING, d707984d43). Lead 00:2x: match live; skasm owns it (P2, this take is its test);
+    the take stays as live. Not mine.
+  Probe files (UNTRACKED, delete, never commit): tests/ui-parity/zz-rail-probe*.json, zz-ctx-probe.json + live/ copies.
+- After compaction: read logs with grep/sed (<=60 lines), never whole replay JSON.
+- Next: after r44, rerun asm43 (incontext, incontext-update, sub-move, explode-*, section, suppress) + asm40 slider limits;
+  explode: find what's at window px (1895,485) in ours.
+- r44 (batch 44 exp/imp/app/mea replays, resp/r44.sh, log resp/r44.log, R44-DONE, out ~/tmp/psui/r44) RUNNING on vibex9.
+- Batch 44 (live commit 11e7db93ce, not on main at 21:11): checked our files via a scratch ops test (removed; script
+  resp/b44.sh + b44/an.py). STEP AP214 inch / AP242 match (schema, units, solids, size ±2 %). Meshes: live caps a
+  circular planar face with a fan round a centre vertex (Part 2 Medium: 118 vertices, 232 triangles = 4n; ours 116 /
+  228 = 4n-4) and rounds circle segments up to even (Coarse 30, ours 29: bbox x 64.97 vs 65); Medium/Fine/Custom segments
+  agree (58/144/180). Text STL: live 99444 B for 576 triangles (shorter numbers), ours 128739. Parasolid: live writes
+  SCH_3801231_38101 (38.1) although 33.0 was picked, 8268 B / 119 lines; ours 5209 B. Kernel mesher change (cap fans,
+  even segments) not started: ask the lead whose (export is psui's, tessellate_export is kernel C++).
+- OPEN: revolute drags (asm26-hinge-drag-to-min/max, -limits-edit, asm40-revolute-drag-then-limits, pin-revolute-drag):
+  live turns far less than ours (5 deg vs 86 deg for [250,-80] px). 20:00 fit (/root/psui-scratch/rev/*.py): the runner's
+  grab coords are right (screen projection checks to 0.01 px); live ignores the pressed point: 6 two-blocks takes fit
+  "the part point closest to the pointer's ray" only with a pulled point fixed in Part 2 ~8-12 mm from the axis toward
+  local (80,0,z), wherever the press; pin takes fit nothing (as skasm 11-26). REQUESTS psui 11-30 20:08
+  hinge-drag-anchor-1130 asks for stepped drags from 4 press points. Wait for it; no code change.
+
+## STATE 11-30 16:49 (older)
 - CELL 6 committed and queued after 90807546 (hover under a reopened Extrude's preview as live: end cap lights only the
   arrow, a held region lights nothing, the reopened sketch's region lights as its face; PointerMove re-runs the pick under
   a preview). Mac run green 16:44 (hover_matrix, dialogs_feel, region, preview: 269/269); cell numbers TFn 402 (live 365),
@@ -48,21 +143,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   individual files across documents; individual files on -> a tab's 3MF/STEP/Parasolid export is a zip, one file per
   part; STEP "Use latest version" = AP242; Import makes a Part Studio tab + a CAD Imports folder; appearance alpha 0..1.
   Check our dialog AND output files against the takes (bytes, triangles, bbox in the JSON).
-- r40 (vibex9, against 90807546+cell 6): asm40+asm26 20/36, 1004/1123 states (out ~/tmp/psui/r40a; log resp/r40.log);
-  hist25 ticket queued behind it (r40h, R40-DONE). Fixes UNCOMMITTED (backup /root/psui-scratch/wip-a40.patch). Mac run
-  #2 RUNNING since 18:4x (#1 failed to compile: limit_boxes name clash, renamed all_limit_boxes): resp/a40.sh
-  (assembly-ui --lib, local log resp/a40.log, full ~/noshape-host/psui-a40.txt, A40-DONE). If green: commit
-  "psui: …" + land.sh; then report to the lead. Batch 44 not on main at 18:30 (check git ls-tree for export-import-live-1130).
-  (1) undo in a reopened mate: flip / reorient / a committed offset or limit value are Undo steps (PickState carries
-      flip + applied texts; undo_pick takes the window; T1 a_flip_and_a_value_applied_are_undo_steps) - 4 takes.
-  (2) a named connector picked: chip "Mate connector 1 of Part 1 <1>" (labeler), selection owner its name, its row
-      selected + its instance related (mate_dialog_connectors), a row pick keeps the field focus - 5 asm40-mc takes.
-  (3) Limits newly ticked on an edited mate: preview holds the DOF at 0 (clamped) at once - slider-drag-then-limits.
-  OPEN: revolute drags (asm26-hinge-drag-to-min/max, -limits-edit, asm40-revolute-drag-then-limits, pin-revolute-drag):
-  live turns far less than ours (5 deg vs 86 deg for [250,-80] px); a ray-plane model gives ours, not live's. Check
-  what the runner's "face" grab coords are (local vs world) before modelling; maybe live's solver lags a one-move drag.
-  asm26-broken-suppress s41: a dialog field "error" vs live "ok" (not looked at).
-
 ## STATE 11-30 15:06 (older)
 - P0 chain QUEUED 90807546 (14:58), rebased onto core's e7325f5d after 61373759 + ac73feb1 failed on its solver.rs
   conflict (skasm's batch 28 chamfer-leg return vs core's zero-length return: both kept). Carries the Windows fix,
@@ -148,77 +228,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   /root/psui-scratch/b30sc (b30-cov2, b30-step; vibex9 ~/agents/psui-keep/b30/{cov2,step}.noshape; step = Combine to a
   single Part Studio "8bf0237f68d19914af3307ae", 148 parts as live), binary ~/tmp/psui/noshape-r29, 5 rounds, medians
   by tools/perf/ui-audit-medians.py. Compare with docs/parity/speed-live-1130.json; fix ≥100 ms and ≥2×; tell qa.
-
-## STATE 11-30 02:56 (older)
-- NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh (scripts resp/ps2*.sh; grep -v
-  "noshape-kernel@" before filtering).
-- QUEUED 5bfcdd19 (carries d25b5374): hist25 part 2, batch 26, asm26 rows. Not on main at 02:5x.
-  WHEN d25b5374 LANDS (lead 02:4x): replay ~5 old-recorder mate takes (recorded before live's page-read switch) to
-  confirm their REST transforms still match, plus asm26-fastened-infer-face / -hole (should pass with it). skasm dropped
-  its overlapping change for mine.
-- QUEUED 9c4f6b0d (03:00, resp/land271.log; was f4a6a1c85d): batch 27 fixes. Esc cancels a held box
-  (Viewport::cancel_box + Part Studio capture Cancel); a double-clicked face lights its feature+sketch only when the
-  feature has a source sketch (fillet face: nothing); ui_script: a menu row whose live step was timed (liveTiming, no
-  moves: run.py live_jumps -> NOSHAPE_UI_LIVE_JUMP) is reached in one move (3 moves crossed the main menu and closed
-  Select ▸); "mods": "ctrl" now sets control; run.py select_submenu_unread (live's 11-29 recorder reads Select ▸ open as
-  its menu with Select highlighted); live_pointer_from uses liveTiming.at; the 6 sel27 Fillet scenarios carry
-  remembered fillet radius 4 mm. T1s esc_while_a_box_is_held_cancels_it, a_fillet_face_double_clicked_lights_no_row
-  (+ test_compare.py rules). Not yet replayed: rebuild + replay sel27 (resp/s27r.sh; s27 baseline 11/31, 211/394).
-- QUEUED 380b9922 (lead 03:0x decision): Select other lists compare as a set with live's first row first (run.py
-  select_other_as_set; live's order varies at one pixel: other-key-boss vs other-twice-cycles). Left after it (s27):
-  other-keeps-pick first row (ours Edge of Extrude 1 at the edge pixel, live Face of Extrude 1: a depth tie), and
-  other-rclick-overlap set (live 11 rows: +2 Edge of Extrude 2, a 3rd Face of Extrude 2; ours 8). Look after the re-replay.
-- QUEUED 23d18c01 (04:0x, resp/land291.log): batch 29 fixes + carries the P0 675c7963 (one result for all).
-- NOW (lead 05:0x): batch 30 UI speed, ours vs live docs/parity/speed-live-1130.json (on live's 86b1e2f087; copy in
-  /root/psui-scratch/so/speed-live-1130.json). Ours: release build on vibex9, run.py timing mode (NOSHAPE_UI_TIMING=1
-  NOSHAPE_PERF=1, step `timing`: dispatch/frame/cpu/idle; tools/perf/ui-audit.sh shows the use). Actions: hover/select
-  face+edge on cov2 (face (10,-90,10), edge (10,-100,10) mm) and the STEP (face (0.70,-0.40,1.6), edge (31.45,-0.40,1.6));
-  feature-list wheel 1 and 15 notches (STEP: over the Parts list, expanded by default; target part:<name>); Loft
-  'Loft normal direction match tangent' dblclick open + Escape; rollback_to drags (above 'Body draft edges', then back
-  to the end). Bar: >=100 ms and >=2x live -> fix in psui's area; then tell qa what was measured.
-  RUNNING resp/b30a.sh -> resp/b30a.log (B30A-DONE): release noshape + noshape-cli, docs in vibex9
-  ~/agents/psui-keep/b30 (cov2.noshape copied from a parity run's tmp; step.noshape via CLI import_files), dumps
-  cov2's feature names and the import's tabs. Then write scenarios (start_file absolute) in scratch, run via ~/bin/slot.
-  UNCOMMITTED: crates/app/src/ui_script.rs wheel step timed from its last notch (touch -c before the next rb.sh).
-- sel27 re-replay DONE 05:0x on the pre-3320d5e6 binary: 21/31, 318/394 (was 11/31, 211/394). Left: clear-in-dialog,
-  fillet-field-box, fillet-field-select-menu (focus.kind field vs none), ctrl-click-menu (rows[0] Edit Extrude 1… vs Show
-  all), fillet-field-chained-click (items 2 vs 1), fillet-preselect-chain (Edge of Fillet 1), the 4 other-* takes:
-  their diffs are on .dialog.text, which run.py's select_other_as_set doesn't reorder: apply it to the select-other
-  panel's dialog.text too, then replay the 4 on a fresh build.
-- QUEUED 3320d5e6 (04:55, resp/land301.log; carries 23d18c01): Select other reach 8 -> 11 px (live rclick-overlap:
-  edges 10.1 px in, 11.9 px out, Euclidean); an edge in front of the nearest face sits at its depth and its unhit planar
-  face where the ray crosses that face's plane (keeps-pick: a face first); an edge behind still leads (face-menu).
-  Sims: /root/psui-scratch/so/*.py (live camera from the take's state.camera). T1s select_other_by_a_near_edge_lists_a_
-  face_first, select_other_reaches_edges_ten_px_away. NEXT: replay the 4 sel27-other-* takes on a fresh build.
-- RUNNING sel27 re-replay (04:1x): vibex9 build + replay, resp/s27run.sh -> resp/s27run2.log (S27-DONE), out vibex9
-  ~/tmp/psui/s27; baseline 11/31, 211/394. Then Select other keeps-pick / rclick-overlap (see QUEUED 380b9922 note).
-- (in 23d18c01) 675c7963 (lead P0 03:1x): Windows CI nav matrix "a triangle click turns as its arrow key": the view cube timed
-  a click's hold on the wall clock (490 ms); now the executor's clock (view_cube.rs). Carries 9c4f6b0d + 380b9922.
-- Batch 29 replay (03:2x, binary 00:14; vibex9 ~/tmp/psui/s29, scenarios copied from live's uncommitted f1cd3fd9): 6/17,
-  562/700. Fixed (in 23d18c01): Variable table follows the open dialog's draft (var29-variable-table-edit s34;
-  variable_table::with_draft, PartStudioView::variable_rows); the panel's shown row reads as typed (5 cfg29 takes s7).
-  Left: 3 fillet takes need "remembered" radius (cfg29-suppress-breaks-fillet 4 mm, err29-var-fillet-too-big and
-  var29-expr-depth-fillet-edit 2 mm) once f1cd3fd9 is on main; cfg29-asm-change-configuration (our start names the
-  assembly TAB "start config-blocks asm", live clicks "Assembly 1") and cfg29-suppress-sml (timed pick leaves live's
-  dropdown open two reads): both asked in live REQUESTS 03:45. Replay cfg29 again after f1cd3fd9 lands.
-- AFTER live's f1cd3fd9 lands: rescore asm26 (3 hinge drags) and hist25 (7 UI-picked starts).
-- OPEN hist25 branch-edit-merge s41 (✗ under the merge notice): rerun with NOSHAPE_UI_SHOTS.
-
-## STATE 11-30 02:0x (older)
-- NO MAC until 2026-11-30 10:00 UTC: crate tests via NOSHAPE_RB_HOST=vibex9 rb.sh (scripts resp/ps22*.sh; grep -v
-  "noshape-kernel@" before filtering, C++ warnings fill the log).
-- QUEUED 5bfcdd19 (7 commits, carries d25b5374): hist25 part 2, batch 26 (Group menu, preview read as drawn via run.py
-  transforms_as_read by recorder version, Insert opens with Undo off), and asm26 rows: an instance whose part is gone
-  reads "error" in the state (node.error), pattern rows tooltip their name (or "has error"), a limited mate's tooltip lists
-  "Limits" without values; run.py drops live's trailing "Simulation connection" from tooltips (DECISIONS 11-16). T1s
-  a_pattern_rows_tooltip_is_its_name_a_limited_mates_leaves_out_the_values, an_instance_whose_part_is_gone_reads_in_error.
-  Lead told. asm26 expected 18/21; the 3 hinge drags and 7 hist25 takes wait on live's retakes (queued by live after
-  batch 29): rescore asm26/hist25 when they land.
-- RUNNING: batch 27 replay (sel27-*, 31 takes) on vibex9: resp/s27r.sh -> resp/s27r.log (S27-DONE), out ~/tmp/psui/s27,
-  binary ~/agents/psui/target/release/noshape (00:14 build). The first try waited 2 h on the slot queue and timed out.
-  NEXT: fix its diffs (behaviours "Depth batch 27": double-click selects nothing, Select ▸ chains/loops, Select other,
-  box select window/crossing counts, Shift = click, Ctrl-click = context menu, Fillet field entries), T1 each, small lands.
-- OPEN hist25 branch-edit-merge s41 (✗ under the merge notice): rerun with NOSHAPE_UI_SHOTS.
 
 ## EARLIER
 - sketch-tool-insert-image s3: retake asked (REQUESTS "psui 11-27 15:42").
