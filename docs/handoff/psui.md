@@ -76,41 +76,39 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 14:00, start here)
-LANDING (queue ~19 deep, 3-4 jobs/h; the lead reports lands):
-- 4cf33a18 (queued 11:4x): core's 52-57 gaps, et52 focus, Hole refused, Fill Tangency, composite picks, relation Enter.
-- 3626010c (queued 13:5x, = 510c5b1571 + 4cf33a18): dimension click-away (below), plane fallback, fr58 gaps 1/2/4,
-  revolute drag at centre depth, Face-of chips per live fo-1130, run.py focus-kind rule. Mac m66/m68/m69 green
-  (dialogs 42/42, sketch ui_tests 797/798 before the plane fix, preview/plane 109/109, clippy clean).
-- Counter fix (commit after 510c, land.sh RUNNING at 14:00, log resp/land-cnt.log): context.rs
-  renumber_default_names counts own-named (imported/derived) bodies, so a new part after an imported "Hole block"
-  is "Part 2" (live de49 s30). features_b `imported_part_names_are_not_renumbered` extended (+ extrude -> "Part 3").
-  Mac m70: model names/split/import 60/60, model-core lib 140/140. If land-cnt.log shows FAILED, fix and re-land.
-Behaviour now on its way to main:
-- Dimension box click-away (live dim-click-away-1129, all 7 cases): `leave_dim_box` applies the typed value to the
-  sketch (apply_dimension) with the box left open, blurred, formatted; a reopened (not created) box saves the sketch
-  before in `ui.dim_restore`, and `canvas_escape` puts it back; a new box's Esc keeps the value and ends the tool.
-  Tests `a_click_away_applies_a_dimension_box_and_esc_restores_only_a_reopened_one`,
-  `dimension_box_click_away_shows_tab_formats_enter_applies`. Left: an untouched new box doesn't round its text to
-  workspace precision ("30.0148 mm" -> "30.015 mm"): set_value would mark it typed. interaction-feel row added.
-- Plane through a preview (`before_plane_under`): a plane only where the model before the feature has NO face on the
-  ray (ordinary picks: faces beat plane interiors). The first rule (plane nearer than the model) broke hover_matrix
-  `a_fillets_preview_band_picks_the_faces_it_was_built_on` (Front plane in front of the top face above the block).
-Replays: r59 (vibex9): mi54-face-mirror/-preselect, b32/b33, feat19 match; app44 s17 = live-take artefact (live's
-"Fine" pick never took: Auto through ✓ and reopen); de49 s30 = the counter (fixed above). r60: fr58 10/11 (183/184;
-lock-faces s4 = live lag), skdim18-dblclick-click-away + point-line-order match. Lead told 13:55.
-NEXT: after land-cnt queues, run r61 (resp/r61.sh, vibex9: de49-offset-thicken + mi54-face-mirror/-preselect from
-~/tmp/psui/b5254; checks the counter and the stricter plane rule). If b5254 was pruned, recopy from the live-takes
-worktree (tests/ui-parity, batches 52-54) as before.
-WAITING ON LIVE: mf57-preselect3 (live takes the fillet's tangent edge JIF at the take's click, ours the fillet
-face; ~6.8 px by our projection vs our 6.5 px EDGE_OVER_FACE_REACH, app-core viewport.rs). REQUESTS.md "psui 12-01
-13:58 ... an edge's reach across a fillet face" -> live/psui/fillet-edge-reach-1201/. Don't move the reach before
-it (1127 overlap: 7 px lit over own face; 1122 R4: 7 not).
-Ask live (not filed yet): retake skdim18-dblclick-click-away (batch 18 says the box closes with 45 applied; the
-dim-click-away-1129 capture shows it stays open) and app44-appearance's Tessellation pick.
-Open: fb55-bnd heading click, rc56-cp-open-select row click, asm43-explode triad, seeds waiting for takes on main
-(cv50, exp44, gu57 Length, gap 2 Fillet), core items (import24). Interaction-feel: all scored rows = except
-assembly Shift+click (no live data) and the untouched dim box rounding.
+## NEXT (12-01 16:26, start here)
+LANDING (the lead reports lands):
+- 3626010c (= 510c5b1571: dim click-away, plane-through-preview rule, fr58 gaps, revolute drag depth, Face-of chips)
+  and 2d81af7a (part counter: own-named imported/derived parts hold their Part N place, live de49 s30) QUEUED.
+  r61 (vibex8, 15:34): de49-offset-thicken 40/40, mi54-face-mirror + mi54-preselect 44/44 (all match).
+- dea985d54b LOCAL, NOT LANDED (land once the 10-part replay shows no regressions; lead OK 15:4x): ui-parity
+  click rule (DECISIONS 12-01 SKETCH-CLICK-ONE-PIXEL + cde5149a7d): replays click floor(exact) = floor(take's
+  `atExact` (recorded from 12-01 14:58)) else floor(our projection); sketch_point targets in takes from 11-26 14:05
+  keep round(px) at `at` (recorder 11-26.1). run.py live_clicks -> (at, exact, rounded); env NOSHAPE_UI_LIVE_AT,
+  NOSHAPE_UI_LIVE_EXACT, NOSHAPE_UI_SKETCH_POINTS_ROUND; app ui_script.rs `whole` (live_exact, sketch_points_round,
+  live_click). tools/ui-parity/test_compare.py passes. (Old NOSHAPE_UI_CLICKS_ROUND gone from the new code.)
+10-PART REPLAY (the 1159 takes since 11-26 14:05 with projected non-sketch clicks: /root/psui-scratch/resp/affected.txt,
+  also ~/tmp/psui/affected.txt on vibex8/vibex9). Script resp/r63.sh: `NOSHAPE_RB_HOST=<h> tools/tiers/rb.sh bash -c
+  "$(cat /root/psui-scratch/resp/r63.sh)" r63 10 <part>` > resp/r63-<part>.log (ONE part per background run: 2 h cap;
+  ~40 min each; out ~/tmp/psui/r63-<part>/score.log on the host). Even parts on vibex9, odd on vibex8.
+  - part 0 DONE (vibex9 16:20): 75/116, 2746/3258; 40 differ + sketch-hover-face not run (list resp/nm-0.txt).
+  - part 1 RUNNING vibex8 (task bzyjow12w, resp/r63-1.log); part 2 RUNNING vibex9 (task bh5241b05, resp/r63-2.log).
+  - A/B of part 0's non-matching on the OLD rule RUNNING vibex9 (task boceicnyb, ssh `bash ~/tmp/psui/ab.sh
+    ~/tmp/psui/nm-0.txt ~/tmp/psui/ab-0`, log resp/ab-0.log, AB-DONE): old binary ~/tmp/psui/noshape-old (r61's
+    build, on vibex8 + vibex9) with NOSHAPE_UI_CLICKS_ROUND=1 = the old rule. Regression = matched old, not new.
+  - Then parts 3-9 (one per host at a time), each followed by its A/B (nm-<p>.txt from `grep -E ": (step|recorded|
+    no live|error|FAIL)" r63-<p>.log | sed 's/:.*//' | sort -u`, scp to the host). Fix regressions, then land dea985d54b.
+  Part 0 diffs look pre-existing (asm transforms, titleState, focus kinds; fb55-bnd-block-edges s16 fields[0].kind =
+  likely the "fb55 heading click"; app44 s17 = old take, live retake 86336590aa not on main yet).
+mf57 SOLVED (no reach change): live fillet-edge-reach-1201 + follow-up: every hover fits "pointer pixel centre within
+  ~6.7 px of the edge's projected line"; the take clicked floor(1121.22, 499.72) = (1121, 499) = JIF; our runner
+  clicked `at` (1121, 500) = face. dea985d54b fixes it. Ours (drawn-pixel centres, 6.5) misses 2 of 24 live hover
+  points by ~0.3 px (JIB at 6.32 px-centre / 6.77 analytic): an analytic line fit would match all; low priority.
+Live retakes committed 86336590aa (lands with batches 57-61): skdim18-dblclick-click-away (needs Normal to sketch +
+  the line at (22,0); box blurred with 45, one Esc -> 30) and app44-appearance (Fine lands). Replay both once on main.
+Dimension box left: an untouched new box doesn't round its text to workspace precision ("30.0148 mm" -> "30.015 mm").
+Open: fb55-bnd heading click, rc56-cp-open-select row click (both in the 10-part replay: read their diffs there),
+  asm43-explode triad, seeds waiting for takes on main (cv50, exp44, gu57 Length, gap 2 Fillet), core items (import24).
 
 ## STATE 11-30 16:49 (older)
 - CELL 6 committed and queued after 90807546 (hover under a reopened Extrude's preview as live: end cap lights only the
