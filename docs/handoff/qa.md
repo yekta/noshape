@@ -67,12 +67,14 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   vibex8 (~/qa-speed/bin/noshape-compat-cli, qa-compat.lock) and times every document with it vs the release CLI; build fails = no
   verdict. TODO: compat-loop3.sh still downloads the CI artifact (unused now): drop it at the next loop restart.
   NEXT (lead 18:5x): (1) DONE 19:01: qa-suites stopped after ui part 1/5 of 1201-1648-f8d9f243 (parts 2-5 dropped, no orphans)
-  and runs bin/qa-suites-loop2.sh (depth reruns first; ui parts <= 450 scenarios). (2) crash957 rerun (qa-fix957) result -> core.
+  and runs bin/qa-suites-loop2.sh (depth reruns first; ui parts <= 450 scenarios). (2) crash957 DONE (below).
   (3) qa-relbase480 (bin/rel-baseline.sh 0.4.80): baseline switch once v0.4.80 (d715) publishes. (4) cut timers 03:45/04:50.
   DEPTH 61-69: qa-dep6169 (bin/uipdep6169.sh, display 525, suites/uipdep6169-1201) waits for cl69 on main (live 08001a1d), 101 takes;
   replaces the 61-68 unit.
   qa-spdnm (bin/spdnm.sh, tmp/spdnm.log): core's one-check fix 3e0eb13a02 vs 0.4.79 on hat8/AWD/hat15/hat15b once on main.
-  qa-fix957 (18:1x): crash957 on 44feae2a54 (core's Shell fix 8c47933db8): expect Shell 1 Ok, Shell 2 fails in ~0.8 s, 12100.56 mm3.
+  crash957 DONE 19:11 (44feae2a54, sent to core): Shell 1 Warning (shells), Shell 2 Error in 650 ms, 12100.56 mm3; doc 33.06 -> 3.88 s.
+  core 19:2x: ticket Chamfer 3 (ours 1075 ms on the shelled body) only if live is >= 2x and >= 100 ms faster. Asked live
+  (REQUESTS "qa 12-01 19:15 UTC: chamfer3-957", input qa-scratch/live-in/c3-957/pre-chamfer3.x_t); the waiter watches for it.
   qa-dogbone (bin/dogbone2.sh since 18:57, tmp/dogbone.log; own worktree qa-scratch/wt-x9/qa-bisect at 3385161de2 + lock
   qa-bisect-x9.lock: dogbone.sh held qa-bisect.lock through the vibex9 slot wait and blocked crash957/spdnm; remove the worktree
   after DOGBONE-DONE): cf-sheet-metal-overcut-dogbone alone on vibex9 for core's fsdup 7f9c8b4157 (suite
