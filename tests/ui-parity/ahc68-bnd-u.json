@@ -1,0 +1,151 @@
+{
+ "name": "ahc68-bnd-u",
+ "about": "Boundary surface: U profiles the block's top back and bottom front edges, \u2713; re-edit (arrays as opened); click the U profiles heading, click it again; then click the block's right top edge (40, 15, 10) (new entry or the open entry's field?); Escape. Live: on re-edit both U profiles entries are collapsed ('[None] Edge of Extrude 1 \u00d7' twice, box 84 px). The first click on the U profiles heading expands the FIRST entry (Edges, curves and sketches + Boundary condition None); U profiles is active and the entry's Edges, curves and sketches field is not. A second click leaves the same entry open and makes its Edges, curves and sketches field active. A pick then goes into that field (the entry reads '[None] 2 selections': Edge of Extrude 1 + Edge of Sketch 3, the edge under the cursor); no new entry is added.",
+ "area": "part-studio",
+ "source": "live request array-heading-click-1201 (psui 12-01)",
+ "start": "curves",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Boundary surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "bnd"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Boundary surface 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "U profiles"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "head1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "U profiles"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "head2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "pick"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
