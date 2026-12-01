@@ -3956,20 +3956,20 @@ impl AssemblyView {
                 }
                 .map(|(a, b)| (a + b) * 0.5)
                 .unwrap_or(DVec3::ZERO);
-                let grab = hit.unwrap_or_else(|| origin + dir * (center - origin).dot(dir));
+                // A part left only turning about a Revolute is held at the pointer's ray where it crosses the screen-parallel
+                // plane through the part's centre, and turns to bring that point nearest the pointer on screen (live
+                // hinge-drag-anchor-1130: 18 drags within 1.4°; rev-drag-1127's pin within 0.3°).
+                let revolute_only = nested.is_none()
+                    && self.result.solved.instance_dof.get(&top) == Some(&1)
+                    && self.assembly(cx).is_some_and(|a| a.mates.iter().any(|m| m.mate_type == MateType::Revolute && (m.a.instance == top || m.b.instance == top)));
+                let at_centre = origin + dir * (center - origin).dot(dir);
+                let grab = if revolute_only { at_centre } else { hit.unwrap_or(at_centre) };
                 let pose = match &nested {
                     Some(k) => self.result.solved.nested_world(k).unwrap_or_default(),
                     None => self.result.solved.placement(top).map(|p| placement_to_frame(&p)).unwrap_or_default(),
                 };
                 let local = pose.inverse().transform_point(grab);
-                // A part left only turning about a Revolute follows the pointer in the plane square to that axis (live
-                // rev-drag-1127), not in the view plane.
-                let revolute_axis = (nested.is_none() && self.result.solved.instance_dof.get(&top) == Some(&1))
-                    .then(|| self.assembly(cx))
-                    .flatten()
-                    .and_then(|a| a.mates.iter().filter(|m| m.mate_type == MateType::Revolute && (m.a.instance == top || m.b.instance == top)).find_map(|m| self.result.solved.mate_frames.get(&m.id)))
-                    .map(|(f, _)| f.z());
-                let normal = revolute_axis.unwrap_or_else(|| self.viewport.read(cx).camera.forward());
+                let normal = self.viewport.read(cx).camera.forward();
                 self.drag = Some(DragState {
                     top,
                     press: *position,

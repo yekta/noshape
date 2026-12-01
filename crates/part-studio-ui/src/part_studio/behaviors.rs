@@ -797,6 +797,9 @@ pub struct UiState {
     /// The dimension box was typed away from its committed text (its Esc empties it rather than closing it; the input
     /// puts the committed text back before the box sees the Esc).
     pub dim_box_typed: bool,
+    /// A reopened dimension's sketch before a click away applied its typed value: its Esc puts it back (live
+    /// dim-click-away-1129).
+    pub dim_restore: Option<(noshape_sketch::ConstraintId, std::sync::Arc<noshape_model::sketch_feature::SketchData>)>,
     /// The translate triad's hovered handle and running drag (triad.rs).
     pub triad_hover: Option<usize>,
     /// Routing curve Multiple: the point under the pointer (its ring dark blue).
@@ -1175,6 +1178,7 @@ impl UiState {
             dim_box_offset: Point::default(),
             dim_invalid: false,
             dim_box_typed: false,
+            dim_restore: None,
             triad_hover: None,
             routing_point_hover: None,
             triad_box: None,
@@ -4936,9 +4940,16 @@ impl PartStudioView {
         let mut legacy: Vec<&String> = saved.keys().filter(|g| g.strip_prefix("length:").is_some_and(|u| !matches!(u, "metric" | "imperial") && legacy_imperial(u) == (length_group(units) == "length:imperial")) && **g != own_unit).collect();
         legacy.sort();
         let groups: Vec<String> = std::iter::once(String::new()).chain(legacy.into_iter().cloned()).chain([own_unit, length_group(units), format!("angle:{:?}", units.angle)]).collect();
+        let ty = noshape_model::features::get(&f.type_id);
+        let is_text = |id: &str| ty.is_some_and(|t| t.params.iter().any(|s| s.id == id && matches!(s.kind, noshape_model::params::ParamKind::Text { .. })));
         for values in groups.iter().filter_map(|g| saved.get(g)) {
             for (id, v) in values.iter().filter(|(_, v)| !uses_variables(v)) {
-                f.params.set(id, v.clone());
+                // A text kept as a plain value (the ui-parity runner's seed of live's "frame-library:8020/1001") is that text.
+                let v = match v {
+                    ParamValue::Enum(t) if is_text(id) => ParamValue::Text(t.clone()),
+                    v => v.clone(),
+                };
+                f.params.set(id, v);
             }
         }
     }

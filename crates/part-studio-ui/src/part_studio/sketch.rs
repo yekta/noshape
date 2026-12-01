@@ -553,18 +553,24 @@ impl PartStudioView {
         [&ui.otf_input, &ui.offset_input].into_iter().flatten().map(|b| b.0.read(cx)).find(|s| s.focus_handle(cx).is_focused(window))
     }
 
-    /// A click off the option/value fields leaves them; an open dimension box stays, unfocused, its text formatted but
-    /// not applied (live sketch-edit-feel-1122: only Enter applies it). A label's box reopened by a double-click takes its
-    /// typed text, and a canvas click goes on to select (live skdim18-dblclick-click-away: 45, then the Front plane).
+    /// A click off the option/value fields leaves them. An open dimension box stays, unfocused, its text formatted, and
+    /// the sketch takes its typed value; a reopened dimension's Esc then puts the old one back, a new one's keeps it
+    /// (live dim-click-away-1129, all 7 cases). The click goes on to select.
     fn leave_dim_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.focus.is_focused(window) {
             window.focus(&self.focus, cx);
         }
         let Some((cid, st)) = self.dim_input.as_ref().map(|(c, st, _)| (*c, st.clone())) else { return };
-        let reopened = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Select && s.dim_edit.as_ref().is_some_and(|d| d.constraint == cid && !d.created));
-        if reopened && self.ui.dim_box_typed && !self.ui.dim_invalid {
-            let text = st.read(cx).value().to_string();
-            self.commit_dimension(cid, &text, window, cx);
+        if self.ui.dim_box_typed && !self.ui.dim_invalid {
+            let reopened = self.sketch.as_ref().is_some_and(|s| s.dim_edit.as_ref().is_some_and(|d| d.constraint == cid && !d.created));
+            let before = self.sketch_data(cx);
+            let (units, vars, text) = (self.doc.read(cx).session.doc.settings.units, self.sketch_variables(cx), st.read(cx).value().to_string());
+            if matches!(self.with_sketch(cx, |ed, data| ed.apply_dimension(data, cid, &text, &units, &vars)), Some(Ok(()))) {
+                if reopened && self.ui.dim_restore.as_ref().is_none_or(|(c, _)| *c != cid) {
+                    self.ui.dim_restore = before.map(|b| (cid, b));
+                }
+                self.regen_sync(window, cx);
+            }
         }
         if self.dim_input.is_some() {
             self.format_dim_box(cid, &st, window, cx);
@@ -2374,8 +2380,13 @@ impl PartStudioView {
 
     /// Esc on the graphics. A new dimension's box left open and blurred by a click away (live sketch-edit-feel-1122)
     /// takes no keys: the Esc ends the Dimension tool and the box goes with it (live skdim18-point-line-order s37).
-    pub(super) fn canvas_escape(&mut self, window: &Window, cx: &mut Context<Self>) {
+    pub(super) fn canvas_escape(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let blurred = self.dim_input.as_ref().is_some_and(|(_, st, _)| !st.read(cx).focus_handle(cx).is_focused(window));
+        // A reopened dimension's value applied by a click away goes back (live dim-click-away-1129).
+        if let Some((_, before)) = self.ui.dim_restore.take().filter(|(c, _)| blurred && self.dim_input.as_ref().is_some_and(|(b, _, _)| b == c)) {
+            self.with_sketch(cx, |_, data| *data = (*before).clone());
+            self.regen_sync(window, cx);
+        }
         let new_box = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension && s.dim_edit.as_ref().is_some_and(|d| d.created));
         self.sketch_cancel_leaving(blurred && new_box, cx);
     }
@@ -2571,6 +2582,7 @@ impl PartStudioView {
                     dialog.update(cx, |d, cx| d.close_external_create_variable(DIM_BOX_FIELD, cx));
                 }
                 self.dim_input = Some((cid, state, sub));
+                self.ui.dim_restore = None;
                 self.ui.dim_box_offset = Point::default();
                 self.ui.dim_invalid = false;
                 self.ui.dim_box_typed = false;
@@ -2580,6 +2592,7 @@ impl PartStudioView {
             }
             None => {
                 self.dim_input = None;
+                self.ui.dim_restore = None;
                 if let Some(ui) = self.ui_mut() {
                     ui.dim_completion = None;
                 }
@@ -2663,6 +2676,7 @@ impl PartStudioView {
     }
 
     fn commit_dimension(&mut self, cid: noshape_sketch::ConstraintId, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.ui.dim_restore = None;
         let units = self.doc.read(cx).session.doc.settings.units;
         // Enter on the untouched box keeps the exact value (the box shows it
         // rounded to 6 / 7 decimals).

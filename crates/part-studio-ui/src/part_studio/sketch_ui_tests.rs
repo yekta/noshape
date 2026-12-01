@@ -3116,29 +3116,35 @@ fn a_division_by_zero_or_an_angle_on_a_length_is_refused_in_the_box(cx: &mut Tes
     }
 }
 
-/// Live skdim18-dblclick-click-away: a length's label reopened (double-click, the Select tool), 45 typed, then a click
-/// on empty space commits 45 (the line 45 long), the box closed. A new box under the Dimension tool doesn't take a
-/// click away (live sketch-edit-feel-1122: only Enter applies it).
+/// Live dim-click-away-1129: a click away from a dimension box leaves it open, blurred, and the sketch takes the typed
+/// value. The Dimension tool's new box keeps it through the Esc that ends the tool (case 6); a label's box reopened
+/// by a double-click (the Select tool) gets its old value back on Esc (cases 1-5).
 #[gpui::test]
-fn a_reopened_dimension_takes_its_typed_value_on_a_click_away(cx: &mut TestAppContext) {
+fn a_click_away_applies_a_dimension_box_and_esc_restores_only_a_reopened_one(cx: &mut TestAppContext) {
     let (window, view) = line_then_dimension_tool(cx, "dim-click-away");
     click(cx, window, &view, (570., 380.));
     click(cx, window, &view, (570., 330.));
-    let measured = dimensions(cx, &view);
     keys(cx, window, &["4", "1"]);
     click(cx, window, &view, (300., 200.));
-    assert!(cx.update(|cx| view.read(cx).dim_input.is_some()) && near(&dimensions(cx, &view), &measured), "a new box: nothing applied: {:?}", dimensions(cx, &view));
-    keys(cx, window, &["escape", "escape", "escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_some()) && near(&dimensions(cx, &view), &[0.041]), "a new box: open, 41 applied: {:?}", dimensions(cx, &view));
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
     let tool = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.tool));
-    assert_eq!(tool, Some(Tool::Select));
+    assert_eq!((tool, cx.update(|cx| view.read(cx).dim_input.is_none())), (Some(Tool::Select), true), "one Esc ends the tool and the box");
+    assert!(near(&dimensions(cx, &view), &[0.041]), "41 kept: {:?}", dimensions(cx, &view));
     let cid = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find(|c| c.value().is_some()).unwrap().id);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_dim_edit(cid, w, cx))).unwrap();
     draw(cx, window);
     keys(cx, window, &["4", "5"]);
     click(cx, window, &view, (300., 200.));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_some()) && near(&dimensions(cx, &view), &[0.045]), "reopened: open, 45 shown: {:?}", dimensions(cx, &view));
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "the box closed");
-    assert!(near(&dimensions(cx, &view), &[0.045]), "45 taken: {:?}", dimensions(cx, &view));
+    assert!(near(&dimensions(cx, &view), &[0.041]), "41 back: {:?}", dimensions(cx, &view));
 }
 
 /// Live skdim18-angle-text-drag-quadrant / -diameter-text-drag-around: a dimension's text dragged (an angle's behind
@@ -3354,10 +3360,11 @@ fn a_refused_new_dimension_selects_its_text_and_two_escapes_leave_the_tool(cx: &
     assert_eq!(dimensions(cx, &view).len(), 1, "the new dimension stays");
 }
 
-/// Live sketch-edit-feel-1122 S1: the dimension box applies only on Enter. A click on empty canvas keeps it open,
-/// unfocused, its text formatted ("41" → "41 mm"); Tab formats it too and keeps it focused; neither applies it.
+/// Live sketch-edit-feel-1122 S1: a click on empty canvas keeps the dimension box open, unfocused, its text formatted
+/// ("41" → "41 mm"), the sketch following it (live dim-click-away-1129); Tab formats it, keeps it focused and applies
+/// nothing; Enter applies it.
 #[gpui::test]
-fn dimension_box_applies_only_on_enter(cx: &mut TestAppContext) {
+fn dimension_box_click_away_shows_tab_formats_enter_applies(cx: &mut TestAppContext) {
     let (window, view) = line_then_dimension_tool(cx, "dim-enter-only");
     click(cx, window, &view, (570., 380.));
     click(cx, window, &view, (570., 330.));
@@ -3372,12 +3379,13 @@ fn dimension_box_applies_only_on_enter(cx: &mut TestAppContext) {
     keys(cx, window, &["4", "1"]);
     click(cx, window, &view, (200., 150.));
     assert_eq!(state(cx), Some(("41 mm".into(), false)), "a click outside: open, unfocused, formatted");
-    assert!(near(&dimensions(cx, &view), &measured), "nothing applied: {:?}", dimensions(cx, &view));
+    assert!(near(&dimensions(cx, &view), &[0.041]), "the sketch follows (live dim-click-away-1129): {:?}", dimensions(cx, &view));
+    assert!(!near(&measured, &[0.041]));
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| if let Some((_, st, _)) = &v.dim_input { st.update(cx, |s, cx| s.focus(w, cx)) })).unwrap();
     draw(cx, window);
     keys(cx, window, &["secondary-a", "4", "2", "tab"]);
     assert_eq!(state(cx), Some(("42 mm".into(), true)), "Tab: formatted, still focused");
-    assert!(near(&dimensions(cx, &view), &measured), "nothing applied: {:?}", dimensions(cx, &view));
+    assert!(near(&dimensions(cx, &view), &[0.041]), "Tab applies nothing: {:?}", dimensions(cx, &view));
     keys(cx, window, &["enter"]);
     assert!(near(&dimensions(cx, &view), &[0.042]), "Enter applies it: {:?}", dimensions(cx, &view));
 }

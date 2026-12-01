@@ -2279,6 +2279,35 @@ impl PartStudioView {
         Some(scene_builder::PickTarget { reference: r.clone(), kind: PickKind::Vertex, anchor: Some(p) })
     }
 
+    /// A shown plane under the pointer on the open feature's own preview where the model before it has no face (live
+    /// mi54-face-mirror s22: Right plane clicked through a Mirror's preview face unpicks it; a Fillet's band over its
+    /// part takes the part's faces, not Front plane in front of them).
+    fn before_plane_under(&self, position: glam::DVec2, cx: &App) -> Option<scene_builder::PickTarget> {
+        if self.edit.is_none() || !self.opts.show_planes {
+            return None;
+        }
+        let (o, d) = self.viewport.read(cx).ray(position);
+        let mut model = false;
+        if let Some(before) = self.ui.preview_before.as_ref() {
+            face_hits(before, None, o, d, |_, _| model = true);
+        }
+        if model {
+            return None;
+        }
+        let (_, plane) = self.display.planes.iter().filter(|p| !p.hidden).filter_map(|p| {
+            let f = &p.frame;
+            let along = d.dot(f.normal);
+            if along.abs() < 1e-12 {
+                return None;
+            }
+            let t = (f.origin - o).dot(f.normal) / along;
+            let at = o + d * t - f.origin;
+            let inside = (at.dot(f.x) - p.center.x).abs() <= p.half_width && (at.dot(f.y) - p.center.y).abs() <= p.half_height;
+            (t > 0.0 && inside).then_some((t, p))
+        }).min_by(|a, b| a.0.total_cmp(&b.0))?;
+        Some(scene_builder::PickTarget { reference: plane.reference.clone(), kind: PickKind::Plane, anchor: Some(plane.frame.origin) })
+    }
+
     /// Where the pointer is on the open feature's own preview: the face the model before it has there, nearest first
     /// (live 10-27 PREVIEW-SELF-PICK: a Fillet's band hovers and picks the original top or front face), unless the
     /// dialog holds it already (live walk6-2: nothing new lights on the picked face inside an Extrude's preview).
@@ -2926,7 +2955,7 @@ impl PartStudioView {
                 let own = self.edit.as_ref().map(|e| e.dialog.read(cx).feature.id);
                 let target = match target {
                     Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) => Some(t),
-                    t => self.held_face_under(*position, cx).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
+                    t => self.held_face_under(*position, cx).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
                 };
                 let (now, os_double) = self.viewport.update(cx, |vp, _| (vp.now(), vp.take_click_count() >= 2));
                 let dbl = target.as_ref().is_some_and(|t| self.edit.is_none() && self.is_double_click(&t.reference, now, os_double));
@@ -3417,8 +3446,8 @@ impl PartStudioView {
                 vertex_sets.iter().filter(|(_, v)| v.len() >= 2 && v.iter().all(|r| picked.contains(r))).map(|(id, _)| *id).collect()
             };
             d.sketch_vertices = Arc::new(move |id| vertex_sets.get(&id).cloned().unwrap_or_default());
-            // A reopened feature holding all of a sketch's regions shows them as "Faces of Sketch N", as picked from its
-            // row; in a new one only the rows' sketches do (regions clicked one by one keep a chip each: qa cell 60w).
+            // A reopened feature shows the sketches picked from their rows as "Faces of Sketch N"; regions clicked one by
+            // one keep a chip each, all of them too (live fo77r). Features not recording them group a whole sketch.
             d.whole_sketches = if is_new {
                 if !row_sketches.is_empty() {
                     keep_grouped_sketches(d, &row_sketches);
@@ -3433,8 +3462,9 @@ impl PartStudioView {
                         *picked_regions.entry(*sketch).or_default() += 1;
                     }
                 }
-                let kept = if d.ty.params.iter().any(|s| s.id == grouped) { d.feature.params.text(grouped).split_whitespace().filter_map(|t| t.parse().ok()).map(FeatureId).collect() } else { Vec::new() };
-                picked_regions.into_iter().filter(|(id, n)| (*n >= 2 || kept.contains(id)) && row_regions_open.get(id).map(Vec::len) == Some(*n)).map(|(id, _)| id).collect()
+                let records = d.ty.params.iter().any(|s| s.id == grouped);
+                let kept: Vec<FeatureId> = if records { d.feature.params.text(grouped).split_whitespace().filter_map(|t| t.parse().ok()).map(FeatureId).collect() } else { Vec::new() };
+                picked_regions.into_iter().filter(|(id, n)| (if records { kept.contains(id) } else { *n >= 2 }) && row_regions_open.get(id).map(Vec::len) == Some(*n)).map(|(id, _)| id).collect()
             };
             d.width = crate::part_studio_hooks::feature_dialog_width(&d.feature.type_id).map(|w| px(w as f32));
             d.variables = vars;

@@ -33,6 +33,8 @@ const UP_TO_FACE_FILTER: QueryFilter = QueryFilter(QueryFilter::ANY_FACE.0 | Que
 
 pub fn revolve() -> FeatureType {
     let mut p = creation_and_operation(true);
+    // Reopened, a row-picked sketch reads "Faces of Sketch N"; regions clicked one by one keep a chip each (live fo77).
+    p.push(hidden(ParamSpec::text(GROUPED_SKETCHES_PARAM, "Sketches picked whole", "")));
     p.push(
         ParamSpec::query("entities", "Faces and sketch regions to revolve", QueryFilter::SKETCH_REGION | QueryFilter::PLANAR_FACE)
             .hints(Hints::INITIAL_FOCUS)
@@ -292,6 +294,7 @@ pub fn thicken() -> FeatureType {
     ];
     p.extend(thickness_pair("oppositeDirection"));
     p.push(ParamSpec::bool("keepTools", "Keep tools", false));
+    p.push(hidden(ParamSpec::text(GROUPED_SKETCHES_PARAM, "Sketches picked whole", "")));
     p.extend(solid_merge_scope(always, QueryFilter::SOLID_BODY));
     FeatureType::new("thicken", "Thicken", Category::Solid, p).describe("Add depth to a surface or face to create a solid")
 }

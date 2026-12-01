@@ -1901,10 +1901,11 @@ fn a_typed_limit_turns_the_edited_mates_preview_into_range(cx: &mut TestAppConte
     assert!(view.read_with(cx, |v, _| v.mate.is_some()), "still editing (no Solve, no ✓)");
 }
 
-/// Live rev-drag-1127 (ASM-DRAG-REVOLUTE-ANGLE): a part left only turning about a Revolute follows the pointer in the
-/// plane square to the mate's axis through the grab point, not in the view plane; a free part keeps the view plane.
+/// Live hinge-drag-anchor-1130 and rev-drag-1127 (ASM-DRAG-REVOLUTE-ANGLE): a part left only turning about a Revolute
+/// is held where the pointer's ray crosses the screen-parallel plane through the part's centre, pressed off its centre
+/// too, and follows the pointer in the view plane; a free part keeps the view plane.
 #[gpui::test]
-fn a_part_on_a_revolute_is_dragged_in_the_plane_square_to_its_axis(cx: &mut TestAppContext) {
+fn a_part_on_a_revolute_is_held_at_its_centres_depth_in_the_view_plane(cx: &mut TestAppContext) {
     use crate::viewport::ViewportEvent;
     use gpui_kit::Modifiers;
     let (window, view) = pattern_assembly(cx, "rev-drag");
@@ -1912,23 +1913,27 @@ fn a_part_on_a_revolute_is_dragged_in_the_plane_square_to_its_axis(cx: &mut Test
         cx.executor().advance_clock(std::time::Duration::from_millis(100));
         cx.run_until_parked();
     };
+    // Pressed a quarter of the way across the part's box from its centre: the drag plane's normal and how far the grab
+    // point is from the centre's depth.
     let press = |part: &'static str, cx: &mut TestAppContext| {
         cx.update_window(window, |_, w, cx| {
             view.update(cx, |v, cx| {
                 let (lo, hi) = v.result.instance_bounds(instance(v, part, cx)).unwrap();
-                let at = v.viewport.read(cx).project((lo + hi) * 0.5).unwrap();
+                let centre = (lo + hi) * 0.5;
+                let at = v.viewport.read(cx).project(centre + (hi - lo) * glam::DVec3::new(0.25, 0.0, 0.25)).unwrap();
                 let vp = v.viewport.clone();
                 v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
-                let n = v.drag.as_ref().expect("a drag").plane_normal;
+                let d = v.drag.as_ref().expect("a drag");
+                let (n, depth) = (d.plane_normal, (d.plane_point - centre).dot(d.plane_normal));
                 v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
-                n
+                (n, depth)
             })
         })
         .unwrap()
     };
     draw(cx, window);
     let forward = cx.update(|cx| view.read(cx).viewport.read(cx).camera.forward());
-    assert!(press("Part 2 <1>", cx).cross(forward).length() < 1e-9, "a free part: the view plane");
+    assert!(press("Part 2 <1>", cx).0.cross(forward).length() < 1e-9, "a free part: the view plane");
     settle(cx);
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
@@ -1954,8 +1959,8 @@ fn a_part_on_a_revolute_is_dragged_in_the_plane_square_to_its_axis(cx: &mut Test
         v.result.connector_world(&m.b, &v.units(cx)).unwrap().z()
     });
     assert!(axis.cross(forward).length() > 0.5, "the view isn't along the axis");
-    let n = press("Part 2 <1>", cx);
-    assert!(n.cross(axis).length() < 1e-6, "the plane square to the Revolute's axis: {n:?}, axis {axis:?}");
+    let (n, depth) = press("Part 2 <1>", cx);
+    assert!(n.cross(forward).length() < 1e-9 && depth.abs() < 1e-9, "the view plane through the centre's depth: {n:?}, {depth}");
 }
 
 /// Live mate-keys-1118: Q in an edited Revolute turns the free part a quarter turn about the mate's axis, +90° about the

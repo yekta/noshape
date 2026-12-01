@@ -2120,6 +2120,35 @@ fn a_mirror_across_a_side_face_adds_into_its_seed(cx: &mut TestAppContext) {
 
 /// Live mi54-preselect s5: Part 1 and the defaults from Origin to Right selected, Mirror's Entities to mirror takes
 /// Part 1 alone (no Origin) and its Mirror plane stays empty.
+/// Live mi54-face-mirror s22: a click on Right plane through the open Mirror's own preview takes the plane (it unpicks
+/// it in the Mirror plane field); where the model before the feature is in front of the plane, the plane isn't taken.
+#[gpui::test]
+fn a_click_through_the_preview_takes_the_plane_behind_unless_the_model_is_in_front(cx: &mut TestAppContext) {
+    use noshape_model::reference::DatumPlane;
+    let (window, view) = block(cx, "dlg-plane-through-preview");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("mirror", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    draw(cx, window);
+    let at = cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Isometric);
+        vp.camera.fit_sphere(glam::DVec3::new(0.02, 0.015, 0.005), 0.05, size.x / size.y);
+        vp.request_frame(cx);
+        vp.project(glam::DVec3::new(0.0, 0.005, 0.003))
+    }))).expect("on screen");
+    let under = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).before_plane_under(at, cx).map(|t| t.reference));
+    view.update(cx, |v, _| {
+        let mut shown = (*v.display).clone();
+        shown.planes.iter_mut().filter(|p| p.reference == Reference::Plane(DatumPlane::Front)).for_each(|p| p.hidden = true);
+        v.display = std::sync::Arc::new(shown);
+        v.ui.preview_before = None;
+    });
+    let open = under(cx);
+    view.update(cx, |v, _| v.ui.preview_before = Some(v.display.clone()));
+    let behind_the_block = under(cx);
+    assert_eq!((open, behind_the_block), (Some(Reference::Plane(DatumPlane::Right)), None));
+}
+
 #[gpui::test]
 fn a_part_mirror_leaves_a_preselected_origin_out(cx: &mut TestAppContext) {
     use noshape_model::reference::DatumPlane;
@@ -2249,6 +2278,37 @@ fn a_reopened_extrude_reads_a_row_picked_sketch_as_its_faces(cx: &mut TestAppCon
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
     assert_eq!(reopened(cx, "Extrude 2"), vec!["Faces of Sketch B".to_string()], "the sketch picked from its row");
+}
+
+/// Live fo77r (face-of-chips-1130): every region of a sketch clicked one by one stays a "Face of Sketch N" chip each, made
+/// and reopened, never merged into "Faces of"; a Thicken (as Extrude and Revolve) reopened reads its row-picked sketch as
+/// "Faces of Sketch N", one region or many.
+#[gpui::test]
+fn reopened_region_clicks_stay_a_chip_each_and_a_thickens_row_pick_reads_its_faces(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[10, 0], [30, 20]] }] },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "corner_rectangle": [[50, 0], [60, 10]] }, { "corner_rectangle": [[70, 0], [80, 10]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 2 region 0", "Sketch 2 region 1"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-reopen-region-clicks", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 2);
+    let reopened = |cx: &mut TestAppContext, name: &str| {
+        let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == name).expect(name).id);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+        let labels = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).chip_labels("entities")).unwrap_or_default());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+        labels
+    };
+    assert_eq!(reopened(cx, "Extrude 1"), vec!["Face of Sketch 2".to_string(), "Face of Sketch 2".to_string()], "both regions clicked");
+    let sketch = cx.update(|cx| view.read(cx).display.sketches.iter().find(|s| s.name == "Sketch 1").expect("Sketch 1").feature);
+    view.update(cx, |v, _| v.selected_features = vec![sketch]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("thicken", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    assert_eq!(reopened(cx, "Thicken 1"), vec!["Faces of Sketch 1".to_string()], "the one-region sketch picked from its row");
 }
 
 /// Live batch 33 region picks in Extrude, from the top as live's takes: (b33-reg-rect-in-rect-unpick-inner) a nested

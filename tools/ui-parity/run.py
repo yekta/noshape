@@ -2348,7 +2348,7 @@ def compare(live, ours, whole_document=True):
         texts_late(a, b, late_texts.get(name))
         if isinstance(a, dict) and isinstance(b, dict) and a.get("undo") != b.get("undo") and late_undo.get(name) == b.get("undo"):
             a["undo"] = b["undo"]
-        if isinstance(a, dict) and isinstance(b, dict) and name in select_kept and b.get("focus") == {"kind": "none"}:
+        if isinstance(a, dict) and isinstance(b, dict) and name in select_kept and (b.get("focus") or {}).get("kind") == "none":
             a["focus"] = b["focus"]
         if isinstance(a, dict) and isinstance(b, dict) and b.get("message") is None and name in import_toast_again:
             a["message"] = None
