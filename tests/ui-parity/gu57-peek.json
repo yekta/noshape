@@ -1,0 +1,45 @@
+{
+ "name": "gu57-peek",
+ "about": "Gusset opened again after gu57-rect-aligned-ok: the type and position it opens with (remembered?); Escape. Live: Gusset opened again after gu57-rect-aligned-ok opens with Rectangle and Aligned (Chamfer off, Alignment entity empty, Edges red): the account remembers Gusset type and Gusset position, even from a \u2713 that ended in error. (Restored afterwards to Triangle / Centered by a \u2713.)",
+ "area": "part-studio",
+ "source": "live batch 57 (lead 12-01: Modify fillet and Gusset)",
+ "start": "frame-l",
+ "remembered": {
+  "gusset": {
+   "": {
+    "gussetType": "RECTANGLE",
+    "gussetPosition": "ALIGNED"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Gusset"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

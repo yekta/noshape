@@ -1,0 +1,94 @@
+{
+ "name": "gu57-rect-aligned-ok",
+ "about": "Gusset on the edge, Rectangle, Aligned, \u2713 (volumes). Live: Gusset type Rectangle adds a Chamfer box (off) and puts a flip icon after Length; Gusset position Aligned adds Alignment entity (empty, drawn red, the title red) and its flip icon above Offset distance (0 mm, its own flip icon); \u2713: Gusset 1 ERROR (gussetType RECTANGLE, gussetPosition ALIGNED), no new part, Part 1 and Part 2 unchanged.",
+ "area": "part-studio",
+ "source": "live batch 57 (lead 12-01: Modify fillet and Gusset)",
+ "start": "frame-l",
+ "remembered": {
+  "gusset": {
+   "": {
+    "gussetType": "TRIANGLE",
+    "gussetPosition": "CENTERED"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Gusset"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     12.7,
+     -12.7,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Triangle",
+    "pick": "Rectangle"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Centered",
+    "pick": "Aligned"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ra-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "rect-aligned"
+  }
+ ]
+}

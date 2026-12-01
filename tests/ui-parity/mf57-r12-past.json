@@ -1,0 +1,88 @@
+{
+ "name": "mf57-r12-past",
+ "about": "Modify fillet: the fillet face, Fillet radius 12 (past the block's 10 mm height), \u2713: error or volume. Live: Fillet radius 12 (past the block's 10 mm height), \u2713: OK, 10768.3566 mm\u00b3, 6 faces (one cylinder, five planes).",
+ "area": "part-studio",
+ "source": "live batch 57 (lead 12-01: Modify fillet and Gusset)",
+ "start": "block-fillet",
+ "remembered": {
+  "modifyFillet": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Modify fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0.586,
+     9.414
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Fillet radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "12"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "r12-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "r12"
+  }
+ ]
+}

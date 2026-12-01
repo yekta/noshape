@@ -1,0 +1,74 @@
+{
+ "name": "mf57-top-face",
+ "about": "Modify fillet: the top face (not a fillet) clicked: accepted or filtered; then the fillet face; Escape. Live: a click on the block's top face leaves Fillet faces to modify empty (the title stays red); a click on the fillet face then fills 'Face of Fillet 1' and the title turns black.",
+ "area": "part-studio",
+ "source": "live batch 57 (lead 12-01: Modify fillet and Gusset)",
+ "start": "block-fillet",
+ "remembered": {
+  "modifyFillet": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Modify fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0.586,
+     9.414
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "top-then-fillet"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

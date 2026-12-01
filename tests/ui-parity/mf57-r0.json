@@ -1,0 +1,78 @@
+{
+ "name": "mf57-r0",
+ "about": "Modify fillet: the fillet face, Fillet radius 0: the field's error; Escape. Live: Fillet radius 0: the field turns red and the Modify fillet 1 row is in error.",
+ "area": "part-studio",
+ "source": "live batch 57 (lead 12-01: Modify fillet and Gusset)",
+ "start": "block-fillet",
+ "remembered": {
+  "modifyFillet": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Modify fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0.586,
+     9.414
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Fillet radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "0"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "r0-open"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

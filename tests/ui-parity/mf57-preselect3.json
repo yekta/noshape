@@ -1,0 +1,109 @@
+{
+ "name": "mf57-preselect3",
+ "about": "Select the fillet face, then Modify fillet: the face filled?; Fillet radius 3, \u2713. Live: zoomed in, the click meant for the fillet face selected an edge (JIF; two earlier tries at x 20 and x 12 also selected edges); Modify fillet then opened with Fillet faces to modify empty (the edge not taken), the title red; Fillet radius 3, \u2713: Modify fillet 1 ERROR, Part 1 11965.6637 mm\u00b3. A preselected fillet face was not captured.",
+ "area": "part-studio",
+ "source": "live batch 57 (lead 12-01: Modify fillet and Gusset)",
+ "start": "block-fillet",
+ "remembered": {
+  "modifyFillet": {}
+ },
+ "steps": [
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     12,
+     0.586,
+     9.414
+    ]
+   },
+   "dy": -120,
+   "times": 6
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     12,
+     0.586,
+     9.414
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Modify fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "pre-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Fillet radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "3"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "pre-r3"
+  }
+ ]
+}

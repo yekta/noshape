@@ -1,0 +1,960 @@
+{
+ "source": "live batch 57 (lead 12-01: Modify fillet and Gusset)",
+ "start": "mf takes: block-fillet (tests/ui-parity/starts.json): the 40 x 30 x 10 mm block with its front top edge (y 0, z 10) filleted R2 (11965.6637 mm³); gu takes: frame-l: an L of two lines on Top (100 mm along +x, 60 mm along -y) and Frame 1 (8020 10 Series 1001, 25.4 mm square), Part 1 32936.1503 and Part 2 19761.7092 mm³; the Gusset edge is the inner corner edge through (12.7, -12.7, 5)",
+ "note": "areas (mm²), volumes (mm³), faces, edges from FS reads (bodies with a name; a Closed composite's parts read with an empty name); feature status from /features; dialogError lists the fields live drew red (an empty list: only the title)",
+ "takes": {
+  "gu57-probe": {
+   "about": "Gusset: the dialog; the frame's inner corner edge; the type and position lists; Escape. Live: Gusset opens with Edges (empty, the title red), Gusset type Triangle, Length 20 mm, Thickness 10 mm, Gusset position Centered, Offset distance 0 mm and the flip icon; the frame's inner corner edge fills Edges with 'Edge of Frame 1' and the title turns black.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "mf57-r5-ok": {
+   "about": "Modify fillet: the R2 fillet face, Fillet radius 5, ✓ (volume); re-edit: the dialog; Escape. Live: Modify fillet shows Fillet faces to modify, a type list (Change radius / Remove fillet), Fillet radius and Reapply fillet (ticked); the R2 fillet face ('Face of Fillet 1'), Fillet radius 5, ✓: OK, Part 1 11965.6637 -> 11785.3982 mm³ (7 faces).",
+   "remembered": {
+    "modifyFillet": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11785.3982
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "5 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mf57-r5-reapply-off": {
+   "about": "Modify fillet: the fillet face, Reapply fillet unticked, Fillet radius 5, ✓ (volume, faces). Live: Reapply fillet unticked, Fillet radius 5, ✓: OK, 11785.3982 mm³, 7 faces (the same as with Reapply on; reFillet false).",
+   "remembered": {
+    "modifyFillet": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11785.3982
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "5 mm",
+       "reFillet": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mf57-remove-ok": {
+   "about": "Modify fillet: the fillet face, Remove fillet, ✓ (volume); re-edit, back to Change radius 3, ✓. Live: Remove fillet, ✓: OK, Part 1 12000 mm³, 6 faces (the sharp edge back); re-edit, Change radius, Fillet radius 3, ✓: OK, 11922.7433 mm³.",
+   "remembered": {
+    "modifyFillet": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "REMOVE_FILLET",
+       "radius": "2.0*mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11922.7433
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "3 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mf57-r12-past": {
+   "about": "Modify fillet: the fillet face, Fillet radius 12 (past the block's 10 mm height), ✓: error or volume. Live: Fillet radius 12 (past the block's 10 mm height), ✓: OK, 10768.3566 mm³, 6 faces (one cylinder, five planes).",
+   "remembered": {
+    "modifyFillet": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 5
+       },
+       "volume": 10768.3566
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "12 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mf57-r0": {
+   "about": "Modify fillet: the fillet face, Fillet radius 0: the field's error; Escape. Live: Fillet radius 0: the field turns red and the Modify fillet 1 row is in error.",
+   "remembered": {
+    "modifyFillet": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Fillet radius"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "mf57-top-face": {
+   "about": "Modify fillet: the top face (not a fillet) clicked: accepted or filtered; then the fillet face; Escape. Live: a click on the block's top face leaves Fillet faces to modify empty (the title stays red); a click on the fillet face then fills 'Face of Fillet 1' and the title turns black.",
+   "remembered": {
+    "modifyFillet": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "mf57-tangent-edge2": {
+   "about": "Modify fillet: the fillet's tangent edge on the top face clicked: accepted or filtered; Escape. Live: a click on the fillet's tangent edge on the top face (12, 2, 10) fills Fillet faces to modify with 'Face of Fillet 1' (the face, not the edge); the title black.",
+   "remembered": {
+    "modifyFillet": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "mf57-preselect3": {
+   "about": "Select the fillet face, then Modify fillet: the face filled?; Fillet radius 3, ✓. Live: zoomed in, the click meant for the fillet face selected an edge (JIF; two earlier tries at x 20 and x 12 also selected edges); Modify fillet then opened with Fillet faces to modify empty (the edge not taken), the title red; Fillet radius 3, ✓: Modify fillet 1 ERROR, Part 1 11965.6637 mm³. A preselected fillet face was not captured.",
+   "remembered": {
+    "modifyFillet": {}
+   },
+   "states": [
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#0",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "3 mm",
+       "reFillet": true,
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  },
+  "mf57-then-fillet-edit": {
+   "about": "Modify fillet R5 ✓; then re-edit Fillet 1 to R3 ✓: Modify fillet 1's state and the volume. Live: Modify fillet R5 ✓: 11785.3982 mm³; re-edit Fillet 1 (Modify fillet 1 drawn rolled back while it is open), Radius 3, ✓: both OK, Fillet 1 3 mm, Modify fillet 1 still 5 mm, Part 1 11785.3982 mm³ (the Modify fillet radius wins).",
+   "remembered": {
+    "modifyFillet": {},
+    "fillet": {
+     "length:Millimeter": {
+      "radius": "4 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11785.3982
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "5 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11785.3982
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "3 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": true,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "5 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "gu57-default-ok": {
+   "about": "Gusset on the inner corner edge with the defaults, ✓ (volumes, parts); re-edit: the dialog; Escape. Live: Gusset on the inner corner edge with the defaults, ✓: OK, a new part Part 3 (2000 mm³, 5 planes, 9 edges: a 20 x 20 mm triangle, 10 mm thick); Part 1 and Part 2 unchanged; /features also lists chamfer false, chamferSize 1 mm; re-edit opens with the same values.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 5,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 5
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "TRIANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": false,
+       "chamferSize": "1 mm",
+       "gussetPosition": "CENTERED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "gu57-rect-aligned-ok": {
+   "about": "Gusset on the edge, Rectangle, Aligned, ✓ (volumes). Live: Gusset type Rectangle adds a Chamfer box (off) and puts a flip icon after Length; Gusset position Aligned adds Alignment entity (empty, drawn red, the title red) and its flip icon above Offset distance (0 mm, its own flip icon); ✓: Gusset 1 ERROR (gussetType RECTANGLE, gussetPosition ALIGNED), no new part, Part 1 and Part 2 unchanged.",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "TRIANGLE",
+      "gussetPosition": "CENTERED"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Alignment entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Gusset 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Gusset 1": {
+       "edges": "#1",
+       "gussetType": "RECTANGLE",
+       "length": "20 mm",
+       "shouldFlipBaseSides": false,
+       "thickness": "10 mm",
+       "chamfer": false,
+       "chamferSize": "1 mm",
+       "gussetPosition": "ALIGNED",
+       "alignedReference": "#0",
+       "shouldFlipAlignment": false,
+       "offset": "0 mm",
+       "shouldFlipOffset": false,
+       "baseSweptFaces": "#0",
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  },
+  "gu57-peek": {
+   "about": "Gusset opened again after gu57-rect-aligned-ok: the type and position it opens with (remembered?); Escape. Live: Gusset opened again after gu57-rect-aligned-ok opens with Rectangle and Aligned (Chamfer off, Alignment entity empty, Edges red): the account remembers Gusset type and Gusset position, even from a ✓ that ended in error. (Restored afterwards to Triangle / Centered by a ✓.)",
+   "remembered": {
+    "gusset": {
+     "": {
+      "gussetType": "RECTANGLE",
+      "gussetPosition": "ALIGNED"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}
