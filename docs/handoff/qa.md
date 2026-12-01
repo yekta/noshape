@@ -59,20 +59,22 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   compat/loop3-0479.out; last-checked 2232d6ec). 08:56: stopped qa-cut-0345/0450's leftover a61c066d re-checks (started 04:58 and
   06:04, after their verdict), which held the switch; check cut-auto.sh for why it re-runs a check after the verdict.
   qa-abe8c9 DONE 04:54: hat8 parent c60426c8 17.82 s vs e8c9da7289 21.59 s (+21%, median of 5, SAME): cause confirmed; lead + bool told.
-  SPEED 16:1x: compat d715aad2 (has the film fix) vs 0.4.79 still slow: hat8 22.59 -> 28.35 s (+25%), AWD 9.14 -> 12.6 (+38%),
-  hat15 +9%, hat15b +17%, results ALL-SAME; lead: no 17:00 cut, 0.4.79 stays. Suspects: per-Boolean non_manifold checks of bool
-  21c3137d33 (every Cut; bool A/Bs it) and core fbcf559f94 (Fuse). qa-ab715 (bin/ab-d715.sh, tmp/ab715/ab.log, AB715-DONE): d715 vs
-  d715 without both; then qa-ab715f (bin/ab-d715f.sh, abf.log, AB715F-DONE): without fbcf's only. First bad commit -> bool + lead.
-  17:17 compat d715 done: speed HOLD (hat8/AWD), else GO. Core found the cause: non_manifold ran twice per Fuse since fbcf559f94;
-  fix 3e0eb13a02 queued. qa-spdnm (bin/spdnm.sh, tmp/spdnm.log, SPDNM-DONE): once on main, release CLI vs 0.4.79 on hat8, AWD,
-  hat15, hat15b -> numbers to lead + core. Cut timers qa-cut-0345/0450 (and 1545/1650) armed daily.
-  NEXT (lead 05:0x): (1) DONE 12:17; (2) the film fix (on main 4ad0e2e44b 11:23) on hat8/AWD via qa-filmtrack (speedtab line of the
-  first checked green holding it; expect level with 0.4.79); (3) batch 30 is DONE (scored 02:47, below); (4) qa-fix957 and
-  qa-drill9b DONE (above); qa-dep4549 when it finishes.
-  Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units qa-filmtrack
-  qa-dep4549 qa-dep5060 qa-ab715 qa-ab715f qa-spdnm. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+  SPEED 12-01 evening: d715aad2's HOLD (hat8 +25%, AWD +38%) was a false one: compat timed an APP binary (CI artifact / watcher
+  green) against the release's noshape-cli, on a loaded vibex8. Like for like (tmp/bis2/abci2.log, 18:11) d715 is LEVEL with 0.4.79:
+  CI app vs CI app hat8 12.46 -> 12.1 s, AWD 5.78 -> 5.69; release CLI vs CLI 12.57 -> 12.62, 5.73 -> 5.72. Lead: may cut d715 as v0.4.80
+  tonight. Removing the non_manifold checks changed nothing (tmp/ab715/ab.log); per-feature regen_ms level (tmp/ftimes). a61c066d's HOLD
+  was real (release-CLI A/Bs). COMPAT FIXED 18:0x (lead): compat-check.sh builds the candidate's release noshape-cli in qa-bisect on
+  vibex8 (~/qa-speed/bin/noshape-compat-cli, qa-compat.lock) and times every document with it vs the release CLI; build fails = no
+  verdict. TODO: compat-loop3.sh still downloads the CI artifact (unused now): drop it at the next loop restart.
+  qa-spdnm (bin/spdnm.sh, tmp/spdnm.log): core's one-check fix 3e0eb13a02 vs 0.4.79 on hat8/AWD/hat15/hat15b once on main.
+  qa-fix957 (18:1x): crash957 on 44feae2a54 (core's Shell fix 8c47933db8): expect Shell 1 Ok, Shell 2 fails in ~0.8 s, 12100.56 mm3.
+  qa-dogbone (bin/dogbone.sh, tmp/dogbone.log): cf-sheet-metal-overcut-dogbone alone on vibex9 for core's fsdup 7f9c8b4157 (suite
+  781893ec: 2/10, duplicate top level symbols) -> core. Cut timers qa-cut-0345/0450 (and 1545/1650) armed daily.
+  Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units
+  qa-dep4549 qa-dep5060 qa-dep6168 qa-spdnm qa-dogbone qa-fix957. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 ARMED 16:4x as qa-dep5060 (bin/uipdep5060.sh, display 524, suites/uipdep5060-1201, UIPDEP5060-DONE); 61-64 queued
-  (live 17fe06ef), 65 (tg65-*) after: arm a dep6165 the same way once on main. RULE (lead 17:0x): one rerun per new batch group, newest first;
+  then; DEPTH 61-68 ARMED 18:2x as qa-dep6168 (bin/uipdep6168.sh, display 525, suites/uipdep6168-1201): pc61 cs62 ft63
+  mt64 tg65 tc66 ec67 rc68 (rc68 queued a954d227) ahc68 + retakes 66694ad269 (skdim18-dblclick-click-away, app44-appearance), 92 takes. RULE (lead 17:0x): one rerun per new batch group, newest first;
   old reruns dep19..dep44 DROPPED (units stopped 17:0x; their takes run in the next full ui-parity suite). Depth reruns go ahead of
   qa-suites: bin/qa-suites-loop2.sh waits while an active qa-dep<N> has its green and no -DONE; qa-suites-swap (bin/suites-swap.sh,
   tmp/suites-swap.log) moves qa-suites onto it when the running iteration ends (never mid-run). Kept: qa-dep4549, qa-dep5060.
