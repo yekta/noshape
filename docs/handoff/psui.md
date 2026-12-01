@@ -76,10 +76,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 19:12, start here)
-19:14 UPDATE: tasks bqujubj5j, bzs5ww0n9 and the chain blopixtdl were stopped at the 2 h cap (qa held vibex9's slot
-  17:12-19:0x). Part 2's A/B still RUNS on vibex9 detached (ab.sh pid 3140414, out ~/tmp/psui/ab-2/score.log + shard
-  logs; read when gone). Part 4 never ran: rerun it, then the r64 line (x 3), each as its own background rb.sh.
+## NEXT (12-01 21:45, start here)
+LEAD 20:0x: replays on VIBEX8 now (vibex9 queue deep). 21:4x RUNNING (task b9n1hnakf): `rb.sh vibex8 r65.sh r65 10 x q`
+  -> resp/r63-x.log: part x (extra.txt, out ~/tmp/psui/r63-x) then part q (~/tmp/psui/list-q.txt = qa's 24 takes of
+  TICKETS "qa 12-01 21:3x", out r63-q). r65.sh = r64 + any non-numeric part reads ~/tmp/psui/list-<name>.txt. If killed
+  at the 2 h cap, rerun that line alone. Then: A/B part 4 (resp/nm-4.txt, 35 takes; noshape-old is on vibex8 too:
+  `ssh vibex8 'bash ~/tmp/psui/ab.sh ~/tmp/psui/nm-4.txt ~/tmp/psui/ab-4'` after scp), part 3, then 5-9 (vibex8).
+  Parts 0/1/2/4: 75/73/80/81 of 116; A/B 0/1/2 NO regressions (part 2: all 36 identical).
+LANDED/QUEUED 12-01 eve: 92a4c003f8 (collapsed array heading) queued ALONE as bdbea7eb (its local copy drops on the
+  next rebase); assembly row hover delays (live asm-row-hover-delay-1201: instance 190 / mate 240 ms on, 200 off,
+  sweep rule; `list_row_hover`, AsmUi.list_pointer/list_light_next) queued alone as 8be5ec21; interaction-feel docs
+  f3047085d7 + 7dc578b05a (hover matrix closed).
+qa 12-01 21:3x TICKETS (13 psui rows: VAR-FIELD-FOCUS-AFTER-CLOSE, CFG-TABLE-AUTOCOMPLETE, VER-TAB-NOT-IN-WORKSPACE,
+  VER-MERGE-HISTORY-AND-VIEW-UNDO, TAB-DELETE-ACTIVE-NEXT, DERIVED-EDIT-SOURCE-FIELD, APPEARANCE-TESSELLATION-DROPDOWN,
+  PASTE-SKETCH-READOUT, PARTS-ROW-AFTER-SHOW-ALL, DIRECT-EDIT-REPLAYS, FEATURE-LIST-FOLDER-CLICK (P3),
+  CFG-PIN-NOT-CONFIGURED-TWICE (P3), EXPORT-3MF-YUP-DEFAULT (P3)): part q above tells which still fail on today's main.
+P2 after the replay (lead 21:4x): make feel_tests::a_dragged_fixed_part_shows_the_ground_glyph_where_the_drag_started
+  deterministic: Mac flake, wgpu-core 29.0.4 device/resource.rs:941 panic on the noshape-render thread, then no
+  presented frame (assembly_feel_tests.rs:1070); log /root/psui-scratch/flake-ground-glyph-1201.log (panic text
+  filtered out: rerun with full output). Suspects: GPU lock, shared device, resize race.
 BRANCH agent/psui (rebased on main 19:10; 3626010c + 2d81af7a LANDED as ecb5b43a4a / 0a05326fe7), 2 local commits:
 - d7d0599776 (was dea985d54b) NOT LANDED: ui-parity click rule (DECISIONS 12-01 SKETCH-CLICK-ONE-PIXEL + cde5149a7d):
   floor(take's `atExact`) else floor(our projection); sketch_point targets in takes from 11-26 14:05 keep round(px)
@@ -96,10 +111,7 @@ BRANCH agent/psui (rebased on main 19:10; 3626010c + 2d81af7a LANDED as ecb5b43a
   (qa speed timing P0) -> everything on vibex9 until qa reports. qa's run holds vibex9's slot since 17:12.
   - parts 0/1/2 DONE: 75/73/80 of 116. A/B on the OLD rule (ab.sh, ~/tmp/psui/noshape-old, NOSHAPE_UI_CLICKS_ROUND=1):
     part 0 and 1 NO regressions (asm26-hinge-limits-edit 31->44/48, feat20-moveface-arrow-drag 12->20/27 improve).
-  - part 2 A/B QUEUED vibex9 (task bqujubj5j, ssh ab.sh nm-2 -> ~/tmp/psui/ab-2, log resp/ab-2.log, AB-DONE).
-  - part 4 QUEUED vibex9 (task bzs5ww0n9, resp/r63-4.log, built 17:23 = before 92a4c003f8).
-  - CHAINED (task blopixtdl): when r63-4.log has R63-DONE, `rb.sh ... r64.sh r64 10 x 3` on vibex9 -> resp/r64.log:
-    part x = ~/tmp/psui/extra.txt (31: rc56-rf-offset-past/two-faces/top-s1 for core, ahc68-*, fb55-bnd-*, loft-*,
+  - part x = ~/tmp/psui/extra.txt (31: rc56-rf-offset-past/two-faces/top-s1 for core, ahc68-*, fb55-bnd-*, loft-*,
     skdim18-dblclick-click-away, app44-appearance; out ~/tmp/psui/r63-x), then part 3 (out r63-3). Built on main +
     both commits. 2 h cap includes the wait: if killed, rerun the rb.sh line alone.
   - Then: A/B of parts 4 and 3 (nm-<p>.txt = `grep -E ": (step|recorded|no live|error|FAIL)" r63-<p>.log |
