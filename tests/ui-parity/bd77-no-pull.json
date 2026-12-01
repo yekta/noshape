@@ -1,0 +1,118 @@
+{
+ "name": "bd77-no-pull",
+ "about": "Body draft, Draft scope Edges to hold \u2192 Parts to draft, Part 1 only (no pull direction), Angle 5 (the state), \u2713. Live: Draft scope set from Edges to hold back to Parts to draft; with Part 1 and no Pull direction, Pull direction is red and \u2713 ends ERROR BODY_DRAFT_BAD_PULL_DIRECTION.",
+ "area": "part-studio",
+ "source": "live batch 77 (standing approval: Body draft)",
+ "start": "block",
+ "remembered": {
+  "bodyDraft": {
+   "": {
+    "selectionType": "EDGES"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Draft",
+    "menu": "Body draft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Edges to hold",
+    "pick": "Parts to draft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Angle"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "nopull"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "nopull"
+  }
+ ]
+}

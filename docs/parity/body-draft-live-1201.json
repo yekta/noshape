@@ -1,0 +1,3088 @@
+{
+ "source": "live batch 77 (standing approval: Body draft)",
+ "start": "block: a 40 x 30 x 10 box on Top at the origin (Sketch 1, Extrude 1); tests/ui-parity/starts.json",
+ "note": "Body draft on block: Part 1 is a 40 x 30 x 10 box on Top at the origin. The top face (20, 15, 10) is both Pull direction and Parting entity; with the pull upward nothing is drafted (INFO, no change), so the drafting takes are flipped. Body draft remembers Draft scope account-wide: a ✓ in Edges to hold made the next dialogs open in Edges to hold. After a ✓ with Angle 7, flipped, Symmetric, Corner type Plane and Keep material (committed in ERROR BODY_DRAFT_MITER_NEED_BOTH_SIDES), the next dialog opened with Angle 3 deg, Symmetric off, Extend and Keep material off. Seven takes were retaken one at a time with the scope set explicitly; the account was then restored to Parts to draft, the scope before the batch, and a peek confirmed it.",
+ "takes": {
+  "bd77-top-5": {
+   "about": "Body draft, Part 1 by its top face, Pull direction the top face (Parting entity fills), Angle 5, ✓ (the part); re-edit (the dialog), Escape. Live: Body draft opens as 'Body draft 1' with Draft scope Parts to draft, Parts (red while empty), Faces to exclude, Draft on self off, Pull direction, the flip, Parting entity, Angle 3 deg, Symmetric off, Corner type Extend and Keep material off. The first click on the top face fills Parts with Part 1; picking the top face as Pull direction also fills Parting entity with it. At Angle 5 the ✓ ends INFO with no message key and Part 1 unchanged (6 faces, 12 edges, 12000 mm³, box 0..40 x 0..30 x 0..10). The re-edit shows the same values.",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "PARTS"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "PARTS",
+       "topEdges": "#0",
+       "faces": "#0",
+       "bodies": "#1",
+       "excludeFaces": "#0",
+       "draftOnSelf": false,
+       "pullDirection": "#1",
+       "flipPullDirection": false,
+       "partingObject": "#1",
+       "angle": "5 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": false,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Body draft 1": null
+     }
+    }
+   ]
+  },
+  "bd77-flip": {
+   "about": "Body draft, Part 1, Pull direction the top face, Angle 5, flipped (the state), ✓. Live: the flip changes its icon to flip-direction (flipPullDirection true). ✓ is OK: Part 1 has 6 faces and 12 edges, 12622.6263 mm³, box -0.8749..40.8749 x -0.8749..30.8749 x 0..10 (the side faces drafted 5 deg outward from the top).",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "PARTS"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12622.6263,
+       "bbox": [
+        -0.8749,
+        -0.8749,
+        0,
+        40.8749,
+        30.8749,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "PARTS",
+       "topEdges": "#0",
+       "faces": "#0",
+       "bodies": "#1",
+       "excludeFaces": "#0",
+       "draftOnSelf": false,
+       "pullDirection": "#1",
+       "flipPullDirection": true,
+       "partingObject": "#1",
+       "angle": "5 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bd77-symmetric": {
+   "about": "Body draft, Part 1, Pull direction the top face, Angle 5, Symmetric (the state), ✓. Live: Symmetric on shows Match faces at parting (on). ✓ ends ERROR BODY_DRAFT_MITER_NEED_BOTH_SIDES; Part 1 stays 12000 mm³.",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "PARTS"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "PARTS",
+       "topEdges": "#0",
+       "faces": "#0",
+       "bodies": "#1",
+       "excludeFaces": "#0",
+       "draftOnSelf": false,
+       "pullDirection": "#1",
+       "flipPullDirection": false,
+       "partingObject": "#1",
+       "angle": "5 deg",
+       "bothSides": true,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Body draft 1": [
+       "BODY_DRAFT_MITER_NEED_BOTH_SIDES"
+      ]
+     }
+    }
+   ]
+  },
+  "bd77-corner-plane": {
+   "about": "Body draft, Part 1, Pull direction the top face, flipped, Angle 5, Corner type Plane, ✓. Live: flipped, Corner type Plane: OK, Part 1 has 10 faces and 20 edges, 12617.5235 mm³, box -0.8749..40.8749 x -0.8749..30.8749 x 0..10.",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "PARTS"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "PLANE": 10
+       },
+       "volume": 12617.5235,
+       "bbox": [
+        -0.8749,
+        -0.8749,
+        0,
+        40.8749,
+        30.8749,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "PARTS",
+       "topEdges": "#0",
+       "faces": "#0",
+       "bodies": "#1",
+       "excludeFaces": "#0",
+       "draftOnSelf": false,
+       "pullDirection": "#1",
+       "flipPullDirection": true,
+       "partingObject": "#1",
+       "angle": "5 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "PLANE",
+       "keepMaterial": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bd77-keep-material": {
+   "about": "Body draft, Part 1, Pull direction the top face, flipped, Angle 5, Keep material, ✓. Live: flipped, Keep material on: OK, Part 1 has 6 faces and 12 edges, 12622.6263 mm³, box -0.8749..40.8749 x -0.8749..30.8749 x 0..10 (the same as without it on this block).",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "PARTS"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12622.6263,
+       "bbox": [
+        -0.8749,
+        -0.8749,
+        0,
+        40.8749,
+        30.8749,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "PARTS",
+       "topEdges": "#0",
+       "faces": "#0",
+       "bodies": "#1",
+       "excludeFaces": "#0",
+       "draftOnSelf": false,
+       "pullDirection": "#1",
+       "flipPullDirection": true,
+       "partingObject": "#1",
+       "angle": "5 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bd77-on-self": {
+   "about": "Body draft, Part 1, Pull direction the top face, Angle 5, Draft on self (the state), ✓. Live: Draft on self on turns Parts red and hides Parting entity. ✓ ends ERROR BODY_DRAFT_INVALID_PART_REFERENCE; Part 1 stays 12000 mm³.",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "PARTS"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "PARTS",
+       "topEdges": "#0",
+       "faces": "#0",
+       "bodies": "#1",
+       "excludeFaces": "#0",
+       "draftOnSelf": true,
+       "pullDirection": "#1",
+       "flipPullDirection": false,
+       "partingObject": "#1",
+       "angle": "5 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Body draft 1": [
+       "BODY_DRAFT_INVALID_PART_REFERENCE"
+      ]
+     }
+    }
+   ]
+  },
+  "bd77-exclude": {
+   "about": "Body draft, Part 1, Pull direction the top face, flipped, Angle 5, Faces to exclude the right face (40, 15, 5), ✓. Live: flipped, Faces to exclude the right face (40, 15, 5): OK, 12486.2905 mm³, box -0.8749..40 x -0.8749..30.8749 x 0..10 (the right face stays vertical).",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "PARTS"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12486.2905,
+       "bbox": [
+        -0.8749,
+        -0.8749,
+        0,
+        40,
+        30.8749,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "PARTS",
+       "topEdges": "#0",
+       "faces": "#0",
+       "bodies": "#1",
+       "excludeFaces": "#1",
+       "draftOnSelf": false,
+       "pullDirection": "#1",
+       "flipPullDirection": true,
+       "partingObject": "#1",
+       "angle": "5 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bd77-scope-faces": {
+   "about": "Body draft, Draft scope Faces to draft, the front face (20, 0, 5), Pull direction the top face, flipped, Angle 5 (the state), ✓. Live: Faces to draft shows Faces in place of Parts and drops Faces to exclude; Draft on self and Symmetric stay. Flipped with the front face (20, 0, 5): OK, 12174.9773 mm³, box 0..40 x -0.8749..30 x 0..10 (only the front face drafted).",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "PARTS"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12174.9773,
+       "bbox": [
+        0,
+        -0.8749,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "FACES",
+       "topEdges": "#0",
+       "faces": "#1",
+       "bodies": "#0",
+       "excludeFaces": "#0",
+       "draftOnSelf": false,
+       "pullDirection": "#1",
+       "flipPullDirection": true,
+       "partingObject": "#1",
+       "angle": "5 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bd77-edges-hold": {
+   "about": "Body draft (opens with the remembered Edges to hold), the top front edge (20, 0, 10), Pull direction the top face, flipped, Angle 5 (the state), ✓. Live: the dialog opened in Edges to hold, remembered from an earlier ✓ in that scope. Edges to hold shows Edges (red while empty) in place of Parts and drops Faces to exclude; the top front edge (20, 0, 10) fills Edges and the top face fills Pull direction and Parting entity. Flipped at Angle 5 the ✓ ends INFO with no message key and Part 1 unchanged (12000 mm³).",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "EDGES"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "EDGES",
+       "topEdges": "#1",
+       "faces": "#0",
+       "bodies": "#0",
+       "excludeFaces": "#0",
+       "draftOnSelf": false,
+       "pullDirection": "#1",
+       "flipPullDirection": true,
+       "partingObject": "#1",
+       "angle": "5 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": false,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Body draft 1": null
+     }
+    }
+   ]
+  },
+  "bd77-no-pull": {
+   "about": "Body draft, Draft scope Edges to hold → Parts to draft, Part 1 only (no pull direction), Angle 5 (the state), ✓. Live: Draft scope set from Edges to hold back to Parts to draft; with Part 1 and no Pull direction, Pull direction is red and ✓ ends ERROR BODY_DRAFT_BAD_PULL_DIRECTION.",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "EDGES"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "PARTS",
+       "topEdges": "#0",
+       "faces": "#0",
+       "bodies": "#1",
+       "excludeFaces": "#0",
+       "draftOnSelf": false,
+       "pullDirection": "#0",
+       "flipPullDirection": false,
+       "partingObject": "#0",
+       "angle": "5 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Body draft 1": [
+       "BODY_DRAFT_BAD_PULL_DIRECTION"
+      ]
+     }
+    }
+   ]
+  },
+  "bd77-angle-0": {
+   "about": "Body draft, Part 1, Pull direction the top face, Angle 0 (the state), ✓. Live: Angle 0 is accepted: ✓ is OK and Part 1 is unchanged (12000 mm³).",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "PARTS"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "PARTS",
+       "topEdges": "#0",
+       "faces": "#0",
+       "bodies": "#1",
+       "excludeFaces": "#0",
+       "draftOnSelf": false,
+       "pullDirection": "#1",
+       "flipPullDirection": false,
+       "partingObject": "#1",
+       "angle": "0 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bd77-undo": {
+   "about": "Body draft, Part 1, Pull direction the top face, flipped, Angle 5, ✓; Ctrl+Z. Live: flipped at Angle 5 the draft is made (12622.6263 mm³), and Ctrl+Z removes Body draft 1: Part 1 is back to 12000 mm³.",
+   "remembered": {
+    "bodyDraft": {
+     "": {
+      "selectionType": "PARTS"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12622.6263,
+       "bbox": [
+        -0.8749,
+        -0.8749,
+        0,
+        40.8749,
+        30.8749,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Body draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Body draft 1": {
+       "preselection": "#0",
+       "selectionType": "PARTS",
+       "topEdges": "#0",
+       "faces": "#0",
+       "bodies": "#1",
+       "excludeFaces": "#0",
+       "draftOnSelf": false,
+       "pullDirection": "#1",
+       "flipPullDirection": true,
+       "partingObject": "#1",
+       "angle": "5 deg",
+       "bothSides": false,
+       "bottomEdges": "#0",
+       "matchFacesAtParting": true,
+       "matchFaceType": "TANGENT_TO_FACE",
+       "concaveRepair": "NONE",
+       "concaveRepairRadius": "5 mm",
+       "cornerType": "EXTEND",
+       "keepMaterial": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
