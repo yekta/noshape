@@ -1,6 +1,6 @@
 # Core modelling (agent "core"): current state
- TOP (12-01 23:46 UTC). LEAD ORDER: land core-ch3 when its pair is SAME-PER-DOC; trunk-hanger #62 in progress.
- QUEUED (land.sh, vibe2): core-wl 4dcfc78b (21:4x), core-bnd 57ec04dc (22:4x), core-tag 2314ebbf (23:3x: 345571632f qa 61-69
+ TOP (12-01 23:56 UTC). LEAD ORDER: land core-ch3 when its pair is SAME-PER-DOC; trunk-hanger #62 in progress.
+ QUEUED (land.sh, vibe2): core-wl 4dcfc78b (21:4x; its batch went red 23:42, lead retests it alone: if it fails, fix forward), core-bnd 57ec04dc (22:4x), core-tag 2314ebbf (23:3x: 345571632f qa 61-69
    rows + 272ea350e5 ui-parity start splines take live's runner end derivatives). When each is on main: rm its worktree and
    vibex9 ~/agents/<name> target. qa told 23:4x (rows fixed; rc68 Process = psui; ft63/en60 live failures).
  core-bnd STACKED, NOT QUEUED: 57e476ae7c on 57ec04dc (worktree core-bnd): live bsurf-condition-texts-1201: Match tangent/
