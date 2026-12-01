@@ -217,7 +217,7 @@ pub fn constrained_surface() -> FeatureType {
         .item_template("#vertex")
         .hints(Hints::COLLAPSE_ARRAY_ITEMS | Hints::INITIAL_FOCUS | Hints::PREVENT_ARRAY_REORDER | Hints::DRIVEN_QUERY)
         .visible(|v| v.is("csType", "POINTS")),
-        ParamSpec::query("meshes", "Mesh bodies or faces", QueryFilter::ANY_FACE | QueryFilter::BODY).visible(|v| v.is("csType", "MESH")),
+        ParamSpec::query("meshes", "Mesh bodies or faces", QueryFilter::ANY_FACE | QueryFilter::BODY | QueryFilter::MESH_ONLY).visible(|v| v.is("csType", "MESH")),
         ParamSpec::num("tolerance", "Tolerance", TOLERANCE_BOUND),
         ParamSpec::enum_("optimize", "Optimize", &[("PERF", "Performance"), ("SMOOTH", "Smoothness")]).hints(Hints::SHOW_LABEL),
         ParamSpec::bool("computeDeviation", "Deviation", false).hints(Hints::GROUP_HEADER),

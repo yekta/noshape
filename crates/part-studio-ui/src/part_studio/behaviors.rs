@@ -1345,13 +1345,16 @@ impl PartStudioView {
         if self.edit.as_ref().is_some_and(|e| made_by(&t.reference, e.dialog.read(cx).feature.id)) {
             return Some(false);
         }
-        Some((kind_matches(t.kind, &t.reference, filter) && self.face_fits(&t.reference, filter)) || self.curve_region(&t.reference, filter).is_some() || self.part_for_field(&t.reference, filter).is_some())
+        Some((kind_matches(t.kind, &t.reference, filter) && self.face_fits(&t.reference, filter)) || self.curve_region(&t.reference, filter).is_some() || self.part_for_field(&t.reference, filter).is_some() || sketch_for_field(&t.reference, filter).is_some())
     }
 
     /// Whether a face's surface passes a field's filter: a field of planar faces only (Extrude's "Faces and sketch
     /// regions") takes no cylinder (live BOX-FILLET-FACES: the box's two cylinders left out). Other references,
     /// fields that take any face, and faces the context can't find pass.
     pub(super) fn face_fits(&self, r: &Reference, filter: QueryFilter) -> bool {
+        if !self.mesh_fits(r, filter) {
+            return false;
+        }
         let Reference::Face(n) = r else { return true };
         if filter.intersects(QueryFilter::FACE) {
             return true;
@@ -1362,6 +1365,19 @@ impl PartStudioView {
             b.shape.sub_shape(noshape_kernel::ShapeType::Face, fi).ok()?.face_surface().ok()
         });
         surface.is_none_or(|s| surface_fits(&s, filter))
+    }
+
+    /// Whether `r` is on a mesh when the field takes meshes only (live cs62-mesh-face: Constrained surface's Mesh bodies
+    /// or faces leaves a block's face out).
+    fn mesh_fits(&self, r: &Reference, filter: QueryFilter) -> bool {
+        if !filter.intersects(QueryFilter::MESH_ONLY) {
+            return true;
+        }
+        let body = match r {
+            Reference::Body(b) => Some(b.clone()),
+            r => self.body_of(r),
+        };
+        body.and_then(|b| self.display.body(&b)).is_some_and(|b| b.is_mesh)
     }
 
     /// The feature whose row (or menu, or Instance inspector row) is hovered: never the one open in the dialog (live
@@ -1424,6 +1440,11 @@ impl PartStudioView {
         // the pressed rim stayed orange).
         if self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging()) {
             return Vec::new();
+        }
+        // A sketch's region or curve under a whole-sketch field (Tag's Sketch profile) lights the sketch it picks.
+        let filter = self.edit.as_ref().and_then(|e| e.dialog.read(cx).active_filter()).map(|(_, f, _)| f);
+        if let Some(Reference::Sketch(f)) = self.hover.as_ref().zip(filter).and_then(|(r, f)| sketch_for_field(r, f)) {
+            return self.feature_geometry(f);
         }
         match &self.hover {
             Some(r) if self.dimension_skips_plane(r, self.viewport.read(cx).pointer_position(), cx) => Vec::new(),
@@ -1644,7 +1665,7 @@ impl PartStudioView {
                 // Clicking a sketch curve while a region field is active
                 // takes the region it bounds; a face, edge or vertex in a
                 // parts field takes its part (Onshape).
-                if let Some(region) = self.curve_region(&target.reference, filter).or_else(|| self.part_for_field(&target.reference, filter)) {
+                if let Some(region) = self.curve_region(&target.reference, filter).or_else(|| self.part_for_field(&target.reference, filter)).or_else(|| sketch_for_field(&target.reference, filter)) {
                     dialog.update(cx, |d, cx| {
                         d.add_pick(region, cx);
                     });
@@ -1894,7 +1915,7 @@ impl PartStudioView {
             Some(noshape_model::display::BodyKind::Surface) => filter.intersects(QueryFilter::SHEET_BODY),
             _ => true,
         };
-        takes.then_some(Reference::Body(b))
+        (takes && self.mesh_fits(r, filter)).then_some(Reference::Body(b))
     }
 
     /// Pick target for a reference shown in a list (default geometry, parts).
@@ -5856,4 +5877,16 @@ fn length_group(units: &noshape_units::UnitPrefs) -> String {
     use noshape_units::LengthUnit as L;
     let imperial = matches!(units.length, L::Inch | L::Foot | L::Yard);
     format!("length:{}", if imperial { "imperial" } else { "metric" })
+}
+
+/// The sketch a region or curve of it stands for in a field that takes whole sketches only (std tag.fs: Tag's Sketch
+/// profile is a FeatureList; live tg65-basic: the region clicked reads "Sketch 1").
+fn sketch_for_field(r: &Reference, filter: QueryFilter) -> Option<Reference> {
+    if !filter.intersects(QueryFilter::SKETCH) || filter.intersects(QueryFilter::SKETCH_REGION | QueryFilter::SKETCH_EDGE | QueryFilter::SKETCH_POINT) {
+        return None;
+    }
+    match r {
+        Reference::SketchRegion { sketch, .. } | Reference::SketchEntity { sketch, .. } => Some(Reference::Sketch(*sketch)),
+        _ => None,
+    }
 }

@@ -1493,9 +1493,8 @@ fn construct_paths(i: &mut Interp, a: Vec<Value>) -> R<Value> {
 }
 
 /// `@approximateSpline`: each target's positions approximated by a B-spline of `degree` with the fewest control points,
-/// up to `maxControlPoints`, within `tolerance` (an open target without end derivatives: a straight edge to degree 3
-/// is its 4-point cubic, as live; psui's edit-curve-approximate-planarize had 202). A closed target, one with end
-/// derivatives or without those settings: interpolated through its positions.
+/// up to `maxControlPoints`, within `tolerance` (a straight edge to degree 3 is its 4-point cubic, as live; psui's edit-curve-approximate-planarize had 202), its end tangents kept along the
+/// derivatives given (live ec67-approx-keep: 6 of 6). A closed target or one without those settings: interpolated.
 fn approximate_spline(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let def = a.get(1).cloned().unwrap_or_default();
     let periodic = def.get("isPeriodic").as_bool().unwrap_or(false);
@@ -1512,8 +1511,9 @@ fn approximate_spline(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             (Some(s), Some(e)) if !periodic => vec![s, e],
             _ => Vec::new(),
         };
+        let ends = (vec3_of(t.get("startDerivative")).and_then(DVec3::try_normalize), vec3_of(t.get("endDerivative")).and_then(DVec3::try_normalize));
         let fitted = match (degree, tolerance, max_cps) {
-            (Some(p), Some(tol), Some(max)) if !periodic && tangents.is_empty() && p >= 1 => fewest_points_fit(&pts, p, max, tol),
+            (Some(p), Some(tol), Some(max)) if !periodic && p >= 1 => fewest_points_fit(&pts, p, max, tol, ends),
             _ => None,
         };
         let curve = fitted.or_else(|| k::make_interpolated_spline(&pts, &tangents, periodic).ok().and_then(|s| s.edges().first()?.edge_bspline().ok()));
@@ -1525,18 +1525,27 @@ fn approximate_spline(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     Ok(Value::array(out))
 }
 
+/// The unit tangents a fit keeps at its start and end (std's Keep start / end derivative).
+type Ends = (Option<DVec3>, Option<DVec3>);
+
+/// The fewest poles a fit holding `ends` has: the two end points and one free neighbour per kept tangent.
+fn fewest_poles(ends: Ends) -> usize {
+    2 + ends.0.is_some() as usize + ends.1.is_some() as usize
+}
+
 /// The least-squares fit of `pts` with the fewest control points (`degree` + 1 to `max`) whose distance from every
 /// point at its parameter is within `tol`; the `max` one when none is.
-fn fewest_points_fit(pts: &[DVec3], degree: usize, max: usize, tol: f64) -> Option<k::BSplineCurveData> {
+fn fewest_points_fit(pts: &[DVec3], degree: usize, max: usize, tol: f64, ends: Ends) -> Option<k::BSplineCurveData> {
     let hi = max.min(pts.len());
-    if hi < degree + 1 {
+    let lo = (degree + 1).max(fewest_poles(ends));
+    if hi < lo {
         return None;
     }
-    let (mut lo, mut hi, mut best) = (degree + 1, hi, None);
+    let (mut lo, mut hi, mut best) = (lo, hi, None);
     // (The deviation falls as points are added: the fewest found by halving.)
     while lo <= hi {
         let n = (lo + hi) / 2;
-        let (curve, dev) = least_squares_bspline(pts, degree, n)?;
+        let (curve, dev) = least_squares_bspline(pts, degree, n, ends)?;
         if dev <= tol {
             best = Some(curve);
             hi = n - 1;
@@ -1544,15 +1553,15 @@ fn fewest_points_fit(pts: &[DVec3], degree: usize, max: usize, tol: f64) -> Opti
             lo = n + 1;
         }
     }
-    best.or_else(|| least_squares_bspline(pts, degree, max.min(pts.len())).map(|r| r.0))
+    best.or_else(|| least_squares_bspline(pts, degree, max.min(pts.len()), ends).map(|r| r.0))
 }
 
 /// The clamped B-spline of `degree` with `n` control points nearest `pts` in least squares, its ends on the first
 /// and last point (Piegl & Tiller A9.7: chord-length parameters, knots by averaging), with its largest distance from
 /// the points at their parameters.
-fn least_squares_bspline(pts: &[DVec3], degree: usize, n: usize) -> Option<(k::BSplineCurveData, f64)> {
+fn least_squares_bspline(pts: &[DVec3], degree: usize, n: usize, ends: Ends) -> Option<(k::BSplineCurveData, f64)> {
     let (m, p) = (pts.len().checked_sub(1)?, degree);
-    if n < p + 1 || n > m + 1 {
+    if n < (p + 1).max(fewest_poles(ends)) || n > m + 1 {
         return None;
     }
     let total: f64 = pts.windows(2).map(|w| w[0].distance(w[1])).sum();
@@ -1596,68 +1605,49 @@ fn least_squares_bspline(pts: &[DVec3], degree: usize, n: usize) -> Option<(k::B
         (span - p, nb)
     };
     let rows: Vec<(usize, Vec<f64>)> = t.iter().map(|&x| basis(x)).collect();
-    let mut poles = vec![DVec3::ZERO; n];
-    poles[0] = pts[0];
-    poles[n - 1] = pts[m];
-    let inner = n - 2;
-    if inner > 0 {
-        // Normal equations for poles 1 ..= n - 2.
-        let mut ata = vec![vec![0.0; inner]; inner];
-        let mut atr = vec![DVec3::ZERO; inner];
-        for k in 1..m {
-            let (first, nb) = &rows[k];
-            let mut r = pts[k];
-            for (o, v) in nb.iter().enumerate() {
-                let idx = first + o;
-                if idx == 0 {
-                    r -= pts[0] * *v;
-                } else if idx == n - 1 {
-                    r -= pts[m] * *v;
-                }
+    // Each pole as fixed + unknowns: the ends on the first and last point, a kept end derivative's neighbour on its
+    // line (one length), the others free (three coordinates).
+    let mut fixed = vec![DVec3::ZERO; n];
+    let mut dirs: Vec<Vec<(usize, DVec3)>> = vec![Vec::new(); n];
+    fixed[0] = pts[0];
+    fixed[n - 1] = pts[m];
+    let mut q = 0;
+    for (j, d) in dirs.iter_mut().enumerate().take(n - 1).skip(1) {
+        let along = match (j, ends) {
+            (1, (Some(d0), _)) => Some((pts[0], d0)),
+            (j, (_, Some(d1))) if j == n - 2 => Some((pts[m], -d1)),
+            _ => None,
+        };
+        match along {
+            Some((o, v)) => {
+                fixed[j] = o;
+                d.push((q, v));
+                q += 1;
             }
-            for (o1, v1) in nb.iter().enumerate() {
-                let i1 = first + o1;
-                if i1 == 0 || i1 == n - 1 {
-                    continue;
-                }
-                atr[i1 - 1] += r * *v1;
-                for (o2, v2) in nb.iter().enumerate() {
-                    let i2 = first + o2;
-                    if i2 != 0 && i2 != n - 1 {
-                        ata[i1 - 1][i2 - 1] += v1 * v2;
-                    }
-                }
+            None => {
+                d.extend([(q, DVec3::X), (q + 1, DVec3::Y), (q + 2, DVec3::Z)]);
+                q += 3;
             }
-        }
-        // Gaussian elimination with partial pivoting.
-        for c in 0..inner {
-            let piv = (c..inner).max_by(|&a, &b| ata[a][c].abs().total_cmp(&ata[b][c].abs()))?;
-            if ata[piv][c].abs() < 1e-14 {
-                return None;
-            }
-            ata.swap(c, piv);
-            atr.swap(c, piv);
-            for r in c + 1..inner {
-                let f = ata[r][c] / ata[c][c];
-                if f == 0.0 {
-                    continue;
-                }
-                let pivot = ata[c].clone();
-                for (x, y) in ata[r][c..].iter_mut().zip(&pivot[c..]) {
-                    *x -= f * y;
-                }
-                let sub = atr[c] * f;
-                atr[r] -= sub;
-            }
-        }
-        for c in (0..inner).rev() {
-            let mut v = atr[c];
-            for (cc, x) in ata[c].iter().enumerate().skip(c + 1) {
-                v -= poles[cc + 1] * *x;
-            }
-            poles[c + 1] = v / ata[c][c];
         }
     }
+    let mut ata = vec![vec![0.0; q]; q];
+    let mut atr = vec![0.0; q];
+    for ((first, nb), pt) in rows.iter().zip(pts).take(m).skip(1) {
+        let mut r = *pt;
+        let mut jac: Vec<(usize, DVec3)> = Vec::new();
+        for (o, v) in nb.iter().enumerate() {
+            r -= fixed[first + o] * *v;
+            jac.extend(dirs[first + o].iter().map(|&(l, d)| (l, d * *v)));
+        }
+        for &(l1, d1) in &jac {
+            atr[l1] += d1.dot(r);
+            for &(l2, d2) in &jac {
+                ata[l1][l2] += d1.dot(d2);
+            }
+        }
+    }
+    let z = solve_dense(ata, atr)?;
+    let poles: Vec<DVec3> = fixed.iter().zip(&dirs).map(|(f, d)| *f + d.iter().map(|&(l, v)| v * z[l]).sum::<DVec3>()).collect();
     let dev = rows.iter().zip(pts).map(|((first, nb), q)| (nb.iter().enumerate().map(|(o, v)| poles[first + o] * *v).sum::<DVec3>() - *q).length()).fold(0.0, f64::max);
     let mut knots: Vec<f64> = Vec::new();
     let mut mults: Vec<u32> = Vec::new();
@@ -1671,6 +1661,35 @@ fn least_squares_bspline(pts: &[DVec3], degree: usize, n: usize) -> Option<(k::B
         }
     }
     Some((k::BSplineCurveData { poles, weights: None, knots, mults, degree: degree as u32, periodic: false }, dev))
+}
+
+/// `x` with `a x = b` (Gaussian elimination with partial pivoting); None when `a` is singular.
+fn solve_dense(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
+    let n = b.len();
+    for c in 0..n {
+        let piv = (c..n).max_by(|&x, &y| a[x][c].abs().total_cmp(&a[y][c].abs()))?;
+        if a[piv][c].abs() < 1e-14 {
+            return None;
+        }
+        a.swap(c, piv);
+        b.swap(c, piv);
+        for r in c + 1..n {
+            let f = a[r][c] / a[c][c];
+            if f == 0.0 {
+                continue;
+            }
+            let pivot = a[c].clone();
+            for (x, y) in a[r][c..].iter_mut().zip(&pivot[c..]) {
+                *x -= f * y;
+            }
+            b[r] -= b[c] * f;
+        }
+    }
+    let mut x = vec![0.0; n];
+    for c in (0..n).rev() {
+        x[c] = (b[c] - a[c].iter().zip(&x).skip(c + 1).map(|(p, q)| p * q).sum::<f64>()) / a[c][c];
+    }
+    Some(x)
 }
 
 /// `@evMaxPathDeviation`: the largest distance between two paths (sampled
@@ -1787,17 +1806,34 @@ mod tests {
     #[test]
     fn approximate_spline_takes_the_fewest_control_points() {
         let line: Vec<DVec3> = (0..202).map(|i| DVec3::new(0.005, 0.0, 0.02 * i as f64 / 201.0)).collect();
-        let c = fewest_points_fit(&line, 3, 15, 1e-5).expect("a fit");
+        let c = fewest_points_fit(&line, 3, 15, 1e-5, (None, None)).expect("a fit");
         assert_eq!((c.poles.len(), c.degree, c.knots.len()), (4, 3, 2), "{c:?}");
         assert!((c.poles[0] - line[0]).length() < 1e-15 && (c.poles[3] - line[201]).length() < 1e-15);
         let arc: Vec<DVec3> = (0..201).map(|i| {
             let a = std::f64::consts::PI * i as f64 / 200.0;
             DVec3::new(0.02 * a.cos(), 0.02 * a.sin(), 0.0)
         }).collect();
-        let c = fewest_points_fit(&arc, 3, 15, 1e-5).expect("a fit");
+        let c = fewest_points_fit(&arc, 3, 15, 1e-5, (None, None)).expect("a fit");
         assert!(c.poles.len() <= 15, "{}", c.poles.len());
-        let (fit, dev) = least_squares_bspline(&arc, 3, c.poles.len()).unwrap();
+        let (fit, dev) = least_squares_bspline(&arc, 3, c.poles.len(), (None, None)).unwrap();
         assert!(dev <= 1e-5 && fit == c, "{dev}");
+    }
+
+    /// Live ec67-approx-keep (qa EDIT-CURVE-APPROXIMATE): kept start and end derivatives still fit within the maximum
+    /// control points (6, not an interpolation through all 200 samples: 202), the end poles' neighbours on the tangents.
+    #[test]
+    fn approximate_spline_keeps_end_tangents_within_the_maximum() {
+        let arc: Vec<DVec3> = (0..200).map(|i| {
+            let a = std::f64::consts::PI * i as f64 / 199.0;
+            DVec3::new(0.02 * a.cos(), 0.02 * a.sin(), 0.0)
+        }).collect();
+        let c = fewest_points_fit(&arc, 3, 6, 1e-9, (Some(DVec3::Y), Some(-DVec3::Y))).expect("a fit");
+        let (p, n) = (&c.poles, c.poles.len());
+        let start = (p[1] - p[0]).normalize();
+        let end = (p[n - 1] - p[n - 2]).normalize();
+        assert!(n == 6 && start.distance(DVec3::Y) < 1e-12 && end.distance(-DVec3::Y) < 1e-12, "{n} {start} {end}");
+        let (_, dev) = least_squares_bspline(&arc, 3, 6, (Some(DVec3::Y), Some(-DVec3::Y))).unwrap();
+        assert!(dev < 2e-4, "{dev}");
     }
 
     /// faces_cross gives up by work, not time: two faces meeting along a line inside both cross, and with too little

@@ -385,10 +385,7 @@ pub fn project_curves(ev: &mut EvalCtx) -> FResult<()> {
         if tools.is_empty() {
             return crate::regen::eval::err_at(&["dropTools"], "Cannot resolve entities.");
         }
-        let targets = face_shapes(ev, ev.query("targets"), true, "targets")?;
-        if targets.is_empty() {
-            return crate::regen::eval::err_at(&["targets"], "Cannot resolve entities.");
-        }
+        // The direction before the targets (std dropCurve; live pc61-ctf-miss: the edge picked, Direction is red).
         let dir = if ev.is("projectionType", "DIRECTION") {
             let Some(r) = ev.query("directionQuery").first() else { return crate::regen::eval::err_at(&["directionQuery"], "Cannot resolve entities.") };
             let d = ev.resolve_direction(r).ok_or_else(|| crate::regen::eval::FeatureError::at(&["directionQuery"], "Cannot resolve entities."))?;
@@ -396,6 +393,10 @@ pub fn project_curves(ev: &mut EvalCtx) -> FResult<()> {
         } else {
             None
         };
+        let targets = face_shapes(ev, ev.query("targets"), true, "targets")?;
+        if targets.is_empty() {
+            return crate::regen::eval::err_at(&["targets"], "Cannot resolve entities.");
+        }
         let target = Shape::compound(&targets);
         let mut projected = Vec::new();
         for w in chain_wires(&tools)? {
@@ -829,6 +830,13 @@ pub fn trim_curve(ev: &mut EvalCtx) -> FResult<()> {
     let help = ev.query("helpPoint").first().and_then(|r| ev.resolve_vertex_point(r));
     let flip = ev.bool("flipHeuristics");
     if ev.is("moveBoundaryType", "EXTEND") {
+        // opMoveCurveBoundary's checks (live tc66-extend-*: Up to entity's field red first, then both curve fields).
+        if ev.is("endCondition", "UP_TO_ENTITY") && ev.query("extendTo").is_empty() {
+            return crate::regen::eval::err_at(&["extendTo"], "Select a boundary to extend to.");
+        }
+        if help.is_none() {
+            return crate::regen::eval::err_at(&["wires", "helpPoint"], "Select help point to choose end of curve to extend from.");
+        }
         for bi in bodies {
             let edges = ev.ctx.bodies[bi].shape.edges();
             let chain = order_chain(&edges, 1e-6)?;
@@ -907,7 +915,8 @@ pub fn trim_curve(ev: &mut EvalCtx) -> FResult<()> {
 }
 
 /// Wire body `bi` split by `tools` (shapes it meets), the piece nearest `help` kept (with `flip`, the others; without
-/// a help point, the piece at the chain's start). Trim curve's trim and std's opMoveCurveBoundary to points.
+/// a help point, the piece at the chain's end: live tc66-undo keeps the spline's x > 0 side, 59.0504 of 71.7513 mm, and
+/// tc66-trim-flip its start). Trim curve's trim and std's opMoveCurveBoundary to points.
 pub fn trim_wire_at(ev: &mut EvalCtx, bi: usize, tools: &[Shape], help: Option<DVec3>, flip: bool) -> FResult<()> {
     let shape = ev.ctx.bodies[bi].shape.clone();
     let res = k::split(std::slice::from_ref(&shape), tools, &k::BooleanOptions::default())?;
@@ -917,7 +926,7 @@ pub fn trim_wire_at(ev: &mut EvalCtx, bi: usize, tools: &[Shape], help: Option<D
     }
     let anchor = match help {
         Some(h) => h,
-        None => order_chain(&shape.edges(), 1e-6).and_then(|c| chain_end(&c, false)).map(|x| x.0)?,
+        None => order_chain(&shape.edges(), 1e-6).and_then(|c| chain_end(&c, true)).map(|x| x.0)?,
     };
     let keep_idx = pieces
         .iter()
@@ -1867,9 +1876,18 @@ pub fn routing_curve(ev: &mut EvalCtx) -> FResult<()> {
         let r: Vec<f64> = (0..pts.len()).map(|i| radii.get(i).copied().flatten().unwrap_or(global)).collect();
         lines_before_arcs(&filleted_polyline(&pts, &r, closed)?)?
     } else {
-        // std's opFitSpline (live: 91.693 mm through (40, 30, 10), (0, 30, 10), (40, 0, 10); closed 134.227 mm); with
-        // derivatives at points, OCCT's interpolation through them.
-        if tangents.iter().any(|t| t.length_squared() > 0.0) {
+        // std's opFitSpline (live: 91.693 mm through (40, 30, 10), (0, 30, 10), (40, 0, 10); closed 134.227 mm). A
+        // derivative is its axis times the magnitude times the points' box diagonal (std totalSpan; live rc68-derivative:
+        // the last point's X at 1 and 2, 93.916 and 95.005 mm); only at the ends, the fit with end derivatives, else
+        // OCCT's interpolation through them.
+        let (lo, hi) = pts.iter().fold((DVec3::splat(f64::MAX), DVec3::splat(f64::MIN)), |(lo, hi), p| (lo.min(*p), hi.max(*p)));
+        let tangents: Vec<DVec3> = tangents.iter().map(|t| *t * (hi - lo).length()).collect();
+        let nonzero = |t: &DVec3| t.length_squared() > 0.0;
+        let inner = tangents.len() > 2 && tangents[1..tangents.len() - 1].iter().any(nonzero);
+        if !closed && !inner && tangents.iter().any(nonzero) {
+            let end = |t: Option<&DVec3>| t.copied().filter(nonzero);
+            k::make_wire(&[fit_spline_edge(&pts, end(tangents.first()), end(tangents.last()))?])?
+        } else if tangents.iter().any(nonzero) {
             k::make_wire(&[k::make_interpolated_spline(&pts, &tangents, closed)?])?
         } else {
             let ring: Vec<DVec3> = if closed { pts.iter().chain(pts.first()).copied().collect() } else { pts.clone() };

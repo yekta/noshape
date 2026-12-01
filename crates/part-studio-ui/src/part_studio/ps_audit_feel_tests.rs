@@ -556,3 +556,56 @@ fn checkbox_labels_start_20_px_in_and_cut_at_174_px(cx: &mut TestAppContext) {
     ];
     assert_eq!(got, want, "(label, px in from the dialog's left, the cut label's width)");
 }
+
+/// Live tg65-basic / tg65-edge (qa TAG-PROFILE-FACE): Tag's Sketch profile takes whole sketches (std tag.fs: a
+/// FeatureList); a click on a region of Sketch 1, or on one of its lines, puts "Sketch 1" in it and the Tag is OK.
+#[gpui::test]
+fn a_tags_sketch_profile_takes_the_sketch_of_a_clicked_region_or_line(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [60, 40]] }] }
+    ] });
+    let mut got = Vec::new();
+    for (i, kind) in [noshape_scene::builder::PickKind::SketchRegion, noshape_scene::builder::PickKind::SketchCurve].into_iter().enumerate() {
+        let (window, view) = part_studio_from(cx, &format!("audit-tag-region-{i}"), Some(doc.clone()));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 1);
+        let (sketch, target) = cx.update(|cx| {
+            let s = &view.read(cx).display.sketches[0];
+            let r = match kind {
+                noshape_scene::builder::PickKind::SketchRegion => Reference::SketchRegion { sketch: s.feature, key: s.regions[0].key.clone() },
+                _ => Reference::SketchEntity { sketch: s.feature, entity: s.curves[0].entity },
+            };
+            (s.feature, r)
+        });
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        cx.update(|cx| view.update(cx, |v, cx| v.pick(noshape_scene::builder::PickTarget { reference: target, kind, anchor: None }, cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let picked = cx.update(|cx| d.read(cx).feature.params.query("sketch").to_vec());
+        let state = cx.update_window(window, |_, w, cx| d.read(cx).ui_state(w, cx)).unwrap();
+        got.push((picked == vec![Reference::Sketch(sketch)], state["fields"][1]["items"].clone(), state["titleState"].clone()));
+    }
+    let want = (true, serde_json::json!(["Sketch 1"]), serde_json::json!("ok"));
+    assert_eq!(got, vec![want.clone(), want], "(the sketch picked, Sketch profile's chips, title state) for a region, a line");
+}
+
+/// Live cs62-mesh-face (qa CONSTRAINED-SURFACE-MESH-FACE): Constrained surface's Mesh bodies or faces takes meshes
+/// only (std's `!AllowMeshGeometry.NO`): a block's face is neither taken nor stands for its part there; a face field
+/// without the mesh flag takes it.
+#[gpui::test]
+fn a_mesh_only_field_leaves_a_blocks_face_out(cx: &mut TestAppContext) {
+    use noshape_model::params::QueryFilter;
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-mesh-only", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let mesh = QueryFilter::ANY_FACE | QueryFilter::BODY | QueryFilter::MESH_ONLY;
+    let got = cx.update(|cx| {
+        let v = view.read(cx);
+        let face = v.display.bodies[0].face_refs[0].clone();
+        (v.face_fits(&face, mesh), v.part_for_field(&face, mesh).is_some(), v.face_fits(&face, QueryFilter::ANY_FACE | QueryFilter::BODY))
+    });
+    assert_eq!(got, (false, false, true), "(mesh field takes the face, its part; a face field takes it)");
+}

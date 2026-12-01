@@ -756,6 +756,15 @@ fn set_body(ev: &mut EvalCtx, bi: usize, p: NamedShape) {
 
 // ------------------------------------------------------------------ frame trim
 
+/// std's FRAME_TRIM_FAILED.
+const TRIM_FAILED: &str = "Failed to trim some segments.";
+
+fn push_trim_failed(ev: &mut EvalCtx) {
+    if !ev.infos.iter().any(|i| i == TRIM_FAILED) {
+        ev.infos.push(TRIM_FAILED.into());
+    }
+}
+
 pub fn frame_trim(ev: &mut EvalCtx) -> FResult<()> {
     let feature = ev.feature;
     if ev.is("trimType", "FACE") {
@@ -793,7 +802,11 @@ pub fn frame_trim(ev: &mut EvalCtx) -> FResult<()> {
             };
             let tool = tool_named(bx, |i| face(feature, Role::New(i)));
             let (sh, nm) = bool_named(ev, k::BooleanOp::Cut, &super::sheetmetal_util::body_named(&body), &[tool])?;
-            let piece = largest_piece(&sh, &nm).ok_or_else(|| fe("Failed to trim some segments."))?;
+            let piece = largest_piece(&sh, &nm).ok_or_else(|| fe(TRIM_FAILED))?;
+            // Nothing cut (live ft63-face-bounds: the face's boundary misses the part): OK with std's info.
+            if (piece.shape.volume().unwrap_or(0.0) - body.shape.volume().unwrap_or(0.0)).abs() < 1e-15 {
+                push_trim_failed(ev);
+            }
             set_body(ev, bi, piece);
         }
         if let Some(b) = sheet {
@@ -825,7 +838,8 @@ pub fn frame_trim(ev: &mut EvalCtx) -> FResult<()> {
             let (sh, nm) = bool_named(ev, k::BooleanOp::Cut, &super::sheetmetal_util::body_named(&body), &tools)?;
             let piece = largest_piece(&sh, &nm).ok_or_else(|| fe(format!("{} was fully trimmed away", body.name)))?;
             if (piece.shape.volume().unwrap_or(0.0) - body.shape.volume().unwrap_or(0.0)).abs() < 1e-15 {
-                ev.warnings.push(format!("{} does not touch the frames of earlier groups", body.name));
+                // std doOneBoolean's FRAME_TRIM_FAILED, as an info (live ft63-groups-two: OK, nothing trimmed).
+                push_trim_failed(ev);
             }
             // No vertex left where a tool only touched an edge (live c2-cov2-frame-corners-trim-endcap-gusset's Part 12:
             // 64 edges, not 66).

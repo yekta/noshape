@@ -1151,6 +1151,24 @@ fn frame_trim_groups_and_face() {
     });
     let r = s.ok();
     assert!(near(volume(&r, 0), area * mm(50.0), 1e-12), "face trimmed {}", volume(&r, 0));
+    // A plane past the part, its back kept, cuts nothing: OK with std's FRAME_TRIM_FAILED info (live ft63-face-bounds).
+    let id0 = r.context.bodies[0].id.clone();
+    s.add("cPlane", |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));
+        p.set("offset", expr("300 mm"));
+    });
+    let r = s.ok();
+    let plane_ref = r.context.planes.last().map(|p| p.reference.clone()).unwrap();
+    let f = s.add("frameTrim", move |p| {
+        p.set("trimType", en("FACE"));
+        p.set("targets", ParamValue::Query(vec![Reference::Body(id0)]));
+        p.set("tool", ParamValue::Query(vec![plane_ref]));
+        p.set("flipTrim", ParamValue::Bool(true));
+    });
+    let r = s.regen();
+    let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+    assert!(st.status == FeatureStatus::Info && st.message.as_deref() == Some("Failed to trim some segments."), "{:?} {:?}", st.status, st.message);
+    assert!(near(volume(&r, 0), area * mm(50.0), 1e-12), "untrimmed {}", volume(&r, 0));
 }
 
 #[test]

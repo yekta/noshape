@@ -897,6 +897,57 @@ fn curves_from_sketch_and_edges() {
     assert!(near(len, 0.03, 1e-7), "trimmed length {len}");
 }
 
+/// Live tc66-extend-* (qa TRIM-CURVE-EXTEND-ERRORS): Trim curve's Extend needs a help point (Curves to adjust and Help
+/// point red, Blind), and Up to entity first needs its entity (that field red).
+#[test]
+fn a_curve_extension_asks_for_its_boundary_then_its_help_point() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let l = sk.add_line(DVec2::new(0.0, 0.0), DVec2::new(0.02, 0.0)).0;
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let comp = s.add("compositeCurve", move |p| p.set("edges", ParamValue::Query(vec![Reference::SketchEntity { sketch: sid, entity: l }])));
+    s.ok();
+    let mut got = Vec::new();
+    for cond in ["BLIND", "UP_TO_ENTITY"] {
+        let f = s.add("trimCurve", move |p| {
+            p.set("moveBoundaryType", ParamValue::Enum("EXTEND".into()));
+            p.set("endCondition", ParamValue::Enum(cond.into()));
+            p.set("wires", ParamValue::Query(vec![Reference::Body(BodyId { feature: comp, index: 0 })]));
+            p.set("extensionDistance", expr("10 mm"));
+        });
+        let r = s.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        got.push((st.status == FeatureStatus::Error, st.faulty.clone(), st.message.clone().unwrap_or_default()));
+        s.ps.features.retain(|x| x.id != f);
+    }
+    let row = |f: &[&str], m: &str| (true, f.iter().map(|x| x.to_string()).collect::<Vec<_>>(), m.to_string());
+    assert_eq!(got, vec![row(&["wires", "helpPoint"], "Select help point to choose end of curve to extend from."), row(&["extendTo"], "Select a boundary to extend to.")]);
+}
+
+/// Live tc66-undo / tc66-trim-flip: Trim curve up to the Right plane with no help point keeps the curve's end side
+/// (a line from x -10 to 50 mm: 50 mm), and with the flip its start side (10 mm).
+#[test]
+fn a_curve_trimmed_without_a_help_point_keeps_its_end_side() {
+    let mut got = Vec::new();
+    for flip in [false, true] {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let l = sk.add_line(DVec2::new(-0.01, -0.02), DVec2::new(0.05, -0.02)).0;
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let comp = s.add("compositeCurve", move |p| p.set("edges", ParamValue::Query(vec![Reference::SketchEntity { sketch: sid, entity: l }])));
+        s.add("trimCurve", move |p| {
+            p.set("moveBoundaryType", ParamValue::Enum("TRIM".into()));
+            p.set("wires", ParamValue::Query(vec![Reference::Body(BodyId { feature: comp, index: 0 })]));
+            p.set("trimTo", ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));
+            p.set("flipHeuristics", ParamValue::Bool(flip));
+        });
+        let r = s.ok();
+        let w = (0..r.context.bodies.len()).find(|&i| r.context.bodies[i].kind == BodyKind::Wire).unwrap();
+        got.push((wire_length(&r, w) * 1e3).round());
+    }
+    assert_eq!(got, vec![50.0, 10.0], "kept lengths (mm), flip off and on");
+}
+
 /// An intersection curve runs along n1 x n2 (live core q-manualblend-ic1): the block's section by a plane above its
 /// base turns one way with the block first and the other way with the plane first.
 #[test]
@@ -1410,6 +1461,32 @@ fn projected_curves_both_modes() {
     assert!(near(l1, (0.04f64.powi(2) + 0.02f64.powi(2)).sqrt(), 1e-6), "two-sketch length {l1}");
 }
 
+/// Live pc61-ctf-miss (qa PROJECTED-CURVE-TO-FACE-MISS): Curve to face with its edge picked and neither a direction
+/// nor targets marks Direction first (std dropCurve), then Targets once the direction is in.
+#[test]
+fn a_curve_to_face_projection_asks_for_its_direction_before_its_targets() {
+    let mut s = block();
+    let mut sk = noshape_sketch::Sketch::new();
+    let l = sk.add_line(DVec2::new(0.0, -0.02), DVec2::new(0.04, -0.02)).0;
+    let beside = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let mut faulty = Vec::new();
+    for with_direction in [false, true] {
+        s.add("projectCurves", move |p| {
+            p.set("curveProjectionType", ParamValue::Enum("CURVE_TO_FACE".into()));
+            p.set("dropTools", ParamValue::Query(vec![Reference::SketchEntity { sketch: beside, entity: l }]));
+            if with_direction {
+                p.set("directionQuery", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+            }
+        });
+        let f = s.ps.features.last().unwrap().id;
+        let r = s.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        faulty.push((st.status == FeatureStatus::Error, st.faulty.clone()));
+        s.ps.features.retain(|x| x.id != f);
+    }
+    assert_eq!(faulty, vec![(true, vec!["directionQuery".to_string()]), (true, vec!["targets".to_string()])]);
+}
+
 /// Projected curve, two sketches (c2-projected-curve-enclose): an ellipse on Top (50 × 30 mm radii, major along y)
 /// and an arc on Right ending at y ±50 on Top: live's curve is two edges of 135.5088 mm, split only where it meets the
 /// arc's prism's ends (OCCT's section came in four pieces).
@@ -1558,6 +1635,36 @@ fn an_interpolated_routing_curve_is_centripetal_with_natural_ends() {
         let w = (0..r.context.bodies.len()).find(|&i| r.context.bodies[i].kind == BodyKind::Wire).unwrap();
         let l = wire_length(&r, w);
         assert!(near(l, length, 5e-7), "closed {closed}: {l}");
+    }
+}
+
+/// Live rc68-derivative (qa ROUTING-CURVE): a derivative on the last point is std's end derivative, its axis times the
+/// magnitude times the points' box diagonal (50 mm): X at 1 gives 93.916 mm, at 2 95.0054 mm.
+#[test]
+fn a_routing_curves_end_derivative_scales_with_the_points_span() {
+    for (magnitude, length) in [("1", 0.0939163), ("2", 0.0950054)] {
+        let mut s = Studio::new();
+        s.add("routingCurve", move |p| {
+            let pt = |x: &str, y: &str, derivative: bool| {
+                let mut v = ParamValues::default();
+                v.set("referenceType", ParamValue::Enum("ORIGIN".into()));
+                v.set("dx", expr(x));
+                v.set("dy", expr(y));
+                v.set("dz", expr("10 mm"));
+                if derivative {
+                    v.set("hasDerivative", ParamValue::Bool(true));
+                    v.set("derivativeAlignment", ParamValue::Enum("X".into()));
+                    v.set("magnitude", expr(magnitude));
+                }
+                v
+            };
+            p.set("curveType", ParamValue::Enum("INTERPOLATED_SPLINE".into()));
+            p.set("points", ParamValue::Array(vec![pt("40 mm", "30 mm", false), pt("0 mm", "30 mm", false), pt("40 mm", "0 mm", true)]));
+        });
+        let r = s.ok();
+        let w = (0..r.context.bodies.len()).find(|&i| r.context.bodies[i].kind == BodyKind::Wire).unwrap();
+        let l = wire_length(&r, w);
+        assert!(near(l, length, 5e-7), "magnitude {magnitude}: {l}");
     }
 }
 
