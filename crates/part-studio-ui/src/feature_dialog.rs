@@ -998,9 +998,13 @@ impl FeatureDialog {
                 self.advance_disarmed = Some(path.clone());
             }
             if added && spec.max_picks.is_some_and(|n| now >= n) && self.advance_disarmed.as_deref() != Some(path.as_str()) {
+                let was = self.active_query.clone();
                 self.advance_query_focus(&path);
-                // The next field takes the keyboard too (live fb55-bnd-lines s6: V profiles focused after the click).
-                self.keyboard_left = false;
+                // The next field takes the keyboard too (live fb55-bnd-lines s6: V profiles focused after the click);
+                // with no next field nothing is focused (live ahc68-bnd-v s12: V profiles filled).
+                if self.active_query != was {
+                    self.keyboard_left = false;
+                }
             }
             self.changed(cx);
             cx.notify();
@@ -1461,9 +1465,18 @@ impl FeatureDialog {
     fn entry_label(&self, arr: &ParamSpec, specs: &[ParamSpec], item: &ParamValues, index: usize) -> String {
         let label = match arr.item_template {
             Some(t) => self.item_label(t, item, specs, arr.id, index),
-            None => specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. })).and_then(|q| item.query(q.id).first()).map(|r| (self.labeler)(r)).unwrap_or_default(),
+            None => specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. })).map(|q| self.picks_label(item, q.id)).unwrap_or_default(),
         };
         if label.is_empty() { "No selections".to_string() } else { label }
+    }
+
+    /// An item's picks in its row's title: the pick's name, "2 selections" for more (live ahc68-bnd-u).
+    fn picks_label(&self, item: &ParamValues, query: &str) -> String {
+        match item.query(query) {
+            [] => String::new(),
+            [r] => (self.labeler)(r),
+            picks => format!("{} selections", picks.len()),
+        }
     }
 
     /// An array item's label from its template (FeatureScript "Item label
@@ -1485,7 +1498,7 @@ impl FeatureDialog {
                 // (Routing curve's "Point 0").
                 ("index", Some(spec)) if spec.hints.has(Hints::ALWAYS_HIDDEN) => index.to_string(),
                 (_, Some(spec)) => match (&spec.kind, item.get(name)) {
-                    (ParamKind::Query { .. }, _) => item.query(name).first().map(|r| (self.labeler)(r)).unwrap_or_default(),
+                    (ParamKind::Query { .. }, _) => self.picks_label(item, name),
                     (ParamKind::Enum { options, default }, _) => options.iter().find(|(id, _)| item.is(name, id)).or_else(|| options.iter().find(|(id, _)| id == default)).map(|(_, l)| l.to_string()).unwrap_or_default(),
                     (_, Some(ParamValue::Expr(e))) => e.text.clone(),
                     (ParamKind::Text { .. }, v) => match v {
