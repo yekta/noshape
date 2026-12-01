@@ -53,10 +53,11 @@ impl Sketch {
     /// (live: a revolve about the left edge of a rectangle drawn up from the origin has its cylinder's z down).
     pub fn corner_rectangle(&mut self, p0: DVec2, p1: DVec2) -> ShapeIds {
         let pts: Vec<EntityId> = [p0, DVec2::new(p1.x, p0.y), p1, DVec2::new(p0.x, p1.y)].iter().map(|p| self.add_point(*p)).collect();
-        // The edges at p0's y, p1's x, p1's y and p0's x.
-        let lines: Vec<EntityId> = [(0, 1), (1, 2), (3, 2), (0, 3)].iter().map(|&(a, b)| self.add_line_between(pts[a], pts[b]).unwrap()).collect();
-        let mut out = ShapeIds { points: pts, curves: lines.clone(), ..Default::default() };
-        let (bottom, right, top, left) = (lines[0], lines[1], lines[2], lines[3]);
+        // The edges at p0's y, p1's y, p0's x and p1's x, stored in live's order (chamfer-dir-fillet-mc-1129: bottom,
+        // top, left, right); listed bottom, right, top, left.
+        let made: Vec<EntityId> = [(0, 1), (3, 2), (0, 3), (1, 2)].iter().map(|&(a, b)| self.add_line_between(pts[a], pts[b]).unwrap()).collect();
+        let (bottom, top, left, right) = (made[0], made[1], made[2], made[3]);
+        let mut out = ShapeIds { points: pts, curves: vec![bottom, right, top, left], ..Default::default() };
         self.c(&mut out, ConstraintKind::Perpendicular { a: top, b: left });
         self.c(&mut out, ConstraintKind::Parallel { a: bottom, b: top });
         self.c(&mut out, ConstraintKind::Parallel { a: left, b: right });

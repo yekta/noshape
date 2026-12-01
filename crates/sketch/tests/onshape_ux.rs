@@ -29,6 +29,24 @@ fn a_circle_tangent_to_an_arc_touches_it_on_its_span() {
     }
 }
 
+/// Live chamfer-dir-fillet-mc-1129: a 5 mm chamfer at each corner of a corner rectangle (0, 0)-(30, 20) runs from the
+/// bottom or top line's new end to the left or right line's, its first leg (`distanceAId`) along the bottom or top.
+#[test]
+fn a_rectangles_chamfers_run_from_its_bottom_or_top_to_its_side() {
+    for (corner, from, to) in [((0.0, 0.0), (5.0, 0.0), (0.0, 5.0)), ((30.0, 0.0), (25.0, 0.0), (30.0, 5.0)), ((30.0, 20.0), (25.0, 20.0), (30.0, 15.0)), ((0.0, 20.0), (5.0, 20.0), (0.0, 15.0))] {
+        let mut sk = Sketch::new();
+        let rect = sk.corner_rectangle(v(0.0, 0.0), v(30.0, 20.0));
+        let at = rect.points.iter().copied().find(|p| (sk.point(*p).unwrap() - v(corner.0, corner.1)).length() < 1e-9).unwrap();
+        let r = sk.chamfer_corner(at, 5.0, 5.0).unwrap();
+        assert!(sk.solve().is_solved());
+        let line = r.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Line) && !sk.entity(*e).unwrap().construction).unwrap();
+        let c = sk.curve(line).unwrap();
+        assert!((c.start_point() - v(from.0, from.1)).length() < 1e-9 && (c.end_point() - v(to.0, to.1)).length() < 1e-9, "{corner:?}: {:?} to {:?}", c.start_point(), c.end_point());
+        let first_leg = r.created.iter().copied().find(|e| sk.entity(*e).is_some_and(|x| x.construction) && sk.kind(*e) == Some(EntityKind::Line)).unwrap();
+        assert!((sk.curve(first_leg).unwrap().end_point() - v(from.0, from.1)).length() < 1e-9, "{corner:?}: distance A along the bottom or top");
+    }
+}
+
 #[test]
 fn chamfer_corner_cuts_both_lines_and_keeps_virtual_sharp() {
     let mut sk = Sketch::new();
@@ -40,10 +58,10 @@ fn chamfer_corner_cuts_both_lines_and_keeps_virtual_sharp() {
     let r = sk.chamfer_corner(b, 2.0, 3.0).unwrap();
     assert!(sk.solve().is_solved());
     let new_line = r.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Line) && !sk.entity(*e).unwrap().construction).unwrap();
-    // (clockwise about the corner: live sk37-chamfer-defined-corner)
+    // (from the line stored first: live chamfer-dir-fillet-mc-1129, (25, 0) to (30, 5) at a rectangle's bottom right)
     let (p, q) = sk.endpoints(new_line).unwrap();
-    assert!((sk.point(p).unwrap() - v(10.0, 3.0)).length() < 1e-9);
-    assert!((sk.point(q).unwrap() - v(8.0, 0.0)).length() < 1e-9);
+    assert!((sk.point(p).unwrap() - v(8.0, 0.0)).length() < 1e-9);
+    assert!((sk.point(q).unwrap() - v(10.0, 3.0)).length() < 1e-9);
     // the original lines now end at the chamfer
     assert!((sk.curve(l1).unwrap().end_point() - v(8.0, 0.0)).length() < 1e-9);
     assert!((sk.curve(l2).unwrap().start_point() - v(10.0, 3.0)).length() < 1e-9);

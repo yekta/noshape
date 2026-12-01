@@ -691,6 +691,12 @@ impl Sketch {
         if self.kind(a) != Some(EntityKind::Line) || self.kind(b) != Some(EntityKind::Line) {
             return Err(SketchError::OperationFailed("sketch chamfer needs two lines".into()));
         }
+        // The chamfer line and its legs run from the line stored first to the other, each distance kept on its line
+        // (live chamfer-dir-fillet-mc-1129: a rectangle's bottom or top to its left or right at all four corners,
+        // `distanceAId` on the bottom or top).
+        if b < a {
+            return self.chamfer(b, a, d2, d1);
+        }
         let ((sa, fa), (sb, fb)) = (self.endpoints(a).unwrap(), self.endpoints(b).unwrap());
         let corner = [sa, fa].into_iter().find(|p| *p == sb || *p == fb).ok_or_else(|| SketchError::OperationFailed("lines do not share a corner".into()))?;
         let far_a = if sa == corner { fa } else { sa };
@@ -715,9 +721,7 @@ impl Sketch {
             res.modified.push(id);
             self.drop_shape_constraints(id, &mut res);
         }
-        // The chamfer line runs clockwise about the corner, against a fillet's arc (live sk37-chamfer-defined-corner:
-        // (25, 20) to (30, 15) at a rectangle's top right).
-        let line = if ua.perp_dot(ub) > 0.0 { self.add_line_between(pa, pb)? } else { self.add_line_between(pb, pa)? };
+        let line = self.add_line_between(pa, pb)?;
         res.created.push(line);
         // The old corner stays as the virtual sharp, a point (live sketch-chamfer-too-large: kind "point").
         if self.users_of_point(corner).is_empty() {
