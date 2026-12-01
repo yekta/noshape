@@ -1,49 +1,44 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 11:4x UTC):
- IN FLIGHT / QUEUED (rm each worktree once its commit is on main; the lead reports lands):
-  - Chamfer 1 63ab22ec (core-ch1c), Sketch 7 932e8831 (core-pmr; hand-drill then 35/35), External thread length
-    cf17a111 (core-etl), Mirror ed0245e7 (core-mir; then replay mi54-feature-fillet), split-face 28ca0db789 (core-sp),
-    Isoparametric 8d02927c21 (core-iso), Offset curve e1324083 (core-ocf; failed 09:48 on a features_c conflict, rebased
-    clean, re-queued 10:46; then replay cv50-offset-curve-top-loop).
-  - LANDING 11:2x (core-scratch/land4.log; fov QUEUED 8d90833b, then dfc, rf56, sso): Fillet overlap ad98534b21 (core-fov; live FILLET_OVERLAP "Overlapping
-    fillets." for crossing rounds of non-meeting edges), Delete face Cap 1499a7a1f3 (core-dfc; a lone face comes back,
-    a group capped by one plane; then replay de49-deleteface-hole-cap), Replace face e190cf1a8a (core-rf56; offset along
-    the template's own normal, a single planar template extended), sheet split order 31cdf0a3c2 (core-sso; the piece
-    holding the strip's start first). A/Bs clean: fdab 139/189, 2273/2681 both (DFCHIT 2, FOVHIT 0); rsab 138/189,
-    2265/2681 both (RFHIT 42, SSOHIT 10). After core-fov is on main: tell qa crash957 = live (1 part 173443.2105).
-    rm core-fdab, core-rsab, vibex8 ~/tmp/core/fdab, vibex9 ~/tmp/core/rsab.
-  - Fill 1 loft fix 225f729780 (core-olf, stacked on 4dba2403 -> 00f6092898): land.sh once 4dba2403 is on main; then
-    rm core-sfa, core-sfa-land, core-thd (+ vibex8 ~/tmp/core/thd). Trunk-hanger then 57/73.
- NOW (12-01 12:34, lead 12:1x order by features blocked): (1) Loft 1 periodic -> (2) Transform by MCs (102) -> (3) Extend
-   up to body (31) -> (4) Sweep 2 -> (5) Fill 1 (8). Ranking: core-scratch/rank.txt (main 9a463cdcac mA, 189 docs).
-   WORKTREE core-sw2 (off 057176ade8, UNCOMMITTED, 3 fixes -> 3 commits, each `git add -p`):
-   a) Loft periodic (kernel features.cpp loft_impl: `periodic` flag; closed w/o path -> IsoParametric + natural_loft ring;
-      TMPPROBE NOSHAPE_PROBE_OFF guard + LPHIT fprintf to remove) + T1 kernel features::a_periodic_loft_without_a_path_
-      closes_through_its_profiles (live 122000 mm3 = periodic cubic through 4 squares, faces 2 planes). A/B RUNNING unit
-      core-lperab vibex9 (slot), log core-scratch/lperab.log (ABDONE; diff mA/mB; LPHIT count); its T1 line had a cargo
-      arg error, T1 runs in (b)'s run.
-   b) Transform: ops/src/parity.rs mate_connector_from_query also takes qCreatedBy(makeId("F…"), BODY) of a mateConnector
-      feature (harness translation; c2-cov2-transform-... #14). T1 ops parity::a_transform_takes_mate_connector_features_
-      picked_by_their_bodies (NOT YET RUN: added after (c)'s run synced).
-   c) Extend UP_TO_BODY (model-core surfaces.rs: UpTo.body = part offset_faces(all, offset); reach() = strip common;
-      sheet already in the part -> unsupported error; no target w/o offset -> NO_TARGET, no field (live)). T1 model
-      features_b::move_boundary_up_to_a_part_stops_the_offset_short_of_it (box 15 mm high).
-   RUNNING unit core-sw2t vibex9: log core-scratch/sw2t.log (T1s a,c + parity ONLY transform/extend/loft docs; TDONE).
-   Next: read sw2t + lperab; run (b) T1; clippy; split commits; land each (remove .ab.sh .t.sh). FeatureScript P1 fix
-   QUEUED cea733f9 (dogbone 10/10 vibex9): when on main tell qa (vibex9 suite -8 features / 5 custom) + lead. Fillet
-   overlap 8d90833b queued: when on main tell qa crash957 matches live. Batch 58 replay done (6/11), gaps sent to psui
-   (it fixes 3; lock-faces = live lag). Worktrees core-rp58/core-sp/core-iso removed.
+TOP (12-01 13:29 UTC). LEAD ORDER: (1) land core-sw2 (A/B to vibex8 if vibex9's slot queue >= 2) -> (2) Transform by
+ MCs (102) -> (3) Extend up to body (31) -> (4) Sweep 2 and Fill 1 -> (5) trunk-hanger with live's answers.
+ QUEUED (vibe2 queue is slow, ~8 ahead; rm each worktree once on main): core-pmr 932e8831, core-ch1c 63ab22ec, core-mir
+   ed0245e7, core-etl cf17a111 (being checked 12:27); pending core-fov 8d90833b, core-dfc 93645e08, core-rf56 903a565b,
+   core-sso 23ac9d9c, core-fsdup cea733f9; core-ocf RE-QUEUED d3d78dc7 13:1x (features_c conflict again, both tests
+   kept). When fsdup is on main: tell qa (vibex9 suite -8 features / 5 custom on dogbone) + lead. When fov on main: tell
+   qa crash957 = live (1 part 173443.2105). Then rm core-fdab, core-rsab, vibex8 ~/tmp/core/fdab, vibex9 ~/tmp/core/rsab.
+   core-olf 225f729780 (Fill 1 loft fix, stacked on 4dba2403): land.sh once 4dba2403 is on main; then rm core-sfa,
+   core-sfa-land, core-thd (+ vibex8 ~/tmp/core/thd).
+ CORE-SW2 (UNCOMMITTED, all T1s pass; split into commits with `git add -p`, strip every TMPPROBE line incl. LPHIT fprintf,
+   rm .ab.sh .t.sh; clippy kernel/model-core/ops; land in order):
+   a) kernel features.cpp: periodic loft w/o path: `periodic` flag, orient_ring() (each section turned round the ring,
+      started at the first's angle; doc's Front/Right squares wound opposite), planar_seams_out() (annulus faces without
+      seam, live 4/4/0). T1 kernel features::a_periodic_loft_without_a_path_closes_through_its_profiles (both windings).
+   b) ops parity.rs mate_connector_from_query: qCreatedBy(makeId("F…"), BODY) of a mateConnector feature. T1 ops
+      parity::a_transform_takes_mate_connector_features_picked_by_their_bodies.
+   c) surfaces.rs Extend UP_TO_BODY (UpTo.body, reach()) T1 features_b::move_boundary_up_to_a_part_stops_the_offset_
+      short_of_it; and curved inward Blind = trim_curved() plane cut d in, T1 features_b::move_boundary_of_a_cylinder_
+      sheet_inward_cuts_it_back (418.879 mm2).
+   d) split.rs project_onto planar path: common(moved, face) so only the picked face splits. T1 features_a::split_face_
+      normal_to_target_splits_only_the_picked_face (8/18/12).
+   Docs (vibex9 13:0x): transform 70 -> 104/116 (next #104 Loft thin midplane 3866.53 vs 3867.27 mm3), extend 10 -> 33/35
+   (next #33 Replace face offset opposite ERROR), loft-periodic 6 -> 10/14 (next #10 Loft 3 edges 4 other, live line).
+   A/B RUNNING unit core-lperab3 (rb.sh vibex9; B done 13:29, A running in slot): log core-scratch/lperab.log (ABDONE);
+   files vibex9 ~/tmp/core/lper/{pA,pB}.log, mA/mB diff. NOSHAPE_PROBE_OFF=1 = all four off.
  SWEEP 2 (c2-surfaces-lofts-projected #18, 27 blocked): circle r 2.2401 mm along Curve 4 (B-spline, our path 73.718 mm
    whole, profile plane y -31.7); ours and live both a 63.12 mm tube (vol/A), so coverage same. Diffs: end edges
    B-spline (live CIRCLE), vol 995.0794 vs 994.9912 (surface fit). Probe output core-scratch/sw2p.log.
  FILL 1 (c2-projected-curve-enclose #3, 8): live fills with the CYLINDER (axis x, r 71.548 mm) the two-sketch projected
    curve lies on (extrusion of sketch 2's arc). Ours: curves.rs two-sketch projection concat_edges loses the prism face;
    idea: keep a pcurve on the arc's cylinder so fill's make_face_from_wire(w,false) finds it.
- LIVE ANSWERS (12-01 12:3x, lead): split-face-surface-normals-1201: on all four faces the surface normal is the outward
-   normal; only the planes' x axes differ, (0,1,0) on +x and (0,-1,0) on -x. trunk-fill2-loft4-surfaces-1201: Loft 4 =
-   two B-spline faces (degree 3x1) + a plane; Fill 2 = one planar face closing the body into a solid of 8400.4604 mm3,
-   no side faces. bsurf-g1-second-derivative-1201 PARTIAL: All-Default 3061.36 mm2; (b)-(e) all error in live
-   (BSURF_INCONSISTENT_CONDITIONS_ERROR); live still checking.
+ LIVE ANSWERS 12-01 (live/core/<name>/index.md; copy core-scratch/live-answers.md):
+   split-face-surface-normals-1201: surface normal = outward normal on all 4 faces; only plane x differs, (0,1,0) on +x
+   faces, (0,-1,0) on -x (ancestors in table.md). trunk-fill2-loft4-surfaces-1201: Loft 4 = 2 B-spline faces (u3/v1,
+   36 cp) + 1 plane, a SHEET of 8 faces; Fill 2 = 1 planar face 2115.24024 mm2 closing it into a SOLID of 10 faces,
+   8400.4604 mm3. bsurf-g1-second-derivative-1201: (a) 3061.36118 mm2; (b)-(e) with my curves ERROR
+   BSURF_INCONSISTENT_CONDITIONS_ERROR (V0/V1 leave U0 49.4/17.4 deg above the top face); arcs leaving U0 level
+   (case-t*.json): Default 3089.62366, Tangent 3106.34257, Tangent x2 3182.31871 (3x3, 6x7 cp), Curvature WARNING
+   BSURF_INCONSISTENT_BOUNDARY_CURVATURE 3112.59969 (5x5), Tangent + V0 Normal to profile ERROR; each with surface
+   definition, 5x5 grid, edges.
  TRUNK-HANGER #51 Move face 4 (ROTATE 40 deg about edge x -22.04 y 13.75..18.75 z 24.58): live's axis runs +y, ours -y
    on the -x faces. The edge comes from Split 4 (face split by a mate-connector plane z 24.58). Live
    (live/core/split-face-edge-sense-1201): all 5 y edges +y on both sides; RFCB on tool y 8.75 runs n_face x n_tool.
