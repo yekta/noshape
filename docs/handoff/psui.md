@@ -76,63 +76,60 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 07:30, start here)
-- QUEUED aef8e573 (3 commits: export batch 44, rail/Exit context/relation ✓/yup seed, dock_w). The 06:00 FAILED
-  21eb952a was the older 6-commit stack (its batch 43/44 part = 7cebbad2): superseded; merge-tree of aef8e573 with every
-  job queued ahead (skasm x3, core-ocf/iso/sp) is clean. Lead told 06:3x.
-- UNCOMMITTED in worktree psui (commit as "psui: replays as live batches 49-54: ..." + land.sh once r56 is read):
-  * mod.rs ERROR_BUBBLES (3 errors bubble: No intersections…, …isoclines…, Depth, tapped depth… inconsistent).
-  * behaviors.rs: WIRE_BODY field picks edges, part_for_field takes WIRE_BODY (Trim curve's Curves); picked_features
-    adds a FeaturePlane pick's row (Plane 1 row selected, de49-replaceface s34, import24 split/replace).
-  * ui_script.rs: FeaturePlane/ConstructionPlane selection item FACE owner null; new feature's row red = title red
-    (edit_title_red; live 11840/11841 states: editing row state == titleState; hole-tapped-5-inconsistent s8).
-  * feature_dialog.rs title_red() (ui_state.rs uses it); mod.rs edit_title_red + drawn placeholder uses it.
-  * feature_dialog/ui_state.rs: a focused tolerance (±) button reads its box's label (ch53 Tab: "Distance", button).
-  * app-core ui.rs: PlacedTooltip.recorded; with_dialog_input_tooltip (quantity_field invalid tip) draws but isn't
-    noted in state.tooltip (live recorder never reads it: hl52-errors s10/s24, ch53-errors s28, var45 s56).
-  * appearance.rs tess select marked; assembly_ui_state.rs: relation picks = selection items, their rows selected +
-    related, instances related, Mate features folder related (live 152/152 relation states; asm42 gear/rack/screw s42).
-  * tools/ui-parity/run.py import_units_as_read (+ test_compare.py): drop our Import dialog Units where live's text
-    has Units but its fields don't (import24-stl-* 11-29 recordings; behaviours G35b: STL always has Units).
-  * seeds: de49-offset-thicken offsetSurface 2 mm; import24-step/stl-offset-surface 4 mm.
-- Mac m57 assembly-ui 269 ok + ps check ok; m58 (resp/m58.log, M58-DONE): assembly-ui 269 ok, part-studio-ui RUNNING
-  (predates the tol label + tooltip edits: run part-studio-ui + app-core check after).
-- r55 (resp/r55.log): 2/21. r56 RUNNING (vibex9, resp/r56.sh, log resp/r56.log, remote ~/tmp/psui/r56a, R56-DONE; 23
-  takes: asm42 relation set, de49-replaceface, import24 replace/split/stl-*, imp44-stl-inch, hole takes). Expect: gear
-  set past s42, Plane 1 row, stl Units, hole s9.
-- Left from r55: app44-appearance s17 focus: live's native-select pick (runner selectOption) keeps the hex input focused
-  (live export/text/appearance selects all keep focus); ours drops it (os_ui select_field). Runner artefact: decide
-  whether our runner's dropdown pick on an os_ui select restores prior focus. asm43-explode-step/-edit s9: drag from
-  world (70,10,14) up 80 px while held: live z +6, ours 0 (part stays selected, no dialog); dock_w didn't fix it; our
-  feel test an_explode_drag_opens_its_step_dialog passes: our triad arrow isn't under that point? Needs a shot.
-  de49-offset-thicken s30: new part "Part 2" in live (Hole block renamed from Part 1), ours "Part 1": part-name counter
-  (core?).
-- core's batch 52-54 gaps (12-01 07:0x; core rp /root/core-scratch/rp/{hl52,ch53,mi54}-*.json; takes copied to
-  /root/psui-scratch/b5254 since not on main): 1 Tab focus label: FIXED (uncommitted). 2 Fillet Radius "4 mm"
-  remembered (batch 51 left 4 mm): when on main seed ch53-tangent-propagation (merge into its chamfer seed) and
-  mi54-feature-fillet with fillet length radius "4 mm". 3 hl52/ch53 tooltip: FIXED (uncommitted). 4 mi54-face-mirror
-  s21: re-edit, Mirror plane active holding Right plane, click plane Right: live empties it (toggle), ours keeps
-  (selection item kind PLANE both clicks). Guess: the click hits the feature's own preview (mirrored face) and pick()
-  returns at the made_by guard; live picks through to the plane. Verify with a shot before changing the hit test.
-  5 mi54-preselect s3: Part 1 selected in the parts list, then shift-click Right plane in the feature list: live
-  selection.count 5, ours 2 (not looked at).
-- After batch 50 (82d22d2875) is on main: seed cv50-bridging-spline-to-corner remembered bridgingCurve
-  editControlPoints true (account memory; 11-14 bridging takes seed it), replay cv50-* (core's run: vibex9
-  ~/tmp/core/rp; copies in /root/psui-scratch/b4950). core's other cv50 diffs (edit-curve s22, isoparametric /
-  offset-curve Curves counts) are geometry. de49-moveface-rotate s42 toast = live's slow import (s7→s8 160 s): live-side.
-- r53/r54 DONE: imp44-step match; A/B of live's fixed empty click: all 7 pairs equal (no regression); zz-ab-* and
-  zz-*-probe files deleted. Remaining r53b diffs not after an empty click (sc17-insert-default-place-ok s6,
-  sk37-linear-pattern-rect-then-dim s27, sketch-linear-pattern-typed-count s8, sketch-used-click-then-empty s40)
-  and sk38-* (skasm's).
-- exp44-stl-custom-typed retake (12dfddedd0) when on main: rerun; nested STL "Y up" vs our one shared y_up flag.
-- OPEN asm (live data needed): REQUESTS psui 12-01 05:58 side-face-connector-x-1201 (asm41-over-two-fastened s25:
-  normals + origin agree, twist differs; our planar-face X = world x projected, +y for ±x normals; live implies +z
-  for Part 2's +x face if the front face's X is +x). Revolute drags: hinge-drag-anchor-1130 still open.
-  asm41-planar s29: live pressed page (815,41) = toolbar row (dragPx are page coords: canvas offset (246,76)),
-  nothing moved in either; ours errors "outside the graphics area" (states match). Real diff s37 + asm41-parallel
-  s24 + asm42-linear-pattern-drag s29: small drags turn our part ~4 deg, live only translates (solver.rs
-  solve_dragged_only: free rotation joins the drag's least-squares). asm41-ball s9 open. Batch 40: slider limits
-  fixed (871e9a94).
+## NEXT (12-01 08:27, start here)
+- QUEUED aef8e573 (3 commits: export batch 44, rail/Exit context/relation ✓/yup seed, dock_w); the lead reports it.
+- UNCOMMITTED in worktree psui. Commit as "psui: replays as live batches 49-54: ..." and land.sh once r57 + m59 are
+  read clean. git diff origin/main --stat lists everything. Contents:
+  * The 07:30 list: ERROR_BUBBLES; WIRE_BODY picks; Plane row selected; FeaturePlane item; new row red = title_red;
+    tol (±) label; with_dialog_input_tooltip unrecorded; tess marked; relation picks selected/related; Units comparer
+    rule; offset seeds.
+  * NEW 08:xx: assembly relation picks + × are Undo steps (RelationSnap.a; test
+    a_relation_dialogs_mate_pick_is_an_undo_step; asm42 x8 + asm43 s42 undo).
+  * NEW: Hole ✓ off on "Depth, tapped depth… inconsistent." (feature_dialog OK_BLOCKING; live leaves the dialog open,
+    behaviours 50290).
+  * NEW: custom run.rs editing_value writes Integer/Real as format!("{n}") (JS digits: hole-tapped-blind-ok s11
+    "1.8897637795275588").
+  * NEW: app ui_script.rs locate: {plane} with no dialog/sketch open clicks the plane's list row (live runner
+    run.mjs:198/242).
+  * NEW: Shift on a default row with no feature anchor selects Origin..that plane (behaviors select_defaults_through;
+    list_feel row "Shift / a part, then a default plane's row"; mi54-preselect s3 = core gap 5).
+  * NEW: PartStudioView::dialog_open().
+  * NEW: run.py late_tabs + import_toast_again (live slow translation) + the Units rule accepts "Import to Noshape";
+    imp44-stl-inch, import24-stl-flow and import24-stl-split-plane match on a compare-only of the r56 outputs.
+- Mac m58 (before the 08:xx edits): assembly-ui 269 ok, part-studio-ui 862 ok. m59 RUNNING (resp/m59.sh, log
+  resp/m59.log, M59-DONE: assembly-ui, part-studio-ui, custom --lib, check -p noshape --tests).
+- r56 (resp/r56.log) scored 6/23; its fixes are above. r57 RUNNING on vibex9 (resp/r57.sh, log resp/r57.log, R57-DONE;
+  remote out ~/tmp/psui/r57a, run.log for main takes, runb.log for the b5254 takes from ~/tmp/psui/b5254).
+  * Main takes: asm42 x8, asm43-gear-ratio1, the two hole takes, imp44-stl-inch, import24-stl-flow/split-plane.
+  * b5254 takes: mi54-face-mirror, mi54-preselect, ch53-restore/-equal-distance/-distance-angle, hl52-errors.
+  * Use r57's mi54-face-mirror output for gap 4.
+- For core (tell the lead in the land report):
+  * import24-step-split-plane s37: live Split keeps the imported name ("Blend block" x2); ours renumbers Part 1/2.
+  * import24-stl-offset-surface s17: Offset surface of an STL face errors (no message).
+  * import24-stl-boolean-union s31: Extrude on the STL part opens New, live Add (std touch test on mesh?).
+- core's batch 52-54 gaps (core rp /root/core-scratch/rp; takes copied to /root/psui-scratch/b5254 and
+  vibex9:~/tmp/psui/b5254; not on main):
+  * 1 Tab label: fixed. 3 tooltip: fixed. 5 preselect: fixed (verify in r57).
+  * 2 Fillet Radius "4 mm": once on main, seed ch53-tangent-propagation (merge into its chamfer seed) and
+    mi54-feature-fillet with fillet length radius "4 mm".
+  * 4 mi54-face-mirror s21: the re-edit's Mirror plane holds Right plane; a click on the Right plane in the viewport
+    (dialog open, so live's runner clicks the view too) empties it in live, ours keeps it. Guess: our click hits the
+    own preview's mirrored face (made_by guard). Read r57's output and take a shot before changing the hit test.
+- Left from r55 (49/50 gaps):
+  * app44-appearance s17: focus after a runner pick on a native select.
+  * asm43-explode-step/-edit s9: explode drag z 0 vs live +6; needs a shot.
+  * de49-offset-thicken s30: part-name counter "Part 2" vs ours "Part 1" (core?).
+  * Batch 50 (82d22d2875) on main: seed cv50-bridging-spline-to-corner bridgingCurve editControlPoints true, replay
+    cv50-* (copies in /root/psui-scratch/b4950).
+- exp44-stl-custom-typed retake (12dfddedd0), once on main: rerun.
+- asm, open:
+  * side-face-connector-x: ANSWERED by live 12-01 (live/psui/side-face-connector-x-1201): our X rule holds on all 12
+    faces. A frames-equal Fastened gives our pose; live's asm41-over-two-fastened s25 preview is a further -90° about
+    the normal, probably its over-defined solve (unverified), so low priority.
+  * Revolute drags: hinge-drag-anchor-1130.
+  * Small drags turn our part ~4 deg where live only translates (solver.rs solve_dragged_only; asm41-planar s37,
+    asm41-parallel s24, asm42-linear-pattern-drag s29).
+  * asm41-ball s9.
 - After compaction: read logs/code with sed ranges <=60 lines, never whole replay JSON.
 
 ## STATE 11-30 16:49 (older)
