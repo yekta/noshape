@@ -1,0 +1,2472 @@
+{
+ "source": "live batch 79 (standing approval: Move boundary)",
+ "start": "surfaces: Surface 1 the plane z 10 (x, y -20..20, 1600 mm², Extrude 1 of a Front line, symmetric 40), Surface 2 the plane y 0 (x -60..60, z 0..20, 2400 mm²), Part 1 a 20 x 20 x 5 box (x 30..50, y -10..10, z 0..5, 2000 mm³; Surface 2 runs through it); the topology read also lists an unnamed one-face planar body of 400 mm² at z 0 under Part 1 (x 30..50, y -10..10). The edge moved is Surface 1's right edge through (20, -10, 10) (x 20).",
+ "note": "surfaces: Surface 1 the plane z 10 (x, y -20..20, 1600 mm², Extrude 1 of a Front line, symmetric 40), Surface 2 the plane y 0 (x -60..60, z 0..20, 2400 mm²), Part 1 a 20 x 20 x 5 box (x 30..50, y -10..10, z 0..5, 2000 mm³; Surface 2 runs through it); the topology read also lists an unnamed one-face planar body of 400 mm² at z 0 under Part 1 (x 30..50, y -10..10). The edge moved is Surface 1's right edge through (20, -10, 10) (x 20). Move boundary remembers nothing: mb79-rem committed Distance 8 flipped with Tangent propagation off and Maintain curvature on, and the next Move boundary (mb79-peek) opened at the defaults (Tangent propagation on, Blind, 25 mm, flip off, Maintain curvature off); mb79-peek2 after the batch showed the same. Up to face on Part 1's left face and Up to part/surface on Part 1 end EXTEND_TARGET_MISSED (Surface 1 at z 10 passes over the 5 mm box); Up to vertex reaches the vertex's x, and Offset distance adds to it. Not taken: Up to face or part that Surface 1 reaches, a curved sheet for Tangent propagation and Maintain curvature.",
+ "takes": {
+  "mb79-blind-5": {
+   "about": "Move boundary on Surface 1's edge (20, -10, 10), Blind, Distance 5, ✓ (the surface); re-edit (the dialog), Escape. Live: Move boundary opens with Surface or boundary edges empty (red, ✓ disabled), Tangent propagation on, Blind, Distance 25 mm, Opposite direction off, Maintain curvature off. The edge goes in as 'Edge of Extrude 1'. Distance 5, ✓: OK, Surface 1 one PLANE face, 1800 mm², box x -20..25, y -20..20, z 10; Surface 2 (2400 mm²) and Part 1 (2000 mm³) unchanged. The re-edit shows the edge chip and Distance 5 mm.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1800,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        25,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": true,
+       "endCondition": "BLIND",
+       "oppositeDirection": false,
+       "extendDistance": "5 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mb79-flip-5": {
+   "about": "Move boundary on the edge, Blind, Distance 5 with Opposite direction (the state), ✓. Live: Opposite direction turns its icon from svg-icon-flip-direction-opposite to svg-icon-flip-direction (oppositeDirection true). ✓: OK, the edge moves inward: Surface 1 1400 mm², box x -20..15.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1400,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        15,
+        20,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": true,
+       "endCondition": "BLIND",
+       "oppositeDirection": true,
+       "extendDistance": "5 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mb79-reedit-change": {
+   "about": "Move boundary on the edge, Blind, Distance 5, ✓; re-edit, Distance 12, ✓ (the surface). Live: Distance 5, ✓: Surface 1 1800 mm² (x to 25); re-edited to Distance 12, ✓: Surface 1 2080 mm², box x -20..32.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1800,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        25,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": true,
+       "endCondition": "BLIND",
+       "oppositeDirection": false,
+       "extendDistance": "5 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2080,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        32,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": true,
+       "endCondition": "BLIND",
+       "oppositeDirection": false,
+       "extendDistance": "12 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mb79-up-to-face": {
+   "about": "Move boundary on the edge, Up to face (the dialog), Part 1's left face at (30, 0, 2.5) (the state), ✓. Live: Up to face replaces Distance and its flip with a Target field (red, empty) and an Offset distance checkbox (off). The click on Part 1's left face fills Target with 'Face of Extrude 3' and the title stays red. ✓: Move boundary 1 ERROR EXTEND_TARGET_MISSED (the face, x 30 at z 0..5, is not reached by Surface 1 at z 10; it isn't extended to its plane); Surface 1 unchanged (1600 mm², x -20..20).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": true,
+       "endCondition": "UP_TO_FACE",
+       "oppositeDirection": false,
+       "extendDistance": "25 mm",
+       "targetPart": "#0",
+       "targetFace": "#1",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Move boundary 1": [
+       "EXTEND_TARGET_MISSED"
+      ]
+     }
+    }
+   ]
+  },
+  "mb79-up-to-vertex": {
+   "about": "Move boundary on the edge, Up to vertex (the dialog), Part 1's front corner (50, -10, 5), ✓. Live: Up to vertex shows Target (red, empty) and Offset distance (off). The vertex at (50, -10, 5) fills Target with 'Vertex of Extrude 3' and the title turns black. ✓: OK, Surface 1 2800 mm², box x -20..50 (the edge moves to the vertex's x).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2800,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        50,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": true,
+       "endCondition": "UP_TO_VERTEX",
+       "oppositeDirection": false,
+       "extendDistance": "25 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#1",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mb79-up-to-vertex-offset": {
+   "about": "Move boundary on the edge, Up to vertex, Part 1's front corner (50, -10, 5), Offset distance ticked at its default (the dialog), ✓. Live: ticking Offset distance adds an unlabelled distance field at 25 mm and its flip (off). ✓: OK (hasOffset true), Surface 1 3800 mm², box x -20..75 (the vertex's x 50 plus 25).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 3800,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        75,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": true,
+       "endCondition": "UP_TO_VERTEX",
+       "oppositeDirection": false,
+       "extendDistance": "25 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#1",
+       "hasOffset": true,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mb79-up-to-part": {
+   "about": "Move boundary on the edge, Up to part/surface (the dialog), Part 1, ✓. Live: Up to part/surface shows Target and Offset distance; Part 1 fills Target with 'Part 1' and the title stays red. ✓: Move boundary 1 ERROR EXTEND_TARGET_MISSED, Surface 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": true,
+       "endCondition": "UP_TO_BODY",
+       "oppositeDirection": false,
+       "extendDistance": "25 mm",
+       "targetPart": "#1",
+       "targetFace": "#0",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Move boundary 1": [
+       "EXTEND_TARGET_MISSED"
+      ]
+     }
+    }
+   ]
+  },
+  "mb79-dist-0": {
+   "about": "Move boundary on the edge, Blind, Distance 0 (the state), ✓ (applies?), Escape. Live: Distance 0 is accepted (field and title not red, ✓ enabled). ✓ applies: Move boundary 1 OK with extendDistance 0 mm, Surface 1 unchanged (1600 mm², x -20..20).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": true,
+       "endCondition": "BLIND",
+       "oppositeDirection": false,
+       "extendDistance": "0 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mb79-no-edge": {
+   "about": "Move boundary with no edges, Blind, Distance 5 (the state), ✓. Live: with no edges the field and title stay red; after Distance 5 is typed ✓ is enabled and applies: Move boundary 1 ERROR EXTEND_SHEET_BODY_NO_BODY, Surface 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#0",
+       "tangentPropagation": true,
+       "endCondition": "BLIND",
+       "oppositeDirection": false,
+       "extendDistance": "5 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Move boundary 1": [
+       "EXTEND_SHEET_BODY_NO_BODY"
+      ]
+     }
+    }
+   ]
+  },
+  "mb79-surface2-top": {
+   "about": "Move boundary on Surface 2's top edge (0, 0, 20), Blind, Distance 5, ✓. Live: Surface 2's top edge goes in as 'Edge of Extrude 2'. Distance 5, ✓: OK, Surface 2 3000 mm², box z 0..25; Surface 1 and Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 3000,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        25
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": true,
+       "endCondition": "BLIND",
+       "oppositeDirection": false,
+       "extendDistance": "5 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mb79-two-edges": {
+   "about": "Move boundary on Surface 1's edges (20, -10, 10) and (0, 20, 10), Blind, Distance 5, ✓. Live: the two edges show as two 'Edge of Extrude 1' chips. Distance 5, ✓: OK, Surface 1 one PLANE face, 2025 mm², box x -20..25, y -20..25 (both edges moved, the corner filled).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2025,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        25,
+        25,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#2",
+       "tangentPropagation": true,
+       "endCondition": "BLIND",
+       "oppositeDirection": false,
+       "extendDistance": "5 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mb79-undo": {
+   "about": "Move boundary on the edge, Tangent propagation off, Maintain curvature on, Blind, Distance 5, ✓ (the surface); Ctrl+Z (the surface). Live: Tangent propagation off, Maintain curvature on, Distance 5, ✓: OK (tangentPropagation false, maintainCurvature true), Surface 1 1800 mm², x -20..25, as with the defaults on this flat sheet. Ctrl+Z removes Move boundary 1 and Surface 1 is back to 1600 mm², x -20..20.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Surface or boundary edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1800,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        25,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Move boundary 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move boundary 1": {
+       "entities": "#1",
+       "tangentPropagation": false,
+       "endCondition": "BLIND",
+       "oppositeDirection": false,
+       "extendDistance": "5 mm",
+       "targetPart": "#0",
+       "targetFace": "#0",
+       "targetVertex": "#0",
+       "hasOffset": false,
+       "offset": "25 mm",
+       "offsetOppositeDirection": false,
+       "maintainCurvature": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  }
+ }
+}

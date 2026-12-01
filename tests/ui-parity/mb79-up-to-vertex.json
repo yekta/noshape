@@ -1,0 +1,107 @@
+{
+ "name": "mb79-up-to-vertex",
+ "about": "Move boundary on the edge, Up to vertex (the dialog), Part 1's front corner (50, -10, 5), \u2713. Live: Up to vertex shows Target (red, empty) and Offset distance (off). The vertex at (50, -10, 5) fills Target with 'Vertex of Extrude 3' and the title turns black. \u2713: OK, Surface 1 2800 mm\u00b2, box x -20..50 (the edge moves to the vertex's x).",
+ "area": "part-studio",
+ "source": "live batch 79 (standing approval: Move boundary)",
+ "start": "surfaces",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Move boundary"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Blind",
+    "pick": "Up to vertex"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "utv"
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     50,
+     -10,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "vertex"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "utv"
+  }
+ ]
+}
