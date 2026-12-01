@@ -1,0 +1,111 @@
+{
+ "name": "oc76-extend",
+ "about": "Offset curve, the edge (20, 5, 20), Distance 3, Scope Offset and extend (the state), \u2713. Live: Offset and extend adds an unchecked Trim. The wire is the 30 mm line plus a 2.8232 mm extension at each end, x 2.1768..37.8232, at y 2.1768, z 19.1267.",
+ "area": "part-studio",
+ "source": "live batch 76 (standing approval: Offset curve)",
+ "start": "curves-fillet",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Offset curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     5,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "3"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Offset",
+    "pick": "Offset and extend"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ext"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ext"
+  }
+ ]
+}

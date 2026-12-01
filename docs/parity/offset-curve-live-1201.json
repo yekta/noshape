@@ -1,0 +1,2773 @@
+{
+ "source": "live batch 76 (standing approval: Offset curve)",
+ "start": "curves-fillet: the block 40 x 30 x 20 with its four top edges R5 (Fillet 1); Surface 1, a Front spline through (x -10, z 25), (20, 12), (50, 25) extruded symmetric 60 mm (y -30..30), dipping into the block; Sketch 3, a Top spline outside the block; tests/ui-parity/starts.json",
+ "note": "Offset curve on curves-fillet: Part 1 is the block 40 x 30 x 20 with its top edges R5. The top face (x 5..35, y 5..25 at z 20) has its front edge picked at (20, 5, 20); its other edges are at (35, 15, 20), (20, 25, 20) and (5, 15, 20). Offset curve remembers nothing: oc76-rem committed 7 mm, Euclidean, the flip, Round and Approximate, which gave a 30 mm curve at y 12 on the top face, and oc76-peek then opened with 25 mm, Geodesic, no flip, Linear, Offset and Approximate off. Unflipped, the offset runs away from the top face over the fillet. Wires are read from the Part Studio's wire bodies (length, end points, degree and poles), and parameters from /features.",
+ "takes": {
+  "oc76-one-edge": {
+   "about": "Offset curve, the top face's front edge (20, 5, 20), Distance 3, ✓ (the curve); re-edit (the dialog), Escape. Live: Offset curve opens as 'Offset curve 1' with Edges (red while empty), Distance 25 mm, Offset type Geodesic, the flip, Gap fill Linear, Scope Offset, Targets and Approximate off. The top face's front edge (20, 5, 20) shows the chip 'Edge of Fillet 1'. At 3 mm the curve goes over the fillet: one 30 mm line at y 2.1768, z 19.1267, x 5..35. Re-edit shows the chip, 3 mm and Geodesic.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 16,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 30,
+        "from": [
+         5,
+         2.1768,
+         19.1267
+        ],
+        "to": [
+         35,
+         2.1768,
+         19.1267
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#1",
+       "distance": "3 mm",
+       "offsetType": "GEODESIC",
+       "oppositeDirection": false,
+       "gapFill": "LINEAR",
+       "scope": "OFFSET",
+       "trim": false,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "oc76-flip": {
+   "about": "Offset curve, the edge (20, 5, 20), Distance 3, the flip (the state), ✓. Live: the flip changes its icon to flip-direction (oppositeDirection true). The curve then lies on the top face: 30 mm at y 8, z 20, a degree-3 B-spline with 4 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 30,
+        "from": [
+         5,
+         8,
+         20
+        ],
+        "to": [
+         35,
+         8,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         20.0,
+         20.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#1",
+       "distance": "3 mm",
+       "offsetType": "GEODESIC",
+       "oppositeDirection": true,
+       "gapFill": "LINEAR",
+       "scope": "OFFSET",
+       "trim": false,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "oc76-euclidean": {
+   "about": "Offset curve, the edge (20, 5, 20), Distance 3, Offset type Euclidean, ✓. Live: Euclidean at 3 mm gives the 30 mm line at y 2.1382, z 19.1: a 3 mm chord, against the geodesic's 3 mm arc.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 30,
+        "from": [
+         5,
+         2.1382,
+         19.1
+        ],
+        "to": [
+         35,
+         2.1382,
+         19.1
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#1",
+       "distance": "3 mm",
+       "offsetType": "EUCLIDEAN",
+       "oppositeDirection": false,
+       "gapFill": "LINEAR",
+       "scope": "OFFSET",
+       "trim": false,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "oc76-default-25": {
+   "about": "Offset curve, the edge (20, 5, 20) at the default 25 mm (the state), ✓. Live: at the default 25 mm the geodesic offset runs over the fillet and down the front face onto the bottom: a 30 mm curve at y 2.146, z 0.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 12,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 30,
+        "from": [
+         5,
+         2.146,
+         0
+        ],
+        "to": [
+         35,
+         2.146,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#1",
+       "distance": "25 mm",
+       "offsetType": "GEODESIC",
+       "oppositeDirection": false,
+       "gapFill": "LINEAR",
+       "scope": "OFFSET",
+       "trim": false,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "oc76-loop-round": {
+   "about": "Offset curve, the top face's 4 edges, Distance 3, flipped, Gap fill Round, ✓. Live: the top face's 4 edges (each 'Edge of Fillet 1') flipped inward by 3 mm with Gap fill Round give one wire of 4 B-splines, 24 + 14 + 24 + 14 mm, spanning x 8..32, y 8..22 at z 20.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Fillet 1",
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (3)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (4)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (4)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (4)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1",
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 27,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 24,
+        "from": [
+         8,
+         8,
+         20
+        ],
+        "to": [
+         32,
+         8,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         20.0,
+         20.0
+        ]
+       },
+       {
+        "length": 14,
+        "from": [
+         32,
+         8,
+         20
+        ],
+        "to": [
+         32,
+         22,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         20.0,
+         20.0
+        ]
+       },
+       {
+        "length": 24,
+        "from": [
+         32,
+         22,
+         20
+        ],
+        "to": [
+         8,
+         22,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         20,
+         20
+        ]
+       },
+       {
+        "length": 14,
+        "from": [
+         8,
+         22,
+         20
+        ],
+        "to": [
+         8,
+         8,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         20.0,
+         20.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#4",
+       "distance": "3 mm",
+       "offsetType": "GEODESIC",
+       "oppositeDirection": true,
+       "gapFill": "ROUND",
+       "scope": "OFFSET",
+       "trim": false,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "oc76-extend": {
+   "about": "Offset curve, the edge (20, 5, 20), Distance 3, Scope Offset and extend (the state), ✓. Live: Offset and extend adds an unchecked Trim. The wire is the 30 mm line plus a 2.8232 mm extension at each end, x 2.1768..37.8232, at y 2.1768, z 19.1267.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 2.8232,
+        "from": [
+         5,
+         2.1768,
+         19.1267
+        ],
+        "to": [
+         2.1768,
+         2.1768,
+         19.1267
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 2.8232,
+        "from": [
+         35,
+         2.1768,
+         19.1267
+        ],
+        "to": [
+         37.8232,
+         2.1768,
+         19.1267
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 30,
+        "from": [
+         5,
+         2.1768,
+         19.1267
+        ],
+        "to": [
+         35,
+         2.1768,
+         19.1267
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#1",
+       "distance": "3 mm",
+       "offsetType": "GEODESIC",
+       "oppositeDirection": false,
+       "gapFill": "LINEAR",
+       "scope": "OFFSET_AND_EXTEND",
+       "trim": false,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "oc76-extend-trim": {
+   "about": "Offset curve, the edge (20, 5, 20), Distance 3, Offset and extend, Trim on (the state), ✓. Live: Trim on shows Start trim 0 mm, Equal trim and End trim 0 mm. With trims 0 the wire is the same as Offset and extend: three edges, x 2.1768..37.8232.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 21,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 2.8232,
+        "from": [
+         5,
+         2.1768,
+         19.1267
+        ],
+        "to": [
+         2.1768,
+         2.1768,
+         19.1267
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 2.8232,
+        "from": [
+         35,
+         2.1768,
+         19.1267
+        ],
+        "to": [
+         37.8232,
+         2.1768,
+         19.1267
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 30,
+        "from": [
+         5,
+         2.1768,
+         19.1267
+        ],
+        "to": [
+         35,
+         2.1768,
+         19.1267
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#1",
+       "distance": "3 mm",
+       "offsetType": "GEODESIC",
+       "oppositeDirection": false,
+       "gapFill": "LINEAR",
+       "scope": "OFFSET_AND_EXTEND",
+       "trim": true,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "oc76-split": {
+   "about": "Offset curve, the edge (20, 5, 20), Distance 3, Scope Offset, extend, and split (the state), ✓ (Part 1's faces). Live: Offset, extend, and split hides Approximate. ✓ makes no curve. Part 1 goes from 10 faces and 20 edges to 11 faces and 25 edges.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 11,
+       "edges": 25,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "volume": 23297.2118,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#1",
+       "distance": "3 mm",
+       "offsetType": "GEODESIC",
+       "oppositeDirection": false,
+       "gapFill": "LINEAR",
+       "scope": "OFFSET_EXTEND_AND_SPLIT",
+       "trim": false,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "oc76-approx": {
+   "about": "Offset curve, the edge (20, 5, 20), Distance 3, Approximate on (the state), ✓ (the curve's degree and poles). Live: Approximate on shows Target degree 3, Maximum control points 15, Tolerance 0.01 mm, Keep start derivative, Keep end derivative and Show deviation. The curve is the same 30 mm, as a degree-3 B-spline with 4 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 30,
+        "from": [
+         5,
+         2.1768,
+         19.1267
+        ],
+        "to": [
+         35,
+         2.1768,
+         19.1267
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         19.1267,
+         19.1267
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#1",
+       "distance": "3 mm",
+       "offsetType": "GEODESIC",
+       "oppositeDirection": false,
+       "gapFill": "LINEAR",
+       "scope": "OFFSET",
+       "trim": false,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": true,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "oc76-zero": {
+   "about": "Offset curve, the edge (20, 5, 20), Distance 0 (the state), ✓. Live: Distance 0 turns the field and the title red, and ✓ does not apply: no feature is added.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Distance"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Distance"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Distance"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 17,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Distance"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "oc76-no-edge": {
+   "about": "Offset curve with no edges, Distance 3 (the state), ✓. Live: with no edges the Edges field and the title stay red. ✓ applies anyway: Offset curve 1 is in ERROR with OFFSET_CURVE_ON_FACE_SELECT_EDGES.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#0",
+       "distance": "3 mm",
+       "offsetType": "GEODESIC",
+       "oppositeDirection": false,
+       "gapFill": "LINEAR",
+       "scope": "OFFSET",
+       "trim": false,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Offset curve 1": [
+       "OFFSET_CURVE_ON_FACE_SELECT_EDGES"
+      ]
+     }
+    }
+   ]
+  },
+  "oc76-undo": {
+   "about": "Offset curve, the edge (20, 5, 20), Distance 3, ✓; Ctrl+Z. Live: the 3 mm curve is made, and Ctrl+Z removes Offset curve 1 and its curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Fillet 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 16,
+     "featureRows": [
+      [
+       "Offset curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 30,
+        "from": [
+         5,
+         2.1768,
+         19.1267
+        ],
+        "to": [
+         35,
+         2.1768,
+         19.1267
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Offset curve 1": {
+       "edges": "#1",
+       "distance": "3 mm",
+       "offsetType": "GEODESIC",
+       "oppositeDirection": false,
+       "gapFill": "LINEAR",
+       "scope": "OFFSET",
+       "trim": false,
+       "startTrim": "0 mm",
+       "equalTrim": false,
+       "endTrim": "0 mm",
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": []
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
