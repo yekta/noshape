@@ -2365,6 +2365,47 @@ fn split_of_a_sheet_by_a_tube_keeps_one_side() {
     assert!(near(got[0], disc, 1e-6) && near(got[1], 0.01 - disc, 1e-6), "{got:?}");
 }
 
+/// Live core sheet-split-piece-order-1130: a strip split by a surface lists first the piece holding the strip's start
+/// (its sketch line's start point), small or big, either way the line runs; across a tube: the start piece, the far
+/// end, then the middle inside the tube.
+#[test]
+fn a_split_strip_lists_the_piece_holding_its_start_first() {
+    let run = |from: f64, to: f64, tool: &dyn Fn(&mut Studio)| -> Vec<(f64, f64)> {
+        let mut s = Studio::new();
+        sheet_of(&mut s, DatumPlane::Top, (from, 0.0), (to, 0.0), "60 mm", false, false);
+        tool(&mut s);
+        let r = s.ok();
+        let ids: Vec<BodyId> = r.context.bodies.iter().map(|b| b.id.clone()).collect();
+        s.add("splitPart", move |p| {
+            p.set("splitType", ParamValue::Enum("PART".into()));
+            p.set("targets", ParamValue::Query(vec![Reference::Body(ids[0].clone())]));
+            p.set("tool", ParamValue::Query(vec![Reference::Body(ids[1].clone())]));
+        });
+        let r = s.ok();
+        r.context.bodies.iter().filter(|b| b.kind == BodyKind::Surface).map(|b| {
+            let xs: Vec<f64> = b.shape.vertices().iter().map(|v| (v.vertex_point().unwrap().x * 1e3).round()).collect();
+            (xs.iter().copied().fold(f64::MAX, f64::min), xs.iter().copied().fold(f64::MIN, f64::max))
+        }).collect()
+    };
+    let wall = |x: f64| move |s: &mut Studio| sheet_of(s, DatumPlane::Top, (x, -0.01), (x, 0.01), "60 mm", false, false);
+    assert_eq!(run(0.0, 0.1, &wall(0.03)), [(0.0, 30.0), (30.0, 100.0)]);
+    assert_eq!(run(0.0, 0.1, &wall(0.07)), [(0.0, 70.0), (70.0, 100.0)]);
+    assert_eq!(run(0.1, 0.0, &wall(0.03)), [(30.0, 100.0), (0.0, 30.0)]);
+    assert_eq!(run(0.1, 0.0, &wall(0.07)), [(70.0, 100.0), (0.0, 70.0)]);
+    let tube = |s: &mut Studio| {
+        let mut sk = noshape_sketch::Sketch::new();
+        let c = sk.add_circle(DVec2::new(0.06, 0.0), 0.01).0;
+        let sk = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        s.add("extrude", move |p| {
+            p.set("bodyType", ParamValue::Enum("SURFACE".into()));
+            p.set("surfaceEntities", ParamValue::Query(vec![Reference::SketchEntity { sketch: sk, entity: c }]));
+            p.set("depth", expr("60 mm"));
+        });
+    };
+    let pieces = run(0.0, 0.12, &tube);
+    assert_eq!(&pieces[..3], [(0.0, 50.0), (70.0, 120.0), (50.0, 70.0)], "{pieces:?}");
+}
+
 /// A sheet split by a tube is cut along one edge per crossing, as Parasolid's, also where the tube's seam crosses the cut
 /// (c2-surf-workshop-manualblend's Split 1: OCCT's cut stopped at the seam, the loft's piece 5 edges, live's 4). A
 /// 10 mm strip on the plane z = 2x through an upright R10 tube: three pieces of 4 edges each.

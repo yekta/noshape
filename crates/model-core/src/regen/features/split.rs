@@ -254,6 +254,25 @@ fn project_onto(curve: &Shape, face: &Shape, dir: Option<DVec3>) -> FResult<Vec<
 /// SPLIT_FACE_NO_CHANGE; std Jog's `ownExistingImprints` split expects it).
 pub const NO_SPLIT: &str = "Selected entities do not split selected faces.";
 
+/// Live core sheet-split-piece-order-1130: a sheet's pieces that the face order doesn't tell apart (one face cut up) list
+/// first the piece holding the face's start, its parameters' lowest corner (a strip's sketch line start), whatever its
+/// size; the rest keep their order.
+fn sheet_start_first(target: &Body, pieces: &[(f64, DVec3, NamedShape)], order: Vec<usize>) -> Vec<usize> {
+    if target.kind != BodyKind::Surface || target.shape.faces().len() != 1 {
+        return order;
+    }
+    let face = &target.shape.faces()[0];
+    let Some(start) = face.uv_bounds().ok().and_then(|[u, _, v, _]| face.point_at_uv(u, v).ok()) else { return order };
+    let Ok(at) = k::make_vertex(start) else { return order };
+    let holds = |k: usize| k::distance(&at, &pieces[k].2.shape).is_ok_and(|d| d.distance < 1e-7);
+    let mut order = order;
+    if let Some(i) = order.iter().position(|&k| holds(k)) {
+        let k = order.remove(i);
+        order.insert(0, k);
+    }
+    order
+}
+
 /// A body's faces in creation order: by the feature that made each (its place in the list), then in that Extrude's own
 /// order. `None` when no face's maker is known.
 fn face_creation_order(ev: &EvalCtx, faces: &[Name]) -> Option<Vec<usize>> {
@@ -421,6 +440,7 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
             Some(order) => by_keys(first_held(&pieces, &order)),
             None => (0..pieces.len()).collect(),
         };
+        let names = sheet_start_first(&target, &pieces, names);
         let names: Vec<usize> = names.into_iter().filter(|&k| kept_side(&pieces[k])).collect();
         let mut slots: Vec<Option<(f64, DVec3, NamedShape)>> = pieces.into_iter().map(Some).collect();
         let pieces: Vec<(usize, (f64, DVec3, NamedShape))> = names.into_iter().filter_map(|k| slots[k].take().map(|p| (id_of[k], p))).collect();
