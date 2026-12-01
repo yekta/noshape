@@ -126,7 +126,7 @@ pub fn ops() -> Vec<Op> {
         op(
             "circular_pattern",
             "Pattern sketch entities around a center (the sketch Circular pattern tool)",
-            "Copies the entities around `center`: `count` instances (the seed included, 2 to 100) over `angle` (default 360 deg, spread evenly; a partial angle puts the last instance at the angle). Give `pattern` to edit an existing pattern.",
+            "Copies the entities around `center`: `count` instances (the seed included, 2 to 100) over `angle` (default 360 deg, spread evenly; a partial angle puts the last instance at the angle). Give `pattern` to edit an existing pattern; a polygon's (kind `polygon` in `sketch_get`) takes only `count`, its number of sides (3 or more), as its count label does.",
             vec![
                 opt("entities", ids(), "Seed entities (not needed when editing)."),
                 opt("center", json!({ "type": ["array", "string"] }), "Center: [x, y], a point entity id or `origin` (default: the origin)."),
@@ -511,6 +511,17 @@ fn pattern(ctx: &mut Ctx, a: &Args, tool: Tool, set: impl FnOnce(&mut SketchEdit
             if t.data.patterns.iter().find(|p| p.id == pid).is_none_or(|p| p.circular != (tool == Tool::CircularPattern)) {
                 return Err(OpError::param("pattern", "no such pattern of this kind in the sketch"));
             }
+            // A polygon's sides: its count retyped, as on its "Nx" label.
+            if t.data.patterns.iter().any(|p| p.id == pid && p.polygon) {
+                let n = count_arg(a, "count")?.ok_or_else(|| OpError::param("count", "a polygon's number of sides is required"))?;
+                if n < 3 {
+                    return Err(OpError::param("count", "a polygon needs at least 3 sides"));
+                }
+                let changed = ed.edit_finished_pattern(&mut t.data, pid, PatternHandle::CircularCount, n as f64).changed;
+                let mut out = finish(od, t, &ed, changed, &before)?;
+                out.value["pattern"] = json!(pid);
+                return Ok(out);
+            }
             if !ed.edit_pattern(&t.data, pid) {
                 return Err(OpError::param("pattern", "the pattern's seeds are gone"));
             }
@@ -813,7 +824,7 @@ pub(super) fn patterns_json(data: &noshape_model::sketch_feature::SketchData, sk
         .iter()
         .map(|p| json!({
             "id": p.id,
-            "kind": if p.circular { "circular" } else { "linear" },
+            "kind": if p.polygon { "polygon" } else if p.circular { "circular" } else { "linear" },
             "seeds": p.seeds.iter().map(|e| entity_id(sketch, EntityId(*e))).collect::<Vec<_>>(),
             "count": p.count,
             "distance": p.distance * k,

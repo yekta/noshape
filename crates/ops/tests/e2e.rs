@@ -861,6 +861,29 @@ fn sketch_mirror_patterns_transform() {
     assert!(near(&moved["center"], 55.0, -40.0), "{moved}");
 }
 
+/// Live sk39-polygon-count-label-6: an Inscribed polygon is a circular pattern of its first side in the model; its
+/// count retyped (its "44x" label) makes it closed again with that many sides, its vertices on one circle.
+#[test]
+fn sketch_polygon_count_retyped() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "polygon-count.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "inscribed_polygon", "points": [[20, 15], [30, 15]], "sides": 44 }));
+    let st = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+    let poly = st["patterns"].as_array().and_then(|p| p.iter().find(|p| p["kind"] == "polygon")).cloned().unwrap_or_else(|| panic!("no polygon: {}", st["patterns"]));
+    assert_eq!(poly["count"], 44, "{poly}");
+    call(&mut ctx, "sketch_circular_pattern", json!({ "sketch": sk, "pattern": poly["id"], "count": 6 }));
+    let sides: Vec<Value> = entities(&mut ctx, &sk, "line").into_iter().filter(|l| l["construction"] != true).collect();
+    assert_eq!(sides.len(), 6, "{sides:?}");
+    let centre = entities(&mut ctx, &sk, "circle")[0]["center"].clone();
+    let r = |q: &Value| ((num(&q[0]) - num(&centre[0])).powi(2) + (num(&q[1]) - num(&centre[1])).powi(2)).sqrt();
+    let len = |l: &Value| ((num(&l["end"][0]) - num(&l["start"][0])).powi(2) + (num(&l["end"][1]) - num(&l["start"][1])).powi(2)).sqrt();
+    let (r0, l0) = (r(&sides[0]["start"]), len(&sides[0]));
+    assert!(sides.iter().all(|l| (r(&l["start"]) - r0).abs() < 1e-6 && (r(&l["end"]) - r0).abs() < 1e-6 && (len(l) - l0).abs() < 1e-6), "a regular hexagon: {sides:?}");
+    assert!((l0 - r0).abs() < 1e-6, "closed: side {l0} = vertex radius {r0}");
+    let e = try_call(&mut ctx, "sketch_circular_pattern", json!({ "sketch": sk, "pattern": poly["id"], "count": 2 })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("count"), "{e:?}");
+}
+
 #[test]
 fn sketch_use_intersection_and_model_references() {
     let mut ctx = Ctx::new();

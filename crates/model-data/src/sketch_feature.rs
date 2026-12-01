@@ -102,6 +102,10 @@ pub struct SketchPattern {
     pub second_distance: f64,
     #[serde(default)]
     pub second_angle: f64,
+    /// A polygon's sides: the seed its first side, turned about the polygon's centre point (live's polygon is a seed
+    /// line and a circular pattern); a count typed on its label makes it closed again with that many sides.
+    #[serde(default)]
+    pub polygon: bool,
 }
 
 fn one_pattern_row() -> usize { 1 }

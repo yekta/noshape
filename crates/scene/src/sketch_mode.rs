@@ -1126,6 +1126,8 @@ const PATTERN_DIM_PX: f64 = 99.8;
 const PATTERN_LABEL_HALF_PX: f64 = 15.0;
 /// A circular pattern's "3x" (live sketch-gaps3): 0.4 × the seed's radius beyond the seed, in the model.
 const CIRCULAR_LABEL_BEYOND: f64 = 0.4;
+/// A polygon's "44x" (live sk39-polygon-count-label-6: its "6x" text ~36 px out from its first side's middle).
+const POLYGON_COUNT_LABEL_PX: f64 = 36.0;
 /// A circular pattern's handle arc (live sketch-gaps4): 1.2 × the seed's radius, from the seed to the last instance,
 /// ~4 px light blue, its open arrow ~20 px on past the end along the arc; below 360° an angle dimension (black, filled
 /// arrowheads) at 1.4 × the radius, its text ~0.64 of the way along (one take: 115° into 180°).
@@ -4593,6 +4595,7 @@ impl SketchEditor {
                         }
                         // Live makes no dimension (its boxed Ø is a readout).
                         self.polygon_readout = Some((c.pos, rim.pos));
+                        record_polygon(data, &ids.curves);
                         self.finish_create(data, &ids.curves);
                         EditOutcome::changed()
                     }
@@ -6011,6 +6014,7 @@ impl SketchEditor {
                         second_count: self.pattern_second_count,
                         second_distance: self.pattern_second_distance,
                         second_angle: self.pattern_second_angle,
+                        polygon: false,
                     });
                     self.finish_create(data, &created);
                     self.selection.clear();
@@ -6083,7 +6087,11 @@ impl SketchEditor {
             if p.circular {
                 let centre = pattern_centre(data, p);
                 if (c - centre).length() > wpp * 4.0 {
-                    out.push((p.id, PatternHandle::CircularCount, centre + (c - centre) * (1.0 + CIRCULAR_LABEL_BEYOND), p.count as f64));
+                    let at = match p.polygon {
+                        true => c + (c - centre).normalize() * POLYGON_COUNT_LABEL_PX * wpp,
+                        false => centre + (c - centre) * (1.0 + CIRCULAR_LABEL_BEYOND),
+                    };
+                    out.push((p.id, PatternHandle::CircularCount, at, p.count as f64));
                 }
                 continue;
             }
@@ -6101,6 +6109,12 @@ impl SketchEditor {
     /// A finished pattern's count or spacing typed in its label: patterned again, one step, no tool left on and
     /// nothing selected (live sk38-linear-count-edit-later s48).
     pub fn edit_finished_pattern(&mut self, data: &mut SketchData, id: u32, h: PatternHandle, v: f64) -> EditOutcome {
+        if data.patterns.iter().any(|p| p.id == id && p.polygon) {
+            return match h {
+                PatternHandle::CircularCount => self.set_polygon_count(data, id, v.round().max(3.0) as usize),
+                _ => EditOutcome::redraw(),
+            };
+        }
         if !self.edit_pattern(data, id) {
             return EditOutcome::redraw();
         }
@@ -6116,9 +6130,41 @@ impl SketchEditor {
         out
     }
 
+    /// A polygon's side count typed on its label: its sides after the first made again, `n` in all, and solved closed
+    /// about its centre (live sk39-polygon-count-label-6 s37: 44 -> 6, the vertices kept on their circle).
+    fn set_polygon_count(&mut self, data: &mut SketchData, id: u32, n: usize) -> EditOutcome {
+        let Some(i) = data.patterns.iter().position(|p| p.id == id) else { return EditOutcome::redraw() };
+        let p = &data.patterns[i];
+        let seed = p.seeds.first().map(|e| EntityId(*e)).filter(|e| data.sketch.entity(*e).is_some());
+        let (Some(seed), Some(cp)) = (seed, polygon_centre_point(data, p)) else { return EditOutcome::redraw() };
+        if n == p.count {
+            return EditOutcome::none();
+        }
+        let gone: Vec<EntityId> = p.instances.iter().flatten().map(|e| EntityId(*e)).filter(|e| data.sketch.entity(*e).is_some()).collect();
+        data.sketch.remove_entities(&gone);
+        if data.sketch.regular_polygon_seed(seed, cp, n).is_err() {
+            return EditOutcome::redraw();
+        }
+        let Ok(sides) = data.sketch.polygon_sides(seed, cp, n, &mut noshape_sketch::ShapeIds::default()) else { return EditOutcome::redraw() };
+        if data.sketch.entity(seed).is_some_and(|e| e.construction) {
+            for [line, ..] in &sides {
+                let _ = data.sketch.set_construction(*line, true);
+            }
+        }
+        let p = &mut data.patterns[i];
+        p.count = n;
+        p.instances = sides.iter().map(|s| s.iter().map(|e| e.0).collect()).collect();
+        data.sketch.solve();
+        self.selection.clear();
+        self.editing_pattern = None;
+        self.message = None;
+        self.set_tool(Tool::Select);
+        EditOutcome::changed()
+    }
+
     /// Edit pattern: the pattern tool with the pattern's seeds and values.
     pub fn edit_pattern(&mut self, data: &SketchData, id: u32) -> bool {
-        let Some(p) = data.patterns.iter().find(|p| p.id == id).cloned() else { return false };
+        let Some(p) = data.patterns.iter().find(|p| p.id == id && !p.polygon).cloned() else { return false };
         let seeds: Vec<EntityId> = p.seeds.iter().map(|e| EntityId(*e)).filter(|e| data.sketch.entity(*e).is_some()).collect();
         if seeds.is_empty() {
             self.message = Some("The pattern's seed entities no longer exist".into());
@@ -8889,6 +8935,7 @@ pub fn link_circular_pattern(data: &mut SketchData, instances: &[Vec<EntityId>],
         second_count: 1,
         second_distance: 0.0,
         second_angle: 0.0,
+        polygon: false,
     }))
 }
 
@@ -8963,7 +9010,41 @@ pub fn link_linear_pattern_grid(data: &mut SketchData, grid: &[Vec<Vec<EntityId>
         second_count: grid.len(),
         second_distance: d2.length(),
         second_angle: d2.y.atan2(d2.x),
+        polygon: false,
     }))
+}
+
+/// A polygon just made (its sides, the first the seed), recorded as the circular pattern it is in live's model: its
+/// count label retypes it (live sk39-polygon-count-label-6).
+fn record_polygon(data: &mut SketchData, sides: &[EntityId]) {
+    let Some((seed, rest)) = sides.split_first() else { return };
+    let sk = &data.sketch;
+    let instances: Vec<Vec<u32>> = rest.iter().map(|l| std::iter::once(*l).chain(sk.entity(*l).and_then(|e| e.endpoints()).map(|(a, b)| [a, b]).into_iter().flatten()).map(|e| e.0).collect()).collect();
+    let mut p = noshape_model::sketch_feature::SketchPattern {
+        id: 0,
+        circular: true,
+        seeds: vec![seed.0],
+        instances,
+        count: sides.len(),
+        distance: 0.0,
+        angle: TAU,
+        center: [0.0; 2],
+        second_count: 1,
+        second_distance: 0.0,
+        second_angle: 0.0,
+        polygon: true,
+    };
+    let Some(c) = polygon_centre_point(data, &p).and_then(|cp| data.sketch.point(cp)) else { return };
+    p.center = [c.x, c.y];
+    record_pattern(data, p);
+}
+
+/// The centre point a circular pattern's instances turn about.
+fn polygon_centre_point(data: &SketchData, p: &noshape_model::sketch_feature::SketchPattern) -> Option<EntityId> {
+    data.sketch.constraints().find_map(|c| match c.kind {
+        ConstraintKind::CircularPatternLink { inst, center, .. } if p.instances.iter().flatten().any(|e| *e == inst.0) => Some(center),
+        _ => None,
+    })
 }
 
 /// A pattern's record (Edit pattern from its glyph), as the tool keeps it, under a new id.
@@ -15910,6 +15991,40 @@ mod tests {
         assert!(((c.start_point() + c.end_point()) * 0.5 - v(0.021, 0.023)).length() < 1e-9);
         assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Midpoint { .. })));
         assert!((c.start_point() - v(0.031, 0.027)).length() < 1e-9, "live: from the clicked end");
+    }
+
+    /// Live sk39-polygon-count-label-6: the polygon (44 sides from centre (20.1, 15.01) to the edge middle (30.01, 15.01))
+    /// shows its "44x" ~36 px out from its first side; 6 typed there makes it a closed hexagon (live: the circle
+    /// (20.23, 15.01) r 8.61, the vertices at r 9.94, the first side x 28.84), one step, nothing left selected.
+    #[test]
+    fn a_polygons_count_label_retypes_its_side_count() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Polygon);
+        ed.polygon_sides = 44;
+        let (c, mid) = (mm(20.1017, 15.0074), mm(30.0148, 15.0074));
+        click(&mut ed, &mut d, c);
+        click(&mut ed, &mut d, mid);
+        assert!(ed.finish_polygon(&mut d).changed, "the polygon made");
+        ed.set_tool(Tool::Select);
+        let labels = ed.finished_pattern_labels(&d);
+        assert_eq!(labels.len(), 1, "{labels:?}");
+        let (id, h, at, n) = labels[0];
+        assert_eq!((h, n), (PatternHandle::CircularCount, 44.0));
+        assert!((at - (mid + v(PX * POLYGON_COUNT_LABEL_PX, 0.0))).length() < 1e-9, "the label {at} out from the side's middle");
+        assert!(ed.edit_finished_pattern(&mut d, id, h, 6.0).changed, "retyped");
+        let sides: Vec<(DVec2, DVec2)> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line && !e.construction).filter_map(|e| { let (a, b) = e.endpoints()?; Some((d.sketch.point(a)?, d.sketch.point(b)?)) }).collect();
+        assert_eq!(sides.len(), 6);
+        let (centre, r) = d.sketch.entities().find_map(|e| match d.sketch.curve(e.id) { Some(Curve2::Circle { center, radius }) => Some((center, radius)), _ => None }).unwrap();
+        let big = (sides[0].0 - centre).length();
+        assert!(sides.iter().all(|(a, b)| ((*a - centre).length() - big).abs() < 1e-9 && ((*b - centre).length() - big).abs() < 1e-9 && ((*b - *a).length() - big).abs() < 1e-9), "a closed regular hexagon: {sides:?}");
+        assert!((r - big * (PI / 6.0).cos()).abs() < 1e-9, "the circle touches the sides");
+        // Live: the vertices stay on their circle and the first side's ends level with the centre's either side; its
+        // solver nudges the whole a further 0.13 mm out along X.
+        let (lo, hi) = (sides[0].0.y.min(sides[0].1.y), sides[0].0.y.max(sides[0].1.y));
+        assert!((big - 9.94e-3).abs() < 1e-5 && (lo - 10.04e-3).abs() < 1e-5 && (hi - 19.98e-3).abs() < 1e-5, "R {big}, the first side's y {lo}..{hi}");
+        assert!((sides[0].0.x - 28.84e-3).abs() < 1.5e-4, "the first side's x {}", sides[0].0.x);
+        assert_eq!((ed.tool, ed.selection.len()), (Tool::Select, 0));
+        assert_eq!(d.patterns.iter().find(|p| p.id == id).map(|p| (p.count, p.instances.len())), Some((6, 5)));
     }
 
     /// Live (behaviours "skasm (2026-10-27) sketch polygon side count"): the count follows the pointer's distance from

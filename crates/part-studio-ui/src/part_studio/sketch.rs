@@ -6107,7 +6107,8 @@ impl PartStudioView {
         // "icons2 … sketch Linear pattern", sketch/2222): the glyph left of the
         // seed, a plain 20 px box like the constraint glyphs; hovering it
         // lights the whole pattern (`SketchEditor::hover_pattern`).
-        for pat in &data.patterns {
+        // (A polygon's sides are a circular pattern in the model, with no glyph of their own.)
+        for pat in data.patterns.iter().filter(|p| !p.polygon) {
             let ents: Vec<noshape_sketch::EntityId> = pat.instances.iter().flatten().map(|e| noshape_sketch::EntityId(*e)).filter(|e| data.sketch.kind(*e).is_some_and(|k| k != noshape_sketch::EntityKind::Point)).collect();
             let pid = pat.id;
             let glyph_hovered = ed.hover_pattern == Some(pid);

@@ -500,6 +500,34 @@ fn pattern_labels_pick_on_a_click_and_open_on_a_double_click_as_live(cx: &mut Te
     assert_eq!(related(cx), serde_json::json!(true), "the row lit again");
 }
 
+/// Live sk39-polygon-count-label-6 s32-s37: a finished polygon shows its "44x" label with no tool on; a double-click
+/// opens its box with "44", and 6 entered makes it a hexagon (ours: polygons had no count label).
+#[gpui::test]
+fn a_finished_polygons_count_label_retypes_its_sides(cx: &mut TestAppContext) {
+    use crate::sketch_mode::PatternHandle as H;
+    let (window, view) = sketch_with(cx, "sk-polygon-count-label", Tool::Polygon);
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().polygon_sides = 44));
+    click(cx, window, &view, (600., 400.));
+    click(cx, window, &view, (680., 400.));
+    keys(cx, window, &["enter", "escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let sides = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).map_or(0, |d| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line && !e.construction).count()));
+    assert_eq!(sides(cx), 44);
+    let label = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("sk-pattern-1-CircularCount").expect("the 44x label with no tool on");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: label.center(), modifiers: Modifiers::default(), click_count: 2, first_mouse: false });
+    vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: label.center(), modifiers: Modifiers::default(), click_count: 2 });
+    draw(cx, window);
+    let open = cx.update(|cx| view.read(cx).ui_ref().and_then(|u| Some((u.count_edit.as_ref()?.0, u.finished_edit, u.count_edit.as_ref()?.1.read(cx).value().to_string()))));
+    assert_eq!(open, Some((H::CircularCount, Some(1), "44".to_string())), "a double-click opens the count's box");
+    keys(cx, window, &["secondary-a", "6", "enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(sides(cx), 6, "a hexagon");
+    let ed = cx.update(|cx| view.read(cx).sketch.as_ref().map(|e| (e.tool, e.selection.len(), e.polygon_sides)));
+    assert_eq!(ed, Some((Tool::Select, 0, 44)), "no tool on, nothing selected, the tool's count kept");
+}
+
 /// Live sk38-linear-count-edit-later s43-s48: a finished pattern keeps its "3x" label with no tool on; a double-click
 /// opens its box with "3" in it, and 5 entered patterns it again: five circles, no tool, nothing selected.
 #[gpui::test]

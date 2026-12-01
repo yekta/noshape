@@ -2,6 +2,7 @@
 //! arcs and circles, built from primitive entities plus constraints.
 
 use crate::constraints::ConstraintKind;
+use crate::entities::Geometry;
 use crate::ids::{ConstraintId, EntityId};
 use crate::sketch::{Result, Sketch, SketchError};
 use glam::DVec2;
@@ -166,19 +167,8 @@ impl Sketch {
         let seed = self.add_line_between(p0, p1)?;
         let mut out = ShapeIds { curves: vec![seed], construction: vec![circle], ..Default::default() };
         let mut corners = vec![p0, p1];
-        for k in 1..n {
-            let angle = 2.0 * half * k as f64;
-            let turn = |p: DVec2| center + DVec2::from_angle(angle).rotate(p - center);
-            let (q0, q1) = (self.add_point(turn(s0)), self.add_point(turn(s1)));
-            out.curves.push(self.add_line_between(q0, q1)?);
-            self.c(&mut out, ConstraintKind::CircularPatternLink { seed: p0, inst: q0, center: cp, angle });
-            self.c(&mut out, ConstraintKind::CircularPatternLink { seed: p1, inst: q1, center: cp, angle });
-            // The first two joints explicit, the pattern holds the rest (live: snap1, snap2).
-            match k {
-                1 => self.c(&mut out, ConstraintKind::Coincident { a: q0, b: p1 }),
-                2 => self.c(&mut out, ConstraintKind::Coincident { a: q0, b: corners[corners.len() - 1] }),
-                _ => {}
-            }
+        for [line, q0, q1] in self.polygon_sides(seed, cp, n, &mut out)? {
+            out.curves.push(line);
             corners.extend([q0, q1]);
         }
         let at_click = if on_vertex {
@@ -194,6 +184,69 @@ impl Sketch {
         };
         out.points = std::iter::once(at_click).chain(corners.into_iter().filter(|p| *p != at_click)).chain(std::iter::once(cp)).collect();
         Ok(out)
+    }
+
+    /// A polygon's first side made the side of a regular `n`-gon before its other sides are made again: its ends on
+    /// the circle they are on, either side of the line from centre `cp` through its middle, its middle point and its
+    /// construction circle with them (live sk39-polygon-count-label-6: 44 -> 6 keeps the vertices' circle, r 9.94).
+    pub fn regular_polygon_seed(&mut self, seed: EntityId, cp: EntityId, n: usize) -> Result<()> {
+        let (p0, p1) = self.entity(seed).and_then(|e| e.endpoints()).ok_or(SketchError::UnknownEntity(seed))?;
+        let at = |id: EntityId| self.point(id).ok_or(SketchError::UnknownEntity(id));
+        let (c, a, b) = (at(cp)?, at(p0)?, at(p1)?);
+        let (big, mid) = ((a - c).length().max((b - c).length()), (a + b) * 0.5);
+        if n < 3 || big < 1e-12 || (mid - c).length() < 1e-12 {
+            return Err(SketchError::InvalidGeometry("degenerate polygon".into()));
+        }
+        let (axis, half) = ((mid - c).to_angle(), PI / n as f64);
+        let turn = if (a - c).perp_dot(b - c) >= 0.0 { half } else { -half };
+        let (a, b) = (c + DVec2::from_angle(axis - turn) * big, c + DVec2::from_angle(axis + turn) * big);
+        self.set_point(p0, a)?;
+        self.set_point(p1, b)?;
+        let touching: Vec<EntityId> = self.constraints().filter_map(|k| match k.kind {
+            ConstraintKind::Tangent { a: x, b: y } if x == seed => Some(y),
+            ConstraintKind::Tangent { a: x, b: y } if y == seed => Some(x),
+            _ => None,
+        }).collect();
+        let middles: Vec<EntityId> = self.constraints().filter_map(|k| match k.kind {
+            ConstraintKind::Midpoint { point, curve } if curve == seed => Some(point),
+            _ => None,
+        }).collect();
+        for m in middles {
+            self.set_point(m, (a + b) * 0.5)?;
+        }
+        let circles: Vec<EntityId> = self.entities().filter(|e| matches!(e.geometry, Geometry::Circle { center, .. } if center == cp)).map(|e| e.id).collect();
+        for e in circles {
+            let r = if touching.contains(&e) { big * half.cos() } else { big };
+            if let Some(Geometry::Circle { radius, .. }) = self.entity_mut(e).map(|x| &mut x.geometry) {
+                *radius = r;
+            }
+        }
+        Ok(())
+    }
+
+    /// A polygon's sides after its `seed`, `n` in all: the seed turned about centre point `cp` in equal steps, each
+    /// linked to it as a circular pattern, the first two joints explicit and the pattern holding the rest (live: snap1,
+    /// snap2). Each side's line and its ends.
+    pub fn polygon_sides(&mut self, seed: EntityId, cp: EntityId, n: usize, out: &mut ShapeIds) -> Result<Vec<[EntityId; 3]>> {
+        let (p0, p1) = self.entity(seed).and_then(|e| e.endpoints()).ok_or(SketchError::UnknownEntity(seed))?;
+        let at = |id: EntityId| self.point(id).ok_or(SketchError::UnknownEntity(id));
+        let (center, s0, s1) = (at(cp)?, at(p0)?, at(p1)?);
+        let mut sides: Vec<[EntityId; 3]> = Vec::new();
+        for k in 1..n {
+            let angle = 2.0 * (PI / n as f64) * k as f64;
+            let turn = |p: DVec2| center + DVec2::from_angle(angle).rotate(p - center);
+            let (q0, q1) = (self.add_point(turn(s0)), self.add_point(turn(s1)));
+            let line = self.add_line_between(q0, q1)?;
+            self.c(out, ConstraintKind::CircularPatternLink { seed: p0, inst: q0, center: cp, angle });
+            self.c(out, ConstraintKind::CircularPatternLink { seed: p1, inst: q1, center: cp, angle });
+            match sides.last() {
+                None => self.c(out, ConstraintKind::Coincident { a: q0, b: p1 }),
+                Some(prev) if k == 2 => self.c(out, ConstraintKind::Coincident { a: q0, b: prev[2] }),
+                _ => {}
+            }
+            sides.push([line, q0, q1]);
+        }
+        Ok(sides)
     }
 
     /// Straight slot between centers `p0` and `p1` with total `width`.
