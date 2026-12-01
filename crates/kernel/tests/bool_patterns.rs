@@ -2164,6 +2164,32 @@ fn cylinders_meeting_on_a_whole_face_fuse_glued() {
     k::set_rust_boolean(None);
 }
 
+/// A plate's edge cut by a whole cylinder and a half of it (two region tools of one circle, the half across the whole
+/// one's seam): the half's arc on the plate's faces split where the whole one's is, at the seam; taken by noshape's
+/// Boolean, valid and as OCCT's.
+#[test]
+fn a_cylinder_and_a_half_of_it_across_its_seam_cut_a_plate_as_occt() {
+    let _ = k::set_working_scale(1000.0);
+    let plate = k::make_box_corners(DVec3::ZERO, DVec3::new(0.04, 0.03, 0.005)).unwrap();
+    let o = DVec3::new(0.038, 0.015, -0.001);
+    let whole = k::make_cylinder(&k::Plane::new(o, DVec3::Z, -DVec3::X), 0.004, 0.007, TAU).unwrap();
+    let half = k::make_cylinder(&k::Plane::new(o, DVec3::Z, DVec3::Y), 0.004, 0.007, TAU / 2.0).unwrap();
+    let tools = [whole, half];
+    let run = |rust: bool| {
+        k::set_rust_boolean(Some(rust));
+        let r = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&plate), &tools, &k::BooleanOptions::default()).expect("the cut");
+        let path = k::last_boolean_path();
+        k::set_rust_boolean(None);
+        (r.shape, path)
+    };
+    let ((ours, path), (occt, _)) = (run(true), run(false));
+    assert_eq!(path, "rust", "{}", k::last_rust_decline());
+    assert!(ours.is_valid() && occt.is_valid(), "valid");
+    assert_eq!(ours.count(k::ShapeType::Edge), occt.count(k::ShapeType::Edge), "edges");
+    assert_eq!(ours.count(k::ShapeType::Face), occt.count(k::ShapeType::Face), "faces");
+    assert!((ours.volume().unwrap() - occt.volume().unwrap()).abs() <= 1e-15, "volume");
+}
+
 /// The same with the lower half the upper's mirror image: a mirrored plane's axes are left-handed, its face's normal
 /// the other way (asm-isaac-ball's GearLab herringbone gear: its half fused with its mirror image went to OCCT, 9 s).
 #[test]

@@ -6763,9 +6763,12 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         let (a, b) = if end == 0 { (0.0, 1e-3) } else { (1.0, 1.0 - 1e-3) };
         (cx.seg_at(sg, b) - cx.seg_at(sg, a)).normalize_or_zero()
     };
+    // (Not where it crosses an edge of either face, a cylinder's seam: the other pair's section on the same surface
+    // is split there too (two region tools of one cylinder, a whole one and a half, cut by a part's end face).)
+    let on_edge = |w: u32, (a, b): (usize, usize)| [a, b].into_iter().any(|f| cx.on_an_edge(f, cx.p(w), cx.pool.t[w as usize]));
     let joints: HashMap<u32, ((usize, usize), DVec3)> = sec_ends
         .iter()
-        .filter(|(w, ks)| ks.len() == 2 && cx.pool.inputs[**w as usize].is_empty() && pair(ks[0].0) == pair(ks[1].0) && out_of(ks[0].0, ks[0].1).dot(out_of(ks[1].0, ks[1].1)) < -0.999)
+        .filter(|(w, ks)| ks.len() == 2 && cx.pool.inputs[**w as usize].is_empty() && pair(ks[0].0) == pair(ks[1].0) && out_of(ks[0].0, ks[0].1).dot(out_of(ks[1].0, ks[1].1)) < -0.999 && !on_edge(**w, pair(ks[0].0)))
         .map(|(w, ks)| (*w, (pair(ks[0].0), out_of(ks[0].0, ks[0].1))))
         .collect();
     let along_joint = |k: usize, w: u32, t: f64| {
