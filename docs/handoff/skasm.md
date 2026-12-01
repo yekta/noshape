@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-01 00:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-01 00:51 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -16,6 +16,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   its edit made; e2e assembly_instance_menu undoes (instances 3, tab gone, can_undo) and redoes). Mac: ops session
   10/0, undo 3/0, e2e::assembly 17/0, tab 32/0. Replay asm43-sub-move queued on vibex9 (~/tmp/skasm/uip-asm43
   there, log /root/tmp/skasm/uip-asm43.log); then land35.
+- COMMITTED, NOT QUEUED (12-01 00:5x, after the replays were synced): ff149871bd finished pattern labels (no tool on:
+  SketchEditor::finished_pattern_labels; dblclick opens the box (ui.finished_edit), Enter -> edit_finished_pattern:
+  re-patterns, Select tool, nothing selected; T1 a_finished_patterns_count_label_retypes_its_count), cba7d30da2 no
+  selection reads while a pattern box is open (pattern_box_open in ui_script; asserted in
+  pattern_labels_pick_on_a_click_and_open_on_a_double_click_as_live), 0b492998f7 typed ellipse major radius scales a
+  free minor (Sketch::scale_free_minor; T1 a_typed_major_radius_scales_a_free_minor). Mac: sketch 47+207, scene 314,
+  ps-ui pattern 4/0. Land as land35 with e930800f14 once asm43-sub-move replays.
 - Replay b3839b (all 27 sk38/sk39, the land34 tree) queued in vibex8's slot (log /root/tmp/skasm/uip-b3839b.log).
   b3839 before it: 6/27, 1268/1535. Open after it: count-edit-later x3 s43 (live dblclick on the count/spacing label
   opens an input "3"; wire it to edit_pattern), *-count-typed x3 s29 (live clears the selection on the label
