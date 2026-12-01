@@ -76,72 +76,33 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (lead 03:2x, start here after the compaction)
-1. When r52 reports (remote, out ~/tmp/psui/r52a; the local wrapper was killed at the 2 h limit, so read the remote
-   run.log, never resp/r52.log): commit + land.sh the export fixes UNCOMMITTED in worktree psui (subject e.g. "psui:
-   export dialog as live batch 44: Use latest version shows and keeps the latest, a stored STL tab is stl-element,
-   each format's remembered fields seed the replays"); the handoff separately from worktree psui-handoff.
-2. Then the Explode rail (below).
-- QUEUED 93b9cad6 (01:4x; 5 commits: asm41/42, asm40/43, zip e2e, export mesher, batch 43/44 + Gear chip + exp44
-  seeds for live's batch 48), rebased after the 00:41 failure (a handoff conflict). Lead: handoffs land ALONE, never in
-  a code stack: commit them in worktree noshape-wt/psui-handoff (branch agent/psui-handoff, `git checkout -B
-  agent/psui-handoff origin/main` each time) and run land.sh there (docs only, pushes at once).
-- Uncommitted in worktree psui (backup psui-scratch/wip-0150.patch, minus handoff): ui export.rs "Use latest version"
-  sets version 0 and the Version select shows 0 while latest (test in export_dialog_opens_with_the_last_exports_choices);
-  ops CustomResolution #[serde(default)]; workspace.rs .stl tab kind "stl-element"; run.py per-format seeds (3MF/OBJ/
-  GLTF/GLB Resolution, PARASOLID/RHINO version); exp44-3mf-tab-medium, -parasolid-33, -step-part-latest seeds. Mac
-  M53 01:55 green (part-studio-ui export_dialog 2/2, ops export:: 16/16, app check clean).
-- r52 (03:2x, 13 of ~16 in): exp44 3mf-tab-medium, parasolid-33, step-part-latest, stl-store-tab MATCH; export-
-  format-step, step-version-ap214, parasolid-options, rhino-version-7 MATCH (no regression). Open:
-  * exp44-stl-custom-typed s13: focus text live "2.5" / ours "0.06" (a Custom field's typed value; look next).
-  * exp44-stl-individual-yup s14: fields[0].value live false / ours true (look next).
-  * asm43-incontext-update s34 + zz-ctx-probe: "Exit context" not shown. Its hovers' stderr is in
-    r52a/zz-ctx-probe.json.stderr (which of Done / Go to assembly / Hide/show instances show).
-  * Explode rail: probe3 put our centres at BOM 436, Config 469, Explode 502, Named 535, Variables 568 (x 1904); live's
-    428/461/494/527: ours is 8 px LOWER. Fix the strip's centring in assembly_view.rs ~4790 (pb 33 / justify_center),
-    then rerun asm43-explode-step/-edit (live clicks (1895,485)).
-- r51a DONE 01:46 (32/58, 760/950; part b never ran: the wrapper died). Rerun r51b's list (resp/r51.sh) for the
-  empty-click regression check. Live's: exp44-step-ap214-inch s13 (a stale "uip-box.stl has been imported" toast),
-  imp44-step / imp44-stl-inch (tab latency; retaken by live).
-- Probe files to delete by exact name once done: tests/ui-parity/zz-rail-probe{,2,3}.json, zz-ctx-probe.json and the
-  same four under tests/ui-parity/live/.
-- r44 DONE 23:19: 0/15, 189/326. Fixes (r51 checks them):
-  * exp44 (10): live's Export dialog opens on the account's last export (the previous take's): each take seeded with
-    "remembered" from live's first dialog (psui-scratch/seed_remembered.py); run.py seeds Custom STL tolerances too.
-  * imp44-stl-inch s8: the import Units select marked dropdown:Units (import_dialog.rs).
-  * mea44 x2: live's "empty" is window px (1560,960), on its two-pick readout (selection kept); ui_script.rs now
-    clicks that px whenever live's `at` is it (also in Part Studios/Assemblies). 103 takes do: r51 runs them all
-    (a regression = a diff at an empty-click step).
-  * live bb0b6709e4 (lands with batch 46 after 45) retakes app44 (states per step) and imp44-step (OK read once its
-    tab opens): rerun both once on main. Batch 48 (proposed) retakes app45-tessellation, imp44-stl-inch, exp44 x5,
-    exp45-3mf-part-yup (same state lag); live asked to keep my exp44 "remembered" seeds.
-- r50 DONE 23:56 (asm43 rerun): incontext, section, suppress, asm40 slider limits MATCH. Open:
-  * explode-*: the probe shows our Exploded views covers y 485..519 (hover at 485 = Exploded views), yet the click
-    doesn't give "Add exploded view": zz-rail-probe/-probe2 (click y 485 / 502, then Add) are in r51 part a.
-  * gear-ratio1 s42: chips "⟳ - z - Revolute 1": state now uses relation_mate_label (uncommitted, r52 checks).
-  * incontext-update s34: no "Exit context" after a Plane on own geometry (chip "Face of Extrude 1", not Context 1):
-    probe zz-ctx-probe hovers Exit context / Done / Go to assembly / Hide/show instances (r52, chained after R51).
-  * sub-move s14: live keeps Undo on after Move to new subassembly (edits before it); ours purges (skasm
-    NOT_UNDOABLE_PURGING, d707984d43). Lead 00:2x: match live; skasm owns it (P2, this take is its test);
-    the take stays as live. Not mine.
-  Probe files (UNTRACKED, delete, never commit): tests/ui-parity/zz-rail-probe*.json, zz-ctx-probe.json + live/ copies.
+## NEXT (12-01 03:30, start here)
+- QUEUED 21eb952a (03:2x, 6 commits: the 93b9cad6 stack + "export dialog as live batch 44": Use latest version
+  shows/keeps the latest, per-format remembered seeds, CustomResolution serde(default), .stl tab kind). Handoffs
+  land ALONE from worktree noshape-wt/psui-handoff (`git checkout -B agent/psui-handoff origin/main`, edit, land.sh).
+- UNCOMMITTED in worktree psui (land after r53 + M54):
+  * Explode rail: live's centres (x 1904) BOM 428, Config 461, Explode 494, Named 527, Variables 577 = a 17 px gap
+    above Variable table; ours had an even 33 pitch (436..568). Variable table button gets mt 16 (assembly_view.rs).
+  * in_context.rs: the banner's ✕ marked button:Exit context (live asm43-incontext-update s34 clicks (1308,91), the
+    grey banner's ✕; ours had it unmarked).
+  * Relation ✓ on once the dialog changed incl. a first mate picked (RelationSession::changed; live: every Gear/Rack
+    take with 1 mate has ✓ enabled, title red; asm43-gear-ratio1 s42). Test
+    a_gear_relations_ok_is_on_with_its_first_mate. The ✓ click still only commits a complete relation.
+  * exp44-stl-individual-yup seed: "Apply export rules to contents": false (live's account; all live takes show off).
+- RUNNING: r53 (resp/r53.sh, log resp/r53.log, remote ~/tmp/psui/r53a + r53b on vibex9): a = rail probe, explode-
+  step/-edit, incontext-update, individual-yup, BOM / named positions / config takes; b = r51b's 59 empty-click
+  regression takes. M54 (Mac): assembly-ui relation tests + part-studio-ui check.
+- r52 DONE 03:2x (8/15): exp44 3mf-tab-medium, parasolid-33, step-part-latest, stl-store-tab, export-format-step,
+  step-version-ap214, parasolid-options, rhino-version-7 MATCH. Live-side: exp44-stl-custom-typed s13 (live's click
+  on Chordal tolerance focuses Angular deviation "2.5" and the chordal reads 0.01: a recorder artefact).
+  asm43-sub-move s14 (Undo after Move to new subassembly): skasm's (lead), the take stays as live.
+- After r53: delete the probes by exact name: tests/ui-parity/zz-rail-probe{,2,3}.json, zz-ctx-probe.json and the
+  same four under tests/ui-parity/live/ (untracked, never commit).
+- Rerun app44 + imp44-step once live's bb0b6709e4 is on main (retaken with states per step).
+- OPEN: revolute drags (asm26-hinge-drag-*, asm40-revolute-drag-then-limits, pin-revolute-drag): live turns far less
+  than ours; fits in /root/psui-scratch/rev/*.py; waiting on REQUESTS psui 11-30 20:08 hinge-drag-anchor-1130. Also
+  asm41-ball s9, asm41-planar s29, asm41-over-two-fastened s25, small-drag tilts.
 - After compaction: read logs with grep/sed (<=60 lines), never whole replay JSON.
-- Next: after r44, rerun asm43 (incontext, incontext-update, sub-move, explode-*, section, suppress) + asm40 slider limits;
-  explode: find what's at window px (1895,485) in ours.
-- r44 (batch 44 exp/imp/app/mea replays, resp/r44.sh, log resp/r44.log, R44-DONE, out ~/tmp/psui/r44) RUNNING on vibex9.
-- Batch 44 (live commit 11e7db93ce, not on main at 21:11): checked our files via a scratch ops test (removed; script
-  resp/b44.sh + b44/an.py). STEP AP214 inch / AP242 match (schema, units, solids, size ±2 %). Meshes: live caps a
-  circular planar face with a fan round a centre vertex (Part 2 Medium: 118 vertices, 232 triangles = 4n; ours 116 /
-  228 = 4n-4) and rounds circle segments up to even (Coarse 30, ours 29: bbox x 64.97 vs 65); Medium/Fine/Custom segments
-  agree (58/144/180). Text STL: live 99444 B for 576 triangles (shorter numbers), ours 128739. Parasolid: live writes
-  SCH_3801231_38101 (38.1) although 33.0 was picked, 8268 B / 119 lines; ours 5209 B. Kernel mesher change (cap fans,
-  even segments) not started: ask the lead whose (export is psui's, tessellate_export is kernel C++).
-- OPEN: revolute drags (asm26-hinge-drag-to-min/max, -limits-edit, asm40-revolute-drag-then-limits, pin-revolute-drag):
-  live turns far less than ours (5 deg vs 86 deg for [250,-80] px). 20:00 fit (/root/psui-scratch/rev/*.py): the runner's
-  grab coords are right (screen projection checks to 0.01 px); live ignores the pressed point: 6 two-blocks takes fit
-  "the part point closest to the pointer's ray" only with a pulled point fixed in Part 2 ~8-12 mm from the axis toward
-  local (80,0,z), wherever the press; pin takes fit nothing (as skasm 11-26). REQUESTS psui 11-30 20:08
-  hinge-drag-anchor-1130 asks for stepped drags from 4 press points. Wait for it; no code change.
 
 ## STATE 11-30 16:49 (older)
 - CELL 6 committed and queued after 90807546 (hover under a reopened Extrude's preview as live: end cap lights only the
