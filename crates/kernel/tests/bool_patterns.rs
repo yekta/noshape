@@ -3866,3 +3866,28 @@ fn an_ellipse_on_a_coplanar_face_of_another_argument() {
         assert_eq!(ours.shape.count(k::ShapeType::Edge), occt.shape.count(k::ShapeType::Edge));
     }
 }
+
+/// A cone from its apex as two halves mirrored across a plane through its axis (a countersink's mirrored Shell slabs),
+/// fused: their faces on that plane gone, each half's apex its own degenerate edge; taken by noshape's Boolean, valid
+/// and as OCCT's.
+#[test]
+fn two_half_cones_from_the_apex_fuse_with_an_apex_edge_each_as_occt() {
+    let _ = k::set_working_scale(1000.0);
+    let o = DVec3::new(0.015, 0.006, 0.003);
+    let half = |x: DVec3| k::make_cone(&k::Plane::new(o, DVec3::Z, x), 0.0, 0.003175, 0.0019, TAU / 2.0).unwrap();
+    let (a, b) = (half(DVec3::X), half(-DVec3::X));
+    let run = |rust: bool| {
+        k::set_rust_boolean(Some(rust));
+        let r = k::boolean(k::BooleanOp::Fuse, std::slice::from_ref(&a), std::slice::from_ref(&b), &k::BooleanOptions::default()).expect("the fuse");
+        let path = k::last_boolean_path();
+        k::set_rust_boolean(None);
+        (r.shape, path)
+    };
+    let ((ours, path), (occt, _)) = (run(true), run(false));
+    assert_eq!(path, "rust", "{}", k::last_rust_decline());
+    assert!(ours.is_valid() && occt.is_valid(), "valid");
+    for kind in [k::ShapeType::Face, k::ShapeType::Edge, k::ShapeType::Vertex] {
+        assert_eq!(ours.count(kind), occt.count(kind), "{kind:?}");
+    }
+    assert!((ours.volume().unwrap() - occt.volume().unwrap()).abs() <= 1e-9 * occt.volume().unwrap(), "volume");
+}

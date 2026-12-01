@@ -5536,7 +5536,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     for (f, (lo, hi)) in boxes.into_iter().enumerate() {
         cx.faces[f].lo = lo;
         cx.faces[f].hi = hi;
-        if let Surf::Cyl { o, x, y, full: false, .. } = cx.faces[f].s {
+        if let Surf::Cyl { o, a: axis, x, y, full: false, .. } = cx.faces[f].s {
             // The angles its boundary covers; th0 in the gap.
             let mut covered: Vec<(f64, f64)> = Vec::new();
             let (mut helix_round, tol) = (false, cx.own_band(cx.faces[f].arg));
@@ -5553,6 +5553,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                     Geo::Nurbs { id, t0, t1 } => (0..=64).map(|k| cx.ncurves[id as usize].c.at(t0 + (t1 - t0) * k as f64 / 64.0)).collect(),
                     _ => Vec::new(),
                 };
+                // (Not its points on the axis, a cone's apex where a ruling starts: no angle there; a B-spline ruling's
+                // from the apex then went half a turn the wrong way, the face's other half (mirrored slab halves).)
+                let pts: Vec<DVec3> = pts.into_iter().filter(|&p| (p - o).cross(axis).length() > tol).collect();
                 // (All the angles it passes, not only from its start to its end: a closed B-spline round a patch on
                 // the cylinder comes back to its start.)
                 if pts.len() > 1 {
@@ -6363,8 +6366,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         let list = sedge_of.entry(key).or_default();
         for &i in list.iter() {
             let o = &sedges[i].seg;
-            // (Pieces of an apex: by their angles.)
-            let apart = matches!((o.g, s.g), (Geo::Apex { a0, a1 }, Geo::Apex { a0: b0, a1: b1 }) if a0.to_bits() != b0.to_bits() || a1.to_bits() != b1.to_bits());
+            // (Pieces of an apex: by their angles; two input edges' apexes at one vertex never one, as OCCT's degenerate
+            // edges (two half cones' of mirrored Shell slabs, each its own).)
+            let apart = matches!((o.g, s.g), (Geo::Apex { a0, a1 }, Geo::Apex { a0: b0, a1: b1 }) if a0.to_bits() != b0.to_bits() || a1.to_bits() != b1.to_bits() || !sedges[i].origins.is_empty());
             // (Of two curve kinds, one course (a line and a B-spline of it): one, its ends apart and the two's points
             // along it together, as OCCT's common block.)
             // (OCCT's section within its own tolerance (its pave tolerance, as the crossings on it: section pieces
@@ -7307,10 +7311,20 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         found
     };
     // (Each solid's state at a point of piece `pi`, its own or (below) another.)
+    // (Pieces of faces with coincident ones by their curves: one bounded by the same curves as a piece of a coincident
+    // face is on it, whatever that face's own boundary (a Shell slab's offset cone's rulings starting 1.3 mm from
+    // their apex vertex: that face's boundary open there, its inside unknown).)
+    let mut by_curves: HashMap<Vec<usize>, Vec<usize>> = HashMap::default();
+    for (pi, p) in pieces.iter().enumerate() {
+        if !coplanar_of[p.face].is_empty() {
+            by_curves.entry(piece_key(p)).or_default().push(pi);
+        }
+    }
     let state_at = |pi: usize, at: DVec3| -> R<Vec<(usize, State)>> {
         let f = pieces[pi].face;
         let s = cx.faces[f].solid;
         let arg = cx.faces[f].arg;
+        let twins = if coplanar_of[f].is_empty() { None } else { by_curves.get(&piece_key(&pieces[pi])) };
         // (Only the solids its own meets, in order: any other it is outside (a fill pattern's 1735 disks, each piece
         // against each).)
         let mut states: Vec<(usize, State)> = Vec::with_capacity(meeting[s].len());
@@ -7326,6 +7340,10 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             let on = &coplanar_of[f];
             let from = on.partition_point(|&g| cx.faces[g].solid < t);
             for &g in on[from..].iter().take_while(|&&g| cx.faces[g].solid == t) {
+                if twins.is_some_and(|v| v.iter().any(|&q| pieces[q].face == g)) {
+                    st = Some(if cx.normal_at(g, at).dot(cx.normal_at(f, at)) > 0.0 { State::OnSame } else { State::OnOpposite });
+                    break;
+                }
                 // (A free-form face: past its patch the point's parameters are clamped to its edge; off it there,
                 // not on that face (a knurl's grooves: their faces on one surface, each groove's its own part of it).)
                 if matches!(cx.faces[g].s, Surf::Nurbs { .. }) && free::surface_distance(&cx.faces[g], at) > tol {

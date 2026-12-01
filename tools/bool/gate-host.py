@@ -44,10 +44,19 @@ SHELLS = f"{CORPORA}/shellcorpus/cases"
 SHELLS_KNOWN = set("""17488d26389dbcfc 99b55ec93fe844a6 f815832ccf431fc5""".split())
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
+SLAB_VERTEX_OFF_PLANE = (
+    "lead 12-01: a user doc's Shell slab fuse (two countersunk holes' mirrored half slabs); OCCT's result holds "
+    "an INTERNAL vertex in its z=0 plane face at (15, y, 1.0853) mm, 1.085 mm off that plane (invalid "
+    "output, no live counterpart): ours 91/201/106, OCCT 91/201/108, faces and edges equal, volume "
+    "10798.734704 mm3 exact; a public stand-in captured in live would replace it"
+)
 REPLAY_EXCEPTIONS = {
     "58c61d5ddca8047a": "lead 11-25: a pattern's < 16 copies fused at once, apart too: 65 faces where they reach in, the "
                         "trimmed fuse's 56; its feature's unify gives 56, the volume the same "
                         "(bool_patterns::nine_seats_apart_fused_at_once_unify_to_the_recorded_faces)",
+    "d5cd8b8d05820322": SLAB_VERTEX_OFF_PLANE,
+    "b0c36850ebb3b255": SLAB_VERTEX_OFF_PLANE,
+    "9f2625292f252147": SLAB_VERTEX_OFF_PLANE,
 }
 # (A case is named by its file: a recorded one by its 16-digit hash, a hand-made one (kall's k25x2) any way.)
 NAME = r"[\w.-]+"

@@ -1190,6 +1190,24 @@ struct FreeSections
   std::map<std::array<uint32_t, 4>, std::vector<IntTools_Curve>> ahead;
 };
 
+// Face f's degenerate edge at degenerate edge e's vertex: its curve on f and range.
+occ::handle<Geom2d_Curve> degenerate_pcurve(const TopoDS_Edge& e, const TopoDS_Face& f, double& a, double& z)
+{
+  const TopoDS_Vertex ev = TopExp::FirstVertex(e);
+  if (ev.IsNull())
+    return occ::handle<Geom2d_Curve>();
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+  {
+    const TopoDS_Edge   o = TopoDS::Edge(x.Current());
+    const TopoDS_Vertex v = TopExp::FirstVertex(o);
+    if (!BRep_Tool::Degenerated(o) || v.IsNull() || BRep_Tool::Pnt(v).Distance(BRep_Tool::Pnt(ev)) > BRep_Tool::Tolerance(v) + BRep_Tool::Tolerance(ev))
+      continue;
+    if (occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(o, f, a, z); !pc.IsNull())
+      return pc;
+  }
+  return occ::handle<Geom2d_Curve>();
+}
+
 // Edge `e`'s curve on face `f` (over its own 3D curve's parameters) from the face's own edge lying along it (an
 // edge of another argument coincident with it, which the Boolean made one): that edge's, its parameters mapped
 // onto `e`'s (they correspond affinely, checked along it); null if none does.
@@ -2236,11 +2254,16 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
             bb.UpdateEdge(es[k], rl, s, loc, std::max(BRep_Tool::Tolerance(es[k]), 1.05 * dev + 1e-12));
             continue;
           }
-          // (A degenerate edge has no curve of its own to project.)
-          if (BRep_Tool::Degenerated(es[k]))
+          // (A degenerate edge has no curve of its own to project: another argument's at this face's own (two half
+          // cones' apexes at one point), this face's.)
+          if (!BRep_Tool::Degenerated(es[k]))
+          {
+            BOPTools_AlgoTools2D::BuildPCurveForEdgeOnFace(es[k], sf);
+            continue;
+          }
+          pf = degenerate_pcurve(se, sf, a, z);
+          if (pf.IsNull())
             return "a degenerate edge off its face";
-          BOPTools_AlgoTools2D::BuildPCurveForEdgeOnFace(es[k], sf);
-          continue;
         }
         if (BRep_Tool::IsClosed(se, sf))
           bb.UpdateEdge(es[k], pf, BRep_Tool::CurveOnSurface(TopoDS::Edge(se.Reversed()), sf, a, z), s, loc, BRep_Tool::Tolerance(es[k]));
