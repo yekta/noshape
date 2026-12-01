@@ -1,0 +1,165 @@
+{
+ "name": "cs62-four-corners",
+ "about": "Constrained surface, Points: the block's four top corners, \u2713; re-edit, Escape. Live: the Points tab shows Vertices (red, empty, \u2713 disabled), Tolerance 0.01 mm, Optimize Performance, Deviation (unticked); each corner adds a 'Vertex of Extrude 1' row; one vertex keeps the title red (\u2713 enabled), four turn it black; \u2713: Constrained surface 1 OK, Surface 1 one spline face, 1207.01 mm\u00b2, 'Surfaces (1)'; re-edit shows the four rows, Escape leaves it.",
+ "area": "part-studio",
+ "source": "live batch 62 (standing approval: Constrained surface)",
+ "start": "block",
+ "remembered": {
+  "constrainedSurface": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Constrained surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Points"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "four-in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "four"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Constrained surface 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after-esc"
+  }
+ ]
+}

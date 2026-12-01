@@ -1,0 +1,40 @@
+{
+ "name": "cs62-peek",
+ "about": "Constrained surface opened after the batch: the tab, Tolerance, Optimize and Deviation as remembered; Escape. Live: opened after the batch (\u2713s on the Mesh tab, with Smoothness, Tolerance 1 mm and Deviation): the Points tab, Tolerance 0.01 mm, Optimize Performance, Deviation unticked: Constrained surface remembers nothing.",
+ "area": "part-studio",
+ "source": "live batch 62 (standing approval: Constrained surface)",
+ "start": "block",
+ "remembered": {
+  "constrainedSurface": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Constrained surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "name": "cs62-mesh-face",
+ "about": "Constrained surface, the Mesh tab: the block's top face clicked (a solid's face, not a mesh), \u2713 (the state). Live: the Mesh tab shows Mesh bodies or faces (red), Tolerance, Optimize, Deviation; a click on the block's top face is not taken (the field stays empty and red); \u2713: Constrained surface 1 ERROR CONSTRAINED_SURFACE_SELECT_MESH.",
+ "area": "part-studio",
+ "source": "live batch 62 (standing approval: Constrained surface)",
+ "start": "block",
+ "remembered": {
+  "constrainedSurface": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Constrained surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Mesh"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "mesh-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "mesh-top"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "mesh"
+  }
+ ]
+}

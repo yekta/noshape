@@ -1,0 +1,1495 @@
+{
+ "source": "live batch 62 (standing approval: Constrained surface)",
+ "start": "block (40 x 30 x 10 at the origin, x 0..40, y 0..30, z 0..10), tests/ui-parity/starts.json",
+ "note": "bodies from FS reads (topo: named bodies with faces, face types and area mm²); feature status and parameters from /features; error keys from getFeatureError (ferr reads); chips = the dialog's query fields; partsList = the parts list's rows. Constrained surface remembers nothing (cs62-peek).",
+ "takes": {
+  "cs62-four-corners": {
+   "about": "Constrained surface, Points: the block's four top corners, ✓; re-edit, Escape. Live: the Points tab shows Vertices (red, empty, ✓ disabled), Tolerance 0.01 mm, Optimize Performance, Deviation (unticked); each corner adds a 'Vertex of Extrude 1' row; one vertex keeps the title red (✓ enabled), four turn it black; ✓: Constrained surface 1 OK, Surface 1 one spline face, 1207.01 mm², 'Surfaces (1)'; re-edit shows the four rows, Escape leaves it.",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1207.01
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "POINTS",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "0.01 mm",
+       "optimize": "PERF",
+       "computeDeviation": false,
+       "maxDeviation": "0 mm",
+       "showDeviation": false,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cs62-one-vertex": {
+   "about": "Constrained surface, Points: one top corner, ✓ (the state). Live: one vertex: Vertices red, title red, ✓ enabled; ✓: Constrained surface 1 ERROR CONSTRAINED_SURFACE_TOO_FEW_POINTS, no surface.",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "POINTS",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "0.01 mm",
+       "optimize": "PERF",
+       "computeDeviation": false,
+       "maxDeviation": "0 mm",
+       "showDeviation": false,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Constrained surface 1": [
+       "CONSTRAINED_SURFACE_TOO_FEW_POINTS"
+      ]
+     }
+    }
+   ]
+  },
+  "cs62-three-corners": {
+   "about": "Constrained surface, Points: three top corners, ✓ (the state). Live: three corners turn the title black; ✓: OK, Surface 1 one spline face, 1207.41 mm².",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1207.41
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "POINTS",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "0.01 mm",
+       "optimize": "PERF",
+       "computeDeviation": false,
+       "maxDeviation": "0 mm",
+       "showDeviation": false,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cs62-bent": {
+   "about": "Constrained surface, Points: three top corners and the bottom front-right corner (40,0,0), ✓. Live: three top corners and (40,0,0): OK, Surface 1 one spline face, 1310.4091 mm².",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1310.4091
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "POINTS",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "0.01 mm",
+       "optimize": "PERF",
+       "computeDeviation": false,
+       "maxDeviation": "0 mm",
+       "showDeviation": false,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cs62-deviation": {
+   "about": "Constrained surface, Points: three top corners and (40,0,0); Deviation ticked (Maximum deviation), Show deviation ticked, ✓. Live: ticking Deviation adds Maximum deviation 0.004 mm (read-only) and Show deviation; ticking Show deviation adds the Max deviation dropdown and Limit 0 mm; ✓: OK, 1310.4091 mm².",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1310.4091
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "POINTS",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "0.01 mm",
+       "optimize": "PERF",
+       "computeDeviation": true,
+       "maxDeviation": "0 mm",
+       "showDeviation": true,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cs62-smoothness": {
+   "about": "Constrained surface, Points: three top corners and (40,0,0), Optimize Smoothness, ✓. Live: Optimize Smoothness: OK, Surface 1 one spline face, 1310.0867 mm² (Performance gives 1310.4091).",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1310.0867
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "POINTS",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "0.01 mm",
+       "optimize": "SMOOTH",
+       "computeDeviation": false,
+       "maxDeviation": "0 mm",
+       "showDeviation": false,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cs62-tolerance": {
+   "about": "Constrained surface, Points: three top corners and (40,0,0), Tolerance 1 mm, Deviation ticked, ✓. Live: Tolerance 1 mm with Deviation ticked: Maximum deviation reads 0.248 mm; ✓: OK, Surface 1 one spline face, 2139.209 mm².",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 2139.209
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "POINTS",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "1 mm",
+       "optimize": "PERF",
+       "computeDeviation": true,
+       "maxDeviation": "0 mm",
+       "showDeviation": false,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cs62-mesh-face": {
+   "about": "Constrained surface, the Mesh tab: the block's top face clicked (a solid's face, not a mesh), ✓ (the state). Live: the Mesh tab shows Mesh bodies or faces (red), Tolerance, Optimize, Deviation; a click on the block's top face is not taken (the field stays empty and red); ✓: Constrained surface 1 ERROR CONSTRAINED_SURFACE_SELECT_MESH.",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Mesh bodies or faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Mesh bodies or faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Mesh bodies or faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "MESH",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "0.01 mm",
+       "optimize": "PERF",
+       "computeDeviation": false,
+       "maxDeviation": "0 mm",
+       "showDeviation": false,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Constrained surface 1": [
+       "CONSTRAINED_SURFACE_SELECT_MESH"
+      ]
+     }
+    }
+   ]
+  },
+  "cs62-reclick": {
+   "about": "Constrained surface, Points: the four top corners, then (0,0,10) clicked again, ✓. Live: clicking (0,0,10) again removes its row (three rows left); ✓: OK, 1207.41 mm² (as the three-corner surface).",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1207.41
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "POINTS",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "0.01 mm",
+       "optimize": "PERF",
+       "computeDeviation": false,
+       "maxDeviation": "0 mm",
+       "showDeviation": false,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cs62-undo": {
+   "about": "Constrained surface, Points: the four top corners, ✓; Ctrl+Z. Live: Surface 1 1207.01 mm² ('Surfaces (1)'); Ctrl+Z removes Constrained surface 1 and the surface.",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1207.01
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "POINTS",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "0.01 mm",
+       "optimize": "PERF",
+       "computeDeviation": false,
+       "maxDeviation": "0 mm",
+       "showDeviation": false,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "cs62-preselect": {
+   "about": "The top corner (0,0,10) selected, then Constrained surface: Vertices filled?; three more corners, ✓. Live: the corner selected first fills the first Vertices row when the dialog opens (title red); three more corners, ✓: OK, 1207.01 mm².",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1207.01
+      }
+     ],
+     "featureRows": [
+      [
+       "Constrained surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Constrained surface 1": {
+       "csType": "POINTS",
+       "vertices": null,
+       "meshes": "#0",
+       "tolerance": "0.01 mm",
+       "optimize": "PERF",
+       "computeDeviation": false,
+       "maxDeviation": "0 mm",
+       "showDeviation": false,
+       "deviationType": "MAX",
+       "limit": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cs62-peek": {
+   "about": "Constrained surface opened after the batch: the tab, Tolerance, Optimize and Deviation as remembered; Escape. Live: opened after the batch (✓s on the Mesh tab, with Smoothness, Tolerance 1 mm and Deviation): the Points tab, Tolerance 0.01 mm, Optimize Performance, Deviation unticked: Constrained surface remembers nothing.",
+   "remembered": {
+    "constrainedSurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}
