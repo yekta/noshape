@@ -505,6 +505,11 @@ Measure, Interference, Replicate's placement, Group (both parts move by the same
   tool, plus the tool's crescent sections with the end face beyond them. A section-end fix for the same case (the
   sprockets corner snap pulling an end 1.1 um onto a vertex where the other face's end is 0.8 mm away) is kept in
   /root/bool-scratch/tanv-fixA-B-boolean.rs, unlanded, with no small reproducer.
+  skasm 12-01: OCCT's exact cut removes 0.04 of 422.98 mm3 and leaves Part 3 whole and non-manifold (11/24/14, 5 edges
+  on 3 faces); live keeps 213.951 mm3 at 9/22/15 (two 20.38/20.39 mm2 planes, slivers 0.84, 0.87 and 0.05 mm2). A
+  fuzzy retry of the cut alone: 1e-5 213.945 mm3 at 9/21/14 (manifold), 3e-5 and 1e-4 213.957 at 8/18/12; after our
+  unify 7/15/10, 237.95 mm2 (live 239.69). skasm's retry patch (eval.rs: a non-manifold cut removing under 0.1% retried
+  at 1e-5, then 3e-5) is kept unlanded in /root/bool-scratch/skasm-e4-retry.patch: closer, not live's result.
 
 ## qa 11-25 12:4x: hobbyist phone stand (lead 11-25) vs live's reference (live/qa/hobbyist-1125/index.md "Phone stand"), ops rebuild qa-scratch/tmp/stand/t4.py on green 2a0eef330
 
