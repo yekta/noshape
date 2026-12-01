@@ -1,0 +1,219 @@
+{
+ "name": "de49-modifyfillet-too-big",
+ "about": "Modify fillet on the front right corner's R4 face, Fillet radius 28 (with the back right corner's R4 it overruns the 30 mm side), \u2713, the row and its tooltip; re-edited to 45 (past the 40 mm side too). Live: no error at either radius: R28 gives 9429.3656 mm\u00b3, 10 faces, 23 edges; R45 gives 6942.5083 mm\u00b3, 9 faces, 20 edges; Modify fillet 1 stays ok.",
+ "area": "part-studio",
+ "source": "live batch 49 (lead 12-01: direct editing on an imported STEP block)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-hole-block.step"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "uip-hole-block"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "imported"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Modify fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     38.828,
+     1.172,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Fillet radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "28"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "radius-28"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Modify fillet 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Modify fillet 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Fillet radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "45"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "radius-45"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Modify fillet 1"
+   },
+   "ms": 1500
+  }
+ ]
+}

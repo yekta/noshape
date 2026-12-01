@@ -1,0 +1,891 @@
+{
+ "source": "live Onshape, 2026-12-01, depth batch 49 (direct editing on an imported STEP block)",
+ "file": "tests/ui-parity/files/uip-hole-block.step: live's own STEP export of a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10), Ø10 through hole at (20, 15), its four vertical edges R4; product renamed 'Hole block'",
+ "start": "empty; Insert new tab › Import… the file, OK, the tab 'uip-hole-block' (feature list: Import 1; Parts (1) Hole block), F to fit",
+ "note": "bodies after each ✓: solid volume (mm³) or sheet area (mm²), face and edge counts, face surface types, read with live's FeatureScript endpoint; default planes left out",
+ "takes": {
+  "de49-deleteface-hole-cap": {
+   "about": "Delete face on the hole's wall, Type Cap: the result (volume, faces, the parts list), ✓. Live: Cap leaves the solid as it was: 11077.2567 mm³, 11 faces, 26 edges; Delete face 1 ok.",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)",
+     "rowTooltip": "Delete face 1"
+    }
+   ],
+   "remembered": {
+    "deleteFace": {
+     "": {
+      "healType": "HEAL"
+     }
+    }
+   }
+  },
+  "de49-deleteface-hole-heal": {
+   "about": "Delete face on the hole's wall, Type Heal: the result (volume, faces, the parts list), ✓. Live: Heal fills the hole: 11862.6548 mm³, 10 faces, 24 edges; Delete face 1 ok.",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "faces": 10,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11862.6548
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)",
+     "rowTooltip": "Delete face 1"
+    }
+   ],
+   "remembered": {
+    "deleteFace": {
+     "": {
+      "healType": "VOID"
+     }
+    }
+   }
+  },
+  "de49-deleteface-hole-open": {
+   "about": "Delete face on the hole's wall, Type Leave open: the result (volume, faces, the parts list), ✓. Live: Leave open makes the part a sheet: 10 faces, 26 edges, 3546.7787 mm²; Parts (0); Delete face 1 ok.",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "area": 3546.7787,
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "faces": 10,
+       "name": "Hole block",
+       "solid": false
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (0)",
+     "rowTooltip": "Delete face 1"
+    }
+   ],
+   "remembered": {
+    "deleteFace": {
+     "": {
+      "healType": "CAP"
+     }
+    }
+   }
+  },
+  "de49-import-topology": {
+   "about": "Import uip-hole-block.step (live's own STEP of a 40 x 30 x 10 block, Ø10 hole at (20, 15), vertical corners R4; 11077.257 mm³) and open its tab: features, parts, faces and edges. Live: the tab's feature list is Import 1 alone, Parts (1) 'Hole block': one solid, 11077.2567 mm³, 11 faces (6 planes, 5 cylinders), 26 edges. The part row's menu: Rename, Properties…, Assign material…, Edit appearance…, Copy here…, Copy Hole block, Create Drawing of Hole block…, Export…, Where used…, Create task…, Hide, Isolate…, Make transparent…, Add comment, Zoom to selection, Delete….",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26.0,
+       "faceTypes": {
+        "CYLINDER": 5.0,
+        "PLANE": 6.0
+       },
+       "faces": 11.0,
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    }
+   ]
+  },
+  "de49-modifyfillet-radius": {
+   "about": "Modify fillet on the front right corner's R4 face, Fillet radius 6, ✓: which corners change. Live: only the picked corner changes: 11034.3363 mm³, 11 faces, 26 edges; Modify fillet 1 ok.",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11034.3363
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    }
+   ]
+  },
+  "de49-modifyfillet-remove": {
+   "about": "Modify fillet on the front right corner's R4 face, Change radius › Remove fillet, ✓: the sharp corner back. Live: the corner is sharp again: 11111.593 mm³, 10 faces, 23 edges; Modify fillet 1 ok.",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "edges": 23,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "faces": 10,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11111.593
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    }
+   ]
+  },
+  "de49-modifyfillet-too-big": {
+   "about": "Modify fillet on the front right corner's R4 face, Fillet radius 28 (with the back right corner's R4 it overruns the 30 mm side), ✓, the row and its tooltip; re-edited to 45 (past the 40 mm side too). Live: no error at either radius: R28 gives 9429.3656 mm³, 10 faces, 23 edges; R45 gives 6942.5083 mm³, 9 faces, 20 edges; Modify fillet 1 stays ok.",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "edges": 23,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 5
+       },
+       "faces": 10,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 9429.3656
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)",
+     "rowTooltip": "Modify fillet 1"
+    },
+    {
+     "afterStep": 39,
+     "bodies": [
+      {
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 4
+       },
+       "faces": 9,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 6942.5083
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)",
+     "rowTooltip": "Modify fillet 1"
+    }
+   ]
+  },
+  "de49-moveface-hole-offset": {
+   "about": "Move face on the hole's wall, Offset 1 mm, ✓; then re-edit to 6 mm (past the 5 mm radius), ✓, the row's tooltip. Live: 1 mm makes the hole r4 (11360 mm³, 11 faces). 6 mm is no error: Move face 1 stays ok and the hole is filled (11862.6548 mm³, 10 faces, 24 edges).",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11360
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 38,
+     "bodies": [
+      {
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "faces": 10,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11862.6548
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)",
+     "rowTooltip": "Move face 1"
+    }
+   ]
+  },
+  "de49-moveface-hole-translate": {
+   "about": "Move face on the hole's wall, Translate along the top front edge (x) 5 mm: the hole moves, ✓; then 20 mm (through the side): the result. Live: 5 mm keeps 11077.2567 mm³ and 11 faces. 20 mm is no error: the hole moves into the side (11469.9557 mm³, 12 faces, 30 edges); Move face 1 stays ok.",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 32,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 44,
+     "bodies": [
+      {
+       "edges": 30,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 7
+       },
+       "faces": 12,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11469.9557
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)",
+     "rowTooltip": "Move face 1"
+    }
+   ]
+  },
+  "de49-moveface-rotate": {
+   "about": "Move face on the right face (x 40), Rotate about its bottom edge 10°, ✓; then -10°. Live: 10° gives 11340.6791 mm³, -10° gives 10811.6984 mm³; 11 faces, 26 edges both times; Move face 1 ok.",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 32,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11340.6791
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 44,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 10811.6984
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    }
+   ]
+  },
+  "de49-offset-thicken": {
+   "about": "Offset surface of the top face 3 mm, ✓; Thicken that surface 2 mm (New), ✓: the parts and surfaces lists, volumes. Live: Offset surface 1 adds Surface 1 (one face, 9 edges, 1107.7257 mm²). Thicken 1 (New, 2 mm) makes Part 2 (2215.4513 mm³, 11 faces, 26 edges): Parts (2), and Surface 1 is no longer a body.",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      },
+      {
+       "area": 1107.7257,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "faces": 1,
+       "name": "Surface 1",
+       "solid": false
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Offset surface 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 39,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      },
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Part 2",
+       "solid": true,
+       "volume": 2215.4513
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Offset surface 1",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (2)"
+    }
+   ]
+  },
+  "de49-replaceface-follows-plane": {
+   "about": "Plane 1 offset 15 mm from Top; Replace face: the top face up to Plane 1, ✓; then Plane 1 edited to 5 mm (below the old top): the part follows. Live: Plane 1 at 15 mm: 16615.885 mm³; at 5 mm: 5538.6283 mm³; 11 faces, 26 edges both; Replace face 1 ok.",
+   "states": [
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 11077.2567
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Plane 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 38,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 16615.885
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Plane 1",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)"
+    },
+    {
+     "afterStep": 50,
+     "bodies": [
+      {
+       "edges": 26,
+       "faceTypes": {
+        "CYLINDER": 5,
+        "PLANE": 6
+       },
+       "faces": 11,
+       "name": "Hole block",
+       "solid": true,
+       "volume": 5538.6283
+      }
+     ],
+     "featureRows": [
+      [
+       "Import 1",
+       "ok"
+      ],
+      [
+       "Plane 1",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "partsHeading": "Parts (1)",
+     "rowTooltip": "Replace face 1"
+    }
+   ]
+  }
+ }
+}

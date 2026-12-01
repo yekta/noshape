@@ -1,0 +1,100 @@
+{
+ "name": "de49-import-topology",
+ "about": "Import uip-hole-block.step (live's own STEP of a 40 x 30 x 10 block, \u00d810 hole at (20, 15), vertical corners R4; 11077.257 mm\u00b3) and open its tab: features, parts, faces and edges. Live: the tab's feature list is Import 1 alone, Parts (1) 'Hole block': one solid, 11077.2567 mm\u00b3, 11 faces (6 planes, 5 cylinders), 26 edges. The part row's menu: Rename, Properties\u2026, Assign material\u2026, Edit appearance\u2026, Copy here\u2026, Copy Hole block, Create Drawing of Hole block\u2026, Export\u2026, Where used\u2026, Create task\u2026, Hide, Isolate\u2026, Make transparent\u2026, Add comment, Zoom to selection, Delete\u2026.",
+ "area": "part-studio",
+ "source": "live batch 49 (lead 12-01: direct editing on an imported STEP block)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-hole-block.step"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "uip-hole-block"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "imported"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Hole block"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}
