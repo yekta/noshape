@@ -43,7 +43,9 @@ fn without_fields(blob: &[u8], fields: &[&str]) -> Option<serde_json::Value> {
 /// current names, deleted tabs stay deleted and the tab bar keeps its
 /// order and folders. A Part Studio's parts keep their current metadata
 /// (Properties: not in live's feature history, parts-multi-properties).
-fn keep_tab_bar(doc: &Document, name: &str, restored: Option<Vec<u8>>) -> Option<Vec<u8>> {
+/// A redo brings back a tab its edit made (`revive`: the tab an undo of Move
+/// to new subassembly took away; a later Delete tab clears the redo list).
+fn keep_tab_bar(doc: &Document, name: &str, restored: Option<Vec<u8>>, revive: bool) -> Option<Vec<u8>> {
     let bytes = restored?;
     if name == META_BLOB {
         let Ok(mut settings) = serde_json::from_slice::<DocumentSettings>(&bytes) else { return Some(bytes) };
@@ -59,7 +61,7 @@ fn keep_tab_bar(doc: &Document, name: &str, restored: Option<Vec<u8>>) -> Option
     if !name.starts_with("tab/") {
         return Some(bytes);
     }
-    let now = doc.tabs.iter().find(|t| Document::blob_name(t.id) == name)?;
+    let Some(now) = doc.tabs.iter().find(|t| Document::blob_name(t.id) == name) else { return revive.then_some(bytes) };
     let Ok(mut tab) = serde_json::from_slice::<Tab>(&bytes) else { return Some(bytes) };
     let mut changed = tab.name != now.name;
     tab.name = now.name.clone();
@@ -673,7 +675,7 @@ impl Session {
     pub fn undo(&mut self) -> Result<bool> {
         self.ensure_unprotected()?;
         let doc = &self.doc;
-        let keep = |name: &str, v: Option<Vec<u8>>| keep_tab_bar(doc, name, v);
+        let keep = |name: &str, v: Option<Vec<u8>>| keep_tab_bar(doc, name, v, false);
         let mv = match self.tab_scope() {
             Some(scope) => self.undo.undo_in_merging(&mut self.store, &scope, &keep, &three_way_tab)?,
             None => self.undo.undo_in_merging(&mut self.store, &|_| true, &keep, &three_way_tab)?,
@@ -690,7 +692,7 @@ impl Session {
     pub fn redo(&mut self) -> Result<bool> {
         self.ensure_unprotected()?;
         let doc = &self.doc;
-        let keep = |name: &str, v: Option<Vec<u8>>| keep_tab_bar(doc, name, v);
+        let keep = |name: &str, v: Option<Vec<u8>>| keep_tab_bar(doc, name, v, true);
         let mv = match self.tab_scope() {
             Some(scope) => self.undo.redo_in_merging(&mut self.store, &scope, &keep, &three_way_tab)?,
             None => self.undo.redo_in_merging(&mut self.store, &|_| true, &keep, &three_way_tab)?,

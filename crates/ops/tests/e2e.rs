@@ -2857,7 +2857,7 @@ fn documents_import_splits_a_step_assembly_into_linked_documents() {
     assert_eq!(top_instances[0].1["version_of"]["document"], "Sub.noshape", "Sub <1> is Sub's document: {:?}", top_instances[0]);
     assert_eq!(versions(&mut ctx), ["V1"]);
     // Sub's parts come through its document: three occurrences in all.
-    let list = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let list = call(&mut ctx, "assembly_list", json!({}));
     assert_eq!(list["occurrences"].as_array().unwrap().len(), 3, "{list}");
     call(&mut ctx, "document_close", json!({}));
     call(&mut ctx, "document_close", json!({}));
@@ -2933,7 +2933,7 @@ fn documents_import_splits_a_parasolid_assembly() {
     assert_eq!(sub_tabs, ["Part 2", "Part 3"]);
     call(&mut ctx, "document_open", json!({ "path": top.to_str().unwrap() }));
     assert_eq!(tabs(&mut ctx), ["Assembly 1", "Part 1"]);
-    let list = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let list = call(&mut ctx, "assembly_list", json!({}));
     let mut names: Vec<String> = list["instances"].as_array().unwrap().iter().map(|i| i["name"].as_str().unwrap().to_string()).collect();
     names.sort();
     assert_eq!(names, ["Part 1 <1>", "Sub <1>"], "{list}");
@@ -6683,10 +6683,18 @@ fn assembly_instance_menu() {
     // Move to new subassembly, lock it, dissolve it.
     let m = call(&mut ctx, "assembly_move_to_subassembly", json!({ "instances": [a, pasted] }));
     assert!(last(&mut ctx).ends_with("Move to new subassembly"), "{}", last(&mut ctx));
-    // Live (request 1582): the move takes no undo step and the assembly's Undo is off after it.
-    let u = call(&mut ctx, "history_undo", json!({ "tab": "Assembly 1" }));
-    assert_eq!((u["undone"].clone(), u["can_undo"].clone()), (json!(false), json!(false)), "{u}");
     assert_eq!(count(&m), 2, "the two moved, one subassembly instance: {m}");
+    // Live asm43-sub-move s14: the move is one undo step; undone, the instances are back and the new tab gone, with
+    // the edits before it still undoable; redone, both come back.
+    let has_sub = |ctx: &mut Ctx| call(ctx, "document_info", json!({}))["tabs"].as_array().unwrap().iter().any(|t| t["name"] == "Assembly 2");
+    let u = call(&mut ctx, "history_undo", json!({ "tab": "Assembly 1" }));
+    assert_eq!((u["undone"].clone(), u["can_undo"].clone()), (json!(true), json!(true)), "{u}");
+    assert_eq!(count(&call(&mut ctx, "assembly_list", json!({}))), 3);
+    assert!(!has_sub(&mut ctx), "the new subassembly tab goes with the undo");
+    let r = call(&mut ctx, "history_redo", json!({ "tab": "Assembly 1" }));
+    assert_eq!(r["redone"], json!(true), "{r}");
+    assert_eq!(count(&call(&mut ctx, "assembly_list", json!({}))), 2);
+    assert!(has_sub(&mut ctx), "the subassembly tab back with the redo");
     let sub = m["new_instance"]["id"].as_str().unwrap().to_string();
     let tabs = call(&mut ctx, "document_info", json!({}));
     assert!(tabs["tabs"].as_array().unwrap().iter().any(|t| t["name"] == "Assembly 2"), "{tabs}");
@@ -6708,7 +6716,7 @@ fn assembly_instance_menu() {
     call(&mut ctx, "assembly_lock", json!({ "tab": "Assembly 1", "instance": sub, "lock": "current" }));
     let applied = call(&mut ctx, "assembly_named_position", json!({ "tab": "Assembly 1", "action": "apply", "position": "Named position 1" }));
     assert!(applied["named_positions"].as_array().is_some_and(|v| v.len() == 1), "{applied}");
-    let st = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let st = call(&mut ctx, "assembly_list", json!({}));
     assert_eq!(st["instances"].as_array().unwrap().iter().find(|i| i["id"] == sub).unwrap()["lock"], "Open", "{st}");
     let dv = call(&mut ctx, "assembly_dissolve_subassembly", json!({ "instances": [sub] }));
     assert_eq!(count(&dv), 3, "{dv}");
@@ -10873,7 +10881,7 @@ fn a_flexible_subassembly_instances_part_moves_in_its_parent_only() {
     call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Sub" }));
     call(&mut ctx, "assembly_transform", json!({ "tab": "Assembly 1", "instance": "Sub <2>", "translation": ["0 mm", "100 mm", "0 mm"] }));
     call(&mut ctx, "assembly_transform", json!({ "tab": "Assembly 1", "instance": "Sub <2> > Part 1 <1>", "translation": ["30 mm", "120 mm", "5 mm"], "axis": [0, 0, 1], "angle": "90 deg" }));
-    let list = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let list = call(&mut ctx, "assembly_list", json!({}));
     let at = |p: &str| -> Vec<f64> { list["occurrences"].as_array().unwrap().iter().find(|o| o["path"] == p).map(|o| (0..3).map(|i| num(&o["translation"][i])).collect()).unwrap_or_else(|| panic!("no occurrence {p}: {list}")) };
     let near = |a: &[f64], b: [f64; 3]| (0..3).all(|i| (a[i] - b[i]).abs() < 1e-6);
     assert!(near(&at("Sub <2> > Part 1 <1>"), [30.0, 120.0, 5.0]), "moved: {:?}", at("Sub <2> > Part 1 <1>"));
@@ -10899,7 +10907,7 @@ fn a_flexible_subassembly_instances_part_moves_in_its_parent_only() {
     assert!(near(&at("Assembly 1 <2> > Sub <1> > Part 1 <1>"), [210.0, -50.0, 0.0]), "moved in Assembly 1 <2>: {:?}", at("Assembly 1 <2> > Sub <1> > Part 1 <1>"));
     assert!(near(&at("Assembly 1 <2> > Sub <2> > Part 1 <1>"), [230.0, 120.0, 5.0]), "its other Sub as Assembly 1 has it: {:?}", at("Assembly 1 <2> > Sub <2> > Part 1 <1>"));
     assert!(near(&at("Assembly 1 <1> > Sub <1> > Part 1 <1>"), [0.0, 0.0, 0.0]), "Assembly 1 <1>'s stays: {:?}", at("Assembly 1 <1> > Sub <1> > Part 1 <1>"));
-    let a1 = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let a1 = call(&mut ctx, "assembly_list", json!({}));
     let in_a1 = a1["occurrences"].as_array().unwrap().iter().find(|o| o["path"] == "Sub <1> > Part 1 <1>").map(|o| (0..3).map(|i| num(&o["translation"][i])).collect::<Vec<_>>()).unwrap();
     assert!(near(&in_a1, [0.0, 0.0, 0.0]), "Assembly 1 itself untouched: {in_a1:?}");
 }
@@ -10931,7 +10939,7 @@ fn a_flexible_subassemblys_parts_move_together() {
     let mm = |p: [f64; 3]| p.map(|x| format!("{x} mm"));
     call(&mut ctx, "assembly_transform", json!({ "tab": "Assembly 1", "instance": "Sub <1> > Part 1 <1>", "translation": mm(turned(a)), "axis": [0, 0, 1], "angle": "90 deg",
         "also": [{ "instance": "Sub <1> > Part 1 <2>", "translation": mm(turned(b)), "axis": [0, 0, 1], "angle": "90 deg" }] }));
-    let list = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let list = call(&mut ctx, "assembly_list", json!({}));
     let at = |p: &str| -> (Vec<f64>, f64) { list["occurrences"].as_array().unwrap().iter().find(|o| o["path"] == p).map(|o| ((0..3).map(|i| num(&o["translation"][i])).collect(), 2.0 * num(&o["rotation"][2]).atan2(num(&o["rotation"][3])))).unwrap_or_else(|| panic!("no occurrence {p}: {list}")) };
     for (p, want) in [("Sub <1> > Part 1 <1>", turned(a)), ("Sub <1> > Part 1 <2>", turned(b))] {
         let (t, rz) = at(p);
@@ -10995,7 +11003,7 @@ fn a_replicate_seeded_on_a_mate_connector_matches_its_face() {
     assert_eq!(m["mate_ok"], true, "{m}");
     let r = call(&mut ctx, "assembly_pattern", json!({ "tab": "Assembly 1", "kind": "replicate", "seeds": ["Part 2 <1>"], "scope_refs": [{ "instance": "Part 1 <1>" }] }));
     assert_eq!(r["created"].as_array().map(Vec::len), Some(1), "one copy, on the bottom: {r}");
-    let l = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let l = call(&mut ctx, "assembly_list", json!({}));
     let z = |n: &str| num(&l["instances"].as_array().unwrap().iter().find(|i| i["name"] == n).unwrap_or_else(|| panic!("no {n}: {l}"))["translation"][2]);
     assert!(z("Part 2 <2>") < z("Part 2 <1>") - 1.0, "the copy under Part 1, the seed on its top: {l}");
     // Live asm-audit-1126 mb11: the Mate features list shows the seed's mate and "Replicate 1", whose mates are under it.
@@ -11032,7 +11040,7 @@ fn a_mate_moves_a_part_of_a_flexible_subassembly_inside_a_flexible_one() {
     let bottom = face(&mut ctx, deep, -1.0)["id"].clone();
     let m = call(&mut ctx, "assembly_mate", json!({ "tab": "Assembly 1", "type": "fastened", "a": { "instance": deep, "entity": bottom }, "b": { "instance": "Part 1 <1>", "entity": top } }));
     assert_eq!(m["mate_ok"], true, "{m}");
-    let list = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let list = call(&mut ctx, "assembly_list", json!({}));
     let z = |p: &str| list["occurrences"].as_array().unwrap().iter().find(|o| o["path"] == p).map(|o| num(&o["translation"][2])).unwrap_or_else(|| panic!("no occurrence {p}: {list}"));
     assert!((z(deep) - 10.0).abs() < 1e-6, "the mated part on the block: {}", z(deep));
     assert!(z("Mid <1> > Sub <1> > Part 2 <1>").abs() < 1e-6, "its neighbour in Sub stays: {}", z("Mid <1> > Sub <1> > Part 2 <1>"));
@@ -11042,7 +11050,7 @@ fn a_mate_moves_a_part_of_a_flexible_subassembly_inside_a_flexible_one() {
     let in_mid = mid["occurrences"].as_array().unwrap().iter().find(|o| o["path"] == "Sub <1> > Part 1 <1>").map(|o| num(&o["translation"][2])).unwrap();
     assert!(in_mid.abs() < 1e-6, "Mid itself untouched: {in_mid}");
     call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
-    let list = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let list = call(&mut ctx, "assembly_list", json!({}));
     let again = list["occurrences"].as_array().unwrap().iter().find(|o| o["path"] == deep).map(|o| num(&o["translation"][2])).unwrap();
     assert!((again - 10.0).abs() < 1e-6, "reopened: {again}");
 }
@@ -11078,7 +11086,7 @@ fn a_mate_reaches_a_part_inside_a_subassembly() {
     let lifted = face(&mut ctx, nested, -1.0);
     assert!((num(&lifted["centroid"][2]) - 10.0).abs() < 1e-6, "the nested block's bottom on the top block: {lifted}");
     // assembly_list's occurrences: the nested ones by path, where their Part Studio coordinates are (lifted 10 mm).
-    let list = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let list = call(&mut ctx, "assembly_list", json!({}));
     let occ = |p: &str| list["occurrences"].as_array().unwrap().iter().find(|o| o["path"] == p).cloned().unwrap_or_else(|| panic!("no occurrence {p}: {list}"));
     assert!((num(&occ(nested)["translation"][2]) - 10.0).abs() < 1e-6, "{}", occ(nested));
     assert!(num(&occ("Part 1 <1>")["translation"][2]).abs() < 1e-6);
@@ -11250,7 +11258,7 @@ fn renaming_a_configuration_variable_keeps_its_uses() {
     call(&mut ctx, "config_edit_input", json!({ "tab": "Assembly 1", "input": "gap", "name": "space" }));
     let l = call(&mut ctx, "config_list", json!({ "tab": "Assembly 1" }));
     assert_eq!(l["inputs"][0]["name"], "space", "{l}");
-    let m = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let m = call(&mut ctx, "assembly_list", json!({}));
     assert_eq!(m["mates"][0]["ok"], true, "the mate's #gap still resolves: {m}");
     assert!((lift(&mut ctx).abs() - 5.0).abs() < 1e-6, "{}", lift(&mut ctx));
     assert_eq!(m["patterns"][0]["distance"], "#gap * 4", "{m}");
@@ -11449,7 +11457,7 @@ fn a_derived_mirror_of_a_subassembly_makes_its_mirrored_assembly() {
     assert_eq!(node["instances"].as_array().unwrap().len(), 1, "{node}");
     assert_eq!((node["instances"][0]["name"].as_str(), node["instances"][0]["fixed"].as_bool()), (Some("Derived mirror"), Some(true)), "{node}");
     let copy = m["created"][0].clone();
-    let list = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let list = call(&mut ctx, "assembly_list", json!({}));
     let name = list["instances"].as_array().unwrap().iter().find(|i| i["id"] == copy).unwrap()["name"].clone();
     assert_eq!(name, "Sub-Mirrored <1>", "{list}");
     let com = |ctx: &mut Ctx, i: &Value| call(ctx, "assembly_mass_properties", json!({ "tab": "Assembly 1", "instances": [i] }))["center_of_mass"].clone();
@@ -11627,7 +11635,7 @@ fn assembly_patterns_and_connectors_are_configured() {
     assert_eq!(pins(&mut ctx), 2);
     call(&mut ctx, "config_activate", json!({ "tab": "Assembly 1", "values": { input.clone(): "Long" } }));
     assert_eq!(pins(&mut ctx), 5, "Long: five pins");
-    let list = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let list = call(&mut ctx, "assembly_list", json!({}));
     assert_eq!(list["mates"].as_array().unwrap().len(), 0, "{list}");
     call(&mut ctx, "config_activate", json!({ "tab": "Assembly 1", "reset": true }));
     assert_eq!(pins(&mut ctx), 2);

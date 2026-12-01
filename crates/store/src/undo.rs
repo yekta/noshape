@@ -20,7 +20,7 @@ pub const NOT_UNDOABLE_PREFIXES: &[&str] = &[
     "Add selection to folder",
     "Move tab to document",
     "Create Drawing of",
-    // Live (asm-menu-create-empty-subassembly): Undo stays off after it, as after Move to new subassembly.
+    // Live (asm-menu-create-empty-subassembly): Undo stays off after it.
     "Create empty subassembly",
     "Import ",
     "Store ",
@@ -35,11 +35,11 @@ pub type KeepBlob<'a> = dyn Fn(&str, Option<Vec<u8>>) -> Option<Vec<u8>> + 'a;
 pub type ThreeWay<'a> = dyn Fn(&str, Option<&[u8]>, Option<&[u8]>, Option<&[u8]>) -> Option<Vec<u8>> + 'a;
 
 /// Edits Ctrl+Z can't revert that also end the undo of the tabs they
-/// change: live (request 1582) disables an assembly's Undo after Move to new
-/// subassembly, and neither it nor Dissolve subassembly takes a step. (Live
-/// then reaches the edits before the move again; ours restores whole tab
-/// states, which would bring the moved instances back, so those go.)
-pub const NOT_UNDOABLE_PURGING: &[&str] = &["Move to new subassembly", "Dissolve subassembly"];
+/// change: Dissolve subassembly takes no step (request 1582). (Ours restores
+/// whole tab states, which would bring the dissolved instances back, so the
+/// edits before it go.) Move to new subassembly is one undo step (live
+/// asm43-sub-move s14: Undo stays on).
+pub const NOT_UNDOABLE_PURGING: &[&str] = &["Dissolve subassembly"];
 
 /// Whether a change description is one of [`NOT_UNDOABLE_PREFIXES`] or
 /// [`NOT_UNDOABLE_PURGING`].
