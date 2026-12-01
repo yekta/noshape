@@ -79,16 +79,20 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   - compat-check.sh: no app binary at all now (COMPAT_BIN, the green/artifact upload and the green==G check are gone; it builds
     G's release CLI). compat-loop3.sh and cut-auto.sh no longer download CI artifacts. Baks *.bak-1201b. vibex8's
     noshape-compat / noshape-cand* deleted.
-  - v0.4.80 published 21:43. qa-relbase480 installed its CLI (SHA256 ok) and restarts the loop on 0.4.80 when the running a684ebda
-    check (vs 0.4.79) ends.
+  - v0.4.80 published 21:43; the compat loop runs on 0.4.80 since 22:14 (compat/loop3-0480.out). a684ebda's alerts: 3 crash957 rows
+    (accepted.txt re-add still open with the lead) + Move boundary 3's text ("outward" dropped, core ab60af0ef8: intended, in
+    accepted.txt for 0.4.79 and 0.4.80, 22:28).
   NEXT (lead 18:5x): (1) DONE 19:01: qa-suites stopped after ui part 1/5 of 1201-1648-f8d9f243 (parts 2-5 dropped, no orphans)
   and runs bin/qa-suites-loop2.sh (depth reruns first; ui parts <= 450 scenarios). (2) crash957 DONE (below).
   (3) qa-relbase480 (bin/rel-baseline.sh 0.4.80): baseline switch once v0.4.80 (d715) publishes. (4) cut timers 03:45/04:50.
   qa-hb15 DONE 20:05: hat15b level like for like (0.4.79 13.85 s, 27e9fd3dbe 13.80 s, runs 12.9-16.5 s): spdnm's +19 % was load
   noise; lead told. bin/hb15.sh + ab5.py kept for a rerun (v0.4.80 point = d715aad2ed; the tag is a release commit off main).
-  DEPTH 61-69: qa-dep6169 (bin/uipdep6169.sh, display 525, suites/uipdep6169-1201) cl69 on main 20:2x (a32ffe49e8); waits for green to hold it, 101 takes;
-  replaces the 61-68 unit.
+  DEPTH 61-69: qa-dep6169 (bin/uipdep6169.sh, display 525, suites/uipdep6169-1201) RUNNING 3-wide since 21:58 on e5f9e8215, 113 takes.
   DEPTH 70-74: qa-dep7073 (bin/uipdep7073.sh, display 526, suites/uipdep7073-1201): takes [a-z]+(70..74)-*; 70-72 (fs70, ic71, iso72) on main, waits for ec73 + a *74 take (live 23b89721).
+  DEPTH 75-77: qa-dep7577 (bin/uipdep7577.sh, display 527, suites/uipdep7577-1201): [a-z]+(75|76|77)-* + ahc68-*below* retakes
+  (live bdf8b91d); waits for a *77 and an ahc68 below take on main, then green holding them 30 min.
+  OPEN: live asked 22:2x whether Fillet's 4 mm (ch53-tangent-propagation, mi54-feature-fillet, fv51-asymmetric) and Gusset's
+  Length 20 mm (gu57 x4) are leftovers (then remembered) or defaults (then psui rows). Tell psui the dep5060 rows (it was compacting).
   qa-spdnm (bin/spdnm.sh, tmp/spdnm.log): core's one-check fix 3e0eb13a02 vs 0.4.79 on hat8/AWD/hat15/hat15b once on main.
   crash957 DONE 19:11 (44feae2a54, sent to core): Shell 1 Warning (shells), Shell 2 Error in 650 ms, 12100.56 mm3; doc 33.06 -> 3.88 s.
   core 19:2x: ticket Chamfer 3 (ours 1075 ms on the shelled body) only if live is >= 2x and >= 100 ms faster. Asked live
@@ -96,9 +100,10 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   dogbone DONE 20:35 (sent to core): cf-sheet-metal-overcut-dogbone 10/10 (was 2/10), custom 5/5; wt-x9 removed.
   Cut timers qa-cut-0345/0450 (and 1545/1650) armed daily.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units
-  qa-dep5060 qa-dep6169 qa-dep7073 qa-relbase480. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
-- DEPTH 50-60 ARMED 16:4x as qa-dep5060 (bin/uipdep5060.sh, display 524, suites/uipdep5060-1201, UIPDEP5060-DONE); 61-64 queued
-  then; DEPTH 61-69: see NEXT (pc61..cl69, ahc68, retakes 66694ad269). RULE (lead 17:0x): one rerun per new batch group, newest first;
+  qa-dep6169 qa-dep7073 qa-dep7577. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+- DEPTH 50-60 DONE 22:24 (parts 1-3 green 37c1e7927, last 5 3-wide on e5f9e8215; suites/uipdep5060-1201, steps.txt): 90/125
+  scenarios, 2776/3163 states; TICKETS 6f02d927d2 (8 psui + 3 core rows; dp59 x6 = ui_script opens two-blocks' asm tab). core:
+  fb55-bnd-uv fixed in a change landing tonight. DEPTH 61-69: see NEXT (pc61..cl69, ahc68, retakes 66694ad269). RULE (lead 17:0x): one rerun per new batch group, newest first;
   old reruns dep19..dep44 DROPPED (units stopped 17:0x; their takes run in the next full ui-parity suite). Depth reruns go ahead of
   qa-suites: bin/qa-suites-loop2.sh waits while an active qa-dep<N> has its green and no -DONE; qa-suites-swap (bin/suites-swap.sh,
   tmp/suites-swap.log) moves qa-suites onto it when the running iteration ends (never mid-run). Kept: qa-dep5060.
