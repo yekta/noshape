@@ -2850,3 +2850,34 @@ vibex8; vibeN names are the user's own servers. qa's scripts, units and this han
 **11-17 17:20: vibe5 gone for good (lead), vibe3 gone; no qa script names either (the lock is qa-scratch/qa-host.lock).
 vibex7 ~/lead-private has all four user documents (hat8, hat15, hat15b, the dock). One-off vibe5 scripts in bin/retired; the
 local lock is still named vibe5.lock. Older host notes: archive. Heavy runs through `~/bin/slot` (DECISIONS 11-15).
+
+## Batch 30 setup notes (moved 12-01)
+- BATCH 30 (live docs/parity/speed-live-1130.json, copy tmp/speed-live-1130.json; psui times the UI side: read its findings
+  first, no duplicates):
+  - Scenarios: bin/gen-spd30.py speed/spd30/sc 5 /home/ngyekta/agents/qa-keep/spd30 -> spd30-{cov2,step}-r1..5 + speed/spd30/labels.json
+    (cov2 78 steps / 72 s of waits, step 56 / 46 s). Docs (vibex8 + vibex9 ~/agents/qa-keep/spd30): cov2.noshape (parity
+    save; 14/116 as since 11-26: f14 Transform connectors ERROR, 10 parts vs 11: note on earlyok) and step-flat.noshape
+    (v0.4.76 CLI import_files with combine = live's Flatten assemblies: 148 parts as live, tab "8bf0237f68d19914af3307ae").
+    step.noshape (no combine: 102 parts + 74 Assembly tabs) is NOT live's import: unused.
+  - psui's release timings (09:4x, /root/psui-scratch/b30sc, resp/b30t.log; new `drawn` metric lands in 07148c87): no single
+    input over the bar (cov2 hover 178/152, click 83/87, rollback to B6 31; STEP hover 677/718, click 106/118; wheels 9-17):
+    don't file those. psui's rest (10:0x): Loft open 22/92, close 22/79, rollback up 21/99, back 25/80 (live 560/1800, 60/1420, 690/940, 580/1660): batch 30 single inputs all done, none over the bar; the 02:00 run scores the drags/spins after_ms + earlyvalue/earlyok. rbback in gen-spd30 = rel_px [0, 400] (the Loft
+    row is off view after the rollback; psui's rollback_to it failed).
+  - The scenario dir needs a starts.json ({}; gen-spd30 writes it): the first dry run died on it at 11:52 (out in dry-1).
+  - Dry runs: step-r1 all 56 steps ok (13:57). cov2 failed steps 56-76 twice: (1) the parity-save cov2 had 62 rows -> qa-keep/spd30/cov2.noshape
+    is psui's full doc (116 features; old one cov2-parity.noshape, vibex8 + vibex9); (2) 17:57 on it: a wheel finds its row once,
+    and after the 15-notch spin "T src" is off view. gen-spd30.py (bak .bak-1130c) now runs cov2's list as psui's chain: "T src 2
+    sketch" x100, "B6" x100, Loft open/close, rollback to B6 and back, "Body draft edges" -x100 to the top, the T src edit, then
+    scroll1/scrollspin from the top (81 steps). Dry run 3 (bin/spd30-dry3.sh, unit name qa-spd30dry2 so qa-spd30rel waits for it)
+    -> speed/spd30/dry3 DONE 21:37 (green 695d6afa0, no wheel timing yet): dlgopen/dlgclose/rbtop/rbback now run; 7 steps from the
+    early edit on failed (T src not shown: 100 notches up from row 101 don't reach the top). Fixed 21:4x: up-wheels on B1/M1/D4/CP face
+    base/CP seed/T dst 2 after it (an off-view row fails only its unlabelled step); cov2 87 steps, sc + labels regenerated before
+    qa-spd30rel's copy (its release build of 101ffc6f81 started 21:38). No dry run 4 (qa-speed worktree busy): 02:00 run is the check.
+  - WHEEL FIX: DONE 17:17. psui's 0fb5c72415 on main has the same wheel timing (interval_ms, timed at the last notch): qa's
+    branch qa-wheel-1130 (3cd5000738) dropped, nothing to land.
+  - SCORED RUN armed: qa-spd30rel (bin/spd30-rel.sh 495, speed/spd30/rel/run.log, SPD30REL-DONE): after qa-spd30dry2 (same
+    worktree), the first green holding 0fb5c72415 built with release.yml's `cargo build --release --locked -p noshape` on vibex9 ->
+    vibex7 ~/qa-speed/spd30/noshape-rel; docs + sc copied to vibex7; all 10 spd30-* scenarios at 02:00 (skip after 03:15). Score with
+    bin/spd30-cmp.py speed/spd30/rel/out speed/spd30/labels.json (drags/spins: ours' idle after the last input vs live after_ms;
+    others frame/idle vs first/settle; GAPS line) and file rows by owner (psui UI/viewport,
+    core regen). If the build misses 02:00, it runs the next night.

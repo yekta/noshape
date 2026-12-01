@@ -50,35 +50,14 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
 - ISAAC BALL 9: broke at bool f06939ddf6; debug 125/129. bool 20:0x queued 29227417 (Extrude 14/16/23 fixed; bool: mates 125 -> 126,
   BOM 60/62; Ball 9 still fails at Extrude 26: keep its row open). qa-isaacrel (bin/isaacrel.sh, tmp/isaacrel.log, ISAACREL-DONE)
   waits for its subject "bool: an Add that changed nothing is fused again" on main, then asm-isaac-ball on a release ops build (vibex8).
-- BATCH 30 (live docs/parity/speed-live-1130.json, copy tmp/speed-live-1130.json; psui times the UI side: read its findings
-  first, no duplicates):
-  - Scenarios: bin/gen-spd30.py speed/spd30/sc 5 /home/ngyekta/agents/qa-keep/spd30 -> spd30-{cov2,step}-r1..5 + speed/spd30/labels.json
-    (cov2 78 steps / 72 s of waits, step 56 / 46 s). Docs (vibex8 + vibex9 ~/agents/qa-keep/spd30): cov2.noshape (parity
-    save; 14/116 as since 11-26: f14 Transform connectors ERROR, 10 parts vs 11: note on earlyok) and step-flat.noshape
-    (v0.4.76 CLI import_files with combine = live's Flatten assemblies: 148 parts as live, tab "8bf0237f68d19914af3307ae").
-    step.noshape (no combine: 102 parts + 74 Assembly tabs) is NOT live's import: unused.
-  - psui's release timings (09:4x, /root/psui-scratch/b30sc, resp/b30t.log; new `drawn` metric lands in 07148c87): no single
-    input over the bar (cov2 hover 178/152, click 83/87, rollback to B6 31; STEP hover 677/718, click 106/118; wheels 9-17):
-    don't file those. psui's rest (10:0x): Loft open 22/92, close 22/79, rollback up 21/99, back 25/80 (live 560/1800, 60/1420, 690/940, 580/1660): batch 30 single inputs all done, none over the bar; the 02:00 run scores the drags/spins after_ms + earlyvalue/earlyok. rbback in gen-spd30 = rel_px [0, 400] (the Loft
-    row is off view after the rollback; psui's rollback_to it failed).
-  - The scenario dir needs a starts.json ({}; gen-spd30 writes it): the first dry run died on it at 11:52 (out in dry-1).
-  - Dry runs: step-r1 all 56 steps ok (13:57). cov2 failed steps 56-76 twice: (1) the parity-save cov2 had 62 rows -> qa-keep/spd30/cov2.noshape
-    is psui's full doc (116 features; old one cov2-parity.noshape, vibex8 + vibex9); (2) 17:57 on it: a wheel finds its row once,
-    and after the 15-notch spin "T src" is off view. gen-spd30.py (bak .bak-1130c) now runs cov2's list as psui's chain: "T src 2
-    sketch" x100, "B6" x100, Loft open/close, rollback to B6 and back, "Body draft edges" -x100 to the top, the T src edit, then
-    scroll1/scrollspin from the top (81 steps). Dry run 3 (bin/spd30-dry3.sh, unit name qa-spd30dry2 so qa-spd30rel waits for it)
-    -> speed/spd30/dry3 DONE 21:37 (green 695d6afa0, no wheel timing yet): dlgopen/dlgclose/rbtop/rbback now run; 7 steps from the
-    early edit on failed (T src not shown: 100 notches up from row 101 don't reach the top). Fixed 21:4x: up-wheels on B1/M1/D4/CP face
-    base/CP seed/T dst 2 after it (an off-view row fails only its unlabelled step); cov2 87 steps, sc + labels regenerated before
-    qa-spd30rel's copy (its release build of 101ffc6f81 started 21:38). No dry run 4 (qa-speed worktree busy): 02:00 run is the check.
-  - WHEEL FIX: DONE 17:17. psui's 0fb5c72415 on main has the same wheel timing (interval_ms, timed at the last notch): qa's
-    branch qa-wheel-1130 (3cd5000738) dropped, nothing to land.
-  - SCORED RUN armed: qa-spd30rel (bin/spd30-rel.sh 495, speed/spd30/rel/run.log, SPD30REL-DONE): after qa-spd30dry2 (same
-    worktree), the first green holding 0fb5c72415 built with release.yml's `cargo build --release --locked -p noshape` on vibex9 ->
-    vibex7 ~/qa-speed/spd30/noshape-rel; docs + sc copied to vibex7; all 10 spd30-* scenarios at 02:00 (skip after 03:15). Score with
-    bin/spd30-cmp.py speed/spd30/rel/out speed/spd30/labels.json (drags/spins: ours' idle after the last input vs live after_ms;
-    others frame/idle vs first/settle; GAPS line) and file rows by owner (psui UI/viewport,
-    core regen). If the build misses 02:00, it runs the next night.
+- BATCH 30: DONE 02:47 12-01, GAPS none (alert 02:4x). Release 101ffc6f81 (vibex7 ~/qa-speed/spd30/noshape-rel), 02:00 window,
+  5 reps per model vs live docs/parity/speed-live-1130.json (copy tmp/speed-live-1130.json). cov2 (116 features): ours <=25 ms to
+  the first frame, <=615 ms settled (earlyok; live 3990); step board (148 parts): <=14 / <=121 ms vs live 40-3230. Results
+  speed/spd30/rel/all (step from rel/out, cov2 from rel/out2). One cov2 app run hit the app's 180 s ui-script watchdog (r2-r5 no
+  recording; r1 just fit): gen-spd30.py (bak .bak-1201) now writes cov2 as -p1 (view, 48 steps) and -p2 (list, 45 steps) from a
+  fresh open each; spd30-cmp.py folds -pN into the model. Rerun bin/spd30-cov2b.sh (sc2c, NOSHAPE_UIP_LOGS=1) 02:31-02:47: 10/10.
+  Regenerate: bin/gen-spd30.py speed/spd30/sc2 5 /home/ngyekta/agents/qa-keep/spd30; score: bin/spd30-cmp.py <out> speed/spd30/labels.json.
+  The "load" line in run logs is blank (ssh quoting); psui's single-input timings agree (no input over the bar).
 - RUNNING / ARMED (score each when done, rows by owner; wake.sh lists them): qa-mf39 (39 + 69 + 71 rerun on vibex9; 69 DONE
   08:35: 85 steps, SAME as 11-25 (step 77 fails as before); 71 rerun 11:48 failed s14 again: the CELL's fault (bare {"field": ""}; psui bc72425089 made a Hole's unlabelled boxes
   field #n) -> hm2/wf/71 now index 0 (bak hm2/71-*.bak-1130), qa-mf71 reran it: DONE 13:05, SAME as 11-25 with no failed steps (wfreg), no row),
