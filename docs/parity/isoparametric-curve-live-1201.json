@@ -1,0 +1,1877 @@
+{
+ "source": "live batch 72 (standing approval: Isoparametric curve)",
+ "start": "curves-fillet: the block 40 x 30 x 20 with its four top edges R5 (Fillet 1); Surface 1, a Front spline through (x -10, z 25), (20, 12), (50, 25) extruded symmetric 60 mm (y -30..30), dipping into the block; Sketch 3, a Top spline outside the block; tests/ui-parity/starts.json",
+ "note": "Isoparametric curve on curves-fillet: the block 40 x 30 x 20 with its top edges R5, and Surface 1, a Front spline surface (y -30..30) dipping into it. The front fillet face is picked at (20, 1.464, 18.536), the top face at (20, 15, 20) and Surface 1 at (20, -20, 12). Every curve is a line (no B-spline). In /features, Equal spacing is equalSpacing, Instance count is nCurves (10 even when unticked), Direction is directionType U_DIRECTION/V_DIRECTION. Isoparametric curve remembers nothing: a new one opened right after a ✓ with V direction, Equal spacing and Instance count 3 shows U direction and Equal spacing unticked (iso72-peek after probe iso72-rem).",
+ "takes": {
+  "iso72-one-curve": {
+   "about": "Isoparametric curve, the front fillet face, Add Curve (Location 0.5), ✓ (the curve); re-edit (the dialog), Escape. Live: Isoparametric curve opens as 'Isoparametric curve 1' with Select face (red while empty), Direction (U direction), Equal spacing (unticked) and a Position array, which holds only 'Add Curve' and a CLEAR link; with no entry the title stays red. Add Curve adds a 'Curve' entry with a Select point checkbox and Location 0.5. On the front fillet face ('Face of Fillet 1') ✓ gives one 37.0711 mm line along x from (38.5355, 1.4645, 18.5355) to (1.4645, 1.4645, 18.5355), the fillet's middle (45°). Re-edit shows the face chip and the one entry at 0.5.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 37.0711,
+        "from": [
+         38.5355,
+         1.4645,
+         18.5355
+        ],
+        "to": [
+         1.4645,
+         1.4645,
+         18.5355
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isoparametric curve 1": {
+       "face": "#1",
+       "directionType": "U_DIRECTION",
+       "equalSpacing": false,
+       "nCurves": "10",
+       "uvParamList": null,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso72-two-curves": {
+   "about": "Isoparametric curve, the front fillet face, Add Curve twice, the second Location 0.25 (the state), ✓. Live: a second Add Curve adds another 'Curve' entry at 0.5. With the second set to 0.25, ✓ gives two lines: 37.0711 mm at (y 1.4645, z 18.5355) and 39.2388 mm at (y 0.3806, z 16.9134). Location runs uniformly in the fillet's angle (0.25 = 22.5° up from the front face).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (2)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 37.0711,
+        "from": [
+         38.5355,
+         1.4645,
+         18.5355
+        ],
+        "to": [
+         1.4645,
+         1.4645,
+         18.5355
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 39.2388,
+        "from": [
+         39.6194,
+         0.3806,
+         16.9134
+        ],
+        "to": [
+         0.3806,
+         0.3806,
+         16.9134
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isoparametric curve 1": {
+       "face": "#1",
+       "directionType": "U_DIRECTION",
+       "equalSpacing": false,
+       "nCurves": "10",
+       "uvParamList": null,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso72-location-0": {
+   "about": "Isoparametric curve, the front fillet face, Add Curve, Location 0 (the state), ✓. Live: Location 0 on the front fillet face gives the fillet's bottom edge: one 40 mm line from (40, 0, 15) to (0, 0, 15).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         40,
+         0,
+         15
+        ],
+        "to": [
+         0,
+         0,
+         15
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isoparametric curve 1": {
+       "face": "#1",
+       "directionType": "U_DIRECTION",
+       "equalSpacing": false,
+       "nCurves": "10",
+       "uvParamList": null,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso72-location-out": {
+   "about": "Isoparametric curve, the front fillet face, Add Curve, Location 1.5 (the state), ✓. Live: Location 1.5 turns the Location field and the title red. ✓ does not apply and the dialog stays open with no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Position",
+      "Location"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Position",
+      "Location"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Position",
+      "Location"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Position",
+      "Location"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "iso72-point": {
+   "about": "Isoparametric curve, the top face, Add Curve, Select point ticked (the state), its point the top face's corner vertex (35, 5, 20) (the state), ✓. Live: on the top face, ticking the entry's Select point replaces Location with a 'Select point' query, which is empty but not red; the title turns red. The top face's corner vertex (35, 5, 20) fills it with 'Vertex of Fillet 1' and the title clears. ✓ gives one 20 mm line along y through that point, from (35, 5, 20) to (35, 25, 20).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Curve"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Curve"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Curve",
+       "Vertex of Fillet 1"
+      ],
+      [
+       "Vertex of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 20,
+        "from": [
+         35,
+         5,
+         20
+        ],
+        "to": [
+         35,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isoparametric curve 1": {
+       "face": "#1",
+       "directionType": "U_DIRECTION",
+       "equalSpacing": false,
+       "nCurves": "10",
+       "uvParamList": null,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso72-equal-default": {
+   "about": "Isoparametric curve, the top face, Equal spacing (Instance count 10), ✓. Live: Equal spacing replaces the Position array with Instance count, 10 by default. On the top face (x 5..35, y 5..25, z 20) ✓ gives 10 lines of 20 mm along y, at x = 5, 8.3333, ..., 35: both boundary edges are included.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 20,
+        "from": [
+         5,
+         5,
+         20
+        ],
+        "to": [
+         5,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 20,
+        "from": [
+         8.3333,
+         5,
+         20
+        ],
+        "to": [
+         8.3333,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 20,
+        "from": [
+         11.6667,
+         5,
+         20
+        ],
+        "to": [
+         11.6667,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 20,
+        "from": [
+         15,
+         5,
+         20
+        ],
+        "to": [
+         15,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 20,
+        "from": [
+         18.3333,
+         5,
+         20
+        ],
+        "to": [
+         18.3333,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 20,
+        "from": [
+         21.6667,
+         5,
+         20
+        ],
+        "to": [
+         21.6667,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 20,
+        "from": [
+         25,
+         5,
+         20
+        ],
+        "to": [
+         25,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 20,
+        "from": [
+         28.3333,
+         5,
+         20
+        ],
+        "to": [
+         28.3333,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 20,
+        "from": [
+         31.6667,
+         5,
+         20
+        ],
+        "to": [
+         31.6667,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 20,
+        "from": [
+         35,
+         5,
+         20
+        ],
+        "to": [
+         35,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isoparametric curve 1": {
+       "face": "#1",
+       "directionType": "U_DIRECTION",
+       "equalSpacing": true,
+       "nCurves": "10",
+       "uvParamList": null,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso72-equal-v-top": {
+   "about": "Isoparametric curve, the top face, V direction, Equal spacing, Instance count 3, ✓. Live: V direction with Equal spacing and Instance count 3 on the top face gives three 30 mm lines along x, from x 5 to 35, at y = 5, 15 and 25.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (3)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 30,
+        "from": [
+         5,
+         5,
+         20
+        ],
+        "to": [
+         35,
+         5,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 30,
+        "from": [
+         5,
+         15,
+         20
+        ],
+        "to": [
+         35,
+         15,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 30,
+        "from": [
+         5,
+         25,
+         20
+        ],
+        "to": [
+         35,
+         25,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isoparametric curve 1": {
+       "face": "#1",
+       "directionType": "V_DIRECTION",
+       "equalSpacing": true,
+       "nCurves": "3",
+       "uvParamList": null,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso72-surface-u": {
+   "about": "Isoparametric curve, Surface 1 (20, -20, 12), U direction, Equal spacing, Instance count 4, ✓. Live: on Surface 1, U direction with Equal spacing and Instance count 4 gives four 60 mm lines along y from -30 to 30, at x = -10, 10, 30 and 50, with z = 25, 13.9259, 13.9259 and 25.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (4)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         30,
+         25
+        ],
+        "to": [
+         -10,
+         -30,
+         25
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 60,
+        "from": [
+         10,
+         30,
+         13.9259
+        ],
+        "to": [
+         10,
+         -30,
+         13.9259
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 60,
+        "from": [
+         30,
+         30,
+         13.9259
+        ],
+        "to": [
+         30,
+         -30,
+         13.9259
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 60,
+        "from": [
+         50,
+         30,
+         25
+        ],
+        "to": [
+         50,
+         -30,
+         25
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isoparametric curve 1": {
+       "face": "#1",
+       "directionType": "U_DIRECTION",
+       "equalSpacing": true,
+       "nCurves": "4",
+       "uvParamList": null,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "iso72-count-1": {
+   "about": "Isoparametric curve, the front fillet face, Equal spacing, Instance count 1 (the state), ✓. Live: Instance count 1 turns the field and the title red. ✓ does not apply and makes no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Instance count"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Instance count"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Instance count"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Instance count"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "iso72-no-face": {
+   "about": "Isoparametric curve, no face, Add Curve (the state), ✓. Live: with no face and one entry at 0.5, Select face and the title are red. ✓ applies anyway and leaves the feature in ERROR with ISOPARAMETRIC_CURVE_SELECT_FACE and no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Isoparametric curve 1": {
+       "face": "#0",
+       "directionType": "U_DIRECTION",
+       "equalSpacing": false,
+       "nCurves": "10",
+       "uvParamList": null,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Isoparametric curve 1": [
+       "ISOPARAMETRIC_CURVE_SELECT_FACE"
+      ]
+     }
+    }
+   ]
+  },
+  "iso72-undo": {
+   "about": "Isoparametric curve, the front fillet face, Add Curve, ✓; Ctrl+Z. Live: the front fillet face with one entry gives the 37.0711 mm line. Ctrl+Z removes Isoparametric curve 1 and leaves no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 37.0711,
+        "from": [
+         38.5355,
+         1.4645,
+         18.5355
+        ],
+        "to": [
+         1.4645,
+         1.4645,
+         18.5355
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isoparametric curve 1": {
+       "face": "#1",
+       "directionType": "U_DIRECTION",
+       "equalSpacing": false,
+       "nCurves": "10",
+       "uvParamList": null,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 16,
+     "featureRows": [],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "iso72-equal-off": {
+   "about": "Isoparametric curve, the front fillet face, Add Curve, Location 0.2; Equal spacing ticked then unticked (the state: the curve kept?), ✓. Live: ticking Equal spacing hides the entry and shows Instance count 10. Unticking brings back the same entry with its Location 0.2. ✓ gives one 39.5106 mm line at (y 0.2447, z 16.5451).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Select face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (10)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "featureRows": [
+      [
+       "Isoparametric curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 39.5106,
+        "from": [
+         39.7553,
+         0.2447,
+         16.5451
+        ],
+        "to": [
+         0.2447,
+         0.2447,
+         16.5451
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Isoparametric curve 1": {
+       "face": "#1",
+       "directionType": "U_DIRECTION",
+       "equalSpacing": false,
+       "nCurves": "10",
+       "uvParamList": null,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}

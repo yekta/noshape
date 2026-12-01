@@ -1,0 +1,68 @@
+{
+ "name": "iso72-no-face",
+ "about": "Isoparametric curve, no face, Add Curve (the state), \u2713. Live: with no face and one entry at 0.5, Select face and the title are red. \u2713 applies anyway and leaves the feature in ERROR with ISOPARAMETRIC_CURVE_SELECT_FACE and no curve.",
+ "area": "part-studio",
+ "source": "live batch 72 (standing approval: Isoparametric curve)",
+ "start": "curves-fillet",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Isoparametric curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add Curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "noface"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "noface"
+  }
+ ]
+}

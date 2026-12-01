@@ -1,0 +1,107 @@
+{
+ "name": "iso72-one-curve",
+ "about": "Isoparametric curve, the front fillet face, Add Curve (Location 0.5), \u2713 (the curve); re-edit (the dialog), Escape. Live: Isoparametric curve opens as 'Isoparametric curve 1' with Select face (red while empty), Direction (U direction), Equal spacing (unticked) and a Position array, which holds only 'Add Curve' and a CLEAR link; with no entry the title stays red. Add Curve adds a 'Curve' entry with a Select point checkbox and Location 0.5. On the front fillet face ('Face of Fillet 1') \u2713 gives one 37.0711 mm line along x from (38.5355, 1.4645, 18.5355) to (1.4645, 1.4645, 18.5355), the fillet's middle (45\u00b0). Re-edit shows the face chip and the one entry at 0.5.",
+ "area": "part-studio",
+ "source": "live batch 72 (standing approval: Isoparametric curve)",
+ "start": "curves-fillet",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Isoparametric curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     1.464,
+     18.536
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add Curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Isoparametric curve 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
