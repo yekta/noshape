@@ -1554,13 +1554,15 @@ impl Sketch {
 
     /// A free line's length set anew (its typed box, or its dimension edited when the sketch isn't scaled): its start,
     /// the first click, moves along it and its end stays (live 2022, all four directions). Free: nothing else holds
-    /// the line or its end points.
+    /// the line or its end points but its own Horizontal or Vertical (live line-length-edit-end-1201 (e): a pasted
+    /// horizontal line's original, 30 -> 40, -4.76 .. 35.24).
     pub fn free_line_edit_options(&self, cid: ConstraintId) -> Option<SolveOptions> {
         let c = self.constraint(cid)?;
         let ConstraintKind::Length { curve, .. } = c.kind else { return None };
         let (start, end) = self.endpoints(curve).filter(|_| self.kind(curve) == Some(EntityKind::Line))?;
         let mine = [curve, start, end];
-        if self.constraints().any(|k| k.id != cid && k.kind.entities().iter().any(|e| mine.contains(e))) {
+        let own = |k: &ConstraintKind| matches!(k, ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } if *a == curve);
+        if self.constraints().any(|k| k.id != cid && !own(&k.kind) && k.kind.entities().iter().any(|e| mine.contains(e))) {
             return None;
         }
         if self.entities().any(|x| x.id != curve && x.point_refs().iter().any(|p| *p == start || *p == end)) {

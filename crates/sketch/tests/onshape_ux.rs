@@ -1177,6 +1177,29 @@ fn a_free_lines_new_length_moves_its_start() {
     }
 }
 
+/// Live line-length-edit-end-1201 (e), sk39-paste-then-edit-original s71: a horizontal line 5.2393 .. 35.2393 (its
+/// own Horizontal and 30) with a pasted copy (its own 30) above it: the original's 40 moves its start by the whole 10
+/// (-4.7607), its end kept; the copy unchanged.
+#[test]
+fn a_pasted_horizontal_lines_original_retyped_moves_its_start() {
+    let mut sk = Sketch::new();
+    let line = |sk: &mut Sketch, y: f64| {
+        let (p0, p1) = (sk.add_point(v(5.2393, y)), sk.add_point(v(35.2393, y)));
+        let l = sk.add_line_between(p0, p1).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+        (p0, p1, sk.add_constraint(ConstraintKind::Length { curve: l, value: 30.0 }).unwrap())
+    };
+    let (p0, p1, d) = line(&mut sk, 5.0943);
+    let (q0, q1, _) = line(&mut sk, 30.0148);
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 40.0).unwrap();
+    assert!(!sk.scale_for_edit(d), "the copy's 30 too: no scaling");
+    assert!(sk.solve_with(&sk.free_line_edit_options(d).expect("free but for its own Horizontal")).is_solved());
+    for (got, want) in [(p0, v(-4.7607, 5.0943)), (p1, v(35.2393, 5.0943)), (q0, v(5.2393, 30.0148)), (q1, v(35.2393, 30.0148))] {
+        assert!((sk.point(got).unwrap() - want).length() < 1e-6, "{:?}, live {want:?}", sk.point(got).unwrap());
+    }
+}
+
 /// Live 2022 (8): two free lines of 18.543 and 20.254 mm, the first dimensioned to 15: the sketch's first dimension
 /// scales the whole sketch, the other line too (16.384 mm), about the centre of the box of all its geometry.
 #[test]
