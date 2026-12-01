@@ -591,7 +591,12 @@
   "mi54-feature-fillet": {
    "about": "Fillet the front right vertical edge R4; Mirror > Feature mirror: Fillet 1, Mirror plane the Right plane, ✓ (no edge there); re-edit Features to mirror Extrude 1 and Fillet 1, ✓. Live: Fillet R4 on the front right vertical edge: 11965.6637 mm³, 7 faces, 15 edges; Feature mirror of Fillet 1 alone about the Right plane: the title red, Mirror 1 ERROR, the part unchanged; with Extrude 1 and Fillet 1: OK, Part 2 11965.6637 mm³, 7 faces, 15 edges.",
    "remembered": {
-    "mirror": {}
+    "mirror": {},
+    "fillet": {
+     "length:Millimeter": {
+      "radius": "4 mm"
+     }
+    }
    },
    "states": [
     {
