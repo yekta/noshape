@@ -1,0 +1,1078 @@
+{
+ "source": "live batch 55 (lead 12-01: next thinnest area in ps-coverage-audit, my pick: Fill and Boundary surface)",
+ "start": "curves (tests/ui-parity/starts.json): the block 40 x 30 x 10 mm (x 0..40, y 0..30, z 0..10), Sketch 2 a line on Top at y -20 (x -10..50), Sketch 3 a line on Front at z 20 (x -10..50)",
+ "note": "areas (mm²), volumes (mm³), faces, edges from FS reads (named bodies); feature status from /features; dialogError lists the fields live drew red (an empty list: only the title)",
+ "takes": {
+  "fb55-fill-position": {
+   "about": "Fill the block's four top edges (Continuity Position each), ✓: the surface; re-edit Show isocurves on, ✓. Live: Fill lists each edge with a Continuity dropdown (Position), then Guides and Show isocurves; the four top edges, ✓: Surface 1, one plane face, 4 edges, 1200 mm²; Show isocurves on adds Count (10).",
+   "remembered": {
+    "fill": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200
+      }
+     ],
+     "featureRows": [
+      [
+       "Fill 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200
+      }
+     ],
+     "featureRows": [
+      [
+       "Fill 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": true,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fb55-fill-tangent": {
+   "about": "Fill the block's four top edges; the first edge's Continuity list; Tangency (an Adjacent faces field appears), ✓ (the state); re-edit the other three Tangency, ✓. Live: Continuity offers Position, Tangency, Curvature; Tangency on one edge adds an empty Adjacent faces field under it and the title turns red; ✓: Fill 1 ERROR, no surface; all four Tangency: ERROR.",
+   "remembered": {
+    "fill": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     }
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 36,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  },
+  "fb55-fill-curvature": {
+   "about": "Fill the block's four top edges, each Continuity Curvature, ✓. Live: Curvature on all four top edges adds an Adjacent faces field (empty) under each; ✓: Fill 1 ERROR, no surface.",
+   "remembered": {
+    "fill": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  },
+  "fb55-fill-open-loop": {
+   "about": "Fill the block's four top edges, click the front one again (three left: not closed), ✓ (the state); re-edit: the front edge back, ✓. Live: clicking the front top edge again takes it out (three rows), the title red; ✓: Fill 1 ERROR; re-edit with the edge back: OK, 1200 mm².",
+   "remembered": {
+    "fill": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     }
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200
+      }
+     ],
+     "featureRows": [
+      [
+       "Fill 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fb55-fill-lines": {
+   "about": "Fill Sketch 2's and Sketch 3's lines (apart, no loop), ✓ (the state). Live: Sketch 2's and Sketch 3's lines (no closed loop): the title red; ✓: Fill 1 ERROR.",
+   "remembered": {
+    "fill": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  },
+  "fb55-bnd-lines": {
+   "about": "Boundary surface: U profiles Sketch 2's and Sketch 3's lines, ✓: the surface; re-edit Show isocurves on, ✓. Live: Boundary surface shows U profiles, V profiles and Show isocurves; each profile row reads '[None] Edge of Sketch 2'; ✓: Surface 1, one plane face, 1697.0563 mm²; Show isocurves on adds Count (10).",
+   "remembered": {
+    "boundarySurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "U profiles",
+      "V profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1697.0563
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1697.0563
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": true,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fb55-bnd-line-condition": {
+   "about": "Boundary surface between the two lines; click U profiles (the first profile opens); its Boundary condition list; Normal to profile, ✓; re-edit Tangent to profile, ✓. Live: clicking U profiles opens the first profile: Edges, curves and sketches and Boundary condition (None, Normal to profile, Tangent to profile, Match tangent, Match curvature, Normal direction, Tangent direction); Normal to profile adds Magnitude (1): ✓: one spline face, 1733.5071 mm²; Tangent to profile: the same area.",
+   "remembered": {
+    "boundarySurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "U profiles",
+      "V profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1733.5071
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 33,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1733.5071
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fb55-bnd-block-edges": {
+   "about": "Boundary surface: U profiles the block's top back and bottom front edges, ✓: the surface; re-edit: click U profiles, the first profile's Boundary condition Match tangent, ✓; re-edit Match curvature, ✓. Live: the top back and bottom front edges: ✓: one plane face, 1264.9111 mm²; Match tangent on the first profile adds Magnitude and an empty Faces field, U profiles turns red; ✓: ERROR, no surface; Match curvature: the same.",
+   "remembered": {
+    "boundarySurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "U profiles",
+      "V profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1264.9111
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "U profiles"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     }
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "U profiles"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 35,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  },
+  "fb55-bnd-uv": {
+   "about": "Boundary surface: U profiles the front face's top and bottom edges; click V profiles; its left and right vertical edges, ✓: the patch over the front face. Live: V profiles takes picks once clicked; U the front face's top and bottom edges, V its vertical edges: ✓: one plane face, 400 mm².",
+   "remembered": {
+    "boundarySurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "U profiles",
+      "V profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fb55-bnd-one-profile": {
+   "about": "Boundary surface: U profiles Sketch 2's line only, ✓ (the state); re-edit: Sketch 3's line, ✓. Live: one U profile: U profiles and V profiles red; ✓: Boundary surface 1 ERROR; re-edit: clicking U profiles opens its first profile, Sketch 3's line added: OK, 1697.0563 mm².",
+   "remembered": {
+    "boundarySurface": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "U profiles",
+      "V profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     }
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "U profiles",
+      "V profiles"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1697.0563
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "fb55-bnd-then-fill": {
+   "about": "Boundary surface between the two lines, ✓; then the toolbar's surface button (Boundary surface now) and its menu: Fill the block's four top edges, ✓. Live: after Boundary surface from its menu, the toolbar's surface button reads Boundary surface; Fill from that button's menu, then it reads Fill; four clicks on the block's top edges with the boundary surface in place: Fill 1 ERROR (the picks not read).",
+   "remembered": {
+    "boundarySurface": {},
+    "fill": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "U profiles",
+      "V profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1697.0563
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1697.0563
+      }
+     ],
+     "featureRows": [
+      [
+       "Boundary surface 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Boundary surface 1": {
+       "surfaceOperationType": "NEW",
+       "uProfilesArray": null,
+       "vProfilesArray": null,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  }
+ }
+}
