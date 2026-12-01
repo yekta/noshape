@@ -12117,6 +12117,42 @@ fn a_dimension_on_an_edge_the_sketch_already_fixes_as_live(cx: &mut TestAppConte
     }
 }
 
+/// Live offset-tab-focus-1130: with a side picked for Offset and a 3 typed (it goes nowhere), Tab focuses the Measure
+/// button; Enter there commits the offset at its default 5 mm, ends the tool and opens the Measure panel.
+#[gpui::test]
+fn tab_in_an_offset_focuses_measure_and_enter_commits_it_and_opens_measure(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "offset-tab", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (650., 420.));
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Offset, w, cx))).unwrap();
+    draw(cx, window);
+    let bottom = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let mids: Vec<DVec2> = d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).filter_map(|e| { let (a, b) = d.sketch.endpoints(e.id)?; Some((d.sketch.point(a)? + d.sketch.point(b)?) / 2.0) }).collect();
+        *mids.iter().min_by(|a, b| a.y.total_cmp(&b.y)).unwrap()
+    });
+    let on = on_screen(cx, &view, bottom);
+    click(cx, window, &view, (on.x, on.y));
+    draw(cx, window);
+    keys(cx, window, &["3"]);
+    let typed = cx.update(|cx| view.read(cx).ui_ref().is_some_and(|u| u.offset_input.is_some()));
+    keys(cx, window, &["tab"]);
+    let measure = cx.update_window(window, |_, w, cx| view.read(cx).ui.eval_stops.first().is_some_and(|h| h.is_focused(w))).unwrap();
+    keys(cx, window, &["enter"]);
+    // GPUI clicks a focused element on the key's release.
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::KeyUpEvent { keystroke: Keystroke::parse("enter").unwrap() });
+    draw(cx, window);
+    let got = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let dims: Vec<f64> = v.sketch_data(cx).unwrap().sketch.constraints().filter_map(|c| c.kind.value()).map(|x| (x * 1e4).round() / 10.0).collect();
+        (ed.offset_pending.is_some(), ed.tool, dims, v.ui.measure_pinned)
+    });
+    assert_eq!((typed, measure), (false, true), "(the 3 opened a box, Tab focused Measure)");
+    assert_eq!(got, (false, Tool::Select, vec![5.0], true), "(offset pending, tool, dimensions in mm, Measure open)");
+}
+
 /// Live ui-parity sketch-offset (11-25 retake): a rectangle's bottom side picked with Offset, a click 7 px outside it
 /// lands on the picked side and drops it: nothing previewed, nothing selected, no distance box, nothing made.
 #[gpui::test]

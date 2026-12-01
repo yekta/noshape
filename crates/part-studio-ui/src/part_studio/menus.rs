@@ -1555,7 +1555,10 @@ impl PartStudioView {
         let mut out = vec![
             stop(div().id(id("measure-tip")), 0)
                 .child(btn(id("measure"), "measure", measure_on, cx))
-                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                    if this.sketch.as_ref().is_some_and(|s| s.offset_pending.is_some()) {
+                        this.commit_sketch_offset(window, cx);
+                    }
                     this.ui.measure_pinned = !this.ui.measure_pinned;
                     this.set_show_mass(false, cx);
                     cx.notify();

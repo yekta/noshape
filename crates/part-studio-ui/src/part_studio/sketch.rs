@@ -3471,13 +3471,25 @@ impl PartStudioView {
     /// Tab with the hints showing and no input open: switch the active one.
     /// Tab elsewhere goes on to its other bindings.
     fn otf_hint_tab(&mut self, delta: isize, cx: &mut Context<Self>) {
-        let Some(ed) = self.sketch.as_mut().filter(|ed| ed.otf.is_some()) else {
+        if !self.otf_hint_step(delta, cx) {
             cx.propagate();
-            return;
-        };
+        }
+    }
+
+    /// Tab steps the on-the-fly boxes; with none it walks the bottom-right buttons as from the graphics (live
+    /// offset-tab-focus-1130: Tab in a sketch focuses Measure).
+    fn sketch_tab(&mut self, delta: isize, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.otf_hint_step(delta, cx) && !self.eval_tab(delta > 0, window, cx) {
+            cx.propagate();
+        }
+    }
+
+    fn otf_hint_step(&mut self, delta: isize, cx: &mut Context<Self>) -> bool {
+        let Some(ed) = self.sketch.as_mut().filter(|ed| ed.otf.is_some()) else { return false };
         ed.otf_step(delta);
         self.refresh_scene(false, cx);
         cx.notify();
+        true
     }
 
     /// Esc in the box: drop the boxes (the geometry stays undimensioned).
@@ -4070,6 +4082,14 @@ impl PartStudioView {
     /// Close the offset distance box once no offset is pending. It doesn't
     /// open with the preview (live sketch/303; Onshape's offset manipulator
     /// has no edit view): Enter commits, clicking the distance label opens it.
+    /// Commits a sketch Offset waiting on its side (Enter in the graphics, or a click on Measure: live offset-tab-focus-1130).
+    pub(super) fn commit_sketch_offset(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(out) = self.with_sketch(cx, |ed, data| ed.commit_offset(data)) {
+            self.apply_outcome(out, window, cx);
+        }
+        self.sync_offset_input(window, cx);
+    }
+
     pub(super) fn sync_offset_input(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         let pending = self.sketch.as_ref().is_some_and(|s| s.offset_pending.is_some());
         if !pending && let Some(ui) = self.ui_mut() {
@@ -7377,8 +7397,8 @@ impl PartStudioView {
             // before the Part Studio handles them).
             // Tab / Shift+Tab with no value box input open: the other hint is
             // the active box, nothing applied (live).
-            .on_action(cx.listener(|this, _: &SketchHintTab, _, cx| this.otf_hint_tab(1, cx)))
-            .on_action(cx.listener(|this, _: &SketchHintBackTab, _, cx| this.otf_hint_tab(-1, cx)))
+            .on_action(cx.listener(|this, _: &SketchHintTab, window, cx| this.sketch_tab(1, window, cx)))
+            .on_action(cx.listener(|this, _: &SketchHintBackTab, window, cx| this.sketch_tab(-1, window, cx)))
             .on_action(cx.listener(|this, _: &SketchHelp, _, cx| {
                 let tool = this.sketch.as_ref().and_then(|ed| if ed.tool == Tool::Select { ed.last_tool } else { Some(ed.tool) });
                 noshape_app_core::help::open(tool.map_or(SKETCH_HELP, Tool::help_title), cx);
@@ -7430,10 +7450,7 @@ impl PartStudioView {
                     // empty space does.
                     E::Pattern => {}
                     E::Offset => {
-                        if let Some(out) = this.with_sketch(cx, |ed, data| ed.commit_offset(data)) {
-                            this.apply_outcome(out, window, cx);
-                        }
-                        this.sync_offset_input(window, cx);
+                        this.commit_sketch_offset(window, cx);
                         // Enter opens the distance value box (live, qa4 OFF-BOX).
                         this.sync_dim_edit(window, cx);
                     }
