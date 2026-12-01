@@ -1,0 +1,32 @@
+--- a/src/ModelingAlgorithms/TKShHealing/ShapeUpgrade/ShapeUpgrade_UnifySameDomain.cxx
++++ b/src/ModelingAlgorithms/TKShHealing/ShapeUpgrade/ShapeUpgrade_UnifySameDomain.cxx
+@@ -1158,6 +1158,29 @@
+         DirRef.Reverse();
+       }
+       anAngle = XdirRefSurf.AngleWithRef(XdirSurfFace, DirRef);
++      // noshape (patch 0038): opposite x axes give +pi or -pi by the sign of a zero, so the faces' merge depended on
++      // their order. The turn that puts an edge shared with theRefFace on its pcurve there, else +pi.
++      if (std::abs(std::abs(anAngle) - M_PI) < Precision::Angular())
++      {
++        anAngle = M_PI;
++        for (TopExp_Explorer aX(theFace, TopAbs_EDGE); aX.More(); aX.Next())
++        {
++          TopoDS_Edge anE = TopoDS::Edge(aX.Current());
++          anE.Orientation(TopAbs_FORWARD);
++          double aF, aL;
++          const occ::handle<Geom2d_Curve> aOnRef  = BRep_Tool::CurveOnSurface(anE, theRefFace, aF, aL);
++          const occ::handle<Geom2d_Curve> aOnFace = BRep_Tool::CurveOnSurface(anE, theFace, aF, aL);
++          if (aOnRef.IsNull() || aOnFace.IsNull() || BRep_Tool::IsClosed(anE, theRefFace)
++              || BRep_Tool::IsClosed(anE, theFace))
++          {
++            continue;
++          }
++          const double aM = 0.5 * (aF + aL);
++          const double aD = aOnRef->Value(aM).X() - aOnFace->Value(aM).X();
++          anAngle         = std::abs(aD + M_PI) < std::abs(aD - M_PI) ? -M_PI : M_PI;
++          break;
++        }
++      }
+     }
+     else
+     {

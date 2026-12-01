@@ -129,3 +129,19 @@ fn a_pockets_outline_across_the_seam_is_one_ring() {
     // The side, the two ends, the pocket's wall and floor; the end circles, the outline on the side and the floor's ellipse.
     assert_eq!(counts(&part), (5, 4, 0));
 }
+
+/// A Shell's slabs (fuzz shell 8eebe1e2, with our Boolean and with OCCT's) hold a ring's pieces on two copies of one
+/// cylinder whose x axes are opposite give or take a last bit: the unify merges them alike in either face order (OCCT
+/// patch 0038: the turn between the copies was +pi or -pi by the sign of a zero). Binary: the text BREP's rounding hides it.
+#[test]
+fn a_rings_pieces_on_cylinder_copies_with_opposite_x_axes_merge_alike_in_either_face_order() {
+    for tag in ["ours", "occts"] {
+        let path = format!("{}/tests/data/unify/shell-slabs-opposite-x-{tag}.bin", env!("CARGO_MANIFEST_DIR"));
+        let solid = Shape::from_bin_bytes(&std::fs::read(path).unwrap()).unwrap();
+        let mut faces = solid.faces();
+        let forward = unify_same_domain(&Shape::shell(&faces).unwrap()).unwrap().shape.count(ShapeType::Face);
+        faces.reverse();
+        let backward = unify_same_domain(&Shape::shell(&faces).unwrap()).unwrap().shape.count(ShapeType::Face);
+        assert_eq!((forward, backward), (21, 21), "{tag}");
+    }
+}

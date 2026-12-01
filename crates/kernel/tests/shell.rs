@@ -1867,3 +1867,38 @@ fn a_weld_fillet_parts_round_meets_its_groove_on_the_offsets() {
     let v = vol(&r) * 1e9;
     assert!((v - 183072.272).abs() < 1e-6 * 183072.272, "{v} mm3");
 }
+
+/// A 60 x 40 x 20 mm block with a 12 mm hole through its top (the hole's x axis -X) and a 2 mm boss on its x = 60 side
+/// dipping below its bottom (shell 8eebe1e2's part).
+fn ell_part() -> Shape {
+    let block = bx([0.0; 3], [0.06, 0.04, 0.02]);
+    let hole = make_cylinder(&Plane::new(DVec3::new(0.02, 0.02, 0.02), DVec3::NEG_Z, DVec3::NEG_X), 0.006, 0.02, std::f64::consts::TAU).unwrap();
+    let boss = make_cylinder(&Plane::new(DVec3::new(0.062, 0.028713917968643, 0.0051101299311225555), DVec3::NEG_X, DVec3::NEG_Z), 0.00950941878315557, 0.002, std::f64::consts::TAU).unwrap();
+    let p = cut(&block, &hole).unwrap().shape;
+    unify_same_domain(&fuse(&p, &boss).unwrap().shape).unwrap().shape
+}
+
+/// Shell 8eebe1e2's part, each face removed in turn: ours and OCCT's slab Booleans give the same faces and volume (the
+/// slabs' pieces of a cylinder on copies of it are merged first only when that leaves fewer faces: put on one before
+/// the unify, the hole wall's pieces from OCCT's Booleans stayed six faces).
+#[test]
+fn a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts() {
+    let part = ell_part();
+    let mut report = String::new();
+    for (i, f) in part.faces().iter().enumerate() {
+        let mut got = Vec::new();
+        for rust in [true, false] {
+            set_rust_boolean(Some(rust));
+            got.push(shell_solid(&part, std::slice::from_ref(f), 0.008, ShellSide::Inside, ShellMethod::Slabs).ok().map(|r| (r.shape.faces().len(), vol(&r.shape))));
+        }
+        set_rust_boolean(None);
+        let same = match (got[0], got[1]) {
+            (Some(a), Some(b)) => a.0 == b.0 && close(a.1, b.1),
+            (a, b) => a.is_none() && b.is_none(),
+        };
+        if !same {
+            report += &format!("face {i}: ours {:?} vs OCCT's {:?}\n", got[0], got[1]);
+        }
+    }
+    assert!(report.is_empty(), "{report}");
+}
