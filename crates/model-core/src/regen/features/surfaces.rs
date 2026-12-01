@@ -436,11 +436,27 @@ pub fn extend_surface(ev: &mut EvalCtx) -> FResult<()> {
     let target: Option<UpTo> = if ev.is("endCondition", "UP_TO_VERTEX") {
         let r = ev.query("targetVertex")[0].clone();
         let p = ev.resolve_vertex_point(&r).ok_or_else(|| FeatureError::at(&["targetVertex"], crate::regen::custom_features::error_text("EXTEND_TO_VERTEX_FAILED")))?;
-        Some(UpTo { point: p, normal: None, offset, failed: "EXTEND_TO_VERTEX_FAILED" })
+        Some(UpTo { point: p, normal: None, offset, body: None, failed: "EXTEND_TO_VERTEX_FAILED" })
     } else if ev.is("endCondition", "UP_TO_FACE") {
         let r = ev.query("targetFace")[0].clone();
         let pl = ev.resolve_plane(&r).ok_or_else(|| FeatureError::new("Move boundary currently supports planar target faces only"))?;
-        Some(UpTo { point: pl.origin, normal: Some(pl.normal.normalize()), offset, failed: "EXTEND_TO_FACE_FAILED" })
+        Some(UpTo { point: pl.origin, normal: Some(pl.normal.normalize()), offset, body: None, failed: "EXTEND_TO_FACE_FAILED" })
+    } else if ev.is("endCondition", "UP_TO_BODY") {
+        // std's extend.fs: the part, its faces offset by the offset (getOffsetBody); the edges move until they reach it.
+        // (Live marks no field when there's no offset: psui's move-boundary-up-to; with one it's marked above.)
+        let no_target = || FeatureError::new(crate::regen::custom_features::error_text("EXTEND_SHEET_BODY_NO_TARGET"));
+        let bi = ev.resolve_bodies(ev.query("targetPart")).first().copied().ok_or_else(no_target)?;
+        let part = ev.ctx.bodies[bi].shape.clone();
+        if ev.ctx.bodies[bi].kind != BodyKind::Solid {
+            return err("Move boundary currently supports Up to part with a solid target only");
+        }
+        let body = if offset == 0.0 {
+            part
+        } else {
+            let faces = part.faces();
+            k::offset_faces(&part, &faces, offset).map_err(|_| FeatureError::at(&["targetPart"], crate::regen::custom_features::error_text("EXTEND_OFFSET_FAILED")))?.shape
+        };
+        Some(UpTo { point: DVec3::ZERO, normal: None, offset: 0.0, body: Some(body), failed: "EXTEND_FAILED" })
     } else if !ev.is("endCondition", "BLIND") {
         return err("Move boundary currently supports Blind, Up to face and Up to vertex only");
     } else {
@@ -463,11 +479,15 @@ pub fn extend_surface(ev: &mut EvalCtx) -> FResult<()> {
         // A curved surface: carried on along itself past the picked edges' sides (c2-surf-workshop-manualblend's Move
         // boundary 1 and 2: a swept tube 25 mm longer at each end, +879.5 mm² as live).
         if face.face_plane()?.is_none() {
-            if target.is_some() || d <= 0.0 {
-                return err("Move boundary currently supports Blind outward moves of curved surfaces only");
+            if target.is_some() || d == 0.0 {
+                return err("Move boundary currently supports Blind moves of curved surfaces only");
             }
             let chosen: Vec<Shape> = if whole.contains(&bi) { Vec::new() } else { picked[&bi].iter().filter_map(|&ei| b.shape.sub_shape(ShapeType::Edge, ei).ok()).collect() };
-            let new_face = k::extend_face_at(face, &chosen, d).map_err(failed)?;
+            let new_face = if d < 0.0 {
+                trim_curved(face, &chosen, -d)?.ok_or_else(|| FeatureError::new("Move boundary currently supports inward moves of straight edges of curved surfaces only"))?
+            } else {
+                k::extend_face_at(face, &chosen, d).map_err(failed)?
+            };
             ev.ctx.bodies[bi] = Arc::new(Body::new(b.id.clone(), b.name.clone(), b.kind, new_face, vec![b.faces[0].clone()], b.color, ev.feature));
             continue;
         }
@@ -503,11 +523,12 @@ pub fn extend_surface(ev: &mut EvalCtx) -> FResult<()> {
 }
 
 /// Move boundary's target for Up to vertex / face: a plane through `point`, normal to `normal` (None: the first picked
-/// edge's move direction, std's for a vertex), moved `offset` along it.
+/// edge's move direction, std's for a vertex), moved `offset` along it. Up to part: `body`, the part grown by the offset.
 struct UpTo {
     point: DVec3,
     normal: Option<DVec3>,
     offset: f64,
+    body: Option<Shape>,
     failed: &'static str,
 }
 
@@ -523,6 +544,12 @@ impl UpTo {
             return Ok(None);
         }
         let centre = ends.iter().map(|(a, b)| *a + *b).sum::<DVec3>() / (2.0 * ends.len() as f64);
+        // (A surface already in the part: std trims it to the part's face instead.)
+        if let Some(body) = &self.body
+            && !k::common(face, body)?.shape.edges().is_empty()
+        {
+            return Err(FeatureError::new("Move boundary currently supports Up to part from outside the part only"));
+        }
         let mut found: Option<f64> = None;
         let mut normal = self.normal;
         for e in chosen {
@@ -534,6 +561,11 @@ impl UpTo {
             let mut out = t.cross(n).normalize();
             if (a - centre).dot(out) < 0.0 {
                 out = -out;
+            }
+            if let Some(body) = &self.body {
+                let Some(d) = reach(a, b, out, body)? else { return Ok(None) };
+                found = Some(found.map_or(d, |f: f64| f.min(d)));
+                continue;
             }
             let m = *normal.get_or_insert(out);
             let along = out.dot(m);
@@ -548,6 +580,55 @@ impl UpTo {
         }
         Ok(found)
     }
+}
+
+/// A curved face moved in by `d` at its straight `chosen` edges: cut off by the plane `d` in from each, normal to its
+/// outward move direction (live c2-cov2-surface-extend-ruled-enclose-thicken's Extend blind curvature opposite: a quarter
+/// cylinder 10 mm in from its end line keeps 60°, its end at x + 10 mm). None where an edge isn't straight or the cut
+/// leaves other than one face.
+fn trim_curved(face: &Shape, chosen: &[Shape], d: f64) -> FResult<Option<Shape>> {
+    if chosen.is_empty() {
+        return Ok(None);
+    }
+    let [u0, u1, v0, v1] = face.uv_bounds()?;
+    let inner = face.point_at_uv(0.5 * (u0 + u1), 0.5 * (v0 + v1))?;
+    let mut out = face.clone();
+    for e in chosen {
+        if !matches!(e.edge_info()?.curve, k::Curve::Line { .. }) {
+            return Ok(None);
+        }
+        let (a, b) = e.endpoints()?;
+        let mid = 0.5 * (a + b);
+        let mut m = (b - a).normalize().cross(face.normal_at_point(mid)?).normalize();
+        if (inner - mid).dot(m) > 0.0 {
+            m = -m;
+        }
+        let cut = mid - m * d;
+        let pieces = k::split_by_plane(&out, &k::Plane::from_normal(cut, m))?.shape.faces();
+        let mut kept = pieces.into_iter().filter(|f| f.centroid().is_ok_and(|c| (c - cut).dot(m) < 0.0));
+        let (Some(f), None) = (kept.next(), kept.next()) else { return Ok(None) };
+        out = f;
+    }
+    Ok(Some(out))
+}
+
+/// How far the straight edge `a`–`b` moves along `m` (in its face's plane) to first touch `body`: the nearest point along
+/// `m` of the strip it sweeps out that lies in the body (its common with the strip, its edges sampled). None: it misses.
+fn reach(a: DVec3, b: DVec3, m: DVec3, body: &Shape) -> FResult<Option<f64>> {
+    let bb = body.bounding_box(false)?;
+    let far = 2.0 * ((a - bb.center()).length() + bb.size().length());
+    let (c, d) = (b + m * far, a + m * far);
+    let strip = k::make_face_from_wire(&k::make_wire(&[k::make_line(a, b)?, k::make_line(b, c)?, k::make_line(c, d)?, k::make_line(d, a)?])?, true)?;
+    let common = k::common(&strip, body)?.shape;
+    let mut near: Option<f64> = None;
+    for e in common.edges() {
+        let i = e.edge_info()?;
+        for j in 0..=16 {
+            let t = (e.point_at(i.first_param + (i.last_param - i.first_param) * j as f64 / 16.0)? - a).dot(m);
+            near = Some(near.map_or(t, |n: f64| n.min(t)));
+        }
+    }
+    Ok(near.filter(|d| *d > 1e-9))
 }
 
 /// A boundary edge of a planar face, in the boundary's direction.

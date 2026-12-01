@@ -2694,6 +2694,41 @@ fn move_boundary_of_a_cylinder_sheet_lengthens_it() {
     }
 }
 
+/// Move boundary of a curved surface 10 mm in (c2-cov2-surface-extend-ruled-enclose-thicken's Extend blind curvature
+/// opposite): a quarter cylinder sheet (R20, 20 mm) cut 10 mm in from its end line, normal to its move direction: 60° of
+/// it left, 418.879 mm² and its end at x 30 mm as live.
+#[test]
+fn move_boundary_of_a_cylinder_sheet_inward_cuts_it_back() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let arc = sk.add_arc_angles(DVec2::new(0.02, 0.1), 0.02, 0.0, std::f64::consts::FRAC_PI_2).0;
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let surf = s.add("extrude", move |p| {
+        p.set("bodyType", ParamValue::Enum("SURFACE".into()));
+        p.set("surfaceEntities", ParamValue::Query(vec![Reference::SketchEntity { sketch: sid, entity: arc }]));
+        p.set("depth", expr("20 mm"));
+    });
+    let r = s.ok();
+    let b = r.context.bodies.iter().find(|b| b.id.feature == surf).unwrap();
+    let ei = b.shape.edges().iter().position(|e| e.endpoints().is_ok_and(|(p, q)| near(p.x, 0.02, 1e-9) && near(q.x, 0.02, 1e-9) && near(p.y, 0.12, 1e-9))).unwrap();
+    let edge = Reference::Edge((*b.edges[ei]).clone());
+    s.add("extendSurface", move |p| {
+        p.set("entities", ParamValue::Query(vec![edge]));
+        p.set("extendDistance", expr("10 mm"));
+        p.set("oppositeDirection", ParamValue::Bool(true));
+        p.set("maintainCurvature", ParamValue::Bool(true));
+    });
+    let r = s.ok();
+    let sf = r.context.bodies.iter().position(|b| b.id.feature == surf).unwrap();
+    let shape = &r.context.bodies[sf].shape;
+    assert!(shape.is_valid());
+    assert_eq!((shape.faces().len(), shape.edges().len()), (1, 4));
+    let a = surface_area(&r, sf);
+    assert!(near(a, 418.879020e-6, 1e-10), "{} mm²", a * 1e6);
+    let bb = shape.bounding_box(true).unwrap();
+    assert!(near(bb.min.x, 0.03, 1e-7) && near(bb.max.y, 0.1 + 0.02 * (PI / 3.0).sin(), 1e-7), "{bb:?}");
+}
+
 /// qa5 SF6: Move boundary on the straight edge of a planar surface between
 /// two arcs (40 mm chords, 10 mm sagitta, 30 mm apart: 1200 mm²), 10 mm out:
 /// the arcs run on along their tangents (live's default, Maintain curvature
@@ -3055,6 +3090,43 @@ fn move_boundary_up_to_a_vertex_or_a_face_moves_the_edge_onto_its_plane() {
         let r = s.ok();
         let sheet = r.context.bodies.iter().position(|b| b.id.feature == surf).unwrap();
         assert!(near(surface_area(&r, sheet), want_mm2 * 1e-6, 1e-10), "{cond} offset {offset}: {} mm²", surface_area(&r, sheet) * 1e6);
+    }
+}
+
+/// Move boundary Up to part (std's extend.fs: the part grown by the offset): the plane surface's x 20 edge runs out to the
+/// box at x 30..50 (15 mm high, across the surface at z 10), short of it by the offset (live
+/// c2-cov2-surface-extend-ruled-enclose-thicken's Extend up to body offset: 40 -> 57 mm before a part at 60 with 3 mm).
+#[test]
+fn move_boundary_up_to_a_part_stops_the_offset_short_of_it() {
+    for (offset, want_mm2) in [(0.0, 2000.0), (3.0, 1880.0)] {
+        let mut s = Studio::new();
+        let mut a = noshape_sketch::Sketch::new();
+        let la = a.add_line(DVec2::new(-0.02, 0.01), DVec2::new(0.02, 0.01)).0;
+        let sa = s.sketch(Reference::Plane(DatumPlane::Front), a);
+        let surf = s.add("extrude", move |p| {
+            p.set("bodyType", ParamValue::Enum("SURFACE".into()));
+            p.set("surfaceEntities", ParamValue::Query(vec![Reference::SketchEntity { sketch: sa, entity: la }]));
+            p.set("depth", expr("40 mm"));
+            p.set("symmetric", ParamValue::Bool(true));
+        });
+        let mut b = noshape_sketch::Sketch::new();
+        rect(&mut b, 0.03, -0.01, 0.02, 0.02);
+        let sb = s.sketch(Reference::Plane(DatumPlane::Top), b);
+        let boxf = s.extrude_largest(sb, "15 mm");
+        let r = s.ok();
+        let sheet = r.context.bodies.iter().find(|b| b.id.feature == surf).unwrap();
+        let ei = sheet.shape.edges().iter().position(|e| { let (p, q) = e.endpoints().unwrap(); near(p.x, 0.02, 1e-9) && near(q.x, 0.02, 1e-9) }).unwrap();
+        let edge = Reference::Edge((*sheet.edges[ei]).clone());
+        s.add("extendSurface", move |p| {
+            p.set("entities", ParamValue::Query(vec![edge]));
+            p.set("endCondition", ParamValue::Enum("UP_TO_BODY".into()));
+            p.set("targetPart", ParamValue::Query(vec![Reference::Body(BodyId { feature: boxf, index: 0 })]));
+            p.set("hasOffset", ParamValue::Bool(offset != 0.0));
+            p.set("offset", expr(&format!("{offset} mm")));
+        });
+        let r = s.ok();
+        let sheet = r.context.bodies.iter().position(|b| b.id.feature == surf).unwrap();
+        assert!(near(surface_area(&r, sheet), want_mm2 * 1e-6, 1e-10), "offset {offset}: {} mm²", surface_area(&r, sheet) * 1e6);
     }
 }
 
