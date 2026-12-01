@@ -76,19 +76,35 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-- QUEUED 93b9cad6 (01:4x; 5 commits 18f2d415..93b9cad6: asm41/42, asm40/43, zip e2e, export mesher, batch 43/44 +
-  Gear chip), rebased after the 00:41 failure (handoff conflict). Lead: handoffs land ALONE, never in a code stack:
-  commit them in worktree noshape-wt/psui-handoff (branch agent/psui-handoff, reset to origin/main each time).
-  Unverified fixes (below) are in worktree psui as uncommitted (patch backup psui-scratch/wip-0150.patch). r51's local wrapper hit the 2 h task
-  limit; the remote run goes on (out ~/tmp/psui/r51a/b); a local loop starts r52 once no "tmp/psui/r51" process is left.
-  r51a so far: exp44 3mf-part-fine-yup, stl-part-text-fine-inch, stl-tab-coarse-mm MATCH; zz-rail-probe2 (click y 502)
-  opens Exploded views, y 485 doesn't (live's centres: BOM 428, Config 461, Explode 494, Named 527: zz-rail-probe3 in
-  r52 logs our centres, NOSHAPE_UIP_LOGS=1). Uncommitted, r52 checks: each format's own remembered fields in the seeds
-  (3MF Fine, PARASOLID 33.0); "Use latest version" shows/keeps the latest (export.rs, test in
-  export_dialog_opens_with_the_last_exports_choices); CustomResolution serde(default) (a partial Custom seed reset the
-  prefs: stl-individual-yup opened on Parasolid); a stored .stl tab is "stl-element"; step-part-latest's seed gets the
-  account's derived tolerances = true. Live's: step-ap214-inch s13 (a stale "uip-box.stl has been imported" toast),
-  imp44-step/stl-inch (tab latency, retaken). stl-custom-typed: no recording (r52 keeps its log).
+## NEXT (lead 03:2x, start here after the compaction)
+1. When r52 reports (remote, out ~/tmp/psui/r52a; the local wrapper was killed at the 2 h limit, so read the remote
+   run.log, never resp/r52.log): commit + land.sh the export fixes UNCOMMITTED in worktree psui (subject e.g. "psui:
+   export dialog as live batch 44: Use latest version shows and keeps the latest, a stored STL tab is stl-element,
+   each format's remembered fields seed the replays"); the handoff separately from worktree psui-handoff.
+2. Then the Explode rail (below).
+- QUEUED 93b9cad6 (01:4x; 5 commits: asm41/42, asm40/43, zip e2e, export mesher, batch 43/44 + Gear chip + exp44
+  seeds for live's batch 48), rebased after the 00:41 failure (a handoff conflict). Lead: handoffs land ALONE, never in
+  a code stack: commit them in worktree noshape-wt/psui-handoff (branch agent/psui-handoff, `git checkout -B
+  agent/psui-handoff origin/main` each time) and run land.sh there (docs only, pushes at once).
+- Uncommitted in worktree psui (backup psui-scratch/wip-0150.patch, minus handoff): ui export.rs "Use latest version"
+  sets version 0 and the Version select shows 0 while latest (test in export_dialog_opens_with_the_last_exports_choices);
+  ops CustomResolution #[serde(default)]; workspace.rs .stl tab kind "stl-element"; run.py per-format seeds (3MF/OBJ/
+  GLTF/GLB Resolution, PARASOLID/RHINO version); exp44-3mf-tab-medium, -parasolid-33, -step-part-latest seeds. Mac
+  M53 01:55 green (part-studio-ui export_dialog 2/2, ops export:: 16/16, app check clean).
+- r52 (03:2x, 13 of ~16 in): exp44 3mf-tab-medium, parasolid-33, step-part-latest, stl-store-tab MATCH; export-
+  format-step, step-version-ap214, parasolid-options, rhino-version-7 MATCH (no regression). Open:
+  * exp44-stl-custom-typed s13: focus text live "2.5" / ours "0.06" (a Custom field's typed value; look next).
+  * exp44-stl-individual-yup s14: fields[0].value live false / ours true (look next).
+  * asm43-incontext-update s34 + zz-ctx-probe: "Exit context" not shown. Its hovers' stderr is in
+    r52a/zz-ctx-probe.json.stderr (which of Done / Go to assembly / Hide/show instances show).
+  * Explode rail: probe3 put our centres at BOM 436, Config 469, Explode 502, Named 535, Variables 568 (x 1904); live's
+    428/461/494/527: ours is 8 px LOWER. Fix the strip's centring in assembly_view.rs ~4790 (pb 33 / justify_center),
+    then rerun asm43-explode-step/-edit (live clicks (1895,485)).
+- r51a DONE 01:46 (32/58, 760/950; part b never ran: the wrapper died). Rerun r51b's list (resp/r51.sh) for the
+  empty-click regression check. Live's: exp44-step-ap214-inch s13 (a stale "uip-box.stl has been imported" toast),
+  imp44-step / imp44-stl-inch (tab latency; retaken by live).
+- Probe files to delete by exact name once done: tests/ui-parity/zz-rail-probe{,2,3}.json, zz-ctx-probe.json and the
+  same four under tests/ui-parity/live/.
 - r44 DONE 23:19: 0/15, 189/326. Fixes (r51 checks them):
   * exp44 (10): live's Export dialog opens on the account's last export (the previous take's): each take seeded with
     "remembered" from live's first dialog (psui-scratch/seed_remembered.py); run.py seeds Custom STL tolerances too.
