@@ -84,11 +84,63 @@ fn feature_id(ctx: &mut Ctx, name: &str) -> Result<String, String> {
 /// live's order and direction (TICKETS VARS-START-LINE-ORDER).
 fn as_live_draws(shape: &Value) -> Value {
     let c = |i: usize| -> Option<[f64; 2]> { Some([shape["points"][i].get(0)?.as_f64()?, shape["points"][i].get(1)?.as_f64()?]) };
+    if shape["tool"] == "spline" {
+        return with_runner_derivatives(shape);
+    }
     let (Some(a), Some(b)) = (c(0), c(1)) else { return shape.clone() };
     if shape["tool"] != "corner_rectangle" {
         return shape.clone();
     }
     json!({ "tool": "line", "points": [a, [b[0], a[1]], b, [a[0], b[1]], a] })
+}
+
+/// An open start spline with the end derivatives live's runner posts (live-pw startbody50.js `nat`): a natural cubic's
+/// end slopes over chord-length parameters on [0, 1], per unit parameter. Live keeps them and builds its centripetal
+/// spline to them (live/core/curves-fillet-sketch3-spline-1201: Sketch 3 71.7513 mm, not natural ends' 71.8076).
+fn with_runner_derivatives(shape: &Value) -> Value {
+    let pts: Vec<[f64; 2]> = shape["points"].as_array().into_iter().flatten().filter_map(|p| Some([p.get(0)?.as_f64()?, p.get(1)?.as_f64()?])).collect();
+    let n = pts.len();
+    if n < 2 || pts[0] == pts[n - 1] {
+        return shape.clone();
+    }
+    let mut t = vec![0.0];
+    for i in 1..n {
+        t.push(t[i - 1] + (pts[i][0] - pts[i - 1][0]).hypot(pts[i][1] - pts[i - 1][1]));
+    }
+    let total = t[n - 1];
+    if total <= 0.0 {
+        return shape.clone();
+    }
+    t.iter_mut().for_each(|x| *x /= total);
+    let h: Vec<f64> = t.windows(2).map(|w| w[1] - w[0]).collect();
+    let slopes = |k: usize| -> [f64; 2] {
+        let y: Vec<f64> = pts.iter().map(|p| p[k]).collect();
+        // Second derivatives at the inner points (natural ends: 0), by the tridiagonal sweep.
+        let mut m = vec![0.0; n];
+        let (mut b, mut c, mut r): (Vec<f64>, Vec<f64>, Vec<f64>) = (Vec::new(), Vec::new(), Vec::new());
+        for i in 1..n - 1 {
+            b.push(2.0 * (h[i - 1] + h[i]));
+            c.push(h[i]);
+            r.push(6.0 * ((y[i + 1] - y[i]) / h[i] - (y[i] - y[i - 1]) / h[i - 1]));
+        }
+        for i in 1..b.len() {
+            let w = h[i] / b[i - 1];
+            b[i] -= w * c[i - 1];
+            r[i] -= w * r[i - 1];
+        }
+        for i in (0..b.len()).rev() {
+            let next = if i + 1 < b.len() { m[i + 2] } else { 0.0 };
+            m[i + 1] = (r[i] - c[i] * next) / b[i];
+        }
+        let s0 = (y[1] - y[0]) / h[0] - h[0] * (2.0 * m[0] + m[1]) / 6.0;
+        let s1 = (y[n - 1] - y[n - 2]) / h[n - 2] + h[n - 2] * (m[n - 2] + 2.0 * m[n - 1]) / 6.0;
+        [s0, s1]
+    };
+    let (x, y) = (slopes(0), slopes(1));
+    let mut out = shape.clone();
+    out["start_derivative"] = json!([x[0], y[0]]);
+    out["end_derivative"] = json!([x[1], y[1]]);
+    out
 }
 
 /// Build start `start` (a `starts.json` value) into a new document at `path`.
@@ -459,6 +511,34 @@ mod tests {
         assert_eq!(names, ["V1"], "no version of its own: {h}");
         let rh = call(&mut ctx, "release_revision_history", json!({ "part_number": "PRT-001" })).unwrap();
         assert_eq!(rh["revisions"][0]["version"], "V1", "{rh}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// curves-fillet's Sketch 3 (live/core/curves-fillet-sketch3-spline-1201): its spline drawn with the end derivatives
+    /// live's runner posted, (64.4721, 54.5968) mm per unit parameter at both ends, has live's handles (its edge live's
+    /// 71.7513 mm; natural ends: 71.8076).
+    #[test]
+    fn a_starts_spline_takes_the_runners_end_derivatives() {
+        let start = json!({ "units": "mm", "features": [
+            { "type": "newSketch", "name": "Sketch 3", "plane": "Top", "shapes": [{ "spline": [[-10, -45], [10, -35], [30, -50], [50, -40]] }] }
+        ] });
+        let drawn = as_live_draws(&json!({ "tool": "spline", "points": start["features"][0]["shapes"][0]["spline"] }));
+        for key in ["start_derivative", "end_derivative"] {
+            let d = &drawn[key];
+            assert!((d[0].as_f64().unwrap() - 64.4721359549996).abs() < 1e-9 && (d[1].as_f64().unwrap() - 54.5967477524977).abs() < 1e-9, "{key}: {drawn}");
+        }
+        let dir = std::env::temp_dir().join(format!("noshape-uip-spline-{}", std::process::id()));
+        let path = dir.join("spline.noshape");
+        let mut ctx = Ctx::new();
+        build_start(&mut ctx, &path, &start).unwrap();
+        // Its handle tips: live's 2nd and 5th control points (/sketches sp0.startDerivative / endDerivative).
+        let got = call(&mut ctx, "sketch_get", json!({ "sketch": "Sketch 3" })).unwrap();
+        let ents = got["entities"].as_array().unwrap();
+        let spline = ents.iter().find(|e| e["type"] == "spline").unwrap_or_else(|| panic!("{got}"));
+        let at = |id: &Value| ents.iter().find(|e| &e["id"] == id).map(|e| [e["at"][0].as_f64().unwrap_or(f64::NAN), e["at"][1].as_f64().unwrap_or(f64::NAN)]);
+        let tips: Vec<[f64; 2]> = spline["handles"].as_array().into_iter().flatten().filter_map(at).collect();
+        let live = [[-2.9708530193956144, -39.047528301479694], [42.97085301939561, -45.952471698520306]];
+        assert!(tips.len() == 2 && tips.iter().zip(live).all(|(t, l)| (t[0] - l[0]).hypot(t[1] - l[1]) < 1e-6), "{tips:?}: {spline}");
         let _ = std::fs::remove_dir_all(dir);
     }
 
