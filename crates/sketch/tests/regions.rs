@@ -398,3 +398,51 @@ fn free_ends_close_regions_within_0_2_um() {
     };
     assert_eq!((tee(0.01e-6), tee(0.02e-6)), (2, 1), "a T-end joins the line at 0.01 µm, not 0.02");
 }
+
+#[test]
+fn crossings_0_2_um_apart_on_a_curve_leave_its_loops_closed() {
+    // Two lines cross a 10 mm circle 0.2 µm apart near its top: one vertex there, and every loop closes on it
+    // (a04711 Sketch 1: an arc crossed twice by a near-tangent face edge left a 0.24 µm gap, Extrude failed).
+    let mut sk = Sketch::new();
+    sk.add_circle(v(0.0, 0.0), 0.01);
+    sk.add_line(v(0.0, -0.02), v(0.0, 0.02));
+    let e = 0.2e-6 / 0.01;
+    let p = v(0.01 * (PI / 2.0 - e).cos(), 0.01 * (PI / 2.0 - e).sin());
+    let d = v(1.0, 1.0).normalize() * 0.02;
+    sk.add_line(p - d, p + d);
+    let r = sk.regions();
+    assert_eq!(r.len(), 3, "both lines run from the one top vertex");
+    for g in &r {
+        for lp in std::iter::once(&g.outer).chain(&g.holes) {
+            let n = lp.segments.len();
+            for i in 0..n {
+                let gap = (lp.segments[i].end() - lp.segments[(i + 1) % n].start()).length();
+                assert!(gap < 1e-9, "a {} m gap after segment {i} of {:?}", gap, lp.sources[i]);
+            }
+        }
+    }
+    assert_close(r.iter().map(|g| g.area()).sum::<f64>(), PI * 1e-4, 1e-12);
+}
+
+/// A circle inside another, crossing it twice 0.2 µm apart at the top, both cut by a line: the crescent's left part
+/// pinches at the top, so it and the disc's left part unite across their shared arc (a04711 Extrude 1: prisms meeting
+/// along tangent faces didn't fuse); the right parts, sharing an arc with no cusp, stay apart.
+#[test]
+fn regions_sharing_an_arc_at_a_cusp_unite() {
+    let mut sk = Sketch::new();
+    sk.add_circle(v(0.0, 0.0), 0.01);
+    let (r2, x) = (0.008, 1e-7);
+    let inner = sk.add_circle(v(0.0, 0.01 - r2 + x * x * (1.0 / r2 - 1.0 / 0.01) / 2.0), r2);
+    sk.add_line(v(0.003, -0.02), v(0.003, 0.02));
+    let r = sk.regions();
+    assert_eq!(r.len(), 5, "the crescent in three: pinch to line, line to line, line to pinch");
+    let at = |p| r.iter().find(|g| g.contains(p)).unwrap().clone();
+    let left = [at(v(-0.009, 0.0)), at(v(-0.001, 0.002))];
+    let united: Vec<_> = regions::union_touching(&left).into_iter().flatten().collect();
+    assert_eq!(united.len(), 1);
+    assert!(united[0].holes.is_empty());
+    assert_eq!(united[0].outer.sources.iter().filter(|s| s.entity == inner).count(), 1, "the shared arc gone, its top piece kept");
+    assert_close(united[0].area(), left[0].area() + left[1].area(), 1e-12);
+    let right = [at(v(0.009, 0.0)), at(v(0.004, 0.002))];
+    assert_eq!(regions::union_touching(&right).into_iter().flatten().count(), 2);
+}

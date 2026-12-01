@@ -405,6 +405,30 @@ impl Nurbs {
         Nurbs { degree, knots, ctrl, weights }
     }
 
+    /// The same curve on its domain with clamped ends (its first and last control points on it), from any knot vector
+    /// (an unrolled periodic B-spline's).
+    pub fn clamped(&self) -> Nurbs {
+        let p = self.degree;
+        let (a, b) = self.domain();
+        let mut c = self.clone();
+        let mult = |c: &Nurbs, u: f64| c.knots.iter().filter(|k| **k == u).count();
+        while mult(&c, a) < p {
+            c = c.insert_knot(a);
+        }
+        while mult(&c, b) < p {
+            c = c.insert_knot(b);
+        }
+        // With `a` p times from knot i0, C(a) is control point i0 - 1; with `b` p times up to knot i1, C(b) is i1 - p.
+        let (Some(i0), Some(i1)) = (c.knots.iter().position(|k| *k == a), c.knots.iter().rposition(|k| *k == b)) else { return c };
+        if i0 == 0 || i1 + 1 == c.knots.len() || i1 < p + i0 {
+            return c;
+        }
+        let knots = std::iter::once(a).chain(c.knots[i0..=i1].iter().copied()).chain(std::iter::once(b)).collect();
+        let ctrl = c.ctrl[i0 - 1..=i1 - p].to_vec();
+        let weights = c.weights.as_ref().map(|w| w[i0 - 1..=i1 - p].to_vec());
+        Nurbs { degree: p, knots, ctrl, weights }
+    }
+
     /// Inserts knot `u` once (Boehm's algorithm).
     pub fn insert_knot(&self, u: f64) -> Nurbs {
         let p = self.degree;

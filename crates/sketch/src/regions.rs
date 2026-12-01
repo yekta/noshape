@@ -443,6 +443,38 @@ fn segment_of(c: &Curve2, t0: f64, t1: f64, forward: bool) -> ProfileSegment {
     if forward { s } else { s.reversed() }
 }
 
+/// `seg` ending exactly on its vertices `a` and `b`. Curves crossing a few tenths of a µm apart share one vertex (the
+/// merge in `build_edges`); their pieces' own ends there differ by as much, more than the kernel joins a wire across
+/// (a04711 Sketch 1: an arc and a near-tangent face edge, Extrude failed). A line takes the vertices, a spline's end
+/// control points move, an arc goes through them and its middle.
+fn ends_on(seg: ProfileSegment, a: DVec2, b: DVec2) -> ProfileSegment {
+    // (Ends within 10 nm are left as they are: the kernel joins those, and an arc's pieces keep one centre.)
+    const OFF: f64 = 1e-8;
+    let (s, e) = (seg.start(), seg.end());
+    if (s - a).length() <= OFF && (e - b).length() <= OFF {
+        return seg;
+    }
+    match seg {
+        ProfileSegment::Line { .. } => ProfileSegment::Line { a, b },
+        ProfileSegment::Spline { mut control_points, knots, degree, weights } => {
+            let n = control_points.len();
+            control_points[0] += a - s;
+            control_points[n - 1] += b - e;
+            ProfileSegment::Spline { control_points, knots, degree, weights }
+        }
+        ProfileSegment::Arc { start_angle, end_angle, ccw, .. } => {
+            let mid = seg.point_at(0.5);
+            let Some((center, radius)) = crate::shapes::circle_through(a, mid, b) else { return seg };
+            let angle = |p: DVec2| (p.y - center.y).atan2(p.x - center.x);
+            let sweep = end_angle - start_angle;
+            let start = angle(a);
+            let end = start + sweep + ((angle(b) - start - sweep + PI).rem_euclid(TAU) - PI);
+            ProfileSegment::Arc { center, radius, start_angle: start, end_angle: end, ccw }
+        }
+        ProfileSegment::EllipseArc { .. } => seg,
+    }
+}
+
 struct Edge {
     curve: usize,
     t0: f64,
@@ -730,9 +762,17 @@ fn build_edges(curves: &[(EntityId, Curve2)], boxes: &[BBox], tol: f64, reach: &
     let mut edges: Vec<Edge> = Vec::new();
     // vertex pair -> midpoints of edges already present (duplicate removal)
     let mut by_pair: std::collections::HashMap<(usize, usize), Vec<DVec2>> = std::collections::HashMap::new();
+    // A piece shorter than the merge (two crossings 0.24 µm apart, a04711 Sketch 1's arc and a near-tangent face edge)
+    // is dropped; the curve's next piece then starts where it started, on the vertex, so loops stay closed.
+    let mut carry: Option<(usize, f64, f64)> = None;
     for (k, &(i, t0, t1)) in raw2.iter().enumerate() {
         let (v0, v1) = (cl[2 * k], cl[2 * k + 1]);
+        let t0 = match carry.take() {
+            Some((ci, end, start)) if ci == i && end == t0 => start,
+            _ => t0,
+        };
         if v0 == v1 {
+            carry = Some((i, t1, t0));
             continue;
         }
         let mid = curves[i].1.point(0.5 * (t0 + t1));
@@ -784,7 +824,10 @@ impl Arrangement {
                 let (a, b) = self.he_verts(h);
                 ProfileSegment::Line { a: self.verts[a], b: self.verts[b] }
             }
-            _ => segment_of(c, e.t0, e.t1, fwd),
+            _ => {
+                let (a, b) = self.he_verts(h);
+                ends_on(segment_of(c, e.t0, e.t1, fwd), self.verts[a], self.verts[b])
+            }
         };
         (seg, SegmentSource { entity: *id, forward: fwd })
     }
@@ -1171,10 +1214,9 @@ pub fn find_region_in(regions: &[Region], id: &RegionId) -> Option<Region> {
 
 /// Regions picked together that share a line or a whole loop (a line splitting an ellipse, a disc filling a ring's
 /// hole): each group of touching regions as one, the shared pieces dropped, so the group extrudes as one face (live).
-/// (Not across an arc of a loop yet: clamp-hms's Extrude 5 then splits a bore its Extrude 4 made.) Per input region:
-/// the union
-/// at its group's first region, `None` at the others. A group whose remaining pieces don't chain into one outer
-/// loop plainly stays as it was.
+/// (Not across an arc of a loop, unless at a cusp: clamp-hms's Extrude 5 then splits a bore its Extrude 4 made.)
+/// Per input region: the union at its group's first region, `None` at the others. A group whose remaining pieces
+/// don't chain into one outer loop plainly stays as it was.
 pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
     let close = |a: DVec2, b: DVec2| (a - b).length() < 1e-9;
     let loops = |r: &Region| -> Vec<ProfileLoop> { std::iter::once(r.outer.clone()).chain(r.holes.iter().cloned()).collect() };
@@ -1199,6 +1241,7 @@ pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
     // Pieces two loops run along opposite ways.
     let mut pairs = Vec::new();
     let mut paired = std::collections::HashSet::new();
+    let mut cusp = false;
     for list in by_entity.values() {
         for (k, &(ra, la, sa)) in list.iter().enumerate() {
             for &(rb, lb, sb) in &list[k + 1..] {
@@ -1212,11 +1255,15 @@ pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
                 }
                 paired.insert((ra, la, sa));
                 paired.insert((rb, lb, sb));
-                pairs.push(((ra, la, sa), (rb, lb, sb), matches!(ga, ProfileSegment::Line { .. })));
+                let line = matches!(ga, ProfileSegment::Line { .. });
+                cusp |= !line && (at_cusp(a, sa) || at_cusp(b, sb));
+                pairs.push(((ra, la, sa), (rb, lb, sb), line));
             }
         }
     }
-    // Lines go; curves only as a whole loop that both run along (a ring filling another's hole), not an arc of one.
+    // Lines go; curves only as a whole loop that both run along (a ring filling another's hole), not an arc of one,
+    // unless a shared piece ends where its loop turns straight back (curves crossing at a tangent, a04711's Sketch 1):
+    // prisms meeting there along tangent faces don't fuse.
     let shared = |ra: usize, la: usize, rb: usize, lb: usize| pairs.iter().filter(|(x, y, _)| (x.0, x.1, y.0, y.1) == (ra, la, rb, lb)).count();
     let whole = |ra: usize, la: usize, rb: usize, lb: usize| {
         let n = shared(ra, la, rb, lb) + shared(rb, lb, ra, la);
@@ -1224,7 +1271,7 @@ pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
     };
     let mut dropped = std::collections::HashSet::new();
     for &((ra, la, sa), (rb, lb, sb), line) in &pairs {
-        if !line && !whole(ra, la, rb, lb) {
+        if !line && !cusp && !whole(ra, la, rb, lb) {
             continue;
         }
         // (A slit, along and back in one region, goes too where its region is united.)
@@ -1267,6 +1314,17 @@ pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
         out[g] = Some(Region { id: regions[g].id.clone(), outer, holes, joined });
     }
     out
+}
+
+/// Whether segment `i` of the loop starts or ends where the loop turns straight back (within ~0.1°).
+fn at_cusp(lp: &ProfileLoop, i: usize) -> bool {
+    let n = lp.segments.len();
+    let dir = |g: &ProfileSegment, s: f64| {
+        let (_, d, dt) = g.ders_at(s);
+        (d * dt.signum()).normalize_or_zero()
+    };
+    let back = |a: &ProfileSegment, b: &ProfileSegment| dir(a, 1.0).dot(dir(b, 0.0)) < -(1.0 - 1e-6);
+    back(&lp.segments[(i + n - 1) % n], &lp.segments[i]) || back(&lp.segments[i], &lp.segments[(i + 1) % n])
 }
 
 /// Consecutive pieces of one entity in a loop (split where a united region's edge met it) as one segment again, as

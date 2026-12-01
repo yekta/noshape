@@ -447,3 +447,44 @@ fn a_spline_ending_on_its_own_start_warns_as_live() {
     ps.features[0].params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
     assert_eq!(message(&ps), Some((FeatureStatus::Warning, Some("Some of the geometry intersects itself or is degenerate.".to_string()))));
 }
+
+/// A face's closed curved edge is imprinted too (asm-isaac-ball a04711's Sketch 1 on an in-context face with a full
+/// ellipse hole: live splits the slot by its edges; ours had dropped the whole imprint for that one periodic edge). A
+/// 60 x 40 mm block with an elliptical hole (6 x 4 mm semi-axes about (15, 20)), a line across its top at x = 30: the
+/// hole's inside is a piece of its own.
+#[test]
+fn a_face_with_an_elliptical_hole_imprints_the_hole() {
+    let units = UnitPrefs::default();
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let mut ps = PartStudio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.corner_rectangle(DVec2::ZERO, mm(60.0, 40.0));
+    sk.add_ellipse(mm(15.0, 20.0), mm(6.0, 0.0), 0.004);
+    let mut sketch = ps.new_feature("sketch", &units).unwrap();
+    sketch.params.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+    sketch.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })));
+    let sketch_id = sketch.id;
+    ps.features.push(sketch);
+    let regions = regen(&ps, &units).display.sketches[0].regions.clone();
+    let plate = regions.iter().max_by(|a, b| a.area.total_cmp(&b.area)).expect("the plate's region").key.clone();
+    let mut ex = ps.new_feature("extrude", &units).unwrap();
+    ex.params.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch: sketch_id, key: plate }]));
+    ex.params.set("depth", ParamValue::Expr(ExprValue::new("10 mm")));
+    ps.features.push(ex);
+    let r = regen(&ps, &units);
+    let top = r.context.bodies[0].faces.iter().find(|n| format!("{n:?}").contains("CapEnd")).expect("top cap face").clone();
+    let mut s = noshape_sketch::Sketch::new();
+    s.add_line(mm(30.0, -10.0), mm(30.0, 50.0));
+    let mut f = ps.new_feature("sketch", &units).unwrap();
+    f.params.set("sketchPlane", ParamValue::Query(vec![Reference::Face((*top).clone())]));
+    f.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: s, ..Default::default() })));
+    let id = f.id;
+    ps.features.push(f);
+    let r = regen(&ps, &units);
+    let s = r.context.sketches.iter().find(|s| s.feature == id).unwrap();
+    let mut areas: Vec<f64> = s.regions.iter().map(|g| g.area() * 1e6).collect();
+    areas.sort_by(f64::total_cmp);
+    let hole = std::f64::consts::PI * 6.0 * 4.0;
+    let want = [hole, 1200.0 - hole, 1200.0];
+    assert!(areas.len() == 3 && areas.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-3), "{areas:?}, want {want:?}");
+}

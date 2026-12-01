@@ -429,12 +429,26 @@ fn face_edge_curve(edge: &noshape_kernel::Shape, frame: &crate::display::PlaneFr
         return Some(c);
     }
     let b = edge.edge_bspline().ok()?;
-    if b.periodic {
+    let ctrl: Vec<_> = b.poles.iter().map(|&p| frame.to_local(p)).collect();
+    let flat: Vec<f64> = b.knots.iter().zip(&b.mults).flat_map(|(&t, &m)| std::iter::repeat_n(t, m as usize)).collect();
+    if !b.periodic {
+        return Some(noshape_sketch::Curve2::Nurbs(noshape_sketch::Nurbs { degree: b.degree as usize, knots: flat, ctrl, weights: b.weights }));
+    }
+    // A closed edge's periodic curve (a hole's full ellipse or closed spline: asm-isaac-ball a04711's in-context face
+    // under Sketch 1) unrolled: its poles and the first `degree` again, its knots continued a period either side.
+    let (p, n) = (b.degree as usize, ctrl.len());
+    let (&first, &last) = (b.knots.first()?, b.knots.last()?);
+    let m0 = *b.mults.first()? as usize;
+    let period = last - first;
+    let one: Vec<f64> = flat[..flat.len().checked_sub(m0)?].to_vec();
+    if one.len() != n || m0 > p + 1 || period <= 0.0 {
         return None;
     }
-    let knots = b.knots.iter().zip(&b.mults).flat_map(|(&t, &m)| std::iter::repeat_n(t, m as usize)).collect();
-    let ctrl = b.poles.iter().map(|&p| frame.to_local(p)).collect();
-    Some(noshape_sketch::Curve2::Nurbs(noshape_sketch::Nurbs { degree: b.degree as usize, knots, ctrl, weights: b.weights }))
+    let lead = (p + 1 - m0) as isize;
+    let knots = (-lead..n as isize + 2 * p as isize + 1 - lead).map(|j| one[j.rem_euclid(n as isize) as usize] + period * j.div_euclid(n as isize) as f64).collect();
+    let ctrl = (0..n + p).map(|i| ctrl[i % n]).collect();
+    let weights = b.weights.map(|w| (0..n + p).map(|i| w[i % n]).collect());
+    Some(noshape_sketch::Curve2::Nurbs(noshape_sketch::Nurbs { degree: p, knots, ctrl, weights }.clamped()))
 }
 
 /// Splits `text` at top-level occurrences of `sep` (outside quotes and parentheses).
