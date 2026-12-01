@@ -4279,7 +4279,8 @@ impl AssemblyView {
     pub(super) fn pick_relation_mate(&mut self, id: MateId, cx: &mut Context<Self>) {
         let Some(r) = &mut self.relation else { return };
         // The Mate(s) query: a picked mate toggles; a screw takes one mate,
-        // the others two (a third pick replaces the second).
+        // the others two (a third pick replaces the second). Each is an Undo step (live asm42-gear-delete-mate s42).
+        r.note();
         if r.b == Some(id) {
             r.b = None;
         } else if r.a == Some(id) {

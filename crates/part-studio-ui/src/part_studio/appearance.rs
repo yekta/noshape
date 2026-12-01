@@ -855,7 +855,9 @@ impl PartStudioView {
         .border_0()
         .border_b_1()
         .border_color(gpui_kit::rgb(0xd7d7d7))
-        .text_size(px(14.));
+        .text_size(px(14.))
+        // Live's runner names it by its label (app44-appearance s17).
+        .map(|d| crate::ui_script::mark(d, || "dropdown:Tessellation quality".into()));
         let parts = match &e.target {
             EditTarget::Parts(b) => b.len(),
             _ => 0,

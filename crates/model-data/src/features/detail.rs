@@ -135,7 +135,7 @@ pub fn face_blend() -> FeatureType {
 
 pub fn modify_fillet() -> FeatureType {
     let p = vec![
-        ParamSpec::query("faces", "Fillet faces to modify", QueryFilter::ANY_FACE).hints(Hints::INITIAL_FOCUS),
+        ParamSpec::query("faces", "Fillet faces to modify", QueryFilter::CURVED_FACE).hints(Hints::INITIAL_FOCUS),
         ParamSpec::enum_("modifyFilletType", "Modification type", &[("CHANGE_RADIUS", "Change radius"), ("REMOVE_FILLET", "Remove fillet")]),
         ParamSpec::num("radius", "Fillet radius", BLEND_BOUNDS).visible(|v| v.is("modifyFilletType", "CHANGE_RADIUS")),
         ParamSpec::bool("reFillet", "Reapply fillet", true).visible(|v| v.is("modifyFilletType", "CHANGE_RADIUS")),

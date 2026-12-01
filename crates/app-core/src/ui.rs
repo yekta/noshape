@@ -575,6 +575,8 @@ pub struct PlacedTooltip {
     fade: Option<(std::time::Duration, f32)>,
     /// The expanded block upright, not italic (a version's description).
     upright: bool,
+    /// The replays' `state.tooltip` reads it (not a live input's native title, which live's recorder never sees).
+    recorded: bool,
 }
 
 /// A feature list row's tooltip: shown 80 ms after the pointer arrives, fully by ~200 ms (live feel/list-1118, three runs:
@@ -601,7 +603,8 @@ impl Render for PlacedTooltip {
         if (!crate::os_menu::is_open(cx) || self.expanded.is_some()) && !self.pressed.get() {
             match self.expanded.as_ref().filter(|(_, shown)| *shown) {
                 Some((extra, _)) => crate::ui_script::note_tooltip(&format!("{} {extra}", self.text)),
-                None => crate::ui_script::note_tooltip(&self.text),
+                None if self.recorded => crate::ui_script::note_tooltip(&self.text),
+                None => {}
             }
         }
         let pal = p();
@@ -697,6 +700,12 @@ pub fn with_dialog_field_tooltip(el: Stateful<Div>, text: impl Into<SharedString
     tip_with(el, text.into(), TipSide::Right, false, inset, false)
 }
 
+/// [`with_dialog_field_tooltip`] for an input's own hover text (an invalid value's range): live's is the input's
+/// native title, which its recorder never reads (live hl52-errors s10, ch53-errors s28).
+pub fn with_dialog_input_tooltip(el: Stateful<Div>, text: impl Into<SharedString>, inset: Pixels) -> Stateful<Div> {
+    tip_with_noted(el, text.into(), TipSide::Right, false, inset, false, false)
+}
+
 /// A feature dialog's red title's tooltip, fixed where live puts it whatever the pointer does (live
 /// err-tip-placement-1123: the title at 246, 79, 164 wide, its tip at 385, 80: 25 px in from the title's right, 1 px down;
 /// live's title box is 28 px high, ours 22 with the text on the same rows, so the tip is 2 px above ours).
@@ -708,7 +717,7 @@ pub fn with_dialog_title_tooltip(el: Stateful<Div>, text: impl Into<SharedString
         .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top(px(-2.)).left_0().right(px(28.)).h(px(26.)))
         .tooltip(move |_, cx| {
             let (text, anchor) = (text.clone(), anchor.get());
-            cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: None, user: false, fade: Some((TOOLTIP_FADE_IN, 0.)), upright: false }).into()
+            cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: None, user: false, fade: Some((TOOLTIP_FADE_IN, 0.)), upright: false, recorded: true }).into()
         })
 }
 
@@ -729,6 +738,10 @@ pub fn with_list_row_tooltip(row: Stateful<Div>, text: impl Into<SharedString>) 
 pub const LIST_ROW_INSET: Pixels = px(5.);
 
 fn tip_with(el: Stateful<Div>, text: SharedString, side: TipSide, user: bool, reach: Pixels, stays: bool) -> Stateful<Div> {
+    tip_with_noted(el, text, side, user, reach, stays, true)
+}
+
+fn tip_with_noted(el: Stateful<Div>, text: SharedString, side: TipSide, user: bool, reach: Pixels, stays: bool, recorded: bool) -> Stateful<Div> {
     // The parity suite clicks a button by its tooltip.
     let el = crate::ui_script::mark(el, || format!("button:{text}"));
     let anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
@@ -755,7 +768,7 @@ fn tip_with(el: Stateful<Div>, text: SharedString, side: TipSide, user: bool, re
         .when(stays, |d| d.tooltip_stays_on_click())
         .tooltip(move |_, cx| {
             let (text, anchor, pressed) = (text.clone(), anchor.get(), pressed.clone());
-            cx.new(|_| PlacedTooltip { text, side, anchor, width: Default::default(), pressed, expanded: None, user, fade: Some((TOOLTIP_FADE_IN, 0.)), upright: false }).into()
+            cx.new(|_| PlacedTooltip { text, side, anchor, width: Default::default(), pressed, expanded: None, user, fade: Some((TOOLTIP_FADE_IN, 0.)), upright: false, recorded }).into()
         })
 }
 
@@ -792,7 +805,7 @@ pub fn with_side_tooltip_expanded(row: Stateful<Div>, text: impl Into<SharedStri
                     });
                 })
                 .detach();
-                PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: Some((extra, false)), user: false, fade: Some((TOOLTIP_FADE_IN, 0.)), upright: false }
+                PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: Some((extra, false)), user: false, fade: Some((TOOLTIP_FADE_IN, 0.)), upright: false, recorded: true }
             })
             .into()
         })
@@ -827,7 +840,7 @@ pub fn with_described_side_tooltip(row: Stateful<Div>, text: impl Into<SharedStr
                     })
                     .detach();
                 }
-                PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded, user: false, fade: Some((VERSION_TIP_FADE, 0.)), upright: true }
+                PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded, user: false, fade: Some((VERSION_TIP_FADE, 0.)), upright: true, recorded: true }
             })
             .into()
         })
@@ -841,7 +854,7 @@ pub fn with_described_side_tooltip(row: Stateful<Div>, text: impl Into<SharedStr
 pub fn with_lazy_side_tooltip(row: Stateful<Div>, anchor: impl Fn() -> Bounds<Pixels> + 'static, text: impl Fn(&App) -> SharedString + 'static) -> Stateful<Div> {
     row.tooltip(move |_, cx| {
         let (text, anchor) = (text(cx), anchor());
-        cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: None, user: true, fade: Some(ROW_TIP_FADE), upright: false }).into()
+        cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: None, user: true, fade: Some(ROW_TIP_FADE), upright: false, recorded: true }).into()
     })
     .tooltip_show_delay(ROW_TIP_DELAY)
     // (A press doesn't hold it back: live workflow 10, a double-click opening Extrude 1's dialog leaves its name shown.)
@@ -851,7 +864,7 @@ pub fn with_lazy_side_tooltip(row: Stateful<Div>, anchor: impl Fn() -> Bounds<Pi
 /// A feature row's name-only tip ("Block [Extrude]"), beside the row where its tooltip goes: a quick double-click's,
 /// shown once the dialog opens (live row-tip-dblclick-1124: fully shown 0.3-1.2 s later). The caller holds it.
 pub fn row_name_tip(text: SharedString, anchor: Bounds<Pixels>, cx: &mut App) -> AnyView {
-    cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: None, user: true, fade: Some((std::time::Duration::from_millis(300), 0.)), upright: false }).into()
+    cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: None, user: true, fade: Some((std::time::Duration::from_millis(300), 0.)), upright: false, recorded: true }).into()
 }
 
 /// A square icon button with no fill at rest and `#eaeaea` on hover (§4.1):

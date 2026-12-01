@@ -37,6 +37,8 @@ impl FeatureDialog {
         if let Some((key, _)) = self.tab_stops.iter().find(|(k, h)| h.is_focused(window) && !(self.feature.type_id == "sketch" && k.starts_with("q:"))) {
             let label = match key.split_once(':') {
                 Some(("q" | "cb", path)) => self.spec_for_path(path).map(|s| crate::i18n::spec(s.label)),
+                // A tolerance (±) button reads its box's label, none beside an icon (live ch53-restore s8: "Distance").
+                Some(("tol", path)) => self.spec_for_path(path).filter(|s| param_icon(self.ty.id, s.id).is_none()).map(|s| crate::i18n::spec(s.label)),
                 _ => None,
             };
             return Some(json!({ "kind": "field", "label": label, "text": null, "selection": null, "all": false }));
@@ -349,7 +351,7 @@ impl FeatureDialog {
             }
         }
         // Errors show as the red title (its tooltip says why); the dialog has no message text of its own.
-        let red = self.applied_value_error().is_some() || self.title_status().as_ref().is_some_and(super::status_reads_red);
+        let red = self.title_red();
         let kind = if self.feature.type_id == "sketch" { "sketch" } else { "feature" };
         // ✓ (none in configure mode or a nested dialog).
         let ok = (!self.configure_mode && !self.nested).then(|| if self.ok_blocked() { "disabled" } else { "enabled" });

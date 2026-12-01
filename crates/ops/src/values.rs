@@ -226,7 +226,7 @@ pub fn visible_ids(specs: &[ParamSpec], values: &ParamValues) -> Vec<&'static st
 }
 
 fn filter_names(f: QueryFilter) -> Vec<&'static str> {
-    const NAMES: [(QueryFilter, &str); 18] = [
+    const NAMES: [(QueryFilter, &str); 19] = [
         (QueryFilter::FACE, "face"),
         (QueryFilter::PLANAR_FACE, "planar face"),
         (QueryFilter::EDGE, "edge"),
@@ -243,6 +243,7 @@ fn filter_names(f: QueryFilter) -> Vec<&'static str> {
         (QueryFilter::MATE_CONNECTOR, "mate connector"),
         (QueryFilter::FEATURE, "feature"),
         (QueryFilter::CYLINDRICAL_FACE, "cylindrical face"),
+        (QueryFilter::CURVED_FACE, "non-planar face"),
         (QueryFilter::SKETCH, "sketch"),
         (QueryFilter::POINT_BODY, "point body"),
     ];

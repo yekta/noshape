@@ -153,6 +153,11 @@ impl AssemblyView {
         for m in self.ui.np_driver.iter().flat_map(|d| d.mates.iter()) {
             related.extend(self.mate_instances(*m, cx));
         }
+        // So do an open relation's picked mates (live asm43-gear-ratio1 s42).
+        let relation_picks: Vec<MateId> = self.relation.as_ref().map(|r| [r.a, r.b].into_iter().flatten().collect()).unwrap_or_default();
+        for m in &relation_picks {
+            related.extend(self.mate_instances(*m, cx));
+        }
         let row = |name: &str, state: &str, selected: bool, editing: bool, related: bool, hidden: bool| json!({ "name": name, "state": state, "selected": selected, "editing": editing, "related": related, "hidden": hidden });
         // As the list draws them: the assembly's own row, the Origin, the
         // top-level instances (a pattern's or a folder's row where its first
@@ -210,7 +215,7 @@ impl AssemblyView {
             rows.push(row(&p.name, if ok { "ok" } else { "error" }, true, true, false, false));
         }
         // The mate whose dialog is open too (live asm-mate-menu-edit, asm-mate-edit-escape).
-        let mate_selected = |id: MateId| self.selected_mate == Some(id) || (self.selected_mate.is_some() && self.ui.more_mates.contains(&id)) || self.ui.np_driver.as_ref().is_some_and(|d| d.mates.contains(&id)) || editing == Some(id);
+        let mate_selected = |id: MateId| self.selected_mate == Some(id) || (self.selected_mate.is_some() && self.ui.more_mates.contains(&id)) || self.ui.np_driver.as_ref().is_some_and(|d| d.mates.contains(&id)) || relation_picks.contains(&id) || editing == Some(id);
         // A connector that failed to resolve is red (live mistake-asm-mate-connector-realign-edge: realigned to another
         // instance's edge).
         let connector_failed = |id: MateId| self.result.connectors.iter().any(|c| c.id == id && c.message.is_some());
@@ -243,7 +248,7 @@ impl AssemblyView {
             let ok = (!members.is_empty() || !self.ui.group_patterns.is_empty()) && !mated_pair(asm, members);
             items.push((MateId(u64::MAX - 1), row(&asm.next_feature_name("Group"), if ok { "ok" } else { "error" }, true, true, false, !self.show_mates)));
         }
-        let folder_related = self.selected_mate.is_some_and(|id| asm.mates.iter().any(|m| m.id == id)) || picked || self.ui.np_driver.is_some() || editing.is_some();
+        let folder_related = self.selected_mate.is_some_and(|id| asm.mates.iter().any(|m| m.id == id)) || picked || self.ui.np_driver.is_some() || !relation_picks.is_empty() || editing.is_some();
         let items_len = items.len();
         rows.push(row(&format!("Mate features ({items_len})"), "ok", false, false, folder_related, false));
         if !self.expanded.contains(&vec![MATE_FEATURES_COLLAPSED]) {
@@ -435,6 +440,10 @@ impl AssemblyView {
                 let name = |c: &noshape_model::assembly::MateConnectorRef| c.connector.and_then(|id| asm.connectors.iter().find(|m| m.id == id)).map(|m| m.name.clone());
                 items.extend([&d.a, &d.b].into_iter().flatten().map(|c| json!({ "kind": "FEATURE", "owner": name(c) })));
             }
+        }
+        // A relation dialog's picked mates are selected (live asm43-gear-ratio1 s42: FEATURE of "Revolute 1").
+        if let Some(r) = self.relation.as_ref() {
+            items.extend([r.a, r.b].into_iter().flatten().filter_map(|id| asm.mates.iter().find(|m| m.id == id)).map(|m| json!({ "kind": "FEATURE", "owner": m.name })));
         }
         let mut dialogs: Vec<Value> = self
             .mate

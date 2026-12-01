@@ -149,7 +149,7 @@ pub fn invalid_field_tip(el: gpui_kit::Stateful<gpui_kit::Div>, invalid: bool, t
         .child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.error))
         // An empty tip: no tooltip (live 1722). Beside the dialog, as a selection box's (live errors-1123 fillet 0: the
         // range tip right of the dialog, not under the pointer).
-        .map(|d| if tip.is_empty() { d } else { crate::ui::with_dialog_field_tooltip(d, tip, px(-1.)) })
+        .map(|d| if tip.is_empty() { d } else { crate::ui::with_dialog_input_tooltip(d, tip, px(-1.)) })
 }
 
 /// Live's hover text for a value that doesn't evaluate as `expected` (ui

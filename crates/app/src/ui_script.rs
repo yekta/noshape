@@ -337,6 +337,14 @@ fn menu_row_matches(name: &str, row: &str) -> bool {
 }
 
 fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_view::AssemblyView>>, drawing: &Option<Entity<crate::drawing_view::DrawingEditor>>, cx: &App) -> Result<Point<Pixels>, String> {
+    // Live's runner clicks a default plane in the graphics only under a feature dialog; otherwise its row in the list
+    // (live mi54-preselect s3: Shift on Right's row selects from the list's top).
+    if let (Some(p), Some(s)) = (t.get("plane").and_then(Value::as_str), studio)
+        && !s.read(cx).dialog_open()
+        && let Some(b) = noshape_app_core::ui_script::bounds_of(&format!("feature:{p}"))
+    {
+        return Ok(visible_center(b, noshape_app_core::ui_script::clip_of(&format!("feature:{p}"))));
+    }
     if let Some(mut name) = control_name(t) {
         // The shared Undo / Redo buttons are marked as buttons; live names them as the drawing toolbar's tools.
         if noshape_app_core::ui_script::bounds_of(&name).is_none()

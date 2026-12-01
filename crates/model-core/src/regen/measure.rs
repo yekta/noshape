@@ -35,11 +35,21 @@ pub struct MassProperties {
 }
 
 /// Resolve one reference to kernel shapes (sub-shapes or whole bodies).
+/// The bodies holding an entity: its parts, a composite part (which holds its members' shapes too) only when no part
+/// does (live rc56-cp-open-select: a face of an open composite's member measures once, 1200 mm²).
+fn owners(ctx: &Context, has: impl Fn(&super::context::Body) -> bool) -> Vec<&super::context::Body> {
+    let parts: Vec<&super::context::Body> = ctx.bodies.iter().map(|b| &**b).filter(|b| b.composite.is_none() && has(b)).collect();
+    if !parts.is_empty() {
+        return parts;
+    }
+    ctx.bodies.iter().map(|b| &**b).filter(|b| has(b)).collect()
+}
+
 pub fn resolve_shapes(ctx: &Context, r: &Reference) -> Vec<Shape> {
     let mut out = Vec::new();
     match r {
         Reference::Face(n) => {
-            for b in &ctx.bodies {
+            for b in owners(ctx, |b| !b.find_faces(n).is_empty()) {
                 for i in b.find_faces(n) {
                     if let Ok(s) = b.shape.sub_shape(ShapeType::Face, i) {
                         out.push(s);
@@ -48,7 +58,7 @@ pub fn resolve_shapes(ctx: &Context, r: &Reference) -> Vec<Shape> {
             }
         }
         Reference::Edge(n) => {
-            for b in &ctx.bodies {
+            for b in owners(ctx, |b| !b.find_edges(n).is_empty()) {
                 for i in b.find_edges(n) {
                     if let Ok(s) = b.shape.sub_shape(ShapeType::Edge, i) {
                         out.push(s);
@@ -57,7 +67,7 @@ pub fn resolve_shapes(ctx: &Context, r: &Reference) -> Vec<Shape> {
             }
         }
         Reference::Vertex(n) => {
-            for b in &ctx.bodies {
+            for b in owners(ctx, |b| !b.find_vertices(n).is_empty()) {
                 for i in b.find_vertices(n) {
                     if let Ok(s) = b.shape.sub_shape(ShapeType::Vertex, i) {
                         out.push(s);
@@ -1103,6 +1113,18 @@ mod tests {
         // One part alone: its own inertia (no shift).
         let one = mass_properties(&ctx, &[BodyId { feature: FeatureId(1), index: 0 }], &|_| None).unwrap();
         assert!((one.inertia.y_axis.y - 160.0).abs() < 1e-6);
+    }
+
+    /// Live rc56-cp-open-select: an entity of an open composite's member resolves in the member alone (a face measured
+    /// once, 1200 mm², not twice); held by the composite alone, in it.
+    #[test]
+    fn a_composite_parts_member_owns_its_entities() {
+        let a = k::make_box(&k::Plane::xy(), 2.0, 4.0, 6.0).unwrap();
+        let mut composite = body(1, a.clone());
+        Arc::get_mut(&mut composite).unwrap().composite = Some(crate::display::CompositeInfo { members: vec![BodyId { feature: FeatureId(1), index: 0 }], closed: false });
+        let ctx = Context { bodies: vec![body(0, a), composite].into(), ..Default::default() };
+        assert_eq!(owners(&ctx, |_| true).iter().map(|b| b.id.index).collect::<Vec<_>>(), vec![0], "the member, not the composite too");
+        assert_eq!(owners(&ctx, |b| b.composite.is_some()).iter().map(|b| b.id.index).collect::<Vec<_>>(), vec![1], "the composite when only it holds it");
     }
 
     /// Show calculation variance (G31) as live 1731: a 60 × 40 × 20 mm block (in metres) 48000 ± 1.321 mm³, 8800 ±

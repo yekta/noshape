@@ -91,3 +91,21 @@ with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
 assert run.live_jumps(f.name) == [False, False, True], run.live_jumps(f.name)
 assert run.live_pointer_from(f.name)[3:] == [] and run.live_pointer_from(f.name)[2] == [1, 2], run.live_pointer_from(f.name)
 Path(f.name).unlink()
+
+# The Import dialog's Units select live's recorder skipped (in its text, not its fields): ours' isn't compared.
+units = {"label": "Units", "kind": "select", "value": "Millimeter"}
+y_up = {"label": "Orient imported models with Y Axis Up", "kind": "checkbox", "value": False}
+skipped = {"steps": [{"state": {"dialog": {"title": "Import to Onshape", "fields": [y_up], "text": "Orient … Units Centimeter Foot"}}}]}
+ours = {"steps": [{"state": {"dialog": {"title": "Import to Noshape", "fields": [y_up, units]}}}]}
+assert run.import_units_as_read(skipped, ours)["steps"][0]["state"]["dialog"]["fields"] == [y_up]
+read = {"steps": [{"state": {"dialog": {"title": "Import to Onshape", "fields": [y_up, units], "text": "Orient … Units Centimeter Foot"}}}]}
+ours = {"steps": [{"state": {"dialog": {"title": "Import to Onshape", "fields": [y_up, units]}}}]}
+assert run.import_units_as_read(read, ours)["steps"][0]["state"]["dialog"]["fields"] == [y_up, units]
+
+# A native select's pick that left live's focus in the hex field: that step and its wait, not the next type.
+hexf = {"kind": "field", "text": "FF0000"}
+steps = [{"step": 15, "do": {"do": "shot"}, "state": {"focus": hexf}},
+         {"step": 16, "do": {"do": "click", "on": {"dropdown": "Tessellation quality", "pick": "Fine"}}, "state": {"focus": hexf}},
+         {"step": 17, "do": {"do": "wait"}, "state": {"focus": hexf}},
+         {"step": 18, "do": {"do": "type", "text": "1"}, "state": {"focus": hexf}}]
+assert run.select_kept_steps(steps) == {"step 16", "step 17"}, run.select_kept_steps(steps)

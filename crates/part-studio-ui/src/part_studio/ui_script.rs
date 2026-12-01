@@ -167,6 +167,8 @@ impl PartStudioView {
                     // Outside a sketch the origin is the Origin feature (live esc-ps-face-and-row s2: FEATURE, no owner,
                     // id "Origin"); a sketch's origin point stays a VERTEX of "Origin" (sketch-hover-over-c).
                     Reference::Origin if self.sketch.is_none() => json!({ "kind": "FEATURE", "owner": Value::Null }),
+                    // A Plane feature's plane is a face no part owns (live de49-replaceface-follows-plane s34, import24-*-split-plane).
+                    Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } => json!({ "kind": "FACE", "owner": Value::Null }),
                     _ => json!({ "kind": kind, "owner": if own { Value::Null } else { owner.into() } }),
                 }
             })
@@ -212,7 +214,7 @@ impl PartStudioView {
                         }
                         // A new feature's row while its dialog is open (red while it fails, as drawn).
                         super::ListItem::Placeholder => {
-                            let state = if self.edit_invalid(cx) { "error" } else { "ok" };
+                            let state = if self.edit_title_red(cx) { "error" } else { "ok" };
                             let ty = self.edit.as_ref().map(|e| e.dialog.read(cx).feature.type_id.clone()).unwrap_or_default();
                             let name = match features::get(&ty).filter(|_| noshape_model::custom::is_custom(&ty)) {
                                 Some(t) => format!("{} {}", crate::ui::feature_initials(t.name), self.placeholder_name(cx)),
@@ -774,8 +776,23 @@ impl PartStudioView {
         // A dialog picks from the model before the edited feature: its part owns the pick, also when the preview
         // consumed it or named a piece after it (a Split's pieces after the tool face: live split-part-front-face-ok).
         let body = |r: &Reference| {
+            // A composite part's entity reads as its member's (live rc56-cp-then-fillet s16: a closed composite's edge,
+            // owner "Part 1").
+            let member = |n: &noshape_model::reference::TopoName| {
+                let ctx = self.context.as_ref()?;
+                ctx.bodies.iter().find(|b| b.composite.is_none() && match r {
+                    Reference::Face(_) => !b.find_faces(n).is_empty(),
+                    Reference::Edge(_) => !b.find_edges(n).is_empty(),
+                    _ => !b.find_vertices(n).is_empty(),
+                }).map(|b| b.name.clone())
+            };
             let before = self.ui.preview_before.as_deref();
-            before.into_iter().chain(std::iter::once(&*self.display)).find_map(|d| noshape_ops::studio::body_of(d, r).and_then(|b| d.body(&b)).map(|b| b.name.clone())).unwrap_or_default()
+            let shown = before.into_iter().chain(std::iter::once(&*self.display)).find_map(|d| noshape_ops::studio::body_of(d, r).and_then(|b| d.body(&b)));
+            match (shown, r) {
+                (Some(b), Reference::Face(n) | Reference::Edge(n) | Reference::Vertex(n)) if b.composite.is_some() => member(n).unwrap_or_else(|| b.name.clone()),
+                (Some(b), _) => b.name.clone(),
+                (None, _) => String::new(),
+            }
         };
         // A pick that no longer resolves (a missing chip): live's selection names the feature that made it
         // (fillet-chip-edit-healthy-moment: FEATURE, "Extrude 1").

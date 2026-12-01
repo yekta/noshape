@@ -1609,7 +1609,11 @@ impl PartStudioView {
     /// The features the open dialog's active field picked something of that no longer resolves.
     pub(super) fn picked_features(&self, cx: &App) -> HashSet<FeatureId> {
         let Some(e) = self.edit.as_ref() else { return HashSet::new() };
-        e.dialog.read(cx).active_refs().iter().filter_map(|r| self.unresolved_pick_creator(r)).collect()
+        // A Plane feature's plane selects its row too (live de49-replaceface-follows-plane s34).
+        e.dialog.read(cx).active_refs().iter().filter_map(|r| match r {
+            Reference::FeaturePlane(f) => Some(*f),
+            _ => self.unresolved_pick_creator(r),
+        }).collect()
     }
 
     // ------------------------------------------------------------ picking
@@ -1766,7 +1770,7 @@ impl PartStudioView {
                             // A curve picks the region it bounds; part geometry picks its part.
                             || (*k == PickKind::SketchCurve && f.intersects(QueryFilter::SKETCH_REGION))
                             || (*k == PickKind::Face && f.intersects(QueryFilter::BODY))
-                            || (matches!(k, PickKind::Edge | PickKind::Vertex) && f.intersects(QueryFilter::SOLID_BODY))
+                            || (matches!(k, PickKind::Edge | PickKind::Vertex) && f.intersects(QueryFilter::SOLID_BODY | QueryFilter::WIRE_BODY))
                     })
                     .collect(),
             );
@@ -1873,7 +1877,8 @@ impl PartStudioView {
     }
 
     pub(super) fn part_for_field(&self, r: &Reference, filter: QueryFilter) -> Option<Reference> {
-        if !filter.intersects(QueryFilter::BODY) || !matches!(r, Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_)) {
+        // (A curve's edge gives its curve: Trim curve's Curves to adjust, live cv50-trim-curve-planes.)
+        if !filter.intersects(QueryFilter::BODY | QueryFilter::WIRE_BODY) || !matches!(r, Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_)) {
             return None;
         }
         // Only a body of a kind the field takes (Split's "Entity to split with": sheets, not a solid's edge).
@@ -4553,6 +4558,24 @@ impl PartStudioView {
         cx.notify();
     }
 
+    /// The default geometry rows from Origin through `last` join the selection (Shift on a default plane's row with no
+    /// feature row as anchor: live mi54-preselect s3, Part 1 selected, Shift on Right: Origin, Top, Front and Right too).
+    pub(super) fn select_defaults_through(&mut self, last: &Reference, cx: &mut Context<Self>) {
+        use noshape_model::reference::DatumPlane;
+        for r in [Reference::Origin, Reference::Plane(DatumPlane::Top), Reference::Plane(DatumPlane::Front), Reference::Plane(DatumPlane::Right)] {
+            let end = r == *last;
+            if !self.selection.contains(&r) {
+                self.selection.push(r);
+            }
+            if end {
+                break;
+            }
+        }
+        self.ui.part_anchor = None;
+        self.refresh_scene(false, cx);
+        cx.notify();
+    }
+
     /// Drop of dragged features onto a folder row (live qa4 r5 s8 (6)): they
     /// become its first children, moved to the folder's place in the list
     /// (an empty folder's: where it is listed). One undo step; the same
@@ -5314,8 +5337,8 @@ pub(super) fn made_by(r: &Reference, f: FeatureId) -> bool {
 pub(super) fn surface_fits(s: &noshape_kernel::Surface, filter: QueryFilter) -> bool {
     match s {
         noshape_kernel::Surface::Plane(_) => filter.intersects(QueryFilter::PLANAR_FACE),
-        noshape_kernel::Surface::Cylinder { .. } => filter.intersects(QueryFilter::CYLINDRICAL_FACE),
-        _ => false,
+        noshape_kernel::Surface::Cylinder { .. } => filter.intersects(QueryFilter(QueryFilter::CYLINDRICAL_FACE.0 | QueryFilter::CURVED_FACE.0)),
+        _ => filter.intersects(QueryFilter::CURVED_FACE),
     }
 }
 
@@ -5595,6 +5618,16 @@ mod box_take_tests {
         assert!(super::surface_fits(&plane, extrude));
         assert!(!super::surface_fits(&cylinder, extrude));
         assert!(super::surface_fits(&cylinder, QueryFilter::PLANAR_FACE | QueryFilter::CYLINDRICAL_FACE));
+    }
+
+    /// Live mf57-top-face: Modify fillet's "Fillet faces to modify" (std: no planes) takes no plain top face, a fillet's
+    /// cylinder yes.
+    #[test]
+    fn a_curved_face_field_takes_no_plane() {
+        use noshape_kernel::{Plane, Surface};
+        let cylinder = Surface::Cylinder { origin: glam::DVec3::ZERO, axis: glam::DVec3::Z, x_dir: glam::DVec3::X, radius: 0.01 };
+        assert!(!super::surface_fits(&Surface::Plane(Plane::xy()), QueryFilter::CURVED_FACE));
+        assert!(super::surface_fits(&cylinder, QueryFilter::CURVED_FACE));
     }
 
     /// PREVIEW-SELF-PICK: the open feature's own faces and the edges touching them aren't picked.

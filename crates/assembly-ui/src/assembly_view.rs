@@ -124,6 +124,7 @@ struct RelationSession {
 #[derive(Clone)]
 struct RelationSnap {
     kind: RelationType,
+    a: Option<MateId>,
     b: Option<MateId>,
     reverse: bool,
     ratio: String,
@@ -131,7 +132,7 @@ struct RelationSnap {
 
 impl RelationSession {
     fn snap(&self) -> RelationSnap {
-        RelationSnap { kind: self.kind, b: self.b, reverse: self.reverse, ratio: self.ratio_applied.clone() }
+        RelationSnap { kind: self.kind, a: self.a, b: self.b, reverse: self.reverse, ratio: self.ratio_applied.clone() }
     }
 
     /// ✓ is on once the dialog was changed, the title still red (live asm-relation-type-switch,
@@ -2748,7 +2749,7 @@ impl AssemblyView {
         let (from, to) = if redo { (&mut r.history.1, &mut r.history.0) } else { (&mut r.history.0, &mut r.history.1) };
         if let Some(s) = from.pop() {
             to.push(now);
-            (r.kind, r.b, r.reverse) = (s.kind, s.b, s.reverse);
+            (r.kind, r.a, r.b, r.reverse) = (s.kind, s.a, s.b, s.reverse);
             r.ratio_applied = s.ratio.clone();
             r.ratio.update(cx, |st, cx| st.set_value(s.ratio, window, cx));
         }
@@ -2933,7 +2934,17 @@ impl AssemblyView {
         let text = existing.as_ref().map(|r| r.ratio.text.clone()).unwrap_or_else(|| noshape_ops::assembly::relation_default_ratio(kind).into());
         let text_applied = text.clone();
         let ratio = cx.new(|cx| InputState::new(window, cx).default_value(text));
-        let ratio_sub = cx.subscribe(&ratio, |this: &mut Self, _, ev: &InputEvent, cx| {
+        let ratio_sub = cx.subscribe_in(&ratio, window, |this: &mut Self, st, ev: &InputEvent, window, cx| {
+            // Enter applies the value, its unit written in, and selects it all (live asm42-rack-typed s52).
+            if matches!(ev, InputEvent::PressEnter { .. }) {
+                this.relation_value_units(window, cx);
+                if let Some(r) = &mut this.relation {
+                    r.apply_ratio(cx);
+                }
+                st.update(cx, |s, cx| s.select_all(window, cx));
+                cx.notify();
+                return;
+            }
             if let (Some(r), InputEvent::Focus | InputEvent::Blur) = (&mut this.relation, ev) {
                 r.ratio_focused = matches!(ev, InputEvent::Focus);
                 if matches!(ev, InputEvent::Blur) {
@@ -6848,6 +6859,7 @@ impl AssemblyView {
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     if let Some(r) = &mut this.relation {
+                                        r.note();
                                         if slot == 0 {
                                             r.a = None;
                                         } else {

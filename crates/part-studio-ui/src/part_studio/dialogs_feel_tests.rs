@@ -1441,6 +1441,25 @@ fn a_variable_fillets_vertices_read_as_their_radii(cx: &mut TestAppContext) {
     assert_eq!(got, want.to_vec());
 }
 
+/// Live fb55-fill-tangent s16: an edge's Continuity set to Tangency brings up its empty Adjacent faces, active and with
+/// the keyboard.
+#[gpui::test]
+fn fills_tangency_activates_the_edges_adjacent_faces(cx: &mut TestAppContext) {
+    use noshape_model::params::{ParamValue, ParamValues};
+    let (window, view) = block(cx, "dlg-fill-tangency");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fill", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Fill dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| {
+        let mut it = ParamValues::default();
+        it.set("continuity", ParamValue::Enum("G0".into()));
+        d.set_value("edges", ParamValue::Array(vec![it]), cx);
+        d.keyboard_left = true;
+        d.set_value("edges.0.continuity", ParamValue::Enum("G1".into()), cx);
+    }));
+    let got = cx.update(|cx| { let d = dialog.read(cx); (d.active_query.clone(), d.keyboard_left) });
+    assert_eq!(got, (Some("edges.0.adjacentFaces".to_string()), false), "(active field, keyboard left the dialog)");
+}
+
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge
 /// filleted, Variable fillet on, a click on the edge's end corner adds that vertex of the model before the fillet to
 /// Vertices.
@@ -2097,6 +2116,27 @@ fn a_mirror_across_a_side_face_adds_into_its_seed(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
     assert_eq!(cx.update(|cx| view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count()), 1, "one part after ✓");
+}
+
+/// Live mi54-preselect s5: Part 1 and the defaults from Origin to Right selected, Mirror's Entities to mirror takes
+/// Part 1 alone (no Origin) and its Mirror plane stays empty.
+#[gpui::test]
+fn a_part_mirror_leaves_a_preselected_origin_out(cx: &mut TestAppContext) {
+    use noshape_model::reference::DatumPlane;
+    let (window, view) = block(cx, "dlg-mirror-origin");
+    let part = cx.update(|cx| {
+        let b = view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        Reference::Body(b.id.clone())
+    });
+    let picked = vec![part.clone(), Reference::Origin, Reference::Plane(DatumPlane::Top), Reference::Plane(DatumPlane::Front), Reference::Plane(DatumPlane::Right)];
+    view.update(cx, |v, _| v.selection = picked);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("mirror", w, cx))).unwrap();
+    draw(cx, window);
+    let got = cx.update(|cx| {
+        let p = &view.read(cx).edit.as_ref().expect("the Mirror dialog").dialog.read(cx).feature.params;
+        (p.query("entities").to_vec(), p.query("mirrorPlane").len())
+    });
+    assert_eq!(got, (vec![part], 0), "(Entities to mirror, Mirror plane picks)");
 }
 
 /// Live qa/first-week-1125 FIRST-WEEK-PLANE: a new Plane opens Offset, 25 mm, Entities empty and ✓ disabled; the top
@@ -2917,6 +2957,25 @@ fn a_hole_type_picked_leaves_no_focus(cx: &mut TestAppContext) {
     let kind = cx.update(|cx| dialog.read(cx).feature.params.lookup("ansiHoleTableEx").first().cloned());
     let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_ne!(kind.as_deref(), Some("Drilled"), "a Hole type other than Drilled picked");
+    assert_eq!(st["focus"]["kind"], "none", "{}", st["focus"]);
+}
+
+/// Live et52-iso-m10 s6: External thread's Standard picked (ISO) leaves nothing with the keyboard either.
+#[gpui::test]
+fn an_external_threads_standard_picked_leaves_no_focus(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-thread-standard-focus");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("externalThread", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the External thread dialog").dialog.clone());
+    let before = cx.update(|cx| dialog.read(cx).feature.params.lookup("branchOfStandard").first().cloned());
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("os-select:sel-branchOfStandard#0").expect("the Standard dropdown").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    keys(cx, window, &["down", "enter"]);
+    draw(cx, window);
+    let after = cx.update(|cx| dialog.read(cx).feature.params.lookup("branchOfStandard").first().cloned());
+    let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_ne!(after, before, "another Standard picked");
     assert_eq!(st["focus"]["kind"], "none", "{}", st["focus"]);
 }
 

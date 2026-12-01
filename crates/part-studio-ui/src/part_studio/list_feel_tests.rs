@@ -321,6 +321,11 @@ fn rows() -> Vec<Row> {
             l.click(cx, "feature:Extrude 1", SHIFT);
             expect(l.selected(cx), names(&["Origin", "Top", "Front", "Right", "Sketch 1", "Extrude 1"]), "selected")
         } },
+        Row { id: "Shift / a part, then a default plane's row", live: "the part, then Origin, Top, Front and Right (mi54-preselect s3)", gap: false, check: |l, cx| {
+            l.click(cx, "part:Part 2", NONE);
+            l.click(cx, "feature:Right", SHIFT);
+            expect(l.selected(cx), names(&["Origin", "Top", "Front", "Right", "Part 2"]), "selected")
+        } },
         Row { id: "Shift / a part with a feature as anchor", live: "does nothing", gap: false, check: |l, cx| {
             l.click(cx, "feature:Extrude 1", NONE);
             l.click(cx, "part:Part 2", SHIFT);

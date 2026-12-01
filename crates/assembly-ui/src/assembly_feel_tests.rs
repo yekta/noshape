@@ -743,6 +743,46 @@ fn a_relation_dialogs_mates_light_their_parts(cx: &mut TestAppContext) {
     assert!(lit(cx).is_empty(), "the field emptied: nothing lit");
 }
 
+/// Live asm42-gear-delete-mate s42: a relation dialog's mate pick is an Undo step; Undo takes it back.
+#[gpui::test]
+fn a_relation_dialogs_mate_pick_is_an_undo_step(cx: &mut TestAppContext) {
+    let (window, view) = mated_blocks(cx, "relation-pick-undo");
+    let id = cx.update(|cx| view.read(cx).result.mates[0].id);
+    let undo = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["undo"]["undo"].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selected_mate = None;
+        v.open_relation(noshape_model::assembly::RelationType::Gear, None, w, cx);
+    }))
+    .unwrap();
+    assert_eq!(undo(cx), false, "a new dialog: nothing to undo");
+    cx.update(|cx| view.update(cx, |v, cx| v.pick_relation_mate(id, cx)));
+    assert_eq!(undo(cx), true, "the pick");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| assert!(v.relation_undo(false, w, cx)))).unwrap();
+    assert_eq!(cx.update(|cx| view.read(cx).relation.as_ref().map(|r| r.a)), Some(None), "undone: the field empty again");
+}
+
+/// Live asm42-rack-typed s52: Enter in a Screw's Distance per revolution applies "20", writes it "20 mm" and selects it
+/// all; the dialog stays open.
+#[gpui::test]
+fn enter_in_a_relations_distance_writes_its_unit_and_selects_it(cx: &mut TestAppContext) {
+    let (window, view) = mated_blocks(cx, "relation-enter");
+    let id = cx.update(|cx| view.read(cx).result.mates[0].id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selected_mate = None;
+        v.open_relation(noshape_model::assembly::RelationType::Screw, None, w, cx);
+        v.pick_relation_mate(id, cx);
+    }))
+    .unwrap();
+    let ratio = cx.update(|cx| view.read(cx).relation.as_ref().expect("the Screw dialog").ratio.clone());
+    cx.update_window(window, |_, w, cx| ratio.update(cx, |s, cx| s.set_value("20", w, cx))).unwrap();
+    cx.update(|cx| ratio.update(cx, |_, cx| cx.emit(gpui_kit::component::input::InputEvent::PressEnter { secondary: false, shift: false })));
+    let got = cx.update(|cx| {
+        let s = ratio.read(cx);
+        (s.value().to_string(), s.selected_range(), view.read(cx).relation.as_ref().map(|r| r.ratio_applied.clone()))
+    });
+    assert_eq!(got, ("20 mm".to_string(), 0..5, Some("20 mm".to_string())), "(text, selection, applied)");
+}
+
 /// Live asm42-screw-typed s17: a Screw relation's dialog is complete with its one mate (title no longer red).
 #[gpui::test]
 fn a_screw_relations_dialog_is_complete_with_one_mate(cx: &mut TestAppContext) {

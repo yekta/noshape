@@ -686,8 +686,16 @@ impl FeatureDialog {
         let shown = self.visible_selection_fields();
         let active = self.active_query.clone();
         let left = self.keyboard_left;
+        let item_shown = self.item_selection_fields(path);
         self.set_value_auto(path, v, cx);
         self.focus_new_empty_field(&shown);
+        // Likewise in an array item: Fill's Continuity set to Tangency brings up its empty Adjacent faces, active and
+        // focused (live fb55-fill-tangent s16).
+        if self.active_query == active
+            && let Some(next) = self.item_selection_fields(path).into_iter().find(|p| !item_shown.contains(p) && self.selection_empty(p))
+        {
+            self.active_query = Some(next);
+        }
         self.auto_activated = self.active_query.clone().filter(|q| active.as_ref() != Some(q) && !shown.contains(&q.as_str())).map(|q| (q, active.clone(), path.to_string(), left));
         // A selection field the edit brought up and activated takes the keyboard from whatever control was clicked (live's
         // runtime since 11-21, retaken 11-27: Second direction › Direction, Variable fillet › Vertices, Feature pattern ›
@@ -719,6 +727,14 @@ impl FeatureDialog {
             .filter(|s| matches!(s.kind, ParamKind::Query { .. }) || s.hints.has(Hints::DRIVEN_QUERY) || s.hints.has(Hints::ALLOW_ARRAY_FOCUS))
             .map(|s| s.id)
             .collect()
+    }
+
+    /// The visible selection fields of the array item holding `path` ("edges.0.continuity"), as paths; none outside one.
+    fn item_selection_fields(&self, path: &str) -> Vec<String> {
+        let [arr, index, _] = path.split('.').collect::<Vec<_>>()[..] else { return Vec::new() };
+        let Some(ParamKind::Array { item, .. }) = self.ty.params.iter().find(|s| s.id == arr).map(|s| &s.kind) else { return Vec::new() };
+        let Some(vals) = index.parse::<usize>().ok().and_then(|i| self.feature.params.array(arr).get(i)) else { return Vec::new() };
+        item_slice(item).iter().filter(|s| s.is_visible(vals) && !s.hints.has(Hints::ALWAYS_HIDDEN) && matches!(s.kind, ParamKind::Query { .. })).map(|s| format!("{arr}.{index}.{}", s.id)).collect()
     }
 
     fn selection_empty(&self, path: &str) -> bool {
@@ -979,6 +995,8 @@ impl FeatureDialog {
             }
             if now > before && spec.max_picks.is_some_and(|n| now >= n) && self.advance_disarmed.as_deref() != Some(path.as_str()) {
                 self.advance_query_focus(&path);
+                // The next field takes the keyboard too (live fb55-bnd-lines s6: V profiles focused after the click).
+                self.keyboard_left = false;
             }
             self.changed(cx);
             cx.notify();
@@ -2417,6 +2435,12 @@ impl FeatureDialog {
         })
     }
 
+    /// The title is red: an error, a warning drawn as one or a value not applied (its new row is red too: live
+    /// mistake-hole-tapped-blind-5-inconsistent s8).
+    pub fn title_red(&self) -> bool {
+        self.applied_value_error().is_some() || self.title_status().as_ref().is_some_and(status_reads_red)
+    }
+
     /// The status the title (and the feature's row while the dialog is open) shows: the regeneration's, or "A
     /// parameter value is not valid." for an applied value of the wrong type or out of range.
     pub fn title_status(&self) -> Option<(FeatureStatus, String)> {
@@ -2472,6 +2496,11 @@ impl FeatureDialog {
     /// error), and while an applied value doesn't evaluate or is out of its range (live errors-1123 shell-zero-n-dlg).
     pub(crate) fn ok_blocked(&self) -> bool {
         self.applied_value_error().is_some() || self.range_error().is_some() || !self.dirty || self.number_field_failed()
+    }
+
+    /// Whether ✓ (or Enter) keeps the dialog open on the regeneration's status.
+    pub(crate) fn accept_refused(&self) -> bool {
+        self.status.as_ref().is_some_and(|(_, m)| ACCEPT_REFUSED.contains(&m.as_str()))
     }
 
     /// A number field the regeneration's error names (live hem-type-tear-drop: Total length too short, ✓ off; every
@@ -4125,8 +4154,9 @@ impl FeatureDialog {
                             let mut np = base_path.clone();
                             np.truncate(lvl);
                             np.push(id.to_string());
-                            // A Hole type picked redraws the table: nothing has the keyboard (live hole-tapped-through-ok).
-                            if lvl == 0 && this.feature.type_id == "hole" {
+                            // A table's first level picked redraws it: nothing has the keyboard (live hole-tapped-through-ok,
+                            // et52-iso-m10 s6: External thread's Standard).
+                            if lvl == 0 {
                                 this.keyboard_left = true;
                                 this.blur_pending = true;
                             }
@@ -4928,6 +4958,9 @@ impl Render for FeatureDialog {
             .children(ref_panel)
     }
 }
+
+/// Statuses whose ✓ leaves the dialog open, ✓ still enabled (live mistake-hole-tapped-blind-5-inconsistent s9-10).
+const ACCEPT_REFUSED: [&str; 1] = ["Depth, tapped depth, tap clearance, and pitch are inconsistent."];
 
 /// A regeneration status that turns the title red: an error, or a warning with a message of its own (one that only
 /// lost selections keeps it black: live feel/feedback.json "warnings").

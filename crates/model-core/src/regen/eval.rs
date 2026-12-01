@@ -363,7 +363,7 @@ pub fn drop_missing_regions(params: &ParamValues, ctx: &Context, own: &dyn Fn(Fe
 /// cv-path-face: a face as Curve pattern's path). Parts fields are left alone (a face picked there is its part).
 pub fn drop_filtered_picks(params: &ParamValues, specs: &[crate::params::ParamSpec], ctx: &Context) -> (Option<ParamValues>, Vec<Reference>) {
     use crate::params::{ParamKind, QueryFilter as Q};
-    const FACES: Q = Q(Q::ANY_FACE.0 | Q::PLANE.0 | Q::MATE_CONNECTOR.0);
+    const FACES: Q = Q(Q::ANY_FACE.0 | Q::CURVED_FACE.0 | Q::PLANE.0 | Q::MATE_CONNECTOR.0);
     const EDGES: Q = Q(Q::EDGE.0 | Q::SOLID_EDGE.0 | Q::LINEAR_EDGE.0 | Q::CIRCULAR_EDGE.0 | Q::SKETCH_EDGE.0 | Q::AXIS.0 | Q::POINT_LIKE.0);
     let planar = |r: &Reference| {
         let found = ctx.bodies.find_untracked(LookupKind::Face, match r {

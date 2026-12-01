@@ -625,11 +625,16 @@ fn editing_value(i: &mut Interp, cx: &Arc<FsContext>, d: &ParamDecl, v: &Value, 
         ParamKindFs::Query { .. } => ParamValue::Query(host::query::evaluate_refs(i, cx, v).ok()?),
         ParamKindFs::FeatureList { .. } => ParamValue::Query(host::feature_list_refs(v)),
         ParamKindFs::Bool { .. } => ParamValue::Bool(v.as_bool()?),
+        // A count or real reads as JavaScript writes it, every digit (live hole-tapped-blind-ok s11: Tap clearance
+        // "1.8897637795275588").
+        ParamKindFs::Num { kind: NumKind::Integer | NumKind::Real, .. } => {
+            let n = v.as_number()? + 0.0;
+            ParamValue::Expr(noshape_units::ExprValue { text: format!("{n}"), cached: Some(noshape_units::Quantity::new(n, noshape_units::Dim::UNITLESS)) })
+        }
         ParamKindFs::Num { kind, .. } => {
             let q = match kind {
-                NumKind::Length => noshape_units::Quantity::new(host::length_of(v)?, noshape_units::Dim::LENGTH),
                 NumKind::Angle => noshape_units::Quantity::new(host::angle_of(v)?, noshape_units::Dim::ANGLE),
-                NumKind::Integer | NumKind::Real => noshape_units::Quantity::new(v.as_number()?, noshape_units::Dim::UNITLESS),
+                _ => noshape_units::Quantity::new(host::length_of(v)?, noshape_units::Dim::LENGTH),
             };
             ParamValue::Expr(noshape_units::ExprValue::from_quantity(q, units))
         }

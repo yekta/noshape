@@ -770,6 +770,11 @@ impl PartStudioView {
         self.ui.regen_paused.is_some()
     }
 
+    /// A feature dialog or sketch is open.
+    pub fn dialog_open(&self) -> bool {
+        self.edit.is_some() || self.sketch.is_some()
+    }
+
     #[track_caller]
     pub fn schedule_regen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let caller = std::panic::Location::caller();
@@ -1352,7 +1357,8 @@ impl PartStudioView {
             // graphics while the dialog is open; the dialog shows nothing.
             // A warning (live L27, Fill) is a yellow bubble there, with the
             // title red; one that only lost selections shows none (live feel/feedback.json "warnings").
-            let bubble = st.as_ref().filter(|(k, m)| matches!(k, FeatureStatus::Info | FeatureStatus::Warning) && !only_missing_selections(*k, m)).cloned();
+            // A few errors are a bubble too (live cv50-intersection-miss, cv50-isocline-angle-0-90).
+            let bubble = st.as_ref().filter(|(k, m)| (matches!(k, FeatureStatus::Info | FeatureStatus::Warning) && !only_missing_selections(*k, m)) || (*k == FeatureStatus::Error && ERROR_BUBBLES.contains(&m.as_str()))).cloned();
             let info = bubble.as_ref().map(|(_, m)| m.clone());
             let st = st.filter(|(k, _)| *k != FeatureStatus::Info);
             if no_plane {
@@ -3495,7 +3501,7 @@ impl PartStudioView {
             return;
         }
         // Live (EMPTY-COMMIT): nor does one that isn't dirty yet (a new Extrude with nothing picked).
-        if self.sketch.is_none() && self.edit.as_ref().is_some_and(|e| !e.dialog.read(cx).can_submit()) {
+        if self.sketch.is_none() && self.edit.as_ref().is_some_and(|e| { let d = e.dialog.read(cx); !d.can_submit() || d.accept_refused() }) {
             return;
         }
         // A Remove or Intersect whose tool misses every part commits, its note gone (live feat19-followup-1129: the block,
@@ -4694,6 +4700,11 @@ impl PartStudioView {
                         // So does an open analysis tool (Draft analysis's Mold
                         // split direction, qa5 ADV1).
                         if this.edit.is_none() && this.ui.analysis_tool.is_some() && this.analysis_pick(&r3, cx) {
+                            return;
+                        }
+                        // Shift with no feature row as anchor takes the list from its top (live mi54-preselect s3).
+                        if ev.modifiers().shift && this.edit.is_none() && this.sketch.is_none() && this.ui.anchor.is_none() {
+                            this.select_defaults_through(&r3, cx);
                             return;
                         }
                         let t = this.list_target(&r3);
@@ -6438,6 +6449,11 @@ impl PartStudioView {
         })
     }
 
+    /// The open dialog's title is red, and so is its new feature's row.
+    fn edit_title_red(&self, cx: &App) -> bool {
+        self.edit.as_ref().is_some_and(|e| e.dialog.read(cx).title_red())
+    }
+
     /// The new feature's row name while its dialog is open (live: a new Hole's row reads "Ø 6.35 mm ↧ 12 mm").
     fn placeholder_name(&self, cx: &App) -> String {
         self.edit
@@ -6468,7 +6484,7 @@ impl PartStudioView {
             .mr(px(5.))
             .bg(pal.accent_soft)
             .font_weight(FontWeight::SEMIBOLD)
-            .when(self.edit_invalid(cx), |d| d.text_color(pal.text_invalid))
+            .when(self.edit_title_red(cx), |d| d.text_color(pal.text_invalid))
             // A custom feature's new row shows its initials box, red while it fails (live wf23 12 s3, 13 s10/11).
             .child(match self.edit.as_ref().filter(|e| noshape_model::custom::is_custom(&e.dialog.read(cx).feature.type_id)).map(|_| type_name) {
                 Some(t) => crate::ui::initials_row_icon(t, self.edit_invalid(cx), true).debug_selector(|| "feature-new-initials".into()).into_any_element(),
@@ -7672,6 +7688,13 @@ type CachedView = Entity<crate::cached_slice::Slice<PartStudioView>>;
 /// The Sketch dialog's bubble while it has no plane (live sketch/00-sketch-dialog-empty.png).
 const NO_SKETCH_PLANE_BUBBLE: &str = "Select a sketch plane";
 
+/// The feature errors live also shows in the message bar while the dialog is open.
+const ERROR_BUBBLES: [&str; 3] = [
+    "No intersections found with current selections.",
+    "The given faces do not have isoclines for the given direction and angle.",
+    "Depth, tapped depth, tap clearance, and pitch are inconsistent.",
+];
+
 /// The separator between the feature and parts lists being dragged.
 #[derive(Clone)]
 struct SeparatorDrag;
@@ -7794,7 +7817,7 @@ pub fn kind_matches(kind: PickKind, r: &Reference, f: QueryFilter) -> bool {
     let f = if axis_field && matches!(kind, PickKind::Vertex | PickKind::SketchPoint | PickKind::Origin) { QueryFilter(f.0 & !QueryFilter::MATE_CONNECTOR.0) } else { f };
     let want = |q: QueryFilter| f.intersects(q);
     match kind {
-        PickKind::Face => want(QueryFilter::ANY_FACE) || want(QueryFilter::PLANE_LIKE),
+        PickKind::Face => want(QueryFilter::ANY_FACE) || want(QueryFilter::CURVED_FACE) || want(QueryFilter::PLANE_LIKE),
         // Edge bits only: AXIS also holds cylindrical faces (their axis), so
         // a face field would take edges (qa5 I2: a hole wall in Move face).
         PickKind::Edge => want(MODEL_EDGES),
@@ -7853,6 +7876,10 @@ fn preselect(ty: &FeatureType, feature: &mut Feature, selection: &[Reference], b
             let fits: Vec<Reference> = selection
                 .iter()
                 .filter(|r| {
+                    // A preselected Origin is no part's mate connector (live mi54-preselect: Part mirror keeps Part 1 only).
+                    if **r == Reference::Origin && filter.intersects(QueryFilter::BODY) {
+                        return false;
+                    }
                     let kind = built.and_then(|b| b.picks.ids_for(r).first().and_then(|id| b.picks.get(*id)).map(|t| t.kind));
                     match kind {
                         // Live (behaviours "psui (2026-10-27, P1) BOX-FILLET-FACES"): a field keeps the preselected

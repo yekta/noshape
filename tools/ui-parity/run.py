@@ -415,6 +415,37 @@ def transforms_as_read(live, ours):
     return ours
 
 
+def select_kept_steps(steps):
+    """Live's steps from a native select's pick through the waits and shots after it, where its focus stayed put: live's
+    runner sets the option without a click, which focuses the select (ours reads "none"; app44-appearance s17)."""
+    kept_at, before, kept = set(), None, False
+    for st in steps:
+        do = st.get("do") or {}
+        on = do.get("on") if isinstance(do.get("on"), dict) else {}
+        focus = (st.get("state") or {}).get("focus")
+        if do.get("do") == "click" and on.get("dropdown") and "pick" in on:
+            kept = focus == before and isinstance(focus, dict) and focus.get("kind") == "field"
+        elif do.get("do") not in ("wait", "shot"):
+            kept = False
+        if kept:
+            kept_at.add(f"step {st.get('step')}")
+        before = focus
+    return kept_at
+
+
+def import_units_as_read(live, ours):
+    """Ours without the Import dialog's Units select where live's recorder skipped it (on the page, its text says
+    "Units", but not among its fields: import24-stl-* 11-29; imp44-stl-inch 11-30 reads it, behaviours G35b)."""
+    for lst, ost in zip(live.get("steps") or [], ours.get("steps") or []):
+        ld = (lst.get("state") or {}).get("dialog") if isinstance(lst, dict) else None
+        od = (ost.get("state") or {}).get("dialog") if isinstance(ost, dict) else None
+        if not (isinstance(ld, dict) and isinstance(od, dict) and ld.get("title") == "Import to Onshape" and od.get("title") in ("Import to Onshape", "Import to Noshape")):
+            continue
+        if "Units" in str(ld.get("text", "")) and not any(isinstance(f, dict) and f.get("label") == "Units" for f in ld.get("fields") or []):
+            od["fields"] = [f for f in od.get("fields") or [] if not (isinstance(f, dict) and f.get("label") == "Units")]
+    return ours
+
+
 def same_position(path, k, a, b):
     """A drawing view's or annotation's sheet position (live2 11-12, sheet mm): equal within 2 mm, compared where both
     sides have one."""
@@ -1850,6 +1881,26 @@ def compare(live, ours, whole_document=True):
         nx = steps[i + 1]
         if (nx.get("do") or {}).get("do") == "wait" and isinstance((nx.get("state") or {}).get("undo"), dict):
             late_undo[f"step {st.get('step')}"] = nx["state"]["undo"]
+    # And the document's tabs: an import's part studio tab once its server has translated the file (live imp44-stl-inch
+    # s11: CAD Imports at once, uip-box by the next wait), ours at once.
+    # Live's import toast again once its server has translated the file (import24-stl-flow s18, minutes after the
+    # first): ours translates at once and shows it once.
+    import_toast_again = set()
+    shown, gone = set(), False
+    for st in steps:
+        m = (st.get("state") or {}).get("message")
+        if isinstance(m, str) and " has been imported." in m:
+            if m in shown and gone:
+                import_toast_again.add(f"step {st.get('step')}")
+            shown.add(m)
+        elif shown:
+            gone = True
+    late_tabs = {}
+    for i, st in enumerate(steps[:-1]):
+        nx = steps[i + 1]
+        if (nx.get("do") or {}).get("do") == "wait" and isinstance(((nx.get("state") or {}).get("document") or {}).get("tabs"), list):
+            late_tabs[f"step {st.get('step')}"] = nx["state"]["document"]["tabs"]
+    select_kept = select_kept_steps(steps)
     # Likewise a modal live fills in after its server's answer ("Adding selection to Release candidate…", the added rows
     # by the next step's wait: live2 rel-flow-two-parts), ours at once.
     late_modal = {}
@@ -2297,6 +2348,13 @@ def compare(live, ours, whole_document=True):
         texts_late(a, b, late_texts.get(name))
         if isinstance(a, dict) and isinstance(b, dict) and a.get("undo") != b.get("undo") and late_undo.get(name) == b.get("undo"):
             a["undo"] = b["undo"]
+        if isinstance(a, dict) and isinstance(b, dict) and name in select_kept and b.get("focus") == {"kind": "none"}:
+            a["focus"] = b["focus"]
+        if isinstance(a, dict) and isinstance(b, dict) and b.get("message") is None and name in import_toast_again:
+            a["message"] = None
+        da, db = (a or {}).get("document") if isinstance(a, dict) else None, (b or {}).get("document") if isinstance(b, dict) else None
+        if isinstance(da, dict) and isinstance(db, dict) and da.get("tabs") != db.get("tabs") and late_tabs.get(name) == db.get("tabs"):
+            da["tabs"] = db["tabs"]
         old_dimension_pick(a, b, str(live.get("recorded") or ""))
         recorder_form(b, live)
         nm, bd = late_modal.get(name), (b or {}).get("dialog") if isinstance(b, dict) else None
@@ -2428,6 +2486,7 @@ def main():
         whole = isinstance(start, str) and any(k in STARTS.get(start, {}) for k in ("tabs", "page"))
         live_rec = forget_old_query_states(json.loads(live.read_text()))
         transforms_as_read(live_rec, ours)
+        import_units_as_read(live_rec, ours)
         # A live defect or a left-out cloud feature's effect (README "live_defects", "excluded"): live's states from
         # that step on aren't compared.
         defect = min((d["from_step"] for d in scenario.get("live_defects") or []), default=None)
