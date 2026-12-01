@@ -93,7 +93,11 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   DEPTH 75-77: qa-dep7577 (bin/uipdep7577.sh, display 527, suites/uipdep7577-1201): [a-z]+(75|76|77)-* + ahc68-*below* retakes
   (live bdf8b91d); waits for a *77 and an ahc68 below take on main, then green holding them 30 min.
   Plus ch53-tangent-propagation, mi54-feature-fillet, fv51-asymmetric, gu57 x4: live's Fillet 4 mm / Gusset 20 mm were account
-  leftovers (live 22:3x, remembered added in b76eb6bef5); the unit waits for green's ch53 take to have "fillet" in remembered. psui, core, live, lead told 22:3x.
+  leftovers (live 22:3x, remembered added in b76eb6bef5); the unit waits for green's ch53 take to have "fillet" in remembered.
+  Plus batches 50-69's 36 curves-fillet takes (cv50, ec67, tc66; suites/uipdep7577-1201/extra.txt): core's start-loader fix
+  (queued 2314ebbf, "core: ui-parity start splines take the end derivatives ...") changes that start. qa-dep7073 and qa-dep7577 both
+  wait for that subject in green's log (stopped/edited/restarted 22:5x). core: ft63-face-flip and en60-part-body are live failures
+  (asked live to mark them live defects); rc68's 0 mm after Process is psui's. psui, core, live, lead told 22:3x.
   qa-spdnm (bin/spdnm.sh, tmp/spdnm.log): core's one-check fix 3e0eb13a02 vs 0.4.79 on hat8/AWD/hat15/hat15b once on main.
   crash957 DONE 19:11 (44feae2a54, sent to core): Shell 1 Warning (shells), Shell 2 Error in 650 ms, 12100.56 mm3; doc 33.06 -> 3.88 s.
   core 19:2x: ticket Chamfer 3 (ours 1075 ms on the shelled body) only if live is >= 2x and >= 100 ms faster. Asked live
