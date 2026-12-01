@@ -30,6 +30,9 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   and d6eab08a; parent e6ace2bc clean). Lead ruling 22:4x (correct flip) WITHDRAWN 01:4x: live's
   mirror-line-touch-1130 gives INFO BOOLEAN_UNION_NO_OP with 2 parts, not an error; core has it as P1. The 3 rows are out of
   compat/accepted.txt again (bak .bak-1201), so the alert tracks it until core's fix lands (ticket doc: doesn't hold the cut).
+  RESCORE ARMED 02:08 as qa-fix957 (bin/fix957.sh, log tmp/fix957.log, ends FIX957-DONE): core's fix e4ed5288 ("core: an Add whose
+  parts only touch along a line keeps them as two parts") by subject on main -> its release CLI vs 0.4.78 on the doc; expect
+  Mirror 2 INFO no-change, 2 parts (b33 crescents stay ERROR). Shares qa-bisect with qa-drill9b via flock qa-scratch/qa-bisect.lock.
   Compat baseline is v0.4.78 since 19:35 (qa-relbase done: release CLI SHA256 ok -> vibex8 ~/qa-rel/0.4.78; qa-compat-loop runs
   compat-loop3.sh 0.4.78, out compat/loop3-0478.out; cut-check reads 0.4.78 from it; last-checked e6ace2bc).
 - HAND DRILL NEXT (lead 23:4x): ARMED 23:57 as qa-drill9b (bin/drill9b.sh, log tmp/drill9b.log, ends DRILL9B-DONE): waits for
