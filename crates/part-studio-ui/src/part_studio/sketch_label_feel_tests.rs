@@ -128,3 +128,230 @@ fn a_dimension_label_takes_no_hover_with_line_or_dimension_on(cx: &mut TestAppCo
     }
     assert_eq!(got, vec![(Tool::Select, (true, true)), (Tool::Line, (false, false)), (Tool::Dimension, (false, false))], "tool, (label hit, dimension lit)");
 }
+
+/// Live behaviours "cursors" (sketch, no tool): a dimension's value hovered shows `move`, also while it is dragged; a
+/// constraint glyph hovered keeps the default arrow, and with a tool on its crosshair (glyphs hover with any tool, live
+/// sk-hover-matrix-1123 H column).
+#[gpui::test]
+fn a_dimension_value_shows_move_and_a_glyph_keeps_the_tools_cursor(cx: &mut TestAppContext) {
+    use crate::cursor::AppCursor;
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _) = rect_dimensioned(cx, "cursor-label-glyph");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    let cursors = |cx: &mut TestAppContext| cx.update(|cx| { let v = view.read(cx); (v.viewport_overlay_cursor(), v.viewport_tool_cursor()) });
+    let pointer = Pointer::new(cx, window, &view);
+    // A glyph of a side, as drawn (viewport px).
+    let selector: &'static str = cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).unwrap();
+        let g = v.sketch.as_ref().unwrap().constraint_glyphs(&data).into_iter().find(|g| !g.on_point).expect("a side's glyph");
+        &*Box::leak(format!("glyph-{}-{}", g.constraint.0, g.entity.0).into_boxed_str())
+    });
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let tile = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the glyph shown").center();
+    let glyph = DVec2::new(f32::from(tile.x - origin.x) as f64, f32::from(tile.y - origin.y) as f64);
+    let mut got = Vec::new();
+    for tool in [Tool::Select, Tool::Line] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        pointer.move_to(cx, &view, glyph + DVec2::new(0.0, 40.0));
+        pointer.move_to(cx, &view, glyph);
+        pointer.frames(cx, &view);
+        let lit = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint.is_some());
+        got.push((tool, lit, cursors(cx)));
+    }
+    assert_eq!(got, vec![(Tool::Select, true, (None, None)), (Tool::Line, true, (None, Some(AppCursor::Crosshair)))], "over a glyph: (tool, lit, (overlay, tool cursor))");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(false);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let start = label_at(cx, &view).expect("the width's label");
+    pointer.move_to(cx, &view, start + DVec2::new(0.0, -40.0));
+    pointer.move_to(cx, &view, start);
+    pointer.frames(cx, &view);
+    assert_eq!(cursors(cx).0, Some(AppCursor::Move), "over the value");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_down(pointer.window_point(cx, start), gpui_kit::MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+    for i in 1..=6 {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_mouse_move(pointer.window_point(cx, start + DVec2::new(-5.0 * i as f64, -4.0 * i as f64)), Some(gpui_kit::MouseButton::Left), Modifiers::default());
+        pointer.frames(cx, &view);
+    }
+    assert_eq!(cursors(cx).0, Some(AppCursor::Move), "while the value is dragged");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_up(pointer.window_point(cx, start + DVec2::new(-30.0, -24.0)), gpui_kit::MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+}
+
+/// Where `rect_dimensioned`'s rectangle is on screen (viewport px): its corner (90, 58) mm and its sides' middles.
+struct Spots {
+    corner: DVec2,
+    top: DVec2,
+    right: DVec2,
+    bottom: DVec2,
+    left: DVec2,
+}
+
+/// The rectangle (10, 8)-(90, 58) mm with its width dimensioned below it (`rect_with_width`), the Select tool on.
+fn rect_dimensioned(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, Spots) {
+    let RectWithWidth { window, view, press, .. } = super::rect_with_width(cx, name);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let mut at = |x: f64, y: f64| on_screen(cx, &view, DVec2::new(x, y));
+    let spots = Spots { corner: press, top: at(0.05, 0.058), right: at(0.09, 0.033), bottom: at(0.05, 0.008), left: at(0.01, 0.033) };
+    (window, view, spots)
+}
+
+/// Live sk-hover-combined-1201 1, 2: while a line's end or its body is dragged every dimension (value and lines) is
+/// gone; they come back on the release.
+#[gpui::test]
+fn dimensions_go_while_geometry_is_dragged(cx: &mut TestAppContext) {
+    let (window, view, spots) = rect_dimensioned(cx, "dims-drag-hidden");
+    let shown = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let data = v.sketch_data(cx).unwrap();
+            (v.placed_dimension_labels(&data, cx).len(), v.sketch.as_ref().unwrap().dimension_graphics(&data).len())
+        })
+    };
+    let event = |ev: ViewportEvent, cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ev, w, cx);
+        }))
+        .unwrap();
+    };
+    assert_eq!(shown(cx), (1, 1), "(values, dimension graphics) at rest");
+    let mut got = Vec::new();
+    // (The corner drag moves the top line; the bottom one stays.)
+    for (what, at) in [("corner", spots.corner), ("body", spots.bottom)] {
+        pointer_at(cx, window, &view, at);
+        event(ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, cx);
+        for k in 1..=4 {
+            event(ViewportEvent::ToolDrag { position: at + DVec2::new(5.0, 3.0) * k as f64 }, cx);
+        }
+        let dragging = shown(cx);
+        event(ViewportEvent::ToolUp { position: at + DVec2::new(20.0, 12.0), modifiers: Modifiers::default() }, cx);
+        got.push((what, dragging, shown(cx)));
+    }
+    assert_eq!(got, vec![("corner", (0, 0), (1, 1)), ("body", (0, 0), (1, 1))], "(dragged, (values, graphics) mid-drag, after)");
+}
+
+/// Live sk-hover-combined-1201 4: a constraint glyph tile dragged away stays where it is dropped and is no undo step
+/// (Undo then takes back the dimension made before it).
+#[gpui::test]
+fn a_dropped_glyph_tile_stays_and_is_no_undo_step(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _) = rect_dimensioned(cx, "glyph-drop-no-undo");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let selector: &'static str = cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).unwrap();
+        let g = v.sketch.as_ref().unwrap().constraint_glyphs(&data).into_iter().find(|g| !g.on_point).expect("a side's glyph");
+        &*Box::leak(format!("glyph-{}-{}", g.constraint.0, g.entity.0).into_boxed_str())
+    });
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let tile = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the glyph shown").center();
+    let glyph = DVec2::new(f32::from(tile.x - origin.x) as f64, f32::from(tile.y - origin.y) as f64);
+    pointer.move_to(cx, &view, glyph + DVec2::new(0.0, 40.0));
+    pointer.move_to(cx, &view, glyph);
+    pointer.frames(cx, &view);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_down(pointer.window_point(cx, glyph), gpui_kit::MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+    for i in 1..=6 {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_mouse_move(pointer.window_point(cx, glyph + DVec2::new(8.0 * i as f64, 5.0 * i as f64)), Some(gpui_kit::MouseButton::Left), Modifiers::default());
+        pointer.frames(cx, &view);
+    }
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_up(pointer.window_point(cx, glyph + DVec2::new(48.0, 30.0)), gpui_kit::MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+    let state = |cx: &mut TestAppContext| cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        (data.glyph_offsets.len(), data.sketch.constraints().filter(|c| c.kind.value().is_some()).count())
+    });
+    assert_eq!(state(cx), (1, 1), "(moved tiles, dimensions) after the drop");
+    keys(cx, window, &["secondary-z"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(state(cx).1, 0, "one Undo takes back the dimension, not the tile's move");
+}
+
+fn pointer_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, at: DVec2) {
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        vp.update(cx, |vp, _| vp.place_pointer(at));
+        v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+        v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+}
+
+/// Live sk-hover-combined-1201 5: with a dimension's value box open the sketch still hovers; a click on a line selects
+/// it and the box loses focus, its value unchanged.
+#[gpui::test]
+fn with_a_value_box_open_lines_hover_and_a_click_selects_one(cx: &mut TestAppContext) {
+    let (window, view, spots) = rect_dimensioned(cx, "dim-box-open-hover");
+    let cid = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find(|c| c.value().is_some()).unwrap().id);
+    let value = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find(|c| c.id == cid).and_then(|c| c.value()));
+    let before = value(cx);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_dim_edit(cid, w, cx))).unwrap();
+    draw(cx, window);
+    let focused = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).dim_input.as_ref().map(|d| d.1.read(cx).focus_handle(cx).is_focused(w))).unwrap();
+    assert_eq!(focused(cx), Some(true), "the box open and focused");
+    let lines = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        data.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).collect::<Vec<_>>()
+    });
+    let hover = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover);
+    pointer_at(cx, window, &view, spots.top);
+    let lit = hover(cx);
+    assert!(lit.is_some_and(|e| lines.contains(&e)), "the top line lit under the pointer: {lit:?}");
+    click(cx, window, &view, (spots.left.x, spots.left.y));
+    let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+    assert!(selected.len() == 1 && lines.contains(&selected[0]), "the left line selected: {selected:?}");
+    assert_ne!(focused(cx), Some(true), "the box lost its focus");
+    assert_eq!(value(cx), before, "the value unchanged");
+}
+
+/// Live sk-hover-combined-1201 6: a selected constraint glyph stays selected while its lines (and the others) light
+/// under the pointer.
+#[gpui::test]
+fn a_selected_glyph_keeps_its_lines_hovering(cx: &mut TestAppContext) {
+    let (window, view, spots) = rect_dimensioned(cx, "glyph-selected-hover");
+    let picked = cx.update(|cx| view.update(cx, |v, cx| {
+        let data = v.sketch_data(cx).unwrap();
+        let ed = v.sketch.as_mut().unwrap();
+        ed.set_show_constraints(true);
+        let c = ed.constraint_glyphs(&data).into_iter().find(|g| !g.on_point).expect("a side's glyph").constraint;
+        ed.selected_constraints = vec![c];
+        cx.notify();
+        c
+    }));
+    draw(cx, window);
+    let mut got = Vec::new();
+    for at in [spots.top, spots.right, spots.bottom, spots.left] {
+        pointer_at(cx, window, &view, at);
+        got.push(cx.update(|cx| {
+            let ed = view.read(cx).sketch.as_ref().unwrap();
+            (ed.hover.is_some(), ed.selected_constraints.clone())
+        }));
+    }
+    assert_eq!(got, vec![(true, vec![picked]); 4], "(a side lit, the selected glyphs) over each side");
+}

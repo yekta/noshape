@@ -324,7 +324,8 @@ impl DraftHistory {
         // A sketch's hidden stand-ins (the Origin's point, made when a first
         // click snaps to it) aren't a step: nothing shows (live: Undo stays
         // off after a line's first click on the origin).
-        if only_hidden_added(&self.last, current) {
+        // A constraint glyph tile dropped somewhere else isn't a step either (live sk-hover-combined-1201 4).
+        if only_hidden_added(&self.last, current) || only_glyphs_moved(&self.last, current) {
             self.last = current.clone();
             return false;
         }
@@ -360,6 +361,18 @@ impl DraftHistory {
 }
 
 /// Whether `b` is `a` with only reference-only sketch entities added.
+fn only_glyphs_moved(a: &Feature, b: &Feature) -> bool {
+    let (Some(ParamValue::Sketch(x)), Some(ParamValue::Sketch(y))) = (a.params.get("sketch"), b.params.get("sketch")) else { return false };
+    if x.glyph_offsets == y.glyph_offsets {
+        return false;
+    }
+    let mut d = (**y).clone();
+    d.glyph_offsets = x.glyph_offsets.clone();
+    let mut g = b.clone();
+    g.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(d)));
+    g == *a
+}
+
 fn only_hidden_added(a: &Feature, b: &Feature) -> bool {
     let (Some(ParamValue::Sketch(x)), Some(ParamValue::Sketch(y))) = (a.params.get("sketch"), b.params.get("sketch")) else { return false };
     let shown = |d: &noshape_model::sketch_feature::SketchData| d.sketch.entities().filter(|e| !e.reference_only).cloned().collect::<Vec<_>>();
@@ -6410,11 +6423,13 @@ impl PartStudioView {
     }
 
     /// Cursors of overlays over the graphics area: a sketch dimension value
-    /// is draggable (CSS `move`); an analysis legend's color map shows the
-    /// crosshair.
+    /// is draggable (CSS `move`, also while dragged); a constraint glyph keeps
+    /// the tool's cursor (live behaviours "cursors"); an analysis legend's
+    /// color map shows the crosshair.
     fn viewport_overlay_cursor(&self) -> Option<crate::cursor::AppCursor> {
         use crate::cursor::AppCursor;
-        if self.sketch.as_ref().is_some_and(|ed| ed.hover_constraint.is_some()) {
+        let glyph = |c: noshape_sketch::ConstraintId| self.ui.glyph_boxes.iter().any(|g| g.0 == c);
+        if self.sketch.as_ref().is_some_and(|ed| ed.label_dragging() || ed.hover_constraint.is_some_and(|c| !glyph(c))) {
             return Some(AppCursor::Move);
         }
         let map = |b: Option<&thickness::BarUi>| b.is_some_and(|b| b.map_hover);

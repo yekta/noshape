@@ -2374,6 +2374,11 @@ impl SketchEditor {
         matches!(self.drag, Some(DragState::Geometry { .. }))
     }
 
+    /// A dimension's value is pressed or being dragged.
+    pub fn label_dragging(&self) -> bool {
+        matches!(self.drag, Some(DragState::Label { .. }))
+    }
+
     /// A drawing tool's press dragged this far: released at `p` it places the next point.
     pub fn press_released_at(&self, p: DVec2) -> bool {
         self.tool.draws() && self.drag.is_none() && self.press.is_some_and(|s| (p - s).length() > self.world_per_px * 4.0)
@@ -2992,6 +2997,11 @@ impl SketchEditor {
             return EditOutcome::none();
         }
         if let Some((cid, entity, additive)) = self.pressed_glyph.take() {
+            // Transform on with a selection holds the tiles still: the press changes nothing (live
+            // transform-glyph-press-1201 b2; with nothing selected the tile moves as with no tool, tg72-b).
+            if self.tool == Tool::Transform && !self.selection.is_empty() {
+                return EditOutcome::none();
+            }
             // A used curve's own use glyph (on its middle) selects the curve (live sketch-used-click-line: SKETCH_ENTITY).
             if use_glyph_entity(cid) == Some(entity) && self.tool == Tool::Select {
                 self.drag = Some(DragState::Pending { entity, start: p });
@@ -6901,6 +6911,10 @@ impl SketchEditor {
     /// Dimension label positions and texts for display (local coords).
     pub fn dimension_labels(&self, data: &SketchData, units: &UnitPrefs) -> Vec<(ConstraintId, DVec2, String, bool)> {
         let mut out = Vec::new();
+        // None while geometry is dragged (live sk-hover-combined-1201 1, 2: every dimension leaves until the release).
+        if self.geometry_dragging() {
+            return out;
+        }
         for c in data.sketch.constraints() {
             let Some(v) = c.kind.value() else { continue };
             if let ConstraintKind::Rho { conic, .. } = c.kind
@@ -6921,6 +6935,9 @@ impl SketchEditor {
         let sk = &data.sketch;
         let s = self.world_per_px;
         let mut out = Vec::new();
+        if self.geometry_dragging() {
+            return out;
+        }
         for c in sk.constraints() {
             if c.kind.value().is_none() {
                 continue;
@@ -11888,7 +11905,8 @@ mod tests {
     }
 
     /// Live sk39-transform-dimensioned-rect s67-s71: a Transform drag over a fixed rectangle's inside moves nothing and
-    /// leaves nothing to undo, the four lines still selected.
+    /// leaves nothing to undo, the four lines still selected; nor does one from a constraint glyph's tile (live
+    /// transform-glyph-press-1201 b2: the tile stays put).
     #[test]
     fn a_transform_drag_that_moves_nothing_changes_nothing() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
@@ -11926,6 +11944,7 @@ mod tests {
         let (ed, d) = setup(fixed);
         let mut starts: Vec<(String, DVec2)> = ed.pattern_handles(&d.sketch).into_iter().map(|h| (format!("{:?}", h.0), h.1)).collect();
         starts.push(("inside".into(), mm(9.0, 9.0)));
+        starts.push(("glyph".into(), mm(-3.0, 6.0)));
         for (name, a) in starts {
             let (mut ed, mut d) = setup(fixed);
             let before = d.clone();
@@ -11933,6 +11952,9 @@ mod tests {
             ed.pointer_move(&mut d, a, false, false);
             let h = d.sketch.pick(a, PX * 4.0);
             ed.hover = h;
+            if name == "glyph" {
+                ed.pressed_glyph = Some((d.sketch.constraints().next().unwrap().id, ed.selection[0], false));
+            }
             let mut outs = vec![ed.tool_down(&mut d, a, h, false, false).changed];
             for k in 1..=4 {
                 outs.push(ed.tool_drag(&mut d, a.lerp(b, k as f64 / 4.0)).changed);
