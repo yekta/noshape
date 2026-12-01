@@ -87,7 +87,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   (3) qa-relbase480 (bin/rel-baseline.sh 0.4.80): baseline switch once v0.4.80 (d715) publishes. (4) cut timers 03:45/04:50.
   qa-hb15 DONE 20:05: hat15b level like for like (0.4.79 13.85 s, 27e9fd3dbe 13.80 s, runs 12.9-16.5 s): spdnm's +19 % was load
   noise; lead told. bin/hb15.sh + ab5.py kept for a rerun (v0.4.80 point = d715aad2ed; the tag is a release commit off main).
-  DEPTH 61-69: qa-dep6169 (bin/uipdep6169.sh, display 525, suites/uipdep6169-1201) RUNNING 3-wide since 21:58 on e5f9e8215, 113 takes.
+  DEPTH 61-69 DONE 22:45 (3-wide on e5f9e8215, 113 takes in 47 min; suites/uipdep6169-1201, steps.txt): 56/113, 1947/2480 states;
+  TICKETS b9ed937e71 (8 psui + 7 core rows); psui, core, lead told 22:4x.
   DEPTH 70-74: qa-dep7073 (bin/uipdep7073.sh, display 526, suites/uipdep7073-1201): takes [a-z]+(70..74)-*; 70-72 (fs70, ic71, iso72) on main, waits for ec73 + a *74 take (live 23b89721).
   DEPTH 75-77: qa-dep7577 (bin/uipdep7577.sh, display 527, suites/uipdep7577-1201): [a-z]+(75|76|77)-* + ahc68-*below* retakes
   (live bdf8b91d); waits for a *77 and an ahc68 below take on main, then green holding them 30 min.
