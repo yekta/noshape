@@ -1692,8 +1692,11 @@ impl PartStudioView {
                         hov = None;
                     }
                     let mut left = None;
+                    let on_label = self.ui_ref().is_some_and(|u| u.label_hover.is_some());
                     if let Some(ed) = &mut self.sketch {
-                        if on_glyph.is_some() && !margin_yields {
+                        // A dimension's value over the tile takes the hover (live sk-hover-combined-1201 6c: the H tile under
+                        // D1's text lit D1).
+                        if on_glyph.is_some() && !margin_yields && !on_label {
                             ed.hover_constraint = on_glyph;
                         } else if on_dim.is_some() {
                             ed.hover_constraint = on_dim;
@@ -1773,6 +1776,14 @@ impl PartStudioView {
                 }
                 let tool = self.sketch.as_ref().map(|s| s.tool);
                 let overlay_pressed = self.sketch.as_ref().is_some_and(|s| s.pressed_label.is_some() || s.pressed_glyph.is_some());
+                if let Some((cid, e, _)) = self.sketch.as_ref().and_then(|s| s.pressed_glyph)
+                    && let Some(b) = self.ui.glyph_boxes.iter().find(|b| b.0 == cid && b.1 == e)
+                {
+                    let at = to_plane(self, DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0), cx);
+                    if let Some(ed) = &mut self.sketch {
+                        ed.pressed_glyph_at = at;
+                    }
+                }
                 // Live2 "feel (sketch)" (3): Ctrl+click opens the sketch's context menu, as a right-click, for the
                 // selection and what is lit; it doesn't toggle the selection. On nothing lit it waits for the release:
                 // a Ctrl drag from there is a box that takes out of the selection (live sel-gestures-1122).
@@ -6100,7 +6111,8 @@ impl PartStudioView {
                     }))
                     .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, _| {
                         // Drag to move the glyph, click to select its constraint (unless its margin gave the entity under it the hover).
-                        let lit = this.ui.glyph_tile == Some(cid) || this.sketch.as_ref().is_some_and(|ed| ed.hover_constraint == Some(cid));
+                        let on_label = this.ui_ref().is_some_and(|u| u.label_hover.is_some());
+                        let lit = (this.ui.glyph_tile == Some(cid) && !on_label) || this.sketch.as_ref().is_some_and(|ed| ed.hover_constraint == Some(cid));
                         if this.ui.glyph_yielded == Some(cid) || !lit {
                             return;
                         }

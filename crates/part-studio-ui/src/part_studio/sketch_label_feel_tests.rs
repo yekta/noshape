@@ -355,3 +355,58 @@ fn a_selected_glyph_keeps_its_lines_hovering(cx: &mut TestAppContext) {
     }
     assert_eq!(got, vec![(true, vec![picked]); 4], "(a side lit, the selected glyphs) over each side");
 }
+
+/// Live sk-hover-combined-1201 6c: where a glyph tile and a dimension's value overlap (the H tile under D1's text) the
+/// dimension lights, and a click there selects it.
+#[gpui::test]
+fn a_dimension_value_over_a_glyph_tile_takes_the_hover_and_the_click(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _) = rect_dimensioned(cx, "glyph-under-value");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let (selector, glyph_cid, dim): (&'static str, _, _) = cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).unwrap();
+        let g = v.sketch.as_ref().unwrap().constraint_glyphs(&data).into_iter().find(|g| !g.on_point).expect("a side's glyph");
+        let dim = data.sketch.constraints().find(|c| c.kind.value().is_some()).expect("the width").id;
+        (&*Box::leak(format!("glyph-{}-{}", g.constraint.0, g.entity.0).into_boxed_str()), g.constraint, dim)
+    });
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let tile = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the glyph shown").center();
+    let glyph = DVec2::new(f32::from(tile.x - origin.x) as f64, f32::from(tile.y - origin.y) as f64);
+    let value = label_at(cx, &view).expect("the width's value");
+    pointer.move_to(cx, &view, glyph + DVec2::new(0.0, 40.0));
+    pointer.move_to(cx, &view, glyph);
+    pointer.frames(cx, &view);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_down(pointer.window_point(cx, glyph), gpui_kit::MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+    for i in 1..=8 {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_mouse_move(pointer.window_point(cx, glyph + (value - glyph) * (i as f64 / 8.0)), Some(gpui_kit::MouseButton::Left), Modifiers::default());
+        pointer.frames(cx, &view);
+    }
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_up(pointer.window_point(cx, value), gpui_kit::MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+    let moved = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the glyph dropped").center();
+    let moved = DVec2::new(f32::from(moved.x - origin.x) as f64, f32::from(moved.y - origin.y) as f64);
+    assert!((moved - value).length() < 3.0, "the tile dropped on the value: {moved:?} vs {value:?}");
+    pointer.move_to(cx, &view, value + DVec2::new(0.0, 60.0));
+    pointer.move_to(cx, &view, value);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_move(pointer.window_point(cx, value), None, Modifiers::default());
+    draw(cx, window);
+    let hovered = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint);
+    assert_eq!(hovered, Some(dim), "the width lights, not the glyph ({glyph_cid:?}) under it");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_click(pointer.window_point(cx, value), Modifiers::default());
+    draw(cx, window);
+    let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selected_constraints.clone());
+    assert_eq!(selected.to_vec(), vec![dim], "a click selects the width");
+}

@@ -949,6 +949,8 @@ pub struct SketchEditor {
     /// Label/glyph pressed in the GPUI overlay (consumed by the next tool_down).
     pub pressed_label: Option<(ConstraintId, bool, bool)>,
     pub pressed_glyph: Option<(ConstraintId, EntityId, bool)>,
+    /// The pressed glyph tile's centre on the sketch plane, where the view draws it.
+    pub pressed_glyph_at: Option<DVec2>,
     /// Constraints the solver reported as conflicting (set by the view).
     pub conflicting: Vec<ConstraintId>,
     /// World units per pixel at the sketch (for snap radii).
@@ -1747,6 +1749,7 @@ impl SketchEditor {
             center_arc_sweep: 0.0,
             pressed_label: None,
             pressed_glyph: None,
+            pressed_glyph_at: None,
             conflicting: Vec::new(),
             world_per_px: 1e-4,
             exact_inference: false,
@@ -2992,6 +2995,7 @@ impl SketchEditor {
         if (self.tool == Tool::Dimension && !self.picks.is_empty()) || self.tool.draws() || (self.tool == Tool::Mirror && self.mirror_axis.is_some()) {
             self.pressed_label = None;
             self.pressed_glyph = None;
+            self.pressed_glyph_at = None;
         }
         // Overlay labels and glyphs take the press first, whatever the tool.
         if let Some((cid, _, select)) = self.pressed_label.take() {
@@ -3010,7 +3014,14 @@ impl SketchEditor {
                 self.drag = Some(DragState::Pending { entity, start: p });
                 return EditOutcome::none();
             }
-            let orig = data.glyph_offsets.get(&glyph_key(cid, entity)).map(|o| DVec2::new(o[0], o[1])).unwrap_or(DVec2::ZERO);
+            // A tile not moved yet starts from where its row draws it, so it doesn't jump under the pointer.
+            let at = self.pressed_glyph_at.take();
+            let orig = match data.glyph_offsets.get(&glyph_key(cid, entity)) {
+                Some(o) => DVec2::new(o[0], o[1]),
+                None => at
+                    .zip(self.constraint_glyphs(data).into_iter().find(|g| g.constraint == cid && g.entity == entity))
+                    .map_or(DVec2::ZERO, |(c, g)| c - g.anchor),
+            };
             self.drag = Some(DragState::Glyph { constraint: cid, entity, start: p, orig, moved: false, additive });
             return EditOutcome::none();
         }
