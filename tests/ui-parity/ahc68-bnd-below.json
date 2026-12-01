@@ -1,9 +1,10 @@
 {
  "name": "ahc68-bnd-below",
- "about": "Boundary surface: U profiles the top back and bottom front edges, \u2713; re-edit; a click on the U profiles box's empty area (4 px above its bottom edge); then the right top edge (40, 15, 10); Escape. Live: the U profiles box has no empty area below its rows: 4 px above the box's bottom edge is the last entry's title. That click expands the clicked (second) entry, with U profiles active and its inner field inactive. The following pick replaced the second entry's edge ('[None] Edge of Sketch 3'), and the first entry was shown expanded afterwards; no new entry.",
+ "about": "Boundary surface: U profiles the top back and bottom front edges, \u2713; re-edit; a click on the U profiles box's empty area, 4 px above its bottom edge (356, 221), as a click step; then the right top edge (40, 15, 10); Escape",
  "area": "part-studio",
  "source": "live request array-heading-click-1201 (psui 12-01)",
  "start": "curves",
+ "studioOnly": true,
  "steps": [
   {
    "do": "click",
@@ -88,6 +89,20 @@
   {
    "do": "shot",
    "name": "reedit"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     356,
+     221
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
   },
   {
    "do": "shot",

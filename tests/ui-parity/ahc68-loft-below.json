@@ -1,9 +1,10 @@
 {
  "name": "ahc68-loft-below",
- "about": "Loft: Profiles the two circles, \u2713; re-edit; a click on the Profiles box's empty area (4 px above its bottom edge); then Sketch 3's guide line; Escape. Live: 4 px above the Profiles box's bottom edge is the second entry's title; the click opens the second entry (Faces and sketch regions: Face of Sketch 2), Profiles active and the inner field inactive. A guide line pick is not taken.",
+ "about": "Loft: Profiles the two circles, \u2713; re-edit; a click on the Profiles box's empty area, 4 px above its bottom edge (356, 249), as a click step; then Sketch 3's guide line; Escape",
  "area": "part-studio",
  "source": "live request array-heading-click-1201 (psui 12-01)",
  "start": "loft-guides",
+ "studioOnly": true,
  "steps": [
   {
    "do": "click",
@@ -87,6 +88,20 @@
   {
    "do": "shot",
    "name": "reedit"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     356,
+     249
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
   },
   {
    "do": "shot",
