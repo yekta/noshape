@@ -36,15 +36,18 @@ assert run.first_difference(off, {"sketch": {"geometry": [ours]}}) is not None, 
 short = {"sketch": {"geometry": [{"kind": "spline", "points": [[30.0, 0.0]] + arc(30.0, 40)[1:-2] + [[1.0, 29.98]]}]}}
 assert run.first_difference(short, {"sketch": {"geometry": [ours]}}) is not None, "another end differs"
 
-# Live's click pixels (SKETCH-CLICK-ONE-PIXEL): a take from 11-26 14:05 on clicked its `at` (round(px)), per scenario
-# step; an older one gave Chrome the fractional pixel (the app floors its own projection).
+# Live's click pixels (SKETCH-CLICK-ONE-PIXEL): per scenario step, the take's `at` (from 11-26 14:05 on, when its sketch
+# points were clicked at round(px)) and `atExact`.
 import json, tempfile
 with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
     json.dump({"recorded": "2026-11-26T14:06:45.447Z", "steps": [{"step": 1, "at": [155, 58]}, {"step": 3, "do": "key"}, {"step": 4, "at": [1083, 562]}, {"step": 5, "at": [[1, 2], [3, 4]]}]}, f)
-assert run.live_clicks(f.name) == ([[155, 58], None, None, [1083, 562]], True), run.live_clicks(f.name)
+assert run.live_clicks(f.name) == ([[155, 58], None, None, [1083, 562]], [], True), run.live_clicks(f.name)
 with open(f.name, "w") as g:
     json.dump({"recorded": "2026-11-26T13:56:18.350Z", "steps": [{"step": 1, "at": [155, 58]}]}, g)
-assert run.live_clicks(f.name) == ([[155, 58]], False)
+assert run.live_clicks(f.name) == ([], [], False)
+with open(f.name, "w") as g:
+    json.dump({"recorded": "2026-12-01T15:01:00.292Z", "steps": [{"step": 2, "at": [1121, 500], "atExact": [1121.223, 499.725]}]}, g)
+assert run.live_clicks(f.name) == ([None, [1121, 500]], [None, [1121.223, 499.725]], True), run.live_clicks(f.name)
 # Where live's pointer rested before each step: a click's `at`, then a key step's parked `pointer.at` (lead 11-26).
 with open(f.name, "w") as g:
     json.dump({"steps": [{"step": 1, "at": [155, 58]}, {"step": 2, "at": [1083, 568]}, {"step": 3, "pointer": {"at": [1889, 932]}}, {"step": 4, "at": [1107, 516]}, {"step": 5, "do": "wait"}]}, g)

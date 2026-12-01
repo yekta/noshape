@@ -22,14 +22,8 @@ fn scenario_path() -> PathBuf {
     PathBuf::from(std::env::var_os("NOSHAPE_UI_SCRIPT").unwrap_or_default())
 }
 
-/// The step the driver is on (0-based), for [`live_click`].
+/// The step the driver is on (0-based), for [`live_at`].
 static STEP: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-
-/// Whether the take was recorded on whole-pixel clicks (NOSHAPE_UI_CLICKS_ROUND, from the take's time: live's recorder
-/// clicks round(px) since 11-26 14:05; before, Chrome truncated the fractional pixel it was given).
-fn clicks_round() -> bool {
-    std::env::var_os("NOSHAPE_UI_CLICKS_ROUND").is_some()
-}
 
 /// The window pixel live's recorder clicked on the current step (NOSHAPE_UI_LIVE_AT, the take's `at` per step) when it
 /// is the pixel of `p`'s own: the same layout, at most a pixel apart.
@@ -46,6 +40,14 @@ fn live_jump() -> bool {
     let jump = JUMP.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_JUMP").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
     jump.get(STEP.load(std::sync::atomic::Ordering::Relaxed)).and_then(Value::as_bool).unwrap_or(false)
 }
+
+/// Whether the take clicked its sketch points at round(px) (NOSHAPE_UI_SKETCH_POINTS_ROUND: recorded from 11-26 14:05,
+/// recorder 11-26.1; its other targets and older takes at the fractional pixel Chrome truncates).
+fn sketch_points_round() -> bool {
+    std::env::var_os("NOSHAPE_UI_SKETCH_POINTS_ROUND").is_some()
+}
+
+/// The take's `at` at this step when it is `p`'s own click: at most a pixel and a half apart.
 fn live_click(p: Point<Pixels>) -> Option<Point<Pixels>> {
     let at = live_at()?;
     ((f32::from(at.x) - f32::from(p.x)).abs() <= 1.5 && (f32::from(at.y) - f32::from(p.y)).abs() <= 1.5).then_some(at)
@@ -57,6 +59,16 @@ fn live_at() -> Option<Point<Pixels>> {
     let at = AT.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_AT").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
     let a = at.get(STEP.load(std::sync::atomic::Ordering::Relaxed))?;
     Some(point(px(a.get(0)?.as_f64()? as f32), px(a.get(1)?.as_f64()? as f32)))
+}
+
+/// The unrounded pixel live's recorder gave Chrome at this step (the take's `atExact`, NOSHAPE_UI_LIVE_EXACT) when it is
+/// `p`'s own target: at most a pixel and a half apart.
+fn live_exact(p: Point<Pixels>) -> Option<Point<Pixels>> {
+    static EXACT: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
+    let exact = EXACT.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_EXACT").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
+    let a = exact.get(STEP.load(std::sync::atomic::Ordering::Relaxed))?;
+    let e = point(px(a.get(0)?.as_f64()? as f32), px(a.get(1)?.as_f64()? as f32));
+    ((f32::from(e.x) - f32::from(p.x)).abs() <= 1.5 && (f32::from(e.y) - f32::from(p.y)).abs() <= 1.5).then_some(e)
 }
 
 fn read_json(path: &Path) -> Result<Value, String> {
@@ -459,20 +471,22 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
         let b = noshape_app_core::ui_script::bounds_of(&format!("feature:{f}")).ok_or_else(|| format!("feature:{f} is not shown"))?;
         return Ok(point(b.center().x, b.bottom() + px(3.)));
     }
-    // A pointer is at whole pixels: the one live's recorder clicked. Takes from 11-26 14:05 click round(px), the take's
-    // `at`; older ones gave Chrome the fractional pixel, which it truncated for the click (floor) but hit-tested rows
-    // at exactly (`pointer_between_pixels`). That exact target is noted: a point on the model at its projection; the
-    // triad, drawn where the last face pick landed, at that pick's exact point (live2's runner: the triad at the pick's
-    // world point); an empty spot at a whole pixel ([1560, 960]).
+    // A pointer is at whole pixels: the one live's recorder clicked. It gives Chrome the fractional pixel (the take's
+    // `atExact` when it has one; its `at` is only Math.round of it), which Chrome truncates for the click (floor) but
+    // hit-tests rows at exactly (`pointer_between_pixels`); a sketch point from 11-26 14:05 at round(px), the take's
+    // `at` (recorder 11-26.1). That exact target is noted: a point on the model at its projection; the triad, drawn
+    // where the last face pick landed, at that pick's exact point (live2's runner: the triad at the pick's world
+    // point); an empty spot at a whole pixel ([1560, 960]).
     let floor = |p: Point<Pixels>| point(px(f32::from(p.x).floor()), px(f32::from(p.y).floor()));
     let empty = t.get("empty").is_some();
-    let round = clicks_round();
+    let rounded = t.get("sketch_point").is_some() && sketch_points_round();
     let whole = |p: Point<Pixels>| {
-        if round {
+        if rounded {
             let at = live_click(p).unwrap_or_else(|| point(px(f32::from(p.x).round()), px(f32::from(p.y).round())));
-            noshape_app_core::ui_script::set_exact_pointer((!empty).then_some(at));
+            noshape_app_core::ui_script::set_exact_pointer(Some(at));
             return at;
         }
+        let p = live_exact(p).unwrap_or(p);
         let at = floor(p);
         let same_pick = noshape_app_core::ui_script::exact_pointer().filter(|e| floor(*e) == at && p == at);
         noshape_app_core::ui_script::set_exact_pointer(if empty { None } else { same_pick.or(Some(p)) });
