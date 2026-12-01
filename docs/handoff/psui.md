@@ -76,25 +76,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 21:45, start here)
-LEAD 20:0x: replays on VIBEX8 now (vibex9 queue deep). 21:4x RUNNING (task b9n1hnakf): `rb.sh vibex8 r65.sh r65 10 x q`
-  -> resp/r63-x.log: part x (extra.txt, out ~/tmp/psui/r63-x) then part q (~/tmp/psui/list-q.txt = qa's 24 takes of
-  TICKETS "qa 12-01 21:3x", out r63-q). r65.sh = r64 + any non-numeric part reads ~/tmp/psui/list-<name>.txt. If killed
-  at the 2 h cap, rerun that line alone. Then: A/B part 4 (resp/nm-4.txt, 35 takes; noshape-old is on vibex8 too:
-  `ssh vibex8 'bash ~/tmp/psui/ab.sh ~/tmp/psui/nm-4.txt ~/tmp/psui/ab-4'` after scp), part 3, then 5-9 (vibex8).
-  Parts 0/1/2/4: 75/73/80/81 of 116; A/B 0/1/2 NO regressions (part 2: all 36 identical).
-LANDED/QUEUED 12-01 eve: 92a4c003f8 (collapsed array heading) queued ALONE as bdbea7eb (its local copy drops on the
-  next rebase); assembly row hover delays (live asm-row-hover-delay-1201: instance 190 / mate 240 ms on, 200 off,
-  sweep rule; `list_row_hover`, AsmUi.list_pointer/list_light_next) queued alone as 8be5ec21; interaction-feel docs
-  f3047085d7 + 7dc578b05a (hover matrix closed).
-qa 12-01 21:3x TICKETS (13 psui rows: VAR-FIELD-FOCUS-AFTER-CLOSE, CFG-TABLE-AUTOCOMPLETE, VER-TAB-NOT-IN-WORKSPACE,
-  VER-MERGE-HISTORY-AND-VIEW-UNDO, TAB-DELETE-ACTIVE-NEXT, DERIVED-EDIT-SOURCE-FIELD, APPEARANCE-TESSELLATION-DROPDOWN,
-  PASTE-SKETCH-READOUT, PARTS-ROW-AFTER-SHOW-ALL, DIRECT-EDIT-REPLAYS, FEATURE-LIST-FOLDER-CLICK (P3),
-  CFG-PIN-NOT-CONFIGURED-TWICE (P3), EXPORT-3MF-YUP-DEFAULT (P3)): part q above tells which still fail on today's main.
-P2 after the replay (lead 21:4x): make feel_tests::a_dragged_fixed_part_shows_the_ground_glyph_where_the_drag_started
-  deterministic: Mac flake, wgpu-core 29.0.4 device/resource.rs:941 panic on the noshape-render thread, then no
-  presented frame (assembly_feel_tests.rs:1070); log /root/psui-scratch/flake-ground-glyph-1201.log (panic text
-  filtered out: rerun with full output). Suspects: GPU lock, shared device, resize race.
+## NEXT (12-01 22:30, start here)
+HOSTS (user 21:45): replays + builds on VIBEX9 only; never build on vibex8 while a qa timing run holds its slot.
+RUNNING (task bhnr9zoip, one bash): `ssh vibex9 ab.sh nm-4 -> ~/tmp/psui/ab-4` (log resp/ab-4.log, AB-DONE; waits for
+  the slot behind another agent's ahc68 run since 22:10), THEN `rb.sh vibex9 r65.sh r65 10 3` -> resp/r63-3.log.
+  If killed at the 2 h cap: rerun what's missing alone. Part 3's build includes b9fc67f493 (collapsed-array takes:
+  check against both). Then A/B part 3 (nm-3 from r63-3.log), parts 5-9 one at a time on vibex9 (r65 10 <p>).
+  A/B compare: per take `(x/y states)` new (r63-<p>.log) vs old (ab-<p>/score.log); regression = fewer states or matched
+  only on the old rule. Done: parts 0/1/2/4 = 75/73/80/81 of 116; A/B 0/1/2 NO regressions.
+  When parts 3-9 are clean: land d7d0599776 (click rule) alone (rebase first; 92a4c003f8 + b9fc67f493 drop as on main).
+DONE 21:4x-22:2x: part x 24/31 (rc56 three all MATCH -> core needs nothing; told the lead since core >200k). part q
+  (qa's 24 takes, TICKETS "qa 12-01 21:3x") on today's main: 21 still fail (all rows stand except app45-tessellation,
+  de49-offset-thicken, de49-replaceface pass) -> work those rows after the replay.
+LANDED/QUEUED: a175e8976a (collapsed heading, on main); 8be5ec21 (assembly row hover delays) queued; b9fc67f493
+  ("N selections" entry title; a filled LAST selection field leaves nothing focused: keyboard_left only when
+  advance_query_focus moved) queued as 28d98455. Mac tests for it: ui_tests::audit 17, feature_dialog 9,
+  collapsed_array_heading 1, boundary_surface|loft|selections|focus 15: all pass.
+FOLLOW-UPS: rerun ahc68-bnd-below / ahc68-loft-below once live's retake (bdf8b91d, box click now a step) is on main.
+  Core (via lead): Boundary model diffs fb55-bnd-block-edges s18 (Match tangent, empty Faces: live ERROR, U red),
+  fb55-bnd-uv s10 (2 U + 1 V: live ok, ours error), ahc68-bnd-u s22 (2 disjoint edges in one U entry: live error).
+  loft-surface-thin-tabs s5 (Thin tab drops focus, Surface tab doesn't): no rule found, left.
+  P2 after the replay (lead): make feel_tests::a_dragged_fixed_part_shows_the_ground_glyph_where_the_drag_started
+  deterministic (Mac flake: wgpu-core 29.0.4 device/resource.rs:941 panic on noshape-render, then no presented frame,
+  assembly_feel_tests.rs:1070; log psui-scratch/flake-ground-glyph-1201.log, panic text filtered: rerun unfiltered;
+  suspects GPU lock, shared device, resize race).
+TOOLS: resp/r65.sh (part x = extra.txt, other names = ~/tmp/psui/list-<name>.txt); psui-scratch/stepdiff.py <take> a b
+  (live tests/ui-parity/live/<take>.json vs our resp/<take>.json, focus + first 4 fields per step).
 BRANCH agent/psui (rebased on main 19:10; 3626010c + 2d81af7a LANDED as ecb5b43a4a / 0a05326fe7), 2 local commits:
 - d7d0599776 (was dea985d54b) NOT LANDED: ui-parity click rule (DECISIONS 12-01 SKETCH-CLICK-ONE-PIXEL + cde5149a7d):
   floor(take's `atExact`) else floor(our projection); sketch_point targets in takes from 11-26 14:05 keep round(px)
