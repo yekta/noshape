@@ -1,0 +1,91 @@
+{
+ "name": "ec73-thickness-flip",
+ "about": "End cap, the x end face, Thickness's flip clicked (the state), \u2713. Live: Thickness's flip changes its icon to flip-direction (thicknessDirection true). \u2713 leaves Part 1 whole (to x 100) and puts the same 2761.231 mm\u00b3 cap outside it, from x 100 to 105.",
+ "area": "part-studio",
+ "source": "live batch 73 (standing approval: End cap)",
+ "start": "frame-l",
+ "remembered": {
+  "endcap": {
+   "": {
+    "offsetDistance": "0 mm",
+    "cornersType": "NONE"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "End cap"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     100,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction",
+    "index": 0
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "tflip"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "tflip"
+  }
+ ]
+}

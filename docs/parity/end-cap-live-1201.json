@@ -1,0 +1,2220 @@
+{
+ "source": "live batch 73 (standing approval: End cap)",
+ "start": "frame-l: an L of two lines on Top from the origin (100 mm along +x, 60 mm along -y) and Frame 1 along both with the default profile (8020 › 10 Series › 1001, 25.4 mm square, centred); tests/ui-parity/starts.json",
+ "note": "End cap on frame-l: Frame 1 is the default 8020 1001 profile (25.4 mm square) along an L of two lines on Top: Part 1 from x 0 to 100 at y 0 and Part 2 from y 0 to -60 at x 0. The end faces are picked at (100, 10, 10) and (10, -60, 10). End cap REMEMBERS Offset and Treatment type (cornersType): a new End cap opened with Offset 2 mm after ec73-offset, and Treatment type opened on whatever the take before had committed. It does not remember Match profile or the Thickness flip. Each take's 'remembered' gives the values it opened with. The batch was retaken one take at a time on one lane with Offset 0 typed in. ec73-restore then put the pre-batch values back (Offset 0, Treatment type None), and the peek after it verified them. In /features the cap is featureType endcap with profileType MATCH_PROFILE/RECTANGLE/CIRCLE/INTERNAL, thicknessDirection, offsetDistance, offsetDirection, internalOffsetDistance, internalShiftDistance, cornersType NONE/CHAMFER/FILLET, cornerDistance and cornerRadius.",
+ "takes": {
+  "ec73-default": {
+   "about": "End cap on frame-l, the x member's end face (100, 10, 10), defaults (Match profile, Thickness 5 mm, Offset 0), ✓ (bodies, volumes, boxes); re-edit (the dialog), Escape. Live: End cap opens as 'End cap 1' with Faces (red while empty), Match profile (options Match profile, Rectangle, Circle, Internal), Thickness 5 mm with a flip, and Offset 0 mm with a flip. The x member's end face fills Faces with 'Face of Frame 1'. ✓ trims Part 1 back from x 100 to x 95 (32936.1503 -> 31289.3452 mm³) and adds Part 3, a 5 mm cap from x 95 to 100 in the profile's own shape: 46 faces, 132 edges, 2761.231 mm³, box ±12.7. Re-edit shows the same values.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "NONE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 31289.3452,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        95,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 46,
+       "edges": 132,
+       "faceTypes": {
+        "CYLINDER": 26,
+        "PLANE": 20
+       },
+       "volume": 2761.231,
+       "bbox": [
+        95,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#1",
+       "profileType": "MATCH_PROFILE",
+       "thickness": "5 mm",
+       "thicknessDirection": false,
+       "offsetDistance": "0 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "NONE",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec73-thickness-flip": {
+   "about": "End cap, the x end face, Thickness's flip clicked (the state), ✓. Live: Thickness's flip changes its icon to flip-direction (thicknessDirection true). ✓ leaves Part 1 whole (to x 100) and puts the same 2761.231 mm³ cap outside it, from x 100 to 105.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "NONE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 46,
+       "edges": 132,
+       "faceTypes": {
+        "CYLINDER": 26,
+        "PLANE": 20
+       },
+       "volume": 2761.231,
+       "bbox": [
+        100,
+        -12.7,
+        -12.7,
+        105,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#1",
+       "profileType": "MATCH_PROFILE",
+       "thickness": "5 mm",
+       "thicknessDirection": true,
+       "offsetDistance": "0 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "NONE",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec73-offset": {
+   "about": "End cap, the x end face, Offset 2 mm, ✓. Live: Offset 2 mm grows the cap's outline by 2 mm: Part 3 is 18 faces, 48 edges, 4072.051 mm³, box ±14.7 from x 95 to 100, and the profile's slots are gone. Part 1 is trimmed to x 95 as before.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "NONE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 31289.3452,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        95,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 18,
+       "edges": 48,
+       "faceTypes": {
+        "CYLINDER": 8,
+        "PLANE": 10
+       },
+       "volume": 4072.051,
+       "bbox": [
+        95,
+        -14.7,
+        -14.7,
+        100,
+        14.7,
+        14.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#1",
+       "profileType": "MATCH_PROFILE",
+       "thickness": "5 mm",
+       "thicknessDirection": false,
+       "offsetDistance": "2 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "NONE",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec73-thickness-0": {
+   "about": "End cap, the x end face, Thickness 0 (the state), ✓. Live: Thickness 0 turns the field and the title red. ✓ does not apply: no End cap and no cap.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "NONE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Thickness"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Thickness"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Thickness"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Thickness"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "ec73-rectangle": {
+   "about": "End cap, the x end face, Offset 0, Match profile -> Rectangle: Treatment type opens on the remembered Chamfer (the state), set to None, ✓. Live: Rectangle adds Treatment type, which opened on Chamfer (with Length 5 mm), the value the take before had used: End cap remembers it. With None, ✓ gives a plain 25.4 x 25.4 x 5 mm block: 6 faces, 12 edges, 3225.8 mm³, from x 95 to 100.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "CHAMFER"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 31289.3452,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        95,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3225.8,
+       "bbox": [
+        95,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#1",
+       "profileType": "RECTANGLE",
+       "thickness": "5 mm",
+       "thicknessDirection": false,
+       "offsetDistance": "0 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "NONE",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec73-rect-chamfer": {
+   "about": "End cap, the x end face, Offset 0, Rectangle: Treatment type opens on None (remembered from the take before), set to Chamfer (the state: Length), ✓. Live: Treatment type opened on None, remembered from the take before. Chamfer adds Length 5 mm. ✓ gives a 10-face, 24-edge cap of 2975.8 mm³: the four corners are cut 5 x 5 mm.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "NONE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 31289.3452,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        95,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "PLANE": 10
+       },
+       "volume": 2975.8,
+       "bbox": [
+        95,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#1",
+       "profileType": "RECTANGLE",
+       "thickness": "5 mm",
+       "thicknessDirection": false,
+       "offsetDistance": "0 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "CHAMFER",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec73-rect-fillet": {
+   "about": "End cap, the x end face, Offset 0, Rectangle: Treatment type opens on Chamfer (remembered), set to Fillet (the state: its fields), ✓. Live: Treatment type opened on Chamfer, remembered from the take before. Fillet replaces Length with Radius 5 mm. ✓ gives a 10-face, 24-edge cap of 3118.4991 mm³ with its four corners rounded R5.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "CHAMFER"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 31289.3452,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        95,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 3118.4991,
+       "bbox": [
+        95,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#1",
+       "profileType": "RECTANGLE",
+       "thickness": "5 mm",
+       "thicknessDirection": false,
+       "offsetDistance": "0 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "FILLET",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec73-circle": {
+   "about": "End cap, the x end face, Offset 0, Match profile -> Circle (the state), ✓. Live: Circle gives a round cap of radius 12.4913 mm (not 12.7): 3 faces, 2 edges, 2450.9697 mm³, from x 95 to 100. With Offset 2 mm (a run before the retake) the radius was 14.4913 mm, 3298.6556 mm³.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "2 mm",
+      "cornersType": "CHAMFER"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 31289.3452,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        95,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 2450.9697,
+       "bbox": [
+        95,
+        -12.4913,
+        -12.4913,
+        100,
+        12.4913,
+        12.4913
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#1",
+       "profileType": "CIRCLE",
+       "thickness": "5 mm",
+       "thicknessDirection": false,
+       "offsetDistance": "0 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "CHAMFER",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec73-internal": {
+   "about": "End cap, the x end face, Offset 0, Match profile -> Internal (the state: its fields), ✓. Live: Internal shows Thickness, Offset and Inset (0 mm each), with no flips. On the 8020 profile Faces turns red. After ✓ the feature is in ERROR with CAP_MULTI_LUMENS_SELECTED_ERROR, with no cap and Part 1 untrimmed.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "CHAMFER"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#1",
+       "profileType": "INTERNAL",
+       "thickness": "5 mm",
+       "thicknessDirection": false,
+       "offsetDistance": "0 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "CHAMFER",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "End cap 1": [
+       "CAP_MULTI_LUMENS_SELECTED_ERROR"
+      ]
+     }
+    }
+   ]
+  },
+  "ec73-both-ends": {
+   "about": "End cap, Offset 0, the x member's end face and the y member's end face (10, -60, 10), ✓ (two caps). Live: the x member's and the y member's end faces give two 'Face of Frame 1' chips. ✓ trims Part 1 to x 95 and Part 2 to y -55 (19761.7092 -> 18114.9041 mm³) and adds two 2761.231 mm³ caps, Part 3 at the y end and Part 4 at the x end.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "CHAMFER"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Frame 1",
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3",
+      "Part 4"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 31289.3452,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        95,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 18114.9041,
+       "bbox": [
+        -12.7,
+        -55,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 46,
+       "edges": 132,
+       "faceTypes": {
+        "CYLINDER": 26,
+        "PLANE": 20
+       },
+       "volume": 2761.231,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        -55,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 4",
+       "solid": true,
+       "faces": 46,
+       "edges": 132,
+       "faceTypes": {
+        "CYLINDER": 26,
+        "PLANE": 20
+       },
+       "volume": 2761.231,
+       "bbox": [
+        95,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#2",
+       "profileType": "MATCH_PROFILE",
+       "thickness": "5 mm",
+       "thicknessDirection": false,
+       "offsetDistance": "0 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "CHAMFER",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec73-side-face": {
+   "about": "End cap, Offset 0, the x member's top face (50, 0, 12.7) instead of an end face (the state), ✓. Live: the x member's top face is taken as a 'Face of Frame 1' chip, but Faces and the title turn red. After ✓ the feature is in ERROR with INVALID_CAP_FACE_SELECTED_ERROR and the members are unchanged.",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "CHAMFER"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#1",
+       "profileType": "MATCH_PROFILE",
+       "thickness": "5 mm",
+       "thicknessDirection": false,
+       "offsetDistance": "0 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "CHAMFER",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "End cap 1": [
+       "INVALID_CAP_FACE_SELECTED_ERROR"
+      ]
+     }
+    }
+   ]
+  },
+  "ec73-undo": {
+   "about": "End cap, the x end face, Offset 0, ✓; Ctrl+Z. Live: the x end face gives the default cap. Ctrl+Z removes End cap 1: no Part 3, and Part 1 is back to x 100 (32936.1503 mm³).",
+   "remembered": {
+    "endcap": {
+     "": {
+      "offsetDistance": "0 mm",
+      "cornersType": "CHAMFER"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 31289.3452,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        95,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 46,
+       "edges": 132,
+       "faceTypes": {
+        "CYLINDER": 26,
+        "PLANE": 20
+       },
+       "volume": 2761.231,
+       "bbox": [
+        95,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "End cap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "End cap 1": {
+       "faces": "#1",
+       "profileType": "MATCH_PROFILE",
+       "thickness": "5 mm",
+       "thicknessDirection": false,
+       "offsetDistance": "0 mm",
+       "offsetDirection": false,
+       "internalOffsetDistance": "0 mm",
+       "internalShiftDistance": "0 mm",
+       "cornersType": "CHAMFER",
+       "cornerDistance": "5 mm",
+       "cornerRadius": "5 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503,
+       "bbox": [
+        -12.7,
+        -12.7,
+        -12.7,
+        100,
+        12.7,
+        12.7
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092,
+       "bbox": [
+        -12.7,
+        -60,
+        -12.7,
+        12.7,
+        12.7,
+        12.7
+       ]
+      }
+     ],
+     "featureRows": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
