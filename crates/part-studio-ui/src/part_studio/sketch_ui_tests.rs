@@ -492,6 +492,49 @@ fn pattern_labels_pick_on_a_click_and_open_on_a_double_click_as_live(cx: &mut Te
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().map(|e| e.tool)), Some(Tool::LinearPattern), "the pattern still open");
 }
 
+/// Live sk38-linear-count-edit-later s43-s48: a finished pattern keeps its "3x" label with no tool on; a double-click
+/// opens its box with "3" in it, and 5 entered patterns it again: five circles, no tool, nothing selected.
+#[gpui::test]
+fn a_finished_patterns_count_label_retypes_its_count(cx: &mut TestAppContext) {
+    use crate::sketch_mode::PatternHandle as H;
+    let (window, view) = sketch_with(cx, "sk-pattern-edit-later", Tool::Circle);
+    click(cx, window, &view, (600., 400.));
+    click(cx, window, &view, (615., 400.));
+    keys(cx, window, &["escape"]);
+    let circles = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).map_or(0, |d| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).count()));
+    let circle = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).expect("the sketch");
+        d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Circle).map(|e| e.id).expect("the circle")
+    });
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![circle]));
+    sketch_in_tool(cx, window, view.clone(), Tool::LinearPattern);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let out = v.with_sketch(cx, |ed, d| ed.apply_pattern(d)).expect("the editor");
+            v.apply_outcome(out, w, cx);
+            let ed = v.sketch.as_mut().unwrap();
+            ed.selection.clear();
+            ed.set_tool(Tool::Select);
+        })
+    })
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    assert_eq!(circles(cx), 3);
+    let label = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("sk-pattern-1-LinearCount").expect("the 3x label with no tool on");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: label.center(), modifiers: Modifiers::default(), click_count: 2, first_mouse: false });
+    vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: label.center(), modifiers: Modifiers::default(), click_count: 2 });
+    draw(cx, window);
+    let open = cx.update(|cx| view.read(cx).ui_ref().and_then(|u| Some((u.count_edit.as_ref()?.0, u.finished_edit, u.count_edit.as_ref()?.1.read(cx).value().to_string()))));
+    assert_eq!(open, Some((H::LinearCount, Some(1), "3".to_string())), "a double-click opens the count's box");
+    keys(cx, window, &["5", "enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(circles(cx), 5, "patterned again with 5");
+    let ed = cx.update(|cx| view.read(cx).sketch.as_ref().map(|e| (e.tool, e.selection.len())));
+    assert_eq!(ed, Some((Tool::Select, 0)), "no tool on, nothing selected");
+}
+
 /// Live everyday-1125: a circle copied in Sketch 1 (Top) and pasted with Ctrl+V in Sketch 2 (Front) lands centred on
 /// the pointer in Sketch 2's plane with its radius, no constraint added; Ctrl+V outside a sketch does nothing.
 #[gpui::test]

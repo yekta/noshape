@@ -6065,6 +6065,57 @@ impl SketchEditor {
         }
     }
 
+    /// A finished pattern's count and spacing labels while no tool is on (live sk38-*-edit-later s43: the sketch
+    /// reopened, a double-click on one opens its box): (pattern id, handle, where, the count or the spacing in m).
+    pub fn finished_pattern_labels(&self, data: &SketchData) -> Vec<(u32, PatternHandle, DVec2, f64)> {
+        let mut out = Vec::new();
+        if self.tool != Tool::Select || self.editing_pattern.is_some() {
+            return out;
+        }
+        let wpp = self.world_per_px;
+        for p in &data.patterns {
+            let seeds: Vec<EntityId> = p.seeds.iter().map(|e| EntityId(*e)).filter(|e| data.sketch.entity(*e).is_some()).collect();
+            let bb = data.sketch.entities_bbox(&seeds);
+            if seeds.is_empty() || bb.is_empty() {
+                continue;
+            }
+            let c = bb.center();
+            if p.circular {
+                let centre = pattern_centre(data, p);
+                if (c - centre).length() > wpp * 4.0 {
+                    out.push((p.id, PatternHandle::CircularCount, centre + (c - centre) * (1.0 + CIRCULAR_LABEL_BEYOND), p.count as f64));
+                }
+                continue;
+            }
+            // Where the pattern tool put them (linear_count_label, linear_spacing_feet).
+            let dir = DVec2::from_angle(p.angle);
+            let diag = dir.rotate(DVec2::new(1.0, -1.0));
+            let across = if diag.dot(dir.perp()) >= 0.0 { dir.perp() } else { -dir.perp() };
+            let step = dir * p.distance;
+            out.push((p.id, PatternHandle::LinearCount, c + step + (dir * PATTERN_LABEL_ALONG_PX + across * PATTERN_DIM_PX) * wpp, p.count as f64));
+            out.push((p.id, PatternHandle::LinearStep, c + step * 0.5 + across * PATTERN_DIM_PX * wpp, p.distance));
+        }
+        out
+    }
+
+    /// A finished pattern's count or spacing typed in its label: patterned again, one step, no tool left on and
+    /// nothing selected (live sk38-linear-count-edit-later s48).
+    pub fn edit_finished_pattern(&mut self, data: &mut SketchData, id: u32, h: PatternHandle, v: f64) -> EditOutcome {
+        if !self.edit_pattern(data, id) {
+            return EditOutcome::redraw();
+        }
+        match h {
+            PatternHandle::LinearCount | PatternHandle::LinearSecondCount | PatternHandle::CircularCount => self.set_pattern_count(h, v.round().max(1.0) as usize),
+            _ => self.set_pattern_value(h, v),
+        }
+        let out = self.apply_pattern(data);
+        self.selection.clear();
+        self.editing_pattern = None;
+        self.message = None;
+        self.set_tool(Tool::Select);
+        out
+    }
+
     /// Edit pattern: the pattern tool with the pattern's seeds and values.
     pub fn edit_pattern(&mut self, data: &SketchData, id: u32) -> bool {
         let Some(p) = data.patterns.iter().find(|p| p.id == id).cloned() else { return false };
@@ -6083,10 +6134,7 @@ impl SketchEditor {
         if p.circular {
             self.circular_count = p.count;
             self.circular_angle = p.angle;
-            self.pattern_center = data.sketch.constraints().find_map(|c| match c.kind {
-                ConstraintKind::CircularPatternLink { inst, center, .. } if p.instances.iter().flatten().any(|e| *e == inst.0) => data.sketch.point(center),
-                _ => None,
-            }).unwrap_or(DVec2::new(p.center[0], p.center[1]));
+            self.pattern_center = pattern_centre(data, &p);
         } else {
             self.pattern_count = p.count;
             self.pattern_distance = p.distance;
@@ -8643,6 +8691,17 @@ fn level_tied(sk: &Sketch, a: EntityId, b: EntityId, h: bool) -> bool {
         }
     }
     false
+}
+
+/// A circular pattern's centre: the point its links turn about, else where it was made.
+fn pattern_centre(data: &SketchData, p: &noshape_model::sketch_feature::SketchPattern) -> DVec2 {
+    data.sketch
+        .constraints()
+        .find_map(|c| match c.kind {
+            ConstraintKind::CircularPatternLink { inst, center, .. } if p.instances.iter().flatten().any(|e| *e == inst.0) => data.sketch.point(center),
+            _ => None,
+        })
+        .unwrap_or(DVec2::new(p.center[0], p.center[1]))
 }
 
 pub fn is_origin(sk: &Sketch, e: EntityId) -> bool {

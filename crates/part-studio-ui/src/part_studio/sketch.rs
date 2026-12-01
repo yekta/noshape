@@ -171,6 +171,8 @@ pub(super) struct SketchUi {
     count_edit: Option<(crate::sketch_mode::PatternHandle, Entity<InputState>, Subscription)>,
     /// The pattern label a click selected (orange, as a dimension's; live: a double-click opens it).
     pattern_label_picked: Option<crate::sketch_mode::PatternHandle>,
+    /// The finished pattern whose label `count_edit` types into (no pattern tool on).
+    finished_edit: Option<u32>,
     /// The dimension box's `#` variable autofill list (live, qa4
     /// DIM-AUTOCOMPLETE: "(x) #var 10 mm", then "(x) New variable…").
     dim_completion: Option<crate::var_complete::VarCompletion>,
@@ -3200,12 +3202,47 @@ impl PartStudioView {
         });
     }
 
+    /// A finished pattern's label typed in and entered: patterned again (live sk38-linear-count-edit-later s48).
+    fn finish_pattern_label_edit(&mut self, id: u32, h: crate::sketch_mode::PatternHandle, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let v = match pattern_value_dim(h) {
+            Some(dim) => {
+                let units = self.doc.read(cx).session.doc.settings.units;
+                let vars = self.sketch_variables(cx);
+                noshape_units::evaluate_as(text.trim().trim_start_matches('='), dim, &units, &vars).map(|q| q.value).map_err(|e| e.to_string())
+            }
+            None => text.trim().parse::<usize>().map(|n| n as f64).map_err(|_| format!("Invalid count: {}", text.trim())),
+        };
+        let v = match v {
+            Ok(v) => v,
+            Err(e) => {
+                self.message = Some((FeatureStatus::Error, e));
+                if let Some(ui) = self.ui_mut() {
+                    ui.finished_edit = Some(id);
+                }
+                cx.notify();
+                return;
+            }
+        };
+        if let Some(ui) = self.ui_mut() {
+            ui.count_edit = None;
+        }
+        window.focus(&self.focus, cx);
+        match self.with_sketch(cx, |ed, data| ed.edit_finished_pattern(data, id, h, v)) {
+            Some(out) => self.apply_outcome(out, window, cx),
+            None => cx.notify(),
+        }
+    }
+
     fn open_count_edit(&mut self, h: crate::sketch_mode::PatternHandle, init: String, window: &mut Window, cx: &mut Context<Self>) {
         let state = cx.new(|cx| InputState::new(window, cx).default_value(init));
         let sub = cx.subscribe_in(&state, window, move |this: &mut Self, st, ev: &InputEvent, window, cx| {
             match ev {
                 InputEvent::PressEnter { .. } => {
                     let text = st.read(cx).value().to_string();
+                    if let Some(id) = this.ui_mut().and_then(|u| u.finished_edit.take()) {
+                        this.finish_pattern_label_edit(id, h, &text, window, cx);
+                        return;
+                    }
                     if let Some(dim) = pattern_value_dim(h) {
                         let units = this.doc.read(cx).session.doc.settings.units;
                         let vars = this.sketch_variables(cx);
@@ -3243,6 +3280,7 @@ impl PartStudioView {
                 InputEvent::Blur => {
                     if let Some(ui) = this.ui_mut() {
                         ui.count_edit = None;
+                        ui.finished_edit = None;
                     }
                     cx.notify();
                 }
@@ -5188,6 +5226,47 @@ impl PartStudioView {
                     .occlude()
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| this.pattern_label_clicked(h, ev.click_count(), init.clone(), window, cx)))
+                    .child(text)
+                    .into_any_element(),
+            );
+        }
+
+        // ---- a finished pattern's count and spacing, double-clicked to retype (live sk38-*-edit-later s43)
+        let finished = self.ui_ref().and_then(|u| u.finished_edit);
+        for (id, h, at, v) in ed.finished_pattern_labels(&data) {
+            let Some((x, y)) = project(at) else { continue };
+            if let Some((eh, st)) = &count_edit
+                && *eh == h
+                && finished == Some(id)
+            {
+                out.push(div().absolute().left(px(x - 40.)).top(px(y - 13.)).w(px(80.)).occlude().child(Input::new(st).xsmall()).into_any_element());
+                continue;
+            }
+            let (text, init) = match pattern_value_dim(h) {
+                Some(dim) => {
+                    let full = noshape_units::format_quantity(Quantity::new(v, dim), &units);
+                    (full.split(' ').next().unwrap_or_default().to_string(), full)
+                }
+                None => (format!("{}x", v as usize), format!("{}", v as usize)),
+            };
+            let label_w = crate::sketch_mode::label_width_px(&text) as f32;
+            out.push(
+                pattern_label_box(y, 26., false)
+                    .id(SharedString::from(format!("sk-pattern-{id}-{h:?}")))
+                    .debug_selector(move || format!("sk-pattern-{id}-{h:?}"))
+                    .left(px(x - label_w * 0.5 - PATTERN_LABEL_PAD))
+                    .whitespace_nowrap()
+                    .occlude()
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
+                        if ev.click_count() < 2 {
+                            return;
+                        }
+                        if let Some(ui) = this.ui_mut() {
+                            ui.finished_edit = Some(id);
+                        }
+                        this.open_count_edit(h, init.clone(), window, cx);
+                    }))
                     .child(text)
                     .into_any_element(),
             );
