@@ -81,16 +81,14 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   dogbone DONE 20:35 (sent to core): cf-sheet-metal-overcut-dogbone 10/10 (was 2/10), custom 5/5; wt-x9 removed.
   Cut timers qa-cut-0345/0450 (and 1545/1650) armed daily.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units
-  qa-dep4549 qa-dep5060 qa-dep6169 qa-spdnm qa-dogbone qa-fix957
-  qa-relbase480. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+  qa-dep5060 qa-dep6169 qa-dep7073 qa-relbase480. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 ARMED 16:4x as qa-dep5060 (bin/uipdep5060.sh, display 524, suites/uipdep5060-1201, UIPDEP5060-DONE); 61-64 queued
   then; DEPTH 61-69: see NEXT (pc61..cl69, ahc68, retakes 66694ad269). RULE (lead 17:0x): one rerun per new batch group, newest first;
   old reruns dep19..dep44 DROPPED (units stopped 17:0x; their takes run in the next full ui-parity suite). Depth reruns go ahead of
   qa-suites: bin/qa-suites-loop2.sh waits while an active qa-dep<N> has its green and no -DONE; qa-suites-swap (bin/suites-swap.sh,
-  tmp/suites-swap.log) moves qa-suites onto it when the running iteration ends (never mid-run). Kept: qa-dep4549, qa-dep5060.
-- DEPTH 45-49 (live, on main e69ea20a 12-01): ARMED qa-dep4549 (bin/uipdep4549.sh, display 523, suites/uipdep4549-1201, UIPDEP4549-DONE):
-  app45 cfg45 exp45 var45 vs45 cfg46 der46 tab46 ver46 cp47 fl47 pl47 de49 (50 takes; 48 = der46 retaken, 47 also retook app44 and
-  imp44-step: compare those in dep44). Batches 50 (3D curves) and 51 (fillet variants) are entering the land queue: arm when on main.
+  tmp/suites-swap.log) moves qa-suites onto it when the running iteration ends (never mid-run). Kept: qa-dep5060.
+- DEPTH 45-49 DONE 21:29 (green aa4cf0fb3 of 07:20): 17/41 scenarios, 1335/1551 states; 13 psui rows in TICKETS (8ba26867a4,
+  "qa 12-01 21:3x"), psui told. DEPTH 50-60 running since 19:18 (parts 1-3 of 4+).
 - BATCH 30: DONE 02:47 12-01, GAPS none (alert 02:4x). Release 101ffc6f81 (vibex7 ~/qa-speed/spd30/noshape-rel), 02:00 window,
   5 reps per model vs live docs/parity/speed-live-1130.json (copy tmp/speed-live-1130.json). cov2 (116 features): ours <=25 ms to
   the first frame, <=615 ms settled (earlyok; live 3990); step board (148 parts): <=14 / <=121 ms vs live 40-3230. Results
