@@ -1,0 +1,3257 @@
+{
+ "source": "live batch 60 (standing approval: Enclose)",
+ "start": "surfaces (Surface 1 the plane z 10, x, y -20..20; Surface 2 the plane y 0, x -60..60, z 0..20; Part 1 a 20 x 20 x 5 box x 30..50, y -10..10, z 0..5, 2000 mm³, Surface 2 runs through it), tests/ui-parity/starts.json",
+ "note": "volumes (mm³) and faces from FS reads (bodies with a name); feature status from /features; error keys from getFeatureError (ferr reads); chips = the dialog's query fields; partsList = the parts list's rows. Box faces: front (40,-10,2.5), top (45,-5,5) in the isometric view, right (50,-7,1.5) in the Right view (Shift+4), left (30,-5,2.5) Shift+3, bottom (40,-5,0) Shift+6, back (40,10,2.5) Shift+2; Surface 2 at (-30,0,10) after Shift+7.",
+ "takes": {
+  "en60-half-new": {
+   "about": "Enclose: the box's front and top faces, Shift+4 its right face, Shift+3 its left face, Shift+6 its bottom face, Shift+7, Surface 2 (y 0 through the box), ✓: the half box y < 0; re-edit, Escape. Live: the Entities chips read 'Face of Extrude 3' for each box face and 'Face of Extrude 2' for Surface 2; with the five faces and Surface 2 the title turns black; ✓: Enclose 1 OK, Part 1 is the half box y < 0 (1000 mm³, 6 planar faces), the old box and Surface 2 are gone (Surfaces (1)); the re-edit shows the same six chips; Escape changes nothing.",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 1000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "NEW",
+       "entities": "#6",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "en60-keep-tools": {
+   "about": "Enclose: the box's five faces (front, top, right, left, bottom) and Surface 2, Keep tools on, ✓. Live: Keep tools on, ✓: Enclose 1 OK, the box stays as Part 1 (2000 mm³), the half box is Part 2 (1000 mm³), Surface 2 stays (Surfaces (2)).",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 1000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "NEW",
+       "entities": "#6",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "en60-all-six": {
+   "about": "Enclose: the box's five faces, Shift+2 its back face, Shift+7, Surface 2: both halves, ✓. Live: the six box faces and Surface 2, ✓: Enclose 1 OK, one part, Part 1, 2000 mm³ with 6 faces (the two halves come back as one box); Surface 2 is gone.",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "NEW",
+       "entities": "#7",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "en60-faces-only": {
+   "about": "Enclose: the box's six faces without Surface 2, ✓. Live: the six box faces alone, ✓: Enclose 1 OK, Part 1 2000 mm³; Surface 2 untouched (Surfaces (2)).",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "NEW",
+       "entities": "#6",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "en60-open-region": {
+   "about": "Enclose: the box's front and top faces, Shift+4 its right face, Shift+7, Surface 2 (no closed region), ✓ (the state). Live: three box faces and Surface 2 enclose nothing: the title stays red with ✓ enabled; ✓: Enclose 1 ERROR ENCLOSE_NO_REGION, the parts unchanged.",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "NEW",
+       "entities": "#4",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Enclose 1": [
+       "ENCLOSE_NO_REGION"
+      ]
+     }
+    }
+   ]
+  },
+  "en60-part-body": {
+   "about": "Enclose: Part 1 from the parts list and Surface 2, ✓ (the state). Live: Part 1 clicked in the parts list goes in as the chip 'Part 1' (a body); with Surface 2 the title stays red; ✓: Enclose 1 ERROR ENCLOSE_NO_REGION (a solid is not taken as a boundary; its faces are). In the isometric view a click on the box's right face also gave the chip 'Part 1' (probe), so the takes pick it in the Right view (Shift+4).",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1",
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "NEW",
+       "entities": "#2",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Enclose 1": [
+       "ENCLOSE_NO_REGION"
+      ]
+     }
+    }
+   ]
+  },
+  "en60-add": {
+   "about": "Enclose, the Add tab: the box's five faces and Surface 2 (Merge with all as it opens), ✓. Live: the Add tab shows Merge with all (unticked) and Merge scope (empty, red once the entities are in); ✓ with the region found: Enclose 1 ERROR BOOLEAN_NEED_ONE_SOLID, nothing changes.",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "ADD",
+       "entities": "#6",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Enclose 1": [
+       "BOOLEAN_NEED_ONE_SOLID"
+      ]
+     }
+    }
+   ]
+  },
+  "en60-remove": {
+   "about": "Enclose, the Remove tab: the box's five faces and Surface 2, ✓. Live: as Add with the Remove tab: Merge scope empty and red; ✓: Enclose 1 ERROR BOOLEAN_NEED_ONE_SOLID.",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "REMOVE",
+       "entities": "#6",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Enclose 1": [
+       "BOOLEAN_NEED_ONE_SOLID"
+      ]
+     }
+    }
+   ]
+  },
+  "en60-intersect": {
+   "about": "Enclose, the Intersect tab: the box's five faces and Surface 2, ✓. Live: as Add with the Intersect tab: Merge scope empty and red; ✓: Enclose 1 ERROR BOOLEAN_NEED_ONE_SOLID.",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "INTERSECT",
+       "entities": "#6",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Enclose 1": [
+       "BOOLEAN_NEED_ONE_SOLID"
+      ]
+     }
+    }
+   ]
+  },
+  "en60-edit-keep-tools": {
+   "about": "Enclose of the half box, ✓; re-edit: Keep tools on, ✓; re-edit: Keep tools off, Escape (the old value stays). Live: the half box (Part 1 1000 mm³); re-edit Keep tools on, ✓: Part 1 2000 and Part 2 1000 mm³, Surfaces (2); re-edit Keep tools off then Escape: Keep tools stays on (Part 1 2000, Part 2 1000).",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 1000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "NEW",
+       "entities": "#6",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 32,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 36,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 1000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "NEW",
+       "entities": "#6",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 41,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 45,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 1000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "NEW",
+       "entities": "#6",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "en60-undo": {
+   "about": "Enclose of the half box, ✓; Ctrl+Z. Live: the half box (Part 1 1000 mm³, Surfaces (1)); Ctrl+Z removes Enclose 1: the box 2000 mm³ and both surfaces back.",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 3",
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 1000
+      }
+     ],
+     "featureRows": [
+      [
+       "Enclose 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Enclose 1": {
+       "operationType": "NEW",
+       "entities": "#6",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "keepTools": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "en60-peek": {
+   "about": "Enclose opened after the batch: the tab and Keep tools as remembered; Escape. Live: opened after the batch (✓s with Keep tools on and on the Add, Remove and Intersect tabs): the New tab and Keep tools off, Entities empty and red, ✓ disabled: Enclose remembers nothing.",
+   "remembered": {
+    "enclose": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}

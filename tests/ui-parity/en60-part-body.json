@@ -1,0 +1,76 @@
+{
+ "name": "en60-part-body",
+ "about": "Enclose: Part 1 from the parts list and Surface 2, \u2713 (the state). Live: Part 1 clicked in the parts list goes in as the chip 'Part 1' (a body); with Surface 2 the title stays red; \u2713: Enclose 1 ERROR ENCLOSE_NO_REGION (a solid is not taken as a boundary; its faces are). In the isometric view a click on the box's right face also gave the chip 'Part 1' (probe), so the takes pick it in the Right view (Shift+4).",
+ "area": "part-studio",
+ "source": "live batch 60 (standing approval: Enclose on surfaces)",
+ "start": "surfaces",
+ "remembered": {
+  "enclose": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Enclose"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -30,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "body"
+  }
+ ]
+}

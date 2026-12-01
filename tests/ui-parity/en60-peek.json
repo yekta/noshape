@@ -1,0 +1,40 @@
+{
+ "name": "en60-peek",
+ "about": "Enclose opened after the batch: the tab and Keep tools as remembered; Escape. Live: opened after the batch (\u2713s with Keep tools on and on the Add, Remove and Intersect tabs): the New tab and Keep tools off, Entities empty and red, \u2713 disabled: Enclose remembers nothing.",
+ "area": "part-studio",
+ "source": "live batch 60 (standing approval: Enclose on surfaces)",
+ "start": "surfaces",
+ "remembered": {
+  "enclose": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Enclose"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
