@@ -3606,6 +3606,13 @@ namespace {
 HHist compose(const TopoDS_Shape& input, const HHist& h12, const HHist& h23);
 } // namespace
 
+static bool open_wire(const TopoDS_Wire& w)
+{
+  TopoDS_Vertex a, b;
+  TopExp::Vertices(w, a, b);
+  return !w.Closed() && !a.IsNull() && !b.IsNull() && !a.IsSame(b);
+}
+
 // Polygon-like sections with different vertex counts (a triangle to a
 // square): like Parasolid (Onshape G12), each section with fewer vertices
 // gets vertices at the reference section's arc-length positions that none of
@@ -3635,20 +3642,49 @@ static bool match_vertex_counts(std::vector<TopoDS_Wire>& wires, HHist& hist)
     }
     return q;
   };
+  // Open sections (live c2-genesis-trunk-hanger Loft 1: a line to an arc, a line and an arc, the line cut in thirds) are
+  // matched end to end, each run the way of the one before it (as OCCT's SearchOrigin).
+  const size_t open = std::count_if(wires.begin(), wires.end(), open_wire);
+  if (open != 0 && open != wires.size())
+    return false;
+  auto count = [](const TopoDS_Wire& w) {
+    size_t n = 0;
+    for (BRepTools_WireExplorer ex(w); ex.More(); ex.Next())
+      ++n;
+    return n;
+  };
+  if (std::all_of(wires.begin(), wires.end(), [&](const TopoDS_Wire& w) { return count(w) == count(wires[0]); }))
+    return false;
+  if (open != 0)
+    for (size_t i = 1; i < wires.size(); ++i)
+    {
+      const auto ends = [&](size_t j) {
+        Seq q = seq_of(wires[j]);
+        return std::make_pair(BRep_Tool::Pnt(q.starts.front()), BRep_Tool::Pnt(TopExp::LastVertex(q.edges.back(), true)));
+      };
+      const auto [p0, p1] = ends(i - 1);
+      const auto [q0, q1] = ends(i);
+      if (q0.Distance(p0) + q1.Distance(p1) <= q0.Distance(p1) + q1.Distance(p0))
+        continue;
+      std::vector<TopoDS_Edge> es;
+      for (BRepTools_WireExplorer ex(wires[i]); ex.More(); ex.Next())
+        es.push_back(TopoDS::Edge(ex.Current().Reversed()));
+      BRepBuilderAPI_MakeWire mk;
+      for (auto e = es.rbegin(); e != es.rend(); ++e)
+        mk.Add(*e);
+      if (!mk.IsDone())
+        return false;
+      wires[i] = mk.Wire();
+    }
   std::vector<Seq> seqs;
   size_t           m = 0;
   for (const auto& w : wires)
   {
     seqs.push_back(seq_of(w));
-    if (seqs.back().edges.size() < 2 || seqs.back().total <= 0)
+    if ((open == 0 && seqs.back().edges.size() < 2) || seqs.back().total <= 0)
       return false; // a circle or a single closed curve: OCCT's polar matching is Onshape's
     m = std::max(m, seqs.back().edges.size());
   }
-  bool differ = false;
-  for (const auto& q : seqs)
-    differ = differ || q.edges.size() != m;
-  if (!differ)
-    return false;
   auto params = [](const Seq& q) {
     std::vector<double> t{0};
     for (size_t k = 0; k + 1 < q.len.size(); ++k)
@@ -3692,7 +3728,7 @@ static bool match_vertex_counts(std::vector<TopoDS_Wire>& wires, HHist& hist)
     double                 best_cost = 1e300;
     std::vector<double>    best_t; // normalized params on W of the m points, in reference order from rot
     size_t                 best_rot = 0;
-    for (size_t rot = 0; rot < m; ++rot)
+    for (size_t rot = 0; rot < (open != 0 ? 1 : m); ++rot)
     {
       std::vector<double> tr(m);
       const std::vector<double> t0 = params(R);
@@ -5663,8 +5699,8 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
     h = compose(compound_of(args), split, history_of(wargs, ts));
   }
   // Live 1784: through three or more sections (a path's too: c2-loft-paths-guides' Loft 3, two slots along an arc, one
-  // side face), or between sections of different topology, faces meeting smoothly are one side face (two matching
-  // sections: a face per segment).
+  // side face), or between closed sections of different topology, faces meeting smoothly are one side face (two
+  // matching sections, or two open ones, a face per segment: c2-genesis-trunk-hanger's Loft 1, 3 faces).
   TopoDS_Shape out = ts.Shape();
   // natural_loft's surfaces between sections on perpendicular planes with a start condition (live 2276's G: a circle
   // on Top to one on x = 15) came out with every face facing in: the solid turned the right way out. So may a closed
@@ -5687,7 +5723,7 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
       real += s.ShapeType() != TopAbs_VERTEX;
     HHist        mh;
     TopoDS_Shape m;
-    if (!ruled && !closed && !points && (real >= 3 || circles || counts || connected || along) && !std::getenv("NOSHAPE_LOFT_NO_MERGE") && merge_tangent_sides(out, m, mh))
+    if (!ruled && !closed && !points && (real >= 3 || circles || (counts && !open_wire(wires.front())) || connected || along) && !std::getenv("NOSHAPE_LOFT_NO_MERGE") && merge_tangent_sides(out, m, mh))
     {
       h   = compose(compound_of(args), h, mh);
       out = m;

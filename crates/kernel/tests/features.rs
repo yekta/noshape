@@ -356,6 +356,28 @@ fn a_flat_loft_between_line_guides_has_line_edges() {
     assert!((area - 1360.0).abs() < 1e-6, "the trapezoid 38 and 30 wide, 40 high: {area}");
 }
 
+/// An open line lofted to an arc, a line and an arc (live c2-genesis-trunk-hanger's Loft 1, 964.888889 mm²): Parasolid
+/// cuts the line in thirds, one face per segment (3 faces, 10 edges); split by the chain's lengths it was 965.77 mm².
+#[test]
+fn an_open_line_lofted_to_three_edges_is_cut_in_thirds() {
+    let p = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+    let (x0, x1, y, r) = (-21.981786715984344, 20.818213284015653, -7.158214493840937, 10.8);
+    let chain = make_wire(&[
+        make_arc(p(x0, y, 2.5), DVec3::Z, DVec3::X, r * 1e-3, PI, 1.5 * PI).unwrap(),
+        make_line(p(x0, y - r, 2.5), p(x1, y - r, 2.5)).unwrap(),
+        make_arc(p(x1, y, 2.5), DVec3::Z, DVec3::X, r * 1e-3, -0.5 * PI, 0.0).unwrap(),
+    ])
+    .unwrap();
+    let top = make_wire(&[make_line(p(27.5, -3.75, 9.584045738629313), p(-27.5, -3.75, 9.584045738629313)).unwrap()]).unwrap();
+    let r = loft(&[top, chain], &LoftOptions { solid: false, ..Default::default() }).unwrap().shape;
+    assert_eq!((r.faces().len(), r.edges().len()), (3, 10));
+    let mut cuts: Vec<f64> = r.vertices().iter().map(|v| v.vertex_point().unwrap()).filter(|q| (q.z * 1e3 - 9.584045738629313).abs() < 1e-6 && q.x.abs() < 0.02).map(|q| q.x * 1e3).collect();
+    cuts.sort_by(f64::total_cmp);
+    assert!(cuts.len() == 2 && close(cuts[0], -55.0 / 6.0, 1e-6) && close(cuts[1], 55.0 / 6.0, 1e-6), "the line's cuts {cuts:?} mm");
+    let area = r.area().unwrap() * 1e6;
+    assert!(close(area, 964.888889, 1e-4), "area {area} mm², live 964.888889");
+}
+
 /// Straight profiles, a guide of a cubic spline and a line, a straight guide: the face's points at u = 1/2 (the
 /// pairing) and 1/4 (the Hermite) level with the spline's end.
 #[test]
