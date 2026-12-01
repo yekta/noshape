@@ -9861,14 +9861,7 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
                 let v = if h.flip_b { -db } else { db };
                 if h.reverse { (v, u) } else { (u, v) }
             });
-            let chosen = placed.unwrap_or_else(|| {
-                let mut rays = [da, db, -da, -db];
-                rays.sort_by(|x, y| x.to_angle().rem_euclid(TAU).total_cmp(&y.to_angle().rem_euclid(TAU)));
-                (0..4)
-                    .map(|i| (rays[i], rays[(i + 1) % 4]))
-                    .find(|(s1, s2)| noshape_sketch::geom::angle_in_range(th, s1.to_angle(), noshape_sketch::geom::ccw_sweep(s1.to_angle(), s2.to_angle()), 1e-12).is_some())
-                    .unwrap_or((rays[0], rays[1]))
-            });
+            let chosen = placed.or_else(|| angle_sector(la, lb, pos)).unwrap_or((da, db));
             angle_arc(out, c, chosen.0, chosen.1, r, s);
             // The text outside its sector: the arc runs on past the nearer line to it.
             let (a0, sweep) = (chosen.0.to_angle(), noshape_sketch::geom::ccw_sweep(chosen.0.to_angle(), chosen.1.to_angle()));
@@ -10120,28 +10113,43 @@ fn centerline_or(sk: &Sketch, a: EntityId, b: EntityId, cursor: DVec2) -> Option
     (side(q) * side(cursor) < 0.0).then_some(ConstraintKind::Distance { a: other, b: axis, value: 0.0, mode: DistanceMode::Centerline })
 }
 
-/// Angle (0..180 degrees) of the sector between two lines that contains `cursor`.
+/// Angle of the sector between two lines that an angle placed at `cursor` measures.
 fn sector_angle(la: (DVec2, DVec2), lb: (DVec2, DVec2), cursor: DVec2) -> f64 {
-    let da = (la.1 - la.0).try_normalize().unwrap_or(DVec2::X);
-    let db = (lb.1 - lb.0).try_normalize().unwrap_or(DVec2::Y);
+    match angle_sector(la, lb, cursor) {
+        Some((x, y)) => noshape_sketch::geom::ccw_sweep(x.to_angle(), y.to_angle()),
+        None => 0.0,
+    }
+}
+
+/// The rays (ccw) of the sector an angle between two lines placed at `cursor` measures: the one holding it, but between
+/// both lines' extensions behind their common end, the reflex of the lines' own sector (live skdim18-matrix-angle: 45
+/// inside, 135 beside, 315 behind).
+fn angle_sector(la: (DVec2, DVec2), lb: (DVec2, DVec2), cursor: DVec2) -> Option<(DVec2, DVec2)> {
+    let da = (la.1 - la.0).try_normalize()?;
+    let db = (lb.1 - lb.0).try_normalize()?;
     let den = da.perp_dot(db);
     if den.abs() < 1e-12 {
-        return 0.0;
+        return None;
     }
-    let t = (lb.0 - la.0).perp_dot(db) / den;
-    let c = la.0 + da * t;
+    let c = la.0 + da * ((lb.0 - la.0).perp_dot(db) / den);
     let th = (cursor - c).to_angle();
     let mut rays = [da, db, -da, -db];
     rays.sort_by(|x, y| x.to_angle().rem_euclid(TAU).total_cmp(&y.to_angle().rem_euclid(TAU)));
-    for i in 0..4 {
-        let (s1, s2) = (rays[i], rays[(i + 1) % 4]);
-        let a0 = s1.to_angle();
-        let sweep = noshape_sketch::geom::ccw_sweep(a0, s2.to_angle());
-        if noshape_sketch::geom::angle_in_range(th, a0, sweep, 1e-12).is_some() {
-            return sweep;
-        }
+    let (s1, s2) = (0..4)
+        .map(|i| (rays[i], rays[(i + 1) % 4]))
+        .find(|(s1, s2)| noshape_sketch::geom::angle_in_range(th, s1.to_angle(), noshape_sketch::geom::ccw_sweep(s1.to_angle(), s2.to_angle()), 1e-12).is_some())
+        .unwrap_or((rays[0], rays[1]));
+    // A line's body: the ray from the vertex its far end is on (none when the vertex is inside the line).
+    let body = |l: (DVec2, DVec2), d: DVec2| {
+        let (t0, t1) = ((l.0 - c).dot(d), (l.1 - c).dot(d));
+        let tol = (t1 - t0).abs() * 1e-3;
+        (t0.min(t1) >= -tol || t0.max(t1) <= tol).then_some(if t0 + t1 >= 0.0 { d } else { -d })
+    };
+    let back = |r: DVec2| [body(la, da), body(lb, db)].into_iter().flatten().any(|b| r.dot(b) < -1.0 + 1e-9);
+    if body(la, da).is_some() && body(lb, db).is_some() && back(s1) && back(s2) {
+        return Some((-s2, -s1));
     }
-    da.angle_to(db).abs()
+    Some((s1, s2))
 }
 
 /// Horizontal/vertical distance when the cursor is outside the band between two points.
@@ -15863,6 +15871,33 @@ mod tests {
                 assert!(scaled && solved && (at - want).length() < 2e-6 && (radius - r).abs() < 2e-6, "{kind:?} scaled {scaled} solved {solved}: {:?} r {radius}, live {want:?} r {r}", at);
             }
         }
+    }
+
+    /// Live skdim18-matrix-angle: two lines from the origin, along x and at 45 deg; the angle placed inside them is 45,
+    /// beside one (below the x line) 135, behind the vertex 315 (the reflex), which holds the lines and edits as one.
+    #[test]
+    fn an_angle_placed_behind_the_vertex_is_the_reflex() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let mut sk = Sketch::new();
+        let a = sk.add_line(mm(0.0, 0.0), mm(30.1525, 0.0));
+        let b = sk.add_line(mm(0.0, 0.0), mm(20.2393, 20.2393));
+        let deg = |k: Option<ConstraintKind>| match k {
+            Some(ConstraintKind::Angle { value, .. }) => (value.to_degrees() * 1e4).round() / 1e4,
+            k => panic!("{k:?}"),
+        };
+        let at = |x: f64, y: f64| deg(smart_dimension(&sk, &[a, b], mm(x, y)));
+        assert_eq!((at(15.0, 6.0), at(15.0, -6.0), at(-10.0, -6.0)), (45.0, 135.0, 315.0), "(inside, below, behind)");
+        let kind = smart_dimension(&sk, &[a, b], mm(-10.0, -6.0)).unwrap();
+        let d = sk.add_constraint(kind).unwrap();
+        sk.orient_angle_sector(d, mm(-10.0, -6.0));
+        assert!(sk.solve().is_solved());
+        let tip = sk.endpoints(b).and_then(|(_, e)| sk.point(e)).unwrap();
+        assert!((tip - mm(20.2393, 20.2393)).length() < 1e-9 && (sk.measure(d).unwrap().to_degrees() - 315.0).abs() < 1e-3, "{tip:?} {:?}", sk.measure(d));
+        sk.set_dimension_value(d, 300f64.to_radians()).unwrap();
+        assert!(sk.solve().is_solved());
+        let dir = |l: EntityId| sk.endpoints(l).and_then(|(s, e)| Some(sk.point(e)? - sk.point(s)?)).unwrap();
+        let between = dir(a).angle_to(dir(b)).abs().to_degrees();
+        assert!((between - 60.0).abs() < 1e-6 && (sk.measure(d).unwrap().to_degrees() - 300.0).abs() < 1e-6, "{between} {:?}", sk.measure(d));
     }
 
     #[test]

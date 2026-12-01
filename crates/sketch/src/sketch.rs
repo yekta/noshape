@@ -139,7 +139,10 @@ impl Sketch {
         let (x, y) = if h.reverse { (v, u) } else { (u, v) };
         // Inside the ccw sector from x to y, or its opposite.
         let w = at - vertex;
-        let inside = |x: glam::DVec2, y: glam::DVec2| x.perp_dot(w) >= 0.0 && w.perp_dot(y) >= 0.0;
+        // (A reflex sector holds all but the convex one from y to x.)
+        let inside = |x: glam::DVec2, y: glam::DVec2| {
+            if x.perp_dot(y) >= 0.0 { x.perp_dot(w) >= 0.0 && w.perp_dot(y) >= 0.0 } else { x.perp_dot(w) >= 0.0 || w.perp_dot(y) >= 0.0 }
+        };
         let flip = !inside(x, y) && inside(-x, -y);
         if let Some(c) = self.constraints.get_mut(&id) {
             c.hints.flip_a ^= flip;

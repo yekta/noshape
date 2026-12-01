@@ -745,7 +745,8 @@ impl Sketch {
                         let vv = if fb { -v } else { v };
                         let (x, y) = if rev { (vv, uu) } else { (uu, vv) };
                         let phi = crate::geom::norm_angle(y.to_angle() - x.to_angle());
-                        if phi > PI + 1e-9 {
+                        // A reflex angle (live skdim18-matrix-angle: 315 placed behind the vertex) measures the long way.
+                        if phi > PI + 1e-9 && *value <= PI + 1e-9 {
                             continue;
                         }
                         let err = (phi - value).abs();
