@@ -69,6 +69,12 @@ const LIVE_VOLUME_ALLOWANCES: &[LiveReading] = &[
     // about 45,277.97 mm³ / 32,144.50 mm² (ours 45,277.36 / 32,144.49; its evArea reads 32,145.58): evVolume and evArea
     // mis-integrate the 3 mm offset face JKG, which stays in Part 1, and the centroid moves with them (5-7 µm).
     LiveReading { doc: "c2-impeller-loft", from_feature: "Shell Gehäuse", part: "Part 1", volume_above: 5.05, area_below: 1.2, centroid: 0.01 },
+    // live sweep2-tube-volume-1201 (lead 12-01): Part 2, a 2.2401014 mm circle (the same radius in live and ours) swept 32°
+    // oblique along Curve 4. Live's tessellation converges to 994.992 mm³ (its evVolume HIGH 994.9912); the exact
+    // rotation-minimizing sweep, whose caps live's match to 5e-5 rad, is 995.081, ours 995.079: ours is the exact tube,
+    // live's v-cubic approximation of it lies 0.09 µm inside, its centroid 1.4 µm off. (Our area, 0.03 mm² above live's,
+    // is within the freeform widening already.)
+    LiveReading { doc: "c2-surfaces-lofts-projected", from_feature: "Sweep 2", part: "Part 2", volume_above: 0.09, area_below: 0.0, centroid: 0.002 },
 ];
 
 /// Live's own scatter in a document, derived from two of its readings of one quantity that disagree (PARITY-SUITES.md):
