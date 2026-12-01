@@ -5509,3 +5509,20 @@ TOP (12-01 10:48 UTC):
  LANDED 11-30: Fillet 3 kept ends 8395a26b6f; Wrap per piece 6db2098a80.
  Cleanups: vibex9 ~/tmp/core/imp4, ~/tmp/core/f3, full-imerge.*, full-isqc.*;
    core-f3m after Halter.
+
+## core-ch3 Chamfer 3 (moved from handoff TOP 12-01 23:47)
+ core-ch3 (COMMITTED 7d8110471c on origin/main 9db74ef898, NOT queued): SPEED-CHAMFER-TANGENT-ARC, crash957 Chamfer 3
+   (2 mm, tangent propagation, one 3.767 mm arc between plane y 0 and hole cylinder A; live/core/chamfer3-957-faces).
+   arc_chamfer_run_on (blend_section.rs) now: walls only PLANES ALONG THE AXIS (the y 0.5 planes parallel to the rim
+   plane cut it to y<0.5); also CYLINDERS along the axis the run-ons meet (not A's own), a drum common/cut keeping the
+   arc's side; only the cells touching the arc's own cell (the run-on past the 45 deg face came back round into the
+   crescent beyond: a second 1.207 mm2 cone); bbox prefilter before k::distance (face scan 900 -> 39 ms) and no
+   Boolean for pieces wholly on the kept side. RESULT = LIVE: one cone 0.8573 mm2, A 75.332 -> 67.799, B 773.374 ->
+   779.240, x-z=55 face 124.426 -> 123.108, y 0 4020.792 -> 4020.186, 51 faces, 12121.452 mm3. Time (debug, vibex8)
+   ~350 ms: OCCT fails in 10 ms (no retries now), run-on: faces 39, trims 64, final cut+unify 147, naming ~66 ms; live
+   7 ms server. T1 features_c an_arcs_chamfer_between_two_offset_cylinders_ends_on_them_as_live (block less the two
+   cylinders' overlap, 45 deg corner cut); e54410 T1 still passes; model chamfer 31/31, fillet 37/37, model-core lib
+   140/140. 2-arc case: live ERRORs, ours builds (parity rule: not a target). Probe patch kept:
+   /root/core-scratch/chamfer3-probe2.patch. SUITE PAIR RUNNING (unit core-ch3pair, /root/core-scratch/ch3pair.log;
+   vibex8 ~/tmp/core/g/run-ch3base.log (worktree core-ch3b at 9db74ef898) and run-ch3new.log): if SAME-PER-DOC (and
+   no speed loss), touch -c + land.sh from core-ch3; then rm core-ch3b + its vibex8 target.
