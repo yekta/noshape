@@ -3100,6 +3100,8 @@ impl FeatureDialog {
                         .text_size(px(14.))
                         .text_color(pal.text_muted)
                         .child(crate::ui::spec_text(spec.label))
+                        // Live's runner clicks a button by its text (rc68-curve-input: Process).
+                        .map(|d| crate::ui_script::mark_first(d, || format!("button:{}", crate::i18n::spec(spec.label))))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(step) = [("previousPoint", -1), ("nextPoint", 1)].iter().find(|b| b.0 == id).map(|b| b.1) {
                                 this.step_routing_point(step, cx);

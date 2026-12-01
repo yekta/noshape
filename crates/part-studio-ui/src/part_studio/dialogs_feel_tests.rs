@@ -1753,6 +1753,59 @@ fn a_routing_curves_multiple_ring_turns_only_the_triad_and_its_arrows_follow_the
     assert_eq!(kinds, vec!["ORIGIN"; 3], "the points keep their own reference");
 }
 
+/// Live rc68-curve-input s12: Process on an edge in Curve input makes its points, and the title reads the curve's length
+/// at once ("Routing curve (60 mm)").
+#[gpui::test]
+fn routing_process_titles_the_curve_length(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let (window, view) = block(cx, "dlg-routing-process");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("routingCurve", w, cx))).unwrap();
+    draw(cx, window);
+    let edge = cx.update(|cx| view.read(cx).display.bodies.first().and_then(|b| b.edge_refs.first().cloned())).expect("an edge");
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Routing curve dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| {
+        d.set_value("inputType", ParamValue::Enum("CURVE".into()), cx);
+        d.set_value("inputCurve", ParamValue::Query(vec![edge]), cx);
+    }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| dialog.update(cx, |d, cx| {
+        d.clicked_button = Some("processInputs".into());
+        cx.emit(crate::feature_dialog::DialogEvent::Changed);
+    }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let got = cx.update(|cx| { let d = dialog.read(cx); (d.feature.params.array("points").len(), d.title_text()) });
+    assert!(got.0 == 5 && !got.1.contains("(0 mm)"), "(points, title): {got:?}");
+}
+
+/// Live rc68-target-length s12: ticking Target length sets it to the curve's length (std computeInitialTargetLength).
+#[gpui::test]
+fn routing_target_length_starts_at_the_curve_length(cx: &mut TestAppContext) {
+    use noshape_model::params::{ParamValue, ParamValues};
+    let (window, view) = block(cx, "dlg-routing-target");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("routingCurve", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Routing curve dialog").dialog.clone());
+    let item = || {
+        let mut it = ParamValues::default();
+        it.set("referenceType", ParamValue::Enum("ORIGIN".into()));
+        it
+    };
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("points", ParamValue::Array(vec![item(), item(), item()]), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| {
+        d.set_expr_text("points.1.dx", "40 mm", w, cx);
+        d.set_expr_text("points.2.dy", "30 mm", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("hasTargetLength", ParamValue::Bool(true), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let got = cx.update(|cx| { let d = dialog.read(cx); (d.title_text(), d.feature.params.expr("targetLength").map(|e| e.text.clone())) });
+    let len = got.1.as_deref().and_then(|t| t.strip_suffix(" mm")).and_then(|t| t.parse::<f64>().ok()).unwrap_or(0.0);
+    assert!(len > 70.0, "(title, target length): {got:?}");
+}
+
 /// The block with a Routing curve in Multiple mode: three points at the origin, the 2nd moved 40 mm along X and the 3rd
 /// 40 mm along Y, both selected (the triad at their centre).
 fn routing_multi_two_selected(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, Entity<crate::feature_dialog::FeatureDialog>) {
