@@ -1,6 +1,6 @@
 {
  "scenario": "skdim18-matrix-circle-circle",
- "recorded": "2026-11-29T04:24:02.196Z",
+ "recorded": "2026-12-01T11:16:02.746Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -14,7 +14,7 @@
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "bb49e38a654ac9fe6eeca90f",
+  "element": "81453be1485723f65e0b515b",
   "start": "empty",
   "startElement": "2490137255f656eeab93562a",
   "runner": "live2 .nstate-uip-2.json"
@@ -83,10 +83,10 @@
     }
    },
    "ok": true,
-   "ti": 22310,
-   "tmove": 22365,
+   "ti": 229240,
+   "tmove": 229341,
    "moves": 2,
-   "tdown": 22661,
+   "tdown": 229656,
    "at": [
     155,
     58
@@ -96,8 +96,8 @@
      "kind": "none"
     },
     "dialog": {
-     "title": "Sketch 1",
-     "titleState": "error",
+     "title": "Sketch",
+     "titleState": "ok",
      "kind": "sketch",
      "tabs": [],
      "fields": [
@@ -120,8 +120,8 @@
     },
     "dialogs": [
      {
-      "title": "Sketch 1",
-      "titleState": "error",
+      "title": "Sketch",
+      "titleState": "ok",
       "kind": "sketch",
       "tabs": [],
       "fields": [
@@ -150,18 +150,8 @@
      "items": []
     },
     "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
+     "rows": [],
+     "rollbackAfter": "Default geometry"
     },
     "parts": [],
     "partsHeading": "Parts (0)",
@@ -207,8 +197,8 @@
     },
     "measure": null
    },
-   "t": 25650,
-   "te": 25651
+   "t": 243981,
+   "te": 243982
   },
   {
    "step": 2,
@@ -219,10 +209,10 @@
     }
    },
    "ok": true,
-   "ti": 25651,
-   "tmove": 25695,
-   "moves": 2,
-   "tdown": 26475,
+   "ti": 243982,
+   "tmove": 244052,
+   "moves": 3,
+   "tdown": 245561,
    "at": [
     1083,
     568
@@ -293,12 +283,12 @@
      "rows": [
       {
        "name": "Sketch 1",
-       "state": "ok",
+       "state": "rolled-back",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "edited selected  not-computed"
       }
      ],
      "rollbackAfter": "Sketch 1"
@@ -347,8 +337,8 @@
     },
     "measure": null
    },
-   "t": 28445,
-   "te": 28445
+   "t": 251908,
+   "te": 251908
   },
   {
    "step": 3,
@@ -358,7 +348,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 28445,
+   "ti": 251908,
    "state": {
     "focus": {
      "kind": "none"
@@ -479,8 +469,8 @@
     },
     "measure": null
    },
-   "t": 31091,
-   "te": 31091
+   "t": 254705,
+   "te": 254706
   },
   {
    "step": 4,
@@ -489,16 +479,16 @@
     "key": "n"
    },
    "ok": true,
-   "ti": 31092,
+   "ti": 254706,
    "pointer": {
     "at": [
-     1082,
-     568
+     1889,
+     932
     ],
     "hover": [],
-    "element": "canvas#canvas"
+    "element": "button.btn.btn-secondary"
    },
-   "tdown": 31097,
+   "tdown": 254713,
    "state": {
     "focus": {
      "kind": "none"
@@ -619,8 +609,8 @@
     },
     "measure": null
    },
-   "t": 32974,
-   "te": 32974
+   "t": 256691,
+   "te": 256691
   },
   {
    "step": 5,
@@ -630,7 +620,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 32974,
+   "ti": 256691,
    "state": {
     "focus": {
      "kind": "none"
@@ -751,8 +741,8 @@
     },
     "measure": null
    },
-   "t": 35987,
-   "te": 35987
+   "t": 259749,
+   "te": 259749
   },
   {
    "step": 6,
@@ -761,18 +751,16 @@
     "key": "c"
    },
    "ok": true,
-   "ti": 35987,
+   "ti": 259749,
    "pointer": {
     "at": [
-     1082,
-     568
+     1889,
+     932
     ],
-    "hover": [
-     "JEC"
-    ],
-    "element": "canvas#canvas"
+    "hover": [],
+    "element": "button.btn.btn-secondary"
    },
-   "tdown": 35992,
+   "tdown": 259755,
    "state": {
     "focus": {
      "kind": "none"
@@ -893,8 +881,8 @@
     },
     "measure": null
    },
-   "t": 37919,
-   "te": 37919
+   "t": 261691,
+   "te": 261691
   },
   {
    "step": 7,
@@ -908,12 +896,12 @@
     }
    },
    "ok": true,
-   "ti": 37919,
-   "tmove": 37961,
+   "ti": 261691,
+   "tmove": 261737,
    "moves": 2,
    "hover": [],
-   "tdown": 41919,
-   "tup": 42030,
+   "tdown": 265863,
+   "tup": 265972,
    "at": [
     1119,
     483
@@ -1038,8 +1026,8 @@
     },
     "measure": null
    },
-   "t": 43932,
-   "te": 43932
+   "t": 268028,
+   "te": 268029
   },
   {
    "step": 8,
@@ -1053,12 +1041,12 @@
     }
    },
    "ok": true,
-   "ti": 43932,
-   "tmove": 43972,
+   "ti": 268029,
+   "tmove": 268075,
    "moves": 2,
    "hover": [],
-   "tdown": 48648,
-   "tup": 48746,
+   "tdown": 273189,
+   "tup": 273288,
    "at": [
     1133,
     483
@@ -1196,8 +1184,8 @@
     },
     "measure": null
    },
-   "t": 50734,
-   "te": 50734
+   "t": 275634,
+   "te": 275634
   },
   {
    "step": 9,
@@ -1206,7 +1194,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 50734,
+   "ti": 275634,
    "pointer": {
     "at": [
      1133,
@@ -1215,7 +1203,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 50740,
+   "tdown": 275643,
    "state": {
     "focus": {
      "kind": "none"
@@ -1349,8 +1337,8 @@
     },
     "measure": null
    },
-   "t": 54110,
-   "te": 54110
+   "t": 279136,
+   "te": 279136
   },
   {
    "step": 10,
@@ -1359,7 +1347,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 54110,
+   "ti": 279136,
    "pointer": {
     "at": [
      1133,
@@ -1368,7 +1356,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 54116,
+   "tdown": 279146,
    "state": {
     "focus": {
      "kind": "none"
@@ -1502,8 +1490,8 @@
     },
     "measure": null
    },
-   "t": 57489,
-   "te": 57489
+   "t": 282535,
+   "te": 282535
   },
   {
    "step": 11,
@@ -1512,7 +1500,7 @@
     "key": "c"
    },
    "ok": true,
-   "ti": 57489,
+   "ti": 282535,
    "pointer": {
     "at": [
      1133,
@@ -1521,7 +1509,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 57496,
+   "tdown": 282547,
    "state": {
     "focus": {
      "kind": "none"
@@ -1655,8 +1643,8 @@
     },
     "measure": null
    },
-   "t": 59380,
-   "te": 59380
+   "t": 284474,
+   "te": 284474
   },
   {
    "step": 12,
@@ -1670,12 +1658,12 @@
     }
    },
    "ok": true,
-   "ti": 59380,
-   "tmove": 59419,
+   "ti": 284474,
+   "tmove": 284549,
    "moves": 2,
    "hover": [],
-   "tdown": 63319,
-   "tup": 63428,
+   "tdown": 288804,
+   "tup": 288921,
    "at": [
     1210,
     483
@@ -1813,8 +1801,8 @@
     },
     "measure": null
    },
-   "t": 65379,
-   "te": 65379
+   "t": 291150,
+   "te": 291150
   },
   {
    "step": 13,
@@ -1828,12 +1816,12 @@
     }
    },
    "ok": true,
-   "ti": 65379,
-   "tmove": 65421,
+   "ti": 291150,
+   "tmove": 291202,
    "moves": 2,
    "hover": [],
-   "tdown": 70047,
-   "tup": 70143,
+   "tdown": 295891,
+   "tup": 295987,
    "at": [
     1224,
     483
@@ -1925,7 +1913,6 @@
     "sketch": {
      "tool": "Center point circle",
      "entities": [
-      "circle",
       "circle"
      ],
      "constraints": [],
@@ -1936,16 +1923,6 @@
        "points": [
         [
          10.1885,
-         10.0508
-        ]
-       ],
-       "radius": 3.8551
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         35.2467,
          10.0508
         ]
        ],
@@ -1982,8 +1959,8 @@
     },
     "measure": null
    },
-   "t": 72034,
-   "te": 72034
+   "t": 298059,
+   "te": 298059
   },
   {
    "step": 14,
@@ -1992,7 +1969,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 72034,
+   "ti": 298059,
    "pointer": {
     "at": [
      1224,
@@ -2001,7 +1978,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 72037,
+   "tdown": 298072,
    "state": {
     "focus": {
      "kind": "none"
@@ -2146,8 +2123,8 @@
     },
     "measure": null
    },
-   "t": 75402,
-   "te": 75402
+   "t": 301480,
+   "te": 301481
   },
   {
    "step": 15,
@@ -2156,7 +2133,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 75402,
+   "ti": 301481,
    "pointer": {
     "at": [
      1224,
@@ -2165,7 +2142,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 75406,
+   "tdown": 301486,
    "state": {
     "focus": {
      "kind": "none"
@@ -2310,8 +2287,8 @@
     },
     "measure": null
    },
-   "t": 78774,
-   "te": 78774
+   "t": 304838,
+   "te": 304838
   },
   {
    "step": 16,
@@ -2320,7 +2297,7 @@
     "key": "d"
    },
    "ok": true,
-   "ti": 78774,
+   "ti": 304838,
    "pointer": {
     "at": [
      1224,
@@ -2329,7 +2306,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 78779,
+   "tdown": 304843,
    "state": {
     "focus": {
      "kind": "none"
@@ -2474,8 +2451,8 @@
     },
     "measure": null
    },
-   "t": 80770,
-   "te": 80770
+   "t": 306781,
+   "te": 306781
   },
   {
    "step": 17,
@@ -2489,14 +2466,14 @@
     }
    },
    "ok": true,
-   "ti": 80770,
-   "tmove": 80826,
+   "ti": 306781,
+   "tmove": 306822,
    "moves": 2,
    "hover": [
     "JFB"
    ],
-   "tdown": 82473,
-   "tup": 82569,
+   "tdown": 308483,
+   "tup": 308582,
    "at": [
     1119,
     468
@@ -2660,8 +2637,8 @@
      "panel": null
     }
    },
-   "t": 84829,
-   "te": 84829
+   "t": 310757,
+   "te": 310757
   },
   {
    "step": 18,
@@ -2675,14 +2652,14 @@
     }
    },
    "ok": true,
-   "ti": 84829,
-   "tmove": 84887,
+   "ti": 310757,
+   "tmove": 310803,
    "moves": 2,
    "hover": [
     "JFF"
    ],
-   "tdown": 87494,
-   "tup": 87591,
+   "tdown": 313526,
+   "tup": 313627,
    "at": [
     1210,
     468
@@ -2861,8 +2838,8 @@
      "panel": null
     }
    },
-   "t": 89690,
-   "te": 89690
+   "t": 315771,
+   "te": 315771
   },
   {
    "step": 19,
@@ -2876,12 +2853,12 @@
     }
    },
    "ok": true,
-   "ti": 89690,
-   "tmove": 89726,
+   "ti": 315771,
+   "tmove": 315819,
    "moves": 2,
    "hover": [],
-   "tdown": 94349,
-   "tup": 94445,
+   "tdown": 320586,
+   "tup": 320686,
    "at": [
     1162,
     428
@@ -3043,8 +3020,8 @@
     },
     "measure": null
    },
-   "t": 96429,
-   "te": 96429
+   "t": 322730,
+   "te": 322730
   },
   {
    "step": 20,
@@ -3054,7 +3031,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 96429,
+   "ti": 322730,
    "state": {
     "focus": {
      "kind": "other",
@@ -3212,8 +3189,8 @@
     },
     "measure": null
    },
-   "t": 98870,
-   "te": 98870
+   "t": 325218,
+   "te": 325218
   },
   {
    "step": 21,
@@ -3222,7 +3199,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 98870,
+   "ti": 325218,
    "pointer": {
     "at": [
      1162,
@@ -3231,7 +3208,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 98875,
+   "tdown": 325234,
    "state": {
     "focus": {
      "kind": "none"
@@ -3382,8 +3359,8 @@
     },
     "measure": null
    },
-   "t": 100763,
-   "te": 100763
+   "t": 327195,
+   "te": 327195
   },
   {
    "step": 22,
@@ -3393,7 +3370,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 100763,
+   "ti": 327195,
    "state": {
     "focus": {
      "kind": "none"
@@ -3544,8 +3521,8 @@
     },
     "measure": null
    },
-   "t": 103482,
-   "te": 103482
+   "t": 329923,
+   "te": 329923
   },
   {
    "step": 23,
@@ -3554,7 +3531,7 @@
     "name": "at-above"
    },
    "ok": true,
-   "ti": 103482,
+   "ti": 329923,
    "shot": "/root/live-scratch/uipshots/skdim18-matrix-circle-circle-at-above.png",
    "state": {
     "focus": {
@@ -3706,8 +3683,8 @@
     },
     "measure": null
    },
-   "t": 105541,
-   "te": 105541
+   "t": 331966,
+   "te": 331966
   },
   {
    "step": 24,
@@ -3716,7 +3693,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 105541,
+   "ti": 331966,
    "pointer": {
     "at": [
      1162,
@@ -3725,7 +3702,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 105547,
+   "tdown": 331973,
    "state": {
     "focus": {
      "kind": "none"
@@ -3876,8 +3853,8 @@
     },
     "measure": null
    },
-   "t": 108954,
-   "te": 108954
+   "t": 335364,
+   "te": 335364
   },
   {
    "step": 25,
@@ -3887,7 +3864,7 @@
     "ms": 500
    },
    "ok": true,
-   "ti": 108954,
+   "ti": 335364,
    "state": {
     "focus": {
      "kind": "none"
@@ -4038,8 +4015,8 @@
     },
     "measure": null
    },
-   "t": 111293,
-   "te": 111293
+   "t": 337709,
+   "te": 337709
   },
   {
    "step": 26,
@@ -4048,7 +4025,7 @@
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 111293,
+   "ti": 337709,
    "pointer": {
     "at": [
      1162,
@@ -4057,7 +4034,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 111299,
+   "tdown": 337716,
    "state": {
     "focus": {
      "kind": "none"
@@ -4202,8 +4179,8 @@
     },
     "measure": null
    },
-   "t": 113161,
-   "te": 113161
+   "t": 340715,
+   "te": 340715
   },
   {
    "step": 27,
@@ -4213,7 +4190,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 113161,
+   "ti": 340715,
    "state": {
     "focus": {
      "kind": "none"
@@ -4358,8 +4335,8 @@
     },
     "measure": null
    },
-   "t": 116173,
-   "te": 116173
+   "t": 343767,
+   "te": 343767
   },
   {
    "step": 28,
@@ -4368,7 +4345,7 @@
     "key": "d"
    },
    "ok": true,
-   "ti": 116173,
+   "ti": 343767,
    "pointer": {
     "at": [
      1162,
@@ -4377,7 +4354,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 116178,
+   "tdown": 343771,
    "state": {
     "focus": {
      "kind": "none"
@@ -4522,8 +4499,8 @@
     },
     "measure": null
    },
-   "t": 118099,
-   "te": 118099
+   "t": 345705,
+   "te": 345705
   },
   {
    "step": 29,
@@ -4537,14 +4514,14 @@
     }
    },
    "ok": true,
-   "ti": 118099,
-   "tmove": 118142,
+   "ti": 345705,
+   "tmove": 345750,
    "moves": 2,
    "hover": [
     "JFB"
    ],
-   "tdown": 119750,
-   "tup": 119847,
+   "tdown": 347462,
+   "tup": 347561,
    "at": [
     1119,
     468
@@ -4708,8 +4685,8 @@
      "panel": null
     }
    },
-   "t": 122079,
-   "te": 122079
+   "t": 351967,
+   "te": 351967
   },
   {
    "step": 30,
@@ -4723,14 +4700,14 @@
     }
    },
    "ok": true,
-   "ti": 122079,
-   "tmove": 122122,
+   "ti": 351967,
+   "tmove": 352028,
    "moves": 2,
    "hover": [
     "JFF"
    ],
-   "tdown": 124513,
-   "tup": 124610,
+   "tdown": 355105,
+   "tup": 355203,
    "at": [
     1210,
     468
@@ -4909,8 +4886,8 @@
      "panel": null
     }
    },
-   "t": 126710,
-   "te": 126710
+   "t": 360771,
+   "te": 360771
   },
   {
    "step": 31,
@@ -4924,12 +4901,12 @@
     }
    },
    "ok": true,
-   "ti": 126710,
-   "tmove": 126782,
+   "ti": 360771,
+   "tmove": 360812,
    "moves": 2,
    "hover": [],
-   "tdown": 131514,
-   "tup": 131611,
+   "tdown": 365591,
+   "tup": 365688,
    "at": [
     1162,
     537
@@ -5091,8 +5068,8 @@
     },
     "measure": null
    },
-   "t": 133568,
-   "te": 133568
+   "t": 368313,
+   "te": 368313
   },
   {
    "step": 32,
@@ -5102,7 +5079,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 133568,
+   "ti": 368313,
    "state": {
     "focus": {
      "kind": "other",
@@ -5260,8 +5237,8 @@
     },
     "measure": null
    },
-   "t": 135995,
-   "te": 135995
+   "t": 370722,
+   "te": 370722
   },
   {
    "step": 33,
@@ -5270,7 +5247,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 135995,
+   "ti": 370722,
    "pointer": {
     "at": [
      1162,
@@ -5279,7 +5256,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 136000,
+   "tdown": 370726,
    "state": {
     "focus": {
      "kind": "none"
@@ -5430,8 +5407,8 @@
     },
     "measure": null
    },
-   "t": 137932,
-   "te": 137932
+   "t": 372620,
+   "te": 372620
   },
   {
    "step": 34,
@@ -5441,7 +5418,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 137932,
+   "ti": 372620,
    "state": {
     "focus": {
      "kind": "none"
@@ -5592,8 +5569,8 @@
     },
     "measure": null
    },
-   "t": 140664,
-   "te": 140664
+   "t": 375398,
+   "te": 375398
   },
   {
    "step": 35,
@@ -5602,7 +5579,7 @@
     "name": "at-below"
    },
    "ok": true,
-   "ti": 140664,
+   "ti": 375398,
    "shot": "/root/live-scratch/uipshots/skdim18-matrix-circle-circle-at-below.png",
    "state": {
     "focus": {
@@ -5754,8 +5731,8 @@
     },
     "measure": null
    },
-   "t": 142661,
-   "te": 142661
+   "t": 377419,
+   "te": 377419
   },
   {
    "step": 36,
@@ -5764,7 +5741,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 142661,
+   "ti": 377419,
    "pointer": {
     "at": [
      1162,
@@ -5773,7 +5750,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 142667,
+   "tdown": 377424,
    "state": {
     "focus": {
      "kind": "none"
@@ -5924,8 +5901,8 @@
     },
     "measure": null
    },
-   "t": 146069,
-   "te": 146069
+   "t": 380783,
+   "te": 380783
   },
   {
    "step": 37,
@@ -5935,7 +5912,7 @@
     "ms": 500
    },
    "ok": true,
-   "ti": 146069,
+   "ti": 380783,
    "state": {
     "focus": {
      "kind": "none"
@@ -6086,8 +6063,8 @@
     },
     "measure": null
    },
-   "t": 148434,
-   "te": 148434
+   "t": 383137,
+   "te": 383137
   },
   {
    "step": 38,
@@ -6096,7 +6073,7 @@
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 148434,
+   "ti": 383137,
    "pointer": {
     "at": [
      1162,
@@ -6105,7 +6082,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 148440,
+   "tdown": 383147,
    "state": {
     "focus": {
      "kind": "none"
@@ -6250,8 +6227,8 @@
     },
     "measure": null
    },
-   "t": 150315,
-   "te": 150315
+   "t": 385001,
+   "te": 385001
   },
   {
    "step": 39,
@@ -6261,7 +6238,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 150315,
+   "ti": 385001,
    "state": {
     "focus": {
      "kind": "none"
@@ -6406,8 +6383,8 @@
     },
     "measure": null
    },
-   "t": 153333,
-   "te": 153333
+   "t": 388045,
+   "te": 388045
   },
   {
    "step": 40,
@@ -6416,7 +6393,7 @@
     "key": "d"
    },
    "ok": true,
-   "ti": 153333,
+   "ti": 388045,
    "pointer": {
     "at": [
      1162,
@@ -6425,7 +6402,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 153338,
+   "tdown": 388051,
    "state": {
     "focus": {
      "kind": "none"
@@ -6570,8 +6547,8 @@
     },
     "measure": null
    },
-   "t": 155302,
-   "te": 155302
+   "t": 389910,
+   "te": 389910
   },
   {
    "step": 41,
@@ -6585,14 +6562,14 @@
     }
    },
    "ok": true,
-   "ti": 155302,
-   "tmove": 155366,
+   "ti": 389910,
+   "tmove": 389951,
    "moves": 2,
    "hover": [
     "JFB"
    ],
-   "tdown": 157209,
-   "tup": 157305,
+   "tdown": 391709,
+   "tup": 391805,
    "at": [
     1119,
     468
@@ -6756,8 +6733,8 @@
      "panel": null
     }
    },
-   "t": 160313,
-   "te": 160313
+   "t": 394208,
+   "te": 394208
   },
   {
    "step": 42,
@@ -6771,14 +6748,14 @@
     }
    },
    "ok": true,
-   "ti": 160313,
-   "tmove": 160361,
+   "ti": 394208,
+   "tmove": 394244,
    "moves": 2,
    "hover": [
     "JFF"
    ],
-   "tdown": 162998,
-   "tup": 163095,
+   "tdown": 396866,
+   "tup": 396980,
    "at": [
     1210,
     468
@@ -6957,8 +6934,8 @@
      "panel": null
     }
    },
-   "t": 165282,
-   "te": 165282
+   "t": 399132,
+   "te": 399132
   },
   {
    "step": 43,
@@ -6972,12 +6949,12 @@
     }
    },
    "ok": true,
-   "ti": 165282,
-   "tmove": 165329,
+   "ti": 399132,
+   "tmove": 399170,
    "moves": 2,
    "hover": [],
-   "tdown": 170136,
-   "tup": 170232,
+   "tdown": 404013,
+   "tup": 404116,
    "at": [
     1264,
     483
@@ -7139,8 +7116,8 @@
     },
     "measure": null
    },
-   "t": 172264,
-   "te": 172264
+   "t": 406195,
+   "te": 406195
   },
   {
    "step": 44,
@@ -7150,7 +7127,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 172264,
+   "ti": 406195,
    "state": {
     "focus": {
      "kind": "other",
@@ -7308,8 +7285,8 @@
     },
     "measure": null
    },
-   "t": 174682,
-   "te": 174682
+   "t": 408659,
+   "te": 408659
   },
   {
    "step": 45,
@@ -7318,7 +7295,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 174682,
+   "ti": 408659,
    "pointer": {
     "at": [
      1264,
@@ -7327,7 +7304,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 174686,
+   "tdown": 408667,
    "state": {
     "focus": {
      "kind": "none"
@@ -7478,8 +7455,8 @@
     },
     "measure": null
    },
-   "t": 176605,
-   "te": 176605
+   "t": 410572,
+   "te": 410572
   },
   {
    "step": 46,
@@ -7489,7 +7466,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 176605,
+   "ti": 410572,
    "state": {
     "focus": {
      "kind": "none"
@@ -7640,8 +7617,8 @@
     },
     "measure": null
    },
-   "t": 179345,
-   "te": 179345
+   "t": 413304,
+   "te": 413304
   },
   {
    "step": 47,
@@ -7650,7 +7627,7 @@
     "name": "at-right"
    },
    "ok": true,
-   "ti": 179345,
+   "ti": 413304,
    "shot": "/root/live-scratch/uipshots/skdim18-matrix-circle-circle-at-right.png",
    "state": {
     "focus": {
@@ -7802,8 +7779,8 @@
     },
     "measure": null
    },
-   "t": 181330,
-   "te": 181330
+   "t": 415303,
+   "te": 415303
   },
   {
    "step": 48,
@@ -7812,7 +7789,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 181330,
+   "ti": 415303,
    "pointer": {
     "at": [
      1264,
@@ -7821,7 +7798,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 181335,
+   "tdown": 415307,
    "state": {
     "focus": {
      "kind": "none"
@@ -7972,8 +7949,8 @@
     },
     "measure": null
    },
-   "t": 184681,
-   "te": 184681
+   "t": 418658,
+   "te": 418658
   },
   {
    "step": 49,
@@ -7983,7 +7960,7 @@
     "ms": 500
    },
    "ok": true,
-   "ti": 184681,
+   "ti": 418658,
    "state": {
     "focus": {
      "kind": "none"
@@ -8134,8 +8111,8 @@
     },
     "measure": null
    },
-   "t": 187064,
-   "te": 187064
+   "t": 421033,
+   "te": 421033
   },
   {
    "step": 50,
@@ -8144,7 +8121,7 @@
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 187064,
+   "ti": 421033,
    "pointer": {
     "at": [
      1264,
@@ -8153,7 +8130,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 187068,
+   "tdown": 421038,
    "state": {
     "focus": {
      "kind": "none"
@@ -8298,8 +8275,8 @@
     },
     "measure": null
    },
-   "t": 188958,
-   "te": 188958
+   "t": 422877,
+   "te": 422877
   },
   {
    "step": 51,
@@ -8309,7 +8286,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 188958,
+   "ti": 422877,
    "state": {
     "focus": {
      "kind": "none"
@@ -8454,9 +8431,9 @@
     },
     "measure": null
    },
-   "t": 192037,
-   "te": 192037
+   "t": 425879,
+   "te": 425879
   }
  ],
- "t0_epoch_ms": 1795926225430
+ "t0_epoch_ms": 1796123533801
 }
