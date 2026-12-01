@@ -76,26 +76,46 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 06:11, start here)
-- QUEUED aef8e573 (06:0x, 3 commits): export dialog batch 44 (38d1bda8), rail 17 px gap + Exit context mark + relation ✓
-  on with 1 mate + exp44 yup seed (853ad096), dock_w = right_panel_w()+6 (7303545c: live 955 px graphics with Exploded
-  views; not yet replayed). 21eb952a stack landed as 7cebbad2.
-- UNCOMMITTED in worktree psui (Mac m56 = part-studio-ui --lib RUNNING, log resp/m56.log, M56-DONE; it predates the
-  appearance + assembly edits: run assembly-ui --lib + part-studio-ui check after):
-  * mod.rs ERROR_BUBBLES: 3 feature errors also bubble while the dialog is open (No intersections found…, …do not
-    have isoclines…, Depth, tapped depth… inconsistent) (core rp cv50-intersection-miss s10, isocline-angle-0-90 s15).
-  * behaviors.rs: a WIRE_BODY field picks edges and part_for_field takes WIRE_BODY (Trim curve's Curves to adjust:
-    composite curve click = "Curve 1", cv50-trim-curve-* s17).
-  * ui_script.rs: FeaturePlane / ConstructionPlane selection item = FACE, owner null (de49-replaceface s34, import24
-    split/replace; default planes stay PLANE).
-  * appearance.rs: tess select marked dropdown:Tessellation quality (app44-appearance s17).
-  * assembly_ui_state.rs: a relation dialog's picked mates are selection items FEATURE owner mate (gear-ratio1 s42;
-    live 206/206 relation states count = picked mates).
-  * seeds: de49-offset-thicken offsetSurface offset "2 mm"; import24-step/stl-offset-surface "4 mm" (account memory:
-    5 mm 11-06/11-12, 4 mm 11-29, 2 mm 12-01).
-- RUNNING r55 (vibex9, resp/r55.sh, log resp/r55.log, remote ~/tmp/psui/r55a, R55-DONE): app44, asm42 gear/rack/screw
-  (regression), asm43-explode-step/-edit (dock_w), gear-ratio1, de49-offset/replaceface, import24 offset/split/replace,
-  mistake-hole-tapped, plane-new-edit-reedit. Then commit ("psui: replays as live batches 49/50: …") + land.sh.
+## NEXT (12-01 07:30, start here)
+- QUEUED aef8e573 (3 commits: export batch 44, rail/Exit context/relation ✓/yup seed, dock_w). The 06:00 FAILED
+  21eb952a was the older 6-commit stack (its batch 43/44 part = 7cebbad2): superseded; merge-tree of aef8e573 with every
+  job queued ahead (skasm x3, core-ocf/iso/sp) is clean. Lead told 06:3x.
+- UNCOMMITTED in worktree psui (commit as "psui: replays as live batches 49-54: ..." + land.sh once r56 is read):
+  * mod.rs ERROR_BUBBLES (3 errors bubble: No intersections…, …isoclines…, Depth, tapped depth… inconsistent).
+  * behaviors.rs: WIRE_BODY field picks edges, part_for_field takes WIRE_BODY (Trim curve's Curves); picked_features
+    adds a FeaturePlane pick's row (Plane 1 row selected, de49-replaceface s34, import24 split/replace).
+  * ui_script.rs: FeaturePlane/ConstructionPlane selection item FACE owner null; new feature's row red = title red
+    (edit_title_red; live 11840/11841 states: editing row state == titleState; hole-tapped-5-inconsistent s8).
+  * feature_dialog.rs title_red() (ui_state.rs uses it); mod.rs edit_title_red + drawn placeholder uses it.
+  * feature_dialog/ui_state.rs: a focused tolerance (±) button reads its box's label (ch53 Tab: "Distance", button).
+  * app-core ui.rs: PlacedTooltip.recorded; with_dialog_input_tooltip (quantity_field invalid tip) draws but isn't
+    noted in state.tooltip (live recorder never reads it: hl52-errors s10/s24, ch53-errors s28, var45 s56).
+  * appearance.rs tess select marked; assembly_ui_state.rs: relation picks = selection items, their rows selected +
+    related, instances related, Mate features folder related (live 152/152 relation states; asm42 gear/rack/screw s42).
+  * tools/ui-parity/run.py import_units_as_read (+ test_compare.py): drop our Import dialog Units where live's text
+    has Units but its fields don't (import24-stl-* 11-29 recordings; behaviours G35b: STL always has Units).
+  * seeds: de49-offset-thicken offsetSurface 2 mm; import24-step/stl-offset-surface 4 mm.
+- Mac m57 assembly-ui 269 ok + ps check ok; m58 (resp/m58.log, M58-DONE): assembly-ui 269 ok, part-studio-ui RUNNING
+  (predates the tol label + tooltip edits: run part-studio-ui + app-core check after).
+- r55 (resp/r55.log): 2/21. r56 RUNNING (vibex9, resp/r56.sh, log resp/r56.log, remote ~/tmp/psui/r56a, R56-DONE; 23
+  takes: asm42 relation set, de49-replaceface, import24 replace/split/stl-*, imp44-stl-inch, hole takes). Expect: gear
+  set past s42, Plane 1 row, stl Units, hole s9.
+- Left from r55: app44-appearance s17 focus: live's native-select pick (runner selectOption) keeps the hex input focused
+  (live export/text/appearance selects all keep focus); ours drops it (os_ui select_field). Runner artefact: decide
+  whether our runner's dropdown pick on an os_ui select restores prior focus. asm43-explode-step/-edit s9: drag from
+  world (70,10,14) up 80 px while held: live z +6, ours 0 (part stays selected, no dialog); dock_w didn't fix it; our
+  feel test an_explode_drag_opens_its_step_dialog passes: our triad arrow isn't under that point? Needs a shot.
+  de49-offset-thicken s30: new part "Part 2" in live (Hole block renamed from Part 1), ours "Part 1": part-name counter
+  (core?).
+- core's batch 52-54 gaps (12-01 07:0x; core rp /root/core-scratch/rp/{hl52,ch53,mi54}-*.json; takes copied to
+  /root/psui-scratch/b5254 since not on main): 1 Tab focus label: FIXED (uncommitted). 2 Fillet Radius "4 mm"
+  remembered (batch 51 left 4 mm): when on main seed ch53-tangent-propagation (merge into its chamfer seed) and
+  mi54-feature-fillet with fillet length radius "4 mm". 3 hl52/ch53 tooltip: FIXED (uncommitted). 4 mi54-face-mirror
+  s21: re-edit, Mirror plane active holding Right plane, click plane Right: live empties it (toggle), ours keeps
+  (selection item kind PLANE both clicks). Guess: the click hits the feature's own preview (mirrored face) and pick()
+  returns at the made_by guard; live picks through to the plane. Verify with a shot before changing the hit test.
+  5 mi54-preselect s3: Part 1 selected in the parts list, then shift-click Right plane in the feature list: live
+  selection.count 5, ours 2 (not looked at).
 - After batch 50 (82d22d2875) is on main: seed cv50-bridging-spline-to-corner remembered bridgingCurve
   editControlPoints true (account memory; 11-14 bridging takes seed it), replay cv50-* (core's run: vibex9
   ~/tmp/core/rp; copies in /root/psui-scratch/b4950). core's other cv50 diffs (edit-curve s22, isoparametric /
