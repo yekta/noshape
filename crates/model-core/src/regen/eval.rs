@@ -1486,9 +1486,9 @@ impl<'a> EvalCtx<'a> {
             let mut pieces = split_solids(&res.shape, &face_names, Some(self.feature));
             // A cut's piece under 2 um thick on average is what um-off tools leave of the part, not a part (asm-isaac-ball's
             // a04711 Extrude 23: a crescent between two r1.6 holes 1.6 um apart, not in live).
-            if op == k::BooleanOp::Cut && target.kind == BodyKind::Solid {
+            if op == k::BooleanOp::Cut && target.kind == BodyKind::Solid && pieces.iter().any(|p| is_thin(&p.shape)) {
                 let target_volume = target.shape.volume().unwrap_or(0.0);
-                let kept: Vec<NamedShape> = pieces.iter().filter(|p| p.shape.count(ShapeType::Face) > 16 || !is_film(&p.shape, target_volume)).cloned().collect();
+                let kept: Vec<NamedShape> = pieces.iter().filter(|p| !is_film(&p.shape, target_volume)).cloned().collect();
                 if !kept.is_empty() || tools_engulf(&target.shape, &near_shapes) {
                     pieces = kept;
                 }
@@ -2306,10 +2306,18 @@ fn cut_again_keeps(target: &Shape, exact: &Shape, again: &Shape) -> bool {
     again.count(ShapeType::Solid) > 0 && again.is_valid() && !non_manifold(again) && removed_alike
 }
 
-/// A solid under 2 um thick on average (volume over area under 1 um) and under 1e-4 of `of_volume`.
-fn is_film(solid: &Shape, of_volume: f64) -> bool {
+/// A solid of at most 16 faces under 2 um thick on average (volume over area under 1 um).
+fn is_thin(solid: &Shape) -> bool {
+    if solid.count(ShapeType::Face) > 16 {
+        return false;
+    }
     let (Ok(v), Ok(a)) = (solid.volume(), solid.area()) else { return false };
-    v.abs() < 1e-4 * of_volume.abs() && v.abs() < 1e-6 * a
+    v.abs() < 1e-6 * a
+}
+
+/// A thin solid (`is_thin`) under 1e-4 of `of_volume`.
+fn is_film(solid: &Shape, of_volume: f64) -> bool {
+    is_thin(solid) && solid.volume().is_ok_and(|v| v.abs() < 1e-4 * of_volume.abs())
 }
 
 /// Whether the tools can account for a cut that leaves nothing of `target`
