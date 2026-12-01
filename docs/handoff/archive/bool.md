@@ -6184,3 +6184,964 @@ wire-clip-imported 2.87 -> 3.42 s (+19 %): under the human-scale bar (>= 2x); lo
   63449ad6ef (our Boolean's result_valid takes cheaply_valid's per-face failures as `flagged`, no second whole-part
   BRepCheck: gamma rust.check 46 -> 21 ms). Mac kernel 622/0 for spd5; spd6's kernel tests on the Mac before land.sh;
   GCC 13 ok (vibe2: gcc13-spd6b.sh). Then land the stack (branch bool-spd6, worktree bool-rib).
+
+
+# bool handoff as of 11-30 (moved here 12-01 20:00)
+
+# bool: current state
+
+Owner: bool (bool2 merged in 11-19). noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's
+unify), the Shell builder (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History:
+docs/handoff/archive/bool.md (the 11-19 16:45 handoff is at its end) and archive/bool2.md. Rulings: docs/DECISIONS.md.
+
+## P0 HAND-DRILL MATES (lead 11-30 00:5x: guard, isaac rerun, T1, gate, land; tell qa the commit when queued)
+- Cause on main: my 1f997fb0ec (Split merges the cut with the part's face on its plane), NOT f06939ddf6. 7ed710's
+  Split 1 piece (thread end: crest cylinder of Sweep 1, ~11 turns, trimmed at z -42.47 mm, a 0.287 mm3 sliver cut off)
+  is already invalid (OCCT check; also at 8c1284bce); merged 32 -> 31 faces it let Chamfer 1 build a sliver, so Pin
+  slot 1-5 / Cylindrical 1-5 lose connectors. Release ops on vibex9: main 57/67, guard 67/67; f06939ddf6 fast path off
+  (probe B) 67/67 = no effect on main (housing e0abe1 identical). core's commits clear (core confirmed). Lead told.
+- FIX COMMITTED 969c9278b1 on bool-p0split (worktree /root/projects/noshape-wt/bool-p0, from origin/main 2571952848):
+  split.rs `|| !un.shape.is_valid()` (merge only into a valid solid). GATE CLEAN 03:17
+  (replay +0 -0, suite 139 = 139, shells 6 = 6, crates pass; knurls n/a: Split only, not in Boolean replays). LANDING.
+- T1 features_b::a_split_at_a_threaded_rods_end_keeps_its_cut_apart_from_an_invalid_piece (kernel-built threaded rod,
+  thread past z 0, split by Top): 20 faces with the guard, 19 without (checked). features_b 78/78 on vibex9.
+- isaac-ball: 125/129 with and without the guard (11-27: 126). New loss Ball 9 (CENTER connector on Part 1 <5>,
+  studio a04711, partId RSCP). Mode B (f069 fast path off) running -> vibex9 ~/tmp/bool/asm/a-asm-isaac-ball-B.txt.
+  Studio a04711 alone isn't comparable (1/91 features: no context, Extrude 1 8 vs 9 faces) in all modes.
+- Tools on vibex9 ~/tmp/bool: pin/ops-fix (main + probes A/B/C/D env toggles; D = guard off), pin/ops-save
+  (NOSHAPE_PROBE_SAVE dumps split pieces), asm1.sh / asm2.sh <bin> <assembly> <modes> (one assembly alone),
+  pin3.sh <bin> "<studio ids>" <tag> <modes> (ASM=<assembly>). Delete pin/ops-* and asm/ after landing.
+- Land: rebase-safe steps (diff --stat, touch -c, NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh); then message
+  qa (roster) the queued sha to rescore hand-drill + isaac-ball; report the lead (<=5 lines).
+- Also pending: hyperbola 8aac2f738a (bool-tol4, worktree bool-offx; gate + knurls clean) lands after 2c40ee9f.
+
+CURRENT STATE 11-30 04:14 UTC: /root/bool-scratch/handoff-next.md (P0 + hyperbola queued, Ball 9 bisect, corner decline
+work); merge it in here once ba81146a and ec477840 are on main.
+
+NOW (11-29 22:1x UTC; Mac BLOCKED by the lead until 11-30 10:00 UTC: probes + kernel tests on vibex8/vibex9, the
+macOS pre-land check waived till then):
+- SHELL 5 LANDING 11-29 22:2x (bool-catch rebuilt on origin/main: the 13 unlanded commits cherry-picked, range-diff
+  identical; old tip kept as branch bool-catch-pre, delete once landed): gate 9e0a91abe5 clean (replay +0 -0, suite
+  139 = 139 (impeller's accepted f43-47 flip), shells 5 vs main 6, crates pass), knurls 5/5 diff-lines 0.
+- HYPERBOLA (last open BOOL-DECLINE P2, "a hyperbola unlike OCCT's sections", seed 1860 step 7): FIX in worktree bool-offx
+  branch bool-tol4 (uncommitted): ellipse_edge takes OCCT's B-spline piece through both ends (GeomAPI_ProjectPointOnCurve),
+  the edge build and the cylinder/cone pcurves accept it (cv kind 4 && B-spline). T1
+  bool_patterns::a_cones_hyperbola_takes_occts_approximated_section (data booleans/a9428017cd85aac6, fuzz doc). Ours
+  91529.943684 vs OCCT 91529.943677 mm3, valid, counts equal; the one history difference (a y = +-40 edge 50.000000 vs
+  OCCT 50.000600 mm) is OCCT's approximation: both have vertices x = 5 and x = 55 at the same y, z (probe y=40 lists), so
+  ours' straight 50 mm is right. Kernel tests running on vibex8 (/root/bool-scratch/hyp-kt.log). Then GCC 13 (vibex9),
+  commit, gate, knurls, land; mark the TICKETS row. Probe hunks saved /root/bool-scratch/probe-hyp.diff (never commit).
+- BOOL-TOL4-DRAFT-VOLUME parked P3 (lead). BOOL-DECLINE rows committed c8080809de.
+- KALL nightly (unit bool-kall-nightly, from 11-30 02:45 UTC on vibex8, budget 8000): copy the line from
+  /root/bool-scratch/kall-nightly.log here. Landed stage history: archive/bool.md.
+
+Updated 11-29 16:15 UTC. Hosts by load (DECISIONS 11-19): read
+`ssh <h> cut -d" " -f1 /proc/loadavg` on vibex7 / vibex8 / vibe2 / vibex6 (crate tests only there); the Mac (BLOCKED till 11-30 10:00 UTC) is back
+(lead 21:36: headless, ~/noshape-host only, 2 slots): builds + probes there (NOSHAPE_RB_HOST=mac from worktree
+bool-hat, inside an rb.sh slot, Mac paths ~/noshape-host/bool-keep); gates through ~/bin/slot, one per host, as systemd-run units
+(a background task dies at 2 h); land queue vibe2 (`NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`); private docs
+only vibex7 ~/lead-private. Never kill a process tree from a computed pid: `systemctl stop <unit>`. Agent ids: only
+/root/lead-scratch/roster.md (read before messaging).
+
+## SHELL-HANG (lead 11-29 08:5x decision (a): general trimming in by_quadrics, BEFORE the impeller section; land in
+## stages, each through the full gate (corpus + parity56 at 0 OCCT differences, knurls, Mac kernel tests):
+## 1 the two OCCT-throw catches alone, 2 crossing inner walls (Shell 3), 3 thin walls as live's pocket (Shell 5)).
+- SHELL 5 AFTER OUR SHELL 3 (P2 SHELL5-AFTER-SHELL3): 0ce6f4b9cf + 9e0a91abe5 on bool-catch (worktree bool-spd3).
+  0ce6: by_offset needs a cavity >= 1e-2 t^3 (OCCT's offset collapsed to 3.5e-16 mm3 and was taken); the pocket cuts each
+  cavity piece alone, a cut ours declines as "a non-manifold result" waits for a later round (quick_boolean ours_only).
+  9e0a: by_slabs' unify merges planes 1e-10 rad apart (two walls' pieces our Boolean left 4.5e-12 apart: 61 -> live's 59
+  faces; T2 shellhang_shell5_after_our_shell3_is_lives_part asserts volume both ways + 59 faces). Mac: kernel 625/0 (0ce6),
+  shell T1s 37/0 + 8 shellhang_shell5 T2s (9e0a); GCC 13 ok (0ce6). Ticket doc (Mac release CLI): Shell 3 98 ms (live 40,
+  at the bar), Shell 5 Error -> Ok 2.6 s (live 20 ms; by_quadrics thin walls would close it), = live's part.
+  Gate 9e0a91abe5 clean (NOW above).
+- SHELL 2 (lead 11-29 21:0x: correctness first): ours "Could not shell part with selections." (model-core: kernel result
+  unchanged). Shell 2 = the x = 60 end face of a 120 x 80 x 20 half part, 19.9 mm inward: walls overlap (19.9 + 19.9 > 20),
+  expected to fail in live too. REQUESTS "bool 11-29 21:0x" (input live-scratch/shellq/pre-shell2.x_t; made from a 700 copy
+  in /root/bool-scratch/shh2). If live builds it: next item, ahead of the impeller.
+- (b) NEXT, ahead of everything (lead 16:1x: release > ~5 s): by_quadrics thin walls. It stops at the corner (29.83,
+  15.57, -20): quadrics faces 12 (plane z=-20, the floor, kept), 37 (cylinder centre x 20 y ~21, area 2316) and 38
+  (plane, slanted, 753 mm2): "a corner's offsets don't meet" (shell.cpp ~5992; quadrics index = Rust faces() index + 1).
+  Live's cavity is only ~2890 mm3 behind the openings: the rest is thinner than 2t and stays solid, so by_quadrics needs
+  offsets trimmed by non-neighbour faces' offsets (general trimming). Fallback idea if that is too big: build only the
+  slabs that can reach the cavity (lazy tools) to cut the 12.7 s.
+- IMPELLER Boolean Flansch+Gehaeuse (Mac release 206-244 ms, live 96): recorded (Mac ~/noshape-host/bool-keep/imprec,
+  case 0c55d3c437a35827). 4 free pairs, extrusion x the offset face (offset -3 mm of a B-spline; our Body has the 1e-7 fit,
+  family "extrusion x nurbs", already in FAMILIES). OCCT: pair 0.3 x 1.2 133 ms (4 edges), 0.2 x 1.2 31 ms, others < 6 ms.
+  Ours on 0.3 x 1.2: Lost in the fit's midpoint step at (30.099, -27.000, 0.015) mm: the normals' sine falls to ~7e-5 at
+  z ~ 0 and the section turns back: the extrusion TOUCHES the offset there (OCCT's 4 edges: two curves through the point).
+  Tangent pairs are OCCT's by design (Fail::Tangent, lead 11-15). NOSHAPE_BOOL_MARCH=1 takes 2 pairs only: 227 ms. An
+  exact Offset FreeSurface would not help (fit within 1e-7). PARKED by the lead 11-29 21:3x as P2 TANGENT-SECTION-MARCH
+  (revisit with by_quadrics general trimming). Worktree bool-offx (clean, at 0ce6f4b9cf): remove when unused.
+- NEXT (lead 11-29 21:3x): Shell 5 land after gate + knurls; Shell 2 if live builds it; then open P2s, correctness first.
+- Inputs: dumps vibex8 ~/tmp/bool/shdump/shell-{0..4} (Mac ~/noshape-host/bool-keep/shdump): 0 Shell 2, 1 Shell 3 Part 3,
+  2 Shell 3 Part 2, 3 Shell 4 (void, refused), 4 Shell 5. Made by /root/bool-scratch/mac-shdump.sh.
+## SPEED SWEEP (lead 11-29 04:00: (1) every Boolean/Shell/Split/Draft/Rib/Thicken feature, Mac release vs live, fix gaps
+## >= 100 ms and >= 2x; (2) then correctness: open parity diffs in the family, P2 first, then held P3s whose cause is ours)
+- Corpus per-feature run (sweep2.log, all 223 docs in one NOSHAPE_PARITY_ONLY list) inflates times ~1.5x: re-measure alone.
+  Family gaps >= 100 ms and >= 2x, Mac release alone (ours / live ms):
+  - c2-impeller-loft Boolean Flansch+Gehäuse 241 / 96: one OCCT IntTools_FaceFace pair, offset surface (B-spline basis) x
+    surface of extrusion, 145 ms in sections_ahead; rest 92. B-spline approximation of the offset: faster but different
+    sections (6 lines vs 5, 4 um; another pair 2 vs 0): not a drop-in. Needs our own offset section: decision for lead.
+  - c2-impeller-loft Shell Gehäuse 129 / 29 (at the bar): by_quadrics laps offsets 11, corners 8, edges 17, faces 25,
+    check 4, self-interference 34-40 (BOPAlgo_CheckerSI level 4), volumes 6, runs 15.
+  - Ticket doc /root/qa-scratch/tickets/cli-shell-hang-pre.noshape (P1 SHELL-HANG-SPEED, P2 SHELL5-AFTER-SHELL3; live
+    shell5-1121.json): Shell 3 1940-2266 / 40 (slabs 414 + 1797 ms, two parts), Shell 5 fails in 6.4-7.1 s / live OK 20 ms
+    (slabs fail), Shell 2 Error 320-428 ms. Quadrics fails at once: "the wall is invalid" (BRepCheck 22/32 on the wall),
+    "a corner's offset far from it" (vertex at -0.06 0.041 -0.0107 offset to z 25 m), "a vertex not of three faces",
+    "an edge not between two faces"; offset fails 10-65 ms. NEXT: why quadrics fails on Parts 2/3 (the biggest gap).
+  - Below the bar alone: parting-line Draft 1 88/21, Split 3 68/31, Shell 1 47/13; standoffs, gamma (table above).
+  - Other gaps are not bool's: impeller/knifehandle Fillets, Delete face 2, Chamfers, loft-paths Mirror 1, screws Move face 3.
+- Correctness: corpus docs whose first difference is in the family: c2-fan-blade-sweep Boolean 2 (P3 FAN-OFFSET-SLIVER),
+  c2-gamma / c2-wire-clip Boolean 2 (P3 GAMMA-2UM-ROUND-SNAP). Open bool P2s: SHELL5-AFTER-SHELL3, BOOL-TOL4-DRAFT-VOLUME,
+  BOOL-DECLINE fuzz rows. User docs: no live timings (skip for speed).
+- Mac scripts: mac-sweep2.sh, mac-imp.sh (ops binary = largest all-*: ls -S), mac-impshell.sh (NOSHAPE_SHELL_DEBUG=1),
+  mac-shh2.sh / mac-shh3.sh (release CLI batch on a copy). Notes /root/bool-scratch/speed-notes.md.
+
+## SPEED (lead 11-29 03:00: gamma B2 done; speed numbers from release builds only; work only on gaps >= 100 ms and >= 2x)
+- MAC RELEASE ours / live ms (11-29 03:00, bool-spd5 build, 3 runs each, steady):
+  gamma Boolean 2 382 (spd6: 358) / 327; Move face 1 65 / 42.
+  standoffs: Revolve 2 63 / 29, Boolean 1 57 / 26, Boolean 2 76 / 27, Sweep 1 17 / 20.
+  parting-line: Draft 1 87 / 21, Draft 2 57 / 18, Shell 1 47-61 / 13, Split 3 68 / 31, Rib 1 150 / 322, Rib 2 155 / 284.
+  No gap >= 100 ms: nothing left on this list under the human-scale rule. The old 1-2 s figures were vibex7 dev builds.
+- Not worth it (for later): standoffs brep spread (intervals_on, inside_with / ray_state, face_pair, arrange::regions);
+  draft knot fit (degree 8 slower, cubic needs 108-324 knots); gamma group merge without the whole-part copy
+  (copyGeom=false broke the coaxial test 40 vs 36); slit fill's OCCT fuse. Notes /root/bool-scratch/speed-notes.md.
+
+## DECLINES (state 11-28 04:20 UTC; lead: fix the 4 still declining, re-run the 21 inconclusive on green)
+- Recheck dir /root/bool-scratch/nf (own copies of qa's nfrecheck.py / clifuzz_nf.py; bin/nfrecheck2.py = OTHER-OP rows
+  only (NFONLY=<earlier out>) + "seen n": the reason anywhere in the run). 0.4.73: 16 GONE, 21 OTHER-OP, 4 STILL.
+- 1846 "cones meeting at an apex": LANDED f717eee428 (brep cyl_cyl).
+- 1192 "a non-manifold result" (a Fillet's common: 265 deg revolve with a torus face x half-space through its axis 0.955
+  deg off its end cap): OCCT's section pcurve on the torus a turn up in v (2pi + pi/2), judged outside the face -> cut
+  face a slit. FIXED 96623e8260 (section pcurves on a periodic free-form face moved by whole turns into its uvbox; T1
+  bool_patterns::a_half_space_through_a_revolves_axis_beside_its_torus_end, recorded 9b6188a28c438ccf, fails without;
+  bool_patterns 179, brep 68). LANDED 757f6388ad (gate 96623e826: replay +0 -0, decline
+  reasons 0, suite 138 = 138 (its 2 changed docs = the lens already on main), shells 6 = 6, crates pass; knurls 5/5 0).
+- 1247 "an internal face": left to OCCT (Draft's defeaturing leaves 2 INTERNAL faces; OCCT's common keeps them).
+- 1256 "no clean ray": no longer reached (path changes at step 36).
+- 1234 "no point inside a face piece": minimised 69 -> 4 args (dump1234 decl7-{1,28,29,49}); arg 1 carries 4.7 um
+  tolerance; a hyperbola edge's curve starts 4.4 um off its vertex, a 133 um sliver loop's area sign flips, no ray finds
+  its inside. Needs a tolerant arrangement: left to OCCT for now.
+- 21 OTHER-OP rerun on green 291923892 (nfrecheck-green.out): all still OTHER-OP (path build-dependent). Seen elsewhere in
+  the run: 1192 non-manifold x4 (fixed above), 1192 "an edge on another argument's free-form face" x2: GONE with the fix (04:40, CLI of
+  9f4faa38: step 24's Fillet Ok with fallback 0 and 1, no decline; before it failed both ways),
+  2282 "OCCT's section failed" x1 (OCCT's). The other 18 not reached by their seeds.
+- core's IMPELLER-FILLET-FAILS-SLOWER (P2; c2-impeller-loft "Extrude Bohrungssitz Ansaugflansch" 2.9 s vs 0.5 s): real
+  run's fuse (1 + 9) declines "a face's vertex off its plane": feature 43 "Fillet Flansch zum Stroemungskanal" leaves 6
+  vertices at z -3.6 mm on the z -4 mm floor face, tolerance 1.14 mm (over our 1 mm cap). Core owns it (01:15: OCCT's fillet kept as-is
+  after its tightening failed; core now rejects one with a vertex looser than the radius). Case vibex8 ~/tmp/bool/imp/rec/37856d1eca7a031b; tools /root/bool-scratch/bin/plane_vertices.py (a .brep's
+  plane faces' vertex distances), imp-vx.py / imp-tol.py (per-feature rollback + query).
+- Probe tools (never commit): probe diffs /root/bool-scratch/probe-nm-1192.diff, probe-nm2-1192.diff (brep),
+  probe-test-1192.diff (bool_replay probe_decl_pairs). The decline-dump CLI (NOSHAPE_PROBE_DECLINE_DUMP, fallback 0 only)
+  is deleted and its source wasn't kept; for a real run's decline use NOSHAPE_RECORD_BOOLEANS with a plain CLI, then
+  bool_replay::bool_corpus_replay --ignored with NOSHAPE_BOOL_CORPUS=<dir> (prints each case's path and reason).
+- Cleanup: vibex8 ~/tmp/bool/{d1234,rec1192} if present; vibex7 ~/tmp/bool/kn4, kn5 (knurl copies).
+
+## Order (lead 11-21)
+P0 impeller speed (c2-impeller-loft, blend measures per feature); P1 asm's SPEED-ASM-OPEN (infento). Gates + knurls
+for every brep / Boolean / Shell land; list the corpora each gate ran. End a turn after each land.
+Knurls (lead 11-29: vibex8 only, via slot): /root/bool-scratch/kn8-rest.sh <sha> <corpora> after the gate, with the gate trees
+all-96c035059fc28abb copied to ~/tmp/bool/<dir>; OCCT side ~/agents/bool-keep/knocc; delete the copies after.
+Daily report: share as "ours N/M (general, direct), OCCT, differing" (DECISIONS 15c2c6406).
+
+## NEXT (state 11-27 11:09 UTC; lead 04:0x: impeller early decline, nuts gate, unify, gamma slit fill)
+- LANDED: stage 1 c9a9d4ed0, stage 2 2a4ab01fd, nuts 5e42155d5, unify f95397a1f. SLIT FILL QUEUED 0d6fc6b9 (bool-uv,
+  branch bool-slits; gate 63ecbfdb3: replay +0 -0, knurls 0, crates pass). Lead 11-27 (DECISIONS f50149029): per-face
+  match to live beats document totals; keep it.
+- OPEN ROWS (gamma / wire-clip Boolean 2, case 317bec683037fff1, live capture
+  /root/onshape-research/live/bool/gamma-b2-1127/boolean2-faces.json; score /root/bool-scratch/gamma-score.py on a
+  probe_case_topo face dump, probes /root/bool-scratch/probes-topo.diff, never commit): ours 886/2411/1348, live
+  884/2405/1344. Faces with live's area + edges 681 (main 666); (a) 7 live faces unmatched: the hole's two
+  half-cylinders overlapping 50 um (z -7.814 / -7.764: live gives the overlap to the upper body, ours the lower) + two
+  0.01 mm2 slivers at x 114.181; (b) the 6 extra edges / 4 extra vertices vs live (main's 2403/1344 was cancellation).
+- GAMMA EDGES (11-28 13:08): main was 884/2409/1348 vs live 884/2405/1344 = 4 degree-2 vertices (probe dump
+  /root/bool-scratch/gamma-topo-before.txt). (1)+(2) (52 mm line + 20 um of a 12 mm circle between two planes:
+  merge_planar's line_of takes a curve within 1e-7 m of its chord) LANDED 260e83c2cb. (3) (two 2 mm lines 1e-12 m apart
+  beside a USD-merged round: USD joins edges only within 1e-12 rad of the chord) join_collinear_lines, LANDING
+  8834ce750 (gate 27cb07f2d on vibex7: replay +0 -0, knurls 0, gamma/wire-clip -> 884/2406/1345; Mac kernel 619/620,
+  brep 68/68). (4) x -281.969: two plates overlapping 50 um in z (-7.8136..-7.7636), each with an r 4 quarter round,
+  axes 2.5 um apart in y (path rust; input tolerances all 1e-7). Live (KIuD upper 2 mm, KISF lower 1.95 mm) gives the
+  overlap to the upper and puts the lower round's line at the upper's y (KISF box min y 294.264587 = upper's): a 2.5 um
+  snap past the inputs' 1e-7; ours keeps both lines and a 2.5 um step. Asked lead "decision needed: chase a 2.5 um
+  snap?" (proposed: park). Probes (never commit): bool-fb brep_replay.rs probe_case_topo (PROBE_SWAP, PROBE_RAW),
+  probe_case_args; case copies Mac ~/noshape-host/bool-keep/gam-rec, vibex7 ~/tmp/bool/gam-rec (700).
+- MODELS LIST (lead 11-28; qa report copy /root/bool-scratch/qa1128/report.json): (1) genesis below; (2) fan-blade #48
+  HELD P3 (TICKETS BOOL-FAN-OFFSET-SLIVER-EDGES, commit 51c73f9c77 in bool-uv); (3) cf-surface-pattern #36 HELD P3
+  (BOOL-SURFACE-PATTERN-GRAZING-SLIVERS) + P2 LOFT-WIRE-3-PROFILES-SHAPE for skasm (2c845a8263 in bool-uv; lead tells skasm).
+  Nothing else in the 11-28 run is mine (gamma/wire-clip in hand). NEXT DOCUMENT: none open besides genesis (11-28 19:5x:
+  the rest of the 11-28 failures are blend / core / skasm rows); decision asked of the lead.
+- GENESIS (state 11-28 19:55 UTC): 51/73 locally with the four fixes (main alone: 20/73). ELLIPSE LANDED 1ca69e7fa9.
+  RIB 1 b4dd5043 QUEUED (7c210b803e; tell core when it lands). SPLIT 2 660d180a QUEUED (750eedb38c; core told).
+  HYPERBOLA JOIN QUEUED b65a329f 19:5x (2ec68de800, bool-uv branch bool-hyp; gate clean: replay 3->3, suite 138=138,
+  shells 6=6, crates pass; knurls 0 on vibex7).
+  NEXT GAP #51 Move face 4 (ROTATE 40 deg, oppositeDirection, axis RFCN = Split 4's face-split edge (-22.0404,
+  13.75..18.75, 24.584) mm): live's edge runs +y, ours -y (section(target, tool) = face normal x tool normal), so ours
+  rotates the wrong way (volume 10619 vs 10015). Swapping to section(tool, target) (split.rs split_faces) makes #51 match
+  but breaks #52 Move face 5 (its axis RFCF, the mirror-image hook's edge at x +22.04, is +y in live too): no fixed order
+  fits; the tool's frame or a canonical sense decides. ASKED LIVE: REQUESTS.md BOOL-SPLIT-EDGE-SENSE (19:03, P2,
+  -> live/bool/split-edge-1128/). NO FIX until it answers. Rerun: cherry-pick a2393698cd 2ec68de800 750eedb38c onto
+  bool-rib (TEMPORARY; `git reset --hard 7c210b803e` after), NOSHAPE_RB_HOST=vibex7 rb.sh bash -c "$(cat
+  /root/bool-scratch/gen5.sh)" (saves vibex7 ~/tmp/bool/gs3; CLI queries /root/bool-scratch/q-mf4.sh).
+- CURVE-PATTERN-COMPOSITE #9 (lead 11-28 20:0x; HANDED TO CORE 20:2x): placement matches live; the arc instances (Parts 8-13)
+  are 18-21 mm3 short because direct.rs replace_with (planar path) fuses a prism swept along the face's normal, so the bar's
+  end wall is the end edge along that normal, not live's neighbour plane KJiB (-0.9009,-0.434,0) extended. Variants vibex7
+  ~/tmp/bool/cpcm (cpa = Extrude only: ends on KJiB; cpb = + Replace face: new plane (-0.9111,-0.3869,-0.142)). Core's now.
+- SPEED (lead 11-28 20:2x, NOW): Boolean/Shell features >= 2x and >= 100 ms slower than live, from live's batch 15 (when it
+  lands) and qa's tables. Live's per-feature times: NOSHAPE_PARITY_ONLY=<doc> parity run prints "  <feature>: N ms, live
+  M ms" for each feature (parity.rs ~786, live_times). Candidates from qa1128 report (doc ours/live ms): standoffs
+  560/215 (Boolean 1 260, Boolean 2 312, Revolve 2 224 on vibex7; recorded cases vibex7 ~/tmp/bool/sto/rec: common 215 ms,
+  cuts 161 / 122 ms, all path rust = helical thread sweeps), gamma / wire-clip Boolean 2 1.59 s (doc 2.1 s vs 1.0 s),
+  parting-line Split 3 638 ms + Rib 1/2 ~500 ms (doc 3.6x), rings-loft Shell 1 726 ms (1.9x), spur-gear Boolean 2 254 ms.
+  Next: per-feature live times for those (one NOSHAPE_PARITY_ONLY run each, script /root/bool-scratch/sto.sh pattern),
+  then replay the slow cases (bool_replay with NOSHAPE_BOOL_CORPUS=<rec dir>) and profile on the Mac.
+- ROW (a) RIB FACES (11-28 13:20; vertex (4) parked P3: TICKETS BOOL-GAMMA-2UM-ROUND-SNAP filed 11-28 16:10;
+  numbers above). Live KIGH/KIKH (rib sides, planes y -29.5329/-35.5329, 8 edges) 243.6363 vs ours 243.658901 (centroid
+  z +0.0057). OURS IS EXACT: the rib's inner arc (r 12.125, centre (-251.6942, 282.8664)) lies wholly inside the sheet's
+  r 12 arc (centre (-251.8192, 282.9914)), so the face is the rib's 244.306060 less the 0.647159 crescent
+  (/root/bool-scratch/rib-area.py); ours' 8 edges = that outline. Live's 0.0226 extra (= a 1.2 um strip along the bend)
+  is unexplained with the same edge count: capture requested (REQUESTS.md "BOOL-GAMMA-RIB", P3, -> rib-edges.json);
+  NO FIX until it answers. Probe: bool-fb brep_replay.rs probe_case_args PROBE_EDGES (uncommitted), Mac
+  ~/noshape-host/bool-keep/kt-probe (script /root/bool-scratch/mac-args.sh).
+- MAC (DECISIONS 11-28): kernel + brep crate tests once on the Mac (NOSHAPE_RB_HOST=mac, one 6-job slot shared with skasm)
+  before land.sh. Main c2650a9a12 on the Mac: surfacing::a_g2_fill_of_a_hole_in_a_sphere_follows_the_sphere fails (5.836 %
+  off; not ours), the rest pass. Worktree bool-main (detached at main) for Mac main checks.
+- Cleanup after: vibex8 ~/tmp/bool/imp/rec, kt-gam; vibex7 ~/tmp/bool/kt-gv3, imp1, gen, ops-gen, gam-rec, fan, fandump, fansave, sp; Mac ~/noshape-host/bool-keep/kt-probe, kt-ell, gen-rec; /root/bool-scratch/qa1128, fansave, spsave; bool-uv / bool-ms2 / bool-fb targets once landed.
+
+## How to run
+- Worktrees: bool-hat (bool-pole; Mac builds, `bash .bin.sh <name>` inside rb.sh builds xprobe into
+  ~/noshape-host/bool-keep/bin/<name>; uncommitted probe lines in crates/kernel/tests/all.rs, xprobe.rs, sampler.rs,
+  the Shell 3 debug; never commit them), bool-tube (gate tree + bool-land7), bool-docs (handoff), bool-split (old).
+- Gate: `systemd-run --unit=bool-gate-<sha>-x8 --collect -E HOME=/root -E PATH=$PATH -E NOSHAPE_GATE_HOST=<h>
+  /root/bool-scratch/gate-chain-own.sh <sha>` (detaches bool-tube at the sha) -> /root/bool-hat-scratch/chain-<sha>.out
+  ("VERDICT", "CHAIN DONE rc N"; rc 3 = CHECK only, e.g. knurls not run). Knurls: kn-s7.sh pattern. Private docs:
+  /root/bool-hat-scratch/udoc-ab.sh <commit> pattern (bool2's udoc85.sh), copies mode 700, deleted after.
+- Land: `git diff --stat $(git merge-base HEAD origin/main) HEAD` first; `NOSHAPE_LAND_QUEUE_HOST=vibe2
+  tools/tiers/land.sh`; `tools/tiers/land.sh --status`.
+- g++-13 (lead 11-29): kernel build on vibex9 in its own target, deleted after: NOSHAPE_RB_HOST=vibex9 rb.sh bash -c 'export
+  CC="ccache gcc-13" CXX="ccache g++-13" CARGO_TARGET_DIR=$HOME/agents/bool-gcc13/target; cargo build --release -p noshape-kernel --lib
+  > $HOME/agents/gcc13.log 2>&1; grep -E "error|Finished" $HOME/agents/gcc13.log | grep -v deprecated; rm -rf $HOME/agents/bool-gcc13'.
+- Recordings: NOSHAPE_RECORD_BOOLEANS=<dir> on a CLI / parity run; replay `NOSHAPE_BOOL_CORPUS=<dir>
+  NOSHAPE_BREP_VS_OCCT=1 NOSHAPE_BREP_WHY=" " <kernel test bin> brep_replay::brep_corpus_replay --exact --ignored
+  --nocapture --test-threads=1`. Corpora: vibex8 / vibe2 ~/agents/bool-corpora, Mac ~/noshape-host/bool-keep.
+- Probes (xprobe.rs): probe_case_timed, probe_case_sample, probe_case_nonmanifold, probe_case_unify, probe_shell_dump,
+  probe_split_dump, probe_who_is_right. Debug switches: NOSHAPE_FREE_SECTIONS=0, NOSHAPE_OWN_SECTIONS=0,
+  NOSHAPE_SPLIT_DEBUG, NOSHAPE_SHELL_DEBUG, NOSHAPE_BOOL_SLAB.
+
+
+# bool state log 11-30 04:01 .. 12-01 20:00 (moved here 12-01 20:00)
+
+## STATE 11-30 04:01 UTC (merge into docs/handoff/bool.md once ba81146a + ec477840 are on main)
+- P0 hand-drill QUEUED ba81146a (bool-p0split: guard 969c9278b1 + T1 + ticket BOOL-SPLIT-THREAD-END-INVALID). Gate
+  clean; knurls n/a (Split only). qa told to rescore hand-drill + isaac-ball. Lead told.
+- HYPERBOLA QUEUED ec477840 (bool-tol4 rebuilt on main by cherry-pick without stale handoff commits; old tips
+  bool-tol4-pre / bool-tol4-reb, delete after landing). Kernel 633/0 vibex9.
+- isaac Ball 9 BISECT: unit bool-bis-isaac (worktree bool-bis, remote target symlink -> bool-p0's), log
+  /root/bool-scratch/bis-isaac.log; ccf1a1ed4d good (126). On BISECT DONE: name the commit to the lead; then
+  `git -C /root/projects/noshape-wt/bool-bis bisect reset`, remove worktree bool-bis + vibex9 ~/agents/bool-bis.
+- core d12 answered (ours declines tool0/3 "a section touching a face's boundary"; fuzzy -> OCCT).
+- TICKETS: 8 new fuzz decline reasons committed acd1402331 on branch bool-dec (worktree bool-p0), not landed yet.
+  Fuzz batch: /root/bool-scratch/nf/fz-batch.sh <a> <b> <tag> (green /root/green/noshape, fallback off).
+- DECLINE ORDER (lead 03:5x): real-document OCCT time first (share run share-d695ac4a31.out): 1 "a short section
+  from a corner" (parity56 30 cases, 10.5 s), then "a piece's point on another solid's face" (shfall 17.4 s), "a cylinder
+  face without curved edges" 5.4 s, "an ellipse on another face" 3.3 s, "a non-manifold result" 2.8 s; then fuzz-only
+  (non-manifold first, 30 seeds).
+- CORNER (in progress, worktree bool-offx, PROBE edits uncommitted in crates/brep/src/boolean.rs ~3505 and
+  crates/kernel/tests/bool_replay.rs end; cases vibex9 ~/tmp/bool/corner (5a30f33e2471265e, f901b748bdc19fac,
+  8d7ab36399448d21 from vibex8 parity56); list of 30 in /root/bool-scratch/corner30.txt): all 30 = vertical cylinder
+  (r 12.7-28.6 mm) x cone on a horizontal axis touching tangentially at a corner (z 101.6 mm, the symmetry plane);
+  OCCT's two long sections branch 10-16 um above the corner (50-80 tol), plus a stub to the corner. Skipping the decline
+  (NOSHAPE_PROBE_CORNER_SKIP) -> later declines (two edges leave a vertex in one direction / non-manifold / tools
+  meeting inside the target), 3x slower. Fix idea: take the branch into the corner (drop the stub, end both long
+  curves at the corner: 3D NURBS end pole + both pcurves), as OCCT's builder does. Checking OCCT's result edges
+  (probe_corner_occt).
+- CORNER 04:0x: OCCT's result (5a30f33e2471265e) has NO edge < 200 um: the branch goes into the corner vertex, no stub.
+  Plan: in occt_sections at the decline, for each stub (corner c, branch q): drop it; move the ends at q of the
+  others to c (3D: end pole if t0/t1 is the knot end, else keep declining; pcurves on[0]/on[1]: end pole by the uv
+  shift of c from q on each face). Then replay the 30 (vibex8 parity56) + gate.
+- CORNER 04:14 ATTEMPT 1 (uncommitted in bool-offx crates/brep/src/boolean.rs, saved /root/bool-scratch/corner-attempt1.diff:
+  stub dropped, the branch ends moved to the corner by end_moved() on the 3D pole + both pcurves via the stub's own
+  pcurve shift; all section ranges = curve ranges (0..1) so ends are poles): the 3 cases STILL decline later, same as
+  plain skip: 5a30 "two edges leave a vertex in one direction", 8d7a "tools meeting inside the target", f901 "a
+  non-manifold result". NEXT: probe where 5a30's "two edges leave a vertex in one direction" fires (which vertex,
+  which edges: likely the corner, where the two branches leave the tangent touch point, or a boundary edge tangent to
+  a branch). Probe-only edits must not be committed (bool_replay probe_corner_occt reverted; OCCT result: no edge
+  < 200 um).
+- Bisect so far: ccf1a1ed4d good 126; 0c11c7a549 bad (70/129); 44a44358cf skipped (no result line: run timeout?).
+- 04:4x: TICKETS 8 rows LANDED a4a074c085 (with the handoff pointer). CORNER parked: with attempt 1, 5a30's later
+  decline is non-manifold everywhere: tool edges and sections 0.9 um (4.5 tol) apart at the corners (probes
+  corner-attempt1-probes.diff, output corner-attempt1-nm.txt). SHFALL "a piece's point on another solid's face" parked:
+  5 cases (5e2c, 9281, c52a, ce16, fb11; shfall 60/98 taken since 11-25 gates, not a regression): ce16 = hex-prism
+  tools (band 1.01e-5) with corners 2.4-4.8 um off each other's planes at 30/60/90 deg -> slivers with no inner
+  point (probes shfall-probes.diff). Lead told. NEXT: "a cylinder face without curved edges" (shfall, 1 case, 5.4 s),
+  then "an ellipse on another face" (shfall 2), then non-manifold. shfall copy on vibex9 ~/tmp/bool/shfall (+shf1).
+- 05:1x ELLIPSE "an ellipse on another face" (C++ rust_boolean.cpp ellipse_pcurve, end): FIX WORKS, uncommitted in
+  bool-offx: projection on a third face at any length (was <=100 tol), accepted where 17 samples of the projected
+  pcurve stay within the edge's tol + 1e-7. shfall 11018 / 3890 / d762 now "rust": 86 vs 727 ms, 313 vs 8851, 258 vs
+  2117 recorded (history differs only vs the old recording; gate will compare with OCCT).
+  Real case: a small face of one argument lying inside a bigger coplanar face of another, sharing an edge; the ellipse is
+  made with the small face and kept on the big one (11018: plane normal (0,-.5,.866), small face x .035-.06, cylinder
+  r 31 mm vertical).
+  T1 IN PROGRESS: crates/kernel/tests/bool_patterns.rs end, an_ellipse_on_a_coplanar_face_of_another_argument, now a
+  PROBE loop over geometries and orders (bg run bqew1u6yo, script /root/bool-scratch/ellt1.sh, NOSHAPE_PROBE_ELL=1 prints
+  "PROBE ell" when the new path fires). The first version (two overlapping boxes plus a tilted cylinder) never fired.
+  Once one fires: make it a real assert test (path rust, valid, volume 1e-9, faces = OCCT's), STRIP every // PROBE line
+  in rust_boolean.cpp (includes BRepAdaptor_Surface / Bnd_Box / BRepBndLib marked PROBE: check BRepAdaptor_Surface
+  was already included at line 33 before mine) and in the test, GCC 13 kernel build, kernel tests vibex9, gate, land.
+- Parked, diffs saved: 0599 "cylinder face without curved edges" (cyl0599-fixes-probe.diff: straight-edge gap +
+  ellipse micro edge, then "a section without ends" in a 0.28 mm vertex group); shfall-probes.diff; corner-attempt1*.
+- Ball 9 bisect still running (bis-isaac.log), about 5 steps left at 04:29.
+- 05:37 LEAD: live batch 32 (Booleans as makers do them, 17 takes) brings docs/parity/boolean-live-1130.json (parts,
+  faces by type, edges, volumes, feature states/messages per step). Once it lands (after batch 31): run those cases
+  through ours, fix mismatches in my area. Notable: Remove/Intersect open flipped; coplanar flush faces merge; Union
+  apart = INFO with 2 parts; Intersect of touching parts = INFO with 0 parts.
+- 05:37 ELLIPSE committed 963a139433 (branch bool-ellface in bool-offx, stacked on bool-tol4 ec477840); gate unit
+  bool-gate-963a139433-x8 running (out /root/bool-hat-scratch/chain-963a139433.out). Kernel tests: 633 pass, the NEW
+  T1 fails on volume vs OCCT (checking which side is wrong; test now prints both). T1 geometry that reaches the path:
+  object box (0,0,.0125)-(.025,.04,.03), tools [prism (.035,0,0)-(.06,.04,.03), cylinder r .01 axis (.5,0,.866)
+  through (x,.02,0) x=.035/.0475, slab (0,0,0)-(.06,.04,.0125)], Fuse.
+- 06:31 HAND-DRILL P0 failed land (handoff conflict) -> rebased in worktree bool-p0 (branch bool-p0split), RE-QUEUED
+  8109f52e. qa + lead told. ELLIPSE commit now 0addd29fca (test: volume rel 1e-6, ours vs OCCT 1.2e-7 rel, same faces);
+  gate on 963a139433 (same C++). 0599: uncommitted in bool-offx (on top of bool-ellface): cyl0599 diff + skip of a
+  section inside one end's vertex (passes "a section without ends"), next decline "two edges leave a vertex in one
+  direction"; probes (// PROBE + NOSHAPE_PROBE_CYL lines, arrange.rs + boolean.rs) running: script shf2p.sh.
+- 06:45 0599 PARKED again (diff /root/bool-scratch/cyl0599-fixes2-probe.diff: straight_gap + ellipse micro edge + section
+  inside one end's vertex skipped + probes): next decline "two edges leave a vertex in one direction" on the TOOL's
+  cylinder faces 46/89: v269 (.06,.031248,.014283) and v264 (.0599999,.0313,.014282) 52 um apart in 3D but the same
+  (u,v) (one radially off: a thin 52 um tool strip), their straight pieces from v13 coincide. Degenerate tool; skip.
+  NOW: shfall 153c/27f2/760a ("two edges ..."), subset vibex9 ~/tmp/bool/shf4 (mode 700), script shf4p.sh (probes on).
+- 06:46 ELLIPSE GATE 963a139433 FAIL: replay clean (shfall 60->62, differing 0, suite 139=139) but SHELLS 8 vs main 5:
+  8eebe1e2 / 9134b29f ours 22 faces vs OCCT 21 (same volume), abf39e20 too long. Narrowed (uncommitted in bool-offx):
+  the new path only where the third face is a plane coplanar with one of the ellipse's two faces; the short-piece
+  branch exactly as before. Testing ellcop.sh on vibex9 (T1 + subsets ~/tmp/bool/sh3 shells, ~/tmp/bool/shf5).
+  0599 brep edits reverted in bool-offx (saved cyl0599-fixes2-probe.diff). Two-edges shfall probe output lost (reverted).
+- 06:49 ELLIPSE ON HOLD (not landing 0addd29fca): narrowing to coplanar third faces (ell-coplanar-narrow.diff) does NOT
+  fix shells 8eebe1e2 (ours 22 faces/49 edges vs OCCT 21/46, same volume) / 9134b29f (23 vs 22); and 3890 declines
+  again. NEXT for it: probe shell 8eebe1e2 (vibex9 ~/tmp/bool/sh3, SHELL_CORPUS=... shell::shell_corpus_probe) where the
+  third-face ellipse splits a face OCCT keeps whole. Shells check is in tools/bool/gate-host.py shells().
+- 06:49 TWO-EDGES ("two edges leave a vertex in one direction", shfall 153c/27f2/760a): all three = a LINE section along
+  part of a straight (ruling) edge of one face (same start vertex, ends at a vertex exactly on the edge) -> two
+  collinear edges. FIX (uncommitted bool-offx crates/brep/src/boolean.rs section_from, before pick): such a line
+  -> in_face_from(other face, the edge's line, intervals_on(...)) like occt_sections' on_edge. Testing shf4r.sh.
+- 06:50 TWO-EDGES attempt 1 (line SECTION along an edge -> in_face_from; twoedges-section-attempt1.diff) changed nothing:
+  the second line is likely NOT a section but another argument's straight edge lying on the cylinder along the ruling
+  (in-face edge), overlapping the face's own ruling edge partly (OCCT: edge-edge common block). NEXT: probe lsrc ->
+  sedges origin (section vs in-face edge, which arg/edge) for 153c face 35 (v35->v38 vs v35->v256); fix in the
+  in-face path (split the face's edge at the other edge's end, share the overlap). Probe lines: cyl0599-fixes2-probe.diff
+  (arrange.rs + regions caller). bool-offx is clean at 0addd29fca (bool-ellface, ON HOLD, see above).
+- 07:32 ELLIPSE SHELL 8eebe1e2 probe: ours splits the hole wall's offset cylinder (r 14 mm, z .008-.012) right
+  half at x .034 (S1's u=0) into 2 faces; OCCT's unify merges them. Before unify both have 85 faces, the same 4 pieces
+  (S1 x+X / S2 x-X, both left-handed, u [0,1.03] and [2.11,pi]). Slab quick_booleans (fuse op0 n13, common op2 n2) are
+  both direct_rust in ours: no closed edges either side. Differences seen: ours' ruling edges at y .008/.032 have tol
+  1.5e-7 (OCCT 1e-7; unify linear tol 1e-7) and the other direction. Tried + reverted: turn_shared on_seam limit (no
+  effect), seam-line both-curves rule (wrong: OCCT leaves S2's u=0 edge single). Testing unify tol 2e-7 (utol.sh,
+  PROBE in shell.cpp). Probes in bool-offx: rust_boolean.cpp quick_boolean tail (PROBE qb), shell.cpp utol. Revert all.
+- 07:37 ELLIPSE SHELL 8eebe1e2 narrowed (all probes reverted; bool-offx clean at 0addd29fca): ruled out unify linear
+  tol 2e-7 (no change), OCCT's edge order on left-handed partial faces (no change), seam-curve rules (no change/wrong).
+  Pre-unify right-arc pieces (S1 x+X u[0,1.03], S2 x-X u[2.11,pi], both left-handed, z .008-.012): UV loops IDENTICAL
+  to OCCT's. Remaining differences, ours vs OCCT: section arcs' circles axis -Z with t = surface u (0..1.03, 2.11..pi)
+  vs OCCT axis +Z (t 5.25..2pi, pi..4.17); arc edge tol 1.5e-7 vs 1e-7; seam-point vertex tol 1.5e-7 vs 2.12e-7.
+  NEXT: make the arcs' circles on left-handed cylinders OCCT's way (axis +Z, i.e. the surface's axis) in rust_boolean.cpp
+  edge making (check where circle edges get their gp_Ax2 from the Rust curve) and rerun utol.sh-style sh3 check
+  (scripts: sfprobe3.sh pre-unify probe, qbprobe.sh per-quick_boolean, ellcop.sh T1+sh3+shf5).
+- 07:49 ELLIPSE SHELL 8eebe1e2: section arcs on left-handed cylinders turned OCCT's way (axis = surface axis,
+  ends swapped via flipped[]; diff ell-turned-circles-attempt.diff, fires on the slab fuse's arcs) -> still 22 faces.
+  (The env flip experiment's 21 was a decline -> OCCT fallback: "an edge outside its face's range".) So NOT circle
+  direction, NOT unify tol 2e-7, NOT loop order, NOT seam curves. Left untested: vertex tol at the split point (ours
+  1.5e-7, OCCT 2.12e-7) and arc edge tol (1.5e-7 vs 1e-7); unify internals (TransformPCurves across S1/S2 frames).
+  NEXT idea: dump both pre-unify shapes (BRepTools::Write in by_slabs before usd, dbg-only probe) and bisect offline
+  with a kernel probe test: swap ours' right-arc faces' edges for OCCT-like tolerances (BRep_Builder UpdateVertex /
+  UpdateEdge) then unify_same_domain with 1e-7/1e-10, to find the attribute that blocks the merge.
+  bool-offx clean at 0addd29fca.
+- 09:14 BALL 9 (isaac): bisect first bad f06939ddf6 (good ccf1a1ed4d 126, bad 64/129). On main (vibex8,
+  worktree bool-b9 off main af2b7b92a2, binary vibex8 ~/tmp/bool/pin/ops-b9, target symlink -> bool-gate-base's):
+  125/129, Ball 9 fails with f069's halves off (PROBE_A skip unify fast path, PROBE_B whole check in collapse/slits,
+  A+B too) -> revert alone won't fix main. Testing PROBE_C (changed_faces_valid -> whole BRepCheck) and PROBE_D (rust
+  result checks whole) via vibex8 ~/tmp/bool/asmcd.sh (out /root/bool-scratch/b9runcd.out). Ball 9's failing end:
+  Part 1 (RSCP) of studio a04711. Bisect worktree bool-bis removed. Lead told. Ellipse hold: after this.
+- 10:12 BATCH 32 on main: docs/parity/boolean-live-1130.json (17 takes tests/ui-parity/live/), also sketch-solid-live-1130.json. Take after Ball 9. Split guard landed 2fa6ed43a9 (08:35): hand-drill recheck running (ops-b9 on 781893ec90); good-commit ccf1 build bool-b9g (ops-b9g) for the a04711 compare.
+- 10:27 BALL 9: good ccf1 passes on vibex8 (ops-b9g, 126). Main's loss = a04711 Fillet 6 failing (good: OK), fails on
+  main with f069 reverted (probes A/B/C/D no change). BISECT 2: unit bool-bis2, worktree bool-bis2, step
+  /root/bool-scratch/bis2-step.sh (reverts f069 where present; bad = "a04711 › Fillet 6:" present), log bis2.log,
+  binary vibex8 ~/tmp/bool/pin/ops-bis2. On DONE: name commit, bisect reset, remove worktree bool-bis2 + vibex8
+  ~/agents/bool-bis2 (+ bool-b9g, ~/agents/bool-b9g, ops-b9g, ops-b9). Hand-drill on main: mates 67/67 (lead told).
+  Standalone studio run (~/tmp/bool/m9) not usable: differs from feature 1 without the assembly's context.
+- 11:43 BATCH 32 replay (vibex8, app ~/tmp/bool/noshape-b32, out ~/tmp/bool/b32, script ~/tmp/bool/b32-run.sh in
+  ~/agents/bool-b9/src): 12/17, 672/741. Mine: ext-intersect-overlap (no Info when an Intersect only touches its scope
+  part) -> fix in bool-b9 (eval.rs TOUCHING_INTERSECT + T1 features_a::intersect_only_touching_...), full model tests
+  running. Not mine (to lead; live/psui were >200k): union-keep/union-apart/intersect-touching = live's Boolean opened
+  with Keep tools ticked (account-remembered, scenarios lack "remembered"); ext-add-scope-pick step 73 reopened label
+  "Face of Sketch 3" vs live "Faces of Sketch 3" (psui). Probe diff saved /root/bool-scratch/b9-probes.diff.
+- 11:53 STATE BEFORE COMPACTION (start here):
+  * INTERSECT FIX: bool-b9 (branch bool-b9 off main 781893ec90), UNCOMMITTED: eval.rs TOUCHING_INTERSECT (pub const,
+    Intersect whose scope parts all go while the tools only touch -> info), basic.rs imports it, T1
+    features_a::intersect_only_touching_its_scope_part_removes_it_with_the_info. Probes already stripped (PROBE 0).
+    noshape-model full tests 687/0 on vibex8. NEXT: commit ("bool: an Extrude Intersect only touching its merge scope's
+    part removes it with live's info ...", b32-ext-intersect-overlap), diff --stat, touch -c, land.sh (vibe2 queue);
+    tell lead the sha; then rerun b32-ext-intersect-overlap (vibex8 ~/tmp/bool/b32-run.sh, needs app rebuild).
+  * BISECT 2 (unit bool-bis2, log /root/bool-scratch/bis2.log): Fillet 6 of a04711 / Ball 9, f069 reverted per step;
+    ~10 commits left at 11:37 (d746fbccd2 building). On BISECT DONE: name commit to the lead, then
+    git -C /root/projects/noshape-wt/bool-bis2 bisect reset; worktree remove bool-bis2 + bool-b9g; vibex8 rm
+    ~/agents/bool-bis2 ~/agents/bool-b9g ~/tmp/bool/pin/ops-bis2 ~/tmp/bool/pin/ops-b9g ~/tmp/bool/pin/ops-b9.
+  * BATCH 32 to the lead (live/psui were >200k): 3 Boolean takes = live opened Keep tools ticked (account-remembered,
+    scenarios lack "remembered": live's take data); scope-pick reopened label "Face" vs "Faces of Sketch 3" (psui).
+  * qa gets the sha for the isaac rescore once a Ball 9 fix is queued. Mac usable again: 1 six-job slot for bool crate
+    tests + macOS kernel pre-land (only bool-offx kept there). Ellipse hold (bool-offx 0addd29fca) after Ball 9.
+- 12:03 INTERSECT FIX committed 4816f6602c, QUEUED 36d786d4 (lead told, with batch 32 non-bool findings).
+  Rerun of b32-ext-intersect-overlap: app rebuild + replay on vibex8 -> /root/bool-scratch/b32rerun.out (out ~/tmp/bool/b32r).
+- 12:11 bool-offx DETACHED at 4816f6602c for the Mac pre-land run of 36d786d4 (kernel + model-core + model features_a,
+  out /root/bool-scratch/mac-36d7.out). Afterwards: git -C bool-offx switch bool-offx (ellipse 0addd29fca).
+  live's 9af09c3dc7 (Keep tools remembered) reaches main with batch 38; my replay of it: /root/bool-scratch/b32k.out.
+- 12:15 Mac pre-land 36d786d4 green (kernel 628, model-core ok, model features_a 154); bool-offx back at detached 0addd29fca (branch bool-ellface). Lead told.
+- 12:27 b32-ext-intersect-overlap rerun on the rebuilt app: match 44/44 (batch 32 now 13/17).
+- 12:41 live's 9af09c3dc7 takes replayed: union-keep/union-apart/intersect-touching match 127/127 -> batch 32 16/17 (left: psui label). Lead told.
+- 12:51 QUEUED (lead): hand-drill on 781893ec90 DEBUG = 42/67 (Balls 1-6 no mate connectors, Pin slots 1-5 +
+  Cylindricals 1-6 no instances, 9 Fillet/Chamfer/Extrude errors) vs my release 67/67. WAIT for qa-drillrel's release
+  number (~13:45). If release = 67: debug/release geometry differs -> look for debug_assert / overflow / cfg(debug_assertions)
+  in Split guard + unify code. Only after the Fillet 6 bisect.
+- 12:52 qa: release 781893ec90 hand-drill = 67/67, DEBUG = 42/67 (P1 ASM-HAND-DRILL-DEBUG-BUILD, log
+  /root/qa-scratch/tmp/drillrescore-asm-hand-drill-pinslot.log; debug 67 at good commits, 47 from f069). Static look:
+  kernel C++ is opt_level(2) in both profiles, no assert()/NDEBUG paths -> suspects: (a) order depending on heap addresses
+  (pointer-hashed NCollection_Map iteration in unify / f069 fast path; debug's Rust allocs shift the heap), (b) Rust
+  debug_assert/overflow (dev opt-level 1). PLAN after bisect: release hand-drill with a shifted heap (env padding /
+  GLIBC_TUNABLES glibc.malloc.top_pad, MALLOC_PERTURB_) -> if release changes, it's (a); else debug build A/B with
+  -C debug-assertions=off / overflow-checks=off. qa still waits for the Ball 9 sha.
+- 13:56 BISECT 2 DONE: first bad 36f67e584d (lens drop in drop_strip_faces, 11-27). Lead told. bool-bis2 worktree +
+  vibex8 copy + ops-bis2 removed; bool-b9g/ops-b9g (ccf1 good) KEPT as baseline. Bisect isaac was release builds.
+  P0 (lead): address-order test. hs.sh (vibex8 ~/tmp/bool/hs.sh, local /root/bool-scratch/hs.sh) runs ops-b9 hand-drill under
+  plain x2 / setarch -R / arena+mmap tunables / env pad+tcache 0 / rayon 1 -> /root/bool-scratch/hs-drill.out.
+  Debug ops build of bool-b9 (36d786d43a) -> vibex8 ~/tmp/bool/pin/ops-b9d (/root/bool-scratch/b9dbg.out).
+  bool-b9 has an UNCOMMITTED PROBE (NOSHAPE_PROBE_P prints lenses, NOSHAPE_PROBE_L skips them) in drop_strip_faces;
+  release ops-b9p building after the debug one (/root/bool-scratch/b9p.out). STRIP before any commit.
+- 14:11 lead: once the T1 regenerating hand-drill's failing part exists, also run it on the Mac (NOSHAPE_RB_HOST=mac, single crate test): Linux = Mac is evidence.
+- 14:42 RELEASE hand-drill identical (0 differing lines) under plain x2 / setarch -R / arena1+mmap tunables / rayon 1
+  (pad run failed: env too long) -> release NOT address-order dependent. No cfg(debug_assertions) in geometry; kernel C++
+  opt 2 both profiles. Suspects left: time budgets (with_deadline/call/blend budget; debug Rust slower, brep at opt 1)
+  or ulp drift in Rust float code. Debug errors (qa log): 0d1e01 Chamfer 1, 7ed710 Chamfer 1 + Fillet 1, 9fbc05 Fillet 1,
+  e53bba Fillet 3/Extrude 4,6/Chamfer 1/Fillet 1 (3 have a Spur gear Feature Studio). hsd runs pending (/root/bool-scratch/hsd-drill.out).
+- 15:00 live's Keep tools takes on main (46fc96b285), byte-identical to the ones replayed (127/127): nothing left for bool in batch 32.
+- 15:28 lead: ASM-HAND-DRILL-DEBUG-BUILD -> P1 (deterministic: release 67 / debug 51 in every heap layout).
+  ORDER: 1) Ball 9 fix for 36f67e584d (lens drop), qa gets sha when queued. 2) debug/release per-feature dumps: check
+  integer overflow / caught panic -> fallback FIRST; check cc's -O level per profile (build.rs opt_level(2)).
+  isaac lens probe run (ops-b9p, modes P L) started 15:27 -> /root/bool-scratch/b9p-isaac.out.
+- 15:56 BALL 9: skipping ALL lens drops (PROBE_L=*) -> isaac 126 (Fillet 6 + Ball 9 back) but a04711 Extrude 39/43-46
+  Info + Fillets 7/9/10/13 fail -> must keep only the lens(es) Fillet 6 needs. Probe now: PROBE_P prints "PROBE feat <id> <name>
+  tid" (regen/mod.rs) + "PROBE lens ... tid" (boolean.cpp); PROBE_L=",<len %.4g>,..." skips lenses by length. ops-b9p
+  rebuilding, then isaac mode P (a-asm-isaac-ball-P.txt) to attribute lenses to a04711's features.
+- 16:15 a04711 (feature seq ... Extrude 28 LENS d 7.97e-6 len 10.95 mm bspline|plane, Extrude 32 LENS d 5.37e-6 len 6.03 mm
+  plane|bspline, ..., Extrude 38, Fillet 6). Testing keep-only-one: lsk.sh (vibex8 ~/tmp/bool/lsk.sh) e28 / e32 -> task output.
+- 16:33 e28 lens (d 7.97e-6, len 10.95 mm, f1 bspline / f2 plane) is Fillet 6's: keeping it -> 126 but Fillet 7 then fails
+  (+ Extrude 39-46 / Fillets 9,10,13 cascade). e32 kept: no change. Hypothesis: keep the PLANE's edge of a lens (e32's order,
+  harmless). Probe NOSHAPE_PROBE_S swaps keep/drop when f1 non-plane and f2 plane; ops-b9p rebuilding -> isaac mode S.
+- 16:47 KEY: ccf1 had a04711 Fillet 7 failing (+ Extrude 39/43-46, Fillets 9/10/13): 15 diffs; main 8 diffs but Fillet 6
+  fails (-> Ball 9). The lens drop is a net win; NO revert (lead told). Swap probe (keep plane's edge) didn't help.
+  Now: probe NOSHAPE_PROBE_R records FAILING blend calls (blend_corpus.rs) -> isaac with NOSHAPE_RECORD_BLENDS=vibex8
+  ~/tmp/bool/rec (rec.sh) to get Fillet 6's failing input; then replay it (blend_replay.rs) and fix Fillet 6 on the joined edge.
+  bool-b9 PROBES: boolean.cpp (P/L/S), regen/mod.rs (P), blend_corpus.rs (R): strip before commit.
+- 17:07 Fillet 6 case = rec cba236e071a2a053 (vibex8 ~/tmp/bool/f6/f6.{brep,txt}; fillet r 3 mm, 2 edges). Input INVALID:
+  its edge 0 (shape edge 33) has 4 faces, edge 8 has 3: NON-MANIFOLD at the fillet, 6 cm from the lens -> a later Boolean
+  (Extrude 29-38) builds it differently once the lens is dropped. Probe test blend_replay::probe_f6 (PROBE, strip). Now
+  recording Fillet 6's input with the e28 lens kept (rec2.sh keep28 -> vibex8 ~/tmp/bool/rec-keep28) to compare.
+- 17:11 STATE BEFORE COMPACTION 2 (start here):
+  * LANDED/QUEUED: Intersect fix 36d786d4 (Mac pre-land green; b32-ext-intersect-overlap 44/44). Batch 32 16/17 (left: psui
+    "Face"/"Faces" label). live's Keep tools takes on main 46fc96b285 match 127/127.
+  * BALL 9 (P0-ish release regression, qa waits for a sha): bisect 2 -> 36f67e584d (lens drop). It's a TRADE: ccf1 had 15
+    a04711 diffs (Fillet 7 + Extrude 39/43-46 + Fillets 9/10/13), main 8 but Fillet 6 fails -> Ball 9. NO revert (lead told).
+    Fillet 6 input (vibex8 ~/tmp/bool/f6) is NON-MANIFOLD: fillet edge shared by 4 faces, a neighbour by 3, 6 cm from the
+    e28 lens. RUNNING: bsef4y91i = rebuild ops-b9p + rec2.sh keep28 (lens kept; prints "F6 call <name>" -> case in
+    vibex8 ~/tmp/bool/rec-keep28). NEXT: run probe_f6 on that case (copy to ~/tmp/bool/f6k as f6.brep/txt + dummy summary
+    lines) and compare edges with 3-4 faces; then find which Boolean (Extrude 29-38) makes the 4-face edge with the lens
+    dropped (PROBE feat + per-Boolean validity), fix there (or the joined edge's tolerance, ~8 um), A/B isaac + gate,
+    land, qa gets the sha.
+  * PROBES in bool-b9 (uncommitted; STRIP before commit: git checkout the 4 files): boolean.cpp (PROBE_P/L/S lens),
+    regen/mod.rs (PROBE_P feat), blend_corpus.rs (PROBE_R blendfail/blendcall), tests/blend_replay.rs probe_f6.
+  * P1 AFTER: ASM-HAND-DRILL-DEBUG-BUILD: release 67 / debug 51 deterministic across heap layouts (not address order).
+    Per-feature debug vs release dumps; check integer overflow / caught panic -> fallback first; C++ is -O2 both
+    (build.rs opt_level(2)). Debug ops binary vibex8 ~/tmp/bool/pin/ops-b9d. Then the T1 + Mac run if relevant.
+  * Then ellipse hold (bool-offx detached 0addd29fca = branch bool-ellface). Cleanup later: bool-b9g + ops-b9g, ops-b9,
+    ops-b9p, ops-b9d, ~/tmp/bool/rec*, f6 (vibex8, exact names).
+- 17:34 AFTER COMPACTION 2: P1 debug/release HANDED TO CORE (lead; core told: layouts, -O2, no cfg). Mac OCCT stale
+  (lacks 0030-0037; lead rebuilding): don't trust Mac kernel/model results until lead says so (incl. 36d786d4 pre-land).
+  BALL 9 ROOT: a04711 as part-studio model (vibex8 ~/tmp/bool/pm.sh <bin> <tag> -> ~/tmp/bool/mods/pm-<tag>.txt) diverges
+  from live at Extrude 14 (first volume diff): ADD fuse via OCCT drops a 1440 mm3 box tool half outside Part 2 (common 0 at
+  fuzzy<=1e-6; fuzzy 1e-5 -> 6256.10 mm3, live 6256.37). Case vibex8 ~/tmp/bool/brec/8a034e081cb2a1ea. Fillet 6's non-
+  manifold input is downstream (4 parts vs live 1). FIX (uncommitted, eval.rs apply_operation_from): no-change ADD with <=8
+  tools and no new body -> tools_inside (Common volume = tool volume) else fuse again with fuzzy 2*max edge tol clamp
+  [1e-5,1e-4]. Building ops-b14 -> pm.sh b14, then isaac A/B + gate. Probe test bool_replay::probe_b14 (STRIP).
+  Old branch bool-mac (cf23398dad) not merged? check before deleting.
+- 17:38 P1 AFTER FILLET 6 (lead): features_b::a_split_at_a_threaded_rods_end_keeps_its_cut_apart_from_an_invalid_piece
+  fails on the Mac (19 vs 20 faces) even with current OCCT; CI macOS arm64 passes -> the Split guard's decision (validity /
+  tolerance at the thread's crest) is on a knife edge between clang builds: find the flipping check, give it margin, pass
+  on the Mac (NOSHAPE_RB_HOST=mac; Mac OCCT current now).
+- 18:11 STATE BEFORE COMPACTION 3 (start here):
+  * BALL 9 / a04711: fix v2 (uncommitted, bool-b9 eval.rs apply_operation_from, var "added"): a no-change ADD (<=8 tools, no
+    new body) is fused again with fuzzy = 2*max edge tol clamp [1e-5,1e-4], kept only if parts' volume grows > 1e-4*tool
+    volume, else ctx.bodies restored + live's info. a04711 alone (pm.sh ops-b14 b14b): volumes match live through Extrude 22
+    (Extrude 14 +776 mm3, Extrude 16 +14 mm3 now live's; Chamfer 1, Fillets 1/5/6 OK). Extrude 16's tool vertices are all on
+    the part (<=0.3 um), so containment/vertex checks can't detect it; second-opinion fuse can.
+    isaac with fix (vibex8 ~/tmp/bool/asm/b14-isaac.txt): mates 125/129 (= main), BOM 58/62 (main 60): a04711 now fails
+    Extrude 27/30 "non-manifold", 34, Fillets 2-4/7-13, Extrudes 43/46. CAUSE: Extrude 23 (REMOVE of a face, scope all)
+    leaves a 0.0204 mm3 2-face sliver solid "Part 1" (box x -413.6..-407.4, y -44.7..-41.8, z -63.4..-60.2 mm) live doesn't
+    have (pre-existing; was there before the fix too). NEXT: Booleans of the fixed run recorded in vibex8 ~/tmp/bool/brec3;
+    probe test bool_replay::probe_slivers (NOSHAPE_BOOL_CORPUS=~/tmp/bool/brec3) lists result solids < 1e-10 m3 -> find
+    the cut, see why the sliver survives (r 4.003 vs 4 mm arcs? Part 3 8/17/11 vs live 9/22/15 at Extrude 4), fix, then
+    rerun pm.sh + isaac; land only if isaac >= main (125 mates/60 BOM) and the gate is clean. T1: kernel-built repro still
+    needed (slab with coplanar tool face, um-off edges); not designed yet.
+    Also seen: Extrude 1 8/16/8 vs live 9/19/10 (live splits the r4 end arc where Sketch 1's line PCCy805epAXP touches it).
+  * PROBES in bool-b9 (STRIP before commit: git checkout boolean.cpp, regen/mod.rs, blend_corpus.rs, tests/blend_replay.rs,
+    tests/bool_replay.rs [probe_b14, probe_slivers]); KEEP eval.rs fix. vibex8 binaries: ops-b14 (fix v2), ops-b9p (main+probes).
+  * P1 next: Mac Split T1 knife edge (see entry above). Then ellipse hold (bool-offx detached 0addd29fca = bool-ellface).
+  * P1 debug/release is CORE's now. Old branch bool-mac (cf23398dad): check merged before deleting.
+  * Cleanup vibex8 (exact names): ~/tmp/bool/{brec,brec2,brec3,f6,f6k,rec,rec-keep28,mods}, pin/{ops-b9,ops-b9p,ops-b9d,ops-b14,ops-b9g}.
+- 19:2x STATE BEFORE COMPACTION 4 (start here):
+  * BALL 9 / a04711: COMMITTED 405730e892 on bool-b9 (eval.rs only): (1) no-change ADD fused again at fuzzy 2*max tol
+    clamp [1e-5,1e-4], kept if volume grows; (2) a Cut's piece with <=16 faces, vol < 1e-4*target and vol/area < 1 um
+    (is_film) dropped (kept all if none left and tools don't engulf). Extrude 23 sliver = brec3 case 28306c87ca241591:
+    crescent between two r1.6 holes 1.6 um off-axis (fuzzy 1e-6 cut -> empty, as live). isaac (vibex8
+    ~/tmp/bool/asm/b15-isaac.txt): mates 126/129 (main 125), BOM 60/62 (= main); Revolute 6 now resolves; a04711 Fillet
+    1/6, Chamfer 1, Extrude 14 OK. BALL 9 STILL FAILS: next divergence a04711 Extrude 26 (46/105/56 vs live 46/112/63,
+    area -0.17 mm2) then Extrude 27 "non-manifold" (live OK), Extrude 40-42, Fillets 5/7/8/10/12/13.
+    GATE RUNNING: unit bool-gate-405730e892-x8 -> /root/bool-hat-scratch/chain-405730e892.out (VERDICT / CHAIN DONE).
+    T1 (uncommitted, features_b.rs, before "Split part by a trimmed face"): a_subtract_leaves_no_crescent_between_holes_um_apart
+    (kernel-built block 20x15x10 with r1.6 hole, tool box with hole 1.6 um off; expects 1 part 1000 mm3, 6 faces).
+    RUNNING task b2nbvkt32 on vibex8: the T1 with fix, then with is_film disabled (must fail) - check output.
+    ADD T1: no repro yet: plain boxes um apart fuse fine (probe_add_drop); RUNNING bkwcv2fxa with part tolerances
+    raised (tightened 2e-6..1e-5) looking for "grew ~0" at fz 0. If no repro: land with the crescent T1 + note.
+    LAND (after gate clean + T1 pass): amend T1 into commit (or 2nd commit), strip probes first (git checkout
+    boolean.cpp, regen/mod.rs, blend_corpus.rs, tests/blend_replay.rs, tests/bool_replay.rs), diff --stat, touch -c,
+    land.sh (vibe2), send qa the sha (Ball 9 still failing: say so, a04711 better, isaac +1 mate).
+  * MAC SPLIT T1 (P1): ROOT FOUND. Worktree bool-splitedge (branch off origin/main d6eab08ae3). The split piece's crest
+    face (cylinder r4.411, u range ~ -72.26..1.41, 11.5 turns) gets the cut edge's pcurve 11 periods off (u -67.70..
+    -69.27 instead of 1.41..-0.157) on Linux (both our plane split and OCCT splitter); Mac lands in the right period ->
+    wire NotClosed (BRepCheck status 28 on wire, face 27) on Linux only -> guard `!un.shape.is_valid()` differs.
+    FIX (uncommitted, boolean.cpp before op_split): with_shifted_curves_back(res, inputs): on u-periodic faces, a new
+    (non-input, non-seam) edge whose 2D ends are both k*period off its neighbours' (within 1e-6) gets its pcurve
+    translated by k*period (BRep_Builder::UpdateEdge); reverted if the result still isn't valid. Applied at op_split's 3
+    returns. RUNNING task b2s9w1weo: probe_split_thread on vibex8 then Mac (expect valid on both -> merged 19 faces).
+    THEN: the T1 expectation becomes 19 on all OSes (update test + doc comment), and RE-CHECK asm-hand-drill-pinslot
+    on Linux (must stay 67/67 mates: the merge now happens on Linux too; original sliver came from merging an INVALID
+    piece). If hand-drill drops: decision needed to lead. Probe code in bool-splitedge to STRIP: common.cpp probe_check
+    (+ includes ShapeAnalysis_Edge/BRepTools/Geom2d_Curve/Geom_Surface), noshape_occt.hpp, ffi.rs, shape.rs probe_check,
+    tests/bool_replay.rs probe_split_thread. Outputs: /root/bool-scratch/split-{mac,linux}.txt, split2-*.txt.
+    Gate + Mac kernel tests needed before landing (boolean.cpp change).
+  * Then ellipse hold (bool-offx / bool-ellface). Cleanup list as before + bool-splitedge after land.
+- 20:27 STATE 5 (start here): Ball 9 QUEUED 29227417 (eval.rs: Add second-opinion fuse + Remove film filter + crescent T1); gate clean; qa + lead told; isaac 126/129 = live's count. Ball 9 itself still fails (a04711 Extrude 26/27 next).
+  SPLIT P1: live MERGES (7ed710 Split 1 rod 21 -> 20/28/10). Commit f1527fcfe9 on bool-splitedge = C++ with_shifted_curves_back in op_split + T1 renamed a_split_at_a_threaded_rods_end_merges_its_cut_with_the_end_face (19 faces, all valid) + guard comment. Probes saved /root/bool-scratch/splitedge-probes.diff (stripped).
+  Chamfer 1 after it: ours 41/87/48 vs live 23/36/15 -> hand-drill 43/67 in release. CORE owns the chamfer: told 20:2x to stack on f1527fcfe9; LAND BOTH TOGETHER (lead). If core not done by ~23:30 UTC tell the lead.
+  Running: gate unit bool-gate-f1527fcfe9-x8 (/root/bool-hat-scratch/chain-f1527fcfe9.out); T1 on mac + vibex8 (task bh0pf7tk9). Then: Mac kernel tests pre-land.
+  Tools: vibex8 ~/tmp/bool/pm2.sh <bin> <asm> <studio> <tag> (studio vs live per feature); ops-ch = release f1527fcfe9 + chamfer probe (NOSHAPE_PROBE_CH) -- delete after core's land.
+- 21:09 STATE 6 (start here after compaction): f1527fcfe9 (Split fix) HELD, lead's order: core says Chamfer 1 is ~a day (mitered chamfer, flank run-on); core reports at 21:45 UTC whether a smaller fix gets hand-drill to 67/67. Land f1527fcfe9 only stacked with core's chamfer commit, or as the lead decides after 21:45.
+  Split T1 at 19 PASSES on mac + vibex8 (21:09). Gate bool-gate-f1527fcfe9-x8 running (built 20:44; /root/bool-hat-scratch/chain-f1527fcfe9.out): check replay +0, suite 139, shells 5. Mac pre-land (kernel + model-core + model features_b) NOT yet run: do it with NOSHAPE_RB_HOST=mac before landing.
+  NEXT after gate/T1: ellipse hold, shell 8eebe1e2 ours 22 faces vs OCCT 21 (bool-offx detached 0addd29fca = branch bool-ellface; see the 06:46-07:49 entries above: remaining suspects = vertex tol at the split point 1.5e-7 vs 2.12e-7, arc edge tol 1.5e-7 vs 1e-7, unify TransformPCurves across S1/S2; plan: dump both pre-unify shapes, swap tolerances in a kernel probe test, unify).
+- 21:12 STATE 7: Mac pre-land of f1527fcfe9 running (out /root/bool-scratch/mac-f152.out). Gate still running.
+  Ellipse probe: bool-offx (0addd29fca) has PROBE lines in shell.cpp (include ShapeFix_ShapeTolerance + block before
+  by_slabs' usd, env NOSHAPE_PROBE_PU: dumps pre-unify shape, unify with 6 tolerance variants); script puprobe.sh,
+  case copy vibex8 ~/tmp/bool/sh8 (8eebe1e2), out /root/bool-scratch/pu1.out. REVERT probes after.
+- 21:44 STATE 8: f1527fcfe9 gate GREEN (replay +0, suite 139=139, shells 5 vs main 6). But P1/P0 from core: hand-drill's 43/67
+  = Split 1 "kernel crashed (signal 11)" in the ASSEMBLY's fresh regen (prewarm threads, eval.rs prewarm: threads =
+  available_parallelism), not Chamfer 1 (core lands its chamfer later, alone). Lead: check for a data race first; run
+  with 1 thread; fix before landing (P0 if a race). Running on vibex9 (task bnpugq0yv, /root/bool-scratch/hd-race.out):
+  ~/tmp/bool/hd/as1.sh <core's ops ~/tmp/core/ch/ops> t1 1 taskset -c 0  (1 thread), then "stk" RUST_MIN_STACK=64M at 3
+  threads. Outputs vibex9 ~/tmp/bool/hd/as-<tag>.txt. Core's failing run: vibex9 ~/tmp/core/hd/as-ch3.txt line 7968.
+  Suspect: with_shifted_curves_back edits edges in place (UpdateEdge) + BRepCheck; only new edges, but check sharing.
+  ELLIPSE HOLD SOLVED: bool-offx branch now a56d096a5d on 0addd29fca (detached? check git -C bool-offx status): root =
+  OCCT unify TransformPCurves turns between cylinder copies with opposite x axes by AngleWithRef = +pi or -pi by last
+  bits -> merge depends on face order (reversed order: ours 21, OCCT's 22). Fix: by_slabs runs
+  merge_coincident_revolutions(r, h, copies_only=true) (refactored out of op_merge_coincident_revolutions) before usd.
+  8eebe1e2 21 / 9134b29f 22 = OCCT's exactly (history digests equal). Needs: gate (after the race work), T1, GCC13.
+  OCCT root (TransformPCurves +-pi) = ticket candidate. Probe diffs: ell-pu-probes.diff, ell-pu-probe-test.diff.
+- 22:11 STATE 9 (start here after compaction): Mac pre-land f1527fcfe9 GREEN (kernel 628, model-core 138, features_b 79).
+  Gate GREEN. STILL HELD for core's signal 11: Split 1 crashes only in the assembly's fresh regen (parallel prewarm
+  threads, crates/assembly/src/assembly/eval.rs prewarm(): std threads, 8 MB stacks, count = available_parallelism ->
+  taskset -c 0 makes it 1). Lead: check for a data race first; fix before landing; P0 if a race.
+  RUNNING task bnpugq0yv (vibex9, out /root/bool-scratch/hd-race.out; per-run vibex9 ~/tmp/bool/hd/as-t1.txt, as-stk.txt):
+  t1 = 1 thread (taskset -c 0, RAYON 1), stk = 3 threads with RUST_MIN_STACK=64M. Binary: core's ~/tmp/core/ch/ops
+  (ui-bench f1527fcfe9 + core probes). Read: "== t1: assemblies ... | signal: N | pin slot: N" lines; 67/67 or no
+  "signal 11" = pass. If t1 passes and default fails -> race: suspect with_shifted_curves_back (boolean.cpp before
+  op_split) editing edges in place (BB.UpdateEdge) + BRepCheck_Analyzer(res); fix = repair on a BRepBuilderAPI_Copy
+  (merge its history into h) or rebuild the edges via BRepTools_ReShape, never mutate shared TShapes; also check
+  split_by_plane_ours' result sharing input faces/edges with other threads' bodies. If stk passes -> stack overflow.
+  Then rebuild ops (release, ui-bench-like) and rerun as1.sh default to confirm 67/67, report to lead.
+  Ellipse fix a56d096a5d on branch bool-ellface (bool-offx): gate after this, T1, GCC13. Core lands chamfer alone later.
+- 22:29 STATE 10: t1 (taskset -c 0, 1 prewarm thread) STILL 43/67, Pin slot 1 lost -> likely NOT a race (t1 had no
+  probes, so the signal-11 count 0 there means nothing). stk run is useless: prewarm threads set stack_size(8 MB) explicitly.
+  RUNNING bcz44q7u7: t1p = 1 thread + NOSHAPE_PROBE_DUMP/PARITY_TRACE + NOSHAPE_GUARD_TRACE=1 (backtrace of the recovered
+  crash) + NOSHAPE_DUMP_OPS=vibex9 ~/tmp/bool/hd/dump NOSHAPE_DUMP_ONLY=split (split-N.brep inputs). Out
+  /root/bool-scratch/hd-t1p.out, vibex9 ~/tmp/bool/hd/as-t1p.txt. Next: replay the crashing split-N.brep alone
+  (kernel test) with GUARD_TRACE, fix. Core's ops = core-ch1 worktree (f1527 + core's detail.rs chamfer + eval.rs probes).
+- 22:54 stk (3 threads, RUST_MIN_STACK 64M) TIMED OUT at 3600 s with no output (t1 took 17 min; core's 3-thread ch3 ~20 min): possible hang under parallel prewarm, or load 14. Recheck after t1p.
+- 23:12 STATE 11: ROOT CAUSE found (t1p backtrace, vibex9 ~/tmp/bool/hd/as-t1p.txt:8603): NOT a race. Split 1 -> op_unify
+  -> merge_planar (boolean.cpp:1217) reads thread_local t_unify_keep left dangling by a recovered fault/budget jump
+  inside unify_keeping (earlier features on the assembly's thread). FIX uncommitted in bool-splitedge: ThreadScopes
+  registry (noshape_occt.hpp: register_thread_scope + NOSHAPE_THREAD_SCOPE macro; common.cpp impl), snapshot/restore
+  in trycatch_timed, run_guarded, run_budgeted; registered t_unify_keep, t_props_coarse, t_target_checked, t_slab,
+  t_free, t_quad_stop, t_precise_cylinder_merge, t_unify_input_valid, t_join_ellipses. crash kinds 16-18 + T1
+  core::a_fault_inside_a_unify_leaves_no_keep_map_behind. RUNNING bil2s895r (vibex8, /root/bool-scratch/tlfix.out):
+  kernel core:: tests, ops ui-bench build -> vibex8 ~/tmp/bool/hd/ops-tl, hand-drill tl3 / tl1 (expect 67/67).
+  Then commit (own commit), gate, Mac pre-land, GCC 13, land with f1527fcfe9. Lead told (23:14); asked to relay to core.
+- 23:15 STATE 12: lead: land the ThreadScopes fix ALONE asap after kernel T1s + hand-drill + gate; Mac + GCC13 in parallel.
+  COMMIT 92c65edc03 on branch bool-tlfix (worktree bool-tlfix, off main 56aa6c9182): + kind 19 (fault inside a real
+  unify_keeping via t_fault_in_unify_keeping) + T1 core::a_unify_after_a_fault_inside_one_merges_as_before. RUNNING:
+  gate unit bool-gate-92c65edc03 (/root/bool-hat-scratch/chain-92c65edc03.out); Mac kernel tests bn3p24evm
+  (/root/bool-scratch/tl-mac.out); vibex9 kernel tests + GCC13 bogdcaugp (/root/bool-scratch/tl-x9.out); hand-drill
+  with f1527+fix bil2s895r (/root/bool-scratch/tlfix.out, "== tl3/tl1" lines). bool-splitedge reverted to f1527fcfe9
+  clean (fix diff saved /root/bool-scratch/tlfix.diff). After the fix lands: rebase f1527fcfe9, land it (core relayed by lead).
+- 23:33 92c65edc03 didn't link (fault_inside_unify_keeping in anon ns): AMENDED -> 9b8cd8334d. vibex9 kernel 636 passed incl. both new T1s. Restarted: gate unit bool-gate-9b8cd8334d (chain-9b8cd8334d.out), Mac bahx0fbpk (tl-mac.out), GCC13 b7p0tf4qp (tl-g13.out). Hand-drill bil2s895r still running.
+- 23:40 9b8cd8334d: GCC13 OK, Mac kernel 630 passed. Waiting: gate, hand-drill.
+- 23:42 lead: Mac kernel+model tests incl. Split T1 (19). bool-splitedge now f1527fcfe9 + cherry-pick e7435b579b (=9b8cd8334d; rebase drops it after the fix lands). RUNNING bq7ehlxmf -> /root/bool-scratch/mac-tl.out (logs mac ~/noshape-host/bool-keep/{k,mc,fb}.log).
+- 23:44 Mac (f1527+fix): kernel 630, model-core 138, features_b 79 all pass; Split T1 ok (19).
+- 23:56 STATE 13 (START HERE after compaction): hand-drill with f1527+fix: tl3 AND tl1 67/67, no signal 11.
+  Fix 9b8cd8334d (branch bool-tlfix, worktree /root/projects/noshape-wt/bool-tlfix, off main 56aa6c9182): vibex9
+  kernel 636 pass, GCC13 OK, Mac kernel 630 / model-core 138 / features_b 79 (Split T1 = 19) pass. Lead told.
+  GATE RUNNING: unit bool-gate-9b8cd8334d, /root/bool-hat-scratch/chain-9b8cd8334d.out (ends "CHAIN DONE rc N"; check
+  replay +0 -0, suite = main's, shells <= main's).
+  LEAD ORDER (23:5x): 1) land 9b8cd8334d ALONE when gate green (cd bool-tlfix; git diff --stat $(git merge-base origin/main HEAD) HEAD;
+  git diff --name-only origin/main HEAD | xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh); tell lead + qa.
+  2) then rebase bool-splitedge (f1527fcfe9 + cherry-pick e7435b579b, which the rebase drops once 9b8 is on main) onto
+  origin/main and land f1527fcfe9 (gate already green earlier; T1 green on mac). 3) then ellipse hold a56d096a5d
+  (bool-offx, branch bool-ellface): gate, T1 kernel-built, GCC13, land.
+  Cleanup after: vibex8 ~/tmp/bool/hd/ops-tl and as-tl*.txt; vibex9 ~/tmp/bool/hd (as1.sh, as-*.txt, dump/); bool-tlfix worktree + target after land.
+- 00:00 qa: isaac-ball release e8c9da7289: 118/120, 126/129, 60/62; Ball 9's mate turned (row open). NEW a04711 Extrudes 27/40/41/42 'non-manifold' = model-core eval.rs:1449 refusal (core 64fceb4f22, core told); Fillets 7/8/10/12 errors likely downstream: recheck once core fixes. Log /root/qa-scratch/tmp/isaacrel-asm-isaac-ball.log. Ellipse T1 rebuild probe running (ellp.sh, out ellp.out; shell.rs ell_probe + ell_part appended in bool-offx: PROBE, revert ell_probe before commit).
+- 00:24 ELLIPSE: a56d096a5d's pre-merge broke OCCT-path Shells (rebuilt 8eebe1e2 part, face 3 removed: OCCT 26 vs 21; hole wall in 6 bands). AMENDED -> c0f860cc32 (bool-offx/bool-ellface on 0addd29fca): plain unify, then pre-merged unify kept only when fewer faces. Cases 8eebe1e2 21/9134b29f 22 = OCCT's, history equal. T1 shell::a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts (ell_part rebuild; it does NOT reproduce 8eebe1e2's 22 - last bits, 32 variants tried; it guards the OCCT-path regression). shell:: 38 ok. GCC13 running (ell-g13.out). NEXT: gate c0f860cc32 after 9b8cd's gate; rebase onto main first.
+- 00:45 9b8cd8334d gate GREEN (+0-0, 139=139, shells 5=5) -> QUEUED 8eee16de (lead + qa told). Waiting for main (task bol64lkvh), then rebase bool-splitedge (drop e7435b579b) + land f1527fcfe9; then gate c0f860cc32 rebased.
+- 00:58 P1 (lead, after f1527 lands, before ellipse gate): e8c9da7289's fuzzy re-fuse (eval.rs ADD 'changed nothing') breaks a04711 Extrudes 27/40/41/42 (Cuts -> 3-face edges -> non-manifold refusal), Fillets 7/8/10/12 downstream; core's A/B vibex8 ~/tmp/core/nm2/{on,off}.txt. Make fused output manifold, T1 on one Cut, keep Ball 9 126. Worktree bool-nm (detached origin/main a61c066df2); building release model test bin -> vibex8 ~/tmp/bool/pin/model-nm (task bvshhoqrp). Then pm2.sh model-nm asm-isaac-ball a04711 with NOSHAPE_RECORD_BOOLEANS + RECORD_EXACT.
+- 02:38 STATE 14 (start here after compaction):
+  LANDS: 9b8cd8334d QUEUED 8eee16de at 00:44, NOT on main yet at 02:4x (queue slow; lead reports). Wait task watches main
+  for subject "bool: a recovered kernel fault no longer leaves". Then: bool-splitedge rebase on origin/main (drops
+  e7435b579b = the fix), land f1527fcfe9 (gate green earlier, Mac T1 green). Then the isaac P1 below. Then the ellipse gate
+  for c0f860cc32 (bool-offx/bool-ellface on 0addd29fca, rebase first; GCC13 OK; shell:: 38 ok).
+  ISAAC P1 (lead: after f1527, before ellipse gate; started early per lead 01:3x): e8c9da7289's fuzzy re-fuse (Extrude 14
+  rec 404c7e6f0cd3462d fuzzy 1e-5, Extrude 16 rec 2171215b2204d0fa fuzzy 1.02e-5) -> parts with edge tol 5e-6 -> later
+  OCCT Cuts leave sheet loops (edges with 3-4 faces) -> model-core eval.rs:1449 non-manifold refusal (Extrudes 27/40/41/42).
+  Worktree bool-nm (detached origin/main a61c066df2). Recordings vibex8 ~/tmp/bool/nmrec (NOSHAPE_RECORD_BOOLEANS of
+  a04711 via ~/agents/bool-keep/pm2.sh ~/tmp/bool/pin/ops-nm asm-isaac-ball a04711a037c00d58aa013e25 nm; FULL studio id).
+  Probe (UNCOMMITTED PROBE in bool-nm crates/kernel/tests/bool_replay.rs nm_probe; NEVER commit): script
+  /root/bool-scratch/nmp.sh, out nmp.out / nmp2.out. Cut records: 1d8585fdd69eeb29 (Extrude 27? exact invalid, 20 bad edges)
+  420e193bb6dfa6a3, 2356e553f5eb2a92, 5a577d3610ac48ff, a7241be3914007fe, 62a7ef30b6e5efd1 (targets 75 faces = Extr 40-42).
+  Retry at fuzzy (2*maxtol).clamp(1e-5,1e-4): 1d85 OK (valid, 0 bad, 2 solids), 420e OK, 2356 OK, 62a7 OK; 5a57 and a724
+  still 13-16 bad edges (1e-4 too). PLAN candidate: in eval.rs Cut path, before the non-manifold refusal, retry the Cut at
+  the parts' tolerance, keep when valid + manifold; then look at 5a57/a724 (maybe the tool's coplanar faces; or make the
+  re-fuse leave tighter tolerances). Need: T1 on one Cut with kernel-built shapes, Ball 9's 126 kept (asm-isaac-ball run),
+  Mac slot for kernel+model tests. Binaries vibex8 ~/tmp/bool/pin/{ops-nm,kt-nm}: delete after.
+- 03:00 STATE 15: isaac P1 fix UNCOMMITTED in bool-nm eval.rs (Cut retry at parts' tol >=1e-6, fuzzy (2tol).clamp(1e-5,1e-4),
+  kept when valid + manifold + removed volume within 10% of exact's (or exact invalid)). Unguarded version on a04711: no
+  non-manifold errors, Extrude 27 = live's 2 parts; first diff Extrude 32 (pre-e8c9, sketch region). Running: nmfix2.sh
+  (vibex8: studio nmfix2 + asm-isaac-ball a-isaac-nm.txt in ~/tmp/bool/asm) -> nmfix2.out; nmt-mac.sh (model-core + model
+  tests on Mac) -> nmt.out. T1: no kernel repro (nm_kernel_probe / nm_bar_probe ~450 cases clean); asked lead whether to land
+  without T1. bool_replay.rs has 4 PROBE tests (nm_probe, nm_kernel_probe, nm_face_probe, nm_bar_probe): NEVER commit; git
+  checkout that file before commit.
+- 03:2x STATE 16: lead decided: T1 on a04711's Extrude 27 cut fixture (done), land once asm-isaac-ball holds 126.
+  COMMITTED 7a5d29ec92 on branch bool-cutagain (worktree bool-nm; old branch "bool-nm" is an unrelated 11-01 psui one).
+  T1 regen::eval::cut_again_tests (fixture crates/model-core/tests/data/isaac-extrude27-cut.bin 49 KB) ok on Mac; clippy
+  clean; model tests 689 ok, 1 fail features_b threaded-rod split = pre-existing on Mac main since 11-30. Probes saved in
+  /root/bool-scratch/nm-probes.diff. Waiting bv7rzliav (nmfix2.out: studio + asm-isaac-ball, vibex8 ~/tmp/bool/asm/a-isaac-nm.txt).
+- 03:5x STATE 17 (START HERE after compaction):
+  QUEUED: d21be20a (= f1527fcfe9 Split thread edge, rebased on 43cc3caa32 = the landed ThreadScopes fix) at 03:3x;
+  8ee9eea8 (= 7a5d29ec92 isaac P1 cut-again, branch bool-cutagain in worktree bool-nm) at 03:5x. Lead reports lands.
+  isaac P1 evidence: asm-isaac-ball 118/120 occ, 127/129 mates (qa had 126), 60/62 BOM; a04711 no non-manifold at
+  27/40/41/42; Extrude 43 (and 38 in the assembly run) still refused: lead agreed (part already wrong since Extrude 32).
+  NEXT: ellipse gate for c0f860cc32 (bool-offx / branch bool-ellface on 0addd29fca): rebase on origin/main, gate on vibex8
+  via systemd-run --unit=bool-gate-<sha> --collect -E HOME=/root -E PATH=$PATH /root/bool-scratch/gate-chain.sh <sha>
+  (out /root/bool-hat-scratch/chain-<sha>.out), land, propose the OCCT TransformPCurves ±pi ticket to the lead.
+  Lead rule: if vibex8 slot queue >=2 deep, run on vibex9 (or the Mac if free) instead of waiting.
+  Then: recheck a04711 Fillets after both lands; Ball 9 (a04711 Extrude 26/27) later.
+  CLEANUP: vibex8 ~/tmp/bool/pin/{ops-nm,kt-nm}, ~/tmp/bool/nmrec, ~/tmp/bool/mods/m-a04711*, pm-nm*.txt,
+  ~/tmp/bool/asm/one-asm-isaac-ball + a-isaac-nm.txt; bool-nm worktree + target after 8ee9eea8 lands; bool-splitedge +
+  bool-tlfix after their lands; older: bool-b9g, branches bool-tol4-pre/-reb, bool-catch-pre. Handoff merge into
+  docs/handoff/bool.md lands ALONE (docs-only commit from its own worktree).
+- 03:42 STATE 18 (START HERE): ellipse branch bool-ellface rebased on 2232d6eca7 = fe138c4070 (9f951ee00d ellipse + fe138c4070
+  shell merge). Gate running on vibex8 (vibex9 has no gate infra, both queues 2 deep): unit bool-gate-fe138c4070, out
+  /root/bool-hat-scratch/chain-fe138c4070.out. On PASS: land from bool-offx (diff --stat, touch -c, land.sh), then propose
+  the OCCT TransformPCurves ±pi ticket to the lead. vibex8 pin/ops-nm + kt-nm deleted.
+- 04:59 STATE 19 (START HERE): qa P0 speed (hat/AWD +23% from e8c9da7289's Cut film check measuring the target volume and
+  cloning pieces on every Cut) fixed by e624f79744 (worktree bool-filmspeed), QUEUED 08073118; A/B hat8 0.4.78 22.64 /
+  cand 28.15 / fix 22.41, AWD 9.06/10.67/8.97, SAME. Lead cut 05:00 from e41063e65; 17:00 gets e8c9+film fix+isaac fix.
+  Still queued: d21be20a, 8ee9eea8. Ellipse gate fe138c4070 running (chain-fe138c4070.out); on PASS land from bool-offx.
+  Lesson: never pipe cargo through | head in rb scripts (SIGPIPE kills the build); log to a file, grep it.
+- 05:20 STATE 20 (START HERE): ellipse stack QUEUED 39dbedd2 (bool-offx/bool-ellface; amended: SHELLS_KNOWN minus
+  13186b07903d913d b64c8b4edacba88f, shell.rs clippy fixes). Gate fe138c4070 clean but for the knurl CHECK. Queued now:
+  d21be20a, 8ee9eea8, 08073118 (film speed), 39dbedd2. Asked lead: OCCT-UNIFY-PCURVE-PI ticket or keep the workaround.
+  NEXT: recheck a04711 Fillets once 8ee9eea8 + d21be20a are on main; Ball 9 (a04711 Extrude 26/27) later; cleanup list
+  in STATE 17 (+ bool-filmspeed, bool-offx after their lands).
+- 05:22 STATE 21 (START HERE): ticket OCCT-UNIFY-PCURVE-PI landed aa4cf0fb38 (lead: P2, fix at the cause, keep by_slabs
+  workaround until the patch lands + gate holds, then remove it; tell lead the SAME DAY the patch lands (Mac + hosts' OCCT
+  rebuilt: /root/lead-scratch/mac-occt-rebuild.sh)). Waiting on lands: d21be20a 8ee9eea8 08073118 39dbedd2 (then Fillets
+  recheck, Ball 9). PATCH PLAN: OCCT 8.0.1 src /root/occt-src/OCCT-8_0_1, ShapeUpgrade_UnifySameDomain.cxx:1070
+  TransformPCurves: anAngle = XdirRef.AngleWithRef(XdirFace, DirRef) is atan2(±0,-1) = ±pi for opposite x axes -> new
+  patches/occt/0038-unify-pcurve-turn-pi.patch: |abs(anAngle)-pi| < Precision::Angular() -> anAngle = M_PI (check both
+  face orders merge; else pick k*2pi nearest the ref face's u-range). Verify: build patched OCCT (scripts/build-occt.sh) to
+  a private prefix on vibex8 (slot), kernel test with by_slabs workaround removed: shell.rs
+  a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts + a reversed-face-order unify probe
+  (/root/bool-scratch/ell-pu-probes.diff v==5 shows the reorder). Then gate, land, tell lead.
+- 05:56 STATE 22 (START HERE after compaction): NEXT (lead): OCCT-UNIFY-PCURVE-PI patch (P2; tell lead the DAY it lands:
+  Mac + host OCCT rebuilds), and watch d21be20a, 8ee9eea8, 08073118 (film speed), 39dbedd2 (ellipse stack) land (lead
+  reports; fix forward on a failure). Then Fillets recheck (a04711), Ball 9.
+  PATCH STATE: worktree bool-occtpi (branch bool-occtpi on origin/main 981ec3f9-ish), UNCOMMITTED: patches/occt/0038-
+  unify-pcurve-turn-pi.patch (TransformPCurves: |abs(anAngle)-pi| < Precision::Angular() -> the +-pi putting an edge
+  shared with theRefFace on its ref pcurve, else +pi; source copies /root/bool-scratch/occtpi/{a,b}); new T1 appended to
+  crates/kernel/tests/seam.rs a_walls_pieces_on_cylinder_copies_with_opposite_x_axes_merge_alike_in_either_face_order
+  (dy 0/+-1e-16/+-3e-16 on the -X copy's x axis, unify forward vs sew_closing(reversed faces); has a PROBE println: drop
+  it before commit). PROBE-ONLY applied diffs to REVERT before commit: crates/kernel/tests/shell.rs (39dbedd2's test),
+  rust_boolean.cpp + bool_patterns.rs (/root/bool-scratch/ell-commit.diff) -> git checkout those 3 files.
+  Patched OCCT installed: vibex8 ~/tmp/bool/occt-pi (pruned after ~12 h; rebuild with /root/bool-scratch/occtpi-build.sh
+  via rb.sh vibex8). Test script /root/bool-scratch/occtpi-t.sh (set OCCT_ROOT=$HOME/tmp/bool/occt-pi for the
+  patched run; its "$1" switch doesn't work under rb.sh bash -c: edit the first line). Findings: the shell T1 passes on
+  stock OCCT without the workaround (not a repro). Stock run of the seam T1 was running (task bilg33ilf, out
+  /root/bool-scratch/occtpi-t0.out): if it shows forward != backward or differing counts on stock and equal on patched,
+  that's the T1; else find a repro (dump by_slabs 'pre' per ell-pu-probes.diff, v==5 reverse). Then: remove the
+  by_slabs workaround (39dbedd2's shell.cpp block) once 39dbedd2 is on main and the patch holds; gate; land; tell lead.
+  Lesson: two rb.sh runs on a NEW worktree at once collide in rsync; start one first.
+- 06:43 STATE 23 (START HERE): 0038 COMMITTED 3882b1045a (worktree bool-occtpi, branch bool-occtpi on 39dbedd204): patch +
+  T1 seam::a_rings_pieces_on_cylinder_copies_with_opposite_x_axes_merge_alike_in_either_face_order (data
+  tests/data/unify/shell-slabs-opposite-x-{ours,occts}.bin = fuzz shell 8eebe1e2's by_slabs unify input, BinTools; text
+  BREP hides the bug) + 39dbedd2's by_slabs workaround reverted (shell.cpp/boolean.cpp/internal.hpp). T1: stock (22,21)
+  FAIL, patched PASS. Gate RUNNING (task bfi45j0a9, /root/bool-scratch/gate-pi.out; scratch gate copy gate-pi.sh builds the
+  branch with OCCT_ROOT=vibex8 ~/tmp/bool/occt-pi, main on stock). Libs staged /root/lead-scratch/occt0038/libTKShHealing.a;
+  lead told: install BEFORE the land (queue runs the T1 on host OCCT). Queue only after gate green AND lead says installed;
+  then tell lead the same day. After land: TICKETS OCCT-UNIFY-PCURVE-PI -> done (docs-only, bool-docs worktree).
+  Probe copies: /root/bool-scratch/seam-probes{,2}.rs (never commit). occt-pi on vibex8 pruned ~18:00: rebuild with occtpi-build.sh.
+- 07:28 STATE 24 (START HERE after compaction): film-speed fix REQUEUED 34362c28 (bool-filmspeed rebased on main; conflict in
+  eval.rs with 8ee9eea8 = main 21c3137d33 resolved: main's parts_tolerance/cut_again_keeps kept + is_thin/is_film).
+  d21be20a + 8ee9eea8 ON MAIN. Still queued: 39dbedd2 (ellipse stack). Lead INSTALLED 0038 libTKShHealing.a (sha a3e53cb0)
+  on vibe2/vibex7/vibex8/vibex9//root/occt + Mac rebuilt: queue 3882b1045a (bool-occtpi) as soon as gate task bfi45j0a9
+  (/root/bool-scratch/gate-pi.out) is green (land steps from bool-occtpi; it stacks on 39dbedd2), then tell lead same day.
+  Gate note: vibex8 /opt/occt became 0038 mid-gate (base build may be either; branch pinned to occt-pi = same sha).
+- 07:52 STATE 25 (START HERE): 0038 stack QUEUED bf7565da (3 commits rebased: ellipse 528f8dc5, slab merge ff280c92, 0038
+  bf7565da; worktree bool-occtpi). Gate 3882b1045 CHECK only for knurls (31 GB host): replay +2 taken, diff 3->3, shells 5->5,
+  suite 139->139, crate tests pass; speed noisy (<2x). Lead told 07:52. 34362c28 (film speed) still queued.
+  NOW: a04711 Fillets recheck on main (8ee9eea8 + d21be20a landed): pm2.sh run of asm-isaac-ball a04711; then Ball 9.
+  After bf7565da lands: TICKETS OCCT-UNIFY-PCURVE-PI done (docs-only, bool-docs).
+- 08:52 STATE 26: user asked for an alternated A/B of the stack (gate suite +25%): release CLIs vibex8 slot, median of 5,
+  hat8 main 16.30 / stack 16.48 (1.011x), AWD 7.06 / 7.00 (0.993x), SAME. bf7565da stands; lead told. Binaries + bool-abmain
+  removed. NOW: a04711 recheck (fil.out from ops-fil = stack build): Fillets 3/5/6/7/10/12/13 ERROR downstream of Extrude
+  38/43 non-manifold refusals and Extr 40-42 extra parts; summary line says first difference Extrude 1 (check). ops-fil on
+  vibex8 ~/tmp/bool/pin (delete after).
+- 09:1x STATE 27: a04711 recheck DONE (pm-fil.txt vibex8 ~/tmp/bool/mods). Root of the whole cascade = Extrude 32 (f54):
+  harness 'untranslated: no sketch region of ours with live's area 176.021' -> empty region -> ERROR -> Part 2 (2705 mm3)
+  never joins -> 2 parts from f54; Extrude 38/43 non-manifold, 40-42 extra parts, Fillets 3/5/6/7/10/12/13 all downstream.
+  Live's Sketch 19 (4 lines, closed 24.04x10 rect) has regions 176.02+64.39+0.0097 split by a 9.997 mm cross edge not in
+  the sketch's entities (wire bodies = the 4 lines); ours one ~240 region. Same at Sketch 1 (7 entities; live region body
+  has extra edges, total 325.9 > slot 314.3; Extrude 1 left arc split 1.711 mm -> live 9/19/10 vs ours 8/16/8, since 11-30).
+  Not Boolean: sketch-region split source unknown (in-context? studio has context.jsonl). Lead asked who owns it.
+- skasm given a04711 Sketch 1/19 evidence (lead decision: skasm owns sketch-region parity). NOW: Ball 9.
+- 09:3x STATE 28 (START HERE): CORRECTION: Sketch 19's split = our face imprint (sketch.rs imprint()): Sketch 19 sits on part
+  face RtBC; ours lacks live's 9.997 mm edge because Part 2 is 32/72/40 vs live 36/85/49 since Extrude 27 (my Cut retry,
+  core's 8ee9eea8: fuzzy (2tol).clamp(1e-5,1e-4) likely eats live's ~12 um slivers; Part 2 area -0.12 mm2). pm-nm (pre-retry)
+  translated Extrude 32. Lead + skasm told (skasm keeps only Sketch 1: on face JFC of F2ZFkf9E2KXAJ9e, in-context?).
+  PROBE (never commit): worktree bool-b9p (origin/main 9a463cdcac) eval.rs cut_again_tests::probe_fuzzy_ladder on fixture
+  tests/data/isaac-extrude27-cut.bin, fuzzy 0..1e-4; run /root/bool-scratch/b9p.sh via rb.sh vibex8 -> b9p.out. Want the
+  smallest fuzzy giving valid+manifold with Part 2 36/87/51 a4193.334 (Part 1 a1947.154).
+- 09:13 STATE 29 (START HERE): fuzzy-ladder probe (b9p.out): target 46/108/62, parts' tol 5e-6. Exact: invalid+non-manifold
+  (50/112/63 + 12/27/17). EVERY fuzzy from 5.05e-6 to 1e-4: Part 2 32/77/47 v7278.681 a4193.214 (live 36/87/51 a4193.334);
+  Part 1 12/27/17 a1947.127 up to 1e-5 (2e-5+ worse). So a smaller fuzzy does NOT bring live's 4 faces back: the plan
+  (smallest fuzzy first + T1 asserting 36/87/51) can't pass. The loss is upstream: the target already differs (Extrude 26
+  46/105/56 vs live 46/112/63, area -0.17; edges 5 um off from Extrude 14's fuzzy re-fuse, my 405730e892). NEXT: find which
+  of Extrude 26's 7 missing edges / Extrude 14's re-fuse costs the faces (needs a04711 recordings again: pm2.sh with
+  NOSHAPE_RECORD_BOOLEANS + RECORD_EXACT, ops-fil binary still on vibex8 ~/tmp/bool/pin). Lead told; awaiting direction.
+  Probe worktree bool-b9p (uncommitted probe in eval.rs: never commit; remove worktree when done).
+- 10:26 STATE 30 (START HERE): P0 LAND FAILURE: queue failed 39dbedd2 (Shell slab merge; 0038 stack bf7565da on it) at 09:48:
+  ops saved_references::an_older_documents_pattern_direction_still_resolves panicked crates/ops/tests/saved_references.rs:25
+  (left: Error). Slab merge or ellipse change breaks an older doc's pattern direction. FIX it (bool-occtpi worktree stack),
+  run the FULL ops tests (rb.sh, vibex8) before re-queueing, then land.sh the stack again. 34362c28 (film speed) stays queued.
+  BALL 9 FINDINGS (a04711; doc vibex8 ~/tmp/bool/b9doc, recordings ~/tmp/bool/b9rec, CLI ~/tmp/bool/cli-b9, fd.py face diff
+  /root/bool-scratch/fd.py -> fd.out; probe bool_replay::probe_b26 in bool-b9p, script b26p.sh <case>[@box], NEVER commit):
+  (a) EXTRUDE 26 = case bfad435bf451327d (OCCT fuse fz 0, 36-face target): the tool sticks out 7-21 um past Extrude 13's face
+      (plane n(-0.9917,0.1283,0) d 407.054 mm) along its edge near x -407.5..-406.3, y 23..31.7, z 2.8..7.8. Live keeps that
+      wedge: 4 faces RfB+ 0.42 (on tool face f6), RfBa 0.11 (tool f8), RfBy 0.0009, RfBu 0.78 = Extrude 27's missing 4 faces.
+      OCCT's raw result drops tool faces f6/f8 there and closes the strip with Ex13's plane (f9 0.58 mm2); unify merges it.
+      Variant probe (parallel off, fuzzy 1e-7/1e-6, glue shift) RUNNING -> /root/bool-scratch/b26p3.out: does any keep it?
+  (b) From Extrude 15 (case ad9b9927024850fa): Ex14's face (77.63) and Ex15's tool face (41.63) are 11 nm / 2.2e-7 rad apart;
+      live merges them (J7G 120.67, J9q 66.69 after Chamfer 1); our unify (OCCT angular tol) keeps 2 faces -> +1 face from
+      Ex15, and Fillet 1's 3 extra sliver planes (0.016/0.006/0.0009 mm2) at that face's corner.
+  (c) Extrude 3/4 cylinder split differs (ours 59.84+0.48, live 60.24+0.051): cut away at Extrude 24, not Ball 9's cause.
+  Cleanup: vibex8 ~/tmp/bool/{b9rec,b9doc,fd,cli-b9,b26p.log}, ~/agents/bool-keep/b9rec*.sh; plus older list.
+- 10:59 STATE 31 (START HERE): P0 DONE: 39dbedd2's failure was the slab merge commit alone (saved_references fails at ff280c92,
+  passes at the 0038 tip which drops the workaround). Squashed slab merge + 0038 -> 4c6057ceff (same tree); stack = ellipse
+  528f8dc5 + 0038; full ops 529/0 failed; QUEUED 6cec7b8d 10:5x. 34362c28 untouched. Lead told.
+  BALL 9 (a): fuzzy 1e-6 on Ex26 is NOT live's wedge (other slivers). Ex14 case 8a034e081cb2a1ea: object maxtol 4.2e-6 already;
+  fuzzy <=1e-6 loses the tool (5479.7 vs 6256.1 mm3), >=2e-6 keeps it; result maxtol 5e-6 for ANY fuzzy. So the um tolerances
+  come from before Ex14: tracing input maxtol per recorded case (b9tol.sh -> /root/bool-scratch/b9tol.out; probe NOSHAPE_B26_HEAD).
+  (b) live's normals scatter ~1e-6 (one 6e-5 off): can't prove live's Ex14/Ex15 faces exactly coplanar from live.jsonl.
+- 11:19 STATE 32 (START HERE): BALL 9 ROOT CHAIN FOUND (a04711): Extrude 4's cut on Extrude 3's body = case 11c64c77735c621c
+  (recorded path occt_rounded_copies) leaves a 35 um vertex at [-410.222 -14.965 -59.371] mm (+8.9 um at [-409.858 -12.239
+  -61.836]); its twin cut 29d9cd68952a2ee8 (other part) goes rust, 1e-7. Rust declines 11c64c77: "two edges leave a vertex in
+  one direction" (tangent arc/line at that vertex). Extrude 5 (face extrude 25 mm, case 777f76b8a197394e) inherits 35 um on a
+  lateral line edge -> later fuses spread 2-5 um edges -> Ex14 plain fuse loses its tool (fuzzy re-fuse) -> Ex26 drops the
+  7-21 um wedge (live's 4 faces). NEXT: make brep take 11c64c77 (tangent-leaving edges at a vertex), gate (corpus+parity56),
+  then re-run a04711 (pm2.sh b9rec) for Ball 9. Fuzzy/glue/parallel variants do not change OCCT's 35 um.
+  Probe: bool-b9p bool_replay::probe_b26 with NOSHAPE_B26_HEAD/RES (vertex tol via box half-size, decline reason);
+  scripts b9one.sh <case>, b9v.sh <cases> (vibex8 bool-keep), run via rb.sh from bool-b9p. NEVER commit the probe.
+  11c64c77 DECLINE DETAIL (brep/src/arrange.rs:71, regions()): (A) vertex (0.000935,0) of a plane face: h29/h39 two curves
+  0.11 mm long, 22 nm apart (start and end), same a 3.151650, k -3.34e-9, o -1.4e-21 vs -2.2e-10 (tie test 1e-9); (B) vertex
+  (-0.05992,0.05409): h15/h21 arcs k 624.7477 both, same a 5.259349, diverging (ends 0.8 mm apart). FIX IDEA: break ties in a
+  run of equal (a,k,o) by the angle to each curve's point a short distance delta along (delta = 1/4 of the run's shortest
+  chord), ascending (left turn later); decline only if that ties too. Probe print: NOSHAPE_PROBE_ARR in bool-b9p's arrange.rs.
+  CORRECTION to (A): h29/h39 are ONE line twice (shifted 22 nm ALONG their direction ~pi+0.01, 0.2 nm across): overlapping
+  curves, which regions() assumes never happen -> the fix for (A) is upstream (the face's section/split curves: two of
+  Extrude 4's region tools (3/3/2 + 9/21/14, sharing a boundary) give the same line with ends 22 nm apart; merge them as
+  one edge there). Tie-break by angle at equal chord distance (bisection on t to |c(t)-p| = delta) is only for (B).
+  New clean worktree /root/projects/noshape-wt/bool-tanv (branch bool-tanv on origin/main 9e484580ec) for this fix.
+- 11:24 STATE 33 (START HERE): (A) PINNED (11c64c77, face 2 plane, probe "PROBE face" lines in bool-b9p boolean.rs before
+  regions()): section pieces sedge 58 (v20->v38) + 59 (v38->v21) and sedge 65 (v35->v33) + 64 (v33->v21) are ONE line twice
+  (two of Extrude 4's region tools). v38 is at the curves' real end (0.00082499, -1.11e-6); v33 is the face's own edge vertex
+  at (0.00082497, 0), 1.11 um away (> band 2e-7), yet sedges 64/65's curves end at (.., -1.11e-6): the second tool's section
+  vertex got snapped to edge vertex v33 instead of joining v38 -> duplicate overlapping curves -> regions() decline.
+  FIX: find where section vertices are matched to existing vertices (a reach wider than the band near a near-tangent edge)
+  and make both tools' chains end at one vertex (v38), then (B) tie-break in arrange.rs. Worktree bool-tanv (clean).
+  Then T1 synthetic (two region tools sharing a boundary, near-tangent to an edge), gate (corpus+parity56), re-run a04711.
+- 11:38 STATE 34 (START HERE): 11c64c77 two arrangement declines FIXED in bool-tanv (uncommitted diff /root/bool-scratch/tanv2.diff):
+  (A) section_from pick's corner rule (sprockets, pool.within route): skip when the point is already a vertex and when
+  the other face's end is past reach of the corner (T1 cyl section's lo end was snapped 1.11 um to v33 though face 2's
+  own end was 0.8 mm away). (B) joints (infento rule) exclude vertices on an edge of either face of the pair (T0's
+  ellipse split at its seam on the end cap, T1's same ellipse wasn't). Now declines "a non-manifold result": probe
+  "PROBE nm"/"PROBE piece" in bool-b9p (boolean.rs; b9p's boolean.rs = tanv2.diff + probes). Then T1, gate, a04711.
+  qa: hand-drill 40/40 occ, 67/67 mates, 20/20 BOM as live (release + debug, main 5a92aa3c87).
+- 11:42 STATE 35 (START HERE): 11c64c77 after tanv2.diff: arrangement passes; next decline "a non-manifold result" in the
+  object - tool 0 sub-Boolean (pieces 0-12, faces 0-6). Geometry is degenerate: tool 0 = cylinder r 1.6 mm, the hole
+  r 1.6 mm, axes tilted ~0.02 rad and CROSSING EXACTLY IN CAP f1's PLANE (n.c = d). So the sections are two planar
+  ellipses (E1 a=b=1.6 near cap 1, within ~16 um of it; E2 a=159 mm). On cap 1 the tool's ellipse is outside the rim by
+  0-0.32 um (band 0.2 um): the rim is "on" the tool over part of it and off elsewhere. Face 4 (tool cyl) gets only 2
+  pieces (all section edges in both loops, no rim arcs 3/4/5 in face 4, no T0 x face 1 sections), both keep None; rim
+  arcs 3,4,5 used once. That is why OCCT gives 35 um there. Fix = the rim lying on the tool within band over part of
+  its length (in-face edge pieces) + T0 x cap 1 crescent sections beyond it; research-sized. Decision asked of lead.
+- 11:51 STATE 36 (START HERE): LEAD 12-01: Ball 9 (a) and Ex14/Ex15 PARKED (isaac 127/129 > live's 126). Ticket
+  BOOL-COAXIAL-HOLE-CUT P3 LANDED docs-only 5cb9447e58. Fix B (joint rule: not at a vertex on an edge of either face,
+  a cylinder's seam) COMMITTED 822092ee97 in bool-tanv (on d7cef8fdbc) with T1
+  bool_patterns::a_cylinder_and_a_half_of_it_across_its_seam_cut_a_plate_as_occt (fails without the fix: path occt).
+  GATE RUNNING: systemd unit bool-gate-822092ee97 -> /root/bool-hat-scratch/chain-822092ee97.out (ends "CHAIN DONE rc").
+  On PASS: land from bool-tanv (diff --stat, touch -c, land.sh). Fix A (corner snap) NOT landed: no small reproducer
+  (kept in /root/bool-scratch/tanv-fixA-B-boolean.rs; lead told). 6cec7b8d (0038) not on main at 11:5x; lead reports.
+  NEXT after the land: next queue item that moves real documents (corpus/parity56 differences, user-doc declines).
+  bool-b9p probes (uncommitted, never commit) can go once nothing more is needed from 11c64c77.
+- 12:15 STATE 37 (START HERE): gate bool-gate-822092ee97 started 11:51 (chain-822092ee97.out); land from bool-tanv on PASS.
+  Next-item survey (replay cache vibex8 ~/agents/bool-gate/cache/50358b3e...-replay.tsv): declines by reason: Shell slab
+  50 um 44, short section from a corner 30 (parity56, one doc's pattern cuts, OCCT 250-500 ms), non-manifold 18.
+  SHORT SECTION parked again: stub C->P 6-18 um; one curve passes exactly through corner C, the other starts at P (degrees
+  differ); a join is impossible because rust_boolean.cpp rebuilds each section edge from OCCT's curve by id (edge_section)
+  and refuses an argument vertex needing a bigger tolerance ("an argument's vertex on a section"). Worktree bool-stub (clean,
+  off main 057176ade8) unused so far.
+  Suite non-ends that are bool's: fan-blade, gamma/wire-clip (held P3), genesis #51 (waits live BOOL-SPLIT-EDGE-SENSE, unanswered).
+  NOW: non-manifold user-doc Shell fuse d5cd8b8d (corpus2) = b0c36850 (corpus3) = 9f262529 (corpus4), OCCT 2.4-5 s:
+  probe b26q2.sh (vibex8 ~/agents/bool-keep, D=corpus dir, NOSHAPE_PROBE_ARR) in bool-b9p -> /root/bool-scratch/b26nm.out.
+- 12:26 STATE 38 (START HERE): lead 12:2x: order = (1) user-doc Shell slab fuse non-manifold (corpus2 d5cd8b8d = corpus3
+  b0c36850 = corpus4 9f262529, OCCT 2.4-5 s), (2) ~20 Shell cases of the 50 um slab rule. GENESIS: BOOL-SPLIT-EDGE-SENSE
+  covered by core 28ca0db789 (live split-face-edge-sense-1201; genesis 51 -> 55/73): don't ask live again.
+  CASE: 13 args; tools 6/7 (and 8/9) = mirror halves (y>=6 / y<=6) of a countersink slab, 1e-5 tol, inner cone face
+  f0 with a degree-1 B-spline ruling from the apex. FIX 1 (uncommitted, worktree bool-stub off main 057176ade8,
+  /root/bool-scratch/apex.diff, also applied in bool-b9p): partial Cyl face's covered angles skip points on the axis
+  (apex angle 0 sent the ruling half a turn the wrong way -> face 38 took face 43's half). After it: still non-manifold:
+  piece 183 (face 42 = tool 6 f4, plane y=6) kept, its coincident twin 193 (face 46 = tool 7 f3) dropped, NOT paired
+  (not in on_pairs; 184/194 on the same planes pair fine). Next: why 183 isn't On tool 7 (probe its inside point/state;
+  on_pairs push site in boolean.rs ~7600). Then T1 (two mirrored half countersink slabs fused?), gate, land.
+  Probe: bool-b9p, vibex8 ~/agents/bool-keep/b26q3.sh <case> (D default corpus2, box 8,0,4.5..22,22,5.5, PROBE_ARR);
+  log vibex8 ~/tmp/bool/b26q.log. Gate 822092ee97 running (built 12:20) (land from bool-tanv on PASS).
+- 12:3x STATE 39 (START HERE after compaction): as STATE 38. on_pairs pushed at boolean.rs 7613 / 7657 (bool-stub line
+  numbers): probe piece 183's state vs tool 7's solid there. Gate 822092ee97 (seam fix, bool-tanv) built 12:20, running:
+  chain-822092ee97.out "CHAIN DONE rc"; PASS -> land (diff --stat, touch -c, NOSHAPE_LAND_QUEUE_HOST=vibe2 land.sh), tell lead.
+  bool-b9p holds probes (short-section, nm, sedge/face prints) + apex.diff: NEVER commit.
+- 13:19 STATE 40 (START HERE): seam fix 822092ee97 QUEUED 76d38998 (gate clean, knurl CHECK only); lead told.
+  Slab fuse: b479bd44bb on bool-stub (rebased on d715aad2ed): apex angle, coincident pieces by identical curves
+  (by_curves in state_at), apex sedges apart per input edge, C++ degenerate_pcurve; T1
+  bool_patterns::two_half_cones_from_the_apex_fuse_with_an_apex_edge_each_as_occt (fails without the apart hunk).
+  Lead 13:1x approved gate exception (gate-host.py SLAB_VERTEX_OFF_PLANE: d5cd8b8d05820322 b0c36850ebb3b255
+  9f2625292f252147; OCCT's INTERNAL vertex 1.085 mm off z=0 face; ours 91/201/106 vs 91/201/108, vol exact).
+  Gate unit bool-gate-b479bd44bb-x8 (own tree, so the exceptions apply) -> chain-b479bd44bb.out; PASS -> land from
+  bool-stub, tell lead. Next: the ~20 Shell slab cases behind slab_too_tolerant (50 um rule), narrower signal.
+- 13:39 STATE 41: 3f1c23d4ed (bool-stub, on b479bd44bb) removes slab_too_tolerant (50 um rule): its 21 dropped cases
+  with the rule off: 20 as OCCT (7 history-only equivalents), 570dfc37 (tolin/shfall-1102, not a gate corpus) OCCT's
+  lone vertex inside a face (82.9495,41.7498,5). valid_as_occt now sets set_boolean_slab for direct* cases (a7bdd15b,
+  952c2efc pin it); bool_patterns 181 pass. Gate unit bool-gate-3f1c23d4ed-x8 waits for chain-b479bd44bb.out
+  CHAIN DONE. The SHELLS end-to-end check decides it. Probe scripts slabset/slabrep*/b26q5 on vibex8 bool-keep.
+- 13:41 STATE 42 (START HERE after compaction): bool-stub holds 2 commits on d715aad2ed:
+  (1) b479bd44bb slab fuse (apex angle, by_curves twin rule, apex sedges apart, C++ degenerate_pcurve) + T1
+  bool_patterns::two_half_cones_from_the_apex_fuse_with_an_apex_edge_each_as_occt (fails without the apart hunk) +
+  gate exception (lead 13:1x approved) in tools/bool/gate-host.py SLAB_VERTEX_OFF_PLANE for d5cd8b8d05820322,
+  b0c36850ebb3b255, 9f2625292f252147. Gate unit bool-gate-b479bd44bb-x8 (own tree, so exceptions apply), started
+  13:19, built 13:37 -> /root/bool-hat-scratch/chain-b479bd44bb.out. Exception text says to note a public live
+  stand-in in the ticket if ever captured.
+  (2) 3f1c23d4ed removes the 50 um slab rule; valid_as_occt sets set_boolean_slab for direct* cases; bool_patterns
+  181 pass. Gate unit bool-gate-3f1c23d4ed-x8 starts by itself when chain-b479bd44bb.out says CHAIN DONE ->
+  chain-3f1c23d4ed.out. Watch: SHELLS end-to-end check, and addb9a14/b2511301 (INTERNAL faces, OCCT invalid),
+  f516559d, 1ba3f24a, 50a8ad1c, 35b0acca, 818552c9 now tried.
+  Land: both gates PASS (knurl CHECK ok) -> from bool-stub: diff --stat, touch -c, NOSHAPE_LAND_QUEUE_HOST=vibe2
+  land.sh; tell lead. If only (1) passes: land (1) alone (git branch at b479bd44bb).
+  Seam fix 822092ee97 QUEUED 76d38998 (not on main at 13:40); lead told.
+  Running probe (background, bool-b9p): "cones meeting at an apex" ba2e862f (corpus6, 1.7 s) with NOSHAPE_PROBE_APEX
+  (apex pair -> no section) via b26q6.sh; result in vibex8 ~/tmp/bool/b26q.log. Next after: 620253d9 (same decline).
+  bool-b9p = probes only (NOSLAB, APEX, state/bound/t6 prints), NEVER commit.
+
+STATE 43 (12-01 16:13)
+  Slab fuse: b479bd44bb rebased -> d2384256cb QUEUED d2384256 (gate CHECK knurls only; +3 differing = lead's exception copies).
+  Seam fix: queue failed 76d38998 (bool_patterns conflict); rebased, test moved beside cylinder-mirror tests, QUEUED c919a977.
+  OCCT-UNIFY-PCURVE-PI closed: LANDED 38544e2300 (worktree bool-docs-1201b, docs-only; remove after).
+  50 um rule removal 3f1c23d4ed HELD on branch bool-slab50: +19 taken, gpf ba29571089c4a8f5 differs (unified 26/65 vs OCCT
+    28/67; raw 31/72/45 both, edges equal, our vol +0.0155 mm3). Face-diff probe (b26q8.sh, bool-b9p) running.
+    Its gate lost main's binary (bool-gate-base target deleted on vibex8 mid-run); cmpfiles of the cached TSVs used instead:
+    ssh vibex8 'cd ~/agents/bool-gate && python3 bin/gate-host.py cmpfiles cache/<b479>-replay.tsv cache/<3f1c>-replay.tsv'.
+  Apex fix 178a727852 (worktree bool-conetip, on d2384256): coaxial cones of unlike |slope| at a shared apex -> no section.
+    T1 cones_apex_to_apex_of_unlike_slopes_meet_at_the_apex_alone_as_occt (fails without). Gate unit
+    bool-gate-178a727852-x8 -> chain-178a727852.out. Land after d2384256 is on main (rebase drops it). Next: 620253d9.
+
+STATE 44 (12-01 16:14, compaction)
+  Apex gate: unit bool-gate-178a727852-x8 started 16:12 (main cde5149a7) -> /root/bool-hat-scratch/chain-178a727852.out.
+    On CHECK/PASS (knurls only; the 3 slab exception copies are expected while d2384256 isn't on main): once d2384256 and
+    c919a977 are on main, in bool-conetip: git fetch; git rebase origin/main (drops d2384256); bool_patterns:: T1s via
+    rb.sh vibex8 (agents/bool-keep/bpat.sh, check "rc 0" + "test result: ok" before land); diff --stat; touch -c; land; tell lead.
+    A/B done: T1 fails without the fix (Fuse goes to OCCT). Then probe 620253d9 (same decline) with b26q6.sh-style run.
+  gpf ba29571089c4a8f5 (blocks 3f1c / bool-slab50): face diff probe (b26q8.sh, bool-b9p, NOSHAPE_B26_EDGES face section) says
+    raw 31 faces both, edges equal; after unify_same_domain ours 26, OCCT 28. The difference is a part and its mirror
+    image across x=0 (plane x_dir +X vs -X): ours merges the two halves' coplanar faces into one, OCCT keeps them apart:
+      ours: one plane face n=(0,-0.996,0.087) area 2725.219 box x -60..60; OCCT: two, 1362.607 (x 0..60) + 1362.610 (x -60..0)
+      ours: one y=40 face area 723.477 x -60..60; OCCT: 408.604 (x 0..60) + 314.873 (x -60..0, its plane x_dir +X)
+    Next: why OCCT doesn't merge (edge at x=0 not shared in OCCT's raw result? or its unify's x_dir handling, cf. 0038)
+    and what live gives (a mirrored-half fuse is a live capture candidate). If live merges (likely), ours is live's ->
+    ask lead for a gate exception; else find our raw-result difference at x=0 (vol +0.0155 mm3, 4e-7 rel).
+STATE 45 (12-01 16:33): P0 speed (qa: d715aad2 vs 0.4.79 hat8 +25%, AWD +38%; lead skips 17:00 cut unless fixed).
+  Suspects: 21c3137d33 (2nd non_manifold per Cut) + core's fbcf559f94 (2nd per Fuse); core owns the fix (worktree core-nm,
+  one shared check; snapshot /root/bool-scratch/core-nm-eval.rs md5 c588f8e0). I dropped my own bool-nmspeed draft.
+  Builds: abnm-build.sh (cli-nmA 1b7a09a86e, cli-nmB 21c3137d33) then abnm-build2.sh (cli-nmC main 2726bba5e8, cli-nmD
+  + core-nm eval.rs), in worktree bool-filmspeed; A/B abnm-run.sh -> abnm-run.out (vibex8 ~/tmp/bool/abnm.py, slot).
+  Report numbers to lead + core. Apex gate unit STOPPED 16:31 for the P0: restart after the A/B
+  (systemd-run ... --unit bool-gate-178a727852-x8 bash /root/bool-scratch/gate-chain-own.sh 178a727852).
+  gpf probe rerun (b26q9.sh: unify path + whole stage) -> /root/bool-scratch/gpf-q9.txt.
+  16:58: builds moved into one unit bool-abnm-chain (abnm-chain.sh -> abnm-chain.out): cli-nmA done 16:49 (33 min build),
+  then B, C, D, then the A/B (slot). Background-task timeouts killed the first scripts; units only from now on.
+  17:15: qa: NOT 21c3/fbcf (d715 with/without them same speed). qa bisects 981ec..d715 in groups (kernel 1b7a09a86e+f9161b518e;
+  d41ea2fa9c+7cb397b631; fbcf+ec95+e548). Chain unit stopped (vibex8 quiet for qa); cli-nmA/nmB kept in vibex8 ~/tmp/bool (delete
+  after). If kernel group bad: 1b7a's with_shifted_curves_back (boolean.cpp op_split, every split incl. blend_section) -> gate it.
+  Holding gpf x0 probe (b26q10.sh, D=gpf) + apex gate restart until qa's timing is done.
+  17:29 (lead): ready branch bool-splitgate 292f20eb5c (on 37c1e79272): 1b7a's pass moved out of op_split into
+  k::split_curves_back, called by the Split feature only (split.rs after k::split), faces with u-range >= 1.5 periods.
+  Mac kernel+model crate tests: unit bool-splitgate-mac -> splitgate-mac.out. If qa's per-feature timings blame 1b7a:
+  land at once (diff --stat, touch -c, land.sh); else drop branch + worktree.
+  17:38: bool-splitgate Mac tests green: kernel 633 ok, model 703 ok (threaded-rod Split test ok). Waiting on qa's per-feature timings.
+  17:41: qa: regen level (hat8 6863/6725 ms, AWD 7160/6997); slowdown is outside regen. bool-splitgate DROPPED (worktree + branch removed). Next: when qa says vibex8 free: restart apex gate unit, run gpf x0 probe (b26q10.sh D=gpf).
+  17:51: qa: likely not code (CLI vs CI app artifact compared); qa confirming like-for-like. Nothing of mine to chase; waiting for qa's vibex8-free to resume apex gate + gpf probe.
+STATE 46 (12-01 17:59, compaction): P0 speed closed for bool (qa: CLI vs CI artifact, not code; splitgate dropped,
+  A/B worktree + vibex8 copy removed). NEXT, once qa says vibex8 is free:
+  1. Apex gate: systemd-run -q -E HOME=/root -E PATH=$PATH --unit bool-gate-178a727852-x8 bash /root/bool-scratch/gate-chain-own.sh 178a727852
+     -> /root/bool-hat-scratch/chain-178a727852.out ("CHAIN DONE rc N"). On CHECK/PASS + d2384256, c919a977 on main: bool-conetip
+     fetch, rebase origin/main, bpat.sh via rb.sh vibex8 (rc 0 + "test result: ok"), diff --stat, touch -c, land, tell lead.
+  2. gpf x0 probe: cd bool-b9p; NOSHAPE_RB_HOST=vibex8 tools/tiers/rb.sh env D=gpf BOX=0,0,0,0,0,0 bash
+     /home/ngyekta/agents/bool-keep/b26q10.sh ba29571089c4a8f5 > /root/bool-scratch/gpf-q10.txt (prints PROBE x0 edges at |x|<0.1mm
+     with adjacent faces, ours vs occt raw). Known: unify path "whole" on both; raw equal counts; unified ours merges mirrored
+     halves (2725.219, 723.477 mm2), OCCT keeps them apart -> look for OCCT's raw faces not sharing the x=0 edge.
+  Then 620253d9 apex probe; cleanup list (STATE 44); handoff merge into docs/handoff/bool.md (docs-only, own worktree).
+
+STATE 47 (12-01 18:22): gpf ba29571 x0 probe done (gpf-q10/11/12.txt): raw ours == occt at x=0 (edges, planes, handedness, orient, tol); only OCCT's +X half area 1362.607 vs 1362.610 -> OCCT unify keeps halves apart. Lead: REQUESTS mirror-union-tilted-plane-1201 filed; bool-slab50 HELD: live one face -> land with gate exception citing capture; two faces -> keep slab rule, close. Apex gate bool-gate-178a727852-x8 running (started 18:12); Mac kernel+brep tests unit bool-conetip-mac-tests -> conetip-mac-tests.log. Land apex on pass.
+STATE 48 (12-01): live answered (one face across x=0). bool-slab50 rebased -> 16c659b511 (+ gate-host.py exception ba29571089c4a8f5 citing live/bool/mirror-union-tilted-plane-1201); worktree bool-slab50. Gate unit bool-gate-16c659b511-x8 waits for chain-178a727852.out CHAIN DONE. Land both on pass (apex: rebase bool-conetip on main first, deps landed as 1cd2bbf954/dd1128092b).
+STATE 49 (12-01 19:28): apex fix QUEUED 1124049e (gate CHECK, bpat 184 ok, Mac kernel+brep ok); lead told. bool-slab50 16c659b511 gate (unit bool-gate-16c659b511-x8, chain-16c659b511.out) built 19:27, replaying; land on CHECK/PASS (only gpf as exception). BOOL-COAXIAL-HOLE-CUT: skasm numbers landed b3e73ea36d; patch kept /root/bool-scratch/skasm-e4-retry.patch (P3 parked).
+  620253d98e6ed476 (corpus6/sh-new2): with the apex fix it now declines "coincident pieces differ": object cone f7 vs tool f11/f15 pieces equal but for each input's own apex degenerate edge (keys [..44..] vs [..57..]). Probe NOSHAPE_PROBE_APEXKEY (bool-b9p: Apex sedges out of piece_key) passes that, then "a shell whose orientation is unclear": 2 extra 3-face zero-volume shells lying in the plane y=6 (half-slab mirror plane through the apex at (15,6,3.09)): a plane face with 2 edges + 2 cone faces with 4 edges each, x 14.64..15.36, z 2.5..3.09 (cone slivers between apex angles at the mirror plane?). Next: why those sliver cone pieces exist/are kept (apex_parts pieces of zero angle?). Probe scripts vibex8 ~/agents/bool-keep/b26q13-15.sh; outputs bool-scratch/p620-q13..15.txt.
+
+STATE 50 (12-01 19:5x, compaction). Lead: 620253d9 (corpus6/sh-new2, Common, OCCT 558.6 ms recorded, 95/211/110, vol 10773.2554 mm3) TIME-BOXED until 21:28 UTC; then park P3 with numbers if not done. After it: handoff merge into docs/handoff/bool.md (docs-only, own worktree, <=250 lines), then the Boolean difference/decline costing real docs most (corpus/parity56: features blocked or seconds lost).
+  620253d9 findings (bool-b9p probes, NOSHAPE_PROBE_CP + NOSHAPE_PROBE_APEXKEY; script vibex8 ~/agents/bool-keep/b26q15.sh; out bool-scratch/p620-q16.txt):
+   1. "coincident pieces differ": pieces equal but for each input's own apex degenerate edge -> fix: piece_key (boolean.rs `let piece_key`, ~7194 on main; also used by by_curves/twins) skips Geo::Apex sedges.
+   2. then "a shell whose orientation is unclear" (boolean.rs ~8133): result = 3 shells: main 89 faces + two 3-face shells = 95 faces = OCCT's count. Each small shell = tool (arg 1) plane z=2.5 face (Same index 91) + two half-cone pieces (Piece 92/93) of a cone apex (15,6,3.09), r 1.29 mm at z 0.95 (angle -0.541): the tool's cone tip below the apex, a real tiny lump (r~0.36 at z 2.5, h 0.59). All its vertices lie in y=6 so the chord volume is ~0 -> orientation unclear. Fix idea: orient such shells by a sampled/true volume (or by the source face's normal, like `whole` does for spheres), not edge chords. Then gate (own tree) + T1 from the case.
+  bool-slab50 16c659b511 gate (unit bool-gate-16c659b511-x8 -> /root/bool-hat-scratch/chain-16c659b511.out) replaying since 19:27; on CHECK/PASS with only gpf as exception (+ 3 slab exceptions): from worktree bool-slab50 fetch, rebase origin/main, diff --stat, touch -c, land; tell lead.
+  Apex fix QUEUED 1124049e (lead told). Cleanup DONE (worktrees docs-1201b/tanv/occtpi/stub/offx + branches + host copies, vibex8 ~/tmp/bool obsolete, Mac sg-*.log, local abnm*). Remaining worktrees: bool-conetip (remove after 1124049e lands), bool-slab50, bool-b9p (probes, never commit), bool-tube (gate).
+STATE 51 (12-01 20:00): 620253d9 FIXED within the time box: commit 23713e1eed (worktree bool-apexkey, branch bool-apexkey, on 1124049e):
+  piece_key skips Geo::Apex sedges + unclear shells re-measured by shell_volume(on_face=true) (fan from the boundary mean put on
+  the cylinder/cone/sphere). Probe: 620253d9 path rust 95/211/110 vol 10773.255351 = OCCT. T1
+  bool_patterns::a_cones_halves_common_with_slabs_and_with_the_cone_as_occt (cone case fails without fix 1, "tips swapped" without
+  fix 2); bool_patterns 184 ok + brep 68 ok on vibex8. Gate unit bool-gate-23713e1eed-x8 waits for chain-16c659b511 CHAIN DONE ->
+  chain-23713e1eed.out. On CHECK/PASS: fetch, rebase origin/main (after 1124049e lands), diff --stat, touch -c, land, tell lead.
+  Handoff draft for the merge: /root/bool-scratch/bool-md-new.md.
