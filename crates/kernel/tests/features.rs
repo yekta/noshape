@@ -378,6 +378,39 @@ fn an_open_line_lofted_to_three_edges_is_cut_in_thirds() {
     assert!(close(area, 964.888889, 1e-4), "area {area} mm², live 964.888889");
 }
 
+/// An arc, a line and an arc lofted to a line in thirds (live c2-genesis-trunk-hanger's Loft 4): the rulings pair the
+/// profiles along the smooth chain as live's, the arcs' faces 218.74303 and 223.82756 mm² (each segment at its own
+/// fractions: 218.7276 and 223.7877).
+#[test]
+fn a_loft_between_smooth_chains_pairs_them_along_the_chain() {
+    let p = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+    let (x0, x1, y, r, z) = (-21.981786715984344, 20.818213284015653, 5.641785506159063, 10.8, 9.584045738629317);
+    let chain = make_wire(&[
+        make_arc(p(x1, y, 2.5), DVec3::Z, DVec3::X, r * 1e-3, 0.0, 0.5 * PI).unwrap(),
+        make_line(p(x1, y + r, 2.5), p(x0, y + r, 2.5)).unwrap(),
+        make_arc(p(x0, y, 2.5), DVec3::Z, DVec3::X, r * 1e-3, 0.5 * PI, PI).unwrap(),
+    ])
+    .unwrap();
+    // (The line one edge, cut in thirds to match, as the document's; or already in thirds.)
+    let third = 55.0 / 3.0;
+    let thirds = make_wire(&[
+        make_line(p(27.5, 3.75, z), p(27.5 - third, 3.75, z)).unwrap(),
+        make_line(p(27.5 - third, 3.75, z), p(27.5 - 2.0 * third, 3.75, z)).unwrap(),
+        make_line(p(27.5 - 2.0 * third, 3.75, z), p(-27.5, 3.75, z)).unwrap(),
+    ])
+    .unwrap();
+    let whole = make_wire(&[make_line(p(27.5, 3.75, z), p(-27.5, 3.75, z)).unwrap()]).unwrap();
+    for line in [whole, thirds] {
+        let r = loft(&[line, chain.clone()], &LoftOptions { solid: false, ..Default::default() }).unwrap().shape;
+        assert!(r.is_valid());
+        let mut areas: Vec<f64> = r.faces().iter().map(|f| f.area().unwrap() * 1e6).collect();
+        areas.sort_by(f64::total_cmp);
+        assert_eq!(areas.len(), 3);
+        assert!(close(areas[0], 218.74303, 1e-3) && close(areas[1], 223.82756, 1e-3), "faces {areas:?} mm², live 218.74303 and 223.82756");
+        assert!(close(areas[2], 444.28534, 1e-4), "the flat middle {} mm²", areas[2]);
+    }
+}
+
 /// Straight profiles, a guide of a cubic spline and a line, a straight guide: the face's points at u = 1/2 (the
 /// pairing) and 1/4 (the Hermite) level with the spline's end.
 #[test]

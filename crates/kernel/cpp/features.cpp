@@ -5493,6 +5493,261 @@ static bool orient_ring(std::vector<TopoDS_Wire>& wires)
   return true;
 }
 
+// Two profiles of matching segments (closed ones not split to match) are paired as pair_as_parasolid pairs a natural loft's sections (live 2228):
+// along each chain of segments meeting smoothly on both profiles, one parameter u, each vertex at the mean of its length
+// fractions on the two, each profile's own parameter a cubic in u, at the chain's ends at its own speed and at a vertex
+// between at the geometric mean of the two segments' speeds; a ruling joins the two profiles' points at one u
+// (c2-genesis-trunk-hanger Loft 4, an arc, a line and an arc lofted to a line in thirds: 218.7430 mm² as live; each
+// segment at its own fractions 218.7276). Each face of such a chain that isn't flat is rebuilt in place as live's:
+// cubic in u through C1 spans (8 a quarter turn of a circle), linear across.
+static void chain_rulings(const TopoDS_Shape& loft, const std::vector<TopoDS_Wire>& wires)
+{
+  if (wires.size() != 2)
+    return;
+  struct Piece
+  {
+    TopoDS_Edge       edge;
+    BRepAdaptor_Curve c;
+    double            f = 0, l = 0, len = 0;
+    bool              rev = false;
+    void at(double s, gp_Pnt& p, gp_Vec& d) const
+    {
+      c.D1(rev ? l - (l - f) * s : f + (l - f) * s, p, d);
+      d *= rev ? -(l - f) : (l - f);
+    }
+    gp_Vec d(double s) const
+    {
+      gp_Pnt p;
+      gp_Vec v;
+      at(s, p, v);
+      return v;
+    }
+  };
+  std::vector<Piece> pieces[2];
+  for (int i = 0; i < 2; ++i)
+    for (BRepTools_WireExplorer ex(wires[i]); ex.More(); ex.Next())
+    {
+      Piece p{ex.Current(), BRepAdaptor_Curve(ex.Current())};
+      p.f = p.c.FirstParameter(), p.l = p.c.LastParameter(), p.rev = ex.Current().Orientation() == TopAbs_REVERSED;
+      p.len = GCPnts_AbscissaPoint::Length(p.c);
+      pieces[i].push_back(p);
+    }
+  const size_t m = pieces[0].size();
+  const bool   closed = !open_wire(wires[0]);
+  if (m < 2 || pieces[1].size() != m || open_wire(wires[1]) == closed)
+    return;
+  // Smooth on both profiles where piece j - 1 meets piece j.
+  auto smooth = [&](size_t j) {
+    for (int i = 0; i < 2; ++i)
+    {
+      const gp_Vec a = pieces[i][(j + m - 1) % m].d(1), b = pieces[i][j].d(0);
+      if (a.Magnitude() < 1e-12 || b.Magnitude() < 1e-12 || !a.IsParallel(b, 1e-6) || a.Dot(b) < 0)
+        return false;
+    }
+    return true;
+  };
+  size_t first = 0;
+  bool   loop  = false;
+  if (closed)
+  {
+    first = m;
+    for (size_t j = 0; j < m && first == m; ++j)
+      if (!smooth(j))
+        first = j;
+    loop = first == m;
+    if (loop)
+      first = 0;
+  }
+  std::vector<std::vector<size_t>> chains;
+  for (size_t c = 0; c < m; ++c)
+  {
+    const size_t j = (first + c) % m;
+    if (c == 0 || !smooth(j))
+      chains.emplace_back();
+    chains.back().push_back(j);
+  }
+  ShapeAncMap ef;
+  TopExp::MapShapesAndUniqueAncestors(loft, TopAbs_EDGE, TopAbs_FACE, ef);
+  for (const auto& chain : chains)
+  {
+    const size_t q = chain.size();
+    if (q < 2)
+      continue;
+    const bool          wrap = loop && chains.size() == 1;
+    std::vector<double> U(q + 1, 0.0), F[2];
+    for (int i = 0; i < 2; ++i)
+    {
+      double total = 0, run = 0;
+      for (size_t j : chain)
+        total += pieces[i][j].len;
+      if (!(total > 0))
+        return;
+      F[i].push_back(0);
+      for (size_t j : chain)
+        F[i].push_back((run += pieces[i][j].len) / total);
+      for (size_t c = 0; c <= q; ++c)
+        U[c] += F[i][c] / 2;
+    }
+    U[q] = 1;
+    // (The same fractions on both: each segment at its own already.)
+    bool                same = true;
+    std::vector<double> h(q);
+    for (size_t c = 0; c < q; ++c)
+    {
+      if (!((h[c] = U[c + 1] - U[c]) > 0))
+        return;
+      same = same && std::abs(F[0][c + 1] - F[1][c + 1]) < 1e-9;
+    }
+    if (same)
+      continue;
+    for (size_t c = 0; c < q; ++c)
+    {
+      const size_t j = chain[c];
+      // Each profile's slopes at the segment's ends: 1 at the chain's open ends, else the mean speed's.
+      double a[2], b[2];
+      for (int i = 0; i < 2; ++i)
+      {
+        const double es = pieces[i][j].d(0).Magnitude() / h[c], ee = pieces[i][j].d(1).Magnitude() / h[c];
+        a[i] = b[i] = 1;
+        if (c > 0 || wrap)
+        {
+          const size_t pc = c > 0 ? c - 1 : q - 1;
+          a[i] = std::sqrt(pieces[i][chain[pc]].d(1).Magnitude() / h[pc] / es);
+        }
+        if (c + 1 < q || wrap)
+        {
+          const size_t nc = c + 1 < q ? c + 1 : 0;
+          b[i] = std::sqrt(pieces[i][chain[nc]].d(0).Magnitude() / h[nc] / ee);
+        }
+        if (!(a[i] > 0 && a[i] <= 3 && b[i] > 0 && b[i] <= 3))
+          return;
+      }
+      // Profile i's point at x along the segment and its derivative in u.
+      auto at = [&](int i, double x, gp_Pnt& p, gp_Vec& d) {
+        const double tau = (-2 * x + 3) * x * x + a[i] * x * (1 - x) * (1 - x) + b[i] * x * x * (x - 1);
+        const double dt  = 6 * x * (1 - x) + a[i] * (1 - x) * (1 - 3 * x) + b[i] * x * (3 * x - 2);
+        pieces[i][j].at(tau, p, d);
+        d *= dt / h[c];
+      };
+      const TopoDS_Edge &e0 = pieces[0][j].edge, &e1 = pieces[1][j].edge;
+      const int          i0 = ef.FindIndex(e0);
+      if (i0 == 0)
+        return;
+      TopoDS_Face face;
+      for (const TopoDS_Shape& f : ef(i0))
+        for (TopExp_Explorer x(f, TopAbs_EDGE); x.More() && face.IsNull(); x.Next())
+          if (x.Current().IsSame(e1))
+            face = TopoDS::Face(f);
+      if (face.IsNull())
+        return;
+      TopLoc_Location                 fl;
+      const occ::handle<Geom_Surface> old = BRep_Tool::Surface(face, fl);
+      if (old.IsNull() || GeomLib_IsPlanarSurface(old, 1e-9).IsPlanar())
+        continue;
+      // The two segments' starts must be a ruling's ends (the profiles run the same way).
+      gp_Pnt s0, s1;
+      gp_Vec ds;
+      at(0, 0, s0, ds), at(1, 0, s1, ds);
+      const double meet  = 1e-6 * (pieces[0][j].len + pieces[1][j].len);
+      bool         ruled = false;
+      for (TopExp_Explorer x(face, TopAbs_EDGE); x.More() && !ruled; x.Next())
+      {
+        TopoDS_Vertex v0, v1;
+        TopExp::Vertices(TopoDS::Edge(x.Current()), v0, v1);
+        if (x.Current().IsSame(e0) || x.Current().IsSame(e1) || v0.IsNull() || v1.IsNull())
+          continue;
+        const gp_Pnt p0 = BRep_Tool::Pnt(v0), p1 = BRep_Tool::Pnt(v1);
+        ruled = (p0.Distance(s0) < meet && p1.Distance(s1) < meet) || (p0.Distance(s1) < meet && p1.Distance(s0) < meet);
+      }
+      if (!ruled)
+        return;
+      auto span_count = [](const Piece& s) {
+        if (s.c.GetType() == GeomAbs_Line)
+          return 1;
+        if (s.c.GetType() == GeomAbs_Circle)
+          return std::max(1, (int)std::ceil(s.len / s.c.Circle().Radius() / (M_PI / 16) - 1e-9));
+        return 16;
+      };
+      const int                  n = std::max(span_count(pieces[0][j]), span_count(pieces[1][j]));
+      NCollection_Array2<gp_Pnt> poles(1, 2 * n + 2, 1, 2);
+      NCollection_Array1<double> uk(1, n + 1), vk(1, 2);
+      NCollection_Array1<int>    um(1, n + 1), vm(1, 2);
+      const double               hs = h[c] / n;
+      for (int i = 0; i < 2; ++i)
+        for (int s = 0; s <= n; ++s)
+        {
+          gp_Pnt p;
+          gp_Vec dp;
+          at(i, (double)s / n, p, dp);
+          if (s == 0)
+            poles(1, i + 1) = p;
+          if (s == n)
+            poles(2 * n + 2, i + 1) = p;
+          if (s > 0)
+            poles(2 * s + 1, i + 1) = p.Translated(-dp * (hs / 3));
+          if (s < n)
+            poles(2 * s + 2, i + 1) = p.Translated(dp * (hs / 3));
+        }
+      for (int s = 0; s <= n; ++s)
+        uk(s + 1) = s == n ? U[c + 1] : U[c] + hs * s, um(s + 1) = s == 0 || s == n ? 4 : 2;
+      vk(1) = 0, vk(2) = 1, vm(1) = vm(2) = 2;
+      occ::handle<Geom_BSplineSurface> ns = new Geom_BSplineSurface(poles, uk, vk, um, vm, 3, 1);
+      // Facing as the face's surface did.
+      double fu0, fu1, fv0, fv1;
+      BRepTools::UVBounds(face, fu0, fu1, fv0, fv1);
+      GeomLProp_SLProps po(old, (fu0 + fu1) / 2, (fv0 + fv1) / 2, 1, 1e-9), pn(ns, (U[c] + U[c + 1]) / 2, 0.5, 1, 1e-9);
+      if (!po.IsNormalDefined() || !pn.IsNormalDefined())
+        continue;
+      if (po.Normal().Transformed(fl.Transformation()).Dot(pn.Normal()) < 0)
+        ns->UReverse();
+      std::vector<std::tuple<TopoDS_Edge, occ::handle<Geom2d_Curve>, occ::handle<Geom2d_Curve>, double, double>> saved;
+      const TopoDS_Face fwd = TopoDS::Face(face.Oriented(TopAbs_FORWARD));
+      for (TopExp_Explorer fe(fwd, TopAbs_EDGE); fe.More(); fe.Next())
+      {
+        TopoDS_Edge e = TopoDS::Edge(fe.Current());
+        e.Orientation(TopAbs_FORWARD);
+        if (std::any_of(saved.begin(), saved.end(), [&](const auto& s) { return std::get<0>(s).IsSame(e); }))
+          continue;
+        double                    pa, pb;
+        occ::handle<Geom2d_Curve> c2 = BRep_Tool::CurveOnSurface(e, fwd, pa, pb), r2;
+        if (BRep_Tool::IsClosed(e, fwd))
+          r2 = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Reversed()), fwd, pa, pb);
+        saved.emplace_back(e, c2, r2, pa, pb);
+      }
+      const double tol  = Precision::Confusion();
+      const double ftol = BRep_Tool::Tolerance(face);
+      BRep_Builder bb;
+      bb.UpdateFace(face, ns, TopLoc_Location(), ftol);
+      bool done = true;
+      for (const auto& s : saved)
+      {
+        const TopoDS_Edge& e = std::get<0>(s);
+        bb.UpdateEdge(e, occ::handle<Geom2d_Curve>(), old, fl, 0.0);
+        ShapeFix_Edge().FixAddPCurve(e, fwd, false, tol);
+        double x, y;
+        done = done && !BRep_Tool::CurveOnSurface(e, fwd, x, y).IsNull();
+      }
+      if (done)
+      {
+        BRepLib::SameParameter(face, tol, true);
+        done = BRepCheck_Analyzer(face).IsValid();
+      }
+      if (done)
+        continue;
+      for (const auto& [e, c2, r2, pa, pb] : saved)
+      {
+        bb.UpdateEdge(e, occ::handle<Geom2d_Curve>(), ns, TopLoc_Location(), 0.0);
+        if (r2.IsNull())
+          bb.UpdateEdge(e, c2, old, fl, BRep_Tool::Tolerance(e));
+        else
+          bb.UpdateEdge(e, c2, r2, old, fl, BRep_Tool::Tolerance(e));
+        bb.Range(e, old, fl, pa, pb);
+      }
+      bb.UpdateFace(face, old, fl, ftol);
+    }
+  }
+}
+
 static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool closed,
                        rust::Slice<const double> start_points, const LoftEnds& ends, bool allow_natural,
                        const TopoDS_Shape& path = TopoDS_Shape(), int path_count = 0, bool bare = false)
@@ -5666,6 +5921,9 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
     if (!natural_loft(ts.Shape(), ring, {}, -1, true) || !BRepCheck_Analyzer(ts.Shape()).IsValid())
       return loft_impl(sections, solid, ruled, closed, start_points, ends, false, path, path_count);
   }
+  if (allow_natural && !natural && !periodic && !along && !points && !closed && n == 2 && !circles && !connected
+      && (!counts || open_wire(wires.front())))
+    chain_rulings(ts.Shape(), wires);
   // A profile to a point, Tangent to profile at the point and the profile's end free.
   if (allow_natural && points && n == 2 && !ruled && !closed && path.IsNull())
   {
