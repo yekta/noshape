@@ -1,0 +1,3981 @@
+{
+ "source": "live batch 66 (standing approval: Trim curve)",
+ "start": "curves-fillet: a 40 x 30 x 20 block with its four top edges R5, Surface 1 (a Front spline extruded symmetric 60 mm) and Sketch 3, a Top spline through (-10, -45), (10, -35), (30, -50), (50, -40), 71.7513 mm; each take first makes Composite curve 1 of that spline (Trim curve takes no sketch curves); tests/ui-parity/starts.json",
+ "note": "Trim curve takes only non-sketch wires, so each take first makes Composite curve 1 of Sketch 3's spline (71.7513 mm, from (-10, -45, 0) to (50, -40, 0)). Lengths and end points come from live's FeatureScript endpoint (evLength, evEdgeTangentLines at 0 and 1, rounded to 0.1 µm). The Extend tab has an end-type dropdown (Blind, Up to entity), Distance (25 mm), a shape dropdown (Curvature, Tangent), Help point and a flip icon; the Trim tab has Up to entity, Help point and the flip icon. The flip icon (flipHeuristics) picks the other end or side than the help point or the default would. Trim curve remembers its tab (moveBoundaryType) and its end type (endCondition): Trim-tab takes ✓'d after an Up to entity extension on the other lane stored endCondition UP_TO_ENTITY. Before the batch the account opened on Extend, Blind, 25 mm, Curvature; after the batch it opened on Trim and was restored with one Extend ✓ (tc66-r-extend, not committed), and tc66-peek2 opened on Extend, Blind, 25 mm, Curvature.",
+ "takes": {
+  "tc66-extend-start": {
+   "about": "Composite curve of Sketch 3's spline; Trim curve, Extend tab: the curve, Help point its start (-10, -45, 0), Blind 10 mm, Curvature, ✓; re-edit the flip icon, ✓. Live: with Help point on the curve's start vertex (chip 'Vertex of Composite curve 1'), Extend Blind 10 mm Curvature grows that end: one edge of 81.7513 mm from (-17.7015, -51.3783, 0) to (50, -40, 0). Re-edited, the flip icon (flipHeuristics true) moves the extension to the other end: (-10, -45, 0) to (57.7015, -33.6217, 0), still 81.7513 mm.",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "EXTEND",
+      "endCondition": "BLIND",
+      "extensionShape": "CURVATURE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 81.7513,
+        "from": [
+         -17.7015,
+         -51.3783,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "10 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 36,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 41,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 81.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         57.7015,
+         -33.6217,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "10 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc66-extend-zero": {
+   "about": "Composite curve of the spline; Trim curve, Extend: the curve, Help point its end, Blind 0 mm (the state), ✓. Live: Blind 0 mm turns the Distance field and the title red and disables ✓; clicking ✓ does nothing and the dialog stays open.",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "EXTEND",
+      "endCondition": "BLIND",
+      "extensionShape": "CURVATURE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [
+      "Distance"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "dialogError": [
+      "Distance"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "dialogError": [
+      "Distance"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 33,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "error"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 33,
+     "dialogError": [
+      "Distance"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "tc66-extend-upto-plane": {
+   "about": "Composite curve of the spline; Trim curve, Extend: the curve, Help point its end (50, -40, 0), end type Up to entity, the Front plane (y 0), ✓ (the state). Live: picking Up to entity in the end-type dropdown swaps Distance for an empty, red 'Up to entity' query field (the title red). With the Front plane (y 0) the end at (50, -40, 0) is extended along its curvature to (101.2644, 0, 0): 136.7821 mm. /features: endCondition UP_TO_ENTITY, extendTo one query.",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "TRIM",
+      "endCondition": "BLIND",
+      "extensionShape": "CURVATURE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Front plane"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 33,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 136.7821,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         101.2644,
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "UP_TO_ENTITY",
+       "extensionDistance": "25 mm",
+       "extendTo": "#1",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc66-extend-upto-vertex": {
+   "about": "Composite curve of the spline; Trim curve, Extend: the curve, Help point its end (50, -40, 0), Up to entity the block's corner vertex (40, 0, 0), ✓ (the state). Live: Up to entity accepts the block's corner vertex (chip 'Vertex of Extrude 1'), but the title stays red with Curves to adjust red; after ✓ Trim curve 1 is an error, MOVE_CURVE_BOUNDARY_EXTENSION_NO_INTERSECTION, and the curve stays 71.7513 mm.",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "TRIM",
+      "endCondition": "UP_TO_ENTITY",
+      "extensionShape": "CURVATURE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 32,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "error"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "UP_TO_ENTITY",
+       "extensionDistance": "25 mm",
+       "extendTo": "#1",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Trim curve 1": [
+       "MOVE_CURVE_BOUNDARY_EXTENSION_NO_INTERSECTION"
+      ]
+     }
+    }
+   ]
+  },
+  "tc66-extend-tangent": {
+   "about": "Composite curve of the spline; Trim curve, Extend: the curve, Help point its end (50, -40, 0), Blind 20 mm, Curvature, ✓; re-edit the shape to Tangent, ✓ (end points). Live: from the end (50, -40, 0), Blind 20 mm with Curvature gives 91.7514 mm ending at (65.5156, -27.3816, 0); re-edited to Tangent it gives 91.7513 mm ending at (65.2627, -27.0752, 0).",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "TRIM",
+      "endCondition": "UP_TO_ENTITY",
+      "extensionShape": "CURVATURE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 33,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 91.7514,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         65.5156,
+         -27.3816,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "20 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 38,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 43,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 91.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         65.2627,
+         -27.0752,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "20 mm",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc66-trim-help-point": {
+   "about": "Composite curve of the spline; Trim curve, Trim tab: the curve, Up to entity the Right plane (x 0), Help point the curve's start (-10, -45, 0), ✓ (which side stays). Live: Trim tab: Curves to adjust, Up to entity, Help point and a flip icon. Up to the Right plane (x 0) with no help point is already ok; with Help point on the start vertex (-10, -45, 0) the start side stays: 12.701 mm from (-10, -45, 0) to (0, -37.1896, 0) (without a help point the x > 0 side stays, 59.0504 mm, as in tc66-undo).",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "EXTEND",
+      "endCondition": "BLIND",
+      "extensionShape": "CURVATURE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Right plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Right plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Right plane"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 12.701,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         0,
+         -37.1896,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "TRIM",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "25 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#1",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc66-trim-flip": {
+   "about": "Composite curve of the spline; Trim curve, Trim tab: the curve, Up to the Right plane, the flip icon, ✓. Live: Trim up to the Right plane with the flip icon on (flipHeuristics true) and no help point keeps the start side: 12.701 mm from (-10, -45, 0) to (0, -37.1896, 0).",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "EXTEND",
+      "endCondition": "BLIND",
+      "extensionShape": "CURVATURE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Right plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Right plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 12.701,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         0,
+         -37.1896,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "TRIM",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "25 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#1",
+       "helpPoint": "#0",
+       "flipHeuristics": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc66-trim-face": {
+   "about": "Composite curve of the spline; Trim curve, Trim tab: the curve, Up to entity the block's right face (x 40, y 0..30), which the curve passes beside at y -42, ✓ (the state). Live: Up to entity takes the block's right face (chip 'Face of Extrude 1'), but the face (y 0..30) does not reach the curve, which crosses x 40 at y about -42: the title and Curves to adjust turn red, and after ✓ Trim curve 1 is an error, MOVE_CURVE_BOUNDARY_TRIM_NO_INTERSECTION. The bounded face is used, not its plane.",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "TRIM"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "error"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "TRIM",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "25 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#1",
+       "helpPoint": "#0",
+       "flipHeuristics": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Trim curve 1": [
+       "MOVE_CURVE_BOUNDARY_TRIM_NO_INTERSECTION"
+      ]
+     }
+    }
+   ]
+  },
+  "tc66-twice": {
+   "about": "Composite curve of the spline; Trim curve, Trim tab: the curve clicked twice (the chip after each), ✓ (the state); Escape. Live: a second click on the curve takes it out of Curves to adjust (no chip, the field red); ✓ leaves Trim curve 1 in error, MOVE_CURVE_BOUNDARY_SELECT_CURVE.",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "EXTEND",
+      "endCondition": "UP_TO_ENTITY",
+      "extensionShape": "CURVATURE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "error"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "TRIM",
+       "wires": "#0",
+       "endCondition": "UP_TO_ENTITY",
+       "extensionDistance": "25 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#0",
+       "helpPoint": "#0",
+       "flipHeuristics": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Trim curve 1": [
+       "MOVE_CURVE_BOUNDARY_SELECT_CURVE"
+      ]
+     }
+    }
+   ]
+  },
+  "tc66-undo": {
+   "about": "Composite curve of the spline; Trim curve, Trim tab: the curve up to the Right plane, ✓; Ctrl+Z. Live: Trim up to the Right plane, no help point: 59.0504 mm from (0, -37.1896, 0) to (50, -40, 0). Ctrl+Z removes Trim curve 1 and the curve is 71.7513 mm again.",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "EXTEND",
+      "endCondition": "UP_TO_ENTITY",
+      "extensionShape": "CURVATURE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Right plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 59.0504,
+        "from": [
+         0,
+         -37.1896,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "TRIM",
+       "wires": "#1",
+       "endCondition": "UP_TO_ENTITY",
+       "extensionDistance": "25 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#1",
+       "helpPoint": "#0",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 29,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc66-reedit-tab": {
+   "about": "Composite curve of the spline; Trim curve, Extend: the curve, Help point its end, Blind 10 mm, ✓; re-edit: the Trim tab, Up to the Right plane, ✓. Live: Extend from the end (50, -40, 0), Blind 10 mm: 81.7513 mm to (57.7015, -33.6217, 0). Re-edited, the Trim tab keeps Curves to adjust and the Help point chip, shows an empty red Up to entity; with the Right plane ✓ gives 59.0504 mm from (0, -37.1896, 0) to (50, -40, 0) (moveBoundaryType TRIM; the same side as with no help point).",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "EXTEND",
+      "endCondition": "BLIND",
+      "extensionShape": "CURVATURE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 81.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         57.7015,
+         -33.6217,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "10 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 37,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 37,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 38,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 40,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 41,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 42,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Right plane"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 47,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 59.0504,
+        "from": [
+         0,
+         -37.1896,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "TRIM",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "10 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#1",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc66-preselect": {
+   "about": "Composite curve of the spline; the curve clicked (selected) with no dialog, then Trim curve: Curves to adjust filled?; the Trim tab, Up to the Right plane, ✓. Live: a click on the spline with no dialog selects Composite curve 1's edge; Trim curve then opens with Curves to adjust filled (chip Curve 1). Up to the Right plane, ✓: 59.0504 mm.",
+   "remembered": {
+    "trimCurve": {
+     "": {
+      "moveBoundaryType": "TRIM"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Right plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ],
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 59.0504,
+        "from": [
+         0,
+         -37.1896,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      },
+      "Trim curve 1": {
+       "moveBoundaryType": "TRIM",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "25 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#1",
+       "helpPoint": "#0",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
