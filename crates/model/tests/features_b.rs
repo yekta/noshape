@@ -2774,7 +2774,7 @@ fn boundary_condition_needs_a_planar_profile() {
 /// Boundary surface on a block's edges as live (ui-parity fb55-bnd-block-edges, fb55-bnd-uv, ahc68-bnd-u): Match tangent
 /// on a solid's edge with no faces picked has no face to match (bsurf.fs: a sheet's free edge only) and marks U profiles;
 /// two U edges apart and one V edge across their ends make the patch between them; a U row of two edges that don't join
-/// marks U profiles and its edges.
+/// marks U profiles and its edges. Condition texts: live bsurf-condition-texts-1201.
 #[test]
 fn boundary_on_block_edges_as_live() {
     type Rows = Vec<(Vec<DVec3>, &'static str)>;
@@ -2814,6 +2814,14 @@ fn boundary_on_block_edges_as_live() {
     for cond in ["MATCH_TANGENT", "MATCH_CURVATURE"] {
         let (st, msg, faulty, area) = run(vec![(vec![top_back], cond), (vec![front_bottom], "DEFAULT")], vec![]);
         assert_eq!((st, faulty, area), (FeatureStatus::Error, vec!["uProfilesArray".to_string()], None), "{cond}: {msg:?}");
+        assert_eq!(msg.as_deref(), Some("Start profile has no adjacent faces to match tangent or curvature to."));
+    }
+    // Live bsurf-condition-texts-1201: the second row's names the end; a direction condition with no direction asks for it.
+    let (st, msg, _, _) = run(vec![(vec![top_back], "DEFAULT"), (vec![front_bottom], "MATCH_TANGENT")], vec![]);
+    assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("End profile has no adjacent faces to match tangent or curvature to.")));
+    for cond in ["NORMAL_DIRECTION", "TANGENT_DIRECTION"] {
+        let (st, msg, _, _) = run(vec![(vec![top_back], cond), (vec![front_bottom], "DEFAULT")], vec![]);
+        assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Select direction for start profile tangency.")), "{cond}");
     }
     let (st, msg, _, area) = run(vec![(vec![front_top], "DEFAULT"), (vec![front_bottom], "DEFAULT")], vec![(vec![DVec3::new(0.0, 0.0, 0.0125)], "DEFAULT")]);
     assert_eq!(st, FeatureStatus::Ok, "{msg:?}");

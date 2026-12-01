@@ -931,21 +931,22 @@ fn laminar_face(ev: &EvalCtx, edge: &Shape) -> Option<Shape> {
 
 /// bsurf.fs createProfileConditions: each row's condition must find what it needs (live bsurf-g1 b1/b2, ui-parity
 /// fb55-bnd-block-edges): Match tangent / curvature the faces picked or a sheet's face along the profile, a direction
-/// condition its direction. The first row's errors name the start, the others the end.
+/// condition its direction. The first row's errors name the start, the others the end (live
+/// bsurf-condition-texts-1201).
 fn profile_conditions(ev: &EvalCtx) -> FResult<()> {
     for (array, ents, cond, reference, direction) in [("uProfilesArray", "uProfileEntities", "uCondition", "uReference", "uDirection"), ("vProfilesArray", "vProfileEntities", "vCondition", "vReference", "vDirection")] {
         for (i, item) in ev.params.array(array).iter().enumerate() {
-            let which = if i == 0 { "start" } else { "end" };
+            let which = if i == 0 { "Start" } else { "End" };
             let edges = curve_edges(ev, item.query(ents))?;
             if edges.is_empty() {
                 continue;
             }
             match item.enum_(cond) {
                 "MATCH_TANGENT" | "MATCH_CURVATURE" if ev.resolve_faces(item.query(reference)).is_empty() && !edges.iter().any(|e| laminar_face(ev, e).is_some()) => {
-                    return crate::regen::eval::err_at(&[array], format!("Select faces to match for the {which} profile."));
+                    return crate::regen::eval::err_at(&[array], format!("{which} profile has no adjacent faces to match tangent or curvature to."));
                 }
                 "TANGENT_DIRECTION" | "NORMAL_DIRECTION" if item.query(direction).first().and_then(|r| ev.resolve_direction(r)).is_none() => {
-                    return crate::regen::eval::err_at(&[array], format!("Select direction for {which} profile tangency."));
+                    return crate::regen::eval::err_at(&[array], format!("Select direction for {} profile tangency.", which.to_lowercase()));
                 }
                 _ => {}
             }
