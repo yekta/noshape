@@ -1,0 +1,110 @@
+{
+ "name": "pc61-ctf-no-direction",
+ "about": "Projected curve, Curve to face: Sketch 3's line, Targets the top face, no Direction, \u2713 (the state). Live: Edges and Targets filled, Direction empty and red, title red, \u2713 enabled; \u2713: Projected curve 1 ERROR CANNOT_RESOLVE_ENTITIES, no curve.",
+ "area": "part-studio",
+ "source": "live batch 61 (standing approval: Projected curve on curves)",
+ "start": "curves",
+ "remembered": {
+  "projectCurves": {
+   "": {
+    "curveProjectionType": "CURVE_TO_FACE"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Projected curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Curve to face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Targets"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "nodir"
+  }
+ ]
+}

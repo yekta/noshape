@@ -1,0 +1,44 @@
+{
+ "name": "pc61-peek",
+ "about": "Projected curve opened after the batch: the tab and Approximate as remembered; Escape. Live: opened after the batch: the Two sketches tab (the batch's last \u2713s were on it), First sketch empty and red, \u2713 disabled: Projected curve remembers its tab (Two sketches / Curve to face), nothing else (Approximate unticked after the Approximate take).",
+ "area": "part-studio",
+ "source": "live batch 61 (standing approval: Projected curve on curves)",
+ "start": "curves",
+ "remembered": {
+  "projectCurves": {
+   "": {
+    "curveProjectionType": "TWO_SKETCHES"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Projected curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

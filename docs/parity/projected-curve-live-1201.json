@@ -1,0 +1,2194 @@
+{
+ "source": "live batch 61 (standing approval: Projected curve)",
+ "start": "curves (the block 40 x 30 x 10, x 0..40, y 0..30, z 0..10; Sketch 2 on Top, a line y -20 from x -10 to 50; Sketch 3 on Front, a line z 20 from x -10 to 50), tests/ui-parity/starts.json",
+ "note": "bodies from FS reads (topo: named bodies); wires = the non-sketch wire bodies' edges (wires reads: length and end points, mm); feature status and parameters from /features; error and warning keys from getFeatureError/getFeatureWarning (ferr reads); chips = the dialog's query fields; partsList = the parts list's rows. remembered = the Projected curve tab the dialog opened on in that take (curveProjectionType is remembered across features).",
+ "takes": {
+  "pc61-two-sketches": {
+   "about": "Projected curve, Two sketches tab: Sketch 2's line (Top, y -20), click Second sketch, Sketch 3's line (Front, z 20), ✓: the curve; re-edit, Escape. Live: the Two sketches tab shows First sketch, Second sketch and Approximate; First sketch has focus and takes the first click ('Edge of Sketch 2'), Second sketch must be clicked before Sketch 3's line ('Edge of Sketch 3'); ✓: Projected curve 1 OK, the parts list gains 'Curves (1)', one wire edge 60 mm from (-10,-20,20) to (50,-20,20); re-edit shows both chips, Escape leaves it OK.",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "CURVE_TO_FACE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         20
+        ],
+        "to": [
+         50,
+         -20,
+         20
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc61-no-second-click": {
+   "about": "Projected curve: Sketch 2's line, then Sketch 3's line without clicking Second sketch, ✓ (the state). Live: without clicking Second sketch, Sketch 3's line also goes into First sketch (two chips, First sketch red, Second sketch empty, title red, ✓ enabled); ✓: Projected curve 1 ERROR PROJECT_CURVES_DIFFERENT_SKETCHES, no curve.",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "CURVE_TO_FACE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2",
+       "Edge of Sketch 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#2",
+       "sketchEdges2": "#0",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Projected curve 1": [
+       "PROJECT_CURVES_DIFFERENT_SKETCHES"
+      ]
+     }
+    }
+   ]
+  },
+  "pc61-one-sketch": {
+   "about": "Projected curve: Sketch 2's line alone, ✓ (the state). Live: First sketch alone: Second sketch red, title red, ✓ enabled; ✓: Projected curve 1 ERROR CANNOT_RESOLVE_ENTITIES, no curve.",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "TWO_SKETCHES"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#0",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Projected curve 1": [
+       "CANNOT_RESOLVE_ENTITIES"
+      ]
+     }
+    }
+   ]
+  },
+  "pc61-swap": {
+   "about": "Projected curve: Sketch 3's line first, Second sketch, Sketch 2's line, ✓. Live: Sketch 3 as First sketch, Sketch 2 as Second: OK, the same 60 mm line, now running from (50,-20,20) to (-10,-20,20).",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "TWO_SKETCHES"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         50,
+         -20,
+         20
+        ],
+        "to": [
+         -10,
+         -20,
+         20
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc61-approximate": {
+   "about": "Projected curve of the two lines with Approximate ticked, ✓. Live: ticking Approximate adds Target degree 3, Maximum control points 15, Tolerance 0.01 mm, Keep start derivative, Keep end derivative and Show deviation (unticked); ✓: OK, the 60 mm line from (-10,-20,20) to (50,-20,20).",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "TWO_SKETCHES"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         20
+        ],
+        "to": [
+         50,
+         -20,
+         20
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": true,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc61-ctf-top": {
+   "about": "Projected curve, Curve to face: Sketch 3's line, Direction the block's vertical edge (40,0,5), Targets the top face, ✓; re-edit the flip icon, ✓. Live: the Curve to face tab shows Edges, the Direction / Normal to target dropdown (Direction), Direction (empty; red once Edges holds an edge), the flip icon, Targets and Approximate; Sketch 3's line, the vertical edge (40,0,5) and the top face: OK, 'Curves (1)', one wire 40 mm from (0,0,10) to (40,0,10) (clipped to the face); re-edit with the flip icon: the title turns red; ✓: Projected curve 1 WARNING CURVE_PROJECTION_NO_RESULT, the row drawn as an error, no curve, 'Curves (1)' gone.",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "CURVE_TO_FACE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "CURVE_TO_FACE",
+       "sketchEdges1": "#0",
+       "sketchEdges2": "#0",
+       "dropTools": "#1",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#1",
+       "oppositeDirection": false,
+       "targets": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "CURVE_TO_FACE",
+       "sketchEdges1": "#0",
+       "sketchEdges2": "#0",
+       "dropTools": "#1",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#1",
+       "oppositeDirection": true,
+       "targets": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Projected curve 1": [
+       "CURVE_PROJECTION_NO_RESULT"
+      ]
+     }
+    }
+   ]
+  },
+  "pc61-ctf-no-direction": {
+   "about": "Projected curve, Curve to face: Sketch 3's line, Targets the top face, no Direction, ✓ (the state). Live: Edges and Targets filled, Direction empty and red, title red, ✓ enabled; ✓: Projected curve 1 ERROR CANNOT_RESOLVE_ENTITIES, no curve.",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "CURVE_TO_FACE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "CURVE_TO_FACE",
+       "sketchEdges1": "#0",
+       "sketchEdges2": "#0",
+       "dropTools": "#1",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Projected curve 1": [
+       "CANNOT_RESOLVE_ENTITIES"
+      ]
+     }
+    }
+   ]
+  },
+  "pc61-ctf-miss": {
+   "about": "Projected curve, Curve to face: Sketch 2's line (y -20, beside the block), Direction the vertical edge, Targets the top face, ✓ (the state). Live: Sketch 2's line (y -20) projected along the vertical edge misses the top face; ✓: Projected curve 1 WARNING CURVE_PROJECTION_NO_RESULT, the row drawn as an error, no curve.",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "CURVE_TO_FACE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "CURVE_TO_FACE",
+       "sketchEdges1": "#0",
+       "sketchEdges2": "#0",
+       "dropTools": "#1",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#1",
+       "oppositeDirection": true,
+       "targets": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Projected curve 1": [
+       "CURVE_PROJECTION_NO_RESULT"
+      ]
+     }
+    }
+   ]
+  },
+  "pc61-edit-tab-esc": {
+   "about": "Projected curve of the two lines, ✓; re-edit: the Curve to face tab, Escape (the old curve stays). Live: the 60 mm curve (OK); re-edit, the Curve to face tab: Edges empty and red, Direction and Targets empty, title red (the sketch edges are not carried over); Escape: Projected curve 1 stays OK on Two sketches with the same 60 mm line.",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "TWO_SKETCHES"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         20
+        ],
+        "to": [
+         50,
+         -20,
+         20
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         20
+        ],
+        "to": [
+         50,
+         -20,
+         20
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc61-undo": {
+   "about": "Projected curve of the two lines, ✓; Ctrl+Z. Live: the 60 mm curve (OK, 'Curves (1)'); Ctrl+Z removes Projected curve 1: no wire, the parts list back to Part 1.",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "TWO_SKETCHES"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         20
+        ],
+        "to": [
+         50,
+         -20,
+         20
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "pc61-preselect": {
+   "about": "Sketch 2's line selected, then Projected curve (the Two sketches tab clicked if not open): First sketch filled?; Sketch 3 into Second sketch, ✓. Live: Sketch 2's line selected first goes into First sketch when the dialog opens (Second sketch red); Second sketch clicked, Sketch 3's line, ✓: OK, the 60 mm line.",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "TWO_SKETCHES"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         20
+        ],
+        "to": [
+         50,
+         -20,
+         20
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Projected curve 1": {
+       "preselectedEntities": "#1",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc61-peek": {
+   "about": "Projected curve opened after the batch: the tab and Approximate as remembered; Escape. Live: opened after the batch: the Two sketches tab (the batch's last ✓s were on it), First sketch empty and red, ✓ disabled: Projected curve remembers its tab (Two sketches / Curve to face), nothing else (Approximate unticked after the Approximate take).",
+   "remembered": {
+    "projectCurves": {
+     "": {
+      "curveProjectionType": "TWO_SKETCHES"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}
