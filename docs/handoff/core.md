@@ -1,72 +1,32 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 23:3x UTC). LEAD ORDER: land core-tag when green, core-ch3 when its pair is SAME-PER-DOC; then trunk-hanger #62.
- core-tag (worktree /root/projects/noshape-wt/core-tag, UNCOMMITTED, on origin/main 040feac7a8): qa 22:4x rows (TICKETS
-   b9ed937e71). TEST RUN: unit core-tagt2, log /root/core-scratch/tagt2.log (vibex9; ps_audit a_tags*/a_mesh_only, custom
-   approximate_spline, model features_b::, T2 sheetmetal_frames::frame_trim_groups_and_face --ignored). Green -> commit
-   "core: ..." + touch -c + land.sh. Changes: (1) TAG-PROFILE-FACE: behaviors.rs sketch_for_field (a region/line under a
-   whole-sketch field -> Reference::Sketch; pick, field_takes, hover); (2) CONSTRAINED-SURFACE-MESH-FACE: QueryFilter::MESH_ONLY
-   (1<<20) on constrainedSurface meshes, behaviors.rs mesh_fits in face_fits + part_for_field; (3) EDIT-CURVE-APPROXIMATE:
-   custom evaluate.rs least_squares_bspline(.., ends) keeps end tangent directions (solve_dense), fit used with derivatives
-   (6 cp not 202); (4) PROJECTED-CURVE-TO-FACE-MISS: direction checked before targets; (5) TRIM-CURVE-EXTEND-ERRORS:
-   Extend UP_TO_ENTITY no extendTo -> [extendTo] "Select a boundary to extend to."; no help point -> [wires, helpPoint]
-   "Select help point to choose end of curve to extend from."; (6) TRIM-CURVE-ERRORS: trim without help point keeps the
-   chain END side (live 59.0504; flip -> start); (7) FRAME-TRIM-RESULTS: groups not touching / face trim cutting nothing ->
-   info "Failed to trim some segments." (push_trim_failed); (8) ROUTING lengths: derivatives x box diagonal, end-only ->
-   fit_spline_edge (live 93.916 / 95.005). Tests added: features_b a_curve_to_face_projection_asks_for_its_direction_before_its_targets,
-   a_curve_extension_asks_for_its_boundary_then_its_help_point, a_routing_curves_end_derivative_scales_with_the_points_span,
-   a_curve_trimmed_without_a_help_point_keeps_its_end_side; custom approximate_spline_keeps_end_tangents_within_the_maximum;
-   ps_audit a_tags_sketch_profile_takes_the_sketch_of_a_clicked_region_or_line, a_mesh_only_field_leaves_a_blocks_face_out;
-   sheetmetal_frames T2 extended (no-cut info). Not core / not targets (say in report to qa): rc68 Process works via CLI
-   (5 points OK) -> the app click/replay is psui's; en60-part-body live refusal (solid as Enclose boundary) not a target;
-   ft63-face-flip live CANNOT_RESOLVE not a target; message toasts (No projections / Failed to trim) psui; EDGE-LENGTH-
-   CURVES-FILLET: REQUESTS curves-fillet-sketch3-spline-1201 (22:53) (ours centripetal natural = 71.8076).
- core-ch3 PAIR: unit core-ch3pair still running (base 135+ docs done 23:2x on vibex8 ~/tmp/core/g/run-ch3base.log, then
-   run-ch3new.log). Compare per-doc "features match" + speed; same -> land core-ch3 (see below), rm core-ch3b + target.
- core-bnd QUEUED 22:4x as 57ec04dc (commit 970f841694): Boundary surface as live (psui/qa fb55-bnd-block-edges s18,
-   fb55-bnd-uv s10, ahc68-bnd-u s22): profile_conditions() (bsurf.fs createProfileConditions): Match tangent/curvature
-   with no faces and no sheet free edge (laminar_face) -> err_at [u/vProfilesArray]; direction rows without a direction
-   likewise; a row of edges that don't chain -> BSURF_OPEN_CHAIN at [array, entities]; 2U apart + 1V across their ends
-   -> Coons with a straight 4th side (across_ends). Also qa FILLET-VARIABLE-AND-CONIC fv51-conic-rho-bounds: rho 0 (in
-   FILLET_RHO_BOUNDS) section = the chord (blend_section.rs, both Conic arms). T1s features_b
-   boundary_on_block_edges_as_live, features_c a_conic_fillet_at_rho_0_is_the_chord; boundary 21, fillet 38, chamfer
-   30, model-core lib 140 green. When on main: rm worktree core-bnd + vibex9 ~/agents/core-bnd target. Texts guessed
-   ("Select faces to match for the start profile."): REQUESTS bsurf-condition-texts-1201 (22:22) asks live for them and
-   for 2U+1V's area/face type; fix the texts when answered. UI part (psui): the "[None] 2 selections" chip, field kinds.
- qa 22:2x rows (TICKETS 6f02d927d2): EDIT-CURVE-APPROXIMATE-COUNT, TRIM-CURVE-ERRORS, ENCLOSE-ERRORS-AND-EDIT (en60
-   Part 1 picked: live error, ours ok) still open. Told qa the Move boundary 3 text change ("outward" dropped,
-   ab60af0ef8) is intended -> compat/accepted.
- LANDING: core-wl QUEUED 21:4x as 4dcfc78b ("a loft's added vertices split a spline edge at even parameter steps";
-   surf-workshop-loft 12 -> 13/18; base A/B on 7 docs: every first difference the same, pipe #9 600.162 both). When on
-   main: rm vibex9 ~/agents/core-wl target + worktree core-wl. LANDED: fp1 as da7d76cd27 (core-fp1, core-olf2,
-   vibex9 ~/agents/core-fp1, ~/tmp/core/th removed 21:4x). qa VERIFIED: crash957 Shell fix; dogbone fsdup 7f9c8b4157.
- core-ch3 (COMMITTED 7d8110471c on origin/main 9db74ef898, NOT queued): SPEED-CHAMFER-TANGENT-ARC, crash957 Chamfer 3
-   (2 mm, tangent propagation, one 3.767 mm arc between plane y 0 and hole cylinder A; live/core/chamfer3-957-faces).
-   arc_chamfer_run_on (blend_section.rs) now: walls only PLANES ALONG THE AXIS (the y 0.5 planes parallel to the rim
-   plane cut it to y<0.5); also CYLINDERS along the axis the run-ons meet (not A's own), a drum common/cut keeping the
-   arc's side; only the cells touching the arc's own cell (the run-on past the 45 deg face came back round into the
-   crescent beyond: a second 1.207 mm2 cone); bbox prefilter before k::distance (face scan 900 -> 39 ms) and no
-   Boolean for pieces wholly on the kept side. RESULT = LIVE: one cone 0.8573 mm2, A 75.332 -> 67.799, B 773.374 ->
-   779.240, x-z=55 face 124.426 -> 123.108, y 0 4020.792 -> 4020.186, 51 faces, 12121.452 mm3. Time (debug, vibex8)
-   ~350 ms: OCCT fails in 10 ms (no retries now), run-on: faces 39, trims 64, final cut+unify 147, naming ~66 ms; live
-   7 ms server. T1 features_c an_arcs_chamfer_between_two_offset_cylinders_ends_on_them_as_live (block less the two
-   cylinders' overlap, 45 deg corner cut); e54410 T1 still passes; model chamfer 31/31, fillet 37/37, model-core lib
-   140/140. 2-arc case: live ERRORs, ours builds (parity rule: not a target). Probe patch kept:
-   /root/core-scratch/chamfer3-probe2.patch. SUITE PAIR RUNNING (unit core-ch3pair, /root/core-scratch/ch3pair.log;
-   vibex8 ~/tmp/core/g/run-ch3base.log (worktree core-ch3b at 9db74ef898) and run-ch3new.log): if SAME-PER-DOC (and
-   no speed loss), touch -c + land.sh from core-ch3; then rm core-ch3b + its vibex8 target.
-   PAIR STATE 22:41: base still waiting for vibex8's slot (a bool gate held it since 22:13); log empty so far. The pair script
-   runs base then new sequentially via ~/bin/slot; read both run-*.log "features match" lines per doc (SAME-PER-DOC)
-   and "speed:" lines. If the pair died, rerun: bash /root/core-scratch/ch3pair.sh (detached systemd-run).
- psui (22:1x): all three rc56 Replace face takes (offset-past, two-faces, top-s1) match live on today's main: nothing
-   left there (closed).
- TRUNK-HANGER #62 "3.7" (next): conic fillet r 3.5 rho 0.35, tangent propagation, allowEdgeOverflow. Live: body 35 ->
-   69 faces, +34 SPLINE faces, nothing else added. Ours 113: the fillet makes 28 "extruded" + 50 PLANE faces (planes
-   3.1 mm2 x20, 12.25 x12, 0.16..2.23 pairs), area 5611 vs live 5281. Saved doc vibex8 ~/tmp/core/th62 (rollback
-   after 3.7; query entities --created_by 3.7 with ~/agents/qa-bisect/target/release/noshape-cli).
-   Route: conic -> section_blend (detail.rs fillet special) -> rolling_balls (curved faces) else sections(). Whole-doc
-   NOSHAPE_BLEND_DEBUG: rolling balls failed x9, "rounds meeting three at a corner" x8, "could not orient a face at the
-   edge" x10, "rounds' Booleans left the part open" x8 (all fillets of the doc mixed). Next: dump only #62's input
-   (blend dump env, cf. NOSHAPE_DUMP_ONLY) and find why its arcs come out as flat facets.
+ TOP (12-01 23:46 UTC). LEAD ORDER: land core-ch3 when its pair is SAME-PER-DOC; trunk-hanger #62 in progress.
+ QUEUED (land.sh, vibe2): core-wl 4dcfc78b (21:4x), core-bnd 57ec04dc (22:4x), core-tag 2314ebbf (23:3x: 345571632f qa 61-69
+   rows + 272ea350e5 ui-parity start splines take live's runner end derivatives). When each is on main: rm its worktree and
+   vibex9 ~/agents/<name> target. qa told 23:4x (rows fixed; rc68 Process = psui; ft63/en60 live failures).
+ core-bnd STACKED, NOT QUEUED: 57e476ae7c on 57ec04dc (worktree core-bnd): live bsurf-condition-texts-1201: Match tangent/
+   curvature with no faces -> "Start|End profile has no adjacent faces to match tangent or curvature to."; direction rows
+   "Select direction for start profile tangency." (already); condition list already live's 7. features_b boundary 9/9.
+   Land it (touch -c + land.sh from core-bnd) once 57ec04dc is on main.
+ curves-fillet Sketch 3 (EDGE-LENGTH-CURVES-FILLET): live's start runner (live2-scratch/l24/b64/startbody50.js `nat`) posts
+   natural-end derivatives over chord-length parameters; ui_parity.rs with_runner_derivatives does the same for start
+   splines (ops lib test a_starts_spline_takes_the_runners_end_derivatives: handles = live's poles). Changes curves-fillet,
+   spline-parts, spline-fillet-asm starts: qa reruns.
+ core-ch3 PAIR (unit core-ch3pair, /root/core-scratch/ch3pair.log): base done (141/189 docs, 2419/2681 features; vibex8
+   ~/tmp/core/g/run-ch3base.log); new waiting in vibex8's slot queue at 23:46 (run-ch3new.log). SAME-PER-DOC + no speed
+   loss -> touch -c + land.sh from core-ch3 (7d8110471c: Chamfer 3 as live, see archive), rm core-ch3b + its vibex8
+   target. Pair died -> bash /root/core-scratch/ch3pair.sh detached.
+ TRUNK-HANGER #62 "3.7" (IN PROGRESS): CONIC fillet nonCircularRadius 3.5 (conic size param; `radius` is the circle's),
+   rho 0.35, tangent propagation, overflow, 28 straight edges of "body". Live 35 -> 69 faces (+34 SPLINE = 28 edge faces +
+   6 corner patches at the 6 vertices where 3 picked edges meet), 12738.832 -> 12571.403 mm3, area 5280.52. Ours 113
+   faces, 12643.415 mm3, 5611: 28 extruded + 50 planes: at each 3-edge corner 3 section caps (3.1 mm2) + 2 r x r squares
+   (uncut corner), section caps at the free ends x -22.04, small planes by the slanted edges (-20.2..-20.9).
+   Cause: sections() takes the 28 edges as ONE chain (chain_from walks a branching set); for a fillet only the chain's
+   own ends are free (free_start/free_end), so a run stops at every inner vertex with a cap. Block repro (vibex8
+   ~/tmp/core/cb/cb.py one|top4|corner3 [circle]): one edge 7 faces 23875.925; top 4 edges 10 faces 23586.643 (= circle's
+   count); 3 edges at a corner 9 faces 23733.200, NO corner face (circle: sphere patch, 10). REQUESTS
+   conic-fillet-corners-1201 (23:46) asks live for 3.7's faces + corner patches and the block cases. Plan: split the
+   selection into tangent runs, run each on past inner vertices into its neighbours, then a corner patch (cf.
+   fill_pinched_corner / canal_corner: an N-sided filling) once live's corner geometry is known.
  NEXT: trunk-hanger #62 "3.7" conic fillet, lofts-projected #21 Ruled surface 1, projected-curve-enclose #5 Mutual trim
    1, surf-workshop-loft #13 Loft - With guide (guides with >2 profiles unsupported), Boundary surface, transform #104,
    extend #33. P3: exact-RMF mode-0 sweep default behind an A/B over every sweep doc.
