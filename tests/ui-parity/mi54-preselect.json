@@ -1,0 +1,73 @@
+{
+ "name": "mi54-preselect",
+ "about": "Select Part 1 in the parts list and the Right plane, then Mirror: what the dialog takes; \u2713. Live: Part 1 selected in the parts list, then the Right plane shift-clicked in the feature list; Mirror opens with Part 1 in Entities to mirror and Mirror plane empty (red), New; \u2713: Mirror 1 ERROR, no new part.",
+ "area": "part-studio",
+ "source": "live batch 54 (lead 12-01: Mirror in a Part Studio)",
+ "start": "block",
+ "remembered": {
+  "mirror": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Right"
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mirror"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "preselect-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "preselect"
+  }
+ ]
+}

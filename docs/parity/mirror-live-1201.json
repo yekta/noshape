@@ -1,0 +1,1250 @@
+{
+ "source": "live batch 54 (lead 12-01: Mirror in a Part Studio)",
+ "start": "block (tests/ui-parity/starts.json): 40 x 30 x 10 mm, x 0..40, y 0..30, z 0..10; Mirror planes: its right face (x 40), top face, front face, the Right plane (x 0)",
+ "note": "volumes (mm³), faces, edges from FS reads; params from /features (patternType, operationType, defaultScope = Merge with all, fullFeaturePattern = Reapply features); dialogError lists the fields live drew red (an empty list: only the title)",
+ "takes": {
+  "mi54-part-right-face": {
+   "about": "Mirror (Part mirror, New): the front face (Part 1), the right face (Part 1 deselected), the right face again; click Mirror plane, the right face; ✓: parts and volumes; re-edit the Add tab, ✓. Live: Part mirror opens on the New tab; clicking the front face puts Part 1 in Entities to mirror, clicking the right face (the same part) takes it out, clicking it again puts it back; the click stays in Entities to mirror until Mirror plane is clicked; the right face as Mirror plane ('Face of Extrude 1') turns the tab to Add and shows Merge with all (off) and Merge scope (Part 1); ✓: one part, 24000 mm³, 6 faces, 12 edges; re-edit: Add, ✓: the same.",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 24000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "ADD",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 30,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 24000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "ADD",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mi54-part-right-plane-tabs": {
+   "about": "Mirror (Part mirror): Part 1 from the parts list, Mirror plane the Right plane, ✓ (New); re-edit Add ✓, Intersect ✓, Remove ✓: parts, volumes and errors each. Live: the parts list row puts Part 1 in Entities to mirror; the Right plane shows as 'Right plane' and turns the tab to Add; ✓: one part, 24000 mm³; Intersect: status INFO, no solid left; Remove: status INFO, Part 1 at 12000 mm³.",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 24000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "ADD",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 23,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 24000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "ADD",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 32,
+     "solids": [],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "INTERSECT",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "INFO"
+      }
+     }
+    },
+    {
+     "afterStep": 41,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "REMOVE",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "INFO"
+      }
+     }
+    }
+   ]
+  },
+  "mi54-part-top-face": {
+   "about": "Mirror (Part mirror): the front face, Mirror plane the top face (the tab turns to Add), ✓: one part of twice the height. Live: the top face as Mirror plane turns the tab to Add (Merge scope Part 1); ✓: one part, 24000 mm³, 6 faces, 12 edges.",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 24000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "ADD",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mi54-feature-extrude": {
+   "about": "Mirror > Feature mirror: Extrude 1 from the feature list, Mirror plane the Right plane, ✓: parts and volumes; re-edit Reapply features, ✓; then a new Mirror dialog (what it remembers); Escape. Live: Feature mirror shows Features to mirror, Mirror plane and Reapply features, no tabs; Extrude 1 from the feature list, the Right plane; ✓: Part 2 (12000 mm³) beside Part 1; Reapply features on (fullFeaturePattern): the same parts; the next Mirror dialog opens as Part mirror on New (the type is not remembered).",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Features to mirror"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "FEATURE",
+       "operationType": "ADD",
+       "entities": "#0",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 26,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "FEATURE",
+       "operationType": "ADD",
+       "entities": "#0",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "mi54-part-new-tab": {
+   "about": "Mirror (Part mirror): the front face, Mirror plane the right face (Add), then the New tab, ✓: two parts; re-edit: the tab kept. Live: the New tab clicked after the plane: Merge with all and Merge scope go; ✓: two parts, 12000 mm³ each; re-edit: New kept.",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mi54-part-merge-all": {
+   "about": "Mirror (Part mirror): the front face, Mirror plane the Right plane (Add), Merge with all on, ✓; re-edit Merge with all off, ✓. Live: Merge with all on hides Merge scope (defaultScope true); ✓: one part, 24000 mm³; off again: Merge scope shows Part 1; ✓: 24000 mm³.",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 24000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "ADD",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": true,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 25,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 24000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "ADD",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mi54-feature-fillet": {
+   "about": "Fillet the front right vertical edge R4; Mirror > Feature mirror: Fillet 1, Mirror plane the Right plane, ✓ (no edge there); re-edit Features to mirror Extrude 1 and Fillet 1, ✓. Live: Fillet R4 on the front right vertical edge: 11965.6637 mm³, 7 faces, 15 edges; Feature mirror of Fillet 1 alone about the Right plane: the title red, Mirror 1 ERROR, the part unchanged; with Extrude 1 and Fillet 1: OK, Part 2 11965.6637 mm³, 7 faces, 15 edges.",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "4 mm",
+       "nonCircularRadius": "5 mm",
+       "width": "14 mm",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "7 mm",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "5 mm",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "5 mm",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Features to mirror"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 29,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Mirror 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "4 mm",
+       "nonCircularRadius": "5 mm",
+       "width": "14 mm",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "7 mm",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "5 mm",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "5 mm",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Mirror 1": {
+       "patternType": "FEATURE",
+       "operationType": "NEW",
+       "entities": "#0",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "status": "ERROR"
+      }
+     }
+    },
+    {
+     "afterStep": 31,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 41,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637
+      },
+      {
+       "name": "Part 2",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "4 mm",
+       "nonCircularRadius": "5 mm",
+       "width": "14 mm",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "7 mm",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "5 mm",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "5 mm",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Mirror 1": {
+       "patternType": "FEATURE",
+       "operationType": "NEW",
+       "entities": "#0",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mi54-face-mirror": {
+   "about": "Mirror > Face mirror: the right face, Mirror plane the Right plane, ✓: the part; re-edit Mirror plane the top face, ✓. Live: Face mirror shows Faces to mirror and Mirror plane, no tabs; the right face about the Right plane: the title red, Mirror 1 ERROR, the part unchanged (12000 mm³); Mirror plane the top face: still ERROR.",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to mirror"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "FACE",
+       "operationType": "NEW",
+       "entities": "#0",
+       "faces": "#1",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "status": "ERROR"
+      }
+     }
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 29,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "FACE",
+       "operationType": "NEW",
+       "entities": "#0",
+       "faces": "#1",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  },
+  "mi54-errors": {
+   "about": "Mirror (Part mirror): the front face, no plane, ✓ (the feature's state); re-edit: click Mirror plane, the top front edge (not a plane), then the front face, ✓. Live: ✓ with no Mirror plane saves Mirror 1 with ERROR (its row red), no new part; re-edit: the tab is New; clicking at the top front edge's middle puts 'Face of Extrude 1' in Mirror plane (a face, not the edge); after the front face it still holds one item; ✓: two parts, 12000 mm³ each.",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "status": "ERROR"
+      }
+     }
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Part 2",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mi54-type-change-reedit": {
+   "about": "Mirror (Part mirror) the front face about the Right plane, ✓; re-edit: Part mirror > Feature mirror, > Face mirror, > Part mirror (the fields each time); Escape. Live: on re-edit, Feature mirror empties Features to mirror (red) and keeps the Mirror plane; Face mirror the same with Faces to mirror; back to Part mirror: Part 1 back in Entities to mirror, tab Add, Merge scope Part 1; Escape: Mirror 1 unchanged (24000 mm³).",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to mirror"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 24000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "ADD",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Features to mirror"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Faces to mirror"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 24000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "ADD",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#1",
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "fullFeaturePattern": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "mi54-preselect": {
+   "about": "Select Part 1 in the parts list and the Right plane, then Mirror: what the dialog takes; ✓. Live: Part 1 selected in the parts list, then the Right plane shift-clicked in the feature list; Mirror opens with Part 1 in Entities to mirror and Mirror plane empty (red), New; ✓: Mirror 1 ERROR, no new part.",
+   "remembered": {
+    "mirror": {}
+   },
+   "states": [
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Mirror plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": [
+      [
+       "Mirror 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Mirror 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "mirrorPlane": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,144 @@
+{
+ "name": "mi54-errors",
+ "about": "Mirror (Part mirror): the front face, no plane, \u2713 (the feature's state); re-edit: click Mirror plane, the top front edge (not a plane), then the front face, \u2713. Live: \u2713 with no Mirror plane saves Mirror 1 with ERROR (its row red), no new part; re-edit: the tab is New; clicking at the top front edge's middle puts 'Face of Extrude 1' in Mirror plane (a face, not the edge); after the front face it still holds one item; \u2713: two parts, 12000 mm\u00b3 each.",
+ "area": "part-studio",
+ "source": "live batch 54 (lead 12-01: Mirror in a Part Studio)",
+ "start": "block",
+ "remembered": {
+  "mirror": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mirror"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "no-plane"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Mirror 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Mirror plane"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "edge-plane"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "front-plane"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "front-plane"
+  }
+ ]
+}
