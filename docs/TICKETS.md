@@ -35,7 +35,7 @@ Owners: check on today's main first. Not filed: ch53-tangent-propagation, mi54-f
 - [ ] P2 **FILLET-PRESELECT-EDGE (psui)** (mf57-preselect3 s3): a click at (12, 0.586, 9.414) on block-fillet: live picks the EDGE, ours the FACE.
 - [ ] P2 **COMPOSITE-PART-ROW-AND-EDGE-OWNER (psui)** (rc56-cp-open-select s17, rc56-cp-then-fillet s17): a click on "Composite part 1" in the parts list selects 2 in live (ours 1); an edge of it picked names its member, "Part 1" (ours "Composite part 1").
 
-## qa 12-01 22:5x: depth batches 61-69 (113 takes, 3-wide on green e5f9e8215; suites/uipdep6169-1201): 56/113 scenarios, 1947/2480 states
+## qa 12-01 22:4x: depth batches 61-69 (113 takes, 3-wide on green e5f9e8215; suites/uipdep6169-1201): 56/113 scenarios, 1947/2480 states
 Owners: check on today's main first. The ahc68-*-below retakes (live bdf8b91d) rerun in qa-dep7577.
 - [ ] P2 **FIELD-TEXT-80-CHARS (psui)** (cs62-bent s13, -deviation, -four-corners s15, -reclick, -smoothness, -tolerance, -undo: 7 takes): live's Vertices field text stops at 80 characters ("... × Verte"), ours is whole; if live's recorder cuts it, run.py should cut ours alike. After it: cs62-tolerance's focus live "Optimize", ours "Tolerance", and ours goes to error at s20 (live ok).
 - [ ] P2 **QUERY-FIELD-CHIPS-KIND (psui, with BOUNDARY-SURFACE-PROFILES)** (ahc68-bnd-below, -bnd-u, -bnd-v s12, -loft-below, -loft-profiles s16, -loft-guides s26): Boundary surface's U/V profiles and Loft's Profiles / Guides with chips: live's field is a query box, ours "other"; focus differs after it.
