@@ -11296,6 +11296,12 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     if (dbg)
       std::fprintf(stderr, "slabs: pocket one slab at a time: %s\n", r.IsNull() ? "failed" : "ok");
   }
+  // A slab turned inside out (a wall thinner than the shell, its offset folded through: crash957's Shell 2, 20 mm on
+  // 0.5 mm walls, a -254 mm³ slab among 85) spoils their fuse: OCCT's took 30 s to fail. Failed at once.
+  if (r.IsNull() && tools.Extent() > 1)
+    for (ShapeList::Iterator it(tools); it.More(); it.Next())
+      if (rough_volume_of(it.Value()) < -1e-3 * std::abs(t * t * t))
+        return false;
   if (pocket && r.IsNull())
   {
     std::vector<TopoDS_Shape> all;
