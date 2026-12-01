@@ -3486,6 +3486,32 @@ fn a_region_query_is_read_from_onshapes_packed_form() {
     assert_eq!((r.matching, r.compared), (1, 1), "first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
 }
 
+/// Transform by mate connectors picking each Mate connector feature by the bodies it made (`qCreatedBy(makeId("F…"),
+/// EntityType.BODY)`, as c2-cov2-transform-curvepattern-split-moveface-draft-loft's Transform connectors PLUS_Y): its
+/// connector, so the block moves from the one at the origin to the one 30 mm along x (ours failed "requires two mate
+/// connectors").
+#[test]
+fn a_transform_takes_mate_connector_features_picked_by_their_bodies() {
+    let connector = |id: &str, name: &str, x: &str| json!({ "btType": "BTMMateConnector-66", "featureType": "mateConnector", "featureId": id, "name": name, "parameters": [
+        { "btType": "BTMParameterEnum-145", "parameterId": "originType", "value": "ON_ENTITY" },
+        { "btType": "BTMParameterQueryList-148", "parameterId": "originQuery", "queries": [{ "btType": "BTMIndividualQuery-138", "deterministicIds": ["IB"] }] },
+        { "btType": "BTMParameterBoolean-144", "parameterId": "transform", "value": true },
+        { "btType": "BTMParameterQuantity-147", "parameterId": "translationX", "expression": x }] });
+    let by_body = |id: &str| json!([{ "btType": "BTMIndividualQuery-138", "queryString": format!("query=qCreatedBy(makeId(\"{id}\"), EntityType.BODY);") }]);
+    let transform = json!({ "btType": "BTMFeature-134", "featureType": "transform", "featureId": "FT1", "name": "Transform 1", "parameters": [
+        { "btType": "BTMParameterQueryList-148", "parameterId": "entities", "queries": [{ "btType": "BTMIndividualQuery-138", "queryString": "query=qCreatedBy(id + \"FyUE18XOUbMicpL_0\", EntityType.BODY);" }] },
+        { "btType": "BTMParameterEnum-145", "parameterId": "transformType", "value": "TRANSFORM_MATE_CONNECTORS" },
+        { "btType": "BTMParameterQueryList-148", "parameterId": "baseConnector", "queries": by_body("FMC1") },
+        { "btType": "BTMParameterQueryList-148", "parameterId": "destinationConnector", "queries": by_body("FMC2") },
+        { "btType": "BTMParameterEnum-145", "parameterId": "secondaryAxisType", "value": "PLUS_X" },
+        { "btType": "BTMParameterBoolean-144", "parameterId": "makeCopy", "value": false }] });
+    let features = pack_src_model(vec![connector("FMC1", "Mate connector 1", "0 mm"), connector("FMC2", "Mate connector 2", "30 mm"), transform]);
+    let part = |x0: f64| json!({ "faces": 6, "edges": 12, "vertices": 8, "volume": 0.04 * 0.03 * 0.01, "bbox": { "min": [x0, 0.0, 0.0], "max": [x0 + 0.04, 0.03, 0.01] } });
+    let live = vec![json!({ "index": 1, "status": "OK", "parts": [part(0.0)] }), json!({ "index": 4, "status": "OK", "parts": [part(0.03)] })];
+    let r = run_model("transform-connectors", &features, &live, "");
+    assert_eq!((r.matching, r.compared), (2, 2), "first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
+}
+
 /// A Ruled surface on another's edge ruled from a sketch line's start, tangent to its face ruled from the line (packed
 /// `SWEPT_EDGE` / `SWEPT_FACE` of `<feature>.….patch`, deterministic ids empty) is ruled on those, not on the sketch's
 /// point and line the queries were derived from (c2-surf-intro-mutualtrim's re-saved Ruled surface 3: "A selected

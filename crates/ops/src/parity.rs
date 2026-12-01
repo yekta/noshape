@@ -2917,7 +2917,13 @@ impl<'a> Translator<'a> {
 
     /// A Mate connector feature's connector (`dummyQuery(id+"F….mateConnectorOp", …)`, written or packed): ours.
     fn mate_connector_from_query(&self, text: &str) -> Option<String> {
-        let fid = text.split("id+\"").nth(1).and_then(|r| r.split(".mateConnectorOp\"").next()).filter(|f| !f.contains('"')).map(str::to_string).or_else(|| packed_strings_of(text).iter().find_map(|s| s.strip_suffix(".mateConnectorOp").map(str::to_string)))?;
+        // (Or the bodies a Mate connector feature made, `qCreatedBy(makeId("F…"), EntityType.BODY)`: its connector, as
+        // c2-cov2-transform-curvepattern-split-moveface-draft-loft's Transform by mate connectors picks them.)
+        let made_by_connector = || {
+            let fid = text.split("qCreatedBy(makeId(\"").nth(1)?.split('"').next()?;
+            (text.contains("EntityType.BODY") && self.features.iter().any(|f| f["featureId"] == fid && f["featureType"] == "mateConnector")).then(|| fid.to_string())
+        };
+        let fid = text.split("id+\"").nth(1).and_then(|r| r.split(".mateConnectorOp\"").next()).filter(|f| !f.contains('"')).map(str::to_string).or_else(|| packed_strings_of(text).iter().find_map(|s| s.strip_suffix(".mateConnectorOp").map(str::to_string))).or_else(made_by_connector)?;
         self.feature_ids.get(&fid).map(|ours| format!("mc:{ours}.0"))
     }
 
