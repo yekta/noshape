@@ -1425,6 +1425,8 @@ fn line_motion_queries(sk: &Sketch, sys: &mut System, out: &Outcome) -> (LineQue
 
 /// Held points a drag past its dimension hold keeps in place one coordinate at a time (each a solve).
 const MAX_KEPT: usize = 8;
+/// A drag leaving out implied relations moves a small component at most 1/64 of the sketch's size per solve.
+const IMPLIED_STEPS_PER_SIZE: f64 = 64.0;
 
 impl Sketch {
     /// Driving constraints that don't hold as the geometry stands (within
@@ -2195,7 +2197,7 @@ impl Sketch {
         }).unwrap_or_default();
         if !implied.is_empty() {
             let mut trial = self.clone();
-            let r = trial.drag_leaving(handles, implied.clone());
+            let r = trial.drag_implied(handles, &implied);
             if r.drag_solved && trial.unheld_constraints(1e-9).iter().all(|c| !implied.contains(c)) {
                 *self = trial;
                 return r;
@@ -2276,6 +2278,33 @@ impl Sketch {
             }
         }
         best
+    }
+
+    /// [`Self::drag_leaving`] the implied relations, a small component's far jump in short steps: one solve that
+    /// far lands on any shape the freed relations allow (live sk38-slot-line-end-drag s48: each step solved from the
+    /// drag's start swung the slot's free end off).
+    fn drag_implied(&mut self, handles: &[(DragHandle, DVec2)], implied: &[ConstraintId]) -> SolveReport {
+        let from: Option<Vec<DVec2>> = handles.iter().map(|(h, _)| match *h {
+            DragHandle::Point(id) => self.point(id),
+            DragHandle::Entity { .. } => None,
+        }).collect();
+        let size = {
+            let ids: Vec<EntityId> = self.entities().filter(|e| !e.external).map(|e| e.id).collect();
+            self.entities_bbox(&ids).size().length()
+        };
+        let far = from.as_ref().map(|f| handles.iter().zip(f).map(|((_, t), q)| (*t - *q).length()).fold(0.0, f64::max)).unwrap_or(0.0);
+        let steps = if size > 0.0 && self.drag_graph().dragged(handles).is_some() { (far * IMPLIED_STEPS_PER_SIZE / size).ceil().clamp(1.0, IMPLIED_STEPS_PER_SIZE) as usize } else { 1 };
+        let (Some(from), true) = (from, steps > 1) else { return self.drag_leaving(handles, implied.to_vec()) };
+        let mut k = 1;
+        loop {
+            let f = k as f64 / steps as f64;
+            let sub: Vec<(DragHandle, DVec2)> = handles.iter().zip(&from).map(|((h, t), q)| (*h, q.lerp(*t, f))).collect();
+            let report = self.drag_leaving(&sub, implied.to_vec());
+            if !report.drag_solved || k == steps {
+                return report;
+            }
+            k += 1;
+        }
     }
 
     fn drag_leaving(&mut self, handles: &[(DragHandle, DVec2)], unheld: Vec<ConstraintId>) -> SolveReport {
@@ -2703,6 +2732,16 @@ impl Sketch {
                         // Live2 sketch-drags (f): the rim scales the ellipse about its centre, its ratio kept, through the pointer.
                         Geometry::Ellipse { center, major, minor } => {
                             if let (Some(c), Some(u)) = (self.point(*center), major.try_normalize()) {
+                                // A dimensioned radius holds its size: the ellipse moves through the pointer, as a
+                                // dimensioned circle does (live sk38-ellipse-rim-dim-then-drag s52).
+                                let sized = self.constraints().any(|k| k.driving && matches!(k.kind, ConstraintKind::EllipseRadius { ellipse, .. } if ellipse == id));
+                                if sized {
+                                    push_pt(&mut out, *center, c + delta);
+                                    for (slot, value) in [major.x, major.y, *minor].into_iter().enumerate() {
+                                        out.push(DragTarget::Own { entity: id, slot: slot as u8, value });
+                                    }
+                                    continue;
+                                }
                                 let v = *target - c;
                                 let k = ((v.dot(u) / major.length()).powi(2) + (v.dot(u.perp()) / minor).powi(2)).sqrt();
                                 push_pt(&mut out, *center, c);

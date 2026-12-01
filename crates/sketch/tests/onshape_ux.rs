@@ -857,9 +857,14 @@ fn a_slot_follows_its_centre_line_end_dragged_whole() {
         sk.add_constraint(ConstraintKind::Equal { a: lead, b: *c }).unwrap();
     }
     assert!(sk.solve().is_solved());
-    for k in 1..=20 {
-        let f = k as f64 / 20.0;
-        let rep = sk.drag(&[(DragHandle::Point(end), mm(40.2033 + 4.8189 * f, 10.0508 + 15.0074 * f))]);
+    // Each step solves from the drag's start, as the app's.
+    let h = |f: f64| [(DragHandle::Point(end), mm(40.2033 + 4.8189 * f, 10.0508 + 15.0074 * f))];
+    let origin = sk.begin_drag(&h(0.0)).then(|| sk.clone());
+    for k in 1..=16 {
+        if let Some(o) = &origin {
+            sk.restore_geometry(o);
+        }
+        let rep = sk.drag(&h(k as f64 / 16.0));
         assert!(rep.is_solved(), "step {k}: {:?}", rep.status);
     }
     let (s, e) = sk.endpoints(line).unwrap();

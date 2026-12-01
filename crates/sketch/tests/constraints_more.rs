@@ -187,6 +187,29 @@ fn a_typed_major_radius_scales_a_free_minor() {
 }
 
 #[test]
+fn a_dimensioned_ellipse_rim_drag_moves_it_through_the_pointer() {
+    // Live sk38-ellipse-rim-dim-then-drag s52: the major radius held at 5 mm, its rim (25.1, 15) dragged to (30, 15)
+    // moves the ellipse along; each step solves from the drag's start, as the app's.
+    let mut sk = Sketch::new();
+    let e = sk.add_ellipse(v(20.1017e-3, 15.0074e-3), v(5e-3, 0.0), 2.3636e-3);
+    sk.add_constraint(ConstraintKind::Horizontal { a: e, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::EllipseRadius { ellipse: e, major: true, value: 5e-3 }).unwrap();
+    solved(&mut sk);
+    let grab = v(25.1e-3, 15e-3);
+    let h = |t| [(DragHandle::Entity { id: e, grab }, t)];
+    let origin = sk.begin_drag(&h(grab)).then(|| sk.clone());
+    for k in 1..=16 {
+        if let Some(o) = &origin {
+            sk.restore_geometry(o);
+        }
+        assert!(sk.drag(&h(v((25.1 + 4.9 * k as f64 / 16.0) * 1e-3, 15e-3))).is_solved(), "step {k}");
+    }
+    let Geometry::Ellipse { center, major, minor } = sk.entity(e).unwrap().geometry else { panic!() };
+    let c = sk.point(center).unwrap();
+    assert!((c - v(25.0017e-3, 15.0074e-3)).length() < 1e-7 && (major.length() - 5e-3).abs() < 1e-9 && (minor - 2.3636e-3).abs() < 1e-9, "{c} {major} {minor}");
+}
+
+#[test]
 fn angle_dimension_quadrant_is_stable() {
     let mut sk = Sketch::new();
     let a = sk.add_line(v(0.0, 0.0), v(1.0, 0.0));
