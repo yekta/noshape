@@ -2457,9 +2457,6 @@ impl SketchEditor {
             let n = (self.polygon_base_sides as f64 + delta.round()).clamp(3.0, 50.0) as usize;
             self.polygon_sides = n;
         }
-        if self.tool == Tool::Offset && self.drag.is_none() {
-            self.offset_follow(&data.sketch, p);
-        }
         if self.tool == Tool::CenterArc && self.clicks.len() == 2 {
             let c = self.clicks[0].pos;
             let prev = self.cursor.unwrap_or(self.clicks[1].pos);
@@ -3680,8 +3677,9 @@ impl SketchEditor {
         self.offset_pending = Some(ids);
     }
 
-    /// A pending circle's offset follows the pointer, either side (live sketch-offset-circle-inward: a click 3 mm inside
-    /// an r10 circle placed "2.96563 mm"; a line's stays as previewed, workflows-1122 22 s18: 9 mm above gave 5 mm).
+    /// A click away from the curves places a pending circle's offset at the click, either side (live
+    /// sketch-offset-circle-inward: a click 3 mm inside an r10 circle placed "2.96563 mm"; a line's stays as previewed,
+    /// workflows-1122 22 s18: 9 mm above gave 5 mm). Hovering doesn't move it (live offset-circle-hover-1130).
     fn offset_follow(&mut self, sk: &Sketch, p: DVec2) {
         let Some([id]) = self.offset_pending.as_deref() else { return };
         let Some(noshape_sketch::Curve2::Circle { center, radius }) = sk.curve(*id) else { return };
@@ -14806,19 +14804,32 @@ mod tests {
         assert_eq!(count(&d, EntityKind::Line), 3);
     }
 
-    /// Live sketch-offset-circle-inward: a circle's offset follows the pointer (a click 3 mm inside an r10 circle:
-    /// "2.96563 mm", inward); workflows-1122 22 s18: a line's stays as previewed (a click 9 mm above: 5 mm).
+    /// Live sketch-offset-circle-inward: a click places a circle's offset at the click (3 mm inside an r10 circle:
+    /// "2.96563 mm", inward); workflows-1122 22 s18: a line's stays as previewed (a click 9 mm above: 5 mm). Live
+    /// offset-circle-hover-1130: hovering doesn't move the preview, and Enter after a hover inside or outside places 5 mm out.
     #[test]
-    fn a_circles_offset_follows_the_pointer_a_lines_does_not() {
-        let (mut ed, mut d) = editor(Tool::Offset);
-        let center = d.sketch.add_point(DVec2::ZERO);
-        d.sketch.add_entity(noshape_sketch::Geometry::Circle { center, radius: 0.01 }, false, false).unwrap();
-        click(&mut ed, &mut d, v(0.01, 0.0));
-        assert!(ed.offset_pending.is_some());
+    fn a_circles_offset_goes_to_the_click_not_the_hover_a_lines_stays() {
+        let picked = || {
+            let (mut ed, mut d) = editor(Tool::Offset);
+            let center = d.sketch.add_point(DVec2::ZERO);
+            d.sketch.add_entity(noshape_sketch::Geometry::Circle { center, radius: 0.01 }, false, false).unwrap();
+            click(&mut ed, &mut d, v(0.01, 0.0));
+            (ed, d)
+        };
+        let radii = |d: &SketchData| -> Vec<f64> { d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) { Some(Curve2::Circle { radius, .. }) => Some(radius), _ => None }).collect() };
+        let (mut ed, mut d) = picked();
+        let before = (ed.offset_distance, ed.offset_signed());
+        for x in [0.013, 0.007, 0.016] {
+            ed.pointer_move(&mut d, v(x, 0.0), false, false);
+            assert_eq!((ed.offset_distance, ed.offset_signed()), before, "hover at {x}");
+        }
+        ed.pointer_move(&mut d, v(0.007, 0.0), false, false);
+        assert!(ed.commit_offset(&mut d).changed);
+        assert!(radii(&d).iter().any(|r| (r - 0.015).abs() < 1e-9), "Enter: 5 mm out {:?}", radii(&d));
+        let (mut ed, mut d) = picked();
         ed.pointer_move(&mut d, v(0.007, 0.0), false, false);
         click(&mut ed, &mut d, v(0.007, 0.0));
-        let radii: Vec<f64> = d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) { Some(Curve2::Circle { radius, .. }) => Some(radius), _ => None }).collect();
-        assert!(radii.iter().any(|r| (r - 0.007).abs() < 1e-9), "{radii:?}");
+        assert!(radii(&d).iter().any(|r| (r - 0.007).abs() < 1e-9), "{:?}", radii(&d));
         let (mut ed, mut d) = editor(Tool::Offset);
         d.sketch.add_line(v(0.0, 0.005), v(0.03, 0.005));
         click(&mut ed, &mut d, v(0.018, 0.005));
