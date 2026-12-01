@@ -73,7 +73,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   noise; lead told. bin/hb15.sh + ab5.py kept for a rerun (v0.4.80 point = d715aad2ed; the tag is a release commit off main).
   DEPTH 61-69: qa-dep6169 (bin/uipdep6169.sh, display 525, suites/uipdep6169-1201) cl69 on main 20:2x (a32ffe49e8); waits for green to hold it, 101 takes;
   replaces the 61-68 unit.
-  DEPTH 70-73: qa-dep7073 (bin/uipdep7073.sh, display 526, suites/uipdep7073-1201): takes [a-z]+(70|71|72|73)-*, waits for ec73 on main.
+  DEPTH 70-74: qa-dep7073 (bin/uipdep7073.sh, display 526, suites/uipdep7073-1201): takes [a-z]+(70..74)-*; 70-72 (fs70, ic71, iso72) on main, waits for ec73 + a *74 take (live 23b89721).
   qa-spdnm (bin/spdnm.sh, tmp/spdnm.log): core's one-check fix 3e0eb13a02 vs 0.4.79 on hat8/AWD/hat15/hat15b once on main.
   crash957 DONE 19:11 (44feae2a54, sent to core): Shell 1 Warning (shells), Shell 2 Error in 650 ms, 12100.56 mm3; doc 33.06 -> 3.88 s.
   core 19:2x: ticket Chamfer 3 (ours 1075 ms on the shelled body) only if live is >= 2x and >= 100 ms faster. Asked live
