@@ -462,6 +462,32 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
     Ok(())
 }
 
+/// Parasolid runs the straight edges a planar tool makes along the + side of their largest component (live
+/// c2-genesis-trunk-hanger Split 4: its edges along y run +y on faces tilted either way, the one up a face runs up).
+fn new_lines_run_up(old: &Shape, new: Shape, planes: &[k::Plane]) -> Shape {
+    let tol = new.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0) * 1e-9;
+    let old_lines: Vec<(DVec3, DVec3)> = old.edges().iter().filter(|e| e.edge_info().is_ok_and(|i| matches!(i.curve, k::Curve::Line { .. }))).filter_map(|e| e.endpoints().ok()).collect();
+    let on_old = |p: DVec3| old_lines.iter().any(|&(a, b)| (p - a).cross(b - a).length() <= tol * (b - a).length() && (p - a).dot(p - b) <= 0.0);
+    let flip: Vec<Shape> = new
+        .edges()
+        .into_iter()
+        .filter(|e| {
+            let (Ok(info), Ok((s, t))) = (e.edge_info(), e.endpoints()) else { return false };
+            let on_tool = |p: DVec3| planes.iter().any(|pl| (p - pl.origin).dot(pl.normal).abs() <= tol);
+            let d = t - s;
+            let big = if d.x.abs() >= d.y.abs().max(d.z.abs()) { d.x } else if d.y.abs() >= d.z.abs() { d.y } else { d.z };
+            matches!(info.curve, k::Curve::Line { .. }) && on_tool(s) && on_tool(t) && !on_old((s + t) / 2.0) && big < 0.0
+        })
+        .collect();
+    if flip.is_empty() {
+        return new;
+    }
+    match k::reverse_edge_curves(&new, &flip) {
+        Ok(shape) if shape.is_valid() && shape.count(ShapeType::Face) == new.count(ShapeType::Face) => shape,
+        _ => new,
+    }
+}
+
 fn split_faces(ev: &mut EvalCtx) -> FResult<()> {
     let targets = by_body(ev.resolve_faces(ev.query("faceTargets")));
     if targets.is_empty() {
@@ -491,6 +517,7 @@ fn split_faces(ev: &mut EvalCtx) -> FResult<()> {
     };
     // Surface-like tools (faces, planes, sheet bodies).
     let mut surf_tools: Vec<Shape> = Vec::new();
+    let mut tool_planes: Vec<k::Plane> = Vec::new();
     let mut tool_bodies: Vec<BodyId> = Vec::new();
     for r in tool_refs {
         match r {
@@ -498,10 +525,12 @@ fn split_faces(ev: &mut EvalCtx) -> FResult<()> {
                 for (bi, fi) in ev.resolve_faces(std::slice::from_ref(r)) {
                     let face = ev.face_shape(bi, fi)?;
                     // FeatureScript opSplitFace "extendToCompletion": planar tools split as whole planes.
-                    match face.face_plane() {
-                        Ok(Some(pl)) if ev.bool("extendToCompletion") => surf_tools.push(big_plane_face(ev, &pl)?),
+                    let plane = face.face_plane().ok().flatten();
+                    match &plane {
+                        Some(pl) if ev.bool("extendToCompletion") => surf_tools.push(big_plane_face(ev, pl)?),
                         _ => surf_tools.push(face),
                     }
+                    tool_planes.extend(plane);
                 }
             }
             Reference::Body(id) => {
@@ -516,7 +545,9 @@ fn split_faces(ev: &mut EvalCtx) -> FResult<()> {
             }
             Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::MateConnector { .. } | Reference::Implicit { .. } => {
                 if let Some(f) = ev.resolve_plane(r) {
-                    surf_tools.push(big_plane_face(ev, &kernel_plane(&f))?);
+                    let pl = kernel_plane(&f);
+                    surf_tools.push(big_plane_face(ev, &pl)?);
+                    tool_planes.push(pl);
                 }
             }
             _ => {}
@@ -562,6 +593,7 @@ fn split_faces(ev: &mut EvalCtx) -> FResult<()> {
         // Keep only the target body's pieces (drop imprinted tool remnants).
         let names: Vec<Name> = res_solid.faces().iter().map(|f| res.shape.index_of(f, ShapeType::Face).and_then(|i| names.get(i).cloned()).unwrap_or_else(|| Arc::new(TopoName::face(ev.feature, Role::New(0))))).collect();
         let names = dedup_names(ev, names);
+        let res_solid = new_lines_run_up(&body.shape, res_solid, &tool_planes);
         ev.replace_body(bi, res_solid, names);
         changed = true;
     }

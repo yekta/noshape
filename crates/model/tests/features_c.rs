@@ -1501,6 +1501,30 @@ fn move_face_rotate_keeps_the_tilted_faces_edge_directions() {
     }
 }
 
+/// Live c2-genesis-trunk-hanger Split 4: the straight edges a plane splits into faces run toward the + side of their
+/// largest component, whichever way the face looks (its edges along y run +y on faces tilted either way).
+#[test]
+fn split_face_by_a_plane_runs_its_new_edges_up() {
+    let mut s = block();
+    let pl = s.add("cPlane", |p| {
+        p.set("entities", q(Reference::Plane(DatumPlane::Right)));
+        p.set("offset", expr("50 mm"));
+    });
+    let r = s.ok();
+    let faces: Vec<Reference> = [(25.0, 25.0), (25.0, 0.0), (0.0, 12.5), (50.0, 12.5)].iter().map(|&(y, z)| face_at(&r, 0, DVec3::new(mm(50.0), mm(y), mm(z)))).collect();
+    s.add("splitPart", move |p| {
+        p.set("splitType", en("FACE"));
+        p.set("faceTargets", ParamValue::Query(faces));
+        p.set("faceTools", q(Reference::FeaturePlane(pl)));
+    });
+    let r = s.ok();
+    let new: Vec<DVec3> = r.context.bodies[0].shape.edges().iter().filter_map(|e| e.endpoints().ok()).filter(|(a, b)| (a.x - mm(50.0)).abs() < 1e-9 && (b.x - mm(50.0)).abs() < 1e-9).map(|(a, b)| b - a).collect();
+    assert_eq!(new.len(), 4, "a new edge on each split face");
+    for d in new {
+        assert!(d.y > 1e-9 || d.z > 1e-9, "a new edge runs {d:?}");
+    }
+}
+
 #[test]
 fn move_face_rotate_up_to_translate_and_create() {
     // Rotate the top face about its back edge by 10 degrees (tilts down to the front).
