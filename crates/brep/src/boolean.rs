@@ -7195,8 +7195,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     // Where each piece is against the other arguments' solids.
     let mut keep: Vec<Option<bool>> = vec![None; pieces.len()]; // Some(reversed)
     let mut partner: Vec<Option<usize>> = vec![None; pieces.len()];
+    // (Without its apex: each input's apex is its own degenerate edge, so coincident cones would differ by it.)
     let piece_key = |p: &Piece| -> Vec<usize> {
-        let mut k: Vec<usize> = p.loops.iter().flatten().map(|x| x.0).collect();
+        let mut k: Vec<usize> = p.loops.iter().flatten().map(|x| x.0).filter(|&e| !matches!(sedges[e].seg.g, Geo::Apex { .. })).collect();
         k.sort_unstable();
         k
     };
@@ -8027,7 +8028,8 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     }
     // Shells inside out are voids: of the one solid there is (else declined). (One shell alone is a solid; a shell
     // whose volume by its edges' chords is next to nothing beside its box's (a cone's piece bounded by two planes'
-    // edges: the chords span nothing, its sign rounding's) is unclear, but for one whole sphere or torus face, out
+    // edges: the chords span nothing, its sign rounding's) is measured again by its faces' fans from points on them
+    // (a cone's tip cut by its mirror plane, corpus6 620253d9), else unclear; one whole sphere or torus face is out
     // by its own normal (a sphere cut by one inside it, corpus2 6cf25eee).)
     let shells = std::mem::take(&mut out.body.solids);
     let whole = |s: &Solid| match &s.shells[0][..] {
@@ -8038,8 +8040,13 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         },
         _ => None,
     };
+    let mut volumes: Vec<f64> = vec![1.0; shells.len()];
     if shells.len() > 1 {
-        for s in shells.iter().filter(|s| whole(s).is_none()) {
+        for (s, v) in shells.iter().zip(&mut volumes) {
+            if let Some(w) = whole(s) {
+                *v = w;
+                continue;
+            }
             let (mut lo, mut hi) = (DVec3::INFINITY, DVec3::NEG_INFINITY);
             for &f in &s.shells[0] {
                 for u in out.body.faces[f as usize].loops.iter().flatten() {
@@ -8050,13 +8057,20 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 }
             }
             let size = (hi - lo).max(DVec3::splat(tol));
-            if shell_volume(&out.body, &s.shells[0]).abs() <= 1e-6 * size.x * size.y * size.z {
+            let clear = |v: f64| v.abs() > 1e-6 * size.x * size.y * size.z;
+            *v = shell_volume(&out.body, &s.shells[0], false);
+            if !clear(*v) {
+                *v = shell_volume(&out.body, &s.shells[0], true);
+            }
+            if !clear(*v) {
                 return Err(Decline("a shell whose orientation is unclear"));
             }
         }
     }
-    let one = shells.len() == 1;
-    let (solids, voids): (Vec<Solid>, Vec<Solid>) = shells.into_iter().partition(|s| one || whole(s).unwrap_or_else(|| shell_volume(&out.body, &s.shells[0])) > 0.0);
+    let (mut solids, mut voids) = (Vec::new(), Vec::new());
+    for (s, v) in shells.into_iter().zip(volumes) {
+        if v > 0.0 { solids.push(s) } else { voids.push(s) }
+    }
     out.body.solids = solids;
     if !voids.is_empty() {
         let [solid] = &mut out.body.solids[..] else { return Err(Decline("a void in a result of several solids")) };
@@ -8275,12 +8289,14 @@ pub(crate) fn gap(covered: &[(f64, f64)]) -> Option<(f64, f64)> {
 }
 
 /// The signed volume of a closed shell, its arcs as chords: positive for a solid, negative for a void.
-fn shell_volume(b: &Body, faces: &[u32]) -> f64 {
+// Six times a shell's volume: each face as a fan from one of its points (closed over the shell: the chords are
+// shared), or (on_face) from its boundary's mean put on its cylinder, cone or sphere, which spans a curved piece
+// whose chords lie in planes.
+fn shell_volume(b: &Body, faces: &[u32], on_face: bool) -> f64 {
     let mut v = 0.0;
     for &f in faces {
         let face = &b.faces[f as usize];
-        // Each face as a fan from one of its points (closed over the shell: the chords are shared).
-        let mut c: Option<DVec3> = None;
+        let mut polys: Vec<Vec<DVec3>> = Vec::new();
         for l in &face.loops {
             for u in l {
                 let e = b.edges[u.edge as usize];
@@ -8338,12 +8354,28 @@ fn shell_volume(b: &Body, faces: &[u32]) -> f64 {
                 if u.reversed {
                     poly.reverse();
                 }
-                let c = *c.get_or_insert(poly[0]);
-                for w in poly.windows(2) {
-                    v += c.dot(w[0].cross(w[1]));
-                }
+                polys.push(poly);
             }
+        }
+        let Some(first) = polys.first().map(|p| p[0]) else { continue };
+        let n = polys.iter().map(|p| p.len()).sum::<usize>() as f64;
+        let mean = polys.iter().flatten().sum::<DVec3>() / n;
+        let c = if on_face { on_surface(&face.surface, mean).unwrap_or(first) } else { first };
+        for w in polys.iter().flat_map(|p| p.windows(2)) {
+            v += c.dot(w[0].cross(w[1]));
         }
     }
     v
+}
+
+// The point of a cylinder, cone or sphere out from its axis or centre through p (None on the axis or centre).
+fn on_surface(s: &Surface, p: DVec3) -> Option<DVec3> {
+    let (o, a, r) = match *s {
+        Surface::Cylinder { origin, axis, radius, .. } => (origin, axis, radius),
+        Surface::Cone { origin, axis, radius, angle, .. } => (origin, axis, radius + (p - origin).dot(axis) * angle.tan()),
+        Surface::Sphere { origin, radius, .. } => return (p - origin).try_normalize().map(|d| origin + d * radius),
+        _ => return None,
+    };
+    let h = (p - o).dot(a);
+    (p - o - a * h).try_normalize().map(|d| o + a * h + d * r)
 }

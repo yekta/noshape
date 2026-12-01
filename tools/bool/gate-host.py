@@ -48,7 +48,8 @@ SLAB_VERTEX_OFF_PLANE = (
     "lead 12-01: a user doc's Shell slab fuse (two countersunk holes' mirrored half slabs); OCCT's result holds "
     "an INTERNAL vertex in its z=0 plane face at (15, y, 1.0853) mm, 1.085 mm off that plane (invalid "
     "output, no live counterpart): ours 91/201/106, OCCT 91/201/108, faces and edges equal, volume "
-    "10798.734704 mm3 exact; a public stand-in captured in live would replace it"
+    "10798.734704 mm3 exact (3cca316c, its Common with the slabs: 89/199/106 vs 89/199/108, 10773.412446 mm3 "
+    "exact; lead 12-01 21:0x); a public stand-in captured in live would replace it"
 )
 REPLAY_EXCEPTIONS = {
     "58c61d5ddca8047a": "lead 11-25: a pattern's < 16 copies fused at once, apart too: 65 faces where they reach in, the "
@@ -57,6 +58,7 @@ REPLAY_EXCEPTIONS = {
     "d5cd8b8d05820322": SLAB_VERTEX_OFF_PLANE,
     "b0c36850ebb3b255": SLAB_VERTEX_OFF_PLANE,
     "9f2625292f252147": SLAB_VERTEX_OFF_PLANE,
+    "3cca316c2fd10dc9": SLAB_VERTEX_OFF_PLANE,
 }
 # (A case is named by its file: a recorded one by its 16-digit hash, a hand-made one (kall's k25x2) any way.)
 NAME = r"[\w.-]+"

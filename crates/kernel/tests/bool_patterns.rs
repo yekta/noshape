@@ -3952,3 +3952,47 @@ fn cones_apex_to_apex_of_unlike_slopes_meet_at_the_apex_alone_as_occt() {
         assert!((ours.volume().unwrap() - occt.volume().unwrap()).abs() <= 1e-9 * occt.volume().unwrap(), "{op:?} volume");
     }
 }
+
+/// A drill point's cone in two halves (a user doc's Shell slabs, corpus6 620253d9), common with two slabs and with the
+/// whole cone, coincident but for each input's own apex edge; and its tip's halves with a block apart, common with
+/// the cone and a block: the tip is a lump of the halves' faces whose edges lie in two planes (its chords span
+/// nothing). Taken by noshape's Boolean, valid and as OCCT's.
+#[test]
+fn a_cones_halves_common_with_slabs_and_with_the_cone_as_occt() {
+    let _ = k::set_working_scale(1000.0);
+    let o = DVec3::new(0.015, 0.006, 0.003);
+    let (r, h) = (0.0012876, 0.0021428);
+    let half = |x: f64| k::make_cone(&k::Plane::new(o, -DVec3::Z, DVec3::X * x), 0.0, r, h, TAU / 2.0).unwrap();
+    let occt = |op: k::BooleanOp, a: k::Shape, b: k::Shape| {
+        k::set_rust_boolean(Some(false));
+        let r = k::boolean(op, &[a], &[b], &k::BooleanOptions::default()).expect("the inputs").shape;
+        k::set_rust_boolean(None);
+        r
+    };
+    let halves = occt(k::BooleanOp::Fuse, half(1.0), half(-1.0));
+    let cone = k::make_cone(&k::Plane::new(o, -DVec3::Z, DVec3::X), 0.0, r, h, TAU).unwrap();
+    let mid = k::make_box_corners(DVec3::new(0.01, 0.001, 0.0025), DVec3::new(0.02, 0.011, 0.0035)).unwrap();
+    let low = k::make_box_corners(DVec3::new(0.01, 0.001, 0.001), DVec3::new(0.02, 0.011, 0.0015)).unwrap();
+    let slabs = occt(k::BooleanOp::Fuse, mid, low);
+    // (The tip 0.5 mm long, its halves and a block apart, common with the cone and a block over the tool's.)
+    let tip = |x: f64| k::make_cone(&k::Plane::new(o, -DVec3::Z, DVec3::X * x), 0.0, r * 0.0005 / h, 0.0005, TAU / 2.0).unwrap();
+    let block = |x: f64| k::make_box_corners(DVec3::new(x, 0.0, 0.0), DVec3::new(x + 0.005, 0.002, 0.001)).unwrap();
+    let tips = occt(k::BooleanOp::Fuse, occt(k::BooleanOp::Fuse, tip(1.0), tip(-1.0)), block(0.0));
+    let cone_block = occt(k::BooleanOp::Fuse, cone.clone(), block(0.002));
+    for (object, tool, name) in [(slabs, &halves, "slabs"), (cone, &halves, "cone"), (cone_block.clone(), &tips, "tips"), (tips.clone(), &cone_block, "tips swapped")] {
+        let run = |rust: bool| {
+            k::set_rust_boolean(Some(rust));
+            let r = k::boolean(k::BooleanOp::Common, std::slice::from_ref(&object), std::slice::from_ref(tool), &k::BooleanOptions::default()).expect("the Boolean");
+            let path = k::last_boolean_path();
+            k::set_rust_boolean(None);
+            (r.shape, path)
+        };
+        let ((ours, path), (occt, _)) = (run(true), run(false));
+        assert_eq!(path, "rust", "{name}: {}", k::last_rust_decline());
+        assert!(ours.is_valid() && occt.is_valid(), "{name} valid");
+        for kind in [k::ShapeType::Solid, k::ShapeType::Face, k::ShapeType::Edge, k::ShapeType::Vertex] {
+            assert_eq!(ours.count(kind), occt.count(kind), "{name} {kind:?}");
+        }
+        assert!((ours.volume().unwrap() - occt.volume().unwrap()).abs() <= 1e-9 * occt.volume().unwrap(), "{name} volume");
+    }
+}
