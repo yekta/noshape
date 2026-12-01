@@ -493,6 +493,16 @@ Measure, Interference, Replicate's placement, Group (both parts move by the same
   merge can differ between builds and OSes. Fix at the cause: pick the turn by a rule independent of a near-pi angle's
   sign (normalise to [0, 2pi) with a tolerance band, fixed tie-break). Workaround until then: Shell's by_slabs merges
   copies first (39dbedd2); remove it once the patch holds the gate. Tell the lead the day it lands (OCCT rebuilds).
+- [ ] P3 **BOOL-COAXIAL-HOLE-CUT (bool, parked by the lead 12-01)**: a cut by an r1.6 mm cylinder in an r1.6 mm hole,
+  the axes 0.02 rad apart and crossing exactly in the part's end-face plane (asm-isaac-ball's a04711 Extrude 4, recorded
+  case 11c64c77735c621c). The sections are two planar ellipses; along the rim the tool is 0-0.32 um off the hole
+  (band 0.2 um), so the rim lies on the tool over part of its length only. Our Boolean then declines (the tool face
+  gets 2 pieces, the rim arcs used once: "a non-manifold result"), and OCCT leaves a 35 um vertex. Through Extrude 5's
+  face extrude and later fuses that becomes 2-5 um edges, and Extrude 26 loses live's 7-21 um wedge (Extrude 27: 4
+  faces fewer than live; one mate of 129 in asm-isaac-ball). Needed: the rim as in-face edge pieces where it lies on the
+  tool, plus the tool's crescent sections with the end face beyond them. A section-end fix for the same case (the
+  sprockets corner snap pulling an end 1.1 um onto a vertex where the other face's end is 0.8 mm away) is kept in
+  /root/bool-scratch/tanv-fixA-B-boolean.rs, unlanded, with no small reproducer.
 
 ## qa 11-25 12:4x: hobbyist phone stand (lead 11-25) vs live's reference (live/qa/hobbyist-1125/index.md "Phone stand"), ops rebuild qa-scratch/tmp/stand/t4.py on green 2a0eef330
 
