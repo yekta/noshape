@@ -32,8 +32,9 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   compat/accepted.txt again (bak .bak-1201), so the alert tracks it until core's fix lands (ticket doc: doesn't hold the cut).
   RESCORED 07:41 (qa-fix957 DONE, log tmp/fix957.log): core's fix landed as fbcf559f94 but does NOT change this doc: release CLI
   at fbcf559f vs 0.4.78: Mirror 2 still Error non-manifold, 1 part (12/34/22, 65613.29 mm3; live: INFO no-change, 2 parts);
-  Chamfer 3 still Error. Core told 07:4x (likely not the line-only touch its test covers); rows stay out of accepted.txt.
-  Rerun after core's next fix: systemctl reset-failed qa-fix957 + systemd-run bin/fix957.sh "<core's subject prefix>".
+  Chamfer 3 still Error. Core 08:0x: correct as is: Mirror 2 merges over area (Part 1 has two bottom faces at z 0) and
+  pinches along the y 20, z 0 edge, so non-manifold is right, Chamfer 3 / Fillet 2 follow; fbcf559f covers line-only touches.
+  No core change; crash957 dropped from the fix957 expectation. Lead asked whether to re-add the 3 rows to accepted.txt (.bak-1201).
   Compat baseline is v0.4.78 since 19:35 (qa-relbase done: release CLI SHA256 ok -> vibex8 ~/qa-rel/0.4.78; qa-compat-loop runs
   compat-loop3.sh 0.4.78, out compat/loop3-0478.out; cut-check reads 0.4.78 from it; last-checked e6ace2bc).
 - HAND DRILL NEXT (lead 23:4x): ARMED 23:57 as qa-drill9b (bin/drill9b.sh, log tmp/drill9b.log, ends DRILL9B-DONE): waits for
