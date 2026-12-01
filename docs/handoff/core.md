@@ -1,59 +1,45 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 14:11 UTC). LEAD ORDER: (1) land core-sw2 (A/B to vibex8 if vibex9's slot queue >= 2) -> (2) Transform by
- MCs (102) -> (3) Extend up to body (31) -> (4) Sweep 2 and Fill 1 -> (5) trunk-hanger with live's answers.
- LANDED 13:48: core-pmr (c466d3de27 Sketch 7), core-ch1c (e5edd79cc4 Chamfer 1), core-mir (ad6c3ba7ec Mirror), core-etl
-   (7eb92c9b64 External thread): rm those 4 worktrees + their rb targets.
- QUEUED (vibe2 queue slow; rm each worktree once on main): core-fov 8d90833b, core-dfc 93645e08, core-rf56 903a565b,
-   core-sso 23ac9d9c, core-fsdup cea733f9, core-ocf d3d78dc7 (re-queued 13:1x, features_c conflict resolved, both tests
-   kept). When fsdup is on main: tell qa (vibex9 suite -8 features / 5 custom on dogbone) + lead. When fov on main: tell
-   qa crash957 = live (1 part 173443.2105). Then rm core-fdab, core-rsab, vibex8 ~/tmp/core/fdab, vibex9 ~/tmp/core/rsab.
- 4dba2403 (old periodic loft, core-sfa-land) FAILED 00:02 on a handoff conflict and was never re-queued: DROPPED, replaced
-   by core-sw2 (a). Its stack (00f6092898 Loft 3/4, 225f729780 trunk Loft 1) cherry-picked onto core-sw2 = branch
-   core-olf2 (worktree core-olf2). Then rm core-olf, core-sfa, core-sfa-land, core-thd (+ vibex8 ~/tmp/core/thd).
- CORE-SW2 = 4 commits on 057176ade8 (cd9c4a5d75 loft periodic, c1a24fb6ed Transform MCs translator, 2bb2b57793 Extend
-   up to body + curved inward trim, 16a5cd494d Split face trimmed to the face); clippy clean. First A/B (13:3x) caught
-   c2-hunting-knife 51 -> 19 and c2-rings-loft 32 -> 8 (Chamfer: blend_section's closed lofts took the new periodic
-   rebuild). FIX squashed into (a): LoftOptions::periodic (conditions[11], LoftEnds.periodic), set only by the Loft
-   feature's makePeriodic. Re-test docs 14:0x: hunting-knife 51/52, rings-loft 32/32 (= baseline), loft-periodic 10/14.
-   Full run still going in unit core-lperab4 (vibex9, log core-scratch/lperab4.log, full run -> ~/tmp/core/lper/
-   mC.txt). Compare: core-scratch/bin/mcmp.py core-scratch/ab/mA.txt mC.txt (mA = all-off baseline; old B = ab/mB.txt).
-   If only UPs: land.sh in core-sw2 (rm .ab.sh first).
- CORE-OLF2 (vibex8 unit core-olf2ab, log core-scratch/olf2ab.log, ~/tmp/core/olf2/m.txt vs ab/mB.txt) is on the OLD sw2:
-   after sw2 lands, rebase olf2 onto it (git rebase --onto <new sw2 head> c8ddfeec06) and land.
- CORE-FP1 = sw2(fixed) + olf2's 2 commits + Fill 1 (ffa26df596): two-sketch Projected curve keeps a pcurve on the arc's
-   extrusion cylinder (kernel edge_on_face, build.cpp) so Fill's make_face_from_wire(w,false) finds it; T1 features_b::
-   a_fill_of_a_two_sketch_curve_is_the_cylinder_it_lies_on. UNCOMMITTED TMPPROBE in solid_a.rs sweep closure
-   (NOSHAPE_PROBE_SW, Sweep 2 caps): REMOVE before land. Unit core-fp1ab (vibex9, log core-scratch/fp1ab.log, m.txt).
- SWEEP 2 (c2-surfaces-lofts-projected #18, 27 blocked): extendToFullPath true, trimEnds true. Diffs: end edges B-spline
-   (live CIRCLE), vol 995.0794 vs 994.9912; centroid equal to 1.4 um, so the tube is in place, the swept surface or caps
-   differ (pipe tol already size*1e-6). Probe in fp1 prints our cap planes; live start cap normal (-0.0039,-0.99999,
-   0.00016) at y -31.92 (profile plane y -31.7), end cap normal (-0.899,0.435,0.045).
- LIVE ANSWERS 12-01 (live/core/<name>/index.md; copy core-scratch/live-answers.md):
-   split-face-surface-normals-1201: surface normal = outward normal on all 4 faces; only plane x differs, (0,1,0) on +x
-   faces, (0,-1,0) on -x (ancestors in table.md). trunk-fill2-loft4-surfaces-1201: Loft 4 = 2 B-spline faces (u3/v1,
-   36 cp) + 1 plane, a SHEET of 8 faces; Fill 2 = 1 planar face 2115.24024 mm2 closing it into a SOLID of 10 faces,
-   8400.4604 mm3. bsurf-g1-second-derivative-1201: (a) 3061.36118 mm2; (b)-(e) with my curves ERROR
-   BSURF_INCONSISTENT_CONDITIONS_ERROR (V0/V1 leave U0 49.4/17.4 deg above the top face); arcs leaving U0 level
-   (case-t*.json): Default 3089.62366, Tangent 3106.34257, Tangent x2 3182.31871 (3x3, 6x7 cp), Curvature WARNING
-   BSURF_INCONSISTENT_BOUNDARY_CURVATURE 3112.59969 (5x5), Tangent + V0 Normal to profile ERROR; each with surface
-   definition, 5x5 grid, edges.
- TRUNK-HANGER #51 Move face 4 (ROTATE 40 deg about edge x -22.04 y 13.75..18.75 z 24.58): live's axis runs +y, ours -y
-   on the -x faces. The edge comes from Split 4 (face split by a mate-connector plane z 24.58). Live
-   (live/core/split-face-edge-sense-1201): all 5 y edges +y on both sides; RFCB on tool y 8.75 runs n_face x n_tool.
-   Fits: largest component positive, or n_surface x n_tool with the -x faces' surfaces reversed. Ours: split.rs
-   split_faces (section + imprint_kept). Probe: vibex9 ~/tmp/core/th (save/ 600, cli), ~/agents/core-keep/lib pc.py.
- BSURF (P2; live bsurf-held-bottom-1129 answered 11:03): live's Boundary surface is EXACTLY a quintic Hermite Coons
-   patch with positions, first AND second cross derivatives per side (core-scratch/bs/blendfit.py rebuilds live's Bottom
-   patch from its own side data to 0.0000 mm; cubic 1.49 mm off, quintic without 2nd derivatives 1.81 mm). First
-   derivatives: plain Coons put in the support's tangent plane on all 4 sides (live_cross.py bottom-wrapped.json).
-   Ours sets 2nd derivatives to 0 = the gap (Bottom 2006-2020 vs live 2013.614). 2nd-derivative rule (second*.py,
-   sens.py): curvature sides ~ a cubic Hermite Coons' (normal part from the support's curvature); Tangent /
-   Normal-to-profile sides UNKNOWN (each moves the area ~4-5 mm2). Asked live 11:07 (REQUESTS
-   bsurf-g1-second-derivative-1201, a planar case). WIP kernel diff core-scratch/bs/bsurf-wip2.diff (env switches REMOVE).
- PARKED: Edit curve Elevate + Approximate 39 vs live 37 control points; HALTER #29 (TICKETS IMPELLER-HALTER-F29-MITRE,
-   core-f3m keeps TMPDBG code, vibex9 ~/tmp/core/hl); manualblend Sweep 2 (TICKETS MANUALBLEND-SWEEP1-FIT).
- CLEANUPS: core-nm2 + vibex8 ~/tmp/core/nm2 once bool has e8c9da7289; core-de49 (probe); core-bs1 TMPPROBE + worktree;
-   vibex9 ~/tmp/core/{mb,imp4,f3}, full-imerge.*, full-isqc.*; vibex9 ~/agents/core-b33.
+TOP (12-01 16:30 UTC). LEAD ORDER: P0 crash957 first (done, queued), then (1) land core-fp1 once its DOWN is fixed,
+ (2) trunk-hanger onward, (3) Sweep 1 (live answered), (4) surf-workshop-loft "Loft - With single line".
+ P0 CRASH957 (qa 15:52: 33 s vs 1.0 s on 0.4.78): all in Shell 2 (20 mm on the 0.5 mm walls Shell 1 now makes once
+   Fillet 1 fails "Overlapping fillets." as live). One of 85 slabs inside out (-254 mm3), OCCT's fuse 30 s to fail. FIX
+   a39ba07c4e shell.cpp by_slabs: an inside-out slab (rough_volume_of < -1e-3 |t^3|, >1 tool) fails at once. Checks:
+   replay of the dump (vibex9 ~/tmp/core/c957/shell-1, crash_inputs::replay_one) 30.6 s -> 0.81 s same error; kernel
+   `shell` 48/48; model `shell` 6/6; 9 parity docs with Shells = main (bottle-split, lora-ribs, opt-shell-outward,
+   parting-line, rings-loft, cf-part-draft, cf-snap-hook, exercise-jan all to the end, impeller 29); GCC 13 OK. QUEUED
+   c68936c5 16:28 (worktree core-ncr, 2 commits, with 582b404ac4 below). NO T1 yet for the shell fix (doc is private):
+   write a synthetic one (thin-walled part, thick shell) next. When on main: tell qa to rerun crash957 (Shell 2 fails
+   fast; final part 12100.56 = ours with Shell 1 shelling, no live capture past Mirror 2). Then rm core-ncr + vibex9
+   ~/agents/core-ncr, ~/tmp/core/{ncr,c957}, vibex8 ~/tmp/core/c957.
+ 582b404ac4 (in c68936c5): parity upgrade() gives a fillet saved before nonCircularRadius its `radius` for conic
+   (trunk-hanger's 7 conic fillets, the only doc; "3.7" = 3.5 mm, was the 5 mm default). Unit test parity::tests::
+   an_older_fillets_conic_radius_is_its_radius. Trunk-hanger past #62 unverified (needs fp1's lofts too).
+ CORE-FP1 (worktree core-fp1, NOT landed): sw2 x4 + olf2 x2 + ffa26df596 Fill 1 + b85669caeb circle sweep ends +
+   5bb60181f5 Sweep 2 allowance + 6255d4d8d7 Loft 4 chain pairing (features.cpp chain_rulings) + f6a8987808 Fill 2
+   allowance (lead-approved). GCC 13 OK. Full A/B (mD vs ab/mB_fp1): UP trunk-hanger 57->61 (62 with Fill 2 allowance),
+   lofts-projected 18->20; DOWN c2-impeller-loft 29->27: Fillet 3 34/94/61 vs live 34/95/62. Cause: chain_rulings
+   rebuilds 4 faces of "Loft Gehause" (#10, still matches) and Fillet 3 then differs. FIX before land: find what in
+   impeller's loft differs from Loft 4's case (live's pairing may hold there too and Fillet 3 is then a fillet issue).
+   UNCOMMITTED TMPPROBE fprintf in features.cpp chain_rulings ("TMPPROBE chain_rulings face done"): REMOVE. Untracked
+   .ab*.sh .l4.sh .t1.sh .t2.sh .th.sh .fp.sh .imp.sh .g13.sh: rm before land. sw2 239aaf1d still NOT on main at 16:28
+   (queue/core-sw2-239aaf1d): land fp1 after it (rebase), then rm core-olf2, core-sw2 + rb targets.
+ TRUNK-HANGER (with fp1): 62/73, next #62 "3.7" CONIC fillet = the nonCircularRadius fix above.
+ SWEEP 1 (lofts-projected #20): live/core/sweep1-volume-1201: evVolume 1097.063340 (MEDIUM 1097.06404), area
+   1053.710921 (side 1020.472771, caps 16.619075 each); tessellated 1096.585/.778/.935 (extrapolation weak). Live's
+   START CAP is NOT on y=-31.7: normal (0.02655,-0.99926,0.02789), centroid (15.3815,-33.3237,-53.4616); end cap normal
+   (0.85742,0.46635,0.21758) centroid (17.0600,38.0348,-53.0144). Side JjK rational 3x3, u periodic, 7x20 poles
+   (JjK-surface.json). Ours = exact RMF from the plane, 1097.05503: next compare our cap planes with live's.
+ QUEUED/LANDED: fov c1fee9fd53, dfc 5f2bc39adc, rf56 8d3381f523 on main (worktrees + fdab removed; qa told crash957).
+   NOT on main at 16:28: fsdup cea733f9, sso 23ac9d9c, ocf d3d78dc7 (no --status polling; ask lead if they failed).
+   When fsdup on main: tell qa (vibex9 suite -8 features / 5 custom on dogbone) + lead. rm core-rsab + vibex9
+   ~/agents/core-rsab once sso is on main.
+ STALE WORKTREES (dirty: check before rm): core-b33, core-de49, core-ext, core-f3m (TMPDBG), core-fpb, core-g2mac2,
+   core-nm2, core-oc, core-rf, core-tw, core-vlv. vibex9 ~/agents: core-f3m, core-fsdup, core-keep, core-ocf, core-sso,
+   core-sw2, core-rsab, core-fp1, core-ncr (over 3: trim after lands).
+ BSURF (P2): live's Boundary surface = quintic Hermite Coons with 2nd cross derivatives (core-scratch/bs/*.py; WIP
+   core-scratch/bs/bsurf-wip2.diff). Live bsurf-g1-second-derivative-1201 answered (cases in live/core/...).
+ PARKED: Edit curve Elevate+Approximate 39 vs 37 cp; HALTER #29 (TICKETS IMPELLER-HALTER-F29-MITRE); manualblend Sweep
+   2 (MANUALBLEND-SWEEP1-FIT); transform #104 (Loft thin midplane); extend #33 (Replace face offset opposite ERROR).
  HANDOFF RULE (lead 12-01): handoffs land alone, docs-only, from worktree core-ho, never in a code stack.
 Updated 11-29 12:4x UTC. HOST (lead 11-29 10:1x): core builds + parity on vibex9 (NOSHAPE_RB_HOST=vibex9 until rb-hosts lands; vibex7 = watcher). Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here). Land NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh
