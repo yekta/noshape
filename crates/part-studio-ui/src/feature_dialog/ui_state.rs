@@ -368,6 +368,13 @@ impl FeatureDialog {
                 _ => {}
             }
         }
+        // Live's recorder keeps an "other" row's first 80 characters (uip state.js; cs62-bent's four Vertices).
+        for f in fields.iter_mut().filter(|f| f["kind"] == "other") {
+            if let Some(cut) = f["text"].as_str().and_then(|t| t.char_indices().nth(80)).map(|(i, _)| i) {
+                let text = f["text"].as_str().unwrap_or_default()[..cut].to_string();
+                f["text"] = json!(text);
+            }
+        }
         // Errors show as the red title (its tooltip says why); the dialog has no message text of its own.
         let red = self.title_red();
         let kind = if self.feature.type_id == "sketch" { "sketch" } else { "feature" };
