@@ -69,8 +69,10 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units qa-fix957 qa-drill9b
   qa-abe8c9 qa-relbase479 qa-filmtrack. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 ARMED 16:4x as qa-dep5060 (bin/uipdep5060.sh, display 524, suites/uipdep5060-1201, UIPDEP5060-DONE); 61-64 queued
-  (live 17fe06ef), 65 (tg65-*) after: arm a dep6165 the same way once on main. BACKLOG: 17 dep reruns (dep19..dep4549) wait one at a
-  time on uip.lock behind qa-suites on vibex9's qa slot; lead asked 16:4x (pause qa-suites or drop old reruns).
+  (live 17fe06ef), 65 (tg65-*) after: arm a dep6165 the same way once on main. RULE (lead 17:0x): one rerun per new batch group, newest first;
+  old reruns dep19..dep44 DROPPED (units stopped 17:0x; their takes run in the next full ui-parity suite). Depth reruns go ahead of
+  qa-suites: bin/qa-suites-loop2.sh waits while an active qa-dep<N> has its green and no -DONE; qa-suites-swap (bin/suites-swap.sh,
+  tmp/suites-swap.log) moves qa-suites onto it when the running iteration ends (never mid-run). Kept: qa-dep4549, qa-dep5060.
 - DEPTH 45-49 (live, on main e69ea20a 12-01): ARMED qa-dep4549 (bin/uipdep4549.sh, display 523, suites/uipdep4549-1201, UIPDEP4549-DONE):
   app45 cfg45 exp45 var45 vs45 cfg46 der46 tab46 ver46 cp47 fl47 pl47 de49 (50 takes; 48 = der46 retaken, 47 also retook app44 and
   imp44-step: compare those in dep44). Batches 50 (3D curves) and 51 (fillet variants) are entering the land queue: arm when on main.
