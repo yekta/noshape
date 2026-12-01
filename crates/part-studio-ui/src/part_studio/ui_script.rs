@@ -688,8 +688,20 @@ impl PartStudioView {
         // A used curve or point is Projected in live's model, and so is each model vertex a used curve ends on (maker-*:
         // a face's outline of 8 curves, 16 PROJECTED and 8 COINCIDENT; sketch-used-*: 6 used points and a circle, 7):
         // each used end, less the ones COINCIDENT with another on the same vertex (used22-use-twice, -use-face-side).
+        // A curved face's outline seen from the sketch is SILHOUETTED, its ends no points of their own (live
+        // text23-pin-use-face s10: a pin's side, two lines, two SILHOUETTED).
+        let curved_face = |id: noshape_sketch::EntityId| match data.external_refs.get(&id.0) {
+            Some(Reference::Face(n)) => self.context.as_deref().is_some_and(|c| {
+                c.bodies.iter().any(|b| b.find_faces(n).first().and_then(|&fi| b.shape.sub_shape(noshape_kernel::ShapeType::Face, fi).ok()).is_some_and(|f| !f.is_planar()))
+            }),
+            _ => false,
+        };
         let mut used_ends = Vec::new();
         for e in sk.entities().filter(|e| e.external && !e.reference_only && e.handle_of.is_none() && !(e.kind() == EntityKind::Point && owned.contains(&e.id)) && !text_box.contains(&e.id)) {
+            if curved_face(e.id) {
+                constraints.push("SILHOUETTED".into());
+                continue;
+            }
             constraints.push("PROJECTED".into());
             if let Some((a, b)) = e.endpoints().filter(|(a, b)| a != b) {
                 used_ends.extend([a, b]);
