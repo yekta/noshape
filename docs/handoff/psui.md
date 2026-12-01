@@ -76,33 +76,44 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 03:30, start here)
-- QUEUED 21eb952a (03:2x, 6 commits: the 93b9cad6 stack + "export dialog as live batch 44": Use latest version
-  shows/keeps the latest, per-format remembered seeds, CustomResolution serde(default), .stl tab kind). Handoffs
-  land ALONE from worktree noshape-wt/psui-handoff (`git checkout -B agent/psui-handoff origin/main`, edit, land.sh).
-- UNCOMMITTED in worktree psui (land after r53 + M54):
-  * Explode rail: live's centres (x 1904) BOM 428, Config 461, Explode 494, Named 527, Variables 577 = a 17 px gap
-    above Variable table; ours had an even 33 pitch (436..568). Variable table button gets mt 16 (assembly_view.rs).
-  * in_context.rs: the banner's ✕ marked button:Exit context (live asm43-incontext-update s34 clicks (1308,91), the
-    grey banner's ✕; ours had it unmarked).
-  * Relation ✓ on once the dialog changed incl. a first mate picked (RelationSession::changed; live: every Gear/Rack
-    take with 1 mate has ✓ enabled, title red; asm43-gear-ratio1 s42). Test
-    a_gear_relations_ok_is_on_with_its_first_mate. The ✓ click still only commits a complete relation.
-  * exp44-stl-individual-yup seed: "Apply export rules to contents": false (live's account; all live takes show off).
-- RUNNING: r53 (resp/r53.sh, log resp/r53.log, remote ~/tmp/psui/r53a + r53b on vibex9): a = rail probe, explode-
-  step/-edit, incontext-update, individual-yup, BOM / named positions / config takes; b = r51b's 59 empty-click
-  regression takes. M54 (Mac): assembly-ui relation tests + part-studio-ui check.
-- r52 DONE 03:2x (8/15): exp44 3mf-tab-medium, parasolid-33, step-part-latest, stl-store-tab, export-format-step,
-  step-version-ap214, parasolid-options, rhino-version-7 MATCH. Live-side: exp44-stl-custom-typed s13 (live's click
-  on Chordal tolerance focuses Angular deviation "2.5" and the chordal reads 0.01: a recorder artefact).
-  asm43-sub-move s14 (Undo after Move to new subassembly): skasm's (lead), the take stays as live.
-- After r53: delete the probes by exact name: tests/ui-parity/zz-rail-probe{,2,3}.json, zz-ctx-probe.json and the
-  same four under tests/ui-parity/live/ (untracked, never commit).
-- Rerun app44 + imp44-step once live's bb0b6709e4 is on main (retaken with states per step).
-- OPEN: revolute drags (asm26-hinge-drag-*, asm40-revolute-drag-then-limits, pin-revolute-drag): live turns far less
-  than ours; fits in /root/psui-scratch/rev/*.py; waiting on REQUESTS psui 11-30 20:08 hinge-drag-anchor-1130. Also
-  asm41-ball s9, asm41-planar s29, asm41-over-two-fastened s25, small-drag tilts.
-- After compaction: read logs with grep/sed (<=60 lines), never whole replay JSON.
+## NEXT (12-01 06:11, start here)
+- QUEUED aef8e573 (06:0x, 3 commits): export dialog batch 44 (38d1bda8), rail 17 px gap + Exit context mark + relation ✓
+  on with 1 mate + exp44 yup seed (853ad096), dock_w = right_panel_w()+6 (7303545c: live 955 px graphics with Exploded
+  views; not yet replayed). 21eb952a stack landed as 7cebbad2.
+- UNCOMMITTED in worktree psui (Mac m56 = part-studio-ui --lib RUNNING, log resp/m56.log, M56-DONE; it predates the
+  appearance + assembly edits: run assembly-ui --lib + part-studio-ui check after):
+  * mod.rs ERROR_BUBBLES: 3 feature errors also bubble while the dialog is open (No intersections found…, …do not
+    have isoclines…, Depth, tapped depth… inconsistent) (core rp cv50-intersection-miss s10, isocline-angle-0-90 s15).
+  * behaviors.rs: a WIRE_BODY field picks edges and part_for_field takes WIRE_BODY (Trim curve's Curves to adjust:
+    composite curve click = "Curve 1", cv50-trim-curve-* s17).
+  * ui_script.rs: FeaturePlane / ConstructionPlane selection item = FACE, owner null (de49-replaceface s34, import24
+    split/replace; default planes stay PLANE).
+  * appearance.rs: tess select marked dropdown:Tessellation quality (app44-appearance s17).
+  * assembly_ui_state.rs: a relation dialog's picked mates are selection items FEATURE owner mate (gear-ratio1 s42;
+    live 206/206 relation states count = picked mates).
+  * seeds: de49-offset-thicken offsetSurface offset "2 mm"; import24-step/stl-offset-surface "4 mm" (account memory:
+    5 mm 11-06/11-12, 4 mm 11-29, 2 mm 12-01).
+- RUNNING r55 (vibex9, resp/r55.sh, log resp/r55.log, remote ~/tmp/psui/r55a, R55-DONE): app44, asm42 gear/rack/screw
+  (regression), asm43-explode-step/-edit (dock_w), gear-ratio1, de49-offset/replaceface, import24 offset/split/replace,
+  mistake-hole-tapped, plane-new-edit-reedit. Then commit ("psui: replays as live batches 49/50: …") + land.sh.
+- After batch 50 (82d22d2875) is on main: seed cv50-bridging-spline-to-corner remembered bridgingCurve
+  editControlPoints true (account memory; 11-14 bridging takes seed it), replay cv50-* (core's run: vibex9
+  ~/tmp/core/rp; copies in /root/psui-scratch/b4950). core's other cv50 diffs (edit-curve s22, isoparametric /
+  offset-curve Curves counts) are geometry. de49-moveface-rotate s42 toast = live's slow import (s7→s8 160 s): live-side.
+- r53/r54 DONE: imp44-step match; A/B of live's fixed empty click: all 7 pairs equal (no regression); zz-ab-* and
+  zz-*-probe files deleted. Remaining r53b diffs not after an empty click (sc17-insert-default-place-ok s6,
+  sk37-linear-pattern-rect-then-dim s27, sketch-linear-pattern-typed-count s8, sketch-used-click-then-empty s40)
+  and sk38-* (skasm's).
+- exp44-stl-custom-typed retake (12dfddedd0) when on main: rerun; nested STL "Y up" vs our one shared y_up flag.
+- OPEN asm (live data needed): REQUESTS psui 12-01 05:58 side-face-connector-x-1201 (asm41-over-two-fastened s25:
+  normals + origin agree, twist differs; our planar-face X = world x projected, +y for ±x normals; live implies +z
+  for Part 2's +x face if the front face's X is +x). Revolute drags: hinge-drag-anchor-1130 still open.
+  asm41-planar s29: live pressed page (815,41) = toolbar row (dragPx are page coords: canvas offset (246,76)),
+  nothing moved in either; ours errors "outside the graphics area" (states match). Real diff s37 + asm41-parallel
+  s24 + asm42-linear-pattern-drag s29: small drags turn our part ~4 deg, live only translates (solver.rs
+  solve_dragged_only: free rotation joins the drag's least-squares). asm41-ball s9 open. Batch 40: slider limits
+  fixed (871e9a94).
+- After compaction: read logs/code with sed ranges <=60 lines, never whole replay JSON.
 
 ## STATE 11-30 16:49 (older)
 - CELL 6 committed and queued after 90807546 (hover under a reopened Extrude's preview as live: end cap lights only the
