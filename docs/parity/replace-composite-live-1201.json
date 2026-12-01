@@ -1,0 +1,1167 @@
+{
+ "source": "live batch 56 (lead 12-01: Replace face and Composite part)",
+ "start": "rf takes: surfaces (tests/ui-parity/starts.json): Surface 1 at z 10 (x, y -20..20), Surface 2 at y 0 (x -60..60, z 0..20), Part 1 a box x 30..50, y -10..10, z 0..5; cp takes: overlap: Part 1 40 x 30 x 10 mm, Part 2 20 x 10 x 15 at x 30..50, y 10..20",
+ "note": "areas (mm²), volumes (mm³), faces, edges from FS reads (bodies with a name; a Closed composite's parts read with an empty name); feature status from /features; dialogError lists the fields live drew red (an empty list: only the title)",
+ "takes": {
+  "rc56-rf-front-s2": {
+   "about": "Replace face: the box's front face (y -10); click Faces to replace with; Surface 2 (y 0), ✓: the box; re-edit Offset distance 1 mm, ✓; re-edit the flip icon, ✓. Live: Replace face shows Faces to replace, Faces to replace with, Flip alignment, Offset distance (0 mm) and the flip icon; picking Surface 2 ticks Flip alignment by itself; the box's front face (y -10) onto Surface 2 (y 0), ✓: Part 1 2000 -> 1000 mm³; Offset distance 1 mm: 900 mm³; the flip icon: 1100 mm³.",
+   "remembered": {
+    "replaceFace": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 1000
+      }
+     ],
+     "featureRows": [
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": true,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 900
+      }
+     ],
+     "featureRows": [
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": true,
+       "offset": "1 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 36,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 1100
+      }
+     ],
+     "featureRows": [
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": true,
+       "offset": "1 mm",
+       "oppositeDirection": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-rf-top-s1": {
+   "about": "Replace face: the box's top face (z 5) with Surface 1 (the plane z 10, beside the box), ✓: the box. Live: the box's top face (z 5) onto Surface 1 (z 10, beside the box): Flip alignment ticked by itself, ✓: Part 1 4000 mm³.",
+   "remembered": {
+    "replaceFace": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000
+      }
+     ],
+     "featureRows": [
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": true,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-rf-flip-alignment": {
+   "about": "Replace face: the box's front face with Surface 2 (picking Surface 2 ticks Flip alignment by itself), Flip alignment clicked off, ✓ (the state); re-edit Flip alignment clicked on again, ✓. Live: picking Surface 2 ticks Flip alignment; clicked off, the title turns red; ✓: Replace face 1 ERROR, Part 1 stays 2000 mm³; re-edit Flip alignment on again: OK, 1000 mm³.",
+   "remembered": {
+    "replaceFace": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Replace face 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "ERROR"
+      }
+     }
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 1000
+      }
+     ],
+     "featureRows": [
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": true,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-rf-no-with-field": {
+   "about": "Replace face: the box's front face, then Surface 2 without clicking Faces to replace with (both go in Faces to replace), ✓ (the state). Live: without a click on Faces to replace with, Surface 2's click goes into Faces to replace too (two items), Flip alignment stays off, the title red; ✓: Replace face 1 ERROR, Part 1 2000 mm³.",
+   "remembered": {
+    "replaceFace": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Replace face 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#2",
+       "templateFace": "#0",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-rf-offset-past": {
+   "about": "Replace face: the box's front face with Surface 2, Offset distance 12 mm (past the back face at y 10), ✓ (the state); re-edit the flip icon, ✓. Live: Offset distance 12 mm (past the back face): ✓: Replace face 1 ERROR, Part 1 2000 mm³; re-edit the flip icon: OK, 2200 mm³.",
+   "remembered": {
+    "replaceFace": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Replace face 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": true,
+       "offset": "12 mm",
+       "oppositeDirection": false,
+       "status": "ERROR"
+      }
+     }
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2200
+      }
+     ],
+     "featureRows": [
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": true,
+       "offset": "12 mm",
+       "oppositeDirection": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-rf-two-faces": {
+   "about": "Replace face: the box's front face (y -10) and the right face (x 50) with Surface 2, ✓ (the state). Live: the front and right faces both in Faces to replace with Surface 2: the title red; ✓: Replace face 1 ERROR, Part 1 2000 mm³.",
+   "remembered": {
+    "replaceFace": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000
+      }
+     ],
+     "featureRows": [
+      [
+       "Replace face 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#2",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": true,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "ERROR"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-cp-open": {
+   "about": "Composite part: Part 1's and Part 2's top faces, ✓: the parts list; re-edit Closed on, ✓; click Part 1's top face (what is selected). Live: Composite part shows Entities and Closed; the two top faces put Part 1 and Part 2 in Entities; ✓: the parts list reads Part 1, Part 2, Composite parts (1), volumes unchanged (12000, 3000 mm³); re-edit Closed on, ✓: the parts list shows only Composite parts (1) and the parts lose their names in FS; a click on Part 1's top face selects that face.",
+   "remembered": {
+    "compositePart": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-cp-open-select": {
+   "about": "Composite part of Part 1 and Part 2 (open), ✓; click Part 1's top face, Escape; click Composite part 1 in the parts list. Live: with the open composite, a click on Part 1's top face selects the face; Escape, then a click on Composite part 1 in the parts list adds the composite (a feature-kind selection).",
+   "remembered": {
+    "compositePart": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-cp-one-part": {
+   "about": "Composite part: Part 1 only, ✓ (the state); re-edit: Part 2 added, ✓. Live: Part 1 alone is accepted: ✓: OK, Composite parts (1) listed; re-edit, Part 2 added, ✓: OK.",
+   "remembered": {
+    "compositePart": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#1",
+       "closed": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-cp-deselect": {
+   "about": "Composite part: Part 1, Part 2, then Part 2's front face (Part 2 out again), ✓. Live: a click on Part 2's front face after Part 1 and Part 2 takes Part 2 out again (Entities: Part 1); ✓: OK.",
+   "remembered": {
+    "compositePart": {}
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#1",
+       "closed": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-cp-preselect": {
+   "about": "Select Part 1 and Part 2 in the parts list (shift), then Composite part: Entities filled?; ✓. Live: Part 1 and Part 2 selected in the parts list, then Composite part: Entities opens with both; ✓: OK.",
+   "remembered": {
+    "compositePart": {}
+   },
+   "states": [
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": false,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "rc56-cp-then-fillet": {
+   "about": "Composite part (Closed) of Part 1 and Part 2, ✓; then Fillet the top front edge of Part 1 R4 (the account's remembered radius), ✓: volumes and the composite. Live: a Closed composite of Part 1 and Part 2, then Fillet on Part 1's top front edge (Edge of Extrude 1) R4: ✓: OK, Part 1 11862.6548 mm³, 7 faces; the composite stays (Composite parts (1)).",
+   "remembered": {
+    "compositePart": {},
+    "fillet": {
+     "length:Millimeter": {
+      "radius": "4 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "name": "",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11862.6548
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": true,
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "4 mm",
+       "nonCircularRadius": "5 mm",
+       "width": "14 mm",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "7 mm",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "5 mm",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "5 mm",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

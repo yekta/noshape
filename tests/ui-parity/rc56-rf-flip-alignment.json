@@ -1,0 +1,147 @@
+{
+ "name": "rc56-rf-flip-alignment",
+ "about": "Replace face: the box's front face with Surface 2 (picking Surface 2 ticks Flip alignment by itself), Flip alignment clicked off, \u2713 (the state); re-edit Flip alignment clicked on again, \u2713. Live: picking Surface 2 ticks Flip alignment; clicked off, the title turns red; \u2713: Replace face 1 ERROR, Part 1 stays 2000 mm\u00b3; re-edit Flip alignment on again: OK, 1000 mm\u00b3.",
+ "area": "part-studio",
+ "source": "live batch 56 (lead 12-01: Replace face and Composite part)",
+ "start": "surfaces",
+ "remembered": {
+  "replaceFace": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replace face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     -10,
+     2.5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Faces to replace with"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -30,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Flip alignment"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "flip-al-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "flip-al"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Replace face 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Flip alignment"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "flip-al-off"
+  }
+ ]
+}

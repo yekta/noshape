@@ -1,0 +1,201 @@
+{
+ "name": "rc56-rf-front-s2",
+ "about": "Replace face: the box's front face (y -10); click Faces to replace with; Surface 2 (y 0), \u2713: the box; re-edit Offset distance 1 mm, \u2713; re-edit the flip icon, \u2713. Live: Replace face shows Faces to replace, Faces to replace with, Flip alignment, Offset distance (0 mm) and the flip icon; picking Surface 2 ticks Flip alignment by itself; the box's front face (y -10) onto Surface 2 (y 0), \u2713: Part 1 2000 -> 1000 mm\u00b3; Offset distance 1 mm: 900 mm\u00b3; the flip icon: 1100 mm\u00b3.",
+ "area": "part-studio",
+ "source": "live batch 56 (lead 12-01: Replace face and Composite part)",
+ "start": "surfaces",
+ "remembered": {
+  "replaceFace": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replace face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     -10,
+     2.5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Faces to replace with"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -30,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "s2"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Replace face 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Offset distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "1"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "off1-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "off1"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Replace face 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "flip-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "flip"
+  }
+ ]
+}

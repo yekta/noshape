@@ -1,0 +1,77 @@
+{
+ "name": "rc56-cp-preselect",
+ "about": "Select Part 1 and Part 2 in the parts list (shift), then Composite part: Entities filled?; \u2713. Live: Part 1 and Part 2 selected in the parts list, then Composite part: Entities opens with both; \u2713: OK.",
+ "area": "part-studio",
+ "source": "live batch 56 (lead 12-01: Replace face and Composite part)",
+ "start": "overlap",
+ "remembered": {
+  "compositePart": {}
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Composite part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "pre-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "pre"
+  }
+ ]
+}
