@@ -1,0 +1,74 @@
+{
+ "name": "tg65-preselect",
+ "about": "The region selected, then Tag: Sketch profile filled?; \u2713. Live: the region, selected before Tag (FACE of Sketch 1), is dropped on opening, so Sketch profile is empty, the title is in error and \u2713 is disabled. \u2713 does nothing, and the dialog stays open with Tag 1 in error.",
+ "area": "part-studio",
+ "source": "live batch 65 (standing approval: Tag)",
+ "start": "sm-sketch",
+ "remembered": {
+  "tag": {
+   "": {
+    "purpose": "Frame",
+    "showDefaultPoints": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     30,
+     20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "pre-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "pre"
+  }
+ ]
+}

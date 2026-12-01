@@ -1,0 +1,87 @@
+{
+ "name": "tg65-no-profile",
+ "about": "Tag (Frame): nothing selected, Standard ISO typed, \u2713 clicked while disabled (the state); Escape. Live: with nothing selected the title stays in error, but typing ISO in Standard enables \u2713. Clicking it closes the dialog and leaves Tag 1 in the list in error. No attribute is stored.",
+ "area": "part-studio",
+ "source": "live batch 65 (standing approval: Tag)",
+ "start": "sm-sketch",
+ "remembered": {
+  "tag": {
+   "": {
+    "purpose": "Frame",
+    "showDefaultPoints": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Standard"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "ISO"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

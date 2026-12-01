@@ -1,0 +1,1260 @@
+{
+ "source": "live batch 65 (standing approval: Tag)",
+ "start": "sm-sketch: Sketch 1 on Top, one 60 x 40 rectangle (x 0..60, y 0..40), no parts; tests/ui-parity/starts.json",
+ "note": "Tag (Frame purpose) puts a frameProfile attribute on the sketch's region face; its value is a map holding only the non-empty Standard and Description. Show default points is not stored in it. Any pick from the sketch (region, line or the feature-list row) fills Sketch profile with the whole sketch (chip Sketch 1), and a preselected region is dropped when Tag opens. ✓ is disabled only until a field is changed. Show default points and the purpose are remembered; both were restored to Frame and ticked after the batch. The dialog's DOM text also lists Additional alignment points after Sketch profile; the recorder's field list does not include it. Attributes were read with getAllAttributes; getAttributes returned none.",
+ "takes": {
+  "tg65-basic": {
+   "about": "Tag (Frame): the 60 x 40 region clicked (Sketch profile), Standard ISO, Description 60 x 40 plate, ✓; re-edit, Escape. Live: Tag opens as Tag 1 with the title in error and ✓ disabled: purpose Frame, Sketch profile active and empty, Standard and Description empty, Additional columns with Add Column, Show default points ticked. Clicking the 60 x 40 region puts the whole sketch in Sketch profile (chip Sketch 1) and the title turns ok. After ✓ Tag 1 is OK (tagPurpose FRAME, standard ISO, description 60 x 40 plate) and the region face carries one attribute frameProfile = {Description: 60 x 40 plate, Standard: ISO}. The re-edit shows the same values; Escape keeps Tag 1.",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 5,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 21,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {
+          "Description": "60 x 40 plate",
+          "Standard": "ISO"
+         }
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "ISO",
+       "description": "60 x 40 plate",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg65-add-column": {
+   "about": "Tag (Frame): the region, Add Column clicked (the new row), ✓. Live: Add Column turns the Additional columns row into a Header field and a Value field (both empty). With the header empty, ✓ leaves Tag 1 in ERROR with FRAME_TAG_PROFILE_HEADER_EMPTY, and no frameProfile attribute is stored.",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "attributes": [],
+     "featureRows": [
+      [
+       "Tag 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Tag 1": [
+       "FRAME_TAG_PROFILE_HEADER_EMPTY"
+      ]
+     }
+    }
+   ]
+  },
+  "tg65-no-profile": {
+   "about": "Tag (Frame): nothing selected, Standard ISO typed, ✓ clicked while disabled (the state); Escape. Live: with nothing selected the title stays in error, but typing ISO in Standard enables ✓. Clicking it closes the dialog and leaves Tag 1 in the list in error. No attribute is stored.",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 5,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "attributes": [],
+     "featureRows": [
+      [
+       "Tag 1",
+       "error"
+      ]
+     ]
+    }
+   ]
+  },
+  "tg65-edge": {
+   "about": "Tag (Frame): the rectangle's bottom line (30, 0, 0) clicked instead of the region (the chip), ✓. Live: clicking the rectangle's bottom line also fills Sketch profile with the whole sketch (chip Sketch 1). Tag 1 is OK, and the attribute is frameProfile = {} on the region face.",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {}
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg65-feature-row": {
+   "about": "Tag (Frame): Sketch 1 clicked in the feature list (the chip), ✓. Live: clicking Sketch 1 in the feature list fills Sketch profile with chip Sketch 1. Tag 1 is OK, with frameProfile = {} on the region face.",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {}
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg65-twice": {
+   "about": "Tag (Frame): the region clicked twice (the chip after each), ✓ (the state). Live: the first click fills Sketch profile with Sketch 1 and a second click on the region removes it, leaving the profile empty and the title in error, with ✓ still enabled. ✓ leaves Tag 1 in ERROR with FRAME_TAG_PROFILE_SELECT_SKETCH.",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "attributes": [],
+     "featureRows": [
+      [
+       "Tag 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Tag 1": [
+       "FRAME_TAG_PROFILE_SELECT_SKETCH"
+      ]
+     }
+    }
+   ]
+  },
+  "tg65-undo": {
+   "about": "Tag (Frame): the region, ✓; Ctrl+Z. Live: Tag 1 is OK with frameProfile = {} on the region face. Ctrl+Z removes Tag 1, and the attribute goes with it.",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {}
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 12,
+     "attributes": [],
+     "featureRows": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "tg65-preselect": {
+   "about": "The region selected, then Tag: Sketch profile filled?; ✓. Live: the region, selected before Tag (FACE of Sketch 1), is dropped on opening, so Sketch profile is empty, the title is in error and ✓ is disabled. ✓ does nothing, and the dialog stays open with Tag 1 in error.",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "attributes": [],
+     "featureRows": [
+      [
+       "Tag 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "tg65-two-tags": {
+   "about": "Tag (Frame) on the region, ✓; a second Tag on the same region, ✓ (the state). Live: a second Tag on the same region is allowed. Tag 1 and Tag 2 are both OK, and the region face still carries a single frameProfile = {} attribute.",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {}
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 18,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {}
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ],
+      [
+       "Tag 2",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      },
+      "Tag 2": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg65-points-off": {
+   "about": "Tag (Frame): the region, Show default points unticked, ✓. Live: with Show default points unticked, Tag 1 is OK (showDefaultAlignmentPoints false) and the attribute is still frameProfile = {}. Show default points is remembered: the next Tag opened with it unticked, so it was restored to ticked after this take.",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 11,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {}
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": false,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg65-form": {
+   "about": "Tag: Form picked, the Sketch for flat view field, the region, ✓ (the state). Live: Form shows Part to add, Part to remove, Sketch for flat view and Form origin mate connector. The region click fills Sketch for flat view with Sketch 1, but the title stays in error with ✓ enabled. ✓ leaves Tag 1 in ERROR with FORMED_TAG_FORM_SELECT_SOMETHING and no attribute. The purpose is remembered (the next Tag opened on Form; restored to Frame).",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Sketch 1"
+      ],
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "attributes": [],
+     "featureRows": [
+      [
+       "Tag 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FORM",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Tag 1": [
+       "FORMED_TAG_FORM_SELECT_SOMETHING"
+      ]
+     }
+    }
+   ]
+  },
+  "tg65-pcb": {
+   "about": "Tag: PCB holes picked, the Base plane field, Top plane clicked, ✓ (the state). Live: PCB holes shows PCB entity type (Holes), Plated (unticked), Base plane (in error while empty) and a Holes list. With Top plane as Base plane and no holes, ✓ gives Tag 1 OK (tagPurpose PCB_HOLES) and no attribute. The purpose is remembered (the next Tag opened on PCB holes; restored to Frame).",
+   "remembered": {
+    "tag": {
+     "": {
+      "purpose": "Frame",
+      "showDefaultPoints": true
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Top plane"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 13,
+     "attributes": [],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "PCB_HOLES",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#1",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
