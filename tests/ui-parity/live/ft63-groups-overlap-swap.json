@@ -1,0 +1,4778 @@
+{
+ "scenario": "ft63-groups-overlap-swap",
+ "recorded": "2026-12-01T15:19:47.337Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "711534cf6b7da673d61272cd",
+  "start": "frame-l",
+  "startElement": "6372b21cde990e0b065dcf11",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Frame 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Frame 1"
+  },
+  "parts": [
+   "Part 1",
+   "Part 2"
+  ],
+  "partsHeading": "Parts (2)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    10.156,
+    4.059,
+    -2.706
+   ],
+   "eye_mm": [
+    83.947,
+    -123.75,
+    82.5
+   ],
+   "width_mm": 473.078,
+   "height_mm": 250.536,
+   "mmPerPixel": 0.282772,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Frame"
+    }
+   },
+   "ok": true,
+   "ti": 37436,
+   "tmove": 37510,
+   "moves": 1,
+   "tdown": 37859,
+   "at": [
+    1407,
+    58
+   ],
+   "atExact": [
+    1406.515625,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Selections",
+     "dialog": "Frame 2"
+    },
+    "dialog": {
+     "title": "Frame 2",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch profile",
+       "kind": "other",
+       "text": "Sketch profile Rectangular tube",
+       "state": "ok"
+      },
+      {
+       "label": "Selections",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Lock profile faces",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Merge tangent segments",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Angle reference",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Default corner type",
+       "kind": "enum",
+       "text": "Miter",
+       "state": "ok"
+      },
+      {
+       "label": "Corner overrides",
+       "kind": "other",
+       "text": "Corner overrides",
+       "state": "ok"
+      },
+      {
+       "label": "Limit frame ends",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame 2",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch profile",
+        "kind": "other",
+        "text": "Sketch profile Rectangular tube",
+        "state": "ok"
+       },
+       {
+        "label": "Selections",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Lock profile faces",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Merge tangent segments",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Angle reference",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Default corner type",
+        "kind": "enum",
+        "text": "Miter",
+        "state": "ok"
+       },
+       {
+        "label": "Corner overrides",
+        "kind": "other",
+        "text": "Corner overrides",
+        "state": "ok"
+       },
+       {
+        "label": "Limit frame ends",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 43148,
+   "te": 43148
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 43148,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Selections",
+     "dialog": "Frame 2"
+    },
+    "dialog": {
+     "title": "Frame 2",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch profile",
+       "kind": "other",
+       "text": "Sketch profile Rectangular tube",
+       "state": "ok"
+      },
+      {
+       "label": "Selections",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Lock profile faces",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Merge tangent segments",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Angle reference",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Default corner type",
+       "kind": "enum",
+       "text": "Miter",
+       "state": "ok"
+      },
+      {
+       "label": "Corner overrides",
+       "kind": "other",
+       "text": "Corner overrides",
+       "state": "ok"
+      },
+      {
+       "label": "Limit frame ends",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame 2",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch profile",
+        "kind": "other",
+        "text": "Sketch profile Rectangular tube",
+        "state": "ok"
+       },
+       {
+        "label": "Selections",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Lock profile faces",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Merge tangent segments",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Angle reference",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Default corner type",
+        "kind": "enum",
+        "text": "Miter",
+        "state": "ok"
+       },
+       {
+        "label": "Corner overrides",
+        "kind": "other",
+        "text": "Corner overrides",
+        "state": "ok"
+       },
+       {
+        "label": "Limit frame ends",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 47719,
+   "te": 47719
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 47719,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Selections",
+     "dialog": "Frame 2"
+    },
+    "dialog": {
+     "title": "Frame 2",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch profile",
+       "kind": "other",
+       "text": "Sketch profile Rectangular tube",
+       "state": "ok"
+      },
+      {
+       "label": "Selections",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Lock profile faces",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Merge tangent segments",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Angle reference",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Default corner type",
+       "kind": "enum",
+       "text": "Miter",
+       "state": "ok"
+      },
+      {
+       "label": "Corner overrides",
+       "kind": "other",
+       "text": "Corner overrides",
+       "state": "ok"
+      },
+      {
+       "label": "Limit frame ends",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame 2",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch profile",
+        "kind": "other",
+        "text": "Sketch profile Rectangular tube",
+        "state": "ok"
+       },
+       {
+        "label": "Selections",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Lock profile faces",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Merge tangent segments",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Angle reference",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Default corner type",
+        "kind": "enum",
+        "text": "Miter",
+        "state": "ok"
+       },
+       {
+        "label": "Corner overrides",
+        "kind": "other",
+        "text": "Corner overrides",
+        "state": "ok"
+       },
+       {
+        "label": "Limit frame ends",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 50784,
+   "te": 50784
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "edge": [
+      50,
+      12.7,
+      12.7
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 50784,
+   "tmove": 50939,
+   "moves": 1,
+   "hover": [
+    "KSxK"
+   ],
+   "tdown": 53025,
+   "at": [
+    1220,
+    494
+   ],
+   "atExact": [
+    1219.804795882777,
+    493.8108626556094
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Frame 2",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch profile",
+       "kind": "other",
+       "text": "Sketch profile Rectangular tube",
+       "state": "ok"
+      },
+      {
+       "label": "Selections",
+       "kind": "query",
+       "items": [
+        "Edge of Frame 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Lock profile faces",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Merge tangent segments",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Angle reference",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Default corner type",
+       "kind": "enum",
+       "text": "Miter",
+       "state": "ok"
+      },
+      {
+       "label": "Corner overrides",
+       "kind": "other",
+       "text": "Corner overrides",
+       "state": "ok"
+      },
+      {
+       "label": "Limit frame ends",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame 2",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch profile",
+        "kind": "other",
+        "text": "Sketch profile Rectangular tube",
+        "state": "ok"
+       },
+       {
+        "label": "Selections",
+        "kind": "query",
+        "items": [
+         "Edge of Frame 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Lock profile faces",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Merge tangent segments",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Angle reference",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Default corner type",
+        "kind": "enum",
+        "text": "Miter",
+        "state": "ok"
+       },
+       {
+        "label": "Corner overrides",
+        "kind": "other",
+        "text": "Corner overrides",
+        "state": "ok"
+       },
+       {
+        "label": "Limit frame ends",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "KSxK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Frame 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 59380,
+   "te": 59380
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 59380,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Frame 2",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch profile",
+       "kind": "other",
+       "text": "Sketch profile Rectangular tube",
+       "state": "ok"
+      },
+      {
+       "label": "Selections",
+       "kind": "query",
+       "items": [
+        "Edge of Frame 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Lock profile faces",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Merge tangent segments",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Angle reference",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Default corner type",
+       "kind": "enum",
+       "text": "Miter",
+       "state": "ok"
+      },
+      {
+       "label": "Corner overrides",
+       "kind": "other",
+       "text": "Corner overrides",
+       "state": "ok"
+      },
+      {
+       "label": "Limit frame ends",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame 2",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch profile",
+        "kind": "other",
+        "text": "Sketch profile Rectangular tube",
+        "state": "ok"
+       },
+       {
+        "label": "Selections",
+        "kind": "query",
+        "items": [
+         "Edge of Frame 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Lock profile faces",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Merge tangent segments",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Angle reference",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Default corner type",
+        "kind": "enum",
+        "text": "Miter",
+        "state": "ok"
+       },
+       {
+        "label": "Corner overrides",
+        "kind": "other",
+        "text": "Corner overrides",
+        "state": "ok"
+       },
+       {
+        "label": "Limit frame ends",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "KSxK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Frame 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 62527,
+   "te": 62527
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "frame2"
+   },
+   "ok": true,
+   "ti": 62527,
+   "shot": "/root/live-scratch/uipshots/ft63-groups-overlap-swap-frame2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Frame 2",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch profile",
+       "kind": "other",
+       "text": "Sketch profile Rectangular tube",
+       "state": "ok"
+      },
+      {
+       "label": "Selections",
+       "kind": "query",
+       "items": [
+        "Edge of Frame 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Lock profile faces",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Merge tangent segments",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Angle reference",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Default corner type",
+       "kind": "enum",
+       "text": "Miter",
+       "state": "ok"
+      },
+      {
+       "label": "Corner overrides",
+       "kind": "other",
+       "text": "Corner overrides",
+       "state": "ok"
+      },
+      {
+       "label": "Limit frame ends",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame 2",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch profile",
+        "kind": "other",
+        "text": "Sketch profile Rectangular tube",
+        "state": "ok"
+       },
+       {
+        "label": "Selections",
+        "kind": "query",
+        "items": [
+         "Edge of Frame 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Lock profile faces",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Merge tangent segments",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Angle reference",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Default corner type",
+        "kind": "enum",
+        "text": "Miter",
+        "state": "ok"
+       },
+       {
+        "label": "Corner overrides",
+        "kind": "other",
+        "text": "Corner overrides",
+        "state": "ok"
+       },
+       {
+        "label": "Limit frame ends",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "KSxK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Frame 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 65223,
+   "te": 65223
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 65223,
+   "tmove": 65367,
+   "moves": 1,
+   "tdown": 65771,
+   "at": [
+    424,
+    93
+   ],
+   "atExact": [
+    424,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Frame 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 69152,
+   "te": 69152
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 69152,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Frame 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 73663,
+   "te": 73663
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2000
+   },
+   "ok": true,
+   "ti": 73663,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Frame 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 77683,
+   "te": 77683,
+   "liveRead": [
+    {
+     "read": "topo",
+     "result": {
+      "bodies": [
+       {
+        "edges": 206,
+        "faceTypes": {
+         "CYLINDER": 39,
+         "PLANE": 32
+        },
+        "faces": 71,
+        "name": "Part 1",
+        "solid": true,
+        "volume": 32936.1503
+       },
+       {
+        "edges": 206,
+        "faceTypes": {
+         "CYLINDER": 39,
+         "PLANE": 32
+        },
+        "faces": 71,
+        "name": "Part 2",
+        "solid": true,
+        "volume": 19761.7092
+       },
+       {
+        "edges": 24,
+        "faceTypes": {
+         "PLANE": 10
+        },
+        "faces": 10,
+        "name": "Part 3",
+        "solid": true,
+        "volume": 15925.2192
+       }
+      ]
+     }
+    },
+    {
+     "read": "fep",
+     "result": {
+      "features": [
+       {
+        "name": "Frame 1",
+        "type": "frame",
+        "status": "OK",
+        "params": {
+         "profileSketch": null,
+         "selections": "#2",
+         "lockProfile": false,
+         "profileLockFaces": "#0",
+         "mergeTangentSegments": true,
+         "angle": "0 deg",
+         "mirrorProfile": false,
+         "angleReference": "#0",
+         "defaultCornerType": "MITER",
+         "defaultButtFlip": false,
+         "cornerOverrides": null,
+         "trim": false,
+         "trimPlanes": "#0",
+         "trimBodies": "#0",
+         "index": "4"
+        }
+       },
+       {
+        "name": "Frame 2",
+        "type": "frame",
+        "status": "OK",
+        "params": {
+         "profileSketch": null,
+         "selections": "#1",
+         "lockProfile": false,
+         "profileLockFaces": "#0",
+         "mergeTangentSegments": true,
+         "angle": "0 deg",
+         "mirrorProfile": false,
+         "angleReference": "#0",
+         "defaultCornerType": "MITER",
+         "defaultButtFlip": false,
+         "cornerOverrides": null,
+         "trim": false,
+         "trimPlanes": "#0",
+         "trimBodies": "#0",
+         "index": "4"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "read": "ferr",
+     "result": {
+      "notOk": []
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "shot",
+    "name": "frame2"
+   },
+   "ok": true,
+   "ti": 86582,
+   "shot": "/root/live-scratch/uipshots/ft63-groups-overlap-swap-frame2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Frame 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 88953,
+   "te": 88953
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Frame trim"
+    }
+   },
+   "ok": true,
+   "ti": 88953,
+   "tmove": 89012,
+   "moves": 1,
+   "tdown": 89326,
+   "at": [
+    1441,
+    58
+   ],
+   "atExact": [
+    1440.515625,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frame groups",
+     "dialog": "Frame trim 1"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 92818,
+   "te": 92818
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 92819,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frame groups",
+     "dialog": "Frame trim 1"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 97615,
+   "te": 97615
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 97615,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frame groups",
+     "dialog": "Frame trim 1"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 100554,
+   "te": 100554
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "click",
+    "on": {
+     "tab": "Ordered groups"
+    }
+   },
+   "ok": true,
+   "ti": 100554,
+   "tmove": 100689,
+   "moves": 1,
+   "tdown": 101059,
+   "at": [
+    316,
+    121
+   ],
+   "atExact": [
+    316.1328125,
+    121
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 103225,
+   "te": 103225
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 103225,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 107903,
+   "te": 107903
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 107903,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 111458,
+   "te": 111458
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "click",
+    "on": {
+     "part": "Part 3"
+    }
+   },
+   "ok": true,
+   "ti": 111458,
+   "tmove": 111850,
+   "moves": 1,
+   "tdown": 112510,
+   "at": [
+    112,
+    742
+   ],
+   "atExact": [
+    112,
+    742
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frame groups",
+     "dialog": "Frame trim 1"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups Part 3 \u00d7",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups Part 3 \u00d7",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 3",
+       "id": "JoD",
+       "name": "Part 3"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 117166,
+   "te": 117167
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 117167,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frame groups",
+     "dialog": "Frame trim 1"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups Part 3 \u00d7",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups Part 3 \u00d7",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 3",
+       "id": "JoD",
+       "name": "Part 3"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 120166,
+   "te": 120166
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "click",
+    "on": {
+     "part": "Part 1"
+    }
+   },
+   "ok": true,
+   "ti": 120166,
+   "tmove": 120549,
+   "moves": 1,
+   "tdown": 121786,
+   "at": [
+    112,
+    690
+   ],
+   "atExact": [
+    112,
+    690
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frame groups",
+     "dialog": "Frame trim 1"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups Part 3 \u00d7 Part 1 \u00d7",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups Part 3 \u00d7 Part 1 \u00d7",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 3",
+       "id": "JoD",
+       "name": "Part 3"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JSD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 126869,
+   "te": 126869
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 126869,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frame groups",
+     "dialog": "Frame trim 1"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups Part 3 \u00d7 Part 1 \u00d7",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups Part 3 \u00d7 Part 1 \u00d7",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 3",
+       "id": "JoD",
+       "name": "Part 3"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JSD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 129787,
+   "te": 129787,
+   "liveRead": [
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       120
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       285
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Frame trim 1",
+       "",
+       40,
+       351
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Frame trim 1",
+       "",
+       246,
+       78
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Frame trim 1",
+       "",
+       246,
+       78
+      ]
+     ]
+    },
+    {
+     "read": "dlgdom",
+     "result": {
+      "text": "Frame trim 1 Ordered groups Face Frame groups Part 3 \u00d7 Part 1 \u00d7",
+      "arr": [
+       [
+        "os-param-array os-param-container os-param-query-list-resize os-param-query-list-focus os-param-sele",
+        "Frame groups Part 3 \u00d7 Part 1 \u00d7"
+       ],
+       [
+        "os-param-query-list-scroll-box os-param-array-list ng-star-inserted",
+        "Frame groups Part 3 \u00d7 Part 1 \u00d7"
+       ],
+       [
+        "os-param-array-item ng-star-inserted",
+        "Part 3 \u00d7"
+       ],
+       [
+        "os-param-array-item-expander ng-star-inserted",
+        ""
+       ],
+       [
+        "os-param-query-list-entry-text os-param-array-item-title",
+        "Part 3"
+       ],
+       [
+        "os-param-array-item ng-star-inserted",
+        "Part 1 \u00d7"
+       ],
+       [
+        "os-param-array-item-expander ng-star-inserted",
+        ""
+       ],
+       [
+        "os-param-query-list-entry-text os-param-array-item-title",
+        "Part 1"
+       ]
+      ],
+      "items": [
+       [
+        "div",
+        "ns-dialog-title-container has-regen-error",
+        "Frame trim 1"
+       ],
+       [
+        "span",
+        "ns-dialog-title has-regen-error",
+        "Frame trim 1"
+       ],
+       [
+        "ul",
+        "ns-parameter-list",
+        "Ordered groups Face Frame groups Part 3 \u00d7 Part 1 \u00d7"
+       ],
+       [
+        "osx-parameter-list-view",
+        "",
+        "Ordered groups Face Frame groups Part 3 \u00d7 Part 1 \u00d7"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Ordered groups Face Frame groups Part 3 \u00d7 Part 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
+        "Ordered groups Face"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "Ordered groups Face"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Ordered groups Face"
+       ],
+       [
+        "div",
+        "os-param-tabs",
+        "Ordered groups Face"
+       ],
+       [
+        "div",
+        "option os-active os-param-form-item ng-star-inserted",
+        "Ordered groups"
+       ],
+       [
+        "span",
+        "",
+        "Ordered groups"
+       ],
+       [
+        "div",
+        "option os-param-form-item ng-star-inserted",
+        "Face"
+       ],
+       [
+        "span",
+        "",
+        "Face"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Frame groups Part 3 \u00d7 Part 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-array os-param-container os-param-query-list-resize os-param-query-list",
+        "Frame groups Part 3 \u00d7 Part 1 \u00d7"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow os-param-query-list-small-label",
+        "Frame groups"
+       ],
+       [
+        "li",
+        "os-param-array-item ng-star-inserted",
+        "Part 3 \u00d7"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text os-param-array-item-title",
+        "Part 3"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
+       ],
+       [
+        "li",
+        "os-param-array-item ng-star-inserted",
+        "Part 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text os-param-array-item-title",
+        "Part 1"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "shot",
+    "name": "in"
+   },
+   "ok": true,
+   "ti": 134104,
+   "shot": "/root/live-scratch/uipshots/ft63-groups-overlap-swap-in.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frame groups",
+     "dialog": "Frame trim 1"
+    },
+    "dialog": {
+     "title": "Frame trim 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Ordered groups",
+       "selected": true
+      },
+      {
+       "label": "Face",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Frame groups",
+       "kind": "other",
+       "text": "Frame groups Part 3 \u00d7 Part 1 \u00d7",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Frame trim 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Ordered groups",
+        "selected": true
+       },
+       {
+        "label": "Face",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Frame groups",
+        "kind": "other",
+        "text": "Frame groups Part 3 \u00d7 Part 1 \u00d7",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 3",
+       "id": "JoD",
+       "name": "Part 3"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JSD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 136757,
+   "te": 136757
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 136758,
+   "tmove": 136871,
+   "moves": 1,
+   "tdown": 137947,
+   "at": [
+    424,
+    92
+   ],
+   "atExact": [
+    424,
+    92
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 142419,
+   "te": 142419
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 142419,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 147195,
+   "te": 147195
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2000
+   },
+   "ok": true,
+   "ti": 147195,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 151395,
+   "te": 151395,
+   "liveRead": [
+    {
+     "read": "topo",
+     "result": {
+      "bodies": [
+       {
+        "edges": 206,
+        "faceTypes": {
+         "CYLINDER": 39,
+         "PLANE": 32
+        },
+        "faces": 71,
+        "name": "Part 1",
+        "solid": true,
+        "volume": 32936.1503
+       },
+       {
+        "edges": 206,
+        "faceTypes": {
+         "CYLINDER": 39,
+         "PLANE": 32
+        },
+        "faces": 71,
+        "name": "Part 2",
+        "solid": true,
+        "volume": 19761.7092
+       },
+       {
+        "edges": 24,
+        "faceTypes": {
+         "PLANE": 10
+        },
+        "faces": 10,
+        "name": "Part 3",
+        "solid": true,
+        "volume": 15925.2192
+       }
+      ]
+     }
+    },
+    {
+     "read": "fep",
+     "result": {
+      "features": [
+       {
+        "name": "Frame 1",
+        "type": "frame",
+        "status": "OK",
+        "params": {
+         "profileSketch": null,
+         "selections": "#2",
+         "lockProfile": false,
+         "profileLockFaces": "#0",
+         "mergeTangentSegments": true,
+         "angle": "0 deg",
+         "mirrorProfile": false,
+         "angleReference": "#0",
+         "defaultCornerType": "MITER",
+         "defaultButtFlip": false,
+         "cornerOverrides": null,
+         "trim": false,
+         "trimPlanes": "#0",
+         "trimBodies": "#0",
+         "index": "4"
+        }
+       },
+       {
+        "name": "Frame 2",
+        "type": "frame",
+        "status": "OK",
+        "params": {
+         "profileSketch": null,
+         "selections": "#1",
+         "lockProfile": false,
+         "profileLockFaces": "#0",
+         "mergeTangentSegments": true,
+         "angle": "0 deg",
+         "mirrorProfile": false,
+         "angleReference": "#0",
+         "defaultCornerType": "MITER",
+         "defaultButtFlip": false,
+         "cornerOverrides": null,
+         "trim": false,
+         "trimPlanes": "#0",
+         "trimBodies": "#0",
+         "index": "4"
+        }
+       },
+       {
+        "name": "Frame trim 1",
+        "type": "frameTrim",
+        "status": "ERROR",
+        "params": {
+         "trimType": "GROUP",
+         "frameGroups": null,
+         "targets": "#0",
+         "tool": "#0",
+         "flipTrim": false,
+         "useToolExtents": false
+        }
+       }
+      ]
+     }
+    },
+    {
+     "read": "ferr",
+     "result": {
+      "notOk": [
+       {
+        "name": "Frame trim 1",
+        "status": "ERROR",
+        "keys": [
+         "FRAME_LENGTHWISE_TRIM"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       120
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       285
+      ],
+      [
+       "div",
+       "os-list-item ns-list-item-error ns-user-feature",
+       "Frame trim 1",
+       "",
+       40,
+       351
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "shot",
+    "name": "p3p1"
+   },
+   "ok": true,
+   "ti": 161231,
+   "shot": "/root/live-scratch/uipshots/ft63-groups-overlap-swap-p3p1.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Frame trim 1",
+       "state": "error",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Frame trim 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 163855,
+   "te": 163855
+  }
+ ],
+ "t0_epoch_ms": 1796138350077
+}

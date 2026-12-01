@@ -1,0 +1,84 @@
+{
+ "name": "ft63-groups-one",
+ "about": "Frame trim, the Ordered groups tab clicked: Part 1 only, \u2713 (the state). Live: the Ordered groups tab has one field, Frame groups (an array: each click adds a group row with an expander and an \u00d7); Part 1 adds the row 'Part 1', the title stays red; \u2713: Frame trim 1 ERROR FRAME_TRIM_GROUPS, volumes unchanged.",
+ "area": "part-studio",
+ "source": "live batch 63 (standing approval: Frame trim)",
+ "start": "frame-l",
+ "remembered": {
+  "frameTrim": {
+   "": {
+    "trimType": "FACE"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame trim"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Ordered groups"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     50,
+     8,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  }
+ ]
+}

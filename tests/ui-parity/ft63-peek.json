@@ -1,0 +1,151 @@
+{
+ "name": "ft63-peek",
+ "about": "After the batch: Frame trim, Ordered groups, Part 1 and Part 2, \u2713 (back to the tab the account had); a new Frame trim opened (its tab), Escape; Frame opened (its profile), Escape. Live: the Ordered groups \u2713 with Part 1 and Part 2: Frame trim 1 INFO, nothing trimmed; a new Frame trim then opens on Ordered groups (Frame groups empty, title red, \u2713 disabled), the tab the account had before the batch; Frame opens with Sketch profile 'Rectangular tube', as before the batch.",
+ "area": "part-studio",
+ "source": "live batch 63 (standing approval: Frame trim)",
+ "start": "frame-l",
+ "remembered": {
+  "frameTrim": {
+   "": {
+    "trimType": "GROUP"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame trim"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Ordered groups"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     50,
+     8,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     8,
+     -30,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "restore"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame trim"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "frame-peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

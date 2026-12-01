@@ -1,0 +1,2406 @@
+{
+ "source": "live batch 63 (standing approval: Frame trim)",
+ "start": "frame-l: an L of two lines on Top from the origin (100 mm along +x, 60 mm along -y) and Frame 1 along both, 8020 10 Series 1001 (25.4 mm square, centred), Miter; Part 1 32936.1503 mm³ (x leg), Part 2 19761.7092 mm³ (y leg); tests/ui-parity/starts.json",
+ "note": "bodies from FS reads (topo: named bodies with faces, face types and volume mm³); feature status and parameters from /features (frameTrim: trimType GROUP|FACE, frameGroups, targets, tool, flipTrim, useToolExtents); error keys from getFeatureError (ferr reads; INFO has no key); chips = the dialog's query fields; partsList = the parts list's rows. Frame trim remembers its tab (trimType, the tab of the last ✓, also when the ✓ ends in error); each take's remembered is the tab its first dialog opened on, and each take clicks its tab. The account had Ordered groups before the batch; ft63-peek ends with an Ordered groups ✓ and shows a new Frame trim on Ordered groups, and Frame's remembered profile still Rectangular tube. A Frame trim that trims renames the parts (the y leg becomes Part 1).",
+ "takes": {
+  "ft63-face": {
+   "about": "Frame trim, the Face tab clicked: Part 1's top face (Parts to trim), the Face to trim to field, Part 2's +x side face (x 12.7), ✓; re-edit, Escape. Live: the Face tab shows Parts to trim (red, empty), Face to trim to, a flip icon and Trim to face boundaries, title red, ✓ disabled; Part 1's top face fills Parts to trim with 'Part 1' (Face to trim to turns red); after the Face to trim to field is clicked, Part 2's +x side face fills it with 'Face of Frame 1' and the title turns black; ✓: Frame trim 1 OK; the x leg is trimmed to 28753.5159 mm³ and the parts are renamed: Part 1 is now the y leg 19761.7092 mm³, Part 2 the trimmed x leg 28753.5159 mm³ (71 faces each); re-edit shows both chips, Escape leaves it.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "FACE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 28753.5159
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "FACE",
+       "frameGroups": null,
+       "targets": "#1",
+       "tool": "#1",
+       "flipTrim": false,
+       "useToolExtents": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ft63-face-flip": {
+   "about": "Frame trim, Face tab: Part 1 trimmed to Part 2's +x side face with the flip (Opposite direction) clicked, ✓. Live: the flip turns the icon from svg-icon-flip-direction-opposite to svg-icon-flip-direction and the title red; ✓: Frame trim 1 ERROR CANNOT_RESOLVE_ENTITIES, volumes unchanged (Part 1 32936.1503, Part 2 19761.7092 mm³).",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "FACE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "FACE",
+       "frameGroups": null,
+       "targets": "#1",
+       "tool": "#1",
+       "flipTrim": true,
+       "useToolExtents": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Frame trim 1": [
+       "CANNOT_RESOLVE_ENTITIES"
+      ]
+     }
+    }
+   ]
+  },
+  "ft63-face-bounds": {
+   "about": "Frame trim, Face tab: Part 1 trimmed to Part 2's +x side face with Trim to face boundaries ticked, ✓. Live: Trim to face boundaries ticked keeps the title black; ✓: Frame trim 1 INFO (no error key; the row is not red), nothing trimmed, but the parts are renamed: Part 1 19761.7092, Part 2 32936.1503 mm³.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "FACE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "FACE",
+       "frameGroups": null,
+       "targets": "#1",
+       "tool": "#1",
+       "flipTrim": false,
+       "useToolExtents": true,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Frame trim 1": null
+     }
+    }
+   ]
+  },
+  "ft63-face-no-face": {
+   "about": "Frame trim, Face tab: Part 1 only (Face to trim to left empty), ✓ (the state). Live: Face to trim to stays red and the title red with ✓ enabled; ✓: Frame trim 1 ERROR FRAME_TRIM_SELECT_TOOL, volumes unchanged.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "GROUP"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "FACE",
+       "frameGroups": null,
+       "targets": "#1",
+       "tool": "#0",
+       "flipTrim": false,
+       "useToolExtents": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Frame trim 1": [
+       "FRAME_TRIM_SELECT_TOOL"
+      ]
+     }
+    }
+   ]
+  },
+  "ft63-groups-one": {
+   "about": "Frame trim, the Ordered groups tab clicked: Part 1 only, ✓ (the state). Live: the Ordered groups tab has one field, Frame groups (an array: each click adds a group row with an expander and an ×); Part 1 adds the row 'Part 1', the title stays red; ✓: Frame trim 1 ERROR FRAME_TRIM_GROUPS, volumes unchanged.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "FACE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "GROUP",
+       "frameGroups": null,
+       "targets": "#0",
+       "tool": "#0",
+       "flipTrim": false,
+       "useToolExtents": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Frame trim 1": [
+       "FRAME_TRIM_GROUPS"
+      ]
+     }
+    }
+   ]
+  },
+  "ft63-groups-two": {
+   "about": "Frame trim, Ordered groups: Part 1, then Part 2 (two group rows), ✓; re-edit, Escape. Live: Part 1, then Part 2 add two group rows ('Part 1', 'Part 2') and the title turns black; ✓: Frame trim 1 INFO (no error key), nothing trimmed (the mitered L has no overlap), Part 1 32936.1503, Part 2 19761.7092 mm³; re-edit shows both rows, Escape leaves it.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "FACE"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "GROUP",
+       "frameGroups": null,
+       "targets": "#0",
+       "tool": "#0",
+       "flipTrim": false,
+       "useToolExtents": false,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Frame trim 1": null
+     }
+    }
+   ]
+  },
+  "ft63-undo": {
+   "about": "Frame trim, Face tab: Part 1 trimmed to Part 2's +x side face, ✓; Ctrl+Z. Live: ✓: Frame trim 1 OK, Part 1 19761.7092, Part 2 28753.5159 mm³; Ctrl+Z removes Frame trim 1 and brings back Part 1 32936.1503, Part 2 19761.7092 mm³.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "GROUP"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 28753.5159
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "FACE",
+       "frameGroups": null,
+       "targets": "#1",
+       "tool": "#1",
+       "flipTrim": false,
+       "useToolExtents": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ft63-preselect": {
+   "about": "Part 1's top face selected, then Frame trim; the Face tab clicked (Parts to trim filled?); the Face to trim to field, Part 2's +x side face, ✓. Live: the click at (50, 8, 12.7) with no dialog selected an edge of Part 1 (KSZL), not the face; Frame trim then opened with Frame groups empty (the edge not taken); on the Face tab Parts to trim is empty and red; the Face to trim to field and Part 2's +x side face fill that field only; ✓: Frame trim 1 ERROR FRAME_TRIM_SELECT_TARGETS, volumes unchanged.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "GROUP"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 4,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [],
+      [
+       "Face of Frame 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "FACE",
+       "frameGroups": null,
+       "targets": "#0",
+       "tool": "#1",
+       "flipTrim": false,
+       "useToolExtents": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Frame trim 1": [
+       "FRAME_TRIM_SELECT_TARGETS"
+      ]
+     }
+    }
+   ]
+  },
+  "ft63-face-plane": {
+   "about": "Frame trim, Face tab: Part 1, then the Face to trim to field and Right plane clicked (the plane target), ✓. Live: the plane target fills Face to trim to with 'Right plane' and the title turns black; ✓: Frame trim 1 OK; the x leg is cut at x 0: Part 2 31712.6151 mm³ (72 faces, 33 planes), Part 1 is now the y leg 19761.7092 mm³.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "GROUP"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Parts to trim"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Face to trim to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Right plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 72,
+       "edges": 214,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 33
+       },
+       "volume": 31712.6151
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "FACE",
+       "frameGroups": null,
+       "targets": "#1",
+       "tool": "#1",
+       "flipTrim": false,
+       "useToolExtents": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ft63-groups-overlap": {
+   "about": "A second Frame (Frame 2) on Frame 1's edge (50, 12.7, 12.7), ✓ (Part 3 overlapping Part 1); then Frame trim, Ordered groups: Part 1, then Part 3, both from the parts list, ✓. Live: Frame 2 opens with the remembered Sketch profile 'Rectangular tube'; the edge fills Selections with 'Edge of Frame 1'; ✓: Frame 2 OK, Part 3 15925.2192 mm³ (10 planar faces) across Part 1. Frame trim, Ordered groups: Part 1 and Part 3 from the parts list add two group rows but the title stays red; ✓: Frame trim 1 ERROR FRAME_LENGTHWISE_TRIM, volumes unchanged.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "GROUP"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Selections"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Selections"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "PLANE": 10
+       },
+       "volume": 15925.2192
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame 2",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame 2": {
+       "profileSketch": null,
+       "selections": "#1",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "PLANE": 10
+       },
+       "volume": 15925.2192
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame 2",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame 2": {
+       "profileSketch": null,
+       "selections": "#1",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "GROUP",
+       "frameGroups": null,
+       "targets": "#0",
+       "tool": "#0",
+       "flipTrim": false,
+       "useToolExtents": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Frame trim 1": [
+       "FRAME_LENGTHWISE_TRIM"
+      ]
+     }
+    }
+   ]
+  },
+  "ft63-groups-overlap-swap": {
+   "about": "Frame 2 on Frame 1's edge (50, 12.7, 12.7), ✓; Frame trim, Ordered groups: Part 3 first, then Part 1, both from the parts list, ✓. Live: Frame 2 as in ft63-groups-overlap (Part 3 15925.2192 mm³); group rows 'Part 3', 'Part 1', the title red; ✓: Frame trim 1 ERROR FRAME_LENGTHWISE_TRIM, volumes unchanged.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "GROUP"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Selections"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [
+      "Selections"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Edge of Frame 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "PLANE": 10
+       },
+       "volume": 15925.2192
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame 2",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame 2": {
+       "profileSketch": null,
+       "selections": "#1",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "PLANE": 10
+       },
+       "volume": 15925.2192
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame 2",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame 2": {
+       "profileSketch": null,
+       "selections": "#1",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "GROUP",
+       "frameGroups": null,
+       "targets": "#0",
+       "tool": "#0",
+       "flipTrim": false,
+       "useToolExtents": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Frame trim 1": [
+       "FRAME_LENGTHWISE_TRIM"
+      ]
+     }
+    }
+   ]
+  },
+  "ft63-peek": {
+   "about": "After the batch: Frame trim, Ordered groups, Part 1 and Part 2, ✓ (back to the tab the account had); a new Frame trim opened (its tab), Escape; Frame opened (its profile), Escape. Live: the Ordered groups ✓ with Part 1 and Part 2: Frame trim 1 INFO, nothing trimmed; a new Frame trim then opens on Ordered groups (Frame groups empty, title red, ✓ disabled), the tab the account had before the batch; Frame opens with Sketch profile 'Rectangular tube', as before the batch.",
+   "remembered": {
+    "frameTrim": {
+     "": {
+      "trimType": "GROUP"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 32936.1503
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 71,
+       "edges": 206,
+       "faceTypes": {
+        "CYLINDER": 39,
+        "PLANE": 32
+       },
+       "volume": 19761.7092
+      }
+     ],
+     "featureRows": [
+      [
+       "Frame 1",
+       "ok"
+      ],
+      [
+       "Frame trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Frame 1": {
+       "profileSketch": null,
+       "selections": "#2",
+       "lockProfile": false,
+       "profileLockFaces": "#0",
+       "mergeTangentSegments": true,
+       "angle": "0 deg",
+       "mirrorProfile": false,
+       "angleReference": "#0",
+       "defaultCornerType": "MITER",
+       "defaultButtFlip": false,
+       "cornerOverrides": null,
+       "trim": false,
+       "trimPlanes": "#0",
+       "trimBodies": "#0",
+       "index": "4",
+       "status": "OK"
+      },
+      "Frame trim 1": {
+       "trimType": "GROUP",
+       "frameGroups": null,
+       "targets": "#0",
+       "tool": "#0",
+       "flipTrim": false,
+       "useToolExtents": false,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Frame trim 1": null
+     }
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Selections"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Selections"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}
