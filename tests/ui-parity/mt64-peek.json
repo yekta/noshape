@@ -1,0 +1,45 @@
+{
+ "name": "mt64-peek",
+ "about": "Mutual trim opened after the batch: Merge as remembered; Escape. Live: after mt64-merge-on's \u2713, a new Mutual trim opens with Merge ticked (Mutual trim remembers Merge), both sets empty, First set red; Escape. The account had Merge unticked before the batch; a \u2713 with Merge unticked put it back (the four takes run after it opened with Merge unticked).",
+ "area": "part-studio",
+ "source": "live batch 64 (standing approval: Mutual trim)",
+ "start": "surfaces",
+ "remembered": {
+  "mutualTrim": {
+   "": {
+    "merge": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Mutual trim"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

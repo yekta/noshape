@@ -1,0 +1,108 @@
+{
+ "name": "mt64-flip2",
+ "about": "Mutual trim: Surface 1 and Surface 2, the second set's flip (Opposite direction, second) clicked, \u2713. Live: the second flip sets keepOtherSide2; \u2713: OK, Surface 1 y -20..0 (800 mm\u00b2), Surface 2 keeps the other half z 0..10 (1200 mm\u00b2).",
+ "area": "part-studio",
+ "source": "live batch 64 (standing approval: Mutual trim)",
+ "start": "surfaces",
+ "remembered": {
+  "mutualTrim": {
+   "": {
+    "merge": false
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Mutual trim"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Second set of surfaces"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     0,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction",
+    "index": 1
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "flip2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "flip2"
+  }
+ ]
+}

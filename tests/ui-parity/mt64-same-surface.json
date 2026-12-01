@@ -1,0 +1,96 @@
+{
+ "name": "mt64-same-surface",
+ "about": "Mutual trim: Surface 1 in the first set, the Second set field, Surface 1 again, \u2713 (the state). Live: Surface 1 in both sets turns both fields red and the title red; \u2713: Mutual trim 1 ERROR MUTUAL_TRIM_SAME_SURFACE_USED, areas unchanged.",
+ "area": "part-studio",
+ "source": "live batch 64 (standing approval: Mutual trim)",
+ "start": "surfaces",
+ "remembered": {
+  "mutualTrim": {
+   "": {
+    "merge": false
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Mutual trim"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Second set of surfaces"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "same"
+  }
+ ]
+}

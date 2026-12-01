@@ -1,0 +1,70 @@
+{
+ "name": "mt64-one-set",
+ "about": "Mutual trim: Surface 1 only (Second set of surfaces left empty), \u2713 (the state). Live: Surface 1 fills First set of surfaces and Second set of surfaces turns red, title red, \u2713 enabled; \u2713: Mutual trim 1 ERROR MUTUAL_TRIM_SURFACE_NOT_SELECTED, areas unchanged (Surface 1 1600, Surface 2 2400 mm\u00b2).",
+ "area": "part-studio",
+ "source": "live batch 64 (standing approval: Mutual trim)",
+ "start": "surfaces",
+ "remembered": {
+  "mutualTrim": {
+   "": {
+    "merge": false
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Mutual trim"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  }
+ ]
+}
