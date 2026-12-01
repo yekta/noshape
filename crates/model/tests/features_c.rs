@@ -907,6 +907,48 @@ fn wrap_surface_of_two_regions_is_two_surfaces() {
     assert!(surfs.iter().all(|&i| r.context.bodies[i].kind == noshape_model::display::BodyKind::Surface));
 }
 
+/// Live cv50-isoparametric-fillet: auto-spaced isolines on the front R5 fillet of a 40 x 30 x 20 block run end to end
+/// over the face, each trimmed to it: U gives its two edges and the middle (40, 37.0711, 30 mm); V only the middle
+/// quarter circle (7.854 mm), its ends being the mitres' corner points, and the info "Some curves could not be created."
+#[test]
+fn isoparametric_curves_run_end_to_end_trimmed_to_the_face() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("20 mm"));
+    });
+    let r = s.ok();
+    let edges: Vec<Reference> = [(20.0, 0.0), (40.0, 15.0), (20.0, 30.0), (0.0, 15.0)].iter().map(|&(x, y)| edge_near(&r, 0, DVec3::new(mm(x), mm(y), mm(20.0)))).collect();
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(edges));
+        p.set("radius", expr("5 mm"));
+    });
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let front = b.shape.faces().iter().position(|f| matches!(f.face_surface().unwrap(), noshape_kernel::Surface::Cylinder { .. }) && f.bounding_box(true).unwrap().max.y < mm(5.1)).unwrap();
+    let front = Reference::Face((*b.faces[front]).clone());
+    s.add("isoparametricCurve", move |p| {
+        p.set("face", q(front));
+        p.set("equalSpacing", ParamValue::Bool(true));
+        p.set("nCurves", expr("3"));
+    });
+    let lengths = |r: &RegenResult| -> Vec<f64> {
+        let mut l: Vec<f64> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).map(|b| b.shape.edges().iter().map(|e| e.length().unwrap()).sum::<f64>() * 1e3).collect();
+        l.sort_by(f64::total_cmp);
+        l
+    };
+    let u = lengths(&s.ok());
+    s.ps.features.last_mut().unwrap().params.set("directionType", en("V_DIRECTION"));
+    let v = lengths(&s.ok());
+    assert!(u.len() == 3 && [30.0, 37.0711, 40.0].iter().zip(&u).all(|(a, b)| (a - b).abs() < 1e-3), "U curves {u:?} mm, live 30, 37.0711, 40 (V {v:?})");
+    assert!(v.len() == 1 && (v[0] - 7.854).abs() < 1e-3, "V curves {v:?} mm, live one of 7.854");
+    assert_eq!(s.last_status(), (FeatureStatus::Info, "Some curves could not be created.".to_string()));
+}
+
 #[test]
 fn isocline_curves_and_split() {
     let mut s = Studio::new();

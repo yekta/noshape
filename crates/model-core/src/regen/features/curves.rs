@@ -1305,10 +1305,10 @@ pub fn isoparametric_curve(ev: &mut EvalCtx) -> FResult<()> {
     let along_u = ev.is("directionType", "U_DIRECTION");
     let mut positions = Vec::new();
     if ev.bool("equalSpacing") {
+        // Auto-spaced isolines run from one end of the face's range to the other (live cv50: U on an R5 fillet's face
+        // gives its two edges and the middle, V only the middle, its ends being the mitres' corner points).
         let n = ev.integer("nCurves")?.max(1);
-        for i in 1..=n {
-            positions.push(i as f64 / (n + 1) as f64);
-        }
+        positions = if n == 1 { vec![0.5] } else { (0..n).map(|i| i as f64 / (n - 1) as f64).collect() };
     } else {
         let items = ev.params.array("uvParamList");
         if items.is_empty() {
@@ -1321,30 +1321,103 @@ pub fn isoparametric_curve(ev: &mut EvalCtx) -> FResult<()> {
                     continue;
                 };
                 let pr = face.project_point(p)?;
-                positions.push(if along_u { (pr.v - v0) / (v1 - v0) } else { (pr.u - u0) / (u1 - u0) });
+                positions.push(if along_u { (pr.u - u0) / (u1 - u0) } else { (pr.v - v0) / (v1 - v0) });
             } else {
                 positions.push(ev.eval_num_in(item, "uvValue", crate::params::NumKind::Real)?);
             }
         }
     }
     let mut wires = Vec::new();
+    let mut missed = false;
     let n = 32;
     for t in positions {
         let t = t.clamp(0.0, 1.0);
-        let mut pts = Vec::with_capacity(n + 1);
-        for i in 0..=n {
-            let s = i as f64 / n as f64;
-            let (u, v) = if along_u { (u0 + (u1 - u0) * s, v0 + (v1 - v0) * t) } else { (u0 + (u1 - u0) * t, v0 + (v1 - v0) * s) };
-            pts.push(face.point_at_uv(u, v)?);
+        // U direction: the curves of constant u (live cv50: along an R5 fillet's axis).
+        let uv = |s: f64| if along_u { (u0 + (u1 - u0) * t, v0 + (v1 - v0) * s) } else { (u0 + (u1 - u0) * s, v0 + (v1 - v0) * t) };
+        let param = |p: DVec3| -> FResult<f64> {
+            let pr = face.project_point(p)?;
+            Ok(if along_u { (pr.v - v0) / (v1 - v0) } else { (pr.u - u0) / (u1 - u0) })
+        };
+        let mut made = false;
+        // Each isoline is trimmed to the face (a run per stretch inside it).
+        for (a, b) in iso_runs_on_face(&face, &uv, &param)? {
+            let mut pts = Vec::with_capacity(n + 1);
+            for i in 0..=n {
+                let (u, v) = uv(a + (b - a) * i as f64 / n as f64);
+                pts.push(face.point_at_uv(u, v)?);
+            }
+            if pts.windows(2).map(|w| (w[1] - w[0]).length()).sum::<f64>() < 1e-6 {
+                continue;
+            }
+            let closed = (pts[0] - pts[n]).length() < 1e-9;
+            if closed {
+                pts.pop();
+            }
+            let e = k::make_interpolated_spline(&pts, &[], closed)?;
+            wires.push(k::make_wire(&[e])?);
+            made = true;
         }
-        let closed = (pts[0] - pts[n]).length() < 1e-9;
-        if closed {
-            pts.pop();
-        }
-        let e = k::make_interpolated_spline(&pts, &[], closed)?;
-        wires.push(k::make_wire(&[e])?);
+        missed |= !made;
+    }
+    if missed {
+        ev.infos.push(SOME_ISO_CURVES_FAILED.into());
     }
     add_wire_bodies(ev, wires)
+}
+
+const SOME_ISO_CURVES_FAILED: &str = "Some curves could not be created.";
+
+/// The stretches (from, to) of an isoline `uv(s)`, s in 0..1, that lie on the face: their ends found by bisection, then
+/// put on the face's boundary where the isoline crosses it (`param` maps a point back to s), as the in-face test is only
+/// as sharp as the boundary edges' tolerance (a fillet's mitres).
+fn iso_runs_on_face(face: &Shape, uv: &dyn Fn(f64) -> (f64, f64), param: &dyn Fn(DVec3) -> FResult<f64>) -> FResult<Vec<(f64, f64)>> {
+    const M: usize = 64;
+    let inside = |s: f64| -> FResult<bool> {
+        let (u, v) = uv(s);
+        Ok(face.contains_uv(u, v, 1e-7)?)
+    };
+    let edge = |mut on: f64, mut off: f64| -> FResult<f64> {
+        for _ in 0..40 {
+            let mid = (on + off) / 2.0;
+            if inside(mid)? { on = mid } else { off = mid }
+        }
+        Ok(on)
+    };
+    let flags = (0..=M).map(|i| inside(i as f64 / M as f64)).collect::<FResult<Vec<bool>>>()?;
+    let mut runs = Vec::new();
+    let mut i = 0;
+    while i <= M {
+        if !flags[i] {
+            i += 1;
+            continue;
+        }
+        let j = (i..=M).take_while(|&j| flags[j]).last().unwrap_or(i);
+        let s = |k: usize| k as f64 / M as f64;
+        let a = if i == 0 { 0.0 } else { edge(s(i), s(i - 1))? };
+        let b = if j == M { 1.0 } else { edge(s(j), s(j + 1))? };
+        runs.push((a, b));
+        i = j + 1;
+    }
+    if runs.iter().all(|&(a, b)| a == 0.0 && b == 1.0) {
+        return Ok(runs);
+    }
+    let at = |s: f64| -> FResult<DVec3> {
+        let (u, v) = uv(s);
+        Ok(face.point_at_uv(u, v)?)
+    };
+    let line = k::make_interpolated_spline(&(0..=M).map(|i| at(i as f64 / M as f64)).collect::<FResult<Vec<_>>>()?, &[], false)?;
+    let crossings: Vec<DVec3> = k::section(&line, &Shape::compound(&face.edges()))?.shape.vertices().iter().filter_map(|v| v.vertex_point().ok()).collect();
+    let snap = |s: f64| -> FResult<f64> {
+        if s == 0.0 || s == 1.0 {
+            return Ok(s);
+        }
+        let p = at(s)?;
+        match crossings.iter().min_by(|a, b| (**a - p).length().total_cmp(&(**b - p).length())) {
+            Some(&c) if (c - p).length() < 1e-4 => Ok(param(c)?.clamp(0.0, 1.0)),
+            _ => Ok(s),
+        }
+    };
+    runs.into_iter().map(|(a, b)| Ok((snap(a)?, snap(b)?))).collect()
 }
 
 // ------------------------------------------------------------------ edit curve
