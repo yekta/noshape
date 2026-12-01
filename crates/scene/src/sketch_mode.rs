@@ -2134,8 +2134,11 @@ impl SketchEditor {
                     }
                 }
             }
+            // (A crossing on the midpoint or quadrant itself is that point: an ellipse's quadrant under its centre
+            // stays a Quadrant.)
             if on_mid {
-                crossings.retain(|x| aligned(x) && x.constraints.len() >= 2);
+                let at = best.as_ref().map(|b| b.position);
+                crossings.retain(|x| aligned(x) && x.constraints.len() >= 2 && at.is_none_or(|p| x.position.distance(p) > self.world_per_px * 0.5));
             }
             // (A tangent line's touching point never beats a circle's top: live sk31-busy-mid-end-tan.)
             let tangent = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if i.constraints.contains(&AutoConstraint::OnCurve(*e))));
