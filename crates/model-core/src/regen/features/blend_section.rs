@@ -545,6 +545,8 @@ fn section_wire(p: DVec3, f: &Frame, spec: &BlendSpec, first_is_side1: bool) -> 
             k::make_arc_3pts(t1, c + (p - c).normalize() * r, t2)?
         }
         Section::Circular => rational(t1, p, t2, half.cos())?,
+        // (Rho 0, in FILLET_RHO_BOUNDS: the shoulder on the chord, the conic the chord itself.)
+        Section::Conic(rho) if rho <= 0.0 => k::make_line(t1, t2)?,
         Section::Conic(rho) => rational(t1, p, t2, rho / (1.0 - rho))?,
         Section::Chamfer => k::make_line(t1, t2)?,
         Section::Curvature(m) => curvature_profile(p, t1, t2, m)?,
@@ -2388,6 +2390,7 @@ fn ball_section(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], r: f64, sect
     // (A conic's: through the contacts, tangent to the faces there, its shoulder rho of the way to where those tangents
     // meet.)
     let arc = match section {
+        Section::Conic(rho) if rho <= 0.0 => k::make_line(t0, t1)?,
         Section::Conic(rho) => rational(t0, c + (v0 + v1).normalize() * (r / half.cos()), t1, rho / (1.0 - rho))?,
         _ => k::make_arc_3pts(t0, c + (v0 + v1).normalize() * r, t1)?,
     };

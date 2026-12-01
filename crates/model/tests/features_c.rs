@@ -5714,6 +5714,25 @@ fn a_failed_conic_round_of_a_blades_top_edges_reads_onshape_text() {
     assert!(status == FeatureStatus::Ok || message == "Failed to fillet selections.", "{status:?} {message:?}");
 }
 
+/// A conic fillet at Rho 0 builds (live ui-parity fv51-conic-rho-bounds: OK; std FILLET_RHO_BOUNDS [0, 0.99999]): the
+/// shoulder on the chord, the section is the chord, a block's edge cut as by a 5 mm chamfer.
+#[test]
+fn a_conic_fillet_at_rho_0_is_the_chord() {
+    let mut s = block();
+    let r = s.ok();
+    let before = volume(&r, 0);
+    let e = edge_near(&r, 0, DVec3::new(mm(50.0), 0.0, mm(25.0)));
+    s.add("fillet", move |p| {
+        p.set("entities", q(e));
+        p.set("crossSection", en("CONIC"));
+        p.set("nonCircularRadius", expr("5 mm"));
+        p.set("rho", expr("0"));
+    });
+    let r = s.ok();
+    let cut = before - volume(&r, 0);
+    assert!(near(cut, mm(5.0) * mm(5.0) / 2.0 * mm(100.0), 1e-12), "{} mm3", cut * 1e9);
+}
+
 /// c2-surf-workshop-knifehandle's Fillet 3 on the Blade as Split 1 leaves it: a conic round (R 1, rho 0.6) of the blade
 /// tip's 4 mm edge, the curved spine on one side. Live: one face, 6/12/8, 1.59 mm³ off between its mass properties
 /// (15805.89 -> 15804.30 mm³, their accuracy some tenths); our tangent-plane sections put the contact off the spine and

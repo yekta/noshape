@@ -867,6 +867,20 @@ fn chain_ends(edges: &[Shape]) -> Option<(DVec3, DVec3)> {
     }
 }
 
+/// The line joining the ends of `a` and `b` that `across` doesn't, when `across` runs from an end of one to an end of
+/// the other.
+fn across_ends(a: &[Shape], b: &[Shape], across: &[Shape]) -> Option<Shape> {
+    let ((a0, a1), (b0, b1), (c0, c1)) = (chain_ends(a)?, chain_ends(b)?, chain_ends(across)?);
+    let on = |p: DVec3| p.distance(c0) < 1e-7 || p.distance(c1) < 1e-7;
+    let far = |p: DVec3, q: DVec3| match (on(p), on(q)) {
+        (true, false) => Some(q),
+        (false, true) => Some(p),
+        _ => None,
+    };
+    let (fa, fb) = (far(a0, a1)?, far(b0, b1)?);
+    (fa.distance(fb) > 1e-7).then(|| k::make_line(fa, fb).ok()).flatten()
+}
+
 /// The Coons patch of two profiles and the straight lines joining their nearer ends: the surface ruled between them.
 fn ruled_coons(a: &[Shape], b: &[Shape]) -> Option<Shape> {
     let ((a0, a1), (b0, b1)) = (chain_ends(a)?, chain_ends(b)?);
@@ -907,6 +921,39 @@ fn trim_profiles(own: &[Vec<Shape>], other: &[Vec<Shape>]) -> FResult<Vec<Vec<(S
     }).collect()
 }
 
+/// Onshape's BSURF_OPEN_CHAIN (live BD2).
+const BSURF_OPEN_CHAIN: &str = "Boundary surface profiles should form G1-continuous open chains.";
+
+/// The face a sheet's free edge bounds (getAdjacentFacesOfWireProfiles: a solid's edge, between two faces, has none).
+fn laminar_face(ev: &EvalCtx, edge: &Shape) -> Option<Shape> {
+    (edge_face_count(ev, edge) == 1).then(|| adjacent_face(ev, edge)).flatten()
+}
+
+/// bsurf.fs createProfileConditions: each row's condition must find what it needs (live bsurf-g1 b1/b2, ui-parity
+/// fb55-bnd-block-edges): Match tangent / curvature the faces picked or a sheet's face along the profile, a direction
+/// condition its direction. The first row's errors name the start, the others the end.
+fn profile_conditions(ev: &EvalCtx) -> FResult<()> {
+    for (array, ents, cond, reference, direction) in [("uProfilesArray", "uProfileEntities", "uCondition", "uReference", "uDirection"), ("vProfilesArray", "vProfileEntities", "vCondition", "vReference", "vDirection")] {
+        for (i, item) in ev.params.array(array).iter().enumerate() {
+            let which = if i == 0 { "start" } else { "end" };
+            let edges = curve_edges(ev, item.query(ents))?;
+            if edges.is_empty() {
+                continue;
+            }
+            match item.enum_(cond) {
+                "MATCH_TANGENT" | "MATCH_CURVATURE" if ev.resolve_faces(item.query(reference)).is_empty() && !edges.iter().any(|e| laminar_face(ev, e).is_some()) => {
+                    return crate::regen::eval::err_at(&[array], format!("Select faces to match for the {which} profile."));
+                }
+                "TANGENT_DIRECTION" | "NORMAL_DIRECTION" if item.query(direction).first().and_then(|r| ev.resolve_direction(r)).is_none() => {
+                    return crate::regen::eval::err_at(&[array], format!("Select direction for {which} profile tangency."));
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
     let collect = |ev: &EvalCtx, array: &str, ents: &str, cond: &str, mag: &str| -> FResult<(Vec<Vec<Shape>>, bool, Vec<f64>)> {
         let mut out = Vec::new();
@@ -928,13 +975,21 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
     if u.len() + v.len() < 2 {
         return crate::regen::eval::err_at(&["uProfilesArray", "vProfilesArray"], "Select edges to specify at least two profiles.");
     }
+    profile_conditions(ev)?;
     // Live (audit BD2): closed profiles (a square, a circle) are refused.
     let closed = |es: &[Shape]| -> bool {
         let pts: Vec<DVec3> = es.iter().filter_map(|e| e.endpoints().ok()).flat_map(|(a, b)| [a, b]).collect();
         !pts.is_empty() && pts.iter().all(|p| pts.iter().filter(|q| q.distance(*p) < 1e-7).count() >= 2)
     };
     if u.iter().chain(&v).any(|es| closed(es)) {
-        return err("Boundary surface profiles should form G1-continuous open chains.");
+        return err(BSURF_OPEN_CHAIN);
+    }
+    // Live (ui-parity ahc68-bnd-u): a profile of edges that don't join marks its list and its edges.
+    if u.iter().any(|es| order_chain(es, 1e-6).is_err()) {
+        return crate::regen::eval::err_at(&["uProfilesArray", "uProfileEntities"], BSURF_OPEN_CHAIN);
+    }
+    if v.iter().any(|es| order_chain(es, 1e-6).is_err()) {
+        return crate::regen::eval::err_at(&["vProfilesArray", "vProfileEntities"], BSURF_OPEN_CHAIN);
     }
     // Live L28: a third profile in a direction is accepted by the list but
     // can't make the network.
@@ -997,7 +1052,7 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
             };
             let faces: Vec<Shape> = ev.resolve_faces(item.query(reference)).iter().map(|&(bi, fi)| ev.face_shape(bi, fi)).collect::<FResult<_>>()?;
             for e in curve_edges(ev, item.query(ents))? {
-                match faces.iter().find(|f| f.index_of(&e, ShapeType::Edge).is_some()).cloned().or_else(|| adjacent_face(ev, &e)) {
+                match faces.iter().find(|f| f.index_of(&e, ShapeType::Edge).is_some()).cloned().or_else(|| laminar_face(ev, &e)) {
                     Some(support) => held.extend(pieces.iter().filter(|(_, from)| same_edge(from, &e)).map(|(p, _)| k::FillEdge { edge: p.clone(), support: Some(support.clone()), continuity })),
                     None => unheld = true,
                 }
@@ -1023,8 +1078,17 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
             // point where the two meet (c2-surfaces-lofts-projected's Boundary surface 1: live 1/3/3, 259.97 mm2).
             ([u0, u1], [v0]) if meet_at_end(u0, u1) => Some([u0.clone(), u1.clone(), v0.clone(), Vec::new()]),
             ([u0], [v0, v1]) if meet_at_end(v0, v1) => Some([u0.clone(), Vec::new(), v0.clone(), v1.clone()]),
+            // Two profiles apart and one across their ends on one side (live ui-parity fb55-bnd-uv: OK mid-pick): the
+            // fourth side is the straight line joining their other ends.
+            ([u0, u1], [v0]) => across_ends(u0, u1, v0).map(|l| [u0.clone(), u1.clone(), v0.clone(), vec![l]]),
+            ([u0], [v0, v1]) => across_ends(v0, v1, u0).map(|l| [u0.clone(), vec![l], v0.clone(), v1.clone()]),
             _ => None,
         };
+        for e in sides.iter().flatten().flatten() {
+            if !all.iter().any(|a| a.is_same(e)) {
+                all.push(e.clone());
+            }
+        }
         if let ([pu], [pv]) = (u.as_slice(), v.as_slice()) {
             let (Some(eu), Some(ev_)) = (chain_ends(pu), chain_ends(pv)) else { return err(BSURF_ENDS) };
             // Live (behaviours "skasm (2026-10-31, P3 surfaces row 12)"): one U

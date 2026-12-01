@@ -2627,6 +2627,58 @@ fn boundary_condition_needs_a_planar_profile() {
     assert_eq!(run("NORMAL_TO_PROFILE"), (FeatureStatus::Error, Some("Only planar profiles are valid for Normal/Tangent to profile start condition.".into())));
 }
 
+/// Boundary surface on a block's edges as live (ui-parity fb55-bnd-block-edges, fb55-bnd-uv, ahc68-bnd-u): Match tangent
+/// on a solid's edge with no faces picked has no face to match (bsurf.fs: a sheet's free edge only) and marks U profiles;
+/// two U edges apart and one V edge across their ends make the patch between them; a U row of two edges that don't join
+/// marks U profiles and its edges.
+#[test]
+fn boundary_on_block_edges_as_live() {
+    type Rows = Vec<(Vec<DVec3>, &'static str)>;
+    let run = |u: Rows, v: Rows| {
+        let mut s = block();
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let edge_at = |p: DVec3| {
+            let x = noshape_kernel::make_vertex(p).unwrap();
+            let i = b.shape.edges().iter().position(|e| noshape_kernel::distance(&x, e).is_ok_and(|d| d.distance < 1e-9)).unwrap();
+            Reference::Edge((*b.edges[i]).clone())
+        };
+        let rows = |pre: &str, rows: &Rows| {
+            ParamValue::Array(
+                rows.iter()
+                    .map(|(at, c)| {
+                        let mut x = ParamValues::default();
+                        x.set(&format!("{pre}ProfileEntities"), ParamValue::Query(at.iter().map(|p| edge_at(*p)).collect()));
+                        x.set(&format!("{pre}Condition"), ParamValue::Enum((*c).into()));
+                        x.set(&format!("{pre}Magnitude"), ParamValue::Expr(ExprValue::new("1")));
+                        x
+                    })
+                    .collect(),
+            )
+        };
+        let (u, v) = (rows("u", &u), rows("v", &v));
+        s.add("boundarySurface", move |p| {
+            p.set("uProfilesArray", u);
+            p.set("vProfilesArray", v);
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap().clone();
+        let area = r.context.bodies.iter().position(|b| b.kind == BodyKind::Surface).map(|i| surface_area(&r, i));
+        (st.status, st.message, st.faulty, area)
+    };
+    let (top_back, front_top, front_bottom, back_bottom) = (DVec3::new(0.05, 0.05, 0.025), DVec3::new(0.05, 0.0, 0.025), DVec3::new(0.05, 0.0, 0.0), DVec3::new(0.05, 0.05, 0.0));
+    for cond in ["MATCH_TANGENT", "MATCH_CURVATURE"] {
+        let (st, msg, faulty, area) = run(vec![(vec![top_back], cond), (vec![front_bottom], "DEFAULT")], vec![]);
+        assert_eq!((st, faulty, area), (FeatureStatus::Error, vec!["uProfilesArray".to_string()], None), "{cond}: {msg:?}");
+    }
+    let (st, msg, _, area) = run(vec![(vec![front_top], "DEFAULT"), (vec![front_bottom], "DEFAULT")], vec![(vec![DVec3::new(0.0, 0.0, 0.0125)], "DEFAULT")]);
+    assert_eq!(st, FeatureStatus::Ok, "{msg:?}");
+    assert!(near(area.unwrap(), 0.1 * 0.025, 1e-9), "{area:?}");
+    let (st, msg, faulty, _) = run(vec![(vec![top_back, front_bottom], "DEFAULT"), (vec![back_bottom], "DEFAULT")], vec![]);
+    assert_eq!((st, faulty), (FeatureStatus::Error, vec!["uProfilesArray".to_string(), "uProfileEntities".to_string()]));
+    assert_eq!(msg.as_deref(), Some("Boundary surface profiles should form G1-continuous open chains."));
+}
+
 /// mateConnector.fs "Owner entity": a connector moves with its owner part
 /// (a Transform of the part moves it too).
 #[test]
