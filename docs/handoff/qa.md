@@ -50,6 +50,15 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
 - ISAAC BALL 9: broke at bool f06939ddf6; debug 125/129. bool 20:0x queued 29227417 (Extrude 14/16/23 fixed; bool: mates 125 -> 126,
   BOM 60/62; Ball 9 still fails at Extrude 26: keep its row open). qa-isaacrel (bin/isaacrel.sh, tmp/isaacrel.log, ISAACREL-DONE)
   waits for its subject "bool: an Add that changed nothing is fused again" on main, then asm-isaac-ball on a release ops build (vibex8).
+- CUT 05:00 12-01 (lead): v0.4.79 from e41063e65 (CI 46515938505, user docs ALL-SAME, speed level). a61c066d HOLDs on speed:
+  +23% on all 4 user docs vs 0.4.78 (hat15/15b/8 ~12.6 -> 15.6 s, AppleWatchDock 5.76 -> 7.07; compat/a61c066d.txt, speedtab.py).
+  Cause (bool): e8c9da7289's Cut film check measured volume on every Cut; fix e624f79744 (bool-filmspeed, "bool: a Cut measures
+  its part's volume only when a piece of it is under 2 um thick"). ARMED: qa-filmtrack (bin/filmtrack.sh, tmp/filmtrack.log):
+  once on main, the compat loop's first finished check of a green holding it -> its speed line to the lead.
+  qa-relbase479 (bin/rel-baseline.sh 0.4.79, compat/baseline-0.4.79.log): baseline -> 0.4.79 once its assets publish.
+  qa-abe8c9 (bin/ab-e8c9.sh, tmp/ab-e8c9.log, AB-DONE): hat8 release CLIs c60426c8c7 vs e8c9da7289 on vibex8 (confirmation).
+  Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units qa-fix957 qa-drill9b
+  qa-abe8c9 qa-relbase479 qa-filmtrack. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - BATCH 30: DONE 02:47 12-01, GAPS none (alert 02:4x). Release 101ffc6f81 (vibex7 ~/qa-speed/spd30/noshape-rel), 02:00 window,
   5 reps per model vs live docs/parity/speed-live-1130.json (copy tmp/speed-live-1130.json). cov2 (116 features): ours <=25 ms to
   the first frame, <=615 ms settled (earlyok; live 3990); step board (148 parts): <=14 / <=121 ms vs live 40-3230. Results
