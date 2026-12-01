@@ -1,11 +1,11 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 11:2x UTC):
+TOP (12-01 11:4x UTC):
  IN FLIGHT / QUEUED (rm each worktree once its commit is on main; the lead reports lands):
   - Chamfer 1 63ab22ec (core-ch1c), Sketch 7 932e8831 (core-pmr; hand-drill then 35/35), External thread length
     cf17a111 (core-etl), Mirror ed0245e7 (core-mir; then replay mi54-feature-fillet), split-face 28ca0db789 (core-sp),
     Isoparametric 8d02927c21 (core-iso), Offset curve e1324083 (core-ocf; failed 09:48 on a features_c conflict, rebased
     clean, re-queued 10:46; then replay cv50-offset-curve-top-loop).
-  - LANDING 11:2x (core-scratch/land4.log): Fillet overlap ad98534b21 (core-fov; live FILLET_OVERLAP "Overlapping
+  - LANDING 11:2x (core-scratch/land4.log; fov QUEUED 8d90833b, then dfc, rf56, sso): Fillet overlap ad98534b21 (core-fov; live FILLET_OVERLAP "Overlapping
     fillets." for crossing rounds of non-meeting edges), Delete face Cap 1499a7a1f3 (core-dfc; a lone face comes back,
     a group capped by one plane; then replay de49-deleteface-hole-cap), Replace face e190cf1a8a (core-rf56; offset along
     the template's own normal, a single planar template extended), sheet split order 31cdf0a3c2 (core-sso; the piece
@@ -14,6 +14,17 @@ TOP (12-01 11:2x UTC):
     rm core-fdab, core-rsab, vibex8 ~/tmp/core/fdab, vibex9 ~/tmp/core/rsab.
   - Fill 1 loft fix 225f729780 (core-olf, stacked on 4dba2403 -> 00f6092898): land.sh once 4dba2403 is on main; then
     rm core-sfa, core-sfa-land, core-thd (+ vibex8 ~/tmp/core/thd). Trunk-hanger then 57/73.
+ P1 FIRST (lead 11:4x, dx parked -> mine; before trunk-hanger): FS DUPLICATE-SYMBOL ORDER BUG. Worktree core-fsdup
+   (branch core-fsdup off 4ad0e2e44b, UNCOMMITTED): (1) compile.rs same_global/same_fn: a const/fn is one symbol when
+   module+name+pos match (not Arc::ptr_eq) in merge_symbol (Const arm, fn dedupe) and the un-namespaced import check;
+   cause: DocumentScripts::from_sources compiles studios in tab order and cached() reuses only earlier ones, so a studio
+   compiled first builds its own copy of a shared import (editor's compile_with_imports too). (2) parity.rs read_studios
+   sorts .fs and .blob paths by name (hosts' readdir order differs). T1 custom_features::a_studio_imported_twice_builds_
+   in_any_tab_order (6 tab orders + editor compile of the middle first, volume 8e-6). RUNNING: unit core-fsdupt vibex9,
+   log core-scratch/fsdupt.log (.t.sh: T1 with fix, then WITHOUT (patch -R .fsdup.diff; must fail), then clippy
+   featurescript+model). Remove .t.sh/.fsdup.diff before commit. Then: NOSHAPE_PARITY_ONLY=cf-sheet-metal-overcut-dogbone
+   parity_models on vibex9 (10/10), commit "core: FeatureScript: ...", land.sh; tell lead + qa (qa's vibex9 suite scores
+   carry -8 features / 5 custom features on that doc; vibex8/7 unaffected). Base sha both A/Bs 9a463cdcac (no main regression).
  NOW (lead 11:1x): (1) batch 58 Frame replay RUNNING (scratch core-rp58 = origin/main + cherry-pick -n f9974de09c,
    NEVER commit; unit core-rp58 vibex9, log core-scratch/rp58.log; 55-57 done: 16/36, 575/789, UI gaps to psui).
    (2) trunk-hanger's remaining diffs: #51 Move face 4 axis (b) below; #57 Loft 4 area 0.006 mm2; #59 Fill 2 +33 mm3.
