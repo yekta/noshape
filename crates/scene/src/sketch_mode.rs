@@ -4957,7 +4957,7 @@ impl SketchEditor {
                 }
                 self.pending_text = None;
                 // Live (sketch-text-font-typed-ok: COINCIDENT, HORIZONTAL): a corner placed on a point is Coincident with it.
-                let corners: Vec<EntityId> = data.texts.iter().find(|t| t.id == id).map(|t| t.box_points.iter().map(|p| EntityId(*p)).collect()).unwrap_or_default();
+                let corners: Vec<EntityId> = data.texts.iter().find(|t| t.id == id).map(|t| t.box_points.iter().take(4).map(|p| EntityId(*p)).collect()).unwrap_or_default();
                 // The first click's corner is the box corner nearest it, the second click's the one across from it (the
                 // box is as wide as the text, so the second corner need not be under the click).
                 let nearest = |p: DVec2| (0..corners.len()).min_by(|&i, &j| {
@@ -6982,9 +6982,14 @@ impl SketchEditor {
         // Internal shape constraints of text boxes (perpendicular / parallel
         // edges) are not shown; the horizontal one is (delete it to rotate).
         let text_lines: std::collections::HashSet<u32> = data.texts.iter().flat_map(|t| t.box_lines.iter().copied()).collect();
+        let text_box: std::collections::HashSet<u32> = data.texts.iter().flat_map(|t| t.box_points.iter().copied()).chain(text_lines.iter().copied()).collect();
         for c in sk.constraints() {
             let Some(icon) = constraint_icon(&c.kind) else { continue };
             if matches!(c.kind, ConstraintKind::Parallel { .. } | ConstraintKind::Perpendicular { .. }) && c.kind.entities().iter().all(|e| text_lines.contains(&e.0)) {
+                continue;
+            }
+            // (Nor the middle line's midpoints.)
+            if matches!(c.kind, ConstraintKind::Midpoint { .. }) && c.kind.entities().iter().all(|e| text_box.contains(&e.0)) {
                 continue;
             }
             for e in glyph_entities(sk, &c.kind) {
@@ -13672,6 +13677,36 @@ mod tests {
         }
         ed.tool_up(&mut d, v(PX, -PX));
         assert_eq!(d.sketch.entity_count(), 1, "no merge with Shift held");
+    }
+
+    /// Live text-box-select-1130: a text's edges are its box's sides and a middle line; a window box over the box's
+    /// left half (text23-box-select (2,5)-(38,25) round NOSHAPE's 64.95 x 10.13 mm box at (5.155, 10.044)) selects
+    /// the left side and the middle line, a crossing box over the middle of its left half the bottom and top.
+    #[test]
+    fn a_window_box_over_a_texts_left_half_selects_its_left_side_and_middle_line() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let id = d.add_text("NOSHAPE", noshape_sketch::text::SKETCH_DEFAULT_FONT, false, false, v(0.005155, 0.010044), 0.010133).unwrap();
+        let t = d.texts.iter().find(|t| t.id == id).unwrap().clone();
+        let [bottom, _, top, left, middle] = [0, 1, 2, 3, 4].map(|i| EntityId(t.box_lines[i]));
+        let (a, b) = d.sketch.endpoints(middle).unwrap();
+        let (a, b) = (d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap());
+        let right = d.sketch.endpoints(EntityId(t.box_lines[1])).and_then(|(p, _)| d.sketch.point(p)).unwrap();
+        assert!((a.x - (0.005155 + right.x) / 2.0).abs() < 1e-9 && (b.x - a.x).abs() < 1e-9 && (a.y - 0.010044).abs() < 1e-9 && (b.y - 0.020177).abs() < 1e-9, "the middle line {a:?} {b:?}, right side at {right:?}");
+        assert!(d.sketch.entity(middle).is_some_and(|e| e.construction), "construction, as the box's sides");
+        assert!(ed.constraint_glyphs(&d).iter().all(|g| !t.box_points[4..].contains(&g.entity.0) && g.entity != middle), "no glyphs of its midpoints");
+        drag(&mut ed, &mut d, v(0.002, 0.005), v(0.038, 0.025));
+        let mut got = ed.selection.clone();
+        got.sort();
+        let mut want = vec![left, middle];
+        want.sort();
+        assert_eq!(got, want, "the window box: the left side and the middle line");
+        ed.selection.clear();
+        drag(&mut ed, &mut d, v(0.025, 0.025), v(0.015, 0.005));
+        let mut got = ed.selection.clone();
+        got.sort();
+        let mut want = vec![bottom, top];
+        want.sort();
+        assert_eq!(got, want, "the crossing box: the bottom and the top");
     }
 
     /// Live (sk28-offset-loop-drag s29-s32): a drag from a corner held on the Origin moves nothing and box-selects

@@ -169,7 +169,7 @@ impl SketchText {
     pub fn fit_box(&self, sk: &mut noshape_sketch::Sketch, width: f64) -> Result<(), String> {
         let Some(c) = self.ratio_constraint.filter(|_| width > 1e-6) else { return Ok(()) };
         sk.set_length_ratio(noshape_sketch::ConstraintId(c), width).map_err(|e| e.to_string())?;
-        if let (Some(pl), [_, p1, p2, _]) = (sk.text_placement(&self.corner_ids(), false, false), self.box_points.as_slice()) {
+        if let (Some(pl), [_, p1, p2, _, ..]) = (sk.text_placement(&self.corner_ids(), false, false), self.box_points.as_slice()) {
             let r = pl.origin + pl.x * pl.height * width;
             let _ = sk.set_point(EntityId(*p1), r);
             let _ = sk.set_point(EntityId(*p2), r + pl.y * pl.height);
@@ -231,6 +231,7 @@ impl SketchData {
         }
         let layout = noshape_sketch::text::layout_sketch_text(text, font, bold, italic);
         let tb = self.sketch.add_text_box(origin, height, layout.width).map_err(|e| e.to_string())?;
+        let [lo, hi, middle] = self.sketch.add_text_middle_line(&tb).map_err(|e| e.to_string())?;
         let id = self.texts.iter().map(|t| t.id + 1).max().unwrap_or(1);
         self.texts.push(SketchText {
             id,
@@ -240,8 +241,8 @@ impl SketchData {
             italic,
             corners: [tb.points[0].0, tb.points[2].0],
             construction: false,
-            box_points: tb.points.iter().map(|p| p.0).collect(),
-            box_lines: tb.lines.iter().map(|l| l.0).collect(),
+            box_points: tb.points.iter().chain(&[lo, hi]).map(|p| p.0).collect(),
+            box_lines: tb.lines.iter().chain(&[middle]).map(|l| l.0).collect(),
             ratio_constraint: tb.ratio.map(|c| c.0),
             mirror_horizontal: false,
             mirror_vertical: false,

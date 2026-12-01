@@ -787,6 +787,22 @@ impl Sketch {
         Ok(out)
     }
 
+    /// A text's middle line: construction from the box bottom's midpoint to its top's (live text-box-select-1130: the
+    /// text's edges are its box's four sides and this line, which a window box over the left half selects). Returns
+    /// its bottom and top points and the line.
+    pub fn add_text_middle_line(&mut self, tb: &TextBoxIds) -> Result<[EntityId; 3]> {
+        let at = |s: &Self, i: usize, j: usize| Some((s.point(tb.points[i])? + s.point(tb.points[j])?) / 2.0);
+        let (Some(lo), Some(hi)) = (at(self, 0, 1), at(self, 3, 2)) else {
+            return Err(SketchError::InvalidGeometry("the text box has no corners".into()));
+        };
+        let (a, b) = (self.add_point(lo), self.add_point(hi));
+        let line = self.add_line_between(a, b)?;
+        self.set_construction(line, true)?;
+        self.add_constraint(ConstraintKind::Midpoint { point: a, curve: tb.lines[0] })?;
+        self.add_constraint(ConstraintKind::Midpoint { point: b, curve: tb.lines[2] })?;
+        Ok([a, b, line])
+    }
+
     /// Placement of a text from its box corners (lower-left, lower-right,
     /// upper-right, upper-left).
     pub fn text_placement(&self, corners: &[EntityId], mirror_horizontal: bool, mirror_vertical: bool) -> Option<TextPlacement> {
