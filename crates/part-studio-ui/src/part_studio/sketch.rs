@@ -592,6 +592,11 @@ impl PartStudioView {
         self.ui_ref().and_then(|u| u.insert_panel.as_ref()).is_some_and(|(p, _)| p.read(cx).title.is_some())
     }
 
+    /// A pattern tool's count or spacing box is open: live reads no selection until Enter (sk38-*-count-typed s29-s33).
+    pub(super) fn pattern_box_open(&self) -> bool {
+        self.sketch.as_ref().is_some_and(|ed| ed.tool.is_pattern() && ed.tool != crate::sketch_mode::Tool::Transform) && self.ui_ref().is_some_and(|u| u.count_edit.is_some())
+    }
+
     fn ui_ref(&self) -> Option<&SketchUi> {
         self.sketch.as_ref()?.ui.as_ref()?.downcast_ref::<SketchUi>()
     }

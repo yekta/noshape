@@ -490,6 +490,11 @@ fn pattern_labels_pick_on_a_click_and_open_on_a_double_click_as_live(cx: &mut Te
     draw(cx, window);
     assert_eq!(state(cx), Some((None, Some(H::LinearCount))), "a double-click opens its box");
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().map(|e| e.tool)), Some(Tool::LinearPattern), "the pattern still open");
+    // Live sk38-linear-count-typed s29-s34: no selection while the box is open, the seed again after Enter.
+    let selected = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["count"].clone()).unwrap();
+    assert_eq!(selected(cx), serde_json::json!(0), "none while the box is open");
+    keys(cx, window, &["4", "enter"]);
+    assert_eq!(selected(cx), serde_json::json!(1), "the seed after Enter");
 }
 
 /// Live sk38-linear-count-edit-later s43-s48: a finished pattern keeps its "3x" label with no tool on; a double-click
