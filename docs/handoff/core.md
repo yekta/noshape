@@ -1,35 +1,31 @@
 # Core modelling (agent "core"): current state
-TOP (12-01 13:29 UTC). LEAD ORDER: (1) land core-sw2 (A/B to vibex8 if vibex9's slot queue >= 2) -> (2) Transform by
+TOP (12-01 14:0x UTC). LEAD ORDER: (1) land core-sw2 (A/B to vibex8 if vibex9's slot queue >= 2) -> (2) Transform by
  MCs (102) -> (3) Extend up to body (31) -> (4) Sweep 2 and Fill 1 -> (5) trunk-hanger with live's answers.
- QUEUED (vibe2 queue is slow, ~8 ahead; rm each worktree once on main): core-pmr 932e8831, core-ch1c 63ab22ec, core-mir
-   ed0245e7, core-etl cf17a111 (being checked 12:27); pending core-fov 8d90833b, core-dfc 93645e08, core-rf56 903a565b,
-   core-sso 23ac9d9c, core-fsdup cea733f9; core-ocf RE-QUEUED d3d78dc7 13:1x (features_c conflict again, both tests
-   kept). When fsdup is on main: tell qa (vibex9 suite -8 features / 5 custom on dogbone) + lead. When fov on main: tell
-   qa crash957 = live (1 part 173443.2105). Then rm core-fdab, core-rsab, vibex8 ~/tmp/core/fdab, vibex9 ~/tmp/core/rsab.
-   core-olf 225f729780 (Fill 1 loft fix, stacked on 4dba2403): land.sh once 4dba2403 is on main; then rm core-sfa,
-   core-sfa-land, core-thd (+ vibex8 ~/tmp/core/thd).
- CORE-SW2 (UNCOMMITTED, all T1s pass; split into commits with `git add -p`, strip every TMPPROBE line incl. LPHIT fprintf,
-   rm .ab.sh .t.sh; clippy kernel/model-core/ops; land in order):
-   a) kernel features.cpp: periodic loft w/o path: `periodic` flag, orient_ring() (each section turned round the ring,
-      started at the first's angle; doc's Front/Right squares wound opposite), planar_seams_out() (annulus faces without
-      seam, live 4/4/0). T1 kernel features::a_periodic_loft_without_a_path_closes_through_its_profiles (both windings).
-   b) ops parity.rs mate_connector_from_query: qCreatedBy(makeId("F…"), BODY) of a mateConnector feature. T1 ops
-      parity::a_transform_takes_mate_connector_features_picked_by_their_bodies.
-   c) surfaces.rs Extend UP_TO_BODY (UpTo.body, reach()) T1 features_b::move_boundary_up_to_a_part_stops_the_offset_
-      short_of_it; and curved inward Blind = trim_curved() plane cut d in, T1 features_b::move_boundary_of_a_cylinder_
-      sheet_inward_cuts_it_back (418.879 mm2).
-   d) split.rs project_onto planar path: common(moved, face) so only the picked face splits. T1 features_a::split_face_
-      normal_to_target_splits_only_the_picked_face (8/18/12).
-   Docs (vibex9 13:0x): transform 70 -> 104/116 (next #104 Loft thin midplane 3866.53 vs 3867.27 mm3), extend 10 -> 33/35
-   (next #33 Replace face offset opposite ERROR), loft-periodic 6 -> 10/14 (next #10 Loft 3 edges 4 other, live line).
-   A/B RUNNING unit core-lperab3 (rb.sh vibex9; B done 13:29, A running in slot): log core-scratch/lperab.log (ABDONE);
-   files vibex9 ~/tmp/core/lper/{pA,pB}.log, mA/mB diff. NOSHAPE_PROBE_OFF=1 = all four off.
- SWEEP 2 (c2-surfaces-lofts-projected #18, 27 blocked): circle r 2.2401 mm along Curve 4 (B-spline, our path 73.718 mm
-   whole, profile plane y -31.7); ours and live both a 63.12 mm tube (vol/A), so coverage same. Diffs: end edges
-   B-spline (live CIRCLE), vol 995.0794 vs 994.9912 (surface fit). Probe output core-scratch/sw2p.log.
- FILL 1 (c2-projected-curve-enclose #3, 8): live fills with the CYLINDER (axis x, r 71.548 mm) the two-sketch projected
-   curve lies on (extrusion of sketch 2's arc). Ours: curves.rs two-sketch projection concat_edges loses the prism face;
-   idea: keep a pcurve on the arc's cylinder so fill's make_face_from_wire(w,false) finds it.
+ QUEUED (vibe2 queue slow; rm each worktree once on main): core-pmr 932e8831, core-ch1c 63ab22ec, core-mir ed0245e7,
+   core-etl cf17a111, core-fov 8d90833b, core-dfc 93645e08, core-rf56 903a565b, core-sso 23ac9d9c, core-fsdup cea733f9,
+   core-ocf d3d78dc7 (re-queued 13:1x, features_c conflict resolved, both tests kept). When fsdup is on main: tell qa
+   (vibex9 suite -8 features / 5 custom on dogbone) + lead. When fov on main: tell qa crash957 = live (1 part
+   173443.2105). Then rm core-fdab, core-rsab, vibex8 ~/tmp/core/fdab, vibex9 ~/tmp/core/rsab.
+ 4dba2403 (old periodic loft, core-sfa-land) FAILED 00:02 on a handoff conflict and was never re-queued: DROPPED, replaced
+   by core-sw2 (a). Its stack (00f6092898 Loft 3/4, 225f729780 trunk Loft 1) cherry-picked onto core-sw2 = branch
+   core-olf2 (worktree core-olf2). Then rm core-olf, core-sfa, core-sfa-land, core-thd (+ vibex8 ~/tmp/core/thd).
+ CORE-SW2 = 4 commits on 057176ade8 (cd9c4a5d75 loft periodic, c1a24fb6ed Transform MCs translator, 2bb2b57793 Extend
+   up to body + curved inward trim, 16a5cd494d Split face trimmed to the face); clippy clean. First A/B (13:3x) caught
+   c2-hunting-knife 51 -> 19 and c2-rings-loft 32 -> 8 (Chamfer: blend_section's closed lofts took the new periodic
+   rebuild). FIX squashed into (a): LoftOptions::periodic (conditions[11], LoftEnds.periodic), set only by the Loft
+   feature's makePeriodic. RE-TEST unit core-lperab4 (vibex9, log core-scratch/lperab4.log, full run -> ~/tmp/core/lper/
+   mC.txt). Compare: core-scratch/bin/mcmp.py core-scratch/ab/mA.txt mC.txt (mA = all-off baseline; old B = ab/mB.txt).
+   If only UPs: land.sh in core-sw2 (rm .ab.sh first).
+ CORE-OLF2 (vibex8 unit core-olf2ab, log core-scratch/olf2ab.log, ~/tmp/core/olf2/m.txt vs ab/mB.txt) is on the OLD sw2:
+   after sw2 lands, rebase olf2 onto it (git rebase --onto <new sw2 head> c8ddfeec06) and land.
+ CORE-FP1 = sw2(fixed) + olf2's 2 commits + Fill 1 (ffa26df596): two-sketch Projected curve keeps a pcurve on the arc's
+   extrusion cylinder (kernel edge_on_face, build.cpp) so Fill's make_face_from_wire(w,false) finds it; T1 features_b::
+   a_fill_of_a_two_sketch_curve_is_the_cylinder_it_lies_on. UNCOMMITTED TMPPROBE in solid_a.rs sweep closure
+   (NOSHAPE_PROBE_SW, Sweep 2 caps): REMOVE before land. Unit core-fp1ab (vibex9, log core-scratch/fp1ab.log, m.txt).
+ SWEEP 2 (c2-surfaces-lofts-projected #18, 27 blocked): extendToFullPath true, trimEnds true. Diffs: end edges B-spline
+   (live CIRCLE), vol 995.0794 vs 994.9912; centroid equal to 1.4 um, so the tube is in place, the swept surface or caps
+   differ (pipe tol already size*1e-6). Probe in fp1 prints our cap planes; live start cap normal (-0.0039,-0.99999,
+   0.00016) at y -31.92 (profile plane y -31.7), end cap normal (-0.899,0.435,0.045).
  LIVE ANSWERS 12-01 (live/core/<name>/index.md; copy core-scratch/live-answers.md):
    split-face-surface-normals-1201: surface normal = outward normal on all 4 faces; only plane x differs, (0,1,0) on +x
    faces, (0,-1,0) on -x (ancestors in table.md). trunk-fill2-loft4-surfaces-1201: Loft 4 = 2 B-spline faces (u3/v1,
