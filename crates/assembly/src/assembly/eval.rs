@@ -1965,11 +1965,7 @@ pub fn resolve_connector_aligned(ctx: &Arc<Context>, body: Option<&BodyId>, refe
             }
             // Tangent at the edge parameter nearest to the connector origin.
             let t = crate::regen::implicit::nearest_param(&e, &i, frame.origin);
-            let z = e.tangent_at(t).ok()?;
-            if let Some(x) = crate::regen::implicit::edge_x(&e, &i, t) {
-                return Some(Frame::from_axes(frame.origin, z, x));
-            }
-            z
+            e.tangent_at(t).ok()?
         }
         // Boundary points of a sketch region: Z along the sketch normal.
         Reference::SketchRegion { sketch, .. } => ev.ctx.sketch(*sketch)?.frame.normal,

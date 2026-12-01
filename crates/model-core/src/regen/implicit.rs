@@ -81,12 +81,13 @@ pub fn implicit_connector(ev: &EvalCtx, on: &Reference, inference: Inference) ->
                     let um = (info.first_param + info.last_param) * 0.5;
                     let mid = e.point_at(um).ok()?;
                     let t = e.tangent_at(um).ok().unwrap_or(DVec3::X);
-                    let x_at = |u: f64| edge_x(&e, &info, u);
+                    // X is the part's X off the tangent, on curves too (live edge-pick-connectors-1129: an arc's toward
+                    // its centre at 45°, a fillet's or a spline's tip +x; mated-frame-turn-1129: a spline's end).
                     let at = |u: f64| e.tangent_at(u).ok().unwrap_or(t);
                     match inference {
-                        Inference::Vertex => Some(mkx(info.start, at(info.first_param), x_at(info.first_param))),
-                        Inference::VertexEnd => Some(mkx(info.end, -at(info.last_param), x_at(info.last_param))),
-                        _ => Some(mkx(mid, t, x_at(um))),
+                        Inference::Vertex => Some(mk(info.start, at(info.first_param))),
+                        Inference::VertexEnd => Some(mk(info.end, -at(info.last_param))),
+                        _ => Some(mk(mid, t)),
                     }
                 }
             }
@@ -185,25 +186,6 @@ fn rim_z(ev: &EvalCtx, bi: usize, ei: usize, at: DVec3) -> Option<DVec3> {
     };
     let swept = faces.len() == 2 && side_of(faces[0].0).is_some() && side_of(faces[0].0) == side_of(faces[1].0);
     Some(if swept { -axis.normalize() } else { axis.normalize() })
-}
-
-/// The X of a connector on a curved edge's point at parameter `u`: away from the centre of curvature (live
-/// asm-spline-fastened-block-to-spline-edge-ok and -fillet-edge-ok: +x at the spline's tip, whichever way the edge runs),
-/// its ends included (mated-frame-turn-1129: the imported spline's end (0.64, 0.768, 0); the Fastened's +z there is its
-/// turned frame), the binormal (its plane's normal) where it doesn't bend. None on a line, which keeps the world X.
-pub fn edge_x(e: &k::Shape, info: &k::EdgeInfo, u: f64) -> Option<DVec3> {
-    let bend = |u: f64| {
-        let [_, d1, d2, _] = e.derivatives_at(u).ok()?;
-        (d1.cross(d2).length() > 1e-6 * d1.length().powi(3)).then_some((d1, d2))
-    };
-    if let Some((d1, d2)) = bend(u) {
-        return Some(d1 * (d1.dot(d2) / d1.length_squared()) - d2);
-    }
-    [0.5, 0.25, 0.75].iter().find_map(|f| {
-        let u = info.first_param + f * (info.last_param - info.first_param);
-        let (d1, d2) = bend(u)?;
-        Some(d1.cross(d2) * d1.dot(e.tangent_at(u).ok()?).signum())
-    })
 }
 
 /// The parameter of the edge's point nearest to `p`.

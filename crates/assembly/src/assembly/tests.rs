@@ -2647,11 +2647,11 @@ fn spline_face_inferences_are_its_edges_points() {
     // Live asm-mc-on-spline-face: "Edge of Part 1 <1>", the straight side's point, Z up that side.
     assert!(matches!(&end.reference, Reference::Implicit { inference: Inference::Vertex | Inference::VertexEnd, on } if matches!(**on, Reference::Edge(_))), "{:#?}", show());
     assert!(end.frame.z().dot(DVec3::Z) > 1.0 - 1e-6, "{:#?}", end.frame.z());
-    // And as the spline's end, which a pointer nearer the spline takes (live asm-spline-fastened-block-to-spline-face:
-    // the block Fastened from the side's middle turns Z along the tangent, X +z).
+    // And as the spline's end, which a pointer nearer the spline takes: Z along the tangent, X the part's X off it
+    // (live mated-frame-turn-1129: (0.6402, 0.7682, 0); asm-spline-fastened-block-to-spline-face's Fastened turns it to +z).
     let corner: Vec<_> = pts.iter().filter(|p| p.frame.origin.distance(end.frame.origin) < 1e-7).collect();
     assert_eq!(corner.len(), 2, "the corner as each edge's end: {:#?}", show());
-    assert!(corner[1].frame.z().dot(DVec3::new(-0.768, 0.64, 0.0)) > 0.99 && corner[1].frame.x().dot(DVec3::Z) > 1.0 - 1e-6, "z {:?} x {:?}", corner[1].frame.z(), corner[1].frame.x());
+    assert!(corner[1].frame.z().dot(DVec3::new(-0.768, 0.64, 0.0)) > 0.99 && corner[1].frame.x().dot(DVec3::new(0.64, 0.768, 0.0)) > 0.99, "z {:?} x {:?}", corner[1].frame.z(), corner[1].frame.x());
     // Live rq-1128 (spline-fillet-asm Part 1, a click near the top corner): the same vertical edge's other end, Z into
     // the edge (down), X +x.
     let top = pts.iter().find(|p| p.frame.origin.distance(DVec3::new(0.04, 0.03, 0.02)) < 1e-7).unwrap_or_else(|| panic!("the top corner: {:#?}", show()));
@@ -2662,8 +2662,8 @@ fn spline_face_inferences_are_its_edges_points() {
         let mid = pts.iter().find(|p| (p.frame.origin - DVec3::new(0.052, 0.015, z)).length() < 2e-4).unwrap_or_else(|| panic!("the midpoint at z {z}: {:#?}", show()));
         assert!(mid.frame.z().dot(DVec3::Y * y) > 1.0 - 1e-6, "z {z}: {:#?}", mid.frame.z());
     }
-    // Live asm-import-step-fastened-top-to-spline-face (s17): the spline's end at (40, 30, 0), Z along its tangent, X +z
-    // (the curve's plane normal, though a natural spline doesn't bend at its end), not the world X across it.
+    // Live asm-import-step-fastened-top-to-spline-face (s17): the spline's end at (40, 30, 0), Z along its tangent, X the
+    // part's X off it (mated-frame-turn-1129: (0.6402, 0.7682, 0), which the Fastened turns MINUS_Y to +z).
     let b = &r.context.bodies[0];
     let bottom = (0..b.edges.len())
         .find(|&i| b.shape.sub_shape(noshape_kernel::ShapeType::Edge, i).ok().and_then(|e| e.edge_info().ok()).is_some_and(|n| !matches!(n.curve, noshape_kernel::Curve::Line { .. }) && n.start.z.abs() < 1e-9 && n.end.z.abs() < 1e-9))
@@ -2673,9 +2673,9 @@ fn spline_face_inferences_are_its_edges_points() {
     let show = || ends.iter().map(|p| (p.frame.origin * 1e3, p.frame.z(), p.frame.x())).collect::<Vec<_>>();
     let end = ends.iter().find(|p| p.frame.origin.distance(DVec3::new(0.04, 0.03, 0.0)) < 1e-7).unwrap_or_else(|| panic!("{:#?}", show()));
     assert!(end.frame.z().dot(DVec3::new(-0.768, 0.64, 0.0)).abs() > 0.99, "{:#?}", show());
-    assert!(end.frame.x().dot(DVec3::Z) > 1.0 - 1e-6, "{:#?}", show());
+    assert!(end.frame.x().dot(DVec3::new(0.64, 0.768, 0.0)) > 0.99, "{:#?}", show());
     // Live asm-spline-fastened-block-to-spline-edge-ok: a point along it (its tip (52, 15, 0)) takes Z along the
-    // tangent, +y, and X away from its bend, +x, not the binormal.
+    // tangent, +y, and X the part's X, +x.
     let tip = Reference::Implicit { on: Box::new(bottom.clone()), inference: Inference::Midpoint };
     for align in [None, Some(&bottom)] {
         let f = super::eval::resolve_connector_aligned(&r.context, Some(&part), &tip, align, &UnitPrefs::default()).expect("the tip's connector");
@@ -2685,10 +2685,11 @@ fn spline_face_inferences_are_its_edges_points() {
 }
 
 /// Live mated-frame-turn-1129 (the connector of asm-import-step-fastened-top-to-spline-face-ok's Part 1 POINT at
-/// (40, 30, 0)): the imported spline bends at its end, and that end's connector takes X in its plane, square to its
-/// tangent and away from its bend (live's (0.6402, 0.7682, 0); the Fastened's x (0, 0, 1) is that frame turned MINUS_Y).
+/// (40, 30, 0)) and edge-pick-connectors-1129 (the arcs' X toward their centres at 45°): a curve's connector takes the
+/// part's X off its tangent, wherever it bends (live's (0.6402, 0.7682, 0); the Fastened's x (0, 0, 1) is that frame
+/// turned MINUS_Y).
 #[test]
-fn a_bent_spline_end_connector_takes_x_away_from_its_bend() {
+fn a_bent_spline_end_connector_takes_the_parts_x_off_its_tangent() {
     use super::eval::inference_candidates;
     let mut sk = noshape_sketch::Sketch::new();
     let spline = sk.add_fit_spline(&[DVec2::new(0.04, 0.0), DVec2::new(0.052, 0.015), DVec2::new(0.04, 0.03)]).unwrap();
@@ -2709,8 +2710,34 @@ fn a_bent_spline_end_connector_takes_x_away_from_its_bend() {
     let ends = inference_candidates(&r.context, Some(&part), &bottom, &UnitPrefs::default());
     let show = || ends.iter().map(|p| (p.frame.origin * 1e3, p.frame.z(), p.frame.x())).collect::<Vec<_>>();
     let end = ends.iter().find(|p| p.frame.origin.distance(DVec3::new(0.04, 0.03, 0.0)) < 1e-7).unwrap_or_else(|| panic!("{:#?}", show()));
-    // Its end runs along (-1, 1), arriving steeper (the chord from (52, 15)), so it bends toward (1, 1): X is (-1, -1).
-    assert!(end.frame.x().dot(DVec3::new(-1.0, -1.0, 0.0).normalize()) > 1.0 - 1e-4, "{:#?}", show());
+    // Its end runs along (-1, 1) and bends toward (1, 1); X is the part's X off that tangent, (1, 1), not away from the bend.
+    assert!(end.frame.x().dot(DVec3::new(1.0, 1.0, 0.0).normalize()) > 1.0 - 1e-4, "{:#?}", show());
+}
+
+/// Live edge-pick-connectors-1129 (e4): a rounded corner's arc picked as an edge: its midpoint, Z along the arc, X the
+/// part's X off it, toward the centre here, (0.7071, 0.7071, 0), not away from it.
+#[test]
+fn an_arc_edges_midpoint_connector_takes_the_parts_x_off_its_tangent() {
+    let mut sk = noshape_sketch::Sketch::new();
+    let arc = sk.add_arc(DVec2::new(0.004, 0.004), DVec2::new(0.0, 0.004), DVec2::new(0.004, 0.0));
+    let (a, b) = sk.endpoints(arc).unwrap();
+    let corners = [sk.add_point(DVec2::new(0.03, 0.0)), sk.add_point(DVec2::new(0.03, 0.03)), sk.add_point(DVec2::new(0.0, 0.03))];
+    for (p, q) in [(b, corners[0]), (corners[0], corners[1]), (corners[1], corners[2]), (corners[2], a)] {
+        sk.add_line_between(p, q).unwrap();
+    }
+    let f = doc_with(vec![extruded_studio(sk, "20 mm", true)]);
+    let mut ev = AssemblyEvaluator::new();
+    let (part, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let body = &r.context.bodies[0];
+    let top_arc = (0..body.edges.len())
+        .find(|&i| body.shape.sub_shape(noshape_kernel::ShapeType::Edge, i).ok().and_then(|e| e.edge_info().ok()).is_some_and(|n| matches!(n.curve, noshape_kernel::Curve::Circle { .. }) && (n.start.z - 0.02).abs() < 1e-9))
+        .map(|i| Reference::Edge((*body.edges[i]).clone()))
+        .expect("the top arc");
+    let mid = Reference::Implicit { on: Box::new(top_arc), inference: Inference::Midpoint };
+    let f = super::eval::resolve_connector_aligned(&r.context, Some(&part), &mid, None, &UnitPrefs::default()).expect("the arc's connector");
+    let h = std::f64::consts::FRAC_1_SQRT_2;
+    assert!((f.origin - DVec3::new(0.004 - 0.004 * h, 0.004 - 0.004 * h, 0.02)).length() < 1e-7, "{:?}", f.origin * 1e3);
+    assert!(f.z().dot(DVec3::new(h, -h, 0.0)).abs() > 1.0 - 1e-6 && f.x().dot(DVec3::new(h, h, 0.0)) > 1.0 - 1e-6, "z {:?} x {:?}", f.z(), f.x());
 }
 
 #[test]
