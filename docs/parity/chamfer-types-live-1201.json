@@ -1,0 +1,1141 @@
+{
+ "source": "live batch 53 (lead 12-01: Chamfer types, the next thinnest in ps-coverage-audit after Helix and External thread)",
+ "start": "block (tests/ui-parity/starts.json): 40 x 30 x 10 mm, x 0..40, y 0..30, z 0..10; most chamfers on its top front edge (20, 0, 10)",
+ "note": "volumes (mm³), faces, edges from FS reads; params from /features; dialogError lists the fields live drew red (an empty list: only the title)",
+ "takes": {
+  "ch53-equal-distance": {
+   "about": "Chamfer the top front edge, Chamfer type Distance and angle (as remembered) > Equal distance, Distance 2 mm, ✓: volume, faces, parameters; re-edit Distance 5 mm, ✓. Live: Equal distance shows Distance and Tangent propagation only; 2 mm: 11920 mm³, 7 faces, 15 edges; 5 mm: 11500 mm³.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "OFFSET_ANGLE"
+     },
+     "length:Millimeter": {
+      "width": "1.9 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 16,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11920
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "EQUAL_OFFSETS",
+       "width": "2 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 28,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11500
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "EQUAL_OFFSETS",
+       "width": "5 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "ch53-equal-face": {
+   "about": "Chamfer, Equal distance (remembered from the take before), the top face (its four edges), Distance 2 mm, ✓. Live: a face in Entities to chamfer chamfers its four edges; Distance 2 mm: 11730.6667 mm³, 10 faces, 20 edges.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "EQUAL_OFFSETS"
+     },
+     "length:Millimeter": {
+      "width": "5 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 14,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "PLANE": 10
+       },
+       "volume": 11730.6667
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "EQUAL_OFFSETS",
+       "width": "2 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "ch53-two-distances": {
+   "about": "Chamfer the top front edge, Equal distance > Two distances, Distance 1 2 mm, Distance 2 6 mm, ✓; re-edit the flip icon, ✓. Live: Two distances shows Distance 1 and Distance 2 (5 mm each, not remembered), a flip icon and Direction overrides; 2 and 6 mm: 11760 mm³; flipped (oppositeDirection): the same volume.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "EQUAL_OFFSETS"
+     },
+     "length:Millimeter": {
+      "width": "2 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 21,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11760
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "TWO_OFFSETS",
+       "width": "2 mm",
+       "width1": "2 mm",
+       "oppositeDirection": false,
+       "width2": "6 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 31,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11760
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "TWO_OFFSETS",
+       "width": "2 mm",
+       "width1": "2 mm",
+       "oppositeDirection": true,
+       "width2": "6 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "ch53-two-distances-overrides": {
+   "about": "Chamfer the top front and top right edges, Two distances (remembered), Distance 1 3 mm, Distance 2 1 mm, ✓; re-edit Direction overrides: the top right edge, ✓. Live: two edges with Distance 1 3 mm, Distance 2 1 mm: 11896 mm³, 8 faces, 17 edges; the top right edge in Direction overrides: 11898 mm³.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "TWO_OFFSETS"
+     },
+     "length:Millimeter": {
+      "width": "2 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 20,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 8,
+       "edges": 17,
+       "faceTypes": {
+        "PLANE": 8
+       },
+       "volume": 11896
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#2",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "TWO_OFFSETS",
+       "width": "2 mm",
+       "width1": "3 mm",
+       "oppositeDirection": false,
+       "width2": "1 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 32,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 8,
+       "edges": 17,
+       "faceTypes": {
+        "PLANE": 8
+       },
+       "volume": 11898
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#2",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "TWO_OFFSETS",
+       "width": "2 mm",
+       "width1": "3 mm",
+       "oppositeDirection": false,
+       "width2": "1 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#1",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "ch53-distance-angle": {
+   "about": "Chamfer the top front edge, Two distances > Distance and angle, Distance 3 mm, Angle 30, ✓; re-edit the flip icon, ✓. Live: Distance and angle shows Distance, a flip icon, Angle (45 deg, not remembered) and Direction overrides; 3 mm at 30 deg: 11896.077 mm³; flipped: the same volume.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "TWO_OFFSETS"
+     },
+     "length:Millimeter": {
+      "width": "2 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 20,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11896.077
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "OFFSET_ANGLE",
+       "width": "3 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "30 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 29,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11896.077
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "OFFSET_ANGLE",
+       "width": "3 mm",
+       "width1": "5 mm",
+       "oppositeDirection": true,
+       "width2": "5 mm",
+       "angle": "30 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "ch53-errors": {
+   "about": "Chamfer the top front edge, Distance and angle: Angle 90, Angle 0, Distance 0 (the fields, the title, hovering them, OK); Escape. Live: Angle 90: the title red (a regeneration error), no field red, OK enabled; Angle 0 deg: the field and the title red, OK disabled; Distance 0 mm: the same; hovering the fields shows no tooltip text.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "OFFSET_ANGLE"
+     },
+     "length:Millimeter": {
+      "width": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Angle"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Distance"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 32,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000
+      }
+     ],
+     "featureRows": []
+    }
+   ]
+  },
+  "ch53-measurement-tangent": {
+   "about": "Chamfer the top front edge, Distance and angle, Measurement Offset > Tangent, Distance 3 mm, Angle 30, ✓; re-edit Measurement Tangent > Offset, ✓. Live: Measurement offers Offset and Tangent (chamferMethod APEX_RANGE); Tangent, 3 mm at 30 deg on the block's square edge: 11896.077 mm³, as Offset.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "OFFSET_ANGLE"
+     },
+     "length:Millimeter": {
+      "width": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 21,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11896.077
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "APEX_RANGE",
+       "chamferType": "OFFSET_ANGLE",
+       "width": "3 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "30 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 30,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11896.077
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "OFFSET_ANGLE",
+       "width": "3 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "30 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "ch53-tangent-propagation": {
+   "about": "Fillet the front right vertical edge R4; Chamfer the top front edge, Distance and angle, Distance 2 mm, Angle 45, Tangent propagation off, ✓; re-edit Tangent propagation on (the fillet's top edge and the top right edge join), ✓. Live: after a 4 mm fillet on the front right vertical edge (11965.6637 mm³), Distance and angle 2 mm at 45 deg on the top front edge with Tangent propagation off: 11889.635 mm³, 8 faces, 18 edges; on (the fillet's top edge and the top right edge join): 11831.1917 mm³, 10 faces (a cone), 22 edges.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "OFFSET_ANGLE"
+     },
+     "length:Millimeter": {
+      "width": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to fillet"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "4 mm",
+       "nonCircularRadius": "5 mm",
+       "width": "14 mm",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "7 mm",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "5 mm",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "5 mm",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 34,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 7
+       },
+       "volume": 11889.635
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "4 mm",
+       "nonCircularRadius": "5 mm",
+       "width": "14 mm",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "7 mm",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "5 mm",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "5 mm",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "OFFSET_ANGLE",
+       "width": "2 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": false,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 44,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 22,
+       "faceTypes": {
+        "CONE": 1,
+        "CYLINDER": 1,
+        "PLANE": 8
+       },
+       "volume": 11831.1917
+      }
+     ],
+     "featureRows": [
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "4 mm",
+       "nonCircularRadius": "5 mm",
+       "width": "14 mm",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "7 mm",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "5 mm",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "5 mm",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "OFFSET_ANGLE",
+       "width": "2 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "ch53-equal-corner": {
+   "about": "Chamfer the three edges at the (0, 0, 10) corner, Distance and angle > Equal distance, Distance 3 mm, ✓. Live: the three edges at a corner, Equal distance 3 mm: 11658 mm³, 10 faces, 21 edges.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "OFFSET_ANGLE"
+     },
+     "length:Millimeter": {
+      "width": "2 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 10,
+       "edges": 21,
+       "faceTypes": {
+        "PLANE": 10
+       },
+       "volume": 11658
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#3",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "EQUAL_OFFSETS",
+       "width": "3 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "ch53-too-big": {
+   "about": "Chamfer the top front edge, Equal distance, Distance 12 mm (past the 10 mm height), ✓: the row and its tooltip; re-edit Distance 4 mm, ✓. Live: Equal distance 12 mm on the 10 mm tall block is no error: 9200 mm³, 6 faces, 12 edges; 4 mm: 11680 mm³.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "EQUAL_OFFSETS"
+     },
+     "length:Millimeter": {
+      "width": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 9200
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "EQUAL_OFFSETS",
+       "width": "12 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 26,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11680
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "EQUAL_OFFSETS",
+       "width": "4 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "ch53-da-vertical": {
+   "about": "Chamfer the front right vertical edge, Equal distance > Distance and angle, Distance 3 mm, Angle 20, ✓; re-edit the flip icon, ✓. Live: the vertical edge, 3 mm at 20 deg: 11983.6213 mm³; flipped: the same volume.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "EQUAL_OFFSETS"
+     },
+     "length:Millimeter": {
+      "width": "4 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 20,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11983.6213
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "OFFSET_ANGLE",
+       "width": "3 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "20 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 29,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11983.6213
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "OFFSET_ANGLE",
+       "width": "3 mm",
+       "width1": "5 mm",
+       "oppositeDirection": true,
+       "width2": "5 mm",
+       "angle": "20 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    }
+   ]
+  },
+  "ch53-restore": {
+   "about": "Chamfer the top front edge, Distance and angle, Distance 1.9 mm, Angle 45 (the account's values before the batch), ✓; then the Chamfer dialog opened again shows what the account remembers; Escape. Live: 1.9 mm at 45 deg: 11927.8 mm³. A new Chamfer dialog opens as Offset, Distance and angle, Distance 1.9 mm, Angle 45, Tangent propagation on.",
+   "remembered": {
+    "chamfer": {
+     "": {
+      "chamferType": "OFFSET_ANGLE"
+     },
+     "length:Millimeter": {
+      "width": "3 mm"
+     }
+    }
+   },
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 18,
+     "solids": [
+      {
+       "name": "Part 1",
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "PLANE": 7
+       },
+       "volume": 11927.8
+      }
+     ],
+     "featureRows": [
+      [
+       "Chamfer 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Chamfer 1": {
+       "entities": "#1",
+       "chamferMethod": "FACE_OFFSET",
+       "chamferType": "OFFSET_ANGLE",
+       "width": "1.9 mm",
+       "width1": "5 mm",
+       "oppositeDirection": false,
+       "width2": "5 mm",
+       "angle": "45 deg",
+       "directionOverrides": "#0",
+       "tangentPropagation": true,
+       "status": "OK"
+      }
+     }
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Entities to chamfer"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}
