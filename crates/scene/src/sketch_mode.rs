@@ -2013,7 +2013,14 @@ impl SketchEditor {
         };
         let own_start = if self.tangent_mode || !matches!(self.tool, Tool::Line | Tool::MidpointLine | Tool::Polygon) { self.chain_end.or_else(first_snap) } else { None };
         let ctx = InferenceContext {
-            tool: if self.tangent_mode { SketchTool::TangentArc } else { self.tool.inference_tool() },
+            // The Inscribed polygon's second click aligns with its centre (live sk39-polygon-default-after s18: Horizontal).
+            tool: if self.tangent_mode {
+                SketchTool::TangentArc
+            } else if self.tool == Tool::Polygon && self.clicks.len() == 1 {
+                SketchTool::Other
+            } else {
+                self.tool.inference_tool()
+            },
             anchor,
             anchor_point,
             snap_radius: self.world_per_px * if self.exact_inference { 0.1 } else { INFERENCE_PX },
@@ -4571,8 +4578,19 @@ impl SketchEditor {
                         if let Some(&cp) = ids.points.last() {
                             attach(sk, cp, None, &c);
                         }
-                        // The click's inferences (live: Horizontal with the centre) go to its point.
-                        attach(sk, ids.points[0], None, &rim);
+                        // The click's inferences go to its point; level with (or plumb over) the centre it is Horizontal
+                        // (Vertical) with it (live sk39-polygon-default-after s18).
+                        let at = attach(sk, ids.points[0], None, &rim);
+                        if let Some(&cp) = ids.points.last() {
+                            for a in rim.inference.iter().flat_map(|i| &i.constraints) {
+                                let kind = match a {
+                                    AutoConstraint::HorizontalLine => ConstraintKind::Horizontal { a: cp, b: Some(at) },
+                                    AutoConstraint::VerticalLine => ConstraintKind::Vertical { a: cp, b: Some(at) },
+                                    _ => continue,
+                                };
+                                let _ = sk.add_constraint(kind);
+                            }
+                        }
                         // Live makes no dimension (its boxed Ø is a readout).
                         self.polygon_readout = Some((c.pos, rim.pos));
                         self.finish_create(data, &ids.curves);
@@ -5594,7 +5612,7 @@ impl SketchEditor {
                         // the axis took a HORIZONTAL between them).
                         let was = self.drag_origin.as_ref().and_then(|o| Some((o.point(id)?, o.point(other)?)));
                         let level_before = |h: bool| was.is_some_and(|(a, b)| if h { (a.y - b.y).abs() < 1e-12 } else { (a.x - b.x).abs() < 1e-12 });
-                        [(dy, DVec2::new(pos.x, q.y), true), (dx, DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, _, h)| *d <= r && !level_before(*h)).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
+                        [(dy, DVec2::new(pos.x, q.y), true), (dx, DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, _, h)| *d <= r && !level_before(*h) && !level_tied(sk, id, other, *h)).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0))
                     .map(|(_, other, at, h)| (other, at, Drop::Level(h)))
@@ -6509,8 +6527,10 @@ impl SketchEditor {
     fn dimension_click(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>) -> EditOutcome {
         // The sketch origin can be dimensioned to (a fixed point is created).
         let hovered = hovered.or_else(|| (p.length() <= self.world_per_px * 9.0).then(|| origin_point(&mut data.sketch)));
-        // A picked curve clicked again is unpicked, nothing placed (live sketch-dim-arc-angle s10: an arc clicked twice).
+        // A picked curve clicked again is unpicked, nothing placed (live sketch-dim-arc-angle s10: an arc clicked twice);
+        // with two picked the click places the dimension (live sk38-angle-on-horizontal s34: by the picked line).
         if let Some(e) = hovered
+            && self.picks.len() < 2
             && !is_point(&data.sketch, e)
             && let Some(i) = self.picks.iter().position(|(x, _)| *x == e)
         {
@@ -8593,6 +8613,38 @@ fn fillet_legs(sk: &Sketch, arc: EntityId) -> Vec<(EntityId, DVec2)> {
 
 /// The sketch's Origin point ([`origin_point`]).
 /// The sketch's Origin point (external, reference only, at 0).
+/// Points already held level (`h`) or plumb with each other by coincidences and Horizontal/Vertical pairs (live
+/// sketch-polygon-corner-drag: a rim corner Horizontal with a centre on the origin takes no second one on release).
+fn level_tied(sk: &Sketch, a: EntityId, b: EntityId, h: bool) -> bool {
+    let key = |e: EntityId| if e == noshape_sketch::ORIGIN || is_origin(sk, e) { noshape_sketch::ORIGIN } else { e };
+    let is_pt = |e: EntityId| key(e) == noshape_sketch::ORIGIN || sk.point(e).is_some();
+    let ties: Vec<(EntityId, EntityId)> = sk
+        .constraints()
+        .filter_map(|c| match c.kind {
+            ConstraintKind::Coincident { a, b } if is_pt(a) && is_pt(b) => Some((key(a), key(b))),
+            ConstraintKind::Horizontal { a, b: Some(b) } if h => Some((key(a), key(b))),
+            ConstraintKind::Vertical { a, b: Some(b) } if !h => Some((key(a), key(b))),
+            _ => None,
+        })
+        .collect();
+    let (goal, mut reached) = (key(b), vec![key(a)]);
+    let mut k = 0;
+    while k < reached.len() {
+        let at = reached[k];
+        k += 1;
+        for &(x, y) in &ties {
+            let next = if x == at { y } else if y == at { x } else { continue };
+            if next == goal {
+                return true;
+            }
+            if !reached.contains(&next) {
+                reached.push(next);
+            }
+        }
+    }
+    false
+}
+
 pub fn is_origin(sk: &Sketch, e: EntityId) -> bool {
     sk.entity(e).is_some_and(|e| e.external && e.reference_only && matches!(e.geometry, noshape_sketch::Geometry::Point { pos } if pos.length() < 1e-12))
 }
@@ -10905,6 +10957,16 @@ mod tests {
         click(&mut ed, &mut d, v(0.0, 0.01));
         assert!(ed.picks.is_empty(), "unpicked");
         assert_eq!(d.sketch.constraints().count(), before, "no dimension");
+        // Live sk38-angle-on-horizontal s34: two lines picked, a click by the second places their angle.
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        let (o, a, b) = (d.sketch.add_point(v(0.0, 0.0)), d.sketch.add_point(v(0.03, 0.0)), d.sketch.add_point(v(0.0452, 0.0202)));
+        d.sketch.add_line_between(o, a).unwrap();
+        d.sketch.add_line_between(a, b).unwrap();
+        click(&mut ed, &mut d, v(0.015, 0.0));
+        click(&mut ed, &mut d, v(0.0376, 0.0101));
+        assert_eq!(ed.picks.len(), 2, "both lines picked");
+        click(&mut ed, &mut d, v(0.0376, 0.0102));
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Angle { .. })), "the angle placed");
     }
 
     /// Live sketch-dim-typed-zero s12: a line's length typed 0 is taken (0 mm), the line collapsing onto its start;
@@ -12056,6 +12118,8 @@ mod tests {
             click(&mut ed, &mut data, v(0.02, 0.02));
             click(&mut ed, &mut data, v(0.03, 0.02));
             assert!(ed.finish_polygon(&mut data).changed);
+            // Live sk39-polygon-default-after s18: the inscribed polygon's rim clicked level with the centre is Horizontal with it.
+            assert_eq!(data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { .. })), tool == Tool::Polygon, "{tool:?}: Horizontal");
             let rim = v(0.03, 0.02);
             let lines: Vec<_> = data.sketch.entities().filter(|e| e.kind() == EntityKind::Line && !e.construction).map(|e| data.sketch.curve(e.id).unwrap()).collect();
             assert_eq!(lines.len(), 6);
