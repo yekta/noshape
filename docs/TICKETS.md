@@ -35,6 +35,24 @@ Owners: check on today's main first. Not filed: ch53-tangent-propagation, mi54-f
 - [ ] P2 **FILLET-PRESELECT-EDGE (psui)** (mf57-preselect3 s3): a click at (12, 0.586, 9.414) on block-fillet: live picks the EDGE, ours the FACE.
 - [ ] P2 **COMPOSITE-PART-ROW-AND-EDGE-OWNER (psui)** (rc56-cp-open-select s17, rc56-cp-then-fillet s17): a click on "Composite part 1" in the parts list selects 2 in live (ours 1); an edge of it picked names its member, "Part 1" (ours "Composite part 1").
 
+## qa 12-01 22:5x: depth batches 61-69 (113 takes, 3-wide on green e5f9e8215; suites/uipdep6169-1201): 56/113 scenarios, 1947/2480 states
+Owners: check on today's main first. The ahc68-*-below retakes (live bdf8b91d) rerun in qa-dep7577.
+- [ ] P2 **FIELD-TEXT-80-CHARS (psui)** (cs62-bent s13, -deviation, -four-corners s15, -reclick, -smoothness, -tolerance, -undo: 7 takes): live's Vertices field text stops at 80 characters ("... × Verte"), ours is whole; if live's recorder cuts it, run.py should cut ours alike. After it: cs62-tolerance's focus live "Optimize", ours "Tolerance", and ours goes to error at s20 (live ok).
+- [ ] P2 **QUERY-FIELD-CHIPS-KIND (psui, with BOUNDARY-SURFACE-PROFILES)** (ahc68-bnd-below, -bnd-u, -bnd-v s12, -loft-below, -loft-profiles s16, -loft-guides s26): Boundary surface's U/V profiles and Loft's Profiles / Guides with chips: live's field is a query box, ours "other"; focus differs after it.
+- [ ] P2 **CONSTRAINED-SURFACE-PRESELECT (psui)** (cs62-preselect s4): a vertex selected before Constrained surface: live's Vertices takes it, ours empty.
+- [ ] P2 **EDIT-CURVE-POINT-OVERRIDE (psui)** (ec67-override s10): Add point override adds a row "0: 0 mm;0 mm;0 mm" in live (focus Points overrides), ours no row (focus Control point indices).
+- [ ] P2 **ROUTING-CURVE (psui; lengths core)** (rc68-curve-input s12, -derivative, -offset, -orthogonal s16, -poly-override s21, -polyline s19, -target-length s14, -target-short: 8 takes): after Process live's title is "Routing curve (60 mm)", ours "(0 mm)" (core); -derivative 93.916 vs ours 94.536 mm; the target length field's text live "91.69259 mm", ours "0 mm"; Orthogonal path's button live "Previous", ours "Confirm"; the Bend radius rows are not shown (poly-override) and a re-edit focuses Vertices (live Bend radius).
+- [ ] P2 **FRAME-PROFILE-NAME (psui)** (ft63-groups-overlap s1, -overlap-swap s1): Frame opens with the profile chip "Rectangular tube" in live, ours "1001".
+- [ ] P2 **MUTUAL-TRIM-SECOND-FLIP (psui)** (mt64-flip2 s10, mt64-flip-both s12): the second Opposite direction: live's field[1] checked false / true, ours the other way.
+- [ ] P3 **CUT-LIST-SELECT-ALL-FOCUS (psui)** (cl69-reedit-pick s15): after Select all frames live's focus is "Frames", ours the checkbox.
+- [ ] P2 **TRIM-CURVE-EXTEND-ERRORS (core, with TRIM-CURVE-ERRORS)** (tc66-extend-start, -extend-tangent, -extend-upto-plane, -extend-upto-vertex, -extend-zero, -reedit-tab s17, -trim-face s21, -trim-help-point s26, -preselect s12: 9 takes): the edge at (10,-35,0): live's Trim curve goes to error, ours ok; the help point chip live "Vertex of Composite curve 1", ours "Vertex".
+- [ ] P2 **EDGE-LENGTH-CURVES-FILLET (core)** (ec67-preselect s3, tc66-preselect s12): the curves-fillet edge measured: live 71.751 mm, ours 71.808.
+- [ ] P2 **EDIT-CURVE-APPROXIMATE (core, with EDIT-CURVE-APPROXIMATE-COUNT)** (ec67-approx-keep s17, -approx-maxcp s15, -approx-tol s15): Approximate with Keep end derivative: live 6 control points, ours 202; Show deviation live 1.955 / 0.298 mm, ours 1.935 / 0.318.
+- [ ] P2 **FRAME-TRIM-RESULTS (core)** (ft63-face-bounds s13, -face-flip s13, -groups-two s10, -peek s9): Trim to face boundaries: live says "Failed to trim some segments.", ours nothing; Opposite direction: live error, ours ok; the face (8,-30,12.7): live ok, ours error.
+- [ ] P2 **CONSTRAINED-SURFACE-MESH-FACE (core)** (cs62-mesh-face s8): a face (20,15,10) picked: live's Constrained surface is in error, ours ok.
+- [ ] P2 **PROJECTED-CURVE-TO-FACE-MISS (core)** (pc61-ctf-miss s7, -no-direction s7, -top s7): curve to face: the edge picked, live's third field is in error, ours ok.
+- [ ] P2 **TAG-PROFILE-FACE (core)** (tg65-basic s5, -add-column, -edge, -points-off, -twice, -two-tags, -undo s4; -form s8: 8 takes): on sm-sketch the face (30,20,0) (or the edge (30,0,0)) picked: live's Tag is ok, ours error; -form: live keeps 1 item, ours 0.
+
 ## qa 12-01 19:4x: crash957's Chamfer 3 on the shelled body (core 19:2x: ticket if live >= 2x and >= 100 ms faster; live qa/chamfer3-957)
 - [ ] P1 **SPEED-CHAMFER-TANGENT-ARC (core)** (qa 12-01; ticket doc crash957-after-del-sk4, vibex8 ~/qa/tickets; live
   qa/chamfer3-957): on Part 1 just before Chamfer 3 (qa-scratch/live-in/c3-957/pre-chamfer3.x_t, 12122.606 mm³), a 2 mm
