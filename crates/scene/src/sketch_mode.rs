@@ -860,9 +860,9 @@ pub struct SketchEditor {
     slot_session: Option<EntityId>,
     /// Pattern being edited (Edit pattern): replaced on commit.
     pub editing_pattern: Option<u32>,
-    /// A finished pattern's retyped spacing moves its seeds by this, the first copy kept (live
+    /// A finished pattern's retyped spacing scales its seeds by this, about the first copy (live
     /// sk38-linear-spacing-edit-later s48).
-    pattern_seed_shift: DVec2,
+    pattern_seed_move: Option<Transform>,
     /// The spacings typed in the pattern tool's boxes (each direction's value and text): their dimensions' expressions
     /// once made (live sk38-linear-spacing-typed s37: "15 mm").
     pattern_typed: [Option<(f64, String)>; 2],
@@ -1721,7 +1721,7 @@ impl SketchEditor {
             dxf_unit_scale: None,
             dxf_use_origin: false,
             editing_pattern: None,
-            pattern_seed_shift: DVec2::ZERO,
+            pattern_seed_move: None,
             pattern_typed: [None, None],
             pattern_label_wpp: 0.0,
             otf: None,
@@ -5996,14 +5996,14 @@ impl SketchEditor {
             let gone: Vec<EntityId> = old.instances.iter().flatten().map(|e| EntityId(*e)).filter(|e| data.sketch.entity(*e).is_some()).collect();
             data.sketch.remove_entities(&gone);
             // Seeds something else holds stay where they are.
-            let shift = std::mem::take(&mut self.pattern_seed_shift);
+            let seed_move = self.pattern_seed_move.take();
             let mine: std::collections::HashSet<EntityId> = ids.iter().flat_map(|e| std::iter::once(*e).chain(data.sketch.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default())).collect();
             let held = data.sketch.constraints().any(|c| {
                 let es = c.kind.entities();
                 es.iter().any(|e| mine.contains(e)) && (matches!(c.kind, ConstraintKind::Fix { .. }) || es.iter().any(|e| !mine.contains(e)))
             });
-            if shift.length() > 1e-12 && !held {
-                let _ = data.sketch.transform(&ids, Transform::Translate(shift));
+            if let Some(t) = seed_move.filter(|_| !held) {
+                let _ = data.sketch.transform(&ids, t);
             }
         }
         let last = data.sketch.constraints().map(|c| c.id.0).max();
@@ -6146,10 +6146,12 @@ impl SketchEditor {
         if !self.edit_pattern(data, id) {
             return EditOutcome::redraw();
         }
-        self.pattern_seed_shift = match h {
-            PatternHandle::LinearStep if v > 0.0 => DVec2::from_angle(self.pattern_angle) * (self.pattern_distance - v),
-            PatternHandle::LinearSecondStep if v > 0.0 => DVec2::from_angle(self.pattern_second_angle) * (self.pattern_second_distance - v),
-            _ => DVec2::ZERO,
+        // The whole pattern scales about its first copy: the seeds' size too (live: radius 3.8551 -> 1.542 for 25 -> 10).
+        let first = |angle: f64, old: f64| self.selection_center(&data.sketch).map(|c| c + DVec2::from_angle(angle) * old);
+        self.pattern_seed_move = match h {
+            PatternHandle::LinearStep if v > 0.0 && self.pattern_distance > 0.0 => first(self.pattern_angle, self.pattern_distance).map(|center| Transform::Scale { center, factor: v / self.pattern_distance }),
+            PatternHandle::LinearSecondStep if v > 0.0 && self.pattern_second_distance > 0.0 => first(self.pattern_second_angle, self.pattern_second_distance).map(|center| Transform::Scale { center, factor: v / self.pattern_second_distance }),
+            _ => None,
         };
         match h {
             PatternHandle::LinearCount | PatternHandle::LinearSecondCount | PatternHandle::CircularCount => self.set_pattern_count(h, v.round().max(1.0) as usize),
@@ -6158,7 +6160,7 @@ impl SketchEditor {
         let last = data.sketch.constraints().map(|c| c.id.0).max();
         let dims_before: Vec<ConstraintId> = data.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).map(|c| c.id).collect();
         let out = self.apply_pattern(data);
-        self.pattern_seed_shift = DVec2::ZERO;
+        self.pattern_seed_move = None;
         // The spacing dimensions made again keep their texts, the one retyped the text typed (live
         // sk38-linear-spacing-edit-later s47: "10 mm").
         let made = pattern_dimensions_after(data, last);
@@ -14552,8 +14554,9 @@ mod tests {
         }
     }
 
-    /// Live sk38-linear-spacing-edit-later s48: a finished pattern's spacing retyped 25 -> 10 keeps its first copy, the
-    /// original and the rest moving (centres 10, 35, 60 -> 25, 35, 45); a seed something else holds stays (10, 20, 30).
+    /// Live sk38-linear-spacing-edit-later s48: a finished pattern's spacing retyped 25 -> 10 keeps its first copy's
+    /// centre, the pattern scaling about it (centres 10, 35, 60 -> 25, 35, 45, radii x 0.4); a seed something else holds
+    /// stays (10, 20, 30, radii kept).
     #[test]
     fn a_finished_patterns_retyped_spacing_keeps_its_first_copy() {
         for held in [false, true] {
@@ -14572,6 +14575,8 @@ mod tests {
             let mut xs: Vec<f64> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Circle).filter_map(|e| d.sketch.point(e.center()?)).map(|p| (p.x * 1e5).round() / 1e2).collect();
             xs.sort_by(f64::total_cmp);
             assert_eq!(xs, if held { vec![10.0, 20.0, 30.0] } else { vec![25.0, 35.0, 45.0] }, "held {held}");
+            let radii: Vec<f64> = d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) { Some(noshape_sketch::Curve2::Circle { radius, .. }) => Some((radius * 1e6).round() / 1e3), _ => None }).collect();
+            assert_eq!(radii, vec![if held { 2.0 } else { 0.8 }; 3], "held {held}");
         }
     }
 
