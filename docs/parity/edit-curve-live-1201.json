@@ -1,0 +1,1988 @@
+{
+ "source": "live batch 67 (standing approval: Edit curve)",
+ "start": "curves-fillet: a 40 x 30 x 20 block with its four top edges R5, Surface 1 (a Front spline extruded symmetric 60 mm) and Sketch 3, a Top spline through (-10, -45), (10, -35), (30, -50), (50, -40), 71.7513 mm; tests/ui-parity/starts.json",
+ "note": "Edit curve on curves-fillet, mostly on Sketch 3's spline (degree 3, 6 poles, 10 knots, 71.7513 mm, (-10, -45, 0) to (50, -40, 0)). Edit curve takes sketch curves and model edges, and adds a new curve (Curves (1)) while the source stays. Curve reads (length, end points, degree, pole and knot counts, rational, z range of the poles) come from live's FeatureScript endpoint (evLength, evEdgeTangentLines, evCurveDefinition) for non-sketch wire bodies. Edit curve remembers none of its checkboxes, nor the Planarize plane: two peeks after the batch opened on Show details alone, and a Custom pick after an XZ plane ✓ still found Best fit.",
+ "takes": {
+  "ec67-basic": {
+   "about": "Edit curve on Sketch 3's spline (Degree 3, Control points 6, Spans 3), nothing ticked, ✓: the new curve; re-edit, Escape. Live: Edit curve opens as Edit curve 1 with Curves active and empty, the title red and ✓ disabled. Checkboxes: Approximate, Elevate, Planarize, Edit control points, Show details (ticked), Show deviation. The read-only Degree, Control points and Spans show 0 until a curve is picked. Sketch 3's spline (chip 'Edge of Sketch 3') shows Degree 3, Control points 6, Spans 3. ✓ with nothing ticked adds Curves (1): a copy of the spline, 71.7513 mm, degree 3, 6 poles, 10 knots, non-rational. Sketch 3 stays. The re-edit shows the same; Escape keeps it.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": false,
+       "elevationDegree": "3",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec67-elevate-4": {
+   "about": "Edit curve on the spline: Elevate, Target degree 4, ✓ (degree, control points, spans). Live: Elevate adds Target degree (3). At 4 the details read Degree 4, Control points 9, Spans 3, and ✓ gives a degree 4 curve with 9 poles and 14 knots, length unchanged (71.7513 mm).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 4,
+        "controlPoints": 9,
+        "knots": 14,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": true,
+       "elevationDegree": "4",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec67-elevate-2": {
+   "about": "Edit curve on the spline: Elevate, Target degree 2 (below the curve's 3), ✓ (the state). Live: Target degree 2, below the curve's degree 3, is no field error and the details stay 3 / 6 / 3. After ✓ Edit curve 1 has status INFO (no error key) and the curve is the unchanged degree 3 copy.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": true,
+       "elevationDegree": "2",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Edit curve 1": null
+     }
+    }
+   ]
+  },
+  "ec67-approx-tol": {
+   "about": "Edit curve on the spline: Approximate, Tolerance 1 mm, ✓ (control points, deviation). Live: Approximate adds Target degree 3, Maximum control points 15, Tolerance 0.01 mm, Keep start derivative and Keep end derivative. Tolerance 1 mm gives Control points 6, Spans 3. Show deviation adds a read-only Maximum deviation of 0.298 mm. After ✓ the curve is 71.4557 mm, with the same end points.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.4557,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": true,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "1 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": false,
+       "elevationDegree": "3",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": true,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec67-approx-maxcp": {
+   "about": "Edit curve on the spline: Approximate, Maximum control points 4, Target degree 3, ✓ (the state). Live: Approximate with Maximum control points 4 (Tolerance 0.01 mm) gives Control points 4, Spans 1, Maximum deviation 1.955 mm. ✓ is accepted: 70.372 mm, degree 3, 4 poles, 8 knots.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 70.372,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": true,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "4",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": false,
+       "elevationDegree": "3",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": true,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec67-approx-keep": {
+   "about": "Edit curve on the spline: Approximate, Maximum control points 6, Keep start derivative and Keep end derivative ticked, ✓. Live: Approximate with Maximum control points 6 and both Keep start derivative and Keep end derivative ticked: Control points 6, Spans 3, Maximum deviation shown 0.298 mm; ✓ gives 71.1654 mm, degree 3, 6 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.1654,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": true,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "6",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": true,
+       "keepEndDerivative": true,
+       "elevate": false,
+       "elevationDegree": "3",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": true,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec67-planarize-xz": {
+   "about": "Edit curve on the spline (in the XY plane): Planarize (Best fit; Lock ends shown), Lock ends ticked, ✓; re-edit XZ plane (the state), ✓. Live: Planarize adds a plane dropdown (Best fit, YZ plane, XZ plane, XY plane, Custom) and, with Best fit, Lock ends. Best fit with Lock ends on the flat spline leaves it as it was (71.7513 mm; lockEnds true). Re-edited to XZ plane, Lock ends is hidden (the parameter stays true). The curve is flattened onto y 0: 60 mm from (-10, 0, 0) to (50, 0, 0), still degree 3 with 6 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": false,
+       "elevationDegree": "3",
+       "planarize": true,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": true,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         0,
+         0
+        ],
+        "to": [
+         50,
+         0,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": false,
+       "elevationDegree": "3",
+       "planarize": true,
+       "planeReference": "XZPLANE",
+       "referencePlane": "#0",
+       "lockEnds": true,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec67-planarize-custom": {
+   "about": "Edit curve on the spline: Planarize, Custom (the state), the Front plane clicked, ✓. Live: Custom adds an empty, red 'Entity or mate connector' field. The title turns red and the details read 0 / 0 / 0. With the Front plane the details come back (3 / 6 / 3), and ✓ flattens the curve onto y 0 like XZ plane: 60 mm (planeReference CUSTOM, referencePlane one query).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Entity or mate connector",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Entity or mate connector",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Front plane"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         0,
+         0
+        ],
+        "to": [
+         50,
+         0,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": false,
+       "elevationDegree": "3",
+       "planarize": true,
+       "planeReference": "CUSTOM",
+       "referencePlane": "#1",
+       "lockEnds": false,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec67-override": {
+   "about": "Edit curve on the spline: Edit control points, Add point override (row 0: 0 mm;0 mm;0 mm), ✓; re-edit UVN (Tangent), ✓. Live: Edit control points adds a mode dropdown (XYZ, UVN (Tangent), UVN (Control polygon)), Control point indices and Points overrides with CLEAR and Add point override. Add point override adds the row '0: 0 mm;0 mm;0 mm' with ×. ✓ leaves the curve as it was (71.7513 mm; controlPointEdits empty). Re-edited to UVN (Tangent), a 'Control point index' field (0) replaces Control point indices; ✓ again changes nothing.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": false,
+       "elevationDegree": "3",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": true,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": false,
+       "elevationDegree": "3",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": true,
+       "editPointMode": "UVN_TANGENT",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec67-line": {
+   "about": "Edit curve: the block's front right vertical edge (a line, 40, 0, 7) as Curves (the details), Elevate 3, ✓ (the state). Live: Edit curve takes a block edge: the front right vertical edge (chip 'Edge of Extrude 1') shows Degree 1, Control points 2, Spans 1. Elevate at Target degree 3 shows 3 / 4 / 1, and ✓ gives a 15 mm curve from (40, 0, 0) to (40, 0, 15): degree 3, 4 poles, 8 knots.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 15,
+        "from": [
+         40,
+         0,
+         0
+        ],
+        "to": [
+         40,
+         0,
+         15
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         15
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": true,
+       "elevationDegree": "3",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "ec67-undo": {
+   "about": "Edit curve on the spline: Elevate, Target degree 5, ✓; Ctrl+Z. Live: Elevate to 5 gives degree 5, 12 poles, 18 knots (71.7513 mm). Ctrl+Z removes Edit curve 1, and no curve is left.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Curves",
+      "Degree",
+      "Control points",
+      "Spans"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 5,
+        "controlPoints": 12,
+        "knots": 18,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": true,
+       "elevationDegree": "5",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "featureRows": [],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "ec67-preselect": {
+   "about": "Sketch 3's spline selected with no dialog (clicked at (0, -37.19, 0), between its fit points), then Edit curve: Curves filled?; ✓. Live: the spline selected with no dialog (a click between its fit points) fills Curves when Edit curve opens (chip 'Edge of Sketch 3', details 3 / 6 / 3). ✓ gives the copy. A click on a fit point (10, -35, 0) selects the sketch point instead, which does not fill Curves (first pass).",
+   "states": [
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "featureRows": [
+      [
+       "Edit curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Edit curve 1": {
+       "wire": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "elevate": false,
+       "elevationDegree": "3",
+       "planarize": false,
+       "planeReference": "BEST",
+       "referencePlane": "#0",
+       "lockEnds": false,
+       "editControlPoints": false,
+       "editPointMode": "XYZ",
+       "selectedIndices": null,
+       "selectedIndex": "0",
+       "controlPointEdits": null,
+       "showDetails": true,
+       "curveDegree": "0",
+       "curveNumCPs": "0",
+       "curveNumSpans": "0",
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}

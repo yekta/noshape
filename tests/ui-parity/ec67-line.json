@@ -1,0 +1,87 @@
+{
+ "name": "ec67-line",
+ "about": "Edit curve: the block's front right vertical edge (a line, 40, 0, 7) as Curves (the details), Elevate 3, \u2713 (the state). Live: Edit curve takes a block edge: the front right vertical edge (chip 'Edge of Extrude 1') shows Degree 1, Control points 2, Spans 1. Elevate at Target degree 3 shows 3 / 4 / 1, and \u2713 gives a 15 mm curve from (40, 0, 0) to (40, 0, 15): degree 3, 4 poles, 8 knots.",
+ "area": "part-studio",
+ "source": "live batch 67 (standing approval: Edit curve)",
+ "start": "curves-fillet",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Edit curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     0,
+     7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "line"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Elevate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "line-elevate"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "line"
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "name": "ec67-override",
+ "about": "Edit curve on the spline: Edit control points, Add point override (row 0: 0 mm;0 mm;0 mm), \u2713; re-edit UVN (Tangent), \u2713. Live: Edit control points adds a mode dropdown (XYZ, UVN (Tangent), UVN (Control polygon)), Control point indices and Points overrides with CLEAR and Add point override. Add point override adds the row '0: 0 mm;0 mm;0 mm' with \u00d7. \u2713 leaves the curve as it was (71.7513 mm; controlPointEdits empty). Re-edited to UVN (Tangent), a 'Control point index' field (0) replaces Control point indices; \u2713 again changes nothing.",
+ "area": "part-studio",
+ "source": "live batch 67 (standing approval: Edit curve)",
+ "start": "curves-fillet",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Edit curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     10,
+     -35,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Edit control points"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add point override"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "override"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "override"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Edit curve 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "XYZ",
+    "pick": "UVN (Tangent)"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "uvn"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "uvn"
+  }
+ ]
+}

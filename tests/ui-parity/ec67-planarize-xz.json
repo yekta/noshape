@@ -1,0 +1,148 @@
+{
+ "name": "ec67-planarize-xz",
+ "about": "Edit curve on the spline (in the XY plane): Planarize (Best fit; Lock ends shown), Lock ends ticked, \u2713; re-edit XZ plane (the state), \u2713. Live: Planarize adds a plane dropdown (Best fit, YZ plane, XZ plane, XY plane, Custom) and, with Best fit, Lock ends. Best fit with Lock ends on the flat spline leaves it as it was (71.7513 mm; lockEnds true). Re-edited to XZ plane, Lock ends is hidden (the parameter stays true). The curve is flattened onto y 0: 60 mm from (-10, 0, 0) to (50, 0, 0), still degree 3 with 6 poles.",
+ "area": "part-studio",
+ "source": "live batch 67 (standing approval: Edit curve)",
+ "start": "curves-fillet",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Edit curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     10,
+     -35,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Planarize"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "best-fit"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Lock ends"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "lock"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "best-lock"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Edit curve 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Best fit",
+    "pick": "XZ plane"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "xz"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "xz"
+  }
+ ]
+}

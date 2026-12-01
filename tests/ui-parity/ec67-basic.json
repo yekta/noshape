@@ -1,0 +1,104 @@
+{
+ "name": "ec67-basic",
+ "about": "Edit curve on Sketch 3's spline (Degree 3, Control points 6, Spans 3), nothing ticked, \u2713: the new curve; re-edit, Escape. Live: Edit curve opens as Edit curve 1 with Curves active and empty, the title red and \u2713 disabled. Checkboxes: Approximate, Elevate, Planarize, Edit control points, Show details (ticked), Show deviation. The read-only Degree, Control points and Spans show 0 until a curve is picked. Sketch 3's spline (chip 'Edge of Sketch 3') shows Degree 3, Control points 6, Spans 3. \u2713 with nothing ticked adds Curves (1): a copy of the spline, 71.7513 mm, degree 3, 6 poles, 10 knots, non-rational. Sketch 3 stays. The re-edit shows the same; Escape keeps it.",
+ "area": "part-studio",
+ "source": "live batch 67 (standing approval: Edit curve)",
+ "start": "curves-fillet",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Edit curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     10,
+     -35,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "plain"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Edit curve 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}
