@@ -2617,6 +2617,15 @@ pub struct RenderParams<'a> {
 /// An adapter with its device and queue.
 type Gpu = (wgpu::Adapter, wgpu::Device, wgpu::Queue);
 
+/// `device.poll`, one thread at a time: two render threads polling the shared device ([`shared_device`]) at once, one
+/// wait timing out while the other retired its submission, tripped wgpu-core's "queue is empty" assert (a test's
+/// render thread still finishing while the next test drew, flake 12-01).
+fn poll(device: &wgpu::Device, ty: wgpu::PollType) -> Result<wgpu::PollStatus, wgpu::PollError> {
+    static POLL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = POLL.lock().unwrap_or_else(|e| e.into_inner());
+    device.poll(ty)
+}
+
 /// The adapter the app's window draws with, once known ([`share_adapter`]).
 static SHARED_ADAPTER: std::sync::OnceLock<wgpu::Adapter> = std::sync::OnceLock::new();
 
@@ -4181,7 +4190,7 @@ impl Renderer {
             return;
         }
         let read = Arc::as_ptr(&front.state) as usize;
-        match self.device.poll(wgpu::PollType::Wait { submission_index: Some(front.submission.clone()), timeout: Some(slice) }) {
+        match poll(&self.device, wgpu::PollType::Wait { submission_index: Some(front.submission.clone()), timeout: Some(slice) }) {
             Ok(_) => {}
             Err(wgpu::PollError::Timeout) => {
                 if slice >= self.wait_slice && self.slow_warned != read {
@@ -4208,7 +4217,7 @@ impl Renderer {
     /// Deliver every completed read (in submission order) without blocking.
     pub fn collect(&mut self) -> Vec<Completed> {
         if !self.pending.is_empty() {
-            let _ = self.device.poll(wgpu::PollType::Poll);
+            let _ = poll(&self.device, wgpu::PollType::Poll);
         }
         while self.pending.front().is_some_and(|r| r.state.load(Ordering::Acquire) != MAP_PENDING) {
             let r = self.pending.pop_front().expect("front");
