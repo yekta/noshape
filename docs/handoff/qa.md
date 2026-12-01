@@ -78,10 +78,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   crash957 DONE 19:11 (44feae2a54, sent to core): Shell 1 Warning (shells), Shell 2 Error in 650 ms, 12100.56 mm3; doc 33.06 -> 3.88 s.
   core 19:2x: ticket Chamfer 3 (ours 1075 ms on the shelled body) only if live is >= 2x and >= 100 ms faster. Asked live
   (REQUESTS "qa 12-01 19:15 UTC: chamfer3-957", input qa-scratch/live-in/c3-957/pre-chamfer3.x_t); the waiter watches for it.
-  qa-dogbone (bin/dogbone2.sh since 18:57, tmp/dogbone.log; own worktree qa-scratch/wt-x9/qa-bisect at 3385161de2 + lock
-  qa-bisect-x9.lock: dogbone.sh held qa-bisect.lock through the vibex9 slot wait and blocked crash957/spdnm; remove the worktree
-  after DOGBONE-DONE): cf-sheet-metal-overcut-dogbone alone on vibex9 for core's fsdup 7f9c8b4157 (suite
-  781893ec: 2/10, duplicate top level symbols) -> core. Cut timers qa-cut-0345/0450 (and 1545/1650) armed daily.
+  dogbone DONE 20:35 (sent to core): cf-sheet-metal-overcut-dogbone 10/10 (was 2/10), custom 5/5; wt-x9 removed.
+  Cut timers qa-cut-0345/0450 (and 1545/1650) armed daily.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units
   qa-dep4549 qa-dep5060 qa-dep6169 qa-spdnm qa-dogbone qa-fix957
   qa-relbase480. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
