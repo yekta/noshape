@@ -1,0 +1,134 @@
+{
+ "name": "rc68-spline",
+ "about": "Routing curve through the box's top corners (40, 30, 10), (0, 30, 10), (40, 0, 10) as an Interpolated spline, \u2713; re-edit (which point is open), Escape. Live: Routing curve opens as 'Routing curve (0 mm)' on the Points and Single tabs. The title is red. Points has one row, Point 0, at Reference Origin with three 0 mm offsets. Curve type is Interpolated spline. Each vertex pick adds a point and opens it: after (40, 30, 10), (0, 30, 10) and (40, 0, 10), Point 2 is open with Reference Vertex ('Vertex of Extrude 1'), and the title reads 'Routing curve (91.693 mm)'. \u2713 gives one curve, 91.6926 mm, from (40, 30, 10) to (40, 0, 10): degree 3, 5 poles, 9 knots, all at z 10. The feature row is 'Routing curve (91.693 mm)'. The re-edit opens with Point 2 open; Escape keeps it.",
+ "area": "part-studio",
+ "source": "live batch 68 (standing approval: Routing curve)",
+ "start": "curves",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Routing curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "three"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "spline"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Routing curve (91.693 mm)"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}
