@@ -2734,12 +2734,21 @@ impl Sketch {
                         // Live2 sketch-drags (f): the rim scales the ellipse about its centre, its ratio kept, through the pointer.
                         Geometry::Ellipse { center, major, minor } => {
                             if let (Some(c), Some(u)) = (self.point(*center), major.try_normalize()) {
-                                // A dimensioned radius holds its size: the ellipse moves through the pointer, as a
-                                // dimensioned circle does (live sk38-ellipse-rim-dim-then-drag s52).
-                                let sized = self.constraints().any(|k| k.driving && matches!(k.kind, ConstraintKind::EllipseRadius { ellipse, .. } if ellipse == id));
-                                if sized {
-                                    push_pt(&mut out, *center, c + delta);
-                                    for (slot, value) in [major.x, major.y, *minor].into_iter().enumerate() {
+                                // A dimensioned radius holds its size: its rim moves the ellipse through the pointer, as
+                                // a dimensioned circle's does (live sk38-ellipse-rim-dim-then-drag s52); the other
+                                // radius's rim keeps the centre, that radius the pointer's distance (live
+                                // ellipse-held-rim-drag-1201 (c), (d)).
+                                let held = |m: bool| self.constraints().any(|k| k.driving && matches!(k.kind, ConstraintKind::EllipseRadius { ellipse, major: on, .. } if ellipse == id && on == m));
+                                let g = grab - c;
+                                let on_major = (g.dot(u) / major.length()).abs() >= (g.dot(u.perp()) / minor).abs();
+                                if held(true) || held(false) {
+                                    let (to_major, to_minor) = match (held(on_major), on_major) {
+                                        (true, _) => (*major, *minor),
+                                        (false, true) => (u * (*target - c).length(), *minor),
+                                        (false, false) => (*major, (*target - c).length()),
+                                    };
+                                    push_pt(&mut out, *center, if held(on_major) { c + delta } else { c });
+                                    for (slot, value) in [to_major.x, to_major.y, to_minor].into_iter().enumerate() {
                                         out.push(DragTarget::Own { entity: id, slot: slot as u8, value });
                                     }
                                     continue;

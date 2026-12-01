@@ -209,6 +209,54 @@ fn a_dimensioned_ellipse_rim_drag_moves_it_through_the_pointer() {
     assert!((c - v(25.0017e-3, 15.0074e-3)).length() < 1e-7 && (major.length() - 5e-3).abs() < 1e-9 && (minor - 2.3636e-3).abs() < 1e-9, "{c} {major} {minor}");
 }
 
+/// Drags a held ellipse's rim from `grab` to each target in 16 steps, as the app's (each from the drag's start), and
+/// returns its centre and x, y radii after each target.
+fn ellipse_rim_drags(major_held: bool, radii: (f64, f64), grab: DVec2, targets: &[DVec2]) -> Vec<(DVec2, f64, f64)> {
+    let mut out = Vec::new();
+    for &to in targets {
+        let mut sk = Sketch::new();
+        let e = sk.add_ellipse(v(20.1017e-3, 15.0074e-3), v(radii.0, 0.0), radii.1);
+        sk.add_constraint(ConstraintKind::Horizontal { a: e, b: None }).unwrap();
+        let value = if major_held { radii.0 } else { radii.1 };
+        sk.add_constraint(ConstraintKind::EllipseRadius { ellipse: e, major: major_held, value }).unwrap();
+        solved(&mut sk);
+        let h = |t| [(DragHandle::Entity { id: e, grab }, t)];
+        let origin = sk.begin_drag(&h(grab)).then(|| sk.clone());
+        for k in 1..=16 {
+            if let Some(o) = &origin {
+                sk.restore_geometry(o);
+            }
+            assert!(sk.drag(&h(grab + (to - grab) * (k as f64 / 16.0))).is_solved(), "{to} step {k}");
+        }
+        let Geometry::Ellipse { center, major, minor } = sk.entity(e).unwrap().geometry else { panic!() };
+        out.push((sk.point(center).unwrap(), major.length(), minor));
+    }
+    out
+}
+
+#[test]
+fn a_major_held_ellipses_minor_rim_drag_keeps_its_centre_as_live() {
+    // Live ellipse-held-rim-drag-1201 (c): a 10 mm major diameter, the minor rim (20, 17.5) dragged to (20, 20) and
+    // (20, 25): the centre stays, the major stays 5 and the minor becomes the pointer's distance (5.0237, 9.9803).
+    let got = ellipse_rim_drags(true, (5e-3, 2.5455e-3), v(20e-3, 17.5e-3), &[v(20e-3, 20e-3), v(20e-3, 25e-3)]);
+    for ((c, x, y), live) in got.into_iter().zip([5.0237e-3, 9.9803e-3]) {
+        assert!((c - v(20.1017e-3, 15.0074e-3)).length() < 1e-6, "{c}");
+        assert!((x - 5e-3).abs() < 1e-9 && (y - live).abs() < 0.05e-3, "{x} {y} live {live}");
+    }
+}
+
+#[test]
+fn a_minor_held_ellipses_major_rim_drag_keeps_its_centre_as_live() {
+    // Live ellipse-held-rim-drag-1201 (d): a 5 mm minor diameter, the major rim (25, 15) dragged along y 15: the centre
+    // stays, the minor stays 2.5 and the major is about the pointer's distance (7.1146, 9.8687, 15.1016, 20.0578).
+    let targets = [27e-3, 30e-3, 35e-3, 40e-3].map(|x| v(x, 15e-3));
+    let got = ellipse_rim_drags(false, (4.9107e-3, 2.5e-3), v(25e-3, 15e-3), &targets);
+    for ((c, x, y), live) in got.into_iter().zip([7.1146e-3, 9.8687e-3, 15.1016e-3, 20.0578e-3]) {
+        assert!((c - v(20.1017e-3, 15.0074e-3)).length() < 1e-6, "{c}");
+        assert!((y - 2.5e-3).abs() < 1e-9 && (x - live).abs() < 0.25e-3, "{x} {y} live {live}");
+    }
+}
+
 #[test]
 fn angle_dimension_quadrant_is_stable() {
     let mut sk = Sketch::new();
