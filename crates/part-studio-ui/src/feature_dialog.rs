@@ -3016,6 +3016,11 @@ impl FeatureDialog {
                     // Live's runner finds a direction flip of its own name as "Opposite direction" too, the first one
                     // (fr58-angle-flip: Frame's Mirror across Y axis).
                     .map(|d| if circular || f.label == "Opposite direction" { d } else { crate::ui_script::mark_first(d, || "button:Opposite direction".to_string()) })
+                    // Its k-th flip by `"index"` (mt64-flip2: Mutual trim's second Keep opposite side).
+                    .map({
+                        let fp = fpath.clone();
+                        move |d| crate::ui_script::mark(d, || format!("flip-icon:{fp}"))
+                    })
                     .w(px(26.))
                     .h(px(26.))
                     .flex()

@@ -350,6 +350,15 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
     {
         return Ok(visible_center(b, noshape_app_core::ui_script::clip_of(&format!("feature:{p}"))));
     }
+    // A dialog's k-th flip (`"index"`): live's runner takes the k-th visible flip icon (mt64-flip2).
+    if t["button"] == "Opposite direction"
+        && let Some(k) = t.get("index").and_then(Value::as_u64)
+    {
+        let mut flips = noshape_app_core::ui_script::named("flip-icon:");
+        flips.sort_by(|a, b| (a.1.top(), a.1.left()).partial_cmp(&(b.1.top(), b.1.left())).unwrap_or(std::cmp::Ordering::Equal));
+        let (name, b) = flips.get(k as usize).ok_or_else(|| format!("no flip #{k} in the dialog"))?;
+        return Ok(visible_center(*b, noshape_app_core::ui_script::clip_of(name)));
+    }
     if let Some(mut name) = control_name(t) {
         // The shared Undo / Redo buttons are marked as buttons; live names them as the drawing toolbar's tools.
         if noshape_app_core::ui_script::bounds_of(&name).is_none()
