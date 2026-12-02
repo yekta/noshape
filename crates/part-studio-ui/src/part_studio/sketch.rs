@@ -1826,7 +1826,7 @@ impl PartStudioView {
                     if !on_glyph
                         && let Some(edge @ Reference::Edge(_)) = self.hover.clone()
                         && let Some(m) = self.edge_midpoint(&edge).and_then(|m| vp.read(cx).project(m))
-                        && m.distance(vp.read(cx).pointer_position()) <= USE_MIDPOINT_REACH_PX
+                        && m.distance(pointer_pixel_point(vp.read(cx).pointer_position())) <= USE_MIDPOINT_REACH_PX
                     {
                         self.use_reference(Reference::Implicit { on: Box::new(edge), inference: noshape_model::reference::Inference::Midpoint }, window, cx);
                         return true;
