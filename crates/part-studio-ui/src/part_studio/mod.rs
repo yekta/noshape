@@ -7356,7 +7356,9 @@ impl PartStudioView {
             let configure_with = view.read(cx).studio(cx).and_then(|s| s.configuration.inputs.iter().find(|i| Some(&i.id) == configure_input.as_ref()).cloned())
                 .filter(|i| matches!(i.kind, noshape_model::configuration::ConfigInputKind::Checkbox { .. }))
                 .map(|i| format!("Configure suppression with {}", i.name));
-            let configure = move |m: crate::os_menu::OsMenu| {
+            // With two inputs or more, a submenu of them (live cfg45-list-checkbox s32-s34: Size, Pin).
+            let all_inputs: Vec<(String, String)> = view.read(cx).studio(cx).map(|s| s.configuration.inputs.iter().map(|i| (i.id.clone(), i.name.clone())).collect()).unwrap_or_default();
+            let configure = move |m: crate::os_menu::OsMenu, window: &mut Window, cx: &mut Context<crate::os_menu::OsMenu>| {
                 if suppression_configured {
                     return m.item(item("Unconfigure suppression", Box::new(move |this, _, cx| {
                         this.edit_config(noshape_ops::config::UNCONFIGURE_PARAMETER, cx, |ps| {
@@ -7364,20 +7366,26 @@ impl PartStudioView {
                         });
                     })));
                 }
-                let Some(input) = configure_input.clone() else { return m };
+                let Some(first) = configure_input.clone() else { return m };
                 // Configure suppression adds the feature to the configuration table.
-                let name = configure_name.clone();
-                let action: ViewAction = Box::new(move |this, _, cx| {
-                    this.add_configured(id, noshape_model::configuration::SUPPRESSED_PARAM, &input, cx);
-                    this.right_panel = Some(config_panel::RightPanel::Configurations);
-                    // Live feature-menu-configure-suppression: "Extrude 1 suppression configured in Configuration".
-                    let input_name = this.studio(cx).and_then(|s| s.configuration.inputs.iter().find(|i| i.id == input).map(|i| i.name.clone())).unwrap_or_else(|| input.clone());
-                    this.message = Some((FeatureStatus::Info, format!("{name} suppression configured in {input_name}")));
-                    cx.notify();
-                });
+                let action = |input: String| -> ViewAction {
+                    let name = configure_name.clone();
+                    Box::new(move |this, _, cx| {
+                        this.add_configured(id, noshape_model::configuration::SUPPRESSED_PARAM, &input, cx);
+                        this.right_panel = Some(config_panel::RightPanel::Configurations);
+                        // Live feature-menu-configure-suppression: "Extrude 1 suppression configured in Configuration".
+                        let input_name = this.studio(cx).and_then(|s| s.configuration.inputs.iter().find(|i| i.id == input).map(|i| i.name.clone())).unwrap_or_else(|| input.clone());
+                        this.message = Some((FeatureStatus::Info, format!("{name} suppression configured in {input_name}")));
+                        cx.notify();
+                    })
+                };
+                if all_inputs.len() > 1 {
+                    let items: Vec<crate::os_menu::OsMenuItem> = all_inputs.iter().map(|(input, name)| item(name, action(input.clone()))).collect();
+                    return m.submenu("Configure suppression", window, cx, move |sm, _, _| items.into_iter().fold(sm, |sm, i| sm.item(i)));
+                }
                 m.item(match &configure_with {
-                    None => item("Configure suppression", action),
-                    Some(label) => item(label, action),
+                    None => item("Configure suppression", action(first)),
+                    Some(label) => item(label, action(first)),
                 })
             };
             // A suppressed feature, by hand or by its expression, and a rolled
@@ -7404,7 +7412,7 @@ impl PartStudioView {
                 }
                 m = dynamic(m.separator().item(suppress), window, cx);
                 if rolled_back {
-                    m = configure(m);
+                    m = configure(m, window, cx);
                 }
                 // A sketch entity selected behind a suppressed row (live used22-break-open s66): Zoom to selection,
                 // Clear selection, and its sketch's Edit sketch appearance… after the rolls.
@@ -7496,7 +7504,8 @@ impl PartStudioView {
             if is_sketch && !at_bar {
                 m = m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through_all(&[Reference::Sketch(id)], w, cx))).icon_name("menu-section-view"));
             }
-            m = configure(dynamic(m.item(suppress), window, cx));
+            m = dynamic(m.item(suppress), window, cx);
+            m = configure(m, window, cx);
             if let Some((tab, name)) = derived_source.clone() {
                 m = m.separator().item(item(&format!("Switch to {name}"), Box::new(move |_, _, cx| cx.emit(PartStudioEvent::ActivateTab(tab)))).icon_name("part-studio"));
             }

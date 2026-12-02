@@ -579,6 +579,27 @@ fn rows() -> Vec<Row> {
             let rows = l.menu(cx);
             expect((rows.iter().any(|r| r == "Unconfigure suppression"), rows.iter().any(|r| r == "Configure suppression")), (false, true), &format!("Extrude 2's rows {rows:?}"))
         } },
+        Row { id: "menu / configure suppression with two inputs", live: "a List and a Checkbox input: Configure suppression opens a submenu of the inputs, the second configures Extrude 2's suppression with it (live cfg45-list-checkbox s30-s34: Size, Pin)", gap: false, check: |l, cx| {
+            let (fid, inputs) = l.view.update(cx, |v, cx| {
+                let fid = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 2").map(|f| f.id)).expect("Extrude 2");
+                v.edit_config("configure", cx, |ps| {
+                    noshape_ops::config::add_input(ps, "List");
+                    noshape_ops::config::add_input(ps, "Checkbox");
+                });
+                let inputs: Vec<(String, String)> = v.studio(cx).map(|s| s.configuration.inputs.iter().map(|i| (i.id.clone(), i.name.clone())).collect()).unwrap_or_default();
+                (fid, inputs)
+            });
+            l.right_click(cx, "feature:Extrude 2");
+            let at = l.bounds(cx, "menu:Configure suppression").ok_or("no Configure suppression row")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            draw(cx, l.window);
+            let (second, name) = inputs.get(1).cloned().ok_or("two inputs")?;
+            let first_row = l.bounds(cx, &format!("menu:{}", inputs[0].1)).is_some();
+            let at = l.bounds(cx, &format!("menu:{name}")).ok_or("no submenu row for the second input")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            let with = cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.configuration.configured.iter().find(|c| c.feature == fid && c.param == noshape_model::configuration::SUPPRESSED_PARAM).map(|c| c.input.clone())));
+            expect((first_row, with), (true, Some(second)), "(the first input's submenu row, Extrude 2's suppression configured with)")
+        } },
         Row { id: "configuration / a suppression column reads Unsuppressed", live: "Configure suppression on Extrude 2 in a list configuration: column \"Extrude 2 › Unsuppressed\", its box ticked while the feature is on (config-suppression-list s5-8)", gap: false, check: |l, cx| {
             let column = |l: &List, cx: &mut TestAppContext| {
                 let s = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)).unwrap();
