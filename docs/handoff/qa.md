@@ -136,10 +136,15 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   SUITE LOOP YIELDS (lead 14:5x: it starved the reruns): qa-suites-loop2.sh pending() also waits while qa-hand7095 is active;
   qa-suites-pause (bin/suites-pause.sh) stops qa-suites at the current run's "run done" and restarts it on the new script.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, the count of " done " lines in
-  tmp/hand7095.log, units qa-hand7095 qa-dep96102.
-  15:45 (pre-compaction): 7887 DONE 87/122 scenarios, 2370/2899 states (suites/uipdep7887-1202) NOT YET SCORED: compare with
-  bin/uipdiff.py vs the 78-87 rows' run, file by owner, tell them + lead. hand7095 now on 7577, then 7073. Suite loop paused since
-  15:14 (restarted on the new script, waits for qa-hand7095). NEXT (lead 15:4x): those reruns, qa-dep96102, then the 16:50 cut
+  tmp/hand7095.log, units qa-hand7095 qa-dep96102 qa-chk481.
+  15:5x: 7887 SCORED (first run of 78-87, no older run): 87/122, TICKETS 89506ca2b7 (P1 GUSSET-FRAME-CORNER-ERRORS core 10 takes;
+  bc82 x12 = live's missing remembered; Wrap/Composite curve/Move boundary/Ruled rows core+psui); core/live/psui + lead told.
+  bin/uipshow.py <suite> <take> <step> prints live vs ours at a step (uip.log steps are 1-based = states[step-1]).
+  CUT BASELINE 0.4.81 (15:48, qa-relbase481: the switch had never run, loop was on 0.4.80): vibex8 ~/qa-rel/0.4.81 SHA256 ok.
+  qa-chk481 = compat-check.sh 0.4.81 ee28fec4 (COMPAT_TIMING, no corpus; writes cut-pick ee28fec4); qa-loop481 then sets
+  last-checked ee28fec4 and restarts qa-compat-loop on 0.4.81 (I stopped its redundant 7c811e8a check). 0.4.80 results kept as
+  compat/{ee28fec4,7c811e8a}-vs0480.txt. 16:50 qa-cut-1650 = cut-auto.sh verdict on ee28fec4 vs 0.4.81 (CI 4aafef9f still running).
+  hand7095 on 7577, then 7073. Suite loop waits for qa-hand7095. NEXT (lead 15:4x): those reruns, qa-dep96102, then the 16:50 cut
   verdict for 17:00 (newest 3-platform green vs v0.4.81, correctness on qatime-free hosts; timing advisory without a qatime A/B).
   DEPTH 96-102 + RESEEDED (live 15:0x, e834fba44a "remembered values for the depth takes..." queued with the 96-102 chain):
   qa-dep96102 (bin/uipdep96102.sh, display 531, suites/uipdep96102-1202, 156 takes: tr96 cp97 sp98 dr99 cl100 bs101 mt102 +
