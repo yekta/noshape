@@ -1815,6 +1815,43 @@ fn offset_curve_move_boundary_mutual_trim() {
     assert_eq!(areas.iter().filter(|a| near(**a, 0.02 * 0.03, 1e-8)).count(), 2, "first set trimmed to 20 x 30 mm each: {areas:?}");
 }
 
+/// Mutual trim of a fill whose edge lies on the other surface (live c2-projected-curve-enclose's Mutual trim 1: Fill 1
+/// bounded on the extruded wall, the wall split in three faces, both areas unchanged): std deletes faces only where both
+/// sets are cut, so the fill stays whole and the other is only split along it.
+#[test]
+fn a_mutual_trim_of_a_fill_bounded_on_the_other_surface_only_splits_it() {
+    let mut s = Studio::new();
+    let mut a = noshape_sketch::Sketch::new();
+    let la = rect(&mut a, 0.0, 0.0, 0.02, 0.03);
+    let sa = s.sketch(Reference::Plane(DatumPlane::Front), a);
+    s.add("cPlane", |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));
+        p.set("offset", expr("20 mm"));
+    });
+    let pl = s.ps.features.last().unwrap().id;
+    let mut b = noshape_sketch::Sketch::new();
+    let lb = rect(&mut b, -0.01, 0.0, 0.02, 0.03);
+    let sb = s.sketch(Reference::FeaturePlane(pl), b);
+    let mut fills = Vec::new();
+    for (sk, lines) in [(sa, la), (sb, lb)] {
+        fills.push(s.add("fill", move |p| {
+            let mut row = ParamValues::default();
+            row.set("entities", ParamValue::Query(lines.iter().map(|&e| Reference::SketchEntity { sketch: sk, entity: e }).collect()));
+            p.set("edges", ParamValue::Array(vec![row]));
+        }));
+    }
+    s.add("mutualTrim", move |p| {
+        p.set("body1", ParamValue::Query(vec![Reference::Body(BodyId { feature: fills[0], index: 0 })]));
+        p.set("body2", ParamValue::Query(vec![Reference::Body(BodyId { feature: fills[1], index: 0 })]));
+        p.set("merge", ParamValue::Bool(false));
+    });
+    let r = s.ok();
+    assert_eq!(r.context.bodies.len(), 2);
+    let read: Vec<(usize, f64)> = (0..2).map(|i| (r.context.bodies[i].shape.faces().len(), surface_area(&r, i))).collect();
+    let (fill, wall) = (read.iter().find(|x| x.0 == 1), read.iter().find(|x| x.0 == 2));
+    assert!(fill.is_some_and(|x| near(x.1, 0.02 * 0.03, 1e-8)) && wall.is_some_and(|x| near(x.1, 0.02 * 0.03, 1e-8)), "{read:?}");
+}
+
 /// Split part by the part's own planar face, Use trimmed off (c2-body-draft-naming's Split 2 at a box's top under a
 /// boss): the cut and the face it came from are one face, as live's (the box 6/12/8, not the boss's footprint apart).
 #[test]

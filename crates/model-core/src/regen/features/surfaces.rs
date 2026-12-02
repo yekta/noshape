@@ -1407,42 +1407,53 @@ pub fn mutual_trim(ev: &mut EvalCtx) -> FResult<()> {
         let shapes: Vec<Shape> = set.iter().map(|&i| ev.ctx.bodies[i].shape.clone()).collect();
         if shapes.len() == 1 { shapes[0].clone() } else { Shape::compound(&shapes) }
     };
-    let mut kept: Vec<(usize, Shape, Vec<Name>)> = Vec::new();
-    let mut trimmed = false;
-    for (mine, other, flip) in [(&s1, &s2, ev.bool("keepOtherSide1")), (&s2, &s1, ev.bool("keepOtherSide2"))] {
+    // Each surface split by the other set: its faces, their names and its connected sides.
+    let mut splits = Vec::new();
+    for (side, (mine, other, flip)) in [(&s1, &s2, ev.bool("keepOtherSide1")), (&s2, &s1, ev.bool("keepOtherSide2"))].into_iter().enumerate() {
         let tool = tool_of(ev, other);
         for &me in mine.iter() {
             let body = ev.ctx.bodies[me].clone();
             let res = k::split(std::slice::from_ref(&body.shape), std::slice::from_ref(&tool), &k::BooleanOptions::default())?;
             let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &Default::default(), None);
             let faces = res.shape.faces();
-            // Group faces into connected sides; keep the larger side by default.
             let groups = if faces.len() < 2 { Vec::new() } else { side_groups(&faces, &tool) };
-            if groups.len() < 2 {
-                // Not cut by the other set: kept whole.
-                kept.push((me, body.shape.clone(), body.faces.clone()));
-                continue;
-            }
-            trimmed = true;
-            // std: the pieces behind the other set (qSplitBy's back body), in front with Keep opposite side
-            // (c2-surf-workshop-knifehandle's cap inside the handle, not the larger frame round it).
-            let behind: Vec<Option<bool>> = groups.iter().map(|g| behind_of(&faces, g, &tool)).collect();
-            let chosen: Vec<usize> = if behind.iter().all(Option::is_some) && behind.contains(&Some(!flip)) && behind.contains(&Some(flip)) {
-                groups.iter().zip(&behind).filter(|(_, b)| **b == Some(!flip)).flat_map(|(g, _)| g.clone()).collect()
-            } else {
-                let area = |g: &Vec<usize>| g.iter().map(|&i| faces[i].area().unwrap_or(0.0)).sum::<f64>();
-                let big = (0..groups.len()).max_by(|a, b| area(&groups[*a]).total_cmp(&area(&groups[*b]))).unwrap_or(0);
-                if flip { groups.iter().enumerate().filter(|(i, _)| *i != big).flat_map(|(_, g)| g.clone()).collect() } else { groups[big].clone() }
-            };
-            let fs: Vec<Shape> = chosen.iter().map(|&i| faces[i].clone()).collect();
-            let ns: Vec<Name> = chosen.iter().map(|&i| names[i].clone()).collect();
-            kept.push((me, if fs.len() == 1 { fs[0].clone() } else { Shape::compound(&fs) }, ns));
+            splits.push((side, me, flip, tool.clone(), res.shape, names, faces, groups));
         }
     }
-    if !trimmed {
+    let cut = |side: usize| splits.iter().any(|s| s.0 == side && s.7.len() >= 2);
+    if !cut(0) && !cut(1) {
         // std: the split changes nothing, an info rather than an error.
         ev.infos.push(crate::regen::eval::NO_GEOMETRY_CHANGE.into());
         return Ok(());
+    }
+    // std deletes faces only where both sets are cut: one whose edges lie on the other is left whole, the other only split
+    // where they meet (live c2-projected-curve-enclose's Mutual trim 1: Fill 1 bounded on the extruded wall, the wall in
+    // three faces, nothing removed).
+    let trim = cut(0) && cut(1);
+    let mut kept: Vec<(usize, Shape, Vec<Name>)> = Vec::new();
+    for (_, me, flip, tool, shape, names, faces, groups) in splits {
+        if groups.len() < 2 {
+            let body = &ev.ctx.bodies[me];
+            kept.push((me, body.shape.clone(), body.faces.clone()));
+            continue;
+        }
+        if !trim {
+            kept.push((me, shape, names));
+            continue;
+        }
+        // std: the pieces behind the other set (qSplitBy's back body), in front with Keep opposite side
+        // (c2-surf-workshop-knifehandle's cap inside the handle, not the larger frame round it); else the larger side.
+        let behind: Vec<Option<bool>> = groups.iter().map(|g| behind_of(&faces, g, &tool)).collect();
+        let chosen: Vec<usize> = if behind.iter().all(Option::is_some) && behind.contains(&Some(!flip)) && behind.contains(&Some(flip)) {
+            groups.iter().zip(&behind).filter(|(_, b)| **b == Some(!flip)).flat_map(|(g, _)| g.clone()).collect()
+        } else {
+            let area = |g: &Vec<usize>| g.iter().map(|&i| faces[i].area().unwrap_or(0.0)).sum::<f64>();
+            let big = (0..groups.len()).max_by(|a, b| area(&groups[*a]).total_cmp(&area(&groups[*b]))).unwrap_or(0);
+            if flip { groups.iter().enumerate().filter(|(i, _)| *i != big).flat_map(|(_, g)| g.clone()).collect() } else { groups[big].clone() }
+        };
+        let fs: Vec<Shape> = chosen.iter().map(|&i| faces[i].clone()).collect();
+        let ns: Vec<Name> = chosen.iter().map(|&i| names[i].clone()).collect();
+        kept.push((me, if fs.len() == 1 { fs[0].clone() } else { Shape::compound(&fs) }, ns));
     }
     let b1 = s1[0];
     let first = ev.ctx.bodies[b1].clone();
