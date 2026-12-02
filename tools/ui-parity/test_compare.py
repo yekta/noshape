@@ -126,3 +126,12 @@ b = drawn(9.7755, [49.8411, 19.964])
 b["sketch"]["geometry"][0]["derivatives"][0][0] += 1
 run.click_placed_points(a, b, 0.275)
 assert b != a, "a pair never read alike differs"
+
+# A face of a sketch the take made: live's reader names its body, "Sketch" (maker-extrude-offset-ring s18).
+live = {"selection": {"count": 1, "items": [{"kind": "FACE", "owner": "Sketch", "id": "JKC"}]}}
+ours = {"selection": {"count": 1, "items": [{"kind": "FACE", "owner": "Sketch 2"}]}}
+run.created_feature_owner(live, ours)
+assert run.first_difference(live, ours) is None, run.first_difference(live, ours)
+ours = {"selection": {"count": 1, "items": [{"kind": "FACE", "owner": "Part 1"}]}}
+run.created_feature_owner(live, ours)
+assert run.first_difference(live, ours) is not None, "a part's face still differs"

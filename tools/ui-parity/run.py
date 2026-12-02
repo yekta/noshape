@@ -1508,13 +1508,17 @@ def button_focused(a, b, after_button):
 def created_feature_owner(a, b):
     """A feature picked in the list that the take created: live's reader names no owner for it (its names come from the
     document as opened: mistake-extrude-open-sketch s12, mistake-sketch-gap-profile-extrude s13; features there before
-    the take have theirs). Ours' owner isn't compared where live's is null."""
+    the take have theirs). Ours' owner isn't compared where live's is null. Nor a face of a sketch the take made: live's
+    reader names it by its body, "Sketch" (maker-extrude-offset-ring s18, sketch-used-select-submenu-line s40)."""
     ia, ib = (((x or {}).get("selection") or {}).get("items") if isinstance(x, dict) else None for x in (a, b))
     if not (isinstance(ia, list) and isinstance(ib, list) and len(ia) == len(ib)):
         return
     for x, y in zip(ia, ib):
         if isinstance(x, dict) and isinstance(y, dict) and x.get("kind") == "FEATURE" == y.get("kind") and x.get("owner") is None:
             y["owner"] = None
+        if isinstance(x, dict) and isinstance(y, dict) and x.get("kind") == "FACE" == y.get("kind") and x.get("owner") == "Sketch" \
+                and re.fullmatch(r"Sketch \d+", str(y.get("owner"))):
+            y["owner"] = "Sketch"
 
 
 def sorted_child_rows(fields):
