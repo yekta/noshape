@@ -3778,14 +3778,17 @@ impl PartStudioView {
         }
     }
 
-    /// Suppress or unsuppress, clearing the selection (live fl-suppress-two-selected s4, s11; fl-folder-suppress-folder s10)
-    /// but other sketches' entities (live used22-box-failed s59: Sketch 3's 4 lines stay selected through Unsuppress).
+    /// Suppress or unsuppress, deselecting the rows (live fl-suppress-two-selected s4, s11; fl-folder-suppress-folder s10).
+    /// Suppress keeps other sketches' entities; Unsuppress keeps the selected geometry (live used22-break-open s68,
+    /// used22-box-failed s59-s60: Sketch 3's 4 lines stay selected).
     pub(super) fn set_suppressed(&mut self, ids: Vec<FeatureId>, suppressed: bool, cx: &mut Context<Self>) {
         let desc = self.studio(cx).map(|s| noshape_ops::studio::suppress_description(s, &ids, suppressed)).unwrap_or_default();
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| noshape_ops::studio::set_suppressed(ps, &ids, suppressed));
         });
-        self.selection.retain(|r| matches!(r, Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } if !ids.contains(sketch)));
+        if suppressed {
+            self.selection.retain(|r| matches!(r, Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } if !ids.contains(sketch)));
+        }
         self.selected_features.clear();
         self.ui.selected_folder = None;
         self.ui.fresh_folder = None;

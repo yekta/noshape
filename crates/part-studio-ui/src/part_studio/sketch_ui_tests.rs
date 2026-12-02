@@ -1234,6 +1234,32 @@ fn a_hidden_later_sketch_stays_hidden_while_editing(cx: &mut TestAppContext) {
     assert!(hidden(cx), "Sketch 2 still hidden while Sketch 1 is edited");
 }
 
+/// Live used22-break-open s68: Unsuppress from a row's menu keeps the selected sketch entity; the selected rows go.
+#[gpui::test]
+fn unsuppress_keeps_the_selected_geometry(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "unsuppress-keeps-selection", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (sketch, extrude) = cx.update(|cx| {
+        let f = &view.read(cx).studio(cx).unwrap().features;
+        (f.iter().find(|f| f.name == "Sketch 1").unwrap().id, f.iter().find(|f| f.name == "Extrude 1").unwrap().id)
+    });
+    cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![extrude], true, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let line = Reference::SketchEntity { sketch, entity: 0 };
+    view.update(cx, |v, _| {
+        v.selection = vec![line.clone()];
+        v.selected_features = vec![extrude];
+    });
+    cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![extrude], false, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let got = cx.update(|cx| (view.read(cx).selection.clone(), view.read(cx).selected_features.len()));
+    assert_eq!(got, (vec![line], 0), "(the selection, rows selected) after Unsuppress");
+}
+
 /// Live list-1119 (p6-failed-menu.png): a feature failing because one it uses is suppressed reads red on its own icon,
 /// no ⚠ for the selections it lost (Fillet 1 with Extrude 1 suppressed).
 #[gpui::test]
