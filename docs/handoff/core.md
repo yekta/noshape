@@ -1,26 +1,28 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 09:55 UTC). LEAD ORDER: Fillet-cutter fix (TICKETS FILLET-CUTTER-RAILS-OFF-BODY: knifehandle, britatap, impeller
-   F29; bool's bool-btfix 32a0089f31/6864b6f9ec/8ed78abfd5/238fa471e6 lands with it after one gate); surf-workshop-loft #9.
- QUEUED: core-cp 0fe3f3e3 (P0 SPEED-CHAMFER-CONVEX-PIECES: chamfer pieces only where a reflex corner joins two picked edges;
-   slow1151-pre 1.70/1.58 -> 1.37/1.32 s vs main on vibex9; features_b 86/0) -> on main: tell qa to rerun slow1151-pre, rm
-   core-cp worktree + vibex9 target. core-wl feee3230 (requeued 09:0x after 0039 landed; then rm core-ls, do NOT land it).
-   core-tag 2f63f3fb (fix-forward 17e2e94faa of the P0 ops_harness moveCurveBoundary) -> on main: qa reruns curves-fillet,
-   spline-parts, spline-fillet-asm. Also queued: a0ef57cc (trunk-hanger), core-bsc d7c0835c, core-lp ea3d0141. LANDED 08:45:
-   core-ch3, core-mt. core-bnd 57ec04dc landed: rm worktree + target, then land its STACKED 57e476ae7c.
- FILLET CUTTERS (core-fc, base a0ef57cc, uncommitted; core-fcb = same + bool-btfix cherry-picked, throwaway for probes):
-   FOUND with NOSHAPE_BOOL_FALLBACK=0 (brep's decline reason, OCCT skipped): knifehandle Fillet 1 (closed edge, conic, B-spline
-   faces): the ball route's 75-section loft FOLDS at the handle end's tight turn ("an inside-out tool"); the jump check was
-   right to refuse it (letting it through: Fillet 1 61-114 s, OCCT BuilderFailed). Reverted. Frame route (64 sections): brep
-   "a non-manifold result".
-   IN core-fc NOW (+16 lines, station closure in section_blend, after radius_first): a round on a free-form face (fr.air, not
-   held, not cliff) sets that side's u along the chord to the face's point at its setback (as the chamfer branch does), so
-   the rail lies on the face. Result: knifehandle's 64-section cut is now OCCT-valid (was "not one valid solid") but "the
-   rounds' Booleans left the part open"; Fillet 1 still ERROR (Handle 2/1/1, live 6/10/7), 7.1-7.5 s. britatap unchanged
-   (Fillet 1 12/21/11 vs live 14/25/13; ball route Cut 3 solids; frame cut brep "an edge twice in a face").
-   NEXT: why the part is left open (the "again" fuzzy cut path in section_blend ~2130; tool side vs face at the rail); then
-   britatap's contacts past face 4's seams (switch support to faces 7/8 per station); then impeller F29 (core-hl notes below).
-   Not landable until a doc improves; run model fillet tests before land. Scripts core-scratch/fc/fc5-7.sh (vibex9, ops
-   release test binary, NOSHAPE_PARITY_ONLY, NOSHAPE_PARITY_DIFFERING=1 lists every differing feature), logs fc*.log.
+ TOP (12-02 11:41 UTC). LEAD ORDER: Fillet-cutter fix (TICKETS FILLET-CUTTER-RAILS-OFF-BODY): britatap's seams NOW, then impeller
+   F29; knifehandle F1 parked (needs a direct build for frame tools). bool-btfix 32a0089f31/6864b6f9ec/8ed78abfd5/238fa471e6
+   lands with it after one gate. Then surf-workshop-loft #9.
+ ON MAIN (11:31): core-cp (chamfer P0; qa's qa-ab1151b A/B waits for it itself, no ping), core-wl, core-bsc, core-tag
+   (qa's qa-uipmcb rerun armed), core-lp, a0ef57cc. CLEANUP TODO: rm worktrees + vibex9 targets of core-cp, core-wl, core-bsc,
+   core-lp, core-tag; rm core-ls (never land it); core-bnd: rm worktree + target, then land its STACKED 57e476ae7c.
+ FILLET CUTTERS (core-fc, base a0ef57cc, UNCOMMITTED, ~150 lines in blend_section.rs; core-fcb = same + bool-btfix + TMPDBG
+   probes (open-part edges, final faces, env TMPDBG_SEAM/TMPDBG_TURNW/TMPDBG_N), throwaway; builds on vibex8 now,
+   binary ~/agents/core-fcb/target/release/deps/all-facaeb2698d649f9 there):
+   (1) station closure: a round on free-form faces (fr.air) sets each side's u along the chord to the face (rail on face).
+   (2) Support::Across (ball route): a free-form support + faces tangent (2 deg) along its other edges; each foot on the face
+       it lands inside (uv box). britatap: "face 4 runs on across faces [8, 7]"; impeller: face 23 across [0, 21, 33].
+       Neither result changed by it alone.
+   (3) split_at_support_seams (end of section_blend): the round split by the plane across its rail at each vertex where a
+       tangent seam between two other faces ends on it (Parasolid's blend face per support pair). LIVE britatap Fillet 1
+       (live.jsonl idx 21 faces): round JgS 1380.65 mm2 + two 134.66/134.68 mm2 pieces Jga/JgW past face 4's seams with
+       faces 7/8 -> 14/25/13; ours 12/21/11 = exactly those 2 splits missing. fc18 (vibex8, log core-scratch/fc/fc18.log)
+       RUNNING: britatap + knifehandle with (1)-(3). NEXT: check it gives 14/25/13 and the piece areas; then model fillet
+       tests (features_b etc.) for regressions; land core-fc only if a doc improves (drop (2) if it changes nothing).
+   britatap detail: ball route direct build "invalid solid" (tool sides only recognised on face 5; face 4's side runs onto
+   7/8: blend_direct can't split a side across faces); its Cut 3 solids; the FRAME route builds the 12/21/11 result.
+   KNIFEHANDLE F1 (parked): the cut's open part = 2 gaps at the handle end's tight turn (64 stations ~6 mm apart, rails sag
+   off the face between them). Seam/turn-weighted stations/N=128 flip it between open, wrong body (3/2/2 -204 mm2),
+   7-9 faces + 2 mm2 slivers (live 6/10/7), 7-19 s: ill-conditioned tangent cut. Needs a direct build for frame tools.
  IMPELLER HALTER #29 (core-hl, STACKED on core-th, has TMPDBG + kernel probe test tmpdbg_fuse: never land as is):
    FOUND (probe replay of dumped body+4 tools, ~/tmp/core/hl/dump on vibex9): tool 0 (edge 59, on Fillet 3's BSpline face
    15) lies wholly outside the body and only TOUCHES it: body+tool0 alone fuses to 2 solids, OCCT and brep alike; fuzzy >=3e-6
