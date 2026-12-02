@@ -338,6 +338,9 @@ pub struct FeatureDialog {
     pub configure_mode: bool,
     /// An in-feature mate connector's own editor beside its feature's dialog (live 1851): only ✕, not renamed.
     pub nested: bool,
+    /// A feature opened in a version (live ver46-version-keep-editing-view s43): its values and checkboxes disabled,
+    /// no selection field active.
+    pub read_only: bool,
     /// An edited Variable's name when the dialog opened, and its "Update all references" box (shown once the name
     /// changes, ticked; live skasm variables-1125 (1)).
     pub var_rename: Option<(String, bool)>,
@@ -478,6 +481,7 @@ impl FeatureDialog {
             pick_drop: None,
             configure_mode: false,
             nested: false,
+            read_only: false,
             var_rename: None,
             configured: Default::default(),
             configurable_inputs: false,
@@ -633,7 +637,7 @@ impl FeatureDialog {
     }
 
     pub fn active_filter(&self) -> Option<(String, QueryFilter, Option<usize>)> {
-        let path = self.active_query.clone()?;
+        let path = self.active_query.clone().filter(|_| !self.read_only)?;
         let spec = self.spec_for_path(&path)?;
         // With its mate connector button on, a field takes what a mate connector's origin takes.
         let mc = if self.mc_mode.as_deref() == Some(path.as_str()) { QueryFilter(QueryFilter::ANY_EDGE.0 | QueryFilter::POINT_LIKE.0 | QueryFilter::ANY_FACE.0) } else { QueryFilter(0) };
@@ -788,6 +792,9 @@ impl FeatureDialog {
     /// Set a value on the user's behalf (automatic defaults): the field is
     /// not marked as user-set.
     pub fn set_value_auto(&mut self, path: &str, v: ParamValue, cx: &mut Context<Self>) {
+        if self.spec_for_path(path).is_some_and(|s| self.disabled(s)) {
+            return;
+        }
         if let Some((vals, id)) = self.values_for_path_mut(path) {
             vals.set(&id, v);
         }
@@ -1438,6 +1445,9 @@ impl FeatureDialog {
     /// with another active (live auto-advance rule 6); refilled to its limit, it advances again (live
     /// feat19-followup-1129: Revolve axis → Merge scope, One vertex → Last face). The caller notifies the change.
     pub fn remove_picks(&mut self, path: &str, indices: &[usize]) {
+        if self.read_only {
+            return;
+        }
         self.user_set.insert(path.to_string());
         if let Some((vals, id)) = self.values_for_path_mut(path) {
             let q = vals.query_mut(&id);
@@ -1657,6 +1667,9 @@ impl FeatureDialog {
     /// while Mirror plane is active). A selection-driven array (Loft's
     /// Profiles, Fillet's Vertices) gives every item's picks.
     pub fn active_refs(&self) -> Vec<Reference> {
+        if self.read_only {
+            return Vec::new();
+        }
         match self.active_query.as_deref().or(self.idle_query.as_deref()).and_then(|p| self.get_value(p)) {
             Some(ParamValue::Query(q)) => q.clone(),
             Some(ParamValue::Array(items)) => items.iter().flat_map(|it| it.0.values()).filter_map(|v| if let ParamValue::Query(q) = v { Some(q.iter().cloned()) } else { None }).flatten().collect(),
@@ -3334,6 +3347,7 @@ impl FeatureDialog {
                             .id(SharedString::from(format!("cbw-{path}")))
                             .map(|d| crate::ui_script::mark(d, || format!("checkbox:{}", crate::i18n::spec(s.label))))
                             .min_w_0()
+                            .when(self.read_only, |d| d.opacity(0.5))
                             .child(Self::tab_stop_element(cb, &focus, Focus::Box))
                             // Right-click > Convert to expression (e.g. `#Length > 3`),
                             // and Unconfigure when configured (live psb 10-21 g).
@@ -3615,7 +3629,7 @@ impl FeatureDialog {
                 let takes_mc = filter.intersects(QueryFilter::MATE_CONNECTOR) && !filter.intersects(QueryFilter::SOLID_BODY) && !s.hints.has(Hints::NO_MATE_CONNECTOR_BUTTON);
                 let refs = values.query(s.id).to_vec();
                 let cs_open = self.cs_target.as_deref() == Some(path);
-                let active = self.active_query.as_deref() == Some(path) && !cs_open;
+                let active = !self.read_only && self.active_query.as_deref() == Some(path) && !cs_open;
                 let takes_cs = s.hints.has(Hints::SHOW_CREATE_SELECTION);
                 let path_s = path.to_string();
                 let any_missing = refs.iter().any(|r| self.ref_missing(r));
@@ -3970,7 +3984,7 @@ impl FeatureDialog {
                     // active blue); each pick is a row "Vertex of Extrude 1 ×"
                     // and its item's values follow under it, indented.
                     let q = item_specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. }));
-                    let active = self.active_query.as_deref() == Some(path);
+                    let active = !self.read_only && self.active_query.as_deref() == Some(path);
                     // An opened entry's own field active: the array's border
                     // stays blue around the white field (live psui-loft-01).
                     let inner_active = self.active_query.as_deref().is_some_and(|a| a.starts_with(&format!("{path}.")));
@@ -4501,6 +4515,11 @@ impl FeatureDialog {
         }));
     }
 
+    /// A value or checkbox shown disabled: a read-only output, or any of them in a version.
+    fn disabled(&self, s: &ParamSpec) -> bool {
+        s.hints.has(Hints::READ_ONLY) || self.read_only && matches!(s.kind, ParamKind::Num(_) | ParamKind::Bool { .. })
+    }
+
     /// A read-only output's text: the value the model computed (an angle as the dialog writes angles, "80.406 deg").
     fn read_only_text(&self, s: &ParamSpec, path: &str, values: &ParamValues) -> String {
         let text = self.computed.get(path).cloned().or_else(|| values.expr(s.id).map(|e| e.text.clone())).unwrap_or_default();
@@ -4514,7 +4533,7 @@ impl FeatureDialog {
     fn render_inline_value(&mut self, s: &ParamSpec, path: &str, values: &ParamValues, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         // Read-only outputs (Variable "Distance", "Along X"…): the value the
         // model computed, gray, not editable.
-        if s.hints.has(Hints::READ_ONLY) {
+        if self.disabled(s) {
             let pal = p();
             let text = self.read_only_text(s, path, values);
             return Some(div().w_full().h(px(26.)).flex().items_center().justify_end().pr(px(4.)).border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).text_size(px(13.33)).text_color(pal.text_faint).child(text).into_any_element());

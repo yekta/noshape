@@ -248,9 +248,9 @@ impl FeatureDialog {
                 }
                 // A plain group title (Loft's "End conditions") is no control: live's state doesn't list it.
                 ParamKind::Bool { .. } if s.hints.has(Hints::GROUP_HEADER) && s.hints.has(Hints::GROUP_LABEL) => {}
-                ParamKind::Bool { .. } => fields.push(json!({ "label": label, "kind": "boolean", "checked": values.bool(s.id), "state": "ok" })),
+                ParamKind::Bool { .. } => fields.push(json!({ "label": label, "kind": "boolean", "checked": values.bool(s.id), "state": if self.read_only { "disabled" } else { "ok" } })),
                 // A read-only output (Edit curve's Degree): the computed value, disabled (live edit-curve-tool).
-                ParamKind::Num(_) if s.hints.has(Hints::READ_ONLY) => {
+                ParamKind::Num(_) if self.disabled(s) => {
                     let text = self.read_only_text(s, s.id, values);
                     fields.push(json!({ "label": label, "kind": "number", "text": text, "focused": false, "state": "disabled" }));
                 }
@@ -304,7 +304,7 @@ impl FeatureDialog {
                     let items: Vec<&str> = rows.iter().map(|r| r.0.as_str()).collect();
                     // (The field Create selection fills reads as not active while its panel is open: live
                     // mirror-face-create-selection.)
-                    let active = self.active_query.as_deref() == Some(s.id) && self.cs_target.as_deref() != Some(s.id);
+                    let active = !self.read_only && self.active_query.as_deref() == Some(s.id) && self.cs_target.as_deref() != Some(s.id);
                     // Live (behaviours "psui (2144)"): a field the feature's error blames is invalid, empty or not (drawn
                     // red only while another field is active), and so is one with missing picks; `redItems` are the
                     // entries drawn red.

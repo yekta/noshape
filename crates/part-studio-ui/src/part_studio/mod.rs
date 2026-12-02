@@ -3345,8 +3345,10 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         let labeler = self.labeler(cx);
         let is_derived = feature.type_id == "importDerived";
+        let read_only = self.doc.read(cx).session.viewing.is_some();
         let dialog = cx.new(|cx| {
             let mut d = FeatureDialog::new(feature, units, labeler, cx);
+            d.read_only = read_only;
             if is_new {
                 d.release_prefilled_single_pick();
             } else {

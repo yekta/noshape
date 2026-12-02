@@ -1572,6 +1572,45 @@ fn features_to_mirror_list_in_feature_order(cx: &mut TestAppContext) {
     assert_eq!(got, (vec![sketch.clone(), extrude], vec![sketch]));
 }
 
+/// Qa VER-FEATURE-DIALOG-READ-ONLY (live ver46-version-keep-editing-view s43): a feature opened in a version shows its
+/// values and checkboxes disabled, no selection field active and nothing selected; a pick or a ticked box changes
+/// nothing.
+#[gpui::test]
+fn a_feature_opened_in_a_version_is_read_only(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let (window, view) = block(cx, "dlg-version-read-only");
+    cx.update(|cx| {
+        let doc = view.read(cx).doc.clone();
+        doc.update(cx, |d, cx| {
+            d.session.create_version("V1", "").unwrap();
+            let v1 = d.session.store.list_versions().unwrap().into_iter().find(|v| v.name == "V1").unwrap().microversion;
+            d.session.view_microversion(Some(v1)).unwrap();
+            d.reloaded(cx);
+        })
+    });
+    draw(cx, window);
+    let id = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id)).expect("Extrude 1"));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
+    let fields = state["fields"].as_array().expect("fields");
+    let field = |l: &str| fields.iter().find(|f| f["label"] == l).unwrap_or_else(|| panic!("{l}: {fields:?}"));
+    assert_eq!(field("Faces and sketch regions to extrude")["active"], false);
+    let shown = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(shown["selection"]["count"], 0, "its picks aren't selected");
+    assert_eq!(field("Depth")["state"], "disabled");
+    assert_eq!(field("Symmetric")["state"], "disabled");
+    let picks = cx.update(|cx| dialog.read(cx).feature.params.query("entities").to_vec());
+    let after = cx.update(|cx| dialog.update(cx, |d, cx| {
+        d.user_focus_query("entities");
+        let picked = d.add_pick(Reference::Feature(id), cx);
+        d.set_value("symmetric", ParamValue::Bool(true), cx);
+        (picked, d.feature.params.bool("symmetric"), d.feature.params.query("entities").to_vec())
+    }));
+    assert_eq!(after, (false, false, picks));
+}
+
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge
 /// filleted, Variable fillet on, a click on the edge's end corner adds that vertex of the model before the fillet to
 /// Vertices.
