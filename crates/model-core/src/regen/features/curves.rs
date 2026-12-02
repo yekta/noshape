@@ -825,18 +825,26 @@ fn ray_hit(ev: &EvalCtx, r: &Reference, p: DVec3, t: DVec3) -> FResult<Option<f6
     Ok(best.is_finite().then_some(best))
 }
 
+/// Trim curve: the feature's own checks of an extension (live tc66-extend-*: Up to entity's field red first, then both
+/// curve fields), then [`move_curve_boundary`].
 pub fn trim_curve(ev: &mut EvalCtx) -> FResult<()> {
+    if ev.is("moveBoundaryType", "EXTEND") {
+        if ev.is("endCondition", "UP_TO_ENTITY") && ev.query("extendTo").is_empty() {
+            return crate::regen::eval::err_at(&["extendTo"], "Select a boundary to extend to.");
+        }
+        if ev.query("helpPoint").is_empty() {
+            return crate::regen::eval::err_at(&["wires", "helpPoint"], "Select help point to choose end of curve to extend from.");
+        }
+    }
+    move_curve_boundary(ev)
+}
+
+/// std's opMoveCurveBoundary (a custom feature's call extends without a help point: the chain's end).
+pub fn move_curve_boundary(ev: &mut EvalCtx) -> FResult<()> {
     let bodies = wire_body_indices(ev)?;
     let help = ev.query("helpPoint").first().and_then(|r| ev.resolve_vertex_point(r));
     let flip = ev.bool("flipHeuristics");
     if ev.is("moveBoundaryType", "EXTEND") {
-        // opMoveCurveBoundary's checks (live tc66-extend-*: Up to entity's field red first, then both curve fields).
-        if ev.is("endCondition", "UP_TO_ENTITY") && ev.query("extendTo").is_empty() {
-            return crate::regen::eval::err_at(&["extendTo"], "Select a boundary to extend to.");
-        }
-        if help.is_none() {
-            return crate::regen::eval::err_at(&["wires", "helpPoint"], "Select help point to choose end of curve to extend from.");
-        }
         for bi in bodies {
             let edges = ev.ctx.bodies[bi].shape.edges();
             let chain = order_chain(&edges, 1e-6)?;

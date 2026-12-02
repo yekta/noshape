@@ -2336,7 +2336,7 @@ fn op_move_curve_boundary(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         p.set(key, ParamValue::Query(refs));
     }
     p.set("flipHeuristics", ParamValue::Bool(flip));
-    run_op_with(i, &cx, &id, "MOVE_CURVE_BOUNDARY_FAILED", &p, crate::regen::features::curves::trim_curve)?;
+    run_op_with(i, &cx, &id, "MOVE_CURVE_BOUNDARY_FAILED", &p, crate::regen::features::curves::move_curve_boundary)?;
     Ok(Value::Undefined)
 }
 
