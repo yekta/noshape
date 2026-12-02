@@ -491,3 +491,35 @@ fn a_face_with_an_elliptical_hole_imprints_the_hole() {
     let want = [hole, 1200.0 - hole, 1200.0];
     assert!(areas.len() == 3 && areas.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-3), "{areas:?}, want {want:?}");
 }
+
+/// Live text23-pin-use-face s17: u on the top circle edge of a pin (a circle r5 through (5, 0) on Top, extruded 30 mm)
+/// from the Front plane: one line, (5, 30) to (-5, 30), ending at the circle's start (its seam at -x, Parasolid's frame).
+#[test]
+fn a_circle_seen_edge_on_is_used_toward_its_start() {
+    let units = UnitPrefs::default();
+    let mut ps = PartStudio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::ZERO, 0.005);
+    let mut sketch = ps.new_feature("sketch", &units).unwrap();
+    sketch.params.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+    sketch.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })));
+    let sketch_id = sketch.id;
+    ps.features.push(sketch);
+    let key = regen(&ps, &units).display.sketches[0].regions[0].key.clone();
+    let mut ex = ps.new_feature("extrude", &units).unwrap();
+    ex.params.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch: sketch_id, key }]));
+    ex.params.set("depth", ParamValue::Expr(ExprValue::new("30 mm")));
+    ps.features.push(ex);
+    let r = regen(&ps, &units);
+    let all: Vec<(DVec2, DVec2)> = r.context.bodies[0].edges.iter().filter_map(|n| {
+        let shape = noshape_model::regen::measure::resolve_shapes(&r.context, &Reference::Edge((**n).clone())).into_iter().next()?;
+        match noshape_model::regen::features::sketch::project_edge_any(&shape, &PlaneFrame::FRONT)? {
+            noshape_model::regen::features::sketch::SectionCurve::Exact(c) => Some((c.start_point(), c.end_point())),
+            _ => None,
+        }
+    }).collect();
+    let lines: Vec<_> = all.iter().copied().filter(|(a, b)| (a.y - 0.03).abs() < 1e-9 && (b.y - 0.03).abs() < 1e-9).collect();
+    assert_eq!(lines.len(), 1, "{all:?}");
+    let (a, b) = lines[0];
+    assert!((a - DVec2::new(0.005, 0.03)).length() < 1e-9 && (b - DVec2::new(-0.005, 0.03)).length() < 1e-9, "{a:?} -> {b:?}");
+}

@@ -661,6 +661,9 @@ fn project_edge_with(edge: &noshape_kernel::Shape, frame: &crate::display::Plane
         let snap = |t: f64| exact.iter().map(along).filter(|e| (e - t).abs() <= reach).min_by(|x, y| (x - t).abs().total_cmp(&(y - t).abs())).unwrap_or(t);
         let foot = |t: f64| exact.iter().find(|p| (along(p) - t).abs() <= 1e-12).copied().unwrap_or(pl[0] + d * t);
         let (lo, hi) = (snap(lo), snap(hi));
+        // A whole circle's line ends at its start vertex (its seam; live text23-pin-use-face s17: a pin's top edge,
+        // seam at -x as Parasolid's frame, used from Front as (5, 30) to (-5, 30)).
+        let (lo, hi) = if (info.start - info.end).length() < 1e-9 { (hi, lo) } else { (lo, hi) };
         return Some(SectionCurve::Exact(noshape_sketch::Curve2::Line { a: foot(lo), b: foot(hi) }));
     }
     // A B-spline or Bézier edge projects exactly: its poles projected, its knots (on 0..1) and weights kept, as live's
