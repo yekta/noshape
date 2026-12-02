@@ -357,9 +357,19 @@ impl FeatureDialog {
                         // vertex gives "Vertices" 5 mm, then "Radius" 5 mm, live fillet-variable-two-vertices-ok).
                         let entries: Vec<Value> = (0..n).filter(|k| !self.closed_items.contains(&format!("{}.{k}", s.id))).flat_map(|k| self.item_fields(s.id, k, specs)).collect();
                         // An entry with a selection of its own (Fill's Tangency: Adjacent faces): a selection of the
-                        // entries' titles (live fb55-fill-tangent s16: "[Tangency] Edge of Extrude 1", …).
+                        // entries' titles, each followed by its open selections' picks (live fb55-fill-tangent s16:
+                        // "[Tangency] Edge of Extrude 1", …; fl91-tangent-two s31: "Face of Extrude 1" after the first).
                         if entries.iter().any(|f| f["kind"] == "query") {
-                            let items: Vec<Value> = values.array(s.id).iter().enumerate().map(|(k, it)| Value::from(self.entry_label(s, specs, it, k))).collect();
+                            let items: Vec<Value> = values
+                                .array(s.id)
+                                .iter()
+                                .enumerate()
+                                .flat_map(|(k, it)| {
+                                    let open = !self.closed_items.contains(&format!("{}.{k}", s.id));
+                                    let picks: Vec<Value> = if open { self.item_fields(s.id, k, specs).into_iter().filter(|f| f["kind"] == "query").flat_map(|f| f["items"].as_array().cloned().unwrap_or_default()).collect() } else { Vec::new() };
+                                    std::iter::once(Value::from(self.entry_label(s, specs, it, k))).chain(picks)
+                                })
+                                .collect();
                             let active = self.active_query.as_deref().is_some_and(|a| a == s.id || a.starts_with(&format!("{}.", s.id)));
                             fields.push(json!({ "label": label, "kind": "query", "items": items, "active": active, "state": "ok" }));
                             fields.extend(entries);
