@@ -816,7 +816,8 @@ pub fn face_silhouettes(face: &noshape_kernel::Shape, frame: &crate::display::Pl
             }
             let side = side.normalize() * radius;
             let Some((t0, t1)) = extent(origin, a) else { return Vec::new() };
-            [side, -side].iter().map(|s| line(origin + *s + a * t0, origin + *s + a * t1)).collect()
+            // One loop's sense whichever way the axis runs: the second line back (live text23-pin-use-face s10).
+            vec![line(origin + side + a * t0, origin + side + a * t1), line(origin - side + a * t1, origin - side + a * t0)]
         }
         Surface::Sphere { center, radius, .. } => vec![Curve2::Circle { center: frame.to_local(center), radius }],
         Surface::Torus { center, axis, major_radius, minor_radius } if axis.normalize().dot(n).abs() > 1.0 - 1e-9 => {
@@ -1056,6 +1057,28 @@ mod text_expression_tests {
             let edge = noshape_kernel::make_circle(glam::DVec3::new(0.0, 0.254, 0.0), axis.normalize(), 0.0508).unwrap();
             let p = super::pierce_point(&edge, &frame).expect("where it touches");
             assert!((frame.to_world(p) - glam::DVec3::new(-0.0508, 0.254, 0.0)).length() < 1e-6, "{p}");
+        }
+    }
+
+    /// Live text23-pin-use-face s10: Use on a pin's side (r 5, 30 tall on Top) from Front gives (-5,0)-(-5,30) and
+    /// (5,30)-(5,0), whichever way its axis runs.
+    #[test]
+    fn a_cylinders_silhouette_lines_run_round_one_loop() {
+        use glam::{DVec2, DVec3};
+        for (z, normal) in [(0.0, DVec3::Z), (0.03, DVec3::NEG_Z)] {
+            let solid = noshape_kernel::make_cylinder(&noshape_kernel::Plane::new(DVec3::new(0.0, 0.0, z), normal, DVec3::X), 0.005, 0.03, std::f64::consts::TAU).unwrap();
+            let side = solid.faces().into_iter().find(|f| !f.is_planar()).expect("the side");
+            let mut got: Vec<(DVec2, DVec2)> = super::face_silhouettes(&side, &crate::display::PlaneFrame::FRONT)
+                .into_iter()
+                .map(|c| match c {
+                    noshape_sketch::Curve2::Line { a, b } => (a, b),
+                    c => panic!("{c:?}"),
+                })
+                .collect();
+            got.sort_by(|p, q| p.0.x.total_cmp(&q.0.x));
+            let want = [(DVec2::new(-0.005, 0.0), DVec2::new(-0.005, 0.03)), (DVec2::new(0.005, 0.03), DVec2::new(0.005, 0.0))];
+            assert_eq!(got.len(), 2, "{got:?}");
+            assert!(got.iter().zip(&want).all(|(g, w)| (g.0 - w.0).length() < 1e-9 && (g.1 - w.1).length() < 1e-9), "axis {normal}: {got:?}");
         }
     }
 
