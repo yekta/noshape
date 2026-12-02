@@ -3338,3 +3338,364 @@ sketch-slot-on-arc + /root/skasm-scratch/used.txt), add sketch-offset-open-chain
 - RE-LAND: psui re-queued as 07148c87 (40d9e368 will never land). Watch task bmi7cdp5i waits for main to show
   "psui: handoff: batch 29 diffs fixed"; then rebase + land as in the recipe above (all queued commits + the batch
   36/37 commit below).
+## Moved from the handoff 2026-12-01 05:00 UTC (state up to 12-01 02:40)
+- 12-01 02:40 (previous): QUEUED land37 dbadf4dc (carries land35/36; reported to the lead) with: 06cb5175b8 a label keeps its
+  double-click over geometry >= 4 px off (GEOMETRY_OVER_LABEL_PX; T1 a_line_6px_off_under_a_dimension_label...);
+  f8d59d6c8c polygons are circular patterns (SketchPattern.polygon, record_polygon, set_polygon_count,
+  Sketch::regular_polygon_seed + polygon_sides; label 36 px out; ops sketch_circular_pattern {pattern, count}; T1s
+  scene a_polygons_count_label..., ps-ui a_finished_polygons_count_label..., e2e sketch_polygon_count_retyped; ours
+  x 28.71 vs live 28.84, live's solver nudge). Transform s71: already fixed (apply_pattern's identity check), the old
+  replay predates it. paste-then-edit s71 is not undo: live moves the START on 30->40, ours the end; one sample,
+  REQUESTS line-length-edit-end-1201. Replays r38 (vibex9, ~/tmp/skasm/uip-r38.log) and r39 (vibex8) queued on
+  06cb5175 (no polygon; full T1s green: sketch 47+208, scene 315+10, clippy clean). Next: when r38/r39 finish
+  (grep '^[a-z].*: |^score' in their logs) fix their diffs; rerun the 4 sk39-polygon takes on the polygon build; read
+  live's line-length-edit-end-1201 / ellipse-held-rim-drag-1201 answers. Handoff lands alone once land35 is on main.
+- 12-01 02:11 NEXT (lead order, in this order): (1) the angle label double-click (sk38-angle-on-horizontal s52,
+  angle-lengths-defined s76: live opens the '120 deg' box at (31,5); ours: nothing selected, no box). (2)
+  sk39-paste-then-edit-original s71 and sk39-transform-dimensioned-rect s71: live has nothing to undo there (undo
+  false). (3) P2, bigger: a finished polygon's count label retyped on a double-click (sk39-polygon-count-* s32, live
+  (40.3,15) opens '44'; ours: polygons aren't patterns). (4) Rerun the 27 sk38/39 takes with today's fixes
+  (uipr2.sh via rb.sh, vibex8 or vibex9 slot). Handoff edits: only here (skasm-handoff), landed alone after land35.
+- 12-01 02:06 RESUME HERE: QUEUED land35 6e2d98c7 (51 commits) and land36 55a0d6d6 (+c2fe22d610, 931bfa1006):
+  c2fe22d610 slot centre-line end drag from the drag's start (Sketch::drag_implied: the implied-relations trial in
+  1/64-size steps; T1 onshape_ux a_slot_follows... now solves from origin) + held-major ellipse rim drag translates
+  (T1 constraints_more a_dimensioned_ellipse_rim_drag_moves_it_through_the_pointer; live minor rule unknown: REQUESTS
+  ellipse-held-rim-drag-1201); 931bfa1006 no 'related' sketch row while a pattern box is open, the spacing box's
+  autofill list (SketchUi.count_completion, pattern_box(); T1 in a_finished_patterns_count_label...; ps-ui pattern 4/0,
+  sketch 208+47, scene 314). When land35 lands: commit + land this handoff alone from this worktree. Replays: b3839b 9/27 (old build), open10 3/10 (before c2fe). Open: angle label
+  dblclick at (31,5) opens no box (sk38-angle-on-horizontal s52, angle-lengths-defined s76; our label is stored at
+  the click, selection stays 0: find what the dblclick hits); finished polygon count label retype (sk39-polygon-count-*
+  s32: live dblclick (40.3,15) opens '44'; our polygons aren't patterns); sk39-paste-then-edit-original s71 x -4.76 vs
+  5.24; sk39-transform-dimensioned-rect s71 undo false vs true; spline derivatives 0.007%.
+- 12-01 00:50 (read first). QUEUED land33 03946ed3 (sk39 sketch fixes + display-state focus; in the batch with live
+  and psui) and land34 b0d94b49 (44 commits: land33 + 145a60c608 identity Transform applies nothing, 1182715425
+  pasted dimension keeps its expression, c24fbd2b0a pasted selection reads its total Length, + the dimension/polygon
+  commit: a picked curve is unpicked only while picks < 2 (sk38-angle-on-horizontal s34); Inscribed polygon rim
+  Horizontal/Vertical with its centre (sk39-polygon-* s18); a drag release adds no Level constraint between points
+  already tied level/plumb by Coincident/H/V constraints (level_tied, sketch_mode.rs)). Mac: scene 314/0, ps-ui
+  polygon+dimension ok, ps-ui "sketch" 689/0 before my 50-min timeout (GPU hover_matrix slow, not failing).
+- COMMITTED, NOT QUEUED: e930800f14 lead P2 (12-01): Move to new subassembly is one undo step (store
+  NOT_UNDOABLE_PURGING now only Dissolve subassembly; ops session keep_tab_bar(revive) lets a redo bring back the tab
+  its edit made; e2e assembly_instance_menu undoes (instances 3, tab gone, can_undo) and redoes). Mac: ops session
+  10/0, undo 3/0, e2e::assembly 17/0, tab 32/0. Replay asm43-sub-move queued on vibex9 (~/tmp/skasm/uip-asm43
+  there, log /root/tmp/skasm/uip-asm43.log); then land35.
+- COMMITTED, NOT QUEUED (12-01 00:5x, after the replays were synced): ff149871bd finished pattern labels (no tool on:
+  SketchEditor::finished_pattern_labels; dblclick opens the box (ui.finished_edit), Enter -> edit_finished_pattern:
+  re-patterns, Select tool, nothing selected; T1 a_finished_patterns_count_label_retypes_its_count), cba7d30da2 no
+  selection reads while a pattern box is open (pattern_box_open in ui_script; asserted in
+  pattern_labels_pick_on_a_click_and_open_on_a_double_click_as_live), 0b492998f7 typed ellipse major radius scales a
+  free minor (Sketch::scale_free_minor; T1 a_typed_major_radius_scales_a_free_minor). Mac: sketch 47+207, scene 314,
+  ps-ui pattern 4/0. Land as land35 with e930800f14 once asm43-sub-move replays.
+- Replay b3839b (all 27 sk38/sk39, the land34 tree) queued in vibex8's slot (log /root/tmp/skasm/uip-b3839b.log).
+  b3839 before it: 6/27, 1268/1535. Open after it: count-edit-later x3 s43 (live dblclick on the count/spacing label
+  opens an input "3"; wire it to edit_pattern), *-count-typed x3 s29 (live clears the selection on the label
+  dblclick), ellipse-rim-dim-then-drag s34 minor 2.36 vs 7.16, slot-line-end-drag s48 x -21.58 vs 10.19 (recheck),
+  angle-lengths-defined s58, spline derivatives 0.007% x3 (tolerance). Our sketch points sit ~0.27 mm (1 px) lower in
+  y than live's: camera framing.
+  Rerun: NOSHAPE_RB_HOST=vibex8 rb.sh bash -c "$(cat skasm-scratch/bin/uipr2.sh)" _ <out> <names>; compare with lvo.py
+  NAME STEP keys <ourdir> (scp the out dir to /root/tmp/skasm first).
+- 11-30 12:56 sk36/37 replay s3637b DONE (vibex9; ours copied to /root/tmp/skasm/o3637, live in
+  /root/tmp/skasm/sk3637/live; viewer python3 /root/skasm-scratch/bin/sd.py <take> <step>): 8/25, 1525/1760.
+  COMMITTED 13:03 (not landed; Mac bi9w0bors: sketch 247/0, scene 313/0, ps-ui 602/0, no own-crate warnings):
+  - mod.rs DraftHistory::can(): no `|| self.dragging` (Undo on only at a held drag's release; T1 extended:
+    a_held_drag_reads_the_sketch_as_pressed_until_the_release).
+  - sketch_mode.rs inference: a crossing exactly on a point-like inference becomes that point; a Vertical/Horizontal
+    direction along a woken midpoint's alignment becomes the alignment (sk36-trim-dimensioned-line s16: point +
+    MIDPOINT + VERTICAL end-to-point). T1 a_line_drawn_through_a_passed_midpoint_aligns_with_it.
+  - inference.rs InferenceContext.opened_below + SketchEditor.opened_below (set in sketch.rs where the editor is
+    made, from Sketch::max_entity_id, now pub): lines from before a re-entered sketch, unwoken, give no Perpendicular
+    (sk36-trim-rect-top-dims s58). T1 in square_to_a_held_line_from_near_it_is_perpendicular.
+  - sketch.rs: opening a sketch drops its own SketchEntity/SketchRegion refs from self.selection (stale readout,
+    sk37-construction-* s57/s71).
+  - behaviors.rs related_features: a Dimension-tool pick of a used (sourced) entity doesn't light the sketch
+    (sk36-use-edge-dim-line-then-resize s25).
+  - tools.rs chamfer: the line runs clockwise about the corner (sk37-chamfer-defined-corner; ONE live sample);
+    onshape_ux.rs chamfer_corner test's end order flipped.
+  Not ours / artefacts (tell lead): split-dimensioned-line s29, construction-dimensioned-line s29 = live runner's
+  1 px click offset (DECISIONS 11-26) surviving a first-dimension scale (live's y lands whole: 10.0508*40/40.2033 =
+  10); run.py click_placed_points only forgives free-vs-free. offset-rect-then-width-edit s42 = live read before its
+  solve returned (right one step later).
+  linear-pattern-rect-then-dim s27 = mostly the 1 px offset: ours picks the top-right corner 8.26 px along the right
+  edge (live's is 9.26 px; feel doc row 38: point at 8, line at 9), so "Min dist" vs live's "Perp lines angle". Rule
+  gap, one sample: eval.rs pick_impl takes any point within 10 px over a line 0.5 px off; live keeps the line at 9.26.
+- 11-30 14:04 s3637c (17 differing takes, vibex9, ours in /root/tmp/skasm/o3637c; OD=o3637c sd.py): 9/17 match.
+  Left: split/trim/construction s29/s36 = 1 px offset; offset-rect s42 = live's early read; linear-pattern s27 (above);
+  split-rect-bottom-then-drag s79 and use-edge-dim-line-then-resize s25: fixed (below).
+  14:43 COMMITTED (one commit on top of 87dfd4a44e, replaces WIP 88bd0f900c): (1) mirror drag: System::build drops
+  each duplicate SymMid/SymPerp row (neighbouring mirrored lines share an end; all-or-nothing per constraint left
+  duplicates, rank-deficient, the dragged point pulled back); drag_levels: far point not a mirror copy, axis held.
+  (2) split-rect s79: a held solve that converges short of a single point's pointer (it set the point ON the
+  target, then pulled it back along rotated parallels: x 12.5) now takes follow_one_axis (from start, x or y only)
+  when that lands nearer the pointer. (3) used-edge s24: construction_shown counts a tool-picked model edge
+  (construction + reference_only) as solid. T1s: tools.rs a_mirrored_rectangles..., a_split_rectangle...,
+  sketch_mode a_picked_circle_centre_shows_construction. Mac: sketch all green, scene 313/0, ps-ui lib 602/0.
+  Replay s3637d (vibex9) queued: first try had '~' quoted (must be /home/ngyekta/tmp/skasm/sk3637): rerun.
+  The psui watch (sha) expired at 16:28: re-arm on the SUBJECT (above), one until-loop, 300 s.
+  Sketch T2s on the Mac: write_batch failed on macOS libm last digits: COMMITTED fix (same_within, 1e-12; lead
+  16:5x: land with the stack), passes on the Mac, clippy clean. ops sketch tests 60/0 (Mac).
+  16:4x replay s3637e (vibex9, 17 takes): 11/17, mirror-rect + split-rect now MATCH. Left: offset-rect s42 (live's
+  early read), split/trim/construction s29/s36 (1 px), linear-pattern s27 (pick gap), and use-edge-dim-line-then-
+  resize now at s26 (was s25): measure readout live "18.117" / ours "15.107": FIXED 17:3x (sketch.rs mixed_key: a model
+  edge/vertex a tool took in measures as the 3-D model entity; T1 a_model_edge_taken_into_a_sketch_measures_as_itself).
+  Open: trim-dimensioned-line s53
+  after Trim live has 2 points + 2 COINCIDENT (ours 1 COINCIDENT): re-check after the midpoint fix; replay s3637 again
+  after commit.
+- NEXT (live 14:5x): batch 38 on main (31abcf439e + 5e37bbf156: 13 sk38-* takes, pattern counts/spacing on labels, ellipses,
+  slots, angular dims) and batch 39 on main (555affc356: sk39-* polygon counts, splines, Transform, paste): replay both after
+  the re-land, main's takes. asm40-*/41/42 are assembly (not mine).
+- NEXT: replay batches 33-35 (33 now on main 781893ec90; 34-36 queued as cfff62aa: once on main use main's takes,
+  else ~/tmp/skasm/sk3435 on vibex9 with starts.json: uipr2.sh <name> --scenarios /home/ngyekta/tmp/skasm/sk3435 <takes>;
+  lists /root/tmp/skasm/sk3435.list (29), b33.list (15)), then hist25-*.
+- NEXT live batch 36 (docs/parity/sketch-tools-live-1130.json): Trim/Split delete the dimension on the cut entity, keep
+  the others; a trimmed circle's diameter stays on the arc; Split pieces stay in line when dragged; Offset/Mirror copies
+  follow edits and drags; used edges follow a base resize; Extend's click only selects.
+- NEXT live batch 37 (docs/parity/sketch-fillet-pattern-live-1130.json): Fillet trims both edges, adds RADIUS + 2
+  TANGENT, dimensions on the filleted edges become DISTANCE; Chamfer keeps the corner as 2 construction lines; q keeps
+  dimensions and positions; patterns follow seed edits; with the diameter the only dimension, a diameter edit scales the
+  centres too.
+- NEXT batch 33 (docs/parity/sketch-solid-live-1130.json, efbaa269da): a preselected sketch takes all 3 regions of
+  overlapping circles but only the outer frame of nested rectangles; check first-dimension scaling there too.
+- 11-29 15:56 IN FLIGHT (uncommitted; land14 after tb63): (1) used22-break-suppress: ui_script reports a red-drawn Warning row as "error" (live's ns-list-item-error), T1 a_sketch_whose_used_edge_is_suppressed_reads_as_an_error_row (vibex9 pass; ps-ui lib 580/0 Mac). (2) live mated-frame-turn-1129 part 2: ops::assembly::default_reorient/turn_for_axes (max y1·y2 turned, ties PLUS_X; 9/10 takes, (g) open) used by the mate op and the UI dialog (set_reorient); unit test default_turn_brings_the_y_axes_together_as_live. (3) implicit.rs edge_x: land12's at_end plane-normal exception reverted (live conn x (.64,.768,0); +z was the turned matedCS), test a_bent_spline_end_connector_takes_x_away_from_its_bend. (4) TICKETS: ERR-SM-BEND-WORDS P2 parked (lead 15:1x). tb63 = clippy + ops lib/all + assembly + asm-ui on vibex9 (~/tmp/skasm/tb63.log). used22-* files are written UNCOMMITTED into tests/ui-parity from 147a6fd44c: rm them (exact names, git status) before land.sh if 147a6fd4 is still not on main.
+- 16:1x tb63 (vibex9): clippy clean, ops lib 8/0 (turn test passes), ops all 526/0, asm-ui lib 256/0; assembly lib 182/1: a_bent_spline_end_connector_takes_x_away_from_its_bend FAILS: my expected (.6402,.7682,0) is live's imported spline's, not the test spline's (end derivative (-0.03,0.03) -> tangent (-.707,.707)): expect x in-plane, ⊥ the end tangent, away from the bend (~(.707,.707,0)); rerun that test alone with full output first. Also NEW uncommitted: accept_edit keeps the sketch's selected entities selected after ✓ (Reference::SketchEntity; live used22-box-window/-crossing/-held/-failed, break-open, hover-select-held all first differ there), T1 selected_sketch_entities_stay_selected_after_closing_the_sketch (not yet run). Next run on the Mac (cargo clean -p noshape-kernel first): assembly lib + ps-ui lib (skip hover_matrix) + clippy ps-ui/assembly; then commit + land14.
+- batch 22 replay (vibex8, ~/tmp/skasm/uip22.log): 9/31, 902/1090. To fix, T1 each: box select of used lines selects nothing (box-*, hover-select-held, break-open: live 2/4/1); used rect step 33 points[0][0] live 0 / ours 0.1778 (6 takes: break-*, delete-failed, hover-failed, upstream-depth; the boss rectangle is centre-point in live's account (10,10)-(20,20) = 20x20 from 0,0: check our setup first); .sketch.tool "Construction" after q (3 takes; maybe recorder); line-from-used-end constraint[1] COINCIDENT vs PROJECTED; use-face-side constraint order; use-region message "That geometry can't be used in this sketch" (live none); use-sketch-curve radius 5.8663 vs 6.044; use-twice titleState error (live ok); equal-to-used / upstream-follow = stale recorder points (compare shots).
+- 11-29 15:0x IN FLIGHT (uncommitted until tb59/tb60 pass): (1) lead decision: run.py same_spline_curve, offset splines compared
+  as curves both ways (SPLINE_CURVE_TOL_MM 0.06 = live slot-on-spline's measured 0.053 + margin); ours exports a 1 um `curve`
+  per spline (ui_script.rs sketch_geometry; T1 the_parity_state_lists_sketch_geometry; test_compare.py). (2) batch 22:
+  Use on a face square to the sketch leaves out end-on edges + "Some of the face edges could not be used in the sketch."
+  (sketch_use Model::end_on/face_edges_left_out, USE_FACE_PARTLY; UI + op tool_message; e2e sketch_use_intersection_and_model_references).
+  NEXT: batch 22 replays (used22-*, once 147a6fd4 is on main; compare shots after upstream edits); open there: broken
+  reference row error (ours Warning?), "A constraint has missing references.", driven LINEAR dim on a used line.
+  THEN P0 ERR-SM-BEND-WORDS bend-twice (qa 15:0x: ab958b87b reverted by core ebcd90710a: rocker enclosure Bend 2 must build).
+- live batch 22 (147a6fd4, used geometry, behaviours "Depth batch 22"): after an upstream edit the recorder keeps the used curves' old points while the screen follows: compare shots there, not stored points.
+- 11-29 13:07: LAND11 queued cad81cb6 (~/tmp/skasm/land11.log): one squashed commit on main = land9 + land10 contents + the
+  circle-rim tie (near/far judged along the first-to-second centre line, square-to-it picks: near on the first, far on the
+  second; T1 tie case). land10 f82cf0a4 FAILED 12:28 on var_complete.rs vs psui's queued 9e3e1f6b30 (same typed-unit rule):
+  my var_complete.rs edit dropped, psui's wins (told). Mac tb53/tb54: sketch 46+192, scene 292, ps-ui 579/0.
+  Replay rver2 on vibex9 (~/tmp/skasm/rver2.log): 4 circle-circle scenarios + verify2-sk.txt (19 "to verify" sketch rows);
+  then verify2-asm.txt (8 asm rows) as its own slot ticket.
+- 11-29 13:18: circle-rims-normal s19 (both tops square to the centres) still differs: live's BOX reads 25.058 (near/far) but
+  its stored dimension is 32.768 (far/far) before and after Enter; ours (tie rule in cad81cb6) stores 25.058. Live asked
+  (REQUESTS circle-rim-tie-1129); the 1129 rule itself is from stored values (extension lines), keep it. rver2 died with
+  the session; rver3 (vibex9, ~/tmp/skasm/rver3.log) = matrix-circle-circle, rims-iso + verify2-sk.
+- 11-29 13:40: rver3 DONE 7/21, 303/504. [x] in TICKETS: DRAG-ARC-CENTRE-OFF-AXIS, DELETE-CORNER-KEEPS-LINES, RECT-ZERO-SIZE,
+  DIM-ZERO-ACCEPTED, TANGENT-ARC-SPAN (uncommitted). Real diffs to work: sketch-slot-on-spline s12 points[1][0] live 7.0992 /
+  ours -6.9821 (slot side flipped? new since the COINCIDENT fix run); sketch-chamfer-finished s14 + chamfer-too-large s12
+  geometry[5] x live 25.12 / ours 30.12 (5 mm); drag16-sk-spline-end/-point s15 derivative 30.022 / ours 30.557.
+  Click-landing setup diffs (not ours to fix): circle radius 9.8566 vs 10.2479 (offset-circle-inward, slot-on-circle,
+  split-circle, too-large 5.055/5.347), mirror-about-point r 3.219/2.989, hover-over-a, hover-spline-states, dim-arc-angle.
+  matrix-circle-circle s19 = the tie (circle-rim-tie-1129). rver4 = verify2-asm.txt RUNNING (vibex9, ~/tmp/skasm/rver4.log), score it; then lead's order:
+  oldest open sketch P1/P2 rows not replay-blocked, T1 each (slot-on-spline s12 and chamfer x first).
+- 11-29 14:36: rver5 0/3 21/33: slider-fixed-part-moves = quarter-turn question (REQUESTS mated-frame-turn-1129; land12 edge_x end = matedCS of the Fastened, not the connector: revisit with the answer).
+- 11-29 14:31: LAND12 QUEUED 7e811454 (~/tmp/skasm/land12.log; reported to lead; on top of land11 ca5763fc, which likely FAILS in the queue on ops
+  e2e::sketch_extrude_fillet_pattern_export_render: land11's first-diameter scaling; land12 fixes the test by setting the
+  length before the diameter). land12 = spline end drop keeps loose derivatives (loose_fit_spline_ends(handle)); slot caps
+  clockwise; edge_x: an edge END takes the plane normal (ASM-FASTEN-SPLINE-FACE-ORIENTATION). Tests: Mac tb56 sketch/scene/
+  assembly/ps-ui green, model 2 lofts fail on macOS only (pass on vibex9 tb57: not mine); vibex9 tb58 ops 526/0.
+  rver5 (vibex8, ~/tmp/skasm/rver5.log: fastened, slider-fixed-part-moves, revolute-pin-spline-fillet) still waiting for
+  the slot: score it (slider-fixed-part-moves s5 live X (.64,.768,0) vs ours +z before the fix: check). Rectangle edge order
+  change REVERTED (broke lofts + ops). Waiting on live: REQUESTS chamfer-dir-fillet-mc-1129 (a) chamfer direction per
+  corner, (b) fillet-face edge-midpoint connector Z; circle-rim-retake-1129; REVOLVE-CONTAINED-ADD-NOTE (b).
+- rver4 (vibex8) 4/8, 68/82: slider-pin-r4-fillet, mc-on-spline-face, mc-on-spline-fillet-face, mc-spline-face-move match
+  (qa verified the first two too). Open: fastened s9 (insert placement, live-varies row), drag-revolute-turns s1 (0.774 vs
+  0.915, ASM-DRAG-REVOLUTE-ANGLE), revolute-pin-spline-fillet s5 (X sign, live asked (b)), slider-fixed-part-moves s5 (rerun
+  with (3)).
+- Tie settled by live (circle-rim-tie-1129): box = stored in all 4 cases, the half rule (pick at column + 0.5) matches ours;
+  skdim18's stored 32.768 is the odd recording -> REQUESTS circle-rim-retake-1129 (re-record circle-rims-normal and
+  matrix-circle-circle). No code change. REVOLVE-CONTAINED-ADD-NOTE waits on live (b).
+- 11-29 10:2x: LAND9 queued (log ~/tmp/skasm/land9.log) with everything below; Mac tb47 (model text 14+6) and tb48 (scene lib 290/0,
+  drag T1 fails with the fix off, sketch lib 46/0, spline 20/0) green. TICKETS: 8 stale union-merge duplicate rows dropped.
+  REQUESTS 10:1x offset-pick-sel-1129 (Offset's picked curve selected? lines yes, circle no in the takes). Replay rver (vibex8,
+  ~/tmp/skasm/rver.log, verify1129.txt) still queued behind bool's gate: score, mark rows 76/77/150/235/236/239/240.
+- 11-29 09:56 (landed in land9; was uncommitted):
+  * hover matrix complete 88/88 (doc updated): regen features/sketch.rs gives text glyphs Over when their box is over-defined;
+    cells sk_text_over_defined + sk_a_dimension_on_a_face_is_gold_as_on_a_plane (dimension_line_cell shared), all green on Mac (tb46).
+  * scene sketch_mode.rs tool_up: no drop constraint for a dragged point that didn't move (drag_origin taken at release);
+    T1 a_point_the_drag_cant_move_takes_no_constraint_where_it_is_let_go (tb48 also checks it fails without the fix).
+  * sketch solver.rs loose_spline_ends: own-point COINCIDENTs don't stop the end-derivative keep; scene T1
+    a_drawn_spline_keeps_its_end_derivatives_through_an_end_drag.
+  * TICKETS: 4 drag16 rows [x], arc-centre + spline rows annotated (mark [x] after land + replay).
+  * Background: tb47 (Mac: model-core lib text/sketch + model text), then run tb48 (scene T1s + negative check, sketch spline, scene lib);
+    rver (vibex8: /root/tmp/skasm/rver.log, verify1129.txt takes = rows 76/77/150/235/236/239/240 + circle-rims): mark rows that match.
+  * drag16 sketch replay: 16/20; dimension-text fail is live's import toast (tell the lead).
+- 11-29 08:46: mate-pick-1129 settled (screen moves at 2nd pick, REST at ✓; ours does both); live re-records the 7 drag16-asm takes by REST. circle-rims: facing→near, outer→far, centres→centre already ours (scene sketch_mode.rs circle_mode ~9580: decides on the 2nd pick vs the other centre). The tops picks sit exactly on the perpendicular: normal (1 px outside) → far, iso (1.4 px inside) → centre; ours → far for both. No rule from two boundary takes: REQUESTS 11-29 08:46 circle-rim-modes-1129 (angle sweep). Replay both rims takes after rsk16 finishes (still waiting on a vibex8 slot).
+- 11-29 08:36: QUEUED 0823934b (batch 18 part 2). drag16-asm vs ps125: same mate types (Planar/Slider) → lead: newer 11-28 take wins, but ours stays on ps125 until live recheck (REQUESTS 11-29 08:36 mate-pick-1129). Next: skdim18-circle-rims-{normal,iso} (r4 circles at (10,10),(35,10); live: tops 32.768 far rims, facing 17.348 near, outer 32.768 far, centres 25.058). sk16 replay (bw9mghr63, rsk16.log) still waiting for a vibex8 slot. (2026-11-29 08:27 UTC): batch 18 part 2 uncommitted in the worktree; Mac suite tb45 running
+- land12 (86bb2899, batch 18 part 1) QUEUED earlier; check land.sh --status once.
+- UNCOMMITTED (all T1s pass on the Mac; full suite /root/skasm-scratch/bin/tb45.sh -> /root/tmp/skasm/tb45.log,
+  bg task bp2n3e9ko: sketch all + lib, scene lib, app-core var_complete, ps-ui lib --skip hover_matrix). If green:
+  commit + land (touch -c first). Contents:
+  - Dimension text drag (skdim18-angle-text-drag-quadrant, -diameter-text-drag-around; replay already matched):
+    T1 sketch_ui_tests a_dimensions_text_dragged_keeps_its_value_type_and_geometry (angle 40° behind the vertex,
+    Ø16 round to the lower left: value, type, geometry same held and released; label moved).
+  - Constraint vs dimension delete (delete-dimension-frees and delete-line-takes-dims already matched): T1
+    delete_on_a_horizontal_glyph_removes_only_the_constraint (Show constraints on, glyph pressed with WINDOW mouse
+    events: the tile's own on_mouse_down; Delete; end drags to (45,20)). The replay's take can't match: its glyph
+    click is a px click after live-only Show-constraints steps (ours shows no glyph there). Runner `ours_on` would
+    need a constraint_glyph target + glyph shown: not done.
+  - Esc after a click away from a NEW dimension box (box stays blurred, live sketch-edit-feel-1122) ends the
+    Dimension tool and the box together (skdim18-point-line-order s37): sketch.rs canvas_escape (sketch Cancel
+    action + mod.rs canvas Cancel). T1 esc_after_a_click_away_from_a_new_box_ends_the_dimension_tool.
+  - Unit autocomplete after a number: functions only by what follows a SHORTER unit the word starts with ("45 mm" ->
+    mm, max(, min(; "3 cm"/"0.1 ft"/"0.5 rad" -> unit alone; fits all 16 live states; "1abc" now no list).
+    app-core var_complete.rs + tests.
+  - scale_for_edit: HorizontalDistance/VerticalDistance too; the edited dimension's own outside point gives the
+    pivot along its axis, box centre across (skdim18-point-origin-previews: 9.978 -> 12 scales x1.2027). T1
+    onshape_ux a_sketchs_first_horizontal_distance_to_the_origin_scales_it.
+  - Drag: a point that can't reach the pointer follows it on one axis (solver.rs drag_leaving last fallback;
+    skdim18-drag-defined-vs-free: rect on origin, width 30, corner -> (40,30) gives height 30). T1 onshape_ux
+    a_corner_held_on_one_axis_follows_the_pointer_on_the_other. Watch the full sketch suite for drags that used to stop.
+  - TICKETS: not yet edited. Mark ASM-MATE-FIRST-PICK-MOVES (row ~103) [x]: all 15 takes match (replay 07:4x).
+- Replay scores (vibex8, pre-fix trees): skdim18 23/38, 1137/1233 (rdim.log). Remaining after the fixes above:
+  angle takes (angle-previews, -text-drag-quadrant s16, typed-angle-rad, matrix-angle) and typed-variable-expr,
+  matrix-circle-*, circle-circle-previews = click-pixel mapping: our clicks land 0.2-0.5 mm off live's (different
+  per take), amplified by scaling; runner/camera question, not dimension code. dblclick-click-away fixed by land12.
+  asm15: 16/23, 290/366 (rasm.log): all 15 ASM-MATE takes match; 7 drag16-asm fail at s3 (live Part 2 at -50 after
+  the 2nd pick, ours 0). DECISION NEEDED (lead): drag16 reads transforms via live-only asm16.js ("occurrence
+  transforms", recorder 11-28.13) = moved at the 2nd pick; the ps125 takes (recorder 11-18.1) read unmoved before ✓
+  for the same steps on the same start. Ours follows ps125 (03a23b3d18 hides the preview onto a fixed instance).
+  Which read is live's truth? sk16 (20 drag16-sk) replay RUNNING (bw9mghr63, /root/tmp/skasm/rsk16.log): score it,
+  then mark psui's drag16 TICKETS rows [x] where they pass.
+- Report to the lead after landing (<=5 lines, include the decision above).
+- Later: skdim18-circle-rims-{iso,normal} (live 7aa37d32), mate items (Fillet 2 edge midpoint Z, revolute fillet-arc
+  X sign, spline-face flip checkbox).
+## FIRST (11-28 15:5x UTC): QUEUED 0b1191aa (land7: USE-MID + ui-parity free spline derivatives + used-line menu test fix; ps-ui lib 698/0 Mac) and 12e62dfa (land8: new Slider/Revolute preview in the state, Fastened/edit keeps MateSession.opened_at; asm-ui lib 244/0 Mac). Replay part 2 on vibex8 (~/tmp/skasm/rep2.log). Report to lead on land: also the 15 sketch-used-* now stop at step 28 (Tangent vs Horizontal hinges on the click pixel: SKETCH-CLICK-ONE-PIXEL, lead's call). Waiting on live: slider orientation (REQUESTS 13:3x), loft (15:1x).
+## NOW (16:3x): land9 = sketch pattern empty click (one entity commits, 2+ keep the tool, live pattern-click-1128), clockwise tangent arc stored clockwise + exported from its start (tangent-arc-from-line-start s10), a slot's own curve clicked again commits (slot-on-spline s12). Replay part 2 (fixed comparator): 10/18, 348/623; open: used-* step 28 TANGENT vs HORIZONTAL (lead 16:4x: recorder artefact, not a product gap; live retakes the sketch-used set clicking (0,39) unambiguously; no code change), mistake-asm-spline-mate-same-part s7 tooltip (live's reads '(Hidden) Fastened Offset Simulation connection' after the error: likely its reader). Probe patch now /root/skasm-scratch/skloft2.patch (SKLOFT sections/rows/len + SKLOFT_V=p).
+## LOFT (11-28 16:1x): cf-surface-pattern Loft 1: live (live/skasm/loft-1128) = ours in sections (centripetal knots), u pairing (by each profile's parameter) and natural cubic columns; ONLY the middle section's v differs: live 0.496872, ours (mean chord) 0.500333 -> 20482.36 vs evArea 20480.0518 (live.jsonl's 20480.53 is mass props). Pole-centroid spacing (SKLOFT_V=p) gives 0.496759 / 20479.985: close, not exact. A/B (bin/loftab.sh, Mac, 21 loft models, 17:4x): pole centroid REJECTED: worse on c2-hunting-knife 51->49, c2-loft-guide-curves-wave-washer 7->6, c2-loft-paths-guides 29->16, c2-surf-workshop-knifehandle 30->9 (surf-workshop-loft 11->12 only); cf-surface-pattern's first difference stays feature 36. Probe reverted (patch kept at /root/skasm-scratch/skloft2.patch). Loft v rule still open, P3: no single-rule fit found.
+- 12-01 19:26 RESUME HERE (previous). land45 f4a0dc53 queued (result from the lead). Code worktree skasm commits, unlanded:
+  704b2be9a9 chamfer-dir + 23900f5f04 overlap fix ("imprinted face edge keeps a piece ... a04711 Extrude 1 as live";
+  regions.rs IMPRINT_PIECE_JOIN/dir_t + tests/regions.rs + ops parity.rs ellipse fit). a04711 now 7/91 (Extrude 1 9/19/10).
+  - SWEEP: background rb.sh to vibex9 (s2.sh -> /root/tmp/skasm/s2.log; cargo started 19:15 after 89 min slot wait,
+    host pid 3243550 = my slot wrapper). Read s2.log DIFF lines (vs vibex9 ~/parity/report.json, main 17:39). No model
+    dropping -> move the offset WIP aside (git diff > /root/tmp/skasm/offset-hover.patch; git checkout the file), git fetch
+    -q origin && git diff --name-only origin/main | xargs touch -c, tools/tiers/land.sh > /root/tmp/skasm/land46.log,
+    then git apply the patch back. A drop -> probe that model first.
+  - a04711 Extrude 4 non-manifold: HANDED TO BOOL (lead 19:1x): P3 BOOL-COAXIAL-HOLE-CUT, patch kept by bool. Done here.
+  - UNCOMMITTED WIP (interaction-feel row offset-circle-hover-1130): crates/scene/src/sketch_mode.rs: hover no longer
+    moves a pending circle offset (removed the offset_follow call in pointer_move; a click away still places it);
+    T1 renamed a_circles_offset_goes_to_the_click_not_the_hover_a_lines_stays. Mac: scene 318 green, psui offset 3 green;
+    running: clippy scene + full psui lib (mac-t23.sh -> /root/tmp/skasm/t23.log). Green -> commit "skasm: a circle's
+    offset preview stays put while hovering, as live (Enter places 5 mm out)" and land after land46. OPEN: live (d)
+    hover (13,0) + click there committed 5 mm (maybe the click hit the 5 mm preview ring 6 px away); ours places 3 mm.
+  - Next rows: offset-tab-focus-1130, dim-onedge-drop-1130, text-box-select-1130 (captures done: REQUESTS.md ~7960-7990,
+    live/skasm/<name>/index.md), macSelectionCursor-N; then re-check fillet-arc s5.
+  - HOSTS: vibex8 quiet until qa reports; Mac scratch ~/noshape-host/skasm-tmp (mods/m-a04711... copied there).
+- 12-01 17:48 RESUME HERE (previous). land45 QUEUED f4a0dc53 (no result yet). Code worktree skasm, on top of it:
+  - COMMITTED 704b2be9a9 chamfer-dir (tools.rs chamfer from the lower-id line; shapes.rs corner_rectangle stores
+    bottom, top, left, right). Not landed yet: land it with the overlap fix.
+  - UNCOMMITTED a04711 overlap fix: regions.rs build_edges(own) (an imprinted face edge keeps a piece shared with a sketch
+    curve) + join_short_imprint_pieces (IMPRINT_PIECE_JOIN 1 um: an imprint piece under 1 um joins its ends into one
+    vertex; the face ellipse crosses L4 0.71 um from II) + Edge.dir_t (a piece carried over a dropped piece is sorted by its
+    direction at the old split, else the near-tangent ellipse sorts on the wrong side of L4 -> 3 parts). Tests:
+    tests/regions.rs T1s an_imprinted_face_edge_keeps_the_piece_a_sketch_curve_shares and
+    an_imprinted_face_edges_piece_under_a_micron_is_a_vertex. Plus parity.rs on_fitted_ellipse(_3d) (in-context ELLIPSE fit).
+    a04711: Extrude 1 MATCHES (7/91, was 1/91); next diff Extrude 4 "non-manifold body" (live OK; Part 2 4/4/0 vs 6/12/8).
+    Mac t18 green: sketch 47+216, model 701; psui 877 + clippy green on the earlier variant (t15).
+  - RUNNING: full parity sweep on vibex9 (/root/tmp/skasm/s2.sh -> s2.log; build s1 done) vs ~/parity/report.json there
+    (main 17:39; my unlanded stack may explain some diffs). If no model drops: commit regions.rs + tests/regions.rs +
+    parity.rs ("skasm: an imprinted face edge keeps a piece it shares with a sketch curve, and its sub-micron pieces are a
+    vertex (a04711 Extrude 1 as live)"), git fetch + touch -c, land.sh > land46.log. A model dropping: probe it first.
+  - HOSTS: vibex8 quiet until qa reports (lead 17:2x: qa P0 speed timing); runs go to vibex9. a04711 model dir rebuilt
+    from asm-isaac-ball/studios/a04711* into vibex8 ~/tmp/skasm/mods/m-a04711... (features.json etc.; recipe = cp
+    <eid>.json features.json + live/refs/sketches/context/mass/metadata). Mac scratch moved to ~/noshape-host/skasm-tmp;
+    use /root/tmp/skasm/mac-t*.sh (paths fixed), never ~/tmp on the Mac.
+  - Then: Extrude 4 non-manifold on a04711, then the queue below (mated-frame-tie/edge-pick done in land45).
+- 12-01 13:36 RESUME HERE (previous). Code worktree skasm: land44 QUEUED 81a66465 (64 commits = everything since 11-30
+  17:15 incl. bb72b79da0 feel + 6f3e1d8129 a04711 regions + 81a664659f P0 fix). The 12:27 land failure (ops
+  parity::lives_ellipse_mirror_and_handle_constraints_translate) was my 356ff75b84: an alignment crossing a curve beat a
+  Quadrant snap at the same point; fixed (crossing within 0.5 px of the mid/quadrant doesn't replace it). vibex8: ops
+  parity:: 142/0, scene sketch_mode 285/0, clippy ok. Lead told.
+  - cae2540435 NOT queued yet (rides the next land): ui-parity live_defects may name "steps" ranges + "keys" (run.py,
+    README); circle-rims s19-25 and matrix s19-25/31-37/43-49 sketch.dimensions dropped (lead 12-01: live bug).
+  - WIP uncommitted (code worktree):
+    - parity.rs: on_fitted_ellipse (2D, context_face) + on_fitted_ellipse_3d (context_wire) + T1. Live's ELLIPSE points
+      fit exactly (resid 1e-15; JFJ radii 4.00081/4.0 at (-0.9033,-0.9964) mm face coords). With it our Sketch 1
+      regions = live's (255.168919, 31.553401, 11.592477, sliver 0.006003) but we have a 7th region 11.506955 and
+      Extrude 1 still 8/16/8. Not yet run: full parity lib, so commit only after p17-style run.
+    - chamfer-dir: tools.rs chamfer() recurses with (b, a, d2, d1) when b < a, line always pa->pb (from the line stored
+      first; A leg on it); shapes.rs corner_rectangle stores lines bottom, top, left, right (curves list unchanged:
+      bottom, right, top, left); onshape_ux T1 a_rectangles_chamfers_run_from_its_bottom_or_top_to_its_side + old test
+      flipped to (8,0)->(10,3). t12 (sketch/scene/model green; psui cut off). RUNNING on vibex8 (13:58): /root/tmp/skasm/t13.sh (sketch,
+      model, psui, clippy, a04711, full parity sweep vs pall-base.json) -> /root/tmp/skasm/t13.log. Rectangle id order may break tests with fixed ids.
+      Mac q1 run (redundant P0 repro, /root/tmp/skasm/q1.log) may still hold a Mac slot: ignore its result.
+  - a04711 FINDING (13:30): Extrude 1 picks live's 4 regions (ring 0,2,.. / sliver 0,41,.. / JHW / JHa). Subsets
+    (/root/tmp/skasm/p20.sh): C 13 faces, CS 9/20/12, ACS 9, BCS 8/16/8, ABC 11/25/14, ABCS 8/16/8. Union debug
+    (p21.sh, reverted): all 4 unite in 2D into L4 > A20 WHOLE > L7 > A16 (+ holes): the sliver's ellipse piece is
+    dropped as shared with C and A20's pieces rejoin. Live: L4 > vertex II > ellipse 1.71 mm > JIg > arc 155.5°, i.e.
+    live's ellipse passes through A20's end vertex II (where L4 meets the arc, (91.730,-58.914) mm sketch) and the
+    sliver lies outside the arc there; ours passes beside it (our sliver's third side is in-context line JFN ..26).
+    13:50 SOLVED: live's Sketch 1 has 7 faces too (JHO 11.507 is live's). Live's A20 and the face ellipse overlap II->JHo
+    (1.71 mm) and the ELLIPSE keeps the piece (own face). WIP regions.rs build_edges(own): an imprinted face edge takes a
+    duplicate piece from a sketch curve; T1 regions::an_imprinted_face_edge_keeps_the_piece_a_sketch_curve_shares.
+    Expect a04711 9/19/10; check the sweep for other models moving (region keys change; find_region_in falls back).
+  - LIVE a04711-extrude1-faces-1201: live 9/19/10: JIi cylinder 155.5° (65.1855) + JIe 10.2709 from the ELLIPSE,
+    1.71182 mm/cap, II..JIg; split edge JIR. KIFB centre 2.517 µm from the hole centre (ours the same: arc 20 R4.003079
+    centre (91.729754,-54.910962), hole (91.729754,-54.913479)).
+  - LIVE chamfer-dir-fillet-mc-1129 (all 4 corners): sketch chamfer: chamferPolyline starts at the horizontal line's
+    trimmed end (bottom/top) and ends at the vertical's (left/right); distanceAId on the horizontal, distanceBId on the
+    vertical, both starting at the corner (LENGTH dims MINIMUM, ALIGNED); corner point visualSharp coincident to both;
+    the rectangle's corner coincident there is removed. (b) Revolute 2nd pick on uip-blend-block Part 1: fillet face or
+    spline side -> MID_POINT edge JJB (52,14.9952,18) z (-0.00077,-1,0); top face -> MID_POINT JJJ (50,14.9987,20) z +y.
+  - 15:30 LAND45 QUEUED f4a0dc53 (67 commits: the whole stack rebased on main after the 15:14 test_compare.py conflict,
+    both sides kept; incl. cae2540435 circle-rim, 07e629df48 mated-frame turn (22 takes), bccdf27c3a edge connectors =
+    part X off the tangent, Mac assembly/ops/asm-ui green). land45.log. 81a66465/62f786e7 are superseded by it.
+  - UNCOMMITTED WIP in skasm (stash restored): chamfer-dir (tools.rs, shapes.rs, onshape_ux.rs) + a04711 overlap fix
+    (regions.rs build_edges(own), tests/regions.rs) + parity.rs ellipse fit. t13 on vibex8: sketch, model 695, psui 873,
+    clippy all GREEN; a04711 parity NOT run (vibex8 ~/tmp/skasm/mods pruned: re-copy m-a04711 from ~/parity/models) and the
+    full sweep was cut at the 2 h task limit (rerun p13-style sweep in its own task; baseline pall-base.json may be pruned
+    too: then compare against ~/parity/report.json). Next: a04711 parity (expect Extrude 1 9/19/10) + sweep, then commit
+    chamfer-dir and a04711 separately and land.
+  - LIVE mated-frame-tie-1129 (index + an2-out.json): ties: MINUS_Y on the ±x faces (conn1 x = world y: g1/g2/g6),
+    PLUS_X on the ±y faces (g3/g4); g6 (Part 2 moved 40 mm) = g1 (position irrelevant); g5 (no tie) MINUS_Y 120° though
+    PLUS_X gives 90° and y1·y' +1; g7 (order reversed) MINUS_Y 90°. All 7 reproduce live's R; no dot rule fits all.
+  - LIVE edge-pick-connectors-1129 (e1-e5): 2nd connector = MID_POINT of the edge: origin midpoint, z = tangent in
+    bodydetails start->end direction (e1 runs -y); on arcs x points at the centre; e5 alone stored
+    secondaryAxisAlignment PLUS_Y.
+  - Queue after a04711 + chamfer-dir: mated-frame-tie, edge-pick-connectors, then the sketch interaction-feel rows
+    (dim-onedge-drop, text-box-select, offset-circle-hover, offset-tab-focus (1130 captures), macSelectionCursor-N).
+    Polygon centre drag = no change (live's inradius non-monotonic, solver artifact): tell the lead in the next report.
+- 12-01 06:05 (previous). Probe reverted; land41 QUEUED 4a346fe1 (b7ff734340, carries land40).
+  - sk39-transform-dimensioned-rect s71 cause (r43 probe): the drag from (9,9) mm presses a constraint glyph
+    (key 2:8: the top line's glyph row, left ~11 mm below the line by the shift-click hover) and the release
+    stores glyph_offsets -> a draft checkpoint -> Undo on. Live: nothing changes. Asked live:
+    REQUESTS "transform-glyph-press-1201" (where the rows sit; do glyphs drag while Transform is active). Fix
+    after the answer (scene sketch_mode.rs ~2994 pressed_glyph -> DragState::Glyph, or the row placement).
+  - Mac t3 green (land38-40 tree): psui lib 868 ok / 11 ignored, ops e2e:: 324 ok.
+  - r44/r45 (land41 tree): sk38 11/13, sk39 12/14. Open: sk38-ellipse-rim-dim-then-drag s52 (no live rule),
+    sk38-linear-spacing-edit-later s48 radius (live scales the pattern about the first copy by new/old: WIP below),
+    sk39-polygon-count-then-centre-drag s55 (live polygon-centre-drag-1201), sk39-transform s71 (live transform-glyph-press-1201).
+  - Lead 12-01: interaction-feel sketch combined rows (hover x selected x dragging x dialog-open; P0). The doc's sketch
+    rows are all "=", and sk-hover-matrix-1123/1124 cells are all tested. Found with live data (behaviours "cursors"):
+    ours showed `move` over a hovered constraint GLYPH (hover_constraint) and over it with a tool on; live: move only
+    over a dimension value (also while dragged), glyph = default / the tool's crosshair. WIP uncommitted: psui mod.rs
+    viewport_overlay_cursor skips constraints in ui.glyph_boxes; test sketch_label_feel_tests
+    a_dimension_value_shows_move_and_a_glyph_keeps_the_tools_cursor. Mac t5 (bqy0tohh1, /root/tmp/skasm/t5.log; filter `--lib -- sketch_label sketch_glyph`) runs
+    sketch_label + sketch_glyph + clippy psui; then commit, land43. No live data -> REQUESTS sk-hover-combined-1201
+    (drags over targets, value box open, selected glyph).
+  - land42 QUEUED c1ccecb5: 604a7990c3 a retyped spacing scales the pattern about its first copy (scene
+    pattern_seed_move = Transform::Scale, centre = seeds' centre + dir*old, factor new/old; Mac scene pattern 12 ok,
+    clippy scene clean). One live sample only (s48).
+- 12-01 05:45 (previous).
+  - b7ff734340: a spacing typed in the pattern tool's box is its dimension's text (SketchEditor.pattern_typed +
+    type_pattern_value, psui sketch.rs PressEnter; live sk38-linear-spacing-typed s37 "15 mm"); a finished pattern's
+    retyped spacing keeps its first copy (pattern_seed_shift in apply_pattern's edit branch; seeds held by Fix or
+    anything outside them stay; live sk38-linear-spacing-edit-later s48: 25,35,45). Also the scene test
+    a_transform_drag_that_moves_nothing_changes_nothing now covers the take's origin + 30/20 dims setup and exact
+    data equality (passes). vibex9: scene 318+10, clippy scene+psui clean. Next: revert probe, touch -c, land41.
+  - In flight: r43 (vibex8 slot; /root/tmp/skasm/uip-r43.log; bsmkl5gss) replays sk39-transform-dimensioned-rect
+    with the probe: `ssh vibex8 'grep CKPT2 ~/tmp/skasm/uip-r43/sk39-transform-dimensioned-rect.json.stderr'` gives
+    which push (checkpoint/step_unchanged), the first differing feature JSON path, and the psui/scene frames. r42
+    showed doc_edited_in_dialog false (UNDO-PROBE silent), so the s71 undo=true is the draft history.
+  - Mac t3 (bdaoqp4ya, /root/tmp/skasm/t3.log): full ps-ui lib + ops e2e:: on the land38-40 tree (before b7ff).
+  r42 (pre-land38 tree): circular/linear-count-typed match; spacing-typed s37 + edit-later s48 fixed by b7ff.
+- 12-01 05:00 (previous). QUEUED (stacked; each carries the ones before; land35/36/37 not on main yet):
+  - land38 0d9fc42b: 54386af314 a pasted line's retyped length moves its start (solver free_line_edit_options: the
+    line's own Horizontal/Vertical no longer blocks it; live line-length-edit-end-1201 (e), sk39-paste-then-edit-
+    original s71); 4694ed8cc3 a pattern's count box hides the measure readout (psui sketch_readout, sk38 count-typed
+    s29) + a retyped spacing keeps its typed text (scene edit_finished_pattern `typed`, spacing-edit-later s48).
+  - land39 4c3ca664: 98fbaffd3a a held ellipse's other rim keeps its centre, that radius = the pointer's distance
+    (solver drag_targets Ellipse; live ellipse-held-rim-drag-1201 (c)/(d); T1s constraints_more a_major_held_... /
+    a_minor_held_...). The held rim itself still translates the ellipse (s52).
+  - land40 3762a343: 3762a343c6 run.py: spline end derivatives once read alike (fits of each side's click-placed
+    points) stay alike after a drag keeps them (EQUATED_DERIVATIVES; sk39 spline-end/fit-point/dim-then-drag 3/3 on
+    the r39 recordings). test_compare.py case added.
+  Mac before land38-40: sketch 47+211, scene 316+10, ps-ui subset 144/0, ops e2e::sketch_ 19/0, clippy clean.
+  If a land fails: fix forward in the code worktree (skasm), land.sh again.
