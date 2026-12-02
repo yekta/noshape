@@ -5,6 +5,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## psui 12-02 05:5x: q2 replay (r63-q2), a core row
+- [ ] P2 **CLOSED-COMPOSITE-MEMBER-FILLET (core)** (rc56-cp-then-fillet s17-s28): a Closed composite of Part 1 and Part 2, then Fillet R4 on Part 1's top front edge (20, 0, 10). Live: the edge's selection owner is the member ("Part 1"); after ✓ Part 1 is filleted inside the composite, which stays ("Composite parts (1)" alone in the list). Ours: the edge's owner is "Composite part 1", and after ✓ the list shows "Composite part 1" as a plain part (its `composite` gone) beside "Part 1". refgeom.rs `refresh_open_composites` remakes open composites only; a closed one needs its member edited the same way.
+
 ## psui 12-02 04:0x: q2 replay (r63-q2), a core row
 - [ ] P2 **CONSTRAINED-SURFACE-DEVIATION (core)** (cs62-tolerance s19-s21): Constrained surface on the take's block vertices, Tolerance 1 mm, Optimize Performance; checking Deviation: live stays ok with Maximum deviation "0.248 mm" (disabled field), ours turns the feature red with "0 mm". The Tab focus gap before it (live "Optimize", ours "Tolerance") is psui's, fixed on agent/psui.
 
