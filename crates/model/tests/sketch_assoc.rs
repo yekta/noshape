@@ -423,6 +423,9 @@ fn a_lost_used_edge_stays_as_free_geometry() {
     let s = r.context.sketches.iter().find(|s| s.feature == s2_id).unwrap();
     let c = s.sketch.curve(used).unwrap();
     assert!((c.start_point() - line.start_point()).length() < 1e-9 && (c.end_point() - line.end_point()).length() < 1e-9, "kept where it was");
+    // Live used22-box-failed s54: it measures as its last geometry.
+    let m = noshape_model::regen::measure::measure(&r.context, &[Reference::SketchEntity { sketch: s2_id, entity: used.0 }]);
+    assert!(m.iter().any(|(n, _)| n == "Length"), "measured: {m:?}");
 }
 
 /// Live (skasm spline-image-1125 (4)): a spline whose end was dropped on its own start, not closed, warns.
