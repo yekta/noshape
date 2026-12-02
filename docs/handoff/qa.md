@@ -162,6 +162,11 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   Lead 20:1x: also c2-curve-pattern-composite Curve pattern 1 after core 53d59808 vs live 318 ms: qa-cptime (bin/cptime.sh, same
   trigger, doc vibex8 ~/tmp/qa/cp/src.noshape from a parity run; compat/cptime.txt). Pre-fix untimed 4aafef9f: 5.9-6.3 s (Replace
   face 1 343-369 ms). Report both to the lead in one line each. crash957 Chamfer 3 geometry row closed (93fa951b7f, no live rebuild).
+  22:00 (pre-compaction 3): v0.4.82 PUBLISHED 21:53; qa-relbase482 DONE 21:59 (vibex8 ~/qa-rel/0.4.82, SHA256 ok, qa-compat-loop on
+  compat-loop3.sh 0.4.82 -> compat/loop3-0482.out). qa-rel482c (confirm, 0.4.81 vs 0.4.82 on the 3 tickets) RUNNING since 21:59:35:
+  when compat/rel482-confirm.txt has REL482-DONE, check the expected values (below) and report to the lead in one line.
+  qa-ch3time / qa-cptime now use the 0.4.82 CLI as A; report each re-time to the lead in one line (median vs live 7 / 318 ms).
+  Waiter wait4.sh: qa-dep96106 qa-rel482c qa-addbtn qa-ch3time qa-cptime (re-arm after each fire).
   21:0x DEPTH 96-106 + RESEEDED: qa-dep96106 (bin/uipdep96106.sh, display 531, suites/uipdep96106-1202, 240 takes: 96-106 +
   df88 fb90 pl94 sw93 mt64 ft63 bc82 ec73 os74) replaces qa-dep96102 and qa-dep7374 (both stopped while waiting). Waits for live's
   a46ae2d65d (Bridging curve seeds) and 7209b77c60 (73-74 seeds), both on main at 21:0x, to reach green (green was 55435b8cc3).
