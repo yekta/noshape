@@ -1,17 +1,25 @@
 # Core modelling (agent "core"): current state
-TOP (12-02 21:40 UTC). LEAD ORDER: knifehandle rail fix (FILLET-CUTTER-RAILS-OFF-BODY), then impeller F29; P3
+TOP (12-02 22:13 UTC). LEAD ORDER: knifehandle rail fix (FILLET-CUTTER-RAILS-OFF-BODY), then impeller F29; P3
    BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
    edge -> psui's pick (lead passed it on). core-gu worktree + vibex9 dirs removed. 53d59808 QUEUED (precheck ok).
- RAIL PROBE (worktree core-rail, branch core-rail off main 1e02b17ec1; TMPDBG in blend_section.rs ball_tools: env
-   TMPDBG_RAIL rail2/rail3 lines, TMPDBG_NMUL section multiplier; scripts core-scratch/rail/r1-r3.sh, logs r*.log;
-   outputs vibex9 ~/tmp/core-rail/<doc>-r3.txt). Found: loft rails sit <=3.5 um off their support SURFACES (more
-   sections: <0.3 um but britatap F1 10.8 -> 47.6 s dev: not the fix). knifehandle sup [0,4] (11 secs = 8 + 3 run-on)
-   rails 1/3/5: on surf0/surf1 (0.0) all along but 187-565 um off the BODY at both end samples: the run-on rolls on
-   extend_face(face, 12r) (ball_tools `carried`), not on the body's neighbouring face there = bool's 10-250 um.
-   FIX NEXT: run-on supports = the real neighbouring face(s) past the face's edge (foot on whichever face holds it),
-   extension only where no face continues. britatap (after 0dbd7a4e26): no rail off the body, only section arcs
-   (sup [4,5] edges 4/6); bool replays its F1 cut on main to confirm.
+ RAIL (FILLET-CUTTER-RAILS-OFF-BODY), worktree core-rail (off main 1e02b17ec1; TMPDBG prints in blend_section.rs
+   ball_tools, remove before commit; WIP = core-scratch/rail/rail-wip1.diff). EARLIER RAIL3 READING WAS WRONG: those
+   run-on lofts are Fillet 2's. knifehandle Fillet 1 = CONIC round on a CLOSED edge round the handle: ball route
+   declines "rolling balls jump" (centres REVERSE twice in the end bend, step dots -1.0 = cusp: check is right), then
+   the section route's closed 64-section loft: contacts on the faces' TANGENT PLANES (section_wire p + u*s), rail
+   up to 246 um off the handle = bool's case 856a411e (same hash on main; OCCT invalid, 3.6 s).
+   TRIED (in WIP): section route rolls a ball in each station's plane on the real faces where fr.air (free-form) and
+   builds the section from that frame (frame_on_faces). Rails then 0-7 um except 2 spots 103-153 um near the bend;
+   parity still 30/32; BUT OCCT cut 4.3 s returns 2 faces, fuzzy retry 3.9 s: Fillet 1 7.4 -> 10.8 s dev; bool brep
+   (bool-btfix) declines "no point inside a face piece". NOT landable as is.
+   britatap Fillet 1: ball-route cutters (cut 5715b348) have rails ON the body (probe: only section arcs) but the cut
+   leaves 3 solids -> declined -> section route (795a07e5, faces not B-spline so no air/ball frame: contacts 54 um off),
+   bool brep on btfix: "an edge twice in a face". 0dbd7a4e26 did not clear it (bool confirmed 22:0x).
+   PROBE TOOL: core-btr worktree (bool-btfix + TMPPROBE test brep_replay::tmpprobe_rails, diff core-scratch/rail/
+   btr-probe.diff; vibex9 ~/tmp/core-rail/kbin): TMPPROBE_DIR=<rec dir> TMPPROBE_CASE=<hash> kbin ... --ignored:
+   per tool edge, distance to the object faces. Recordings vibex9 ~/tmp/core-rail/rec-{knife,brit}{,2,3}; script
+   core-scratch/rail/r9.sh (build, both docs, probe + brep replay of each cut).
  QUEUED 6fe59be1 (core-tc, 6 commits; core-tc-bak = old stack, rm after it lands): qa's 4 rows, FILL-LOOP-ERRORS,
    FILL-SKEW-GUIDE-STALLS, FACE-BLEND-WALL-SENSE, RULED-SURFACE-NO-CHANGE-MESSAGE, REPLACE-FACE-WITH-EDGE, aligned Gusset
    err (a8f03d5f = gu78-aligned-flip s26 ONLY, not s7). Also queued: 1e2d54a7, core-fc 0c886b44, core-bnd 2d03bbc9 (rm
