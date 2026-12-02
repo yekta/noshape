@@ -3121,6 +3121,27 @@ fn routing_curves_unlabelled_boxes_go_by_their_order(cx: &mut TestAppContext) {
     assert_eq!((off.first().cloned(), on.get(..2).map(|s| s.to_vec())), (Some("dx".to_string()), Some(vec!["targetLength".to_string(), "dx".into()])), "(off: {off:?}, on: {on:?})");
 }
 
+/// Live fv51-variable-two-vertices / -too-big: a variable fillet's vertex radii are "Radius" #1 and #2, after the
+/// fillet's own Radius; a point on an edge's Radius follows them.
+#[gpui::test]
+fn variable_fillet_radii_go_by_their_order(cx: &mut TestAppContext) {
+    use noshape_model::params::{ParamValue, ParamValues};
+    let (window, view) = block(cx, "dlg-fillet-item-index");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Fillet dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| {
+        d.set_value("isVariable", ParamValue::Bool(true), cx);
+        d.set_value("vertexSettings", ParamValue::Array(vec![ParamValues::default(), ParamValues::default()]), cx);
+        d.set_value("pointOnEdgeSettings", ParamValue::Array(vec![ParamValues::default()]), cx);
+    }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let names = cx.update(|cx| dialog.read(cx).item_box_names());
+    let radii: Vec<&str> = names.iter().map(String::as_str).filter(|n| n.starts_with("field:Radius")).collect();
+    assert_eq!(radii, ["field:Radius#1", "field:Radius#2", "field:Radius#3"], "{names:?}");
+}
+
 /// Live hole-tapped-through-ok / hole-clearance-through-ok: a Hole type picked from its dropdown leaves nothing with
 /// the keyboard (live redraws the table).
 #[gpui::test]

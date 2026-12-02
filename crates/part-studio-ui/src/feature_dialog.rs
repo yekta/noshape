@@ -356,6 +356,8 @@ pub struct FeatureDialog {
     computed: HashMap<String, String>,
     /// The unlabelled value boxes' paths in the order the last render built them (their script names `field:#n`).
     unlabelled_boxes: Vec<String>,
+    /// The array items' value boxes (label, path) in the order the last render built them (their script order).
+    item_boxes: Vec<(&'static str, String)>,
     /// The initial-focus text field got the keyboard once.
     initial_focus_done: bool,
 }
@@ -462,6 +464,7 @@ impl FeatureDialog {
             select_actions: HashMap::new(),
             computed: HashMap::new(),
             unlabelled_boxes: Vec::new(),
+            item_boxes: Vec::new(),
             initial_focus_done: false,
             baselines: HashMap::new(),
             dirty: false,
@@ -4230,6 +4233,7 @@ impl FeatureDialog {
                         .text_size(px(14.))
                         .text_color(pal.text)
                         .child(format!("Add {item_label}"))
+                        .map(|d| crate::ui_script::mark(d, || format!("button:Add {item_label}")))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             let mut v = ParamValues::default();
                             fill_defaults(item_specs, &mut v, &this.units);
@@ -4566,6 +4570,13 @@ impl FeatureDialog {
             self.unlabelled_boxes.push(path.to_string());
             self.unlabelled_boxes.len() - 1
         });
+        // An array item's box counts the boxes above it with its label (live fv51-variable-two-vertices: the first
+        // vertex's Radius is "Radius" #1, after the fillet's own).
+        let item = (!icon && path != s.id).then(|| {
+            let n = self.item_boxes.iter().filter(|(l, _)| *l == s.label).count();
+            self.item_boxes.push((s.label, path.to_string()));
+            n
+        });
         // Esc in a changed field reverts it; the next Esc cancels the dialog.
         let (p_esc, st_esc) = (path.to_string(), state.clone());
         // (The kit's revert: the focus leaves the field too.)
@@ -4592,7 +4603,8 @@ impl FeatureDialog {
                         .debug_selector(|| format!("numf-{path}"))
                         // Named as shown: a row drawn with an icon has no name, only its order; a box beside a checkbox
                         // answers to its label and its order.
-                        .when(!icon, |d| crate::ui_script::mark(d, || self.script_field_name(s)))
+                        .when(!icon && item.is_none(), |d| crate::ui_script::mark(d, || self.script_field_name(s)))
+                        .when_some(item, |d, n| crate::ui_script::mark(d, || self.script_item_name(s.label, path, n)))
                         .when_some(unlabelled, |d, n| crate::ui_script::mark(d, || format!("field:#{n}")))
                         .border_b_1()
                         .border_color(if invalid { pal.error } else { pal.border })
@@ -4779,6 +4791,7 @@ impl Render for FeatureDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let _t = noshape_render::perf::scope("fd.render");
         self.unlabelled_boxes.clear();
+        self.item_boxes.clear();
         if std::mem::take(&mut self.focus_dialog_pending) {
             window.focus(&self.focus, cx);
         }

@@ -84,6 +84,17 @@ impl FeatureDialog {
         &self.unlabelled_boxes
     }
 
+    /// The array items' value boxes' script names, in the order drawn.
+    #[cfg(test)]
+    pub(crate) fn item_box_names(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        for (i, (label, path)) in self.item_boxes.iter().enumerate() {
+            let n = self.item_boxes[..i].iter().filter(|(l, _)| l == label).count();
+            out.push(self.script_item_name(label, path, n));
+        }
+        out
+    }
+
     /// Whether `s` is drawn beside the row before it (Draft's angle, Routing curve's Target length), with no label.
     pub(crate) fn companion(prev: Option<&ParamSpec>, s: &ParamSpec) -> bool {
         prev.is_some_and(|p| p.hints.has(Hints::FIRST_IN_ROW) && p.hints.has(Hints::DISPLAY_SHORT)) && s.hints.has(Hints::DISPLAY_SHORT)
@@ -102,6 +113,18 @@ impl FeatureDialog {
         let shown = self.shown_params();
         let Some(at) = shown.iter().position(|p| p.id == s.id) else { return format!("field:{label}") };
         match shown[..at].iter().filter(|p| crate::i18n::spec(p.label) == label).count() {
+            0 => format!("field:{label}"),
+            n => format!("field:{label}#{n}"),
+        }
+    }
+
+    /// An array item's box at `path`, the `n`th item box drawn with its label: after the top-level fields above
+    /// the array with that label.
+    pub(crate) fn script_item_name(&self, label: &'static str, path: &str, n: usize) -> String {
+        let label = crate::i18n::spec(label);
+        let arr = path.split('.').next().unwrap_or(path);
+        let above = self.shown_params().iter().take_while(|p| p.id != arr).filter(|p| crate::i18n::spec(p.label) == label).count();
+        match above + n {
             0 => format!("field:{label}"),
             n => format!("field:{label}#{n}"),
         }
