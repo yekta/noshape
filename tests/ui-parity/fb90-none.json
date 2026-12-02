@@ -1,0 +1,57 @@
+{
+ "name": "fb90-none",
+ "about": "Face blend with nothing picked, \u2713. Live: with nothing picked, \u2713 does nothing: the dialog stays open with Side 1 red and the title red, and no Face blend feature is made. Radius opened at 20 mm, remembered from the failed fb90-r20.",
+ "area": "part-studio",
+ "source": "live batch 90 (standing approval: Face blend)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet",
+    "menu": "Face blend"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  }
+ ]
+}
