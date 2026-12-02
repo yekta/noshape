@@ -1,0 +1,173 @@
+{
+ "name": "ft103-groups-same",
+ "about": "Frame trim, Ordered groups: Part 1's top face clicked twice (DOM), then Part 2, \u2713. Live: clicking Part 1's top face a second time removes its group (Frame groups empty, red); Part 2 then gives one group. \u2713: ERROR FRAME_TRIM_GROUPS.",
+ "area": "part-studio",
+ "source": "live batch 103 (standing approval: Frame trim)",
+ "start": "frame-l",
+ "remembered": {
+  "frameTrim": {
+   "": {
+    "trimType": "GROUP"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame trim"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "gs-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Ordered groups"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     50,
+     8,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     50,
+     8,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "gs-twice"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     8,
+     -30,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "gs"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "gs"
+  }
+ ]
+}
