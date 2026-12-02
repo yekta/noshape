@@ -4303,3 +4303,94 @@ mf57 SOLVED by the click rule (Chrome truncation; an analytic edge-distance fit 
 Open: asm43-explode triad, seeds waiting for takes (cv50, exp44, gu57 Length, gap 2 Fillet), core items (import24).
 Live on main 12-01: batches 57-68, retakes 86336590aa, ahc68; batch 69 (Cut list) queued 08001a1d; all since
   14:58/15:02 record atExact.
+
+## NOW-5 (12-02 04:45, start here; NOW-4 below holds except its OPEN and MAC lines)
+
+- NEW on agent/psui: acd7e33a35 Tab after a whole unit ("1 mm", list open on mm) closes the list and moves on
+  (VarCompletion::changes; feature_dialog DialogTab capture); fields matrix row "Tab after a whole unit moves on", the
+  dialogs row "Tab with the unit list open" now expects tol:radius (cs62-tolerance). Mac 04:43: clippy clean, psui lib all
+  non-GPU tests green (564 + 237, 9 ignored; hover_matrix GPU not rerun), app-core var_complete green.
+- FILED: TICKETS CONSTRAINED-SURFACE-DEVIATION (core), landed 7f08980ac7 (cs62-tolerance s19-21).
+- LAND ORDER: 2373651c not on main at 04:43; then acaa3729b8 alone from psui-land; then the agent/psui stack (squash
+  fixup e007fcb02f; read diff --stat).
+
+## NOW-4 (12-02 03:53, start here; NOW-3 below holds except its MAC line)
+
+- MAC: all green. all-test 03:45 (psui 302/302, drop-tip no-hold FAILs as it should); mesh-test 03:50 (model mesh 16/16,
+  psui cells/menus 21/21, mesh test FAILs without facets, app ui_script:: 5/5); reclick-test 03:52 (clippy clean, 26/26).
+  fill2-test (86c87f5c63; resp/fill2-test.log) running at 03:53: tail it.
+- NEW on agent/psui (not landed, after NOW-3's four): 600b8bd6bd take keys Control+/Meta+ = ctrl/cmd (crates/app
+  ui_script keystroke_for; dp59-undo); 387896bdfb Delete part row menu has no Zoom to selection (dp59-suppress s8);
+  3ffc6f9821 Delete part's deleted parts drawn at alpha 0.27 (ui.deleted_ghost, display_for_scene_inner) and picked
+  (body_of falls back to preview_before) so a re-click takes one out (dp59-reclick-deselect); b915c7a482 a driven
+  array's preselection counts as an edit, enables OK (cs62-preselect); 1b6e332a56 ui_state: a driven array whose entry
+  has a query reads as a query of entry titles (fb55-fill-tangent); 86c87f5c63 a second Fill entry's Tangency leaves the
+  first's empty Adjacent faces active (fb55-fill-curvature s13).
+- OPEN q2: cs62-tolerance s17: Tab after typing "1 mm" keeps focus in Tolerance (our DialogTab capture accepts the open
+  unit completion and stays, "live 152"); live moves to Optimize. Read when the list is open on a full unit in live.
+  cs62-tolerance s20 Maximum deviation 0 mm + red vs live 0.248 mm: core (Constrained surface deviation).
+- LAND ORDER: 2373651c still not on main at 03:53 (its batch split 2+2, requeued); then acaa3729b8 alone; then the
+  agent/psui stack (squash fixup e007fcb02f).
+
+## NOW-3 (12-02 03:28, start here; NOW-2 below still holds)
+
+- NEW on agent/psui (not landed, after the five of NOW-2): 15cfb2a6d4 touch probe tests a mesh part's facets
+  (eval.rs `touching`; import24-stl-boolean-union s31 Add); ab26ab66aa configured length/angle cell autofill
+  (config_panel `with_cell_completion` shared with pvar cells; ui_script detail for "cp-" keys; cfg45 s17);
+  73e0f819e5 Configure suppression with >=2 inputs = submenu of inputs (cfg45 s32-34); 9fef0e8af4 sketch_picks_exist
+  builds text glyph outlines (text23-pin-wrap-split s39: Wrap of text hides its sketch).
+- psui-tools (on e4e2d3a8, unlanded): dece943462 ch53 remembered Fillet 4 mm (full match by alldiff); 495586582e
+  import24-step-edit-after + import24-stl-delete-face remembered Delete face VOID; 4a85e15b66 comparer: long parts list
+  compared up to live's drawn rows (feat20-linear-count-typed full match; test_compare.py PASS). Land after e4e2d3a8
+  shows on main (rebase, land.sh).
+- LAND ORDER unchanged: 2373651c still not on main at 03:25; then acaa3729b8 alone; then the five + these four psui
+  commits (squash the fixup e007fcb02f) once Mac green.
+- Read, not ours/not fixed: sk35-tangent-arc-drag-end (live VERTICAL at the arc end above its woken start; our
+  own_start filter in scene sketch_mode.rs infer() drops it; conflicts with 11-13 rule, ambiguous), sk37/sketch-hover-
+  over-b (1 px click offsets = click rule), view-right-drag-on-face (live rotation varies 57-69 deg/100px: noise),
+  circular-pattern-face-boss-ok + mistake-sweep-thin-edge-trim-ends (core: face pattern / sweep trim ends), text23-box-
+  select (live ids unknown). Helper: psui-scratch/alldiff.py <repo> <take> <ours.json> [n] lists each differing step.
+
+## NOW-2 (12-02 02:56, start here; NOW 02:4x below still holds)
+
+- QUEUED e4e2d3a8 (worktree psui-tools, tools only): the comparer compares a face of a sketch the take made by kind
+  (live's reader names it "Sketch"): maker-extrude-offset-ring matches; sketch-used-select-submenu-line 67->74 (s49
+  area 1867.077 vs 1873.003 next). test_compare.py passes.
+- On agent/psui, five part-3 fixes (not landed):
+  a88f6d142f preselect: a field takes the entities, else their parts, in field order (feat20-linear-preselect);
+  715e99b3c9 Mass properties' Face tab ✓ only when it cleared the parts it opened with (chk21-mass-face);
+  fl47 commit: a dropped feature row holds its tooltip till the pointer leaves (row_tip_held in drop_features);
+  540d9c380c + fixup! (crate::actions::MeasureTool path): a graphics click takes the keyboard off Measure's field
+  (ui.measure_keyboard_left; chk21-measure-inch); 55b0c29036 Unsuppress keeps the selected geometry (used22-break-open).
+- MAC: 02:51 run green for the first three (54 passed, clippy clean). All-in run (resp/all-test.log, script
+  psui-scratch/all-test.sh: clippy; measure suppress hover_matrix presel feedback; then the dropped-row test with the
+  hold sed-removed, which must FAIL, file restored by cp -p) was running at 02:56: read it first.
+- LAND ORDER: after 2373651c is on main: (1) acaa3729b8 alone from psui-land; (2) the five fixes (squash the fixup)
+  from psui-land after (1) queues. a88f6d142f touches preselect() like 52329f49b5, so never before 2373651c.
+- Not fixed, read: hole17-metric-tab-types (tapped depth after Metric, Hole's std logic); sc17-category-nuts (Insert
+  panel's standard form has no replay fields, extra "Head slot"); text23-box-select (2 ids for one text);
+  sketch-transform-escape-no-change (sketch Linear pattern drag text 3.9 vs -0.113 mm).
+
+## NOW (12-02 02:4x, start here; NEXT 12-01 22:57 below is older)
+
+- LANDS: 2373651c (b5a2ce2756 dp59 on Part Studio, 20f66c33c7 wgpu poll lock, cs62 80-char cut, mt64 k-th flip,
+  Constrained surface preselect) QUEUED 23:41, NOT on main at 02:37 (lead reports lands; never poll --status).
+  acaa3729b8 (std buttons marked "button:<text>": rc68 Process; tests routing_process_titles_the_curve_length,
+  routing_target_length_starts_at_the_curve_length) lands ALONE after 2373651c is on main: worktree psui-land already
+  holds it cherry-picked on main (6aa0afccaa); rebase it and land.sh there.
+- Mac checks passed 23:29 (clippy app/render/psui clean; psui 48/48; render ok; asm feel x3 59/59). Mac clippy filter:
+  grep "--> crates|^error|Finished" (vendored gpui-pre-macos deprecations swamp head -30).
+- PART 3 (new click rule) 82/116, 2905/3278 states; resp/r63-3-score.log. Missing json: sketch-used-click-line,
+  text23-emboss, used22-hover-failed. A/B of its 34 non-matches on the old rule (resp/ab-3.log): 1/34 match =
+  sketch-line-started-on-line-off-midpoint-1mm (old only: a click-rule regression to read). sk28-chamfer-corner-typed-drag
+  failed s20 again in q2 (35.10 vs 39.82): a real click-rule regression, not a flake. Parts 5-9 still to run.
+- Q2 done 02:31: 21/58, resp/r63-q2.log + resp/r63-q2/. Process now clicks (rc68-curve-input 18/19, s14 focus Edges vs
+  live none). Open from q2 (read with stepdiff.py): rc68-target-length/-short s14 field text "0 mm" vs 91.69259 (vertex
+  picks; offset points give the right length in the test), rc68-orthogonal Previous/Confirm, rc68-polyline/poly-override
+  Bend radius rows, rc68-offset, ec67-override "Add point override" not shown, fv51-variable-* "Add point on edge" /
+  Radius#N not shown, rc56-cp-* composite part, cs62-preselect ok disabled, cs62-tolerance focus, cs62-deviation,
+  cv50-bridging s3, dp59-undo unknown key "Control+z", dp59-suppress menu row, dp59-reclick-deselect, fb55-fill-* kind
+  enum vs query, ahc68-* (b9fc67f493 queued earlier, not seen on main), fr58-lock-faces (live slow), ft63 "Rectangular
+  tube" (live leftover: needs a retake).
+- CUT-LIST-SELECT-ALL-FOCUS: cl69-reedit-pick NOT RUN in q2 ("no scenario file": agent/psui predates it): rebase agent/psui on main (drop the 5 queued + acaa once landed) before the next replay. Other q2 takes may be missing too: grep "no scenario file" resp/r63-q2/score.log.
+- psui-q2-chain unit (systemd, local) is done; the lead wants slot tickets held by a living ssh (unit or bg task).
