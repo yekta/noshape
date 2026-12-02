@@ -113,17 +113,16 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   cut-auto's qatime) stay queued on vibex8. Old split's vibex9 flock waiter (ssh gone) dies on its first write.
   DEPTH 78-87: live 5dbc2b7f (queued 04:53; wr83 cp84 rb85 th86 cc87 + 78-82): new rerun group once on main, not made yet.
   psui acaa3729b8 (rc68 replay: std buttons get a ui_script mark) lands after 2373651c; rescore rc68 after it.
-  SLOW1151 (lead 05:2x: v0.4.81 shipped, fix forward; P0 for the owner): qatime A/B slow1151-pre 0.4.80 1.12 -> c31708d4 1.35 s
-  (+20.5 %; before-extrude +12.6 %). qa-bs1151 (bin/bs1151.sh, log tmp/bs1151/log, BS1151-DONE): FIRST BAD e5edd79cc4 "core: Chamfer
-  of a threaded rod's end ..." (parent c466d3de27 1.009x, e7c0e9cb 1.185x); its own-step vs parent A/B runs last -> file a TICKETS
-  row for core with numbers and whether the change has a reason (correct result costing time); copy the lead.
+  SLOW1151 DONE 08:3x: v0.4.81 shipped (lead, fix forward). qatime slow1151-pre 0.4.80 1.12 -> c31708d4 1.35 s. First bad
+  e5edd79cc4 (core, Chamfer in pieces at convex corners): its own step 1.07 -> 1.30 s (1.215x), result unchanged. Filed P0
+  SPEED-CHAMFER-CONVEX-PIECES (core) e9d43d7bda; core and lead told. Verify core's fix with bin/ab1151.sh-style ab5 vs 0.4.80.
   VERIFY (skasm for the lead 05:3x, qa-ver1202, bin/ver1202.sh, log tmp/ver1202/log, green 7892fe749): FEEL-SK-LONGPRESS-SELECTS
   sc-sk steps 26-34 select nothing = VERIFIED (fieldsel/ver-1202). Pending: FEEL-MC-PS-ORIGIN-CORNER-MARKER (mcinfer/ver-1202 ps-all,
   front-face hover, pixel diff vs r6 at the origin: white disc on top?) and FEEL-SPLINE-PLACED-POINTS (hm2/skre/ver-1202 s6-spline-esc
   steps 6-9: a dot at each placed point, origin lit). Then mark the TICKETS rows verified/reopened and tell skasm.
   70-77 triggers: core's start-spline commit 3f21f74153 rides in core-tag 2f63f3fb (requeued 07:20); the units match its subject.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units
-  qa-dep6169 qa-dep7073 qa-dep7577. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+  qa-dep7073 qa-dep7577 qa-dep7887 qa-ver1202. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 DONE 22:24 (parts 1-3 green 37c1e7927, last 5 3-wide on e5f9e8215; suites/uipdep5060-1201, steps.txt): 90/125
   scenarios, 2776/3163 states; TICKETS 6f02d927d2 (8 psui + 3 core rows; dp59 x6 = ui_script opens two-blocks' asm tab). core:
   fb55-bnd-uv fixed in a change landing tonight. DEPTH 61-69: see NEXT (pc61..cl69, ahc68, retakes 66694ad269). RULE (lead 17:0x): one rerun per new batch group, newest first;
