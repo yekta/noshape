@@ -1,0 +1,138 @@
+{
+ "name": "tg110-form-add-flat",
+ "about": "Tag: Form, Part to add Part 2, Sketch for flat view Sketch 2 from the feature list (DOM), \u2713. Live: Part to add Part 2 and Sketch for flat view 'Sketch 2'. \u2713: WARNING FORMED_TAG_FORM_ORIGIN_OUTSIDE_TOOLS_BBOX; four sketch bodies of Sketch 2 (one per edge of the 60..80 x 0..20 rectangle) carry formBodyAttribute 'sketchForFlatView', Part 2 'positivePart', the origin body 'cSysMateConnector'.",
+ "area": "part-studio",
+ "source": "live batch 110 (standing approval: Tag)",
+ "start": "two-blocks",
+ "remembered": {
+  "tag": {
+   "": {
+    "purpose": "Frame",
+    "showDefaultPoints": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Frame",
+    "pick": "Form"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Part to add"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Sketch for flat view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ff"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ff"
+  }
+ ]
+}

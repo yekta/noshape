@@ -1,0 +1,2308 @@
+{
+ "source": "live batch 110 (standing approval: Tag)",
+ "start": "three starts. sm-sketch: a 60 x 40 rectangle sketched on Top at the origin, its region picked at (30, 20, 0). two-blocks: Part 1 40 x 40 x 20 at the origin (Sketch 1, Extrude 1) and Part 2 20 x 20 x 10 at x 60..80, y 0..20 (Sketch 2, Extrude 2). pin-block-holes: block 40 x 80 x 20 with Ø10 holes at y 0, 20, 40; hole walls picked at (-2.5, 4.33, 18) and (-2.5, 24.33, 18), the top face at (10, -10, 20). Attributes read with getAttributes over /featurescript.",
+ "note": "three starts. sm-sketch: a 60 x 40 rectangle sketched on Top at the origin, its region picked at (30, 20, 0). two-blocks: Part 1 40 x 40 x 20 at the origin (Sketch 1, Extrude 1) and Part 2 20 x 20 x 10 at x 60..80, y 0..20 (Sketch 2, Extrude 2). pin-block-holes: block 40 x 80 x 20 with Ø10 holes at y 0, 20, 40; hole walls picked at (-2.5, 4.33, 18) and (-2.5, 24.33, 18), the top face at (10, -10, 20). Attributes read with getAttributes over /featurescript. Tag remembers its purpose (Frame, Form or PCB holes): after a ✓ with Form or PCB holes the next Tag opened with it, so each such take was followed by a restore to Frame (region, ✓); Plated is not remembered. The batch opened and closed on Frame with Show default points ticked.",
+ "takes": {
+  "tg110-align-point": {
+   "about": "Tag (Frame): the region, then the rectangle's corner (60, 40, 0) while Sketch profile is still active ('Additional alignment points' is a collapsed group; no field to click) (DOM), ✓. Live: the region gives Sketch profile 'Sketch 1'. 'Additional alignment points' is a collapsible group (os-param-group-collapsible-container) with no query box showing, so the click on it found nothing and Sketch profile stayed active; the rectangle's corner (60, 40, 0) clicked then **removed the Sketch 1 chip** (a vertex of the sketch toggles the whole sketch off). ✓: Tag 1 ERROR FRAME_TAG_PROFILE_SELECT_SKETCH, no attributes.",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "attributes": [],
+     "featureRows": [
+      [
+       "Tag 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Tag 1": [
+       "FRAME_TAG_PROFILE_SELECT_SKETCH"
+      ]
+     }
+    }
+   ]
+  },
+  "tg110-two-columns": {
+   "about": "Tag (Frame): the region, Add Column twice, Header/Value Material/Steel and Finish/Painted (DOM), ✓. Live: Add Column twice, Header/Value Material/Steel and Finish/Painted: Additional columns lists 'Material = Steel' and 'Finish = Painted' with a CLEAR link. ✓: OK, the region face (60 x 40, z 0) carries attribute frameProfile {Material: Steel, Finish: Painted} (no Standard key while Standard is empty).",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 29,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 30,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 35,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {
+          "Finish": "Painted",
+          "Material": "Steel"
+         }
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg110-col-clear": {
+   "about": "Tag (Frame): the region, Add Column, Header Material, then CLEAR (DOM), ✓. Live: Add Column, Header Material with no Value: the row reads 'Material = ?' and the title is red. CLEAR removes the row (title OK). ✓: OK, frameProfile {} on the region face.",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 23,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {}
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg110-reedit-standard": {
+   "about": "Tag (Frame): the region, Standard ISO, ✓; re-edit (DOM), Standard DIN, ✓. Live: Standard ISO, ✓: frameProfile {Standard: ISO}. The re-edit shows Frame, Sketch profile 'Sketch 1', Standard ISO, Show default points ticked. Standard DIN, ✓: frameProfile {Standard: DIN}.",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 15,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {
+          "Standard": "ISO"
+         }
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "ISO",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 28,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {
+          "Standard": "DIN"
+         }
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "DIN",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg110-suppress": {
+   "about": "Tag (Frame): the region, Standard ISO, ✓; Tag 1 suppressed from its context menu (attributes); unsuppressed. Live: Standard ISO, ✓: frameProfile {Standard: ISO}. Suppressed from Tag 1's context menu: no attributes left; unsuppressed: frameProfile {Standard: ISO} again.",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Sketch 1"
+      ]
+     ],
+     "partsList": []
+    },
+    {
+     "afterStep": 15,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {
+          "Standard": "ISO"
+         }
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "ISO",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "attributes": [],
+     "featureRows": [
+      [
+       "Tag 1",
+       "suppressed"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "ISO",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 27,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "frameProfile",
+         "value": {
+          "Standard": "ISO"
+         }
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ],
+       "sketch": true,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "ISO",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg110-frame-face": {
+   "about": "Tag (Frame) on two-blocks: Part 1's top face (20, 20, 20) clicked (taken or filtered), then Sketch 1 from the feature list (DOM), ✓. Live: Part 1's top face (20, 20, 20) is taken into Sketch profile as a chip 'Extrude 1' (title stays red); Sketch 1 from the feature list joins it (chips 'Sketch 1', 'Extrude 1'). ✓: Tag 1 ERROR FRAME_TAG_PROFILE_SELECT_SKETCH, no attributes.",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 5,
+     "chips": [
+      [
+       "Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Sketch 1",
+       "Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "attributes": [],
+     "featureRows": [
+      [
+       "Tag 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FRAME",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Tag 1": [
+       "FRAME_TAG_PROFILE_SELECT_SKETCH"
+      ]
+     }
+    }
+   ]
+  },
+  "tg110-form-add": {
+   "about": "Tag: Form, Part to add Part 2 from the parts list (DOM), ✓. Live: Form shows Part to add, Part to remove, Sketch for flat view, Form origin mate connector. Part 2 from the parts list: chip 'Part 2'; Form origin mate connector stays empty and red (title red). ✓: Tag 1 WARNING FORMED_TAG_FORM_ORIGIN_OUTSIDE_TOOLS_BBOX; Part 2 carries formBodyAttribute 'positivePart' and a body at the origin (bbox 0) carries 'cSysMateConnector' (a default mate connector at the origin).",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Form origin mate connector"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 2"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Form origin mate connector"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "formBodyAttribute",
+         "value": "positivePart"
+        }
+       ],
+       "bbox": [
+        60,
+        0,
+        0,
+        80,
+        20,
+        10
+       ],
+       "sketch": false,
+       "type": "BODY"
+      },
+      {
+       "attributes": [
+        {
+         "name": "formBodyAttribute",
+         "value": "cSysMateConnector"
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "sketch": false,
+       "type": "BODY"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FORM",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#1",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Tag 1": [
+       "FORMED_TAG_FORM_ORIGIN_OUTSIDE_TOOLS_BBOX"
+      ]
+     }
+    }
+   ]
+  },
+  "tg110-form-remove": {
+   "about": "Tag: Form, Part to remove Part 2 from the parts list (DOM), ✓. Live: Part to remove Part 2: chip 'Part 2', Form origin mate connector empty and red. ✓: WARNING FORMED_TAG_FORM_ORIGIN_OUTSIDE_TOOLS_BBOX; Part 2 carries formBodyAttribute 'negativePart', the origin body 'cSysMateConnector'.",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Form origin mate connector"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [
+       "Part 2"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Form origin mate connector"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "formBodyAttribute",
+         "value": "negativePart"
+        }
+       ],
+       "bbox": [
+        60,
+        0,
+        0,
+        80,
+        20,
+        10
+       ],
+       "sketch": false,
+       "type": "BODY"
+      },
+      {
+       "attributes": [
+        {
+         "name": "formBodyAttribute",
+         "value": "cSysMateConnector"
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "sketch": false,
+       "type": "BODY"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FORM",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#1",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Tag 1": [
+       "FORMED_TAG_FORM_ORIGIN_OUTSIDE_TOOLS_BBOX"
+      ]
+     }
+    }
+   ]
+  },
+  "tg110-form-add-flat": {
+   "about": "Tag: Form, Part to add Part 2, Sketch for flat view Sketch 2 from the feature list (DOM), ✓. Live: Part to add Part 2 and Sketch for flat view 'Sketch 2'. ✓: WARNING FORMED_TAG_FORM_ORIGIN_OUTSIDE_TOOLS_BBOX; four sketch bodies of Sketch 2 (one per edge of the 60..80 x 0..20 rectangle) carry formBodyAttribute 'sketchForFlatView', Part 2 'positivePart', the origin body 'cSysMateConnector'.",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Form origin mate connector"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 2"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Form origin mate connector"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 2"
+      ],
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Form origin mate connector"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 2"
+      ],
+      [],
+      [
+       "Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Form origin mate connector"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "formBodyAttribute",
+         "value": "sketchForFlatView"
+        }
+       ],
+       "bbox": [
+        60,
+        0,
+        0,
+        80,
+        0,
+        0
+       ],
+       "sketch": true,
+       "type": "BODY"
+      },
+      {
+       "attributes": [
+        {
+         "name": "formBodyAttribute",
+         "value": "sketchForFlatView"
+        }
+       ],
+       "bbox": [
+        80,
+        0,
+        0,
+        80,
+        20,
+        0
+       ],
+       "sketch": true,
+       "type": "BODY"
+      },
+      {
+       "attributes": [
+        {
+         "name": "formBodyAttribute",
+         "value": "sketchForFlatView"
+        }
+       ],
+       "bbox": [
+        60,
+        20,
+        0,
+        80,
+        20,
+        0
+       ],
+       "sketch": true,
+       "type": "BODY"
+      },
+      {
+       "attributes": [
+        {
+         "name": "formBodyAttribute",
+         "value": "sketchForFlatView"
+        }
+       ],
+       "bbox": [
+        60,
+        0,
+        0,
+        60,
+        20,
+        0
+       ],
+       "sketch": true,
+       "type": "BODY"
+      },
+      {
+       "attributes": [
+        {
+         "name": "formBodyAttribute",
+         "value": "positivePart"
+        }
+       ],
+       "bbox": [
+        60,
+        0,
+        0,
+        80,
+        20,
+        10
+       ],
+       "sketch": false,
+       "type": "BODY"
+      },
+      {
+       "attributes": [
+        {
+         "name": "formBodyAttribute",
+         "value": "cSysMateConnector"
+        }
+       ],
+       "bbox": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "sketch": false,
+       "type": "BODY"
+      }
+     ],
+     "featureRows": [
+      [
+       "Tag 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Tag 1": {
+       "tagPurpose": "FORM",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#1",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Tag 1": [
+       "FORMED_TAG_FORM_ORIGIN_OUTSIDE_TOOLS_BBOX"
+      ]
+     }
+    }
+   ]
+  },
+  "tg110-pcb-two-holes": {
+   "about": "Tag: PCB holes, Base plane the block's top face, Holes the y 0 and y 20 hole walls (DOM), ✓. Live: PCB holes shows PCB entity type Holes, Plated (unticked), Base plane, Holes. Base plane the top face ('Face of Extrude 1'), Holes the y 0 and y 20 hole walls (two 'Face of Extrude 2' chips). ✓: OK, each hole wall face carries pcbStudioHole {pcbEntityType HOLE, plated false, purpose '', holeId Onshape_hole_<id>_2_0 / _2_1, startFace / endFace queries FARTHEST_ALONG -z / +z}.",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "pcbStudioHole",
+         "value": {
+          "componentDesignator": "",
+          "designator": "",
+          "endFace": {
+           "direction": [
+            0,
+            0,
+            1
+           ],
+           "queryType": "FARTHEST_ALONG",
+           "subquery": {
+            "allowAntiparallel": true,
+            "normal": [
+             0,
+             0,
+             1
+            ],
+            "queryType": "PLANE_NORMAL",
+            "subquery": {
+             "entityType": "FACE",
+             "part": {
+              "queryType": "TRANSIENT",
+              "transientId": "JHD"
+             },
+             "queryType": "OWNED_BY_PART"
+            }
+           }
+          },
+          "holeId": "Onshape_hole_FmRpcHcSGRAExaq_2_0",
+          "owner": "UNOWNED",
+          "pcbEntityType": "HOLE",
+          "plated": false,
+          "purpose": "",
+          "startFace": {
+           "direction": [
+            0,
+            0,
+            -1
+           ],
+           "queryType": "FARTHEST_ALONG",
+           "subquery": {
+            "allowAntiparallel": true,
+            "normal": [
+             0,
+             0,
+             1
+            ],
+            "queryType": "PLANE_NORMAL",
+            "subquery": {
+             "entityType": "FACE",
+             "part": {
+              "queryType": "TRANSIENT",
+              "transientId": "JHD"
+             },
+             "queryType": "OWNED_BY_PART"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "bbox": [
+        -5,
+        -5,
+        0,
+        5,
+        5,
+        20
+       ],
+       "sketch": false,
+       "type": "FACE"
+      },
+      {
+       "attributes": [
+        {
+         "name": "pcbStudioHole",
+         "value": {
+          "componentDesignator": "",
+          "designator": "",
+          "endFace": {
+           "direction": [
+            0,
+            0,
+            1
+           ],
+           "queryType": "FARTHEST_ALONG",
+           "subquery": {
+            "allowAntiparallel": true,
+            "normal": [
+             0,
+             0,
+             1
+            ],
+            "queryType": "PLANE_NORMAL",
+            "subquery": {
+             "entityType": "FACE",
+             "part": {
+              "queryType": "TRANSIENT",
+              "transientId": "JHD"
+             },
+             "queryType": "OWNED_BY_PART"
+            }
+           }
+          },
+          "holeId": "Onshape_hole_FmRpcHcSGRAExaq_2_1",
+          "owner": "UNOWNED",
+          "pcbEntityType": "HOLE",
+          "plated": false,
+          "purpose": "",
+          "startFace": {
+           "direction": [
+            0,
+            0,
+            -1
+           ],
+           "queryType": "FARTHEST_ALONG",
+           "subquery": {
+            "allowAntiparallel": true,
+            "normal": [
+             0,
+             0,
+             1
+            ],
+            "queryType": "PLANE_NORMAL",
+            "subquery": {
+             "entityType": "FACE",
+             "part": {
+              "queryType": "TRANSIENT",
+              "transientId": "JHD"
+             },
+             "queryType": "OWNED_BY_PART"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "bbox": [
+        -5,
+        15,
+        0,
+        5,
+        25,
+        20
+       ],
+       "sketch": false,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 3": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "30 mm",
+       "status": "OK"
+      },
+      "Tag 1": {
+       "tagPurpose": "PCB_HOLES",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#1",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg110-pcb-plated": {
+   "about": "Tag: PCB holes, Plated ticked, Base plane the top face, Holes the y 0 hole wall (DOM), ✓. Live: Plated ticked, Base plane the top face, Holes the y 0 hole wall. ✓: OK, the wall carries pcbStudioHole {plated true, purpose 'Via'}. Plated is not remembered: the next Tag opened PCB holes with Plated unticked.",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "attributes": [
+      {
+       "attributes": [
+        {
+         "name": "pcbStudioHole",
+         "value": {
+          "componentDesignator": "",
+          "designator": "",
+          "endFace": {
+           "direction": [
+            0,
+            0,
+            1
+           ],
+           "queryType": "FARTHEST_ALONG",
+           "subquery": {
+            "allowAntiparallel": true,
+            "normal": [
+             0,
+             0,
+             1
+            ],
+            "queryType": "PLANE_NORMAL",
+            "subquery": {
+             "entityType": "FACE",
+             "part": {
+              "queryType": "TRANSIENT",
+              "transientId": "JHD"
+             },
+             "queryType": "OWNED_BY_PART"
+            }
+           }
+          },
+          "holeId": "Onshape_hole_FMNtG1d2sU7RNaq_2_0",
+          "owner": "UNOWNED",
+          "pcbEntityType": "HOLE",
+          "plated": true,
+          "purpose": "Via",
+          "startFace": {
+           "direction": [
+            0,
+            0,
+            -1
+           ],
+           "queryType": "FARTHEST_ALONG",
+           "subquery": {
+            "allowAntiparallel": true,
+            "normal": [
+             0,
+             0,
+             1
+            ],
+            "queryType": "PLANE_NORMAL",
+            "subquery": {
+             "entityType": "FACE",
+             "part": {
+              "queryType": "TRANSIENT",
+              "transientId": "JHD"
+             },
+             "queryType": "OWNED_BY_PART"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "bbox": [
+        -5,
+        -5,
+        0,
+        5,
+        5,
+        20
+       ],
+       "sketch": false,
+       "type": "FACE"
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Tag 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 3": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "30 mm",
+       "status": "OK"
+      },
+      "Tag 1": {
+       "tagPurpose": "PCB_HOLES",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": true,
+       "basePlane": "#1",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tg110-pcb-no-base": {
+   "about": "Tag: PCB holes, Holes the y 0 hole wall, no Base plane (DOM), ✓ (the state); Escape. Live: Holes the y 0 hole wall with no Base plane: Base plane empty and red (title red). ✓ makes the feature: Tag 1 ERROR PCB_HOLE_NO_BASE_PLANE, no attributes.",
+   "states": [
+    {
+     "afterStep": 1,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 1,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 2,
+     "dialogError": [],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 4,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 5,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Base plane"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "attributes": [],
+     "featureRows": [
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Tag 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 3": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "30 mm",
+       "status": "OK"
+      },
+      "Tag 1": {
+       "tagPurpose": "PCB_HOLES",
+       "sketch": null,
+       "alignmentPoints": "#0",
+       "standard": "",
+       "description": "",
+       "additionalColumns": null,
+       "showDefaultAlignmentPoints": true,
+       "positivePart": "#0",
+       "negativePart": "#0",
+       "flatFormSketch": null,
+       "cSysMateConnector": "#0",
+       "pcbEntityType": "HOLE",
+       "plated": false,
+       "basePlane": "#0",
+       "holes": null,
+       "standardContentPart": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Tag 1": [
+       "PCB_HOLE_NO_BASE_PLANE"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "name": "tg110-align-point",
+ "about": "Tag (Frame): the region, then the rectangle's corner (60, 40, 0) while Sketch profile is still active ('Additional alignment points' is a collapsed group; no field to click) (DOM), \u2713. Live: the region gives Sketch profile 'Sketch 1'. 'Additional alignment points' is a collapsible group (os-param-group-collapsible-container) with no query box showing, so the click on it found nothing and Sketch profile stayed active; the rectangle's corner (60, 40, 0) clicked then **removed the Sketch 1 chip** (a vertex of the sketch toggles the whole sketch off). \u2713: Tag 1 ERROR FRAME_TAG_PROFILE_SELECT_SKETCH, no attributes.",
+ "area": "part-studio",
+ "source": "live batch 110 (standing approval: Tag)",
+ "start": "sm-sketch",
+ "remembered": {
+  "tag": {
+   "": {
+    "purpose": "Frame",
+    "showDefaultPoints": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     30,
+     20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     60,
+     40,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ap"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ap"
+  }
+ ]
+}

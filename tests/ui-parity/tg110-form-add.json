@@ -1,0 +1,107 @@
+{
+ "name": "tg110-form-add",
+ "about": "Tag: Form, Part to add Part 2 from the parts list (DOM), \u2713. Live: Form shows Part to add, Part to remove, Sketch for flat view, Form origin mate connector. Part 2 from the parts list: chip 'Part 2'; Form origin mate connector stays empty and red (title red). \u2713: Tag 1 WARNING FORMED_TAG_FORM_ORIGIN_OUTSIDE_TOOLS_BBOX; Part 2 carries formBodyAttribute 'positivePart' and a body at the origin (bbox 0) carries 'cSysMateConnector' (a default mate connector at the origin).",
+ "area": "part-studio",
+ "source": "live batch 110 (standing approval: Tag)",
+ "start": "two-blocks",
+ "remembered": {
+  "tag": {
+   "": {
+    "purpose": "Frame",
+    "showDefaultPoints": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Frame",
+    "pick": "Form"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Part to add"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fa"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "fa"
+  }
+ ]
+}
