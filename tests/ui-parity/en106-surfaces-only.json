@@ -1,0 +1,111 @@
+{
+ "name": "en106-surfaces-only",
+ "about": "Enclose: Surface 1 and Surface 2 only (DOM), \u2713. Live: Surface 1 and Surface 2 only: two chips, Entities no longer red but the title stays red (the preview finds no region), \u2713 enabled. \u2713: ERROR ENCLOSE_NO_REGION; Surface 1, Surface 2 and Part 1 (2000 mm\u00b3) unchanged.",
+ "area": "part-studio",
+ "source": "live batch 106 (standing approval: Enclose)",
+ "start": "surfaces",
+ "remembered": {
+  "enclose": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Enclose"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "so-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -10,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -30,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "so-in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "so"
+  }
+ ]
+}
