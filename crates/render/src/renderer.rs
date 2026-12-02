@@ -280,6 +280,10 @@ pub struct Frame {
     pub rendered_at: std::time::Instant,
 }
 
+/// Each edge pick id's distance (logical px) from a viewport-local point, its line projected with the given projection
+/// (live corner-edge-pick-1202: which edge of a corner a pointer 1 px along one takes).
+pub type EdgeDistanceFn = Arc<dyn Fn(u32, glam::DVec2, &dyn Fn(glam::DVec3) -> Option<glam::DVec2>) -> Option<f64> + Send + Sync>;
+
 /// What a pick id is to [`PickBuffer::pick_reaching`]: an edge (reached by its distance, further over a face), a face,
 /// a sketch line (its pick band reached by its distance, at any slant), an assembly's vertex (its pixels within the
 /// pick radius: the square's corners reached one 10 px off, live 6), a datum plane or anything else (the pick square).
@@ -377,7 +381,16 @@ impl PickBuffer {
     /// the square's corners reached ~2 px further across them). Over another body's face (`body` ids differ, 0 for
     /// none) an edge reaches `radius`: its depth-biased end drawn into a part in front of it took the click on that
     /// part's face (live split-face-ok: the face, the edge's end 6.3 px off).
-    pub fn pick_reaching(&self, x: i32, y: i32, (radius, far_radius): (i32, f64), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32) -> Option<u32> {
+    pub fn pick_reaching(&self, x: i32, y: i32, reach: (i32, f64), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32) -> Option<u32> {
+        self.pick_reaching_exact((x, y), reach, class, body, priority, |_| None)
+    }
+
+    /// [`Self::pick_reaching`] where edges meeting under the pointer go to the one `exact` (its projected line's distance
+    /// from the pointer, px) puts clearly nearest: live corner-edge-pick-1202, 1 px along an edge from a corner takes that
+    /// edge (gu78-rect s7: the upright, 1.02 px below the frame's corner), where the pixels tie. Lines within 0.15 px tie:
+    /// at the corner's own pixel live's two lines are 0.06-0.08 px apart (the top edge lit); clicked at (1061, 523) s7's
+    /// upright is 0.34 px off and the top edge 0.59.
+    pub fn pick_reaching_exact(&self, (x, y): (i32, i32), (radius, far_radius): (i32, f64), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32, exact: impl Fn(u32) -> Option<f64>) -> Option<u32> {
         let far = |id: u32| class(id) == PickClass::Edge;
         let under = self.id_at(x, y).filter(|&c| c != 0 && class(c) == PickClass::Face);
         let edge_reach = if under.is_some() { far_radius.max(f64::from(radius)) } else { f64::from(radius) };
@@ -451,9 +464,15 @@ impl PickBuffer {
             let s = spans[k];
             f64::from(s[1] - s[0]) / f64::from(s[1] - s[0] + s[3] - s[2]).max(1.0)
         };
+        let exact: Vec<Option<f64>> = hits.iter().map(|h| if near(h) { exact(h.0) } else { None }).collect();
+        let nearest = exact.iter().flatten().copied().reduce(f64::min);
+        let tied = |k: usize| match (nearest, exact[k]) {
+            (Some(n), Some(e)) => e <= n + 0.15,
+            _ => true,
+        };
         hits.iter()
             .enumerate()
-            .filter(|(_, h)| near(h))
+            .filter(|(k, h)| near(h) && tied(*k))
             .max_by(|(i, a), (j, b)| across(*i).total_cmp(&across(*j)).then_with(|| score(b).total_cmp(&score(a))).then_with(|| b.0.cmp(&a.0)))
             .map(|(_, h)| h.0)
     }
@@ -4770,6 +4789,35 @@ fn pixel_world(camera: &Camera, p: glam::DVec3, height_px: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Core's gu78-rect s7 (live corner-edge-pick-1202): at a frame's corner the upright (154) runs down the column left
+    /// of the pointer and the top edge (225) right along its rows, both 1 px off. The pixels tie and the top edge, most
+    /// across, is taken; the click 1.02 px down the upright, its line nearer, takes the upright; at the corner itself
+    /// (their lines within 0.15 px) the top edge, as live.
+    #[test]
+    fn edges_meeting_under_the_pointer_go_to_the_nearest_line() {
+        let (w, h) = (15u32, 15u32);
+        let mut ids = vec![3u32; (w * h) as usize];
+        for y in 7..14 {
+            ids[(y * w + 6) as usize] = 154;
+        }
+        for x in 7..14 {
+            for y in [6, 8] {
+                ids[(y * w + x) as usize] = 225;
+            }
+            if x > 7 {
+                ids[(7 * w + x) as usize] = 225;
+            }
+        }
+        let buf = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
+        let class = |id: u32| if id == 3 { PickClass::Face } else { PickClass::Edge };
+        let prio = |id: u32| if id == 3 { i32::MIN } else { 1 };
+        let pick = |d154: Option<f64>, d225: Option<f64>| buf.pick_reaching_exact((7, 7), (5, 7.0), class, |_| 1, prio, |id| if id == 154 { d154 } else { d225 });
+        assert_eq!(pick(None, None), Some(225), "pixels alone");
+        assert_eq!(pick(Some(0.3), Some(1.0)), Some(154), "1 px down the upright");
+        assert_eq!(pick(Some(0.1), Some(0.2)), Some(225), "at the corner");
+        assert_eq!(pick(Some(0.34), Some(0.59)), Some(154), "s7 clicked a pixel right");
+    }
 
     /// Live's ranking (webgl gatherPicksFromPickPass): priority first, then (1 + distance)·(1 − coverage). An 11 × 11
     /// square at DPR 1: a face filling the left 9 columns from 1 px away beats a 2 × 2 one under the pointer; a

@@ -67,6 +67,28 @@ fn interactive_style(style: noshape_render::Style, d: &nav::DetailSettings) -> n
 /// Point under the cursor for a ray (origin, direction), if any.
 pub type OrbitPivotFn = Arc<dyn Fn(DVec3, DVec3) -> Option<DVec3> + Send + Sync>;
 
+/// What a pick at a point needs from the viewport, taken at once: its rules and the camera that projects edges.
+struct PickRules {
+    prio: Arc<dyn Fn(u32) -> i32 + Send + Sync>,
+    class: Arc<dyn Fn(u32) -> noshape_render::PickClass + Send + Sync>,
+    body: Arc<dyn Fn(u32) -> u32 + Send + Sync>,
+    edge: noshape_render::EdgeDistanceFn,
+    camera: Camera,
+    size: DVec2,
+    radius: f64,
+    scale: f64,
+    reach: (i32, f64),
+}
+
+impl PickRules {
+    /// The pick at viewport-local `local`, the ids `skip` holds never picked.
+    fn pick(&self, b: &PickBuffer, local: DVec2, skip: impl Fn(u32) -> bool) -> Option<u32> {
+        let project = |p: DVec3| self.camera.project(p, self.size, self.radius);
+        let at = ((local.x * self.scale) as i32, (local.y * self.scale) as i32);
+        b.pick_reaching_exact(at, self.reach, |id| (self.class)(id), |id| (self.body)(id), |id| if skip(id) { i32::MIN } else { (self.prio)(id) }, |id| (self.edge)(id, local, &project))
+    }
+}
+
 /// A rotation manipulator's dragged angle (deg) as live snaps it
 /// (behaviours "skasm (2026-10-27) assembly sweep leftovers" (1), the
 /// bundle's getSnapAngle): the step is the coarsest of 5°, 1° and 0.1° whose
@@ -540,6 +562,8 @@ pub struct Viewport {
     pub pick_class: Arc<dyn Fn(u32) -> noshape_render::PickClass + Send + Sync>,
     /// Each pick id's body (0 for none): an edge reaches no further over another body's face.
     pub pick_body: Arc<dyn Fn(u32) -> u32 + Send + Sync>,
+    /// Each edge pick id's exact distance from the pointer: of edges meeting under it, the clearly nearest is taken.
+    pub pick_edge_distance: noshape_render::EdgeDistanceFn,
     /// A finished box carries the pick ids inside it (read back from the GPU first). Off: the box's event goes out at
     /// the release, with no ids (a Part Studio works out what a box takes itself; the readback held its selection
     /// 4–5 frames, live recheck 11-18).
@@ -857,6 +881,7 @@ impl Viewport {
             pick_priority: Arc::new(|_| 0),
             pick_class: Arc::new(|_| noshape_render::PickClass::Other),
             pick_body: Arc::new(|_| 0),
+            pick_edge_distance: Arc::new(|_, _, _| None),
             box_by_pick: true,
             fit_bounds: None,
             fit_inset_left: 0.0,
@@ -1496,8 +1521,7 @@ impl Viewport {
         if !pick.covers(x, y, r) {
             return None;
         }
-        let (prio, class, body) = (self.pick_priority.clone(), self.pick_class.clone(), self.pick_body.clone());
-        Some(pick.pick_reaching(x, y, (r, edge_reach_px(self.scale)), |id| class(id), |id| body(id), |id| if skip(id) { i32::MIN } else { prio(id) }))
+        Some(self.pick_rules().pick(pick, self.last_pos, skip))
     }
 
     /// The pick at the pointer within `css_px` of it (Select other's reach, wider than hover's) with the ids `skip`
@@ -1513,6 +1537,20 @@ impl Viewport {
         Some(pick.pick(x, y, r, |id| if skip(id) { i32::MIN } else { prio(id) }))
     }
 
+    fn pick_rules(&self) -> PickRules {
+        PickRules {
+            prio: self.pick_priority.clone(),
+            class: self.pick_class.clone(),
+            body: self.pick_body.clone(),
+            edge: self.pick_edge_distance.clone(),
+            camera: self.camera,
+            size: self.size(),
+            radius: self.scene_radius(),
+            scale: f64::from(self.scale),
+            reach: (pick_radius_px(self.scale), edge_reach_px(self.scale)),
+        }
+    }
+
     fn pick_at(&self, local: DVec2) -> Option<Option<u32>> {
         let pick = self.pick_cache.as_ref()?;
         let (x, y) = self.device_px(local);
@@ -1520,8 +1558,7 @@ impl Viewport {
         if !pick.covers(x, y, r) {
             return None;
         }
-        let (prio, class, body) = (self.pick_priority.clone(), self.pick_class.clone(), self.pick_body.clone());
-        Some(pick.pick_reaching(x, y, (r, edge_reach_px(self.scale)), |id| class(id), |id| body(id), |id| prio(id)))
+        Some(self.pick_rules().pick(pick, local, |_| false))
     }
 
     /// Ask the render thread for a pick rectangle.
@@ -1581,11 +1618,8 @@ impl Viewport {
             self.pick_cache = Some(b.clone());
         }
         let r = pick_radius_px(self.scale);
-        let rf = edge_reach_px(self.scale);
-        let (prio, class, body) = (self.pick_priority.clone(), self.pick_class.clone(), self.pick_body.clone());
-        let pick_in = |b: &Option<Arc<PickBuffer>>, p: DVec2, s: f64| -> Option<u32> {
-            b.as_ref()?.pick_reaching((p.x * s) as i32, (p.y * s) as i32, (r, rf), |id| class(id), |id| body(id), |id| prio(id))
-        };
+        let rules = self.pick_rules();
+        let pick_in = |b: &Option<Arc<PickBuffer>>, p: DVec2| -> Option<u32> { rules.pick(b.as_ref()?, p, |_| false) };
         let s = self.scale as f64;
         match purpose {
             PickPurpose::Hover => {
@@ -1605,7 +1639,7 @@ impl Viewport {
                         && layout_epoch == self.pick_layout_epoch
                         && let Some(b) = buf.as_ref().filter(|b| b.covers(x, y, r))
                     {
-                        self.set_hover(b.pick_reaching(x, y, (r, rf), |id| class(id), |id| body(id), |id| prio(id)), cx);
+                        self.set_hover(rules.pick(b, self.last_pos, |_| false), cx);
                     }
                     return;
                 }
@@ -1615,7 +1649,7 @@ impl Viewport {
                     let (x, y) = self.device_px(self.last_pos);
                     if let Some(b) = buf.as_ref().filter(|b| b.covers(x, y, r)) {
                         self.box_pick_pending = false;
-                        match b.pick_reaching(x, y, (r, rf), |id| class(id), |id| body(id), |id| prio(id)) {
+                        match rules.pick(b, self.last_pos, |_| false) {
                             Some(id) => self.set_hover(Some(id), cx),
                             None => {
                                 self.drag = Drag::Box;
@@ -1636,7 +1670,7 @@ impl Viewport {
                     // asked moves nothing), else at once a pick where the pointer is.
                     let (x, y) = self.device_px(self.last_pos);
                     match buf.as_ref().filter(|b| b.covers(x, y, r)) {
-                        Some(b) => self.set_hover(b.pick_reaching(x, y, (r, rf), |id| class(id), |id| body(id), |id| prio(id)), cx),
+                        Some(b) => self.set_hover(rules.pick(b, self.last_pos, |_| false), cx),
                         None => self.hover_query_again = true,
                     }
                 } else {
@@ -1647,12 +1681,12 @@ impl Viewport {
                 }
             }
             PickPurpose::Click { position, modifiers, click_count } => {
-                let pick = pick_in(&buf, position, s);
+                let pick = pick_in(&buf, position);
                 self.left_click_count = click_count;
                 cx.emit(ViewportEvent::Click { pick, position, modifiers });
             }
             PickPurpose::ContextMenu { position, window_position } => {
-                let pick = pick_in(&buf, position, s);
+                let pick = pick_in(&buf, position);
                 cx.emit(ViewportEvent::ContextMenu { pick, position: window_position });
             }
             PickPurpose::BoxPreview { a, b } => {

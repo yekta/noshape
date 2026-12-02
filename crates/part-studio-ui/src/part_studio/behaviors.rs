@@ -1910,10 +1910,12 @@ impl PartStudioView {
         self.ui.pick_muted = muted;
         let class = built.picks.class_fn(self.opts.editing_sketch);
         let body = built.picks.body_fn();
+        let edge_distance = built.picks.edge_distance_fn(&self.display);
         self.viewport.update(cx, |vp, _| {
             vp.pick_priority = prio;
             vp.pick_class = class;
             vp.pick_body = body;
+            vp.pick_edge_distance = edge_distance;
         });
     }
 

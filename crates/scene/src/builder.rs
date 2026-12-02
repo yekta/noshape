@@ -316,6 +316,37 @@ impl PickMap {
             if own { k as u32 + 1 } else { 0 }
         })
     }
+    /// Each edge pick id's distance from a point, its polyline in `display` (the one these picks were built from)
+    /// projected by the given projection, for the viewport's `pick_edge_distance`.
+    pub fn edge_distance_fn(&self, display: &StudioDisplay) -> noshape_render::EdgeDistanceFn {
+        let bodies: Vec<(u32, u32, Arc<noshape_model::display::MeshBuffers>)> = self
+            .bodies
+            .iter()
+            .filter_map(|b| {
+                let mesh = &display.bodies.get(b.3)?.mesh;
+                (mesh.edges.len() == b.4 as usize).then(|| (b.2, b.4, mesh.clone()))
+            })
+            .collect();
+        Arc::new(move |id, at, project| {
+            let k = bodies.partition_point(|b| b.0 < id).checked_sub(1)?;
+            let (base, count, mesh) = &bodies[k];
+            if id - base > *count {
+                return None;
+            }
+            let line = mesh.edges.get((id - base - 1) as usize)?;
+            let pts: Vec<glam::DVec2> = line.iter().filter_map(|p| project(DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2])))).collect();
+            if let [p] = pts.as_slice() {
+                return Some(p.distance(at));
+            }
+            pts.windows(2)
+                .map(|w| {
+                    let s = w[1] - w[0];
+                    let u = ((at - w[0]).dot(s) / s.length_squared().max(1e-12)).clamp(0.0, 1.0);
+                    (w[0] + s * u).distance(at)
+                })
+                .reduce(f64::min)
+        })
+    }
     pub fn ids_for(&self, r: &Reference) -> &[u32] {
         let same = |a: u32| self.get(a).is_some_and(|t| t.reference == *r);
         match self.by_ref.get(&shallow_hash(r)) {
