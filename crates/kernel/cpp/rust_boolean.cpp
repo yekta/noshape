@@ -653,7 +653,8 @@ const char* to_body(const OcShape& s, BrepBody& b, double& max_tol)
   }
   b.face_loops.push_back(0);
   b.loop_uses.push_back(0);
-  std::vector<int> seen(em.Extent() + 1, 0);
+  std::vector<int>  seen(em.Extent() + 1, 0);
+  std::vector<bool> seen_reversed(em.Extent() + 1, false);
   for (int i = 1; i <= fm.Extent(); ++i)
   {
     const TopoDS_Face&                    f = TopoDS::Face(fm(i));
@@ -662,7 +663,6 @@ const char* to_body(const OcShape& s, BrepBody& b, double& max_tol)
     // (A trimmed surface's own: the same parameters.)
     while (const occ::handle<Geom_RectangularTrimmedSurface> tr = occ::down_cast<Geom_RectangularTrimmedSurface>(surf))
       surf = tr->BasisSurface();
-    const bool flattened = occ::down_cast<Geom_Plane>(surf).IsNull();
     surf = as_plane(surf, f);
     // (An offset surface (Shell's slabs): the plane, cylinder, cone, ... OCCT keeps as its equivalent; else a
     // B-spline within 1e-7 of it over the face's parameters (the same parameters, so its curves on it stay).)
@@ -816,12 +816,14 @@ const char* to_body(const OcShape& s, BrepBody& b, double& max_tol)
           b.face_inner_edges.push_back(static_cast<uint32_t>(k - 1));
           continue;
         }
-        // A seam (twice in a cylinder's or cone's face, or a flat closed B-spline's taken as its plane: a slit there)
-        // once each way.
-        if (seen[k] == i && ((cyl.IsNull() && con.IsNull() && !free && !(flattened && !pl.IsNull())) || BRep_Tool::IsClosed(TopoDS::Edge(e), f) == false))
+        // A seam (twice in a cylinder's or cone's face) once each way. In a plane's a slit, once each way: a flat closed
+        // B-spline's seam, taken as its plane here or already in the file (britatap's cut, its tool's cap).
+        const bool reversed = e.Orientation() == TopAbs_REVERSED;
+        if (seen[k] == i && (!pl.IsNull() ? seen_reversed[k] == reversed : (cyl.IsNull() && con.IsNull() && !free) || BRep_Tool::IsClosed(TopoDS::Edge(e), f) == false))
           return "an edge twice in a face";
         seen[k] = i;
-        b.uses.push_back(static_cast<uint32_t>(2 * (k - 1) + (e.Orientation() == TopAbs_REVERSED ? 1 : 0)));
+        seen_reversed[k] = reversed;
+        b.uses.push_back(static_cast<uint32_t>(2 * (k - 1) + (reversed ? 1 : 0)));
       }
       // (A wire of edges inside it alone: no loop.)
       if (b.loop_uses.back() != static_cast<uint32_t>(b.uses.size()))
