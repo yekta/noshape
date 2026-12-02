@@ -2168,7 +2168,7 @@ impl PartStudioView {
                 // A FeatureScript feature's plane: its row under the feature (live 11-02 "Plane 1").
                 Reference::ConstructionPlane { index, .. } => format!("Plane {}", index + 1),
                 Reference::Feature(f) => fname(*f),
-                Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint } if matches!(**on, Reference::Edge(_)) => "Midpoint of edge".into(),
+                Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint } if matches!(**on, Reference::Edge(_)) => "Edge point".into(),
                 Reference::Implicit { .. } => "Mate connector".into(),
                 Reference::QueryVariable(name) => format!("#{name}"),
             }
