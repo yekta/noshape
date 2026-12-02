@@ -11500,6 +11500,58 @@ fn a_used_line_deleted_while_failed_leaves_the_sketch_in_error(cx: &mut TestAppC
     assert_eq!(row(cx), (Some("error".into()), Some(constraint.into())), "(row, tooltip) after Unsuppress");
 }
 
+/// Live used22-box-failed s54: Sketch 3's 4 used lines failed (Extrude 2 suppressed), selected in it and kept with ✓,
+/// measure as their last geometry ("Length", 4 x 20 mm).
+#[gpui::test]
+fn failed_used_lines_kept_selected_after_closing_measure(cx: &mut TestAppContext) {
+    let block = |n: u32, x: f64, depth: &str| [
+        serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[x, 0], [x + 20.0, 20]] }] }),
+        serde_json::json!({ "type": "extrude", "name": format!("Extrude {n}"), "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": depth, "operationType": "NEW" } }),
+    ];
+    let features = [block(1, 0.0, "10 mm"), block(2, 40.0, "5 mm")].concat();
+    let start = serde_json::json!({ "units": "mm", "features": features });
+    let (window, view) = part_studio_from(cx, "used-box-failed-measure", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (window, view) = sketch_in(cx, window, view, Tool::Select);
+    let face = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.mesh.positions.iter().any(|p| p[0] > 0.05)).expect("Extrude 2's part");
+        let top = b.mesh.positions.iter().map(|p| p[2]).fold(f32::MIN, f32::max);
+        let flat_top = |i: usize| b.mesh.face_ranges.get(i).is_some_and(|&(first, count)| b.mesh.indices[first as usize..(first + count) as usize].iter().all(|&k| (b.mesh.positions[k as usize][2] - top).abs() < 1e-7));
+        b.face_refs.iter().enumerate().find(|(i, _)| flat_top(*i)).expect("the top face").1.clone()
+    });
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection = vec![face]));
+    keys(cx, window, &["u"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let sketch = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().feature);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    let extrude = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 2").unwrap().id);
+    cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![extrude], true, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let lines: Vec<_> = v.sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).collect();
+        assert_eq!(lines.len(), 4, "the face's 4 lines");
+        v.sketch.as_mut().unwrap().selection = lines;
+    }));
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    let readout = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        (st["selection"]["count"].clone(), st["measure"]["readout"].clone())
+    };
+    let _ = readout(cx);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (count, r) = readout(cx);
+    assert_eq!(count, 4, "{r}");
+    assert_eq!(r[0]["name"].as_str(), Some("Length"), "{r}");
+    assert!(r[0]["value"].as_str().and_then(|v| v.parse::<f64>().ok()).is_some_and(|v| (v - 80.0).abs() < 1e-3), "4 x 20 mm: {r}");
+}
+
 /// Live used22-use-twice: an edge used twice makes a second line on the first, its ends COINCIDENT with the first's,
 /// and the sketch stays fine (its title not red).
 #[gpui::test]

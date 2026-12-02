@@ -1320,7 +1320,10 @@ impl PartStudioView {
                 Some(results) => {
                     // Live (psb 10-20 m): the first primary row, plus the distances
                     // of a circular context on the same line; nothing for three edges.
-                    let line = measure::quick_line(&results, sel_count);
+                    // Three or more sketch curves read their total Length (live cp47-copy-paste-sketch s13 140.000,
+                    // used22-box-failed s54 80.172).
+                    let curves = sel_count > 2 && sel.iter().all(|r| matches!(r, Reference::SketchEntity { .. }));
+                    let line = if curves { results.iter().filter(|(l, _)| l == "Length").take(1).cloned().collect() } else { measure::quick_line(&results, sel_count) };
                     self.ui.measure_last_line = Some(line.clone());
                     line
                 }
