@@ -33,6 +33,10 @@ pub(super) fn gpu_pointer() -> Option<parking_lot::MutexGuard<'static, ()>> {
     Some(lock)
 }
 
+/// How long a pointer wait goes on before the test fails: only a hung GPU pick (a loaded runner's software GPU took
+/// longer than the 15 s these waits had: Windows release CI v0.4.81, nothing lit).
+const HUNG: std::time::Duration = std::time::Duration::from_secs(300);
+
 /// The pointer in a test window's viewport, by viewport-local CSS px.
 pub(super) struct Pointer {
     window: AnyWindowHandle,
@@ -54,36 +58,41 @@ impl Pointer {
     pub(super) fn move_to(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>, at: DVec2) {
         let win = self.window_point(cx, at);
         gpui_kit::VisualTestContext::from_window(self.window, cx).simulate_mouse_move(win, None, Modifiers::default());
+        self.hover_back(cx, view);
+    }
+
+    /// After a move: waits for the GPU's pick of the pointer's place and the hover it gives (a jump is a fast move: the
+    /// hover waits for the pointer to pause, as live's pre-highlight), then until the scene shows it and the pick is
+    /// drawn again with it, so the next pick holds a lit line (a loaded machine builds the scene slowly).
+    pub(super) fn hover_back(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
         let t = std::time::Instant::now();
-        // (A jump is a fast move: the hover waits for the pointer to pause, as live's pre-highlight.)
-        while !cx.update(|cx| self.vp.read(cx).pick_under_pointer().is_some() && self.vp.read(cx).hover_settled()) && t.elapsed() < std::time::Duration::from_secs(15) {
-            cx.update(|cx| self.vp.update(cx, |v, cx| v.request_frame(cx)));
-            cx.update(|cx| view.read(cx).gpu.deliver_frames());
-            draw(cx, self.window);
-            cx.executor().advance_clock(std::time::Duration::from_millis(20));
-            std::thread::sleep(std::time::Duration::from_millis(10));
+        while !cx.update(|cx| self.vp.read(cx).pick_under_pointer().is_some() && self.vp.read(cx).hover_settled()) && t.elapsed() < HUNG {
+            self.frame(cx, view);
         }
-        // Until the scene shows the new hover and the pick is drawn again with it, so the next pick holds a lit line (a
-        // person's pointer takes many frames to get anywhere; a loaded machine builds the scene slowly).
         self.settle(cx, view);
     }
 
     pub(super) fn settle(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
         let t = std::time::Instant::now();
         self.frames(cx, view);
-        while cx.update(|cx| view.read(cx).ui.scene_task.is_some() || self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending()) && t.elapsed() < std::time::Duration::from_secs(15) {
+        while cx.update(|cx| view.read(cx).ui.scene_task.is_some() || self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending()) && t.elapsed() < HUNG {
             self.frames(cx, view);
         }
     }
 
     pub(super) fn frames(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
         for _ in 0..5 {
-            cx.update(|cx| self.vp.update(cx, |v, cx| v.request_frame(cx)));
-            cx.update(|cx| view.read(cx).gpu.deliver_frames());
-            draw(cx, self.window);
-            cx.executor().advance_clock(std::time::Duration::from_millis(20));
-            std::thread::sleep(std::time::Duration::from_millis(10));
+            self.frame(cx, view);
         }
+    }
+
+    /// One frame drawn and delivered, 20 ms on the test clock.
+    fn frame(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
+        cx.update(|cx| self.vp.update(cx, |v, cx| v.request_frame(cx)));
+        cx.update(|cx| view.read(cx).gpu.deliver_frames());
+        draw(cx, self.window);
+        cx.executor().advance_clock(std::time::Duration::from_millis(20));
+        std::thread::sleep(std::time::Duration::from_millis(10));
     }
 
     /// Clicks there and lets the click's pick come back (a hover just changed is picked again first; a loaded

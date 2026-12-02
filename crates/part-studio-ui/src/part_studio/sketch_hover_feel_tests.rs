@@ -443,11 +443,7 @@ fn the_pointer_lights_the_line_under_it_whatever_the_window_and_list(cx: &mut Te
                 let on = (a + b) * 0.5;
                 let at = gpui_kit::point(laid.x + px(on.x as f32), laid.y + px(on.y as f32));
                 gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
-                let t = std::time::Instant::now();
-                while !cx.update(|cx| view.read(cx).viewport.read(cx).hover_settled()) && t.elapsed() < std::time::Duration::from_secs(15) {
-                    pointer.frames(cx, &view);
-                }
-                pointer.frames(cx, &view);
+                pointer.hover_back(cx, &view);
                 let got = hovered(cx, &view);
                 if got != Some(Reference::SketchEntity { sketch: feature, entity: id }) {
                     wrong.push(format!("{w}x{h} scrolled {scrolled}: on vertical line {id} at ({:.0}, {:.0}): lit {got:?}", on.x, on.y));
