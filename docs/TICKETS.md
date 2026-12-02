@@ -46,6 +46,7 @@ df88 Delete face 0/12 (128/247 states), mf89 Move face 1/12 (239/307), fb90 Face
 - [ ] P2 **FACE-BLEND-WALL-SENSE (core)** (fb90-r2-flip s23): Radius 2 with Side 1's flip on top + front of the block: live's Face blend is in error (FACE_BLEND_WRONG_LEFT_WALL_SENSE, Side 1 red), ours ok.
 - [ ] P2 **FILL-LOOP-ERRORS (core)** (fl91-two-loops s20, fl91-skew-add s25): edges of two loops: after the edge (40, 0, 5) live's Fill is ok, ours red; on the Add tab with the six-edge skew loop live is in error (BOOLEAN_NO_SURFACE_TO_MERGE_WITH, no surface to add to), ours ok.
 - [ ] P2 **FILL-SKEW-GUIDE-STALLS (core)** (fl91-skew-guide): the replay didn't finish in 180 s (UI-SCRIPT "not done after 180s" after s37's click at (424, 93), Guides on with the skew loop); live's take runs through. Check for a slow or stuck Fill with guides.
+- [ ] P2 **SWEEP-FAILS-IN-LIVE (core; found by psui past SWEEP-TAB-CLICK-FOCUS)** (sw93-path-apart s18: the face (20, 0, 5) swept along the edge (20, 30, 10), New; sw93-scale-flip s18: along (40, 15, 10) flipped, Scale 0.5; sw93-twist-flip s27: along (40, 15, 10) flipped, Twist): live's Sweep 1 is in error (SWEEP_SELF_INT; scale-flip red; BOOLEAN_NON_MANIFOLD_RESULT), ours succeeds.
 - [ ] P2 **REPLACE-FACE-WITH-EDGE (core)** (rf92-with-edge s13): Part 2's top edge (50, 15, 15) picked: live's Replace face stays ok, ours turns red.
 
 ## qa 12-02 08:2x: slow1151-pre's v0.4.81 slowdown bisected (lead 06:0x: ship, file the first bad commit to its owner)
