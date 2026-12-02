@@ -76,6 +76,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-17 (12-02 22:5x, start here; NOW-16 below holds except where this says otherwise)
+GU78 REPLAY with the fix (agent/psui uncommitted: best-under-pointer rule + same_edge_fn): 10/12 pass (resp/gu3.log).
+Left: gu78-aligned-flip s26 / gu78-aligned-top s30, live GUSSET_ALIGNMENT_NO_INTERSECTION vs ours ok -> lead routed
+to SKASM (sent details 22:5x; core declined, on impeller fillet). If skasm finds the pick at fault, it's mine.
+NEXT: Mac tw3 (resp/tw3-mac.log, task bigm3qa3d) green -> in psui worktree commit "psui: an edge drawn under the pointer
+is picked before the exact-distance and across ties; a part's edge on an earlier part's gives that one (live gu78-rect
+s7, 10 of 12 gu78 takes)", land.sh, tell lead. psui-px: glyph test now waits for the glyph row (PXDBG removed;
+resp/px6.log, task b62m6pu3g); green -> commit recalibration + land 76ddf8a399 93ba01f965 034f8bc8f6 f724427099.
+
 ## NOW-16 (12-02 22:29, start here; NOW-15 below holds except where this says otherwise)
 LANDS: stack rebased (mod.rs: kept skasm drop_gone_selection + my set_suppressed doc), QUEUED 82faeeb1 (38 commits) 21:4x.
 GU78 DIAGNOSIS (pick-debug replay, vibex9 (814,447)): hits 154 = Part 1's upright (d2 0, best by live's score),
