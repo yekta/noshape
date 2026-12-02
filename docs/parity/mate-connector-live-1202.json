@@ -1,0 +1,2726 @@
+{
+ "source": "live batch 95 (standing approval: Mate connector)",
+ "start": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10); edges top front (20, 0, 10), top right (40, 15, 10); vertices (40, 0, 10), (40, 0, 0). Mate connectors are read separately (origin, z and x axes).",
+ "note": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10); edges top front (20, 0, 10), top right (40, 15, 10); vertices (40, 0, 10), (40, 0, 0). Mate connectors are read separately (origin, z and x axes). Mate connector remembers nothing: after a connector made with Realign, Move (Rotation angle 45), the flip and Owner entity unticked (origin (20, 15, 10), z -z, x (0.7071, -0.7071, 0)), the next dialog and every take opened on the defaults (On entity, Realign and Move off, Owner entity on, Attachment None).",
+ "takes": {
+  "mc95-face": {
+   "about": "Mate connector on the top face, ✓; re-edit (DOM); Escape. Live: Mate connector opens on On entity with Origin entity (red), Realign and Move (off), Owner entity (on) with Select owner entity, Attachment (None) and the flip icon. The top face picked fills Select owner entity with Part 1 and sets Attachment to To selection with Attach to (the face); ✓: Mate connector 1 OK (entityInferenceType CENTROID), origin (20, 15, 10), z +z, x +x; the re-edit shows the same values.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        20,
+        15,
+        10
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "z": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "ON_ENTITY",
+       "originQuery": "#1",
+       "entityInferenceType": "CENTROID",
+       "secondaryOriginQuery": "#0",
+       "originAdditionalQuery": "#0",
+       "realign": false,
+       "primaryAxisQuery": "#0",
+       "secondaryAxisQuery": "#0",
+       "transform": false,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_Z",
+       "rotation": "0 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": true,
+       "ownerPart": "#1",
+       "attachmentOption": "TO_SELECTION",
+       "attachTo": "#1",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": false,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-face-corner": {
+   "about": "Mate connector: the top face clicked near its corner (5, 4, 10), ✓. Live: the top face clicked near its corner (5, 4, 10) enters Face of Extrude 1 with entityInferenceType MID_POINT; ✓: OK, origin (0, 15, 10) (the middle of the face's left edge), z +z, x +x.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        0,
+        15,
+        10
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "z": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "ON_ENTITY",
+       "originQuery": "#1",
+       "entityInferenceType": "MID_POINT",
+       "secondaryOriginQuery": "#1",
+       "originAdditionalQuery": "#0",
+       "realign": false,
+       "primaryAxisQuery": "#0",
+       "secondaryAxisQuery": "#0",
+       "transform": false,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_Z",
+       "rotation": "0 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": true,
+       "ownerPart": "#1",
+       "attachmentOption": "TO_SELECTION",
+       "attachTo": "#1",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": false,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-vertex": {
+   "about": "Mate connector on the vertex (40, 0, 10), ✓. Live: the vertex (40, 0, 10) sets Attachment to To owner (no Attach to); ✓: OK (POINT), origin (40, 0, 10), z +z, x +x.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        40,
+        0,
+        10
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "z": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "ON_ENTITY",
+       "originQuery": "#1",
+       "entityInferenceType": "POINT",
+       "secondaryOriginQuery": "#0",
+       "originAdditionalQuery": "#0",
+       "realign": false,
+       "primaryAxisQuery": "#0",
+       "secondaryAxisQuery": "#0",
+       "transform": false,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_Z",
+       "rotation": "0 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": true,
+       "ownerPart": "#1",
+       "attachmentOption": "TO_OWNER",
+       "attachTo": "#0",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": false,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-edge": {
+   "about": "Mate connector on the top front edge clicked at (20, 0, 10), ✓. Live: the top front edge clicked at (20, 0, 10): Edge of Extrude 1, Attachment To owner; ✓: OK (MID_POINT), origin (20, 0, 10), z +x (along the edge), x +y.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        20,
+        0,
+        10
+       ],
+       "x": [
+        0,
+        1,
+        0
+       ],
+       "z": [
+        1,
+        0,
+        0
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "ON_ENTITY",
+       "originQuery": "#1",
+       "entityInferenceType": "MID_POINT",
+       "secondaryOriginQuery": "#0",
+       "originAdditionalQuery": "#0",
+       "realign": false,
+       "primaryAxisQuery": "#0",
+       "secondaryAxisQuery": "#0",
+       "transform": false,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_Z",
+       "rotation": "0 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": true,
+       "ownerPart": "#1",
+       "attachmentOption": "TO_OWNER",
+       "attachTo": "#0",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": false,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-flip": {
+   "about": "Mate connector on the top face with the flip icon, ✓. Live: the flip icon on the top face (flipPrimary true), ✓: OK, origin (20, 15, 10), z -z, x +x.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        20,
+        15,
+        10
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "z": [
+        0,
+        0,
+        -1
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "ON_ENTITY",
+       "originQuery": "#1",
+       "entityInferenceType": "CENTROID",
+       "secondaryOriginQuery": "#0",
+       "originAdditionalQuery": "#0",
+       "realign": false,
+       "primaryAxisQuery": "#0",
+       "secondaryAxisQuery": "#0",
+       "transform": false,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_Z",
+       "rotation": "0 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": true,
+       "ownerPart": "#1",
+       "attachmentOption": "TO_SELECTION",
+       "attachTo": "#1",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": true,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-rotate": {
+   "about": "Mate connector on the top face, Move with Rotation angle 90 (Rotate about Z), ✓. Live: Move adds three unlabelled 0 mm fields, Rotate about Z and Rotation angle (0 deg). Rotation angle 90, ✓: OK (transform true), origin (20, 15, 10), z +z, x +y.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        20,
+        15,
+        10
+       ],
+       "x": [
+        0,
+        1,
+        0
+       ],
+       "z": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "ON_ENTITY",
+       "originQuery": "#1",
+       "entityInferenceType": "CENTROID",
+       "secondaryOriginQuery": "#0",
+       "originAdditionalQuery": "#0",
+       "realign": false,
+       "primaryAxisQuery": "#0",
+       "secondaryAxisQuery": "#0",
+       "transform": true,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_Z",
+       "rotation": "90 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": true,
+       "ownerPart": "#1",
+       "attachmentOption": "TO_SELECTION",
+       "attachTo": "#1",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": false,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-rotate-x": {
+   "about": "Mate connector on the top face, Move, Rotate about X, Rotation angle 90, ✓. Live: Rotate about X with Rotation angle 90, ✓: OK, z -y, x +x.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        20,
+        15,
+        10
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "z": [
+        0,
+        -1,
+        0
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "ON_ENTITY",
+       "originQuery": "#1",
+       "entityInferenceType": "CENTROID",
+       "secondaryOriginQuery": "#0",
+       "originAdditionalQuery": "#0",
+       "realign": false,
+       "primaryAxisQuery": "#0",
+       "secondaryAxisQuery": "#0",
+       "transform": true,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_X",
+       "rotation": "90 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": true,
+       "ownerPart": "#1",
+       "attachmentOption": "TO_SELECTION",
+       "attachTo": "#1",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": false,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-realign": {
+   "about": "Mate connector on the top face, Realign with the top right edge as Primary axis entity, ✓. Live: Realign adds Primary axis entity and Secondary axis entity. The top right edge as Primary axis entity, ✓: OK (realign true), origin (20, 15, 10), z +y (along the edge), x +x.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [],
+      [],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [],
+      [],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        20,
+        15,
+        10
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "z": [
+        0,
+        1,
+        0
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "ON_ENTITY",
+       "originQuery": "#1",
+       "entityInferenceType": "CENTROID",
+       "secondaryOriginQuery": "#0",
+       "originAdditionalQuery": "#0",
+       "realign": true,
+       "primaryAxisQuery": "#1",
+       "secondaryAxisQuery": "#0",
+       "transform": false,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_Z",
+       "rotation": "0 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": true,
+       "ownerPart": "#1",
+       "attachmentOption": "TO_SELECTION",
+       "attachTo": "#1",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": false,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-between": {
+   "about": "Mate connector, Between entities: Origin entity the vertex (40, 0, 10), Between entity the vertex (40, 0, 0), ✓. Live: Between entities adds Between entity under Origin entity (Attachment None until a pick). The vertex (40, 0, 10), then a click at (40, 0, 0) in Between entity, which entered a face (Face of Extrude 1, originAdditionalQuery); Attachment To owner; ✓: OK (BETWEEN_ENTITIES), origin (40, 0, 10), z +z, x +x.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        40,
+        0,
+        10
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "z": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "BETWEEN_ENTITIES",
+       "originQuery": "#1",
+       "entityInferenceType": "POINT",
+       "secondaryOriginQuery": "#0",
+       "originAdditionalQuery": "#1",
+       "realign": false,
+       "primaryAxisQuery": "#0",
+       "secondaryAxisQuery": "#0",
+       "transform": false,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_Z",
+       "rotation": "0 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": true,
+       "ownerPart": "#1",
+       "attachmentOption": "TO_OWNER",
+       "attachTo": "#0",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": false,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-no-owner": {
+   "about": "Mate connector on the top face with Owner entity unticked, ✓. Live: Owner entity unticked (requireOwnerPart false) hides Select owner entity and Attachment; ✓: OK, origin (20, 15, 10), z +z, x +x (/features still holds ownerPart and TO_SELECTION).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        20,
+        15,
+        10
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "z": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "ON_ENTITY",
+       "originQuery": "#1",
+       "entityInferenceType": "CENTROID",
+       "secondaryOriginQuery": "#0",
+       "originAdditionalQuery": "#0",
+       "realign": false,
+       "primaryAxisQuery": "#0",
+       "secondaryAxisQuery": "#0",
+       "transform": false,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_Z",
+       "rotation": "0 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": false,
+       "ownerPart": "#1",
+       "attachmentOption": "TO_SELECTION",
+       "attachTo": "#1",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": false,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-attach-none": {
+   "about": "Mate connector on the top face, Attachment None (from To selection), ✓. Live: the Attachment list holds None, To owner, To selection; None from To selection hides Attach to; ✓: OK (attachmentOption NONE), origin (20, 15, 10), z +z, x +x.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "ok"
+      ]
+     ],
+     "mateConnectors": [
+      {
+       "origin": [
+        20,
+        15,
+        10
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "z": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mate connector 1": {
+       "originType": "ON_ENTITY",
+       "originQuery": "#1",
+       "entityInferenceType": "CENTROID",
+       "secondaryOriginQuery": "#0",
+       "originAdditionalQuery": "#0",
+       "realign": false,
+       "primaryAxisQuery": "#0",
+       "secondaryAxisQuery": "#0",
+       "transform": false,
+       "translationX": "0 mm",
+       "translationY": "0 mm",
+       "translationZ": "0 mm",
+       "rotationType": "ABOUT_Z",
+       "rotation": "0 deg",
+       "allowOwnerEntity": true,
+       "requireOwnerPart": true,
+       "ownerPart": "#1",
+       "attachmentOption": "NONE",
+       "attachTo": "#1",
+       "specifyNormal": false,
+       "nx": "0",
+       "ny": "0",
+       "nz": "0",
+       "flipPrimary": false,
+       "secondaryAxisType": "PLUS_X",
+       "isForSubFeature": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mc95-none": {
+   "about": "Mate connector with nothing picked, ✓. Live: with nothing picked (Origin entity red), ✓ does nothing: the dialog stays open and no mate connector is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Mate connector 1",
+       "error"
+      ]
+     ],
+     "mateConnectors": [],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Origin entity"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}
