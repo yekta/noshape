@@ -1442,7 +1442,7 @@ fn a_variable_fillets_vertices_read_as_their_radii(cx: &mut TestAppContext) {
 }
 
 /// Live fb55-fill-tangent s16: an edge's Continuity set to Tangency brings up its empty Adjacent faces, active and with
-/// the keyboard.
+/// the keyboard; live's recorder then reads Edges as a selection of the entries' titles.
 #[gpui::test]
 fn fills_tangency_activates_the_edges_adjacent_faces(cx: &mut TestAppContext) {
     use noshape_model::params::{ParamValue, ParamValues};
@@ -1458,6 +1458,10 @@ fn fills_tangency_activates_the_edges_adjacent_faces(cx: &mut TestAppContext) {
     }));
     let got = cx.update(|cx| { let d = dialog.read(cx); (d.active_query.clone(), d.keyboard_left) });
     assert_eq!(got, (Some("edges.0.adjacentFaces".to_string()), false), "(active field, keyboard left the dialog)");
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let first = &state["dialog"]["fields"][0];
+    assert_eq!((first["label"].as_str(), first["kind"].as_str(), first["items"][0].as_str().map(|t| t.starts_with("[Tangency]"))), (Some("Edges"), Some("query"), Some(true)), "{first}");
 }
 
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge
