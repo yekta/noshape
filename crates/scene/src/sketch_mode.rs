@@ -1858,7 +1858,8 @@ impl SketchEditor {
         // over the measure readout); Mirror's prompt is live's i18n text.
         self.message = match self.tool {
             Tool::Mirror => Some(MIRROR_LINE_PROMPT.into()),
-            _ => self.message.take().filter(|m| m == USE_FACE_PARTLY),
+            // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up.
+            _ => self.message.take().filter(|m| m == USE_FACE_PARTLY || m == SLOT_REFUSED),
         };
     }
 
@@ -11629,6 +11630,10 @@ mod tests {
         click(&mut ed, &mut d, v(0.013, 0.0));
         assert_eq!(d.sketch.entities().count(), before, "nothing made");
         assert!(ed.selection.is_empty());
+        assert_eq!(ed.message.as_deref(), Some(SLOT_REFUSED));
+        // s10: Esc leaves the toast up.
+        ed.cancel();
+        assert_eq!(ed.tool, Tool::Select);
         assert_eq!(ed.message.as_deref(), Some(SLOT_REFUSED));
     }
 
