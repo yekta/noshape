@@ -6484,14 +6484,14 @@ impl<'a> Translator<'a> {
             args["expression"] = json!(true);
         }
         let made = self.call("sketch_text", args)?;
-        // Its box's baseline and left side by live's names (ours: bottom, right, top, left; the bottom on the
+        // Its box's baseline and left side by live's names (ours: bottom, right, top, left, middle; the bottom on the
         // baseline), for the constraints and dimensions on them (c2-valve-config's height of 4.5 mm, its left side's
         // midpoint). Not the right and top: their place is the text's width, which our font's advances give a hair
         // off live's (c2-hex-bookcase-derived's MIDPOINT on a right side moved it 0.0125 mm).
         // Their ends too, the start at the text's corner (c2-surf-intro-mutualtrim's Title: its baseline's start
         // coincident with edge JHV, which live solves the text onto).
         let lines: Vec<&Value> = made["created"].as_array().into_iter().flatten().filter(|c| c["type"] == "line").collect();
-        if let (Some(tid), [bottom, _, _, left]) = (t["entityId"].as_str(), lines.as_slice()) {
+        if let (Some(tid), [bottom, _, _, left, ..]) = (t["entityId"].as_str(), lines.as_slice()) {
             for (side, line) in [("baseline", bottom), ("left", left)] {
                 let name = format!("{tid}.sketch_text.{side}");
                 if let Some(cid) = line["id"].as_str() {
