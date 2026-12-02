@@ -1125,9 +1125,40 @@ fn replace_by_slabs(ev: &mut EvalCtx, bi: usize, fi_name: &Name, face: &Shape, t
 /// The template point nearest `p` and the template's normal there (a face,
 /// or a sheet of several).
 fn nearest_on(template: &Shape, p: DVec3) -> Option<(DVec3, DVec3)> {
+    nearest_on_faces(&template_faces(template), p)
+}
+
+/// The template's faces with their boxes, for [`nearest_on_faces`].
+fn template_faces(template: &Shape) -> Vec<(Shape, Option<k::BoundingBox>)> {
     let faces = if template.shape_type() == ShapeType::Face { vec![template.clone()] } else { template.faces() };
-    let (f, q) = faces.iter().filter_map(|f| f.project_point(p).ok().map(|q| (f, q))).min_by(|a, b| a.1.distance.total_cmp(&b.1.distance))?;
-    Some((q.point, f.normal_at_point(q.point).ok()?))
+    faces.into_iter().map(|f| { let b = f.bounding_box(false).ok(); (f, b) }).collect()
+}
+
+/// [`nearest_on`] over the template's faces and boxes.
+fn nearest_on_faces(faces: &[(Shape, Option<k::BoundingBox>)], p: DVec3) -> Option<(DVec3, DVec3)> {
+    // (Nearest box first, none past a box farther than the nearest face found: projecting onto each of
+    // c2-curve-pattern-composite's 15 template faces was 4 of its pattern's 5 s. The first nearest in the faces' order.)
+    let mut order: Vec<(f64, usize)> = faces
+        .iter()
+        .enumerate()
+        .map(|(i, (_, b))| (b.as_ref().map_or(0.0, |b| (b.min - p).max(p - b.max).max(DVec3::ZERO).length() - 1e-3 * b.diagonal()), i))
+        .collect();
+    order.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut found = Vec::new();
+    let mut best = f64::INFINITY;
+    for (bound, i) in order {
+        if bound > best {
+            break;
+        }
+        if let Ok(q) = faces[i].0.project_point(p) {
+            best = best.min(q.distance);
+            found.push((i, q));
+        }
+    }
+    found.sort_by_key(|x| x.0);
+    let (i, q) = found.into_iter().min_by(|a, b| a.1.distance.total_cmp(&b.1.distance))?;
+    let f = &faces[i].0;
+    Some((q.point, f.normal_at_uv(q.u, q.v).or_else(|_| f.normal_at_point(q.point)).ok()?))
 }
 
 /// Planar faces of `shape` replaced by the template one at a time: the prism from each up to the template added or
@@ -1397,10 +1428,12 @@ fn replace_with(ev: &mut EvalCtx, bi: usize, fi_name: &Name, template: &Shape, s
     // The template's offsets from the face along its normal, over the face.
     let [u0, u1, v0, v1] = face.uv_bounds()?;
     let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+    let tf = template_faces(template);
     for i in 0..=8 {
         for j in 0..=8 {
-            let p = face.point_at_uv(u0 + (u1 - u0) * i as f64 / 8.0, v0 + (v1 - v0) * j as f64 / 8.0)?;
-            let (Ok(n), Some((q, _))) = (face.normal_at_point(p), nearest_on(template, p)) else { continue };
+            let (u, v) = (u0 + (u1 - u0) * i as f64 / 8.0, v0 + (v1 - v0) * j as f64 / 8.0);
+            let p = face.point_at_uv(u, v)?;
+            let (Ok(n), Some((q, _))) = (face.normal_at_uv(u, v).or_else(|_| face.normal_at_point(p)), nearest_on_faces(&tf, p)) else { continue };
             let d = (q - p).dot(n);
             lo = lo.min(d);
             hi = hi.max(d);
