@@ -76,6 +76,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-3 (12-02 03:28, start here; NOW-2 below still holds)
+
+- MAC all-in run (task bofqi6qi6, resp/all-test.log) still in its tests at 03:27 (clippy clean): tail it first. Then run
+  `NOSHAPE_RB_HOST=mac tools/tiers/rb.sh bash -c "$(cat /root/psui-scratch/mesh-test.sh)" > resp/mesh-test.log 2>&1`
+  (NOT before all-test ends: both sync into the same Mac dir and all-test sed-edits behaviors.rs). mesh-test: clippy
+  model-core+psui; model features_a mesh/probe, features_b mesh, sketch_assoc::; psui configured_length_cell,
+  framed_cell, configuration, a_value_cell_completes, dynamic_suppression_box, the_feature_list_matrix; then the mesh
+  test with the facets sed-removed (must FAIL), eval.rs restored by cp -p.
+- NEW on agent/psui (not landed, after the five of NOW-2): 15cfb2a6d4 touch probe tests a mesh part's facets
+  (eval.rs `touching`; import24-stl-boolean-union s31 Add); ab26ab66aa configured length/angle cell autofill
+  (config_panel `with_cell_completion` shared with pvar cells; ui_script detail for "cp-" keys; cfg45 s17);
+  73e0f819e5 Configure suppression with >=2 inputs = submenu of inputs (cfg45 s32-34); 9fef0e8af4 sketch_picks_exist
+  builds text glyph outlines (text23-pin-wrap-split s39: Wrap of text hides its sketch).
+- psui-tools (on e4e2d3a8, unlanded): dece943462 ch53 remembered Fillet 4 mm (full match by alldiff); 495586582e
+  import24-step-edit-after + import24-stl-delete-face remembered Delete face VOID; 4a85e15b66 comparer: long parts list
+  compared up to live's drawn rows (feat20-linear-count-typed full match; test_compare.py PASS). Land after e4e2d3a8
+  shows on main (rebase, land.sh).
+- LAND ORDER unchanged: 2373651c still not on main at 03:25; then acaa3729b8 alone; then the five + these four psui
+  commits (squash the fixup e007fcb02f) once Mac green.
+- Read, not ours/not fixed: sk35-tangent-arc-drag-end (live VERTICAL at the arc end above its woken start; our
+  own_start filter in scene sketch_mode.rs infer() drops it; conflicts with 11-13 rule, ambiguous), sk37/sketch-hover-
+  over-b (1 px click offsets = click rule), view-right-drag-on-face (live rotation varies 57-69 deg/100px: noise),
+  circular-pattern-face-boss-ok + mistake-sweep-thin-edge-trim-ends (core: face pattern / sweep trim ends), text23-box-
+  select (live ids unknown). Helper: psui-scratch/alldiff.py <repo> <take> <ours.json> [n] lists each differing step.
+
 ## NOW-2 (12-02 02:56, start here; NOW 02:4x below still holds)
 
 - QUEUED e4e2d3a8 (worktree psui-tools, tools only): the comparer compares a face of a sketch the take made by kind
