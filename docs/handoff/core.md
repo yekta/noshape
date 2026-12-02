@@ -1,16 +1,26 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 07:38 UTC). LEAD ORDER: impeller Halter #29 Fillet-cutter fix (rails kept on their faces between sections; covers
-   impeller F29, knifehandle and britatap per bool's TICKETS row); core-wl after bool's 0039 change; surf-workshop-loft #9.
-   DROPPED (lead 07:3x): the impeller filled-voids check (bool's, OCCT fallback cut 871e18d6).
- QUEUED: core-th a0ef57cc (trunk-hanger #62: "3.7" 113 -> 83 faces, live 69; vol 12572.59 vs 12571.40; the 6 mixed-corner
-   faces = live's; A/B green: 124 model fillet tests, body-draft unchanged, knifehandle no slower). Lead told. Left in 3.7: the
-   x -22 / -20.5 corner (small plane leftovers; concave round faces split 4 x 59.31 vs live 61.92 x2 + 56.70 x2): later.
-   Also queued: core-tag 2314ebbf, core-ch3 c59e231a, core-mt 48d95950, core-bsc d7c0835c, core-lp ea3d0141. LANDED core-bnd
-   57ec04dc: rm worktree + target, then land its STACKED 57e476ae7c. core-tag on main -> qa reruns curves-fillet,
-   spline-parts, spline-fillet-asm.
- core-wl: re-run touch -c + land.sh once bool's a9c59768 / 5d22d5e5 is on main (07:38: not yet). core-ls redundant (rm
-   once core-wl lands, do NOT land).
- qa bisects +0.23 s on slow1151-pre (d715..e7c0e9cb, ~30 core commits in range): P0 if it names ours.
+ TOP (12-02 09:55 UTC). LEAD ORDER: Fillet-cutter fix (TICKETS FILLET-CUTTER-RAILS-OFF-BODY: knifehandle, britatap, impeller
+   F29; bool's bool-btfix 32a0089f31/6864b6f9ec/8ed78abfd5/238fa471e6 lands with it after one gate); surf-workshop-loft #9.
+ QUEUED: core-cp 0fe3f3e3 (P0 SPEED-CHAMFER-CONVEX-PIECES: chamfer pieces only where a reflex corner joins two picked edges;
+   slow1151-pre 1.70/1.58 -> 1.37/1.32 s vs main on vibex9; features_b 86/0) -> on main: tell qa to rerun slow1151-pre, rm
+   core-cp worktree + vibex9 target. core-wl feee3230 (requeued 09:0x after 0039 landed; then rm core-ls, do NOT land it).
+   core-tag 2f63f3fb (fix-forward 17e2e94faa of the P0 ops_harness moveCurveBoundary) -> on main: qa reruns curves-fillet,
+   spline-parts, spline-fillet-asm. Also queued: a0ef57cc (trunk-hanger), core-bsc d7c0835c, core-lp ea3d0141. LANDED 08:45:
+   core-ch3, core-mt. core-bnd 57ec04dc landed: rm worktree + target, then land its STACKED 57e476ae7c.
+ FILLET CUTTERS (core-fc, base a0ef57cc, uncommitted; core-fcb = same + bool-btfix cherry-picked, throwaway for probes):
+   FOUND with NOSHAPE_BOOL_FALLBACK=0 (brep's decline reason, OCCT skipped): knifehandle Fillet 1 (closed edge, conic, B-spline
+   faces): the ball route's 75-section loft FOLDS at the handle end's tight turn ("an inside-out tool"); the jump check was
+   right to refuse it (letting it through: Fillet 1 61-114 s, OCCT BuilderFailed). Reverted. Frame route (64 sections): brep
+   "a non-manifold result".
+   IN core-fc NOW (+16 lines, station closure in section_blend, after radius_first): a round on a free-form face (fr.air, not
+   held, not cliff) sets that side's u along the chord to the face's point at its setback (as the chamfer branch does), so
+   the rail lies on the face. Result: knifehandle's 64-section cut is now OCCT-valid (was "not one valid solid") but "the
+   rounds' Booleans left the part open"; Fillet 1 still ERROR (Handle 2/1/1, live 6/10/7), 7.1-7.5 s. britatap unchanged
+   (Fillet 1 12/21/11 vs live 14/25/13; ball route Cut 3 solids; frame cut brep "an edge twice in a face").
+   NEXT: why the part is left open (the "again" fuzzy cut path in section_blend ~2130; tool side vs face at the rail); then
+   britatap's contacts past face 4's seams (switch support to faces 7/8 per station); then impeller F29 (core-hl notes below).
+   Not landable until a doc improves; run model fillet tests before land. Scripts core-scratch/fc/fc5-7.sh (vibex9, ops
+   release test binary, NOSHAPE_PARITY_ONLY, NOSHAPE_PARITY_DIFFERING=1 lists every differing feature), logs fc*.log.
  IMPELLER HALTER #29 (core-hl, STACKED on core-th, has TMPDBG + kernel probe test tmpdbg_fuse: never land as is):
    FOUND (probe replay of dumped body+4 tools, ~/tmp/core/hl/dump on vibex9): tool 0 (edge 59, on Fillet 3's BSpline face
    15) lies wholly outside the body and only TOUCHES it: body+tool0 alone fuses to 2 solids, OCCT and brep alike; fuzzy >=3e-6
