@@ -3369,14 +3369,16 @@ impl FeatureDialog {
                                 // A tab takes no keyboard focus (live: the page has it after a tab click, also from a
                                 // selection field: mirror-part-remove-boss-block-ok), but the Solid / Surface / Thin row
                                 // leaves it on the field (live's runtime since 11-21: loft-thin-ok, loft-surface-edges-ok,
-                                // sweep-thin-edge-no-trim-ok, extrude-thin-top-face-ok).
-                                if path_s != "bodyType" {
+                                // sweep-thin-edge-no-trim-ok, extrude-thin-top-face-ok); the one already selected takes
+                                // it as any tab (live sw93-none and 4 more: Solid clicked on a new Sweep).
+                                let same = matches!(this.get_value(&path_s), Some(ParamValue::Enum(cur)) if *cur == id_s);
+                                if path_s != "bodyType" || same {
                                     window.focus(&this.focus, cx);
                                     this.keyboard_left = true;
                                 }
                                 // The tab already selected changes nothing: the dialog stays clean, ✓ off (live
                                 // wrap-surface-split-tabs).
-                                if matches!(this.get_value(&path_s), Some(ParamValue::Enum(cur)) if *cur == id_s) {
+                                if same {
                                     cx.notify();
                                     return;
                                 }
