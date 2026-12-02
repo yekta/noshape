@@ -5,6 +5,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## psui 12-02 04:0x: q2 replay (r63-q2), a core row
+- [ ] P2 **CONSTRAINED-SURFACE-DEVIATION (core)** (cs62-tolerance s19-s21): Constrained surface on the take's block vertices, Tolerance 1 mm, Optimize Performance; checking Deviation: live stays ok with Maximum deviation "0.248 mm" (disabled field), ours turns the feature red with "0 mm". The Tab focus gap before it (live "Optimize", ours "Tolerance") is psui's, fixed on agent/psui.
+
 ## qa 12-01 21:3x: depth batches 45-49 (41 takes on green aa4cf0fb3 of 07:20: it waited all day for vibex9's slot; suites/uipdep4549-1201): 17/41 scenarios, 1335/1551 states
 Owners: check on today's main first, some may be fixed since 07:20.
 - [ ] P2 **VAR-FIELD-FOCUS-AFTER-CLOSE (psui)** (var45-create-from-field s10, var45-ps-order s25, var45-ps-use-edit s54, var45-undefined-selfref s14, vs45-errors s47): after the Variable dialog's OK / Cancel / Escape (and a double-click on Extrude 1 after a variable edit) live's focus is a field (kind "field"), ours none.
