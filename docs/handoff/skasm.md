@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-01 23:39 UTC. Read docs/DECISIONS.md
+Updated 2026-12-02 03:11 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,21 +8,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-02 02:5x RESUME HERE (newest). 107f7e2a (land46 fix + land47, 20 commits) QUEUED, no result yet. On top, unlanded
-  (land48): 829931eb 3+ selected sketch curves read their total Length (MEASURE-FAILED-USED-LINES closed; psui
-  menus.rs selection_readout `curves` branch; psui test failed_used_lines_kept_selected_after_closing_measure; Mac t48
-  green: psui measure/readout 26 + clippy); feeebc3f TICKETS (SKETCH-FIRST-CIRCLES-DISTANCE-SCALES and
-  SKETCH-USE-CYLINDER-SILHOUETTE closed). Land48 = land.sh after 107f7e2a lands (fetch, touch -c, land.sh).
-  r49 (code = 107f7e2a, BEFORE 829931eb): 0/4, 127/155. TODO next, in order:
-  1. text23-delete s22: measure value live 46.430 (letters' area) / ours 232.695: likely my whole_texts change (the
-     selected text = 5 box lines) broke SKETCH-TEXT-SELECTED-AREA's letters-area path in psui: grep the text area code
-     (sketch.rs ~5177 of_text / text_letter_glyph) and check what it keys on.
-  2. text23-box-select s22: readout live "Parallel dist" (left side + middle line, 32.475 apart) / ours "Area": the
-     sketch readout takes the 2 box lines as the text; make the partial-box case measure the lines.
-  3. text23-pin-use-face s17: geometry[1].points[0][0] live 5 / ours -5: live lists the x=+5 silhouette line second
-     at s17 (check s12-s17 steps: what reorders; the s10 order already matches).
-  4. used22-box-failed s55: fixed by 829931eb (re-check in r50).
-  Then r50 = those 4 + the "to verify by replay" sketch rows (TICKETS 194, 239, 240, 405, 406, 419, 425).
+- 12-02 03:11 RESUME HERE (newest). 107f7e2a (land46 fix + land47) still QUEUED, not on main at 03:11.
+  Branch agent/skasm on top of 107f7e2a, oldest first:
+    829931eb 3+ curves total Length (Mac t48 green) | feeebc3f TICKETS | 38bf2899 text picked inside a region measures
+    that region (O's counter 46.43) + partial box sides measure as lines (Mac t49 green: psui 54 + clippy) |
+    99db443e TICKETS SKETCH-CIRCLE-START-AT-X pending | 349bcd05 +X CIRCLE START (own land, see below) |
+    70eb00ab psui Suppress/Unsuppress keep other sketches' entities selected (used22-box-failed s59; test
+    failed_used_lines_kept_selected_after_closing_measure_and_unsuppress) NOT YET TESTED.
+  LAND48 = 829931eb feeebc3f 38bf2899 99db443e 70eb00ab, WITHOUT 349bcd05. When 107f7e2a is on main: test 70eb00ab
+  on the Mac (psui: failed_used_lines, suppress, list_feel; clippy psui), then reorder: `git branch skasm-seam HEAD;
+  git reset --hard 99db443e; git cherry-pick 70eb00ab` (tree clean first), fetch, touch -c, land.sh. Then put the seam
+  back: `git cherry-pick 349bcd05` on top of the landed branch.
+  +X CIRCLE START (DECISIONS c03567f515, lead (a)): 349bcd05 eval.rs whole_closed: a whole circle's profile arc starts
+  at angle 0 (end -= start; start = 0); model test sketch_assoc a_circle_seen_edge_on_is_used_from_its_start (pin's
+  top edge from Front = (5,30)->(-5,30)). Mac t53 running at 03:11 (model all, model-core lib, ops all, clippy; log
+  /root/tmp/skasm/mac-t53.log). Then bool's gate: tools/bool/gate.sh <commit> on vibex8 (after bool's bisect frees the
+  slot; one gate per host), EVERY OCCT difference explained before landing; send bool (roster) the commit id (its
+  corpora move). Lands alone after land48. s17 is PENDING, not accepted.
+  r50 (code = 38bf2899 + a first, wrong pin attempt): 2/9, 202/320. text23-box-select MATCH, drag16-sk-spline-end MATCH
+  (close TICKETS row SKETCH-DRAG-SPLINE-KEEPS-END-TANGENTS ~194). text23-delete s22 46.429 vs live 46.430 (exact font
+  area 46.432; both tessellated; no readout tolerance in run.py: tell lead / leave). text23-pin-use-face s17 (seam
+  fix). used22-box-failed s59 (70eb00ab). Still stopping on click phase: sketch-hover-over-a s6, -spline-states s10,
+  slot-on-spline s12 (0.1-0.7 mm); slot-on-circle s11 live message "A slot could not be created for the selected
+  curve." ours null (look at this next). Next replay r51: text23-pin-use-face used22-box-failed sketch-slot-on-circle
+  dim-arc-angle split-circle (TICKETS 419, 425).
 - 12-02 01:37 RESUME HERE (previous). land46 ee8b13be FAILED 00:59 (ops e2e coincident_on_one_point: it took
   lines[3] of a corner rectangle, whose order c7203a63 changed). Fixed forward; the whole stack (land46 + land47,
   20 commits) QUEUED 107f7e2a 01:3x (9 ahead). Mac-green before it (t42-t46): ops full, sketch full, model-core lib,
