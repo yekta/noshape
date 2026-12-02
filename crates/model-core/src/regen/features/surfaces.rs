@@ -240,6 +240,59 @@ const BSURF_SPLINE_FAILED: &str = "A B-spline surface could not be created with 
 /// Onshape's BSURF_FAILED.
 const BSURF_FAILED: &str = "Could not create boundary surface with given information. Check profile order, intersections or end conditions.";
 
+/// Whether guide `g` runs along or outside the loop `ring`, seen along the loop's mean normal: an inner sample on the
+/// loop's outline or beyond it (live fl91-skew-guide: a block's corner edge as guide fails, FILL_SURFACE_FAIL; OCCT's
+/// plate spent a minute folding the surface over it).
+fn guide_leaves_loop(ring: &[DVec3], g: &Shape) -> FResult<bool> {
+    let n = ring.iter().zip(ring.iter().cycle().skip(1)).fold(DVec3::ZERO, |n, (a, b)| n + a.cross(*b));
+    if n.length() < 1e-12 {
+        return Ok(false);
+    }
+    let u = n.normalize().any_orthonormal_vector();
+    let v = n.normalize().cross(u);
+    let flat = |p: DVec3| glam::DVec2::new(p.dot(u), p.dot(v));
+    let poly: Vec<glam::DVec2> = ring.iter().map(|&p| flat(p)).collect();
+    for e in g.edges() {
+        let s = super::bshared::sample_edge(&e, 8)?;
+        for q in s[1..s.len() - 1].iter().map(|&p| flat(p)) {
+            let (mut inside, mut near) = (false, f64::MAX);
+            for (a, b) in poly.iter().zip(poly.iter().cycle().skip(1)) {
+                let ab = *b - *a;
+                let t = ((q - *a).dot(ab) / ab.length_squared().max(1e-300)).clamp(0.0, 1.0);
+                near = near.min((*a + ab * t - q).length());
+                if (a.y > q.y) != (b.y > q.y) && q.x < a.x + (q.y - a.y) / (b.y - a.y) * (b.x - a.x) {
+                    inside = !inside;
+                }
+            }
+            if !inside || near < 1e-6 {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
+/// Fill's edges less those hanging off its loop, chains with a free end (live fl91-two-loops: the top loop with the
+/// front right vertical edge, or that and the bottom front edge, fills the top); a corner three edges meet at is two
+/// loops sharing an edge (live: FILL_SURFACE_OPEN_LOOP). An open chain alone is left to the closed-loop check.
+fn loop_edges(mut boundary: Vec<k::FillEdge>) -> FResult<Vec<k::FillEdge>> {
+    let ends: Vec<(DVec3, DVec3)> = boundary.iter().map(|b| b.edge.endpoints()).collect::<Result<_, _>>()?;
+    let mut keep = vec![true; ends.len()];
+    let degree = |p: DVec3, keep: &[bool]| ends.iter().zip(keep).filter(|(_, k)| **k).map(|((a, b), _)| usize::from(a.distance(p) < 1e-6) + usize::from(b.distance(p) < 1e-6)).sum::<usize>();
+    while let Some(i) = (0..ends.len()).find(|&i| keep[i] && (degree(ends[i].0, &keep) == 1 || degree(ends[i].1, &keep) == 1)) {
+        keep[i] = false;
+    }
+    if !keep.contains(&true) {
+        return Ok(boundary);
+    }
+    if (0..ends.len()).any(|i| keep[i] && (degree(ends[i].0, &keep) > 2 || degree(ends[i].1, &keep) > 2)) {
+        return err(crate::regen::custom_features::error_text("FILL_SURFACE_OPEN_LOOP"));
+    }
+    let mut kept = keep.into_iter();
+    boundary.retain(|_| kept.next().unwrap_or(true));
+    Ok(boundary)
+}
+
 pub fn fill(ev: &mut EvalCtx) -> FResult<()> {
     let rows = ev.params.array("edges");
     let mut boundary = Vec::new();
@@ -286,6 +339,7 @@ pub fn fill(ev: &mut EvalCtx) -> FResult<()> {
             boundary.push(k::FillEdge { edge: e, support, continuity });
         }
     }
+    let mut boundary = loop_edges(boundary)?;
     // The boundary must be one closed loop.
     let edges: Vec<Shape> = boundary.iter().map(|b| b.edge.clone()).collect();
     let wires = chain_wires(&edges)?;
@@ -332,10 +386,14 @@ pub fn fill(ev: &mut EvalCtx) -> FResult<()> {
                 ev.warnings.push(crate::regen::custom_features::error_text("FILL_CURVE_OR_POINT_CONSTRAINTS"));
             }
             let loop_ = Shape::compound(&edges);
+            let ring = sample_chain(&order_chain(&edges, 1e-6)?, 8)?;
             for w in chain_wires(&guides)? {
                 let touches = w.vertices().iter().any(|v| k::distance(v, &loop_).is_ok_and(|d| d.distance < 1e-6));
                 if !touches {
                     return err(crate::regen::custom_features::error_text("FILL_SURFACE_BAD_SUPPORT"));
+                }
+                if guide_leaves_loop(&ring, &w)? {
+                    return err(crate::regen::custom_features::error_text("FILL_SURFACE_FAIL"));
                 }
             }
             curves = guides;
@@ -416,18 +474,16 @@ pub fn extend_surface(ev: &mut EvalCtx) -> FResult<()> {
         return crate::regen::eval::err_at(&["entities"], "Select a surface or boundary edges to move.");
     }
     if !ev.is("endCondition", "BLIND") {
-        // std's extend.fs: the Target first (Up to part/surface asks for one only with an offset).
+        // std's extend.fs: the Target first (live mb79-up-to-part: Up to part/surface's empty Target red).
         let target = if ev.is("endCondition", "UP_TO_FACE") {
-            Some("targetFace")
+            "targetFace"
         } else if ev.is("endCondition", "UP_TO_VERTEX") {
-            Some("targetVertex")
-        } else if ev.bool("hasOffset") {
-            Some("targetPart")
+            "targetVertex"
         } else {
-            None
+            "targetPart"
         };
-        if let Some(t) = target.filter(|t| ev.query(t).is_empty()) {
-            return crate::regen::eval::err_at(&[t], crate::regen::custom_features::error_text("EXTEND_SHEET_BODY_NO_TARGET"));
+        if ev.query(target).is_empty() {
+            return crate::regen::eval::err_at(&[target], crate::regen::custom_features::error_text("EXTEND_SHEET_BODY_NO_TARGET"));
         }
     }
     // Up to a vertex or a plane: std's target plane (through the vertex, normal to the first edge's move direction; a
@@ -443,7 +499,6 @@ pub fn extend_surface(ev: &mut EvalCtx) -> FResult<()> {
         Some(UpTo { point: pl.origin, normal: Some(pl.normal.normalize()), offset, body: None, failed: "EXTEND_TO_FACE_FAILED" })
     } else if ev.is("endCondition", "UP_TO_BODY") {
         // std's extend.fs: the part, its faces offset by the offset (getOffsetBody); the edges move until they reach it.
-        // (Live marks no field when there's no offset: psui's move-boundary-up-to; with one it's marked above.)
         let no_target = || FeatureError::new(crate::regen::custom_features::error_text("EXTEND_SHEET_BODY_NO_TARGET"));
         let bi = ev.resolve_bodies(ev.query("targetPart")).first().copied().ok_or_else(no_target)?;
         let part = ev.ctx.bodies[bi].shape.clone();

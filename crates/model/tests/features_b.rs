@@ -678,6 +678,152 @@ fn fill_closed_sketch_loop() {
     assert!(near(a, 0.04 * 0.03, 1e-8), "fill area {a}");
 }
 
+/// Live fl91-skew-add (std joinSurfaceBodiesWithAutoMatching): Fill on the Add tab with no surface in the studio to add
+/// to is an error and makes nothing; with one there (a first Fill) it adds.
+#[test]
+fn a_fill_added_with_no_surface_to_add_to_fails() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let lines = rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+    let fill = |s: &mut Studio, add: bool| {
+        let lines = lines.clone();
+        s.add("fill", move |p| {
+            let mut row = ParamValues::default();
+            row.set("entities", ParamValue::Query(lines.iter().map(|&e| Reference::SketchEntity { sketch: sid, entity: e }).collect()));
+            row.set("continuity", ParamValue::Enum("G0".into()));
+            p.set("edges", ParamValue::Array(vec![row]));
+            p.set("surfaceOperationType", ParamValue::Enum(if add { "ADD" } else { "NEW" }.into()));
+        })
+    };
+    let f = fill(&mut s, true);
+    let r = s.regen();
+    let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+    assert_eq!((st.status == FeatureStatus::Error, st.message.clone(), r.context.bodies.len()), (true, Some("No surfaces available to merge.".to_string()), 0));
+    s.ps.features.retain(|x| x.id != f);
+    fill(&mut s, false);
+    fill(&mut s, true);
+    let r = s.ok();
+    assert_eq!(r.context.bodies.iter().filter(|b| b.kind == BodyKind::Surface).count(), 1, "the second Fill joins the first");
+}
+
+/// Live fl91-two-loops: edges hanging off Fill's loop (a chain with a free end) are left out, the loop fills alone;
+/// two loops sharing an edge are FILL_SURFACE_OPEN_LOOP.
+#[test]
+fn a_fill_leaves_out_edges_hanging_off_its_loop() {
+    let run = |extra: &[(f64, f64)]| {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let mut lines = rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+        let mut at = sk.add_point(DVec2::new(0.04, 0.0));
+        for &(x, y) in extra {
+            let next = sk.add_point(DVec2::new(x, y));
+            lines.push(sk.add_line_between(at, next).unwrap().0);
+            at = next;
+        }
+        let sid = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+        let f = s.add("fill", move |p| {
+            let mut row = ParamValues::default();
+            row.set("entities", ParamValue::Query(lines.iter().map(|&e| Reference::SketchEntity { sketch: sid, entity: e }).collect()));
+            p.set("edges", ParamValue::Array(vec![row]));
+        });
+        let r = s.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        let area = r.context.bodies.iter().position(|b| b.kind == BodyKind::Surface).map(|i| surface_area(&r, i) * 1e6);
+        (st.status == FeatureStatus::Ok, st.message.clone(), area)
+    };
+    for tail in [&[(0.06, 0.0)][..], &[(0.06, 0.0), (0.06, 0.01)]] {
+        let (ok, msg, area) = run(tail);
+        assert!(ok && area.is_some_and(|a| near(a, 1200.0, 1e-6)), "{tail:?}: {msg:?} {area:?}");
+    }
+    let (ok, msg, area) = run(&[(0.06, 0.0), (0.06, 0.03), (0.04, 0.03)]);
+    assert_eq!((ok, msg.as_deref(), area), (false, Some("Boundary edges selected do not form a closed loop."), None));
+}
+
+/// Live fl91-skew-guide: a six-edge skew loop round a 40 x 30 x 10 block fills; with a corner edge leaving the loop
+/// (along it or out of it, seen across the loop) as a Precise guide it fails at once, FILL_SURFACE_FAIL.
+#[test]
+fn a_fill_guide_running_outside_its_loop_fails() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+    let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    s.extrude_largest(id, "10 mm");
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let edge = |x: f64, y: f64, z: f64| {
+        let m = DVec3::new(x, y, z) * 2e-3;
+        let i = b.shape.edges().iter().position(|e| e.endpoints().is_ok_and(|(p, q)| (p + q).distance(m) < 1e-7)).expect("an edge there");
+        Reference::Edge((*b.edges[i]).clone())
+    };
+    let ring: Vec<Reference> = [(20.0, 0.0, 10.0), (40.0, 0.0, 5.0), (40.0, 15.0, 0.0), (40.0, 30.0, 5.0), (20.0, 30.0, 10.0), (0.0, 15.0, 10.0)].iter().map(|&(x, y, z)| edge(x, y, z)).collect();
+    for guide in [None, Some(edge(20.0, 0.0, 0.0)), Some(edge(0.0, 0.0, 5.0))] {
+        let (ring, plain) = (ring.clone(), guide.is_none());
+        let f = s.add("fill", move |p| {
+            let mut row = ParamValues::default();
+            row.set("entities", ParamValue::Query(ring));
+            p.set("edges", ParamValue::Array(vec![row]));
+            p.set("addGuides", ParamValue::Bool(guide.is_some()));
+            p.set("guideEntities", ParamValue::Query(guide.into_iter().collect()));
+        });
+        let r = s.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        if plain {
+            assert_eq!(st.status, FeatureStatus::Ok, "{:?}", st.message);
+        } else {
+            assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Cannot create fill surface with selected boundary conditions. Continuity requirement might be too high.")));
+        }
+        s.ps.features.pop();
+    }
+}
+
+/// Live rs81-angle-from-direction (start "surfaces"): a ruled surface from Surface 1's front edge, 90 deg from Part 1's
+/// vertical edge, lies inside Surface 1: merged with all, it changes nothing, with the Boolean's note.
+#[test]
+fn a_ruled_surface_inside_the_surface_it_merges_with_changes_nothing() {
+    let mut s = Studio::new();
+    let line = |s: &mut Studio, plane: DatumPlane, a: (f64, f64), b: (f64, f64), depth: &'static str| {
+        let mut sk = noshape_sketch::Sketch::new();
+        let l = sk.add_line(DVec2::new(a.0, a.1), DVec2::new(b.0, b.1)).0;
+        let sid = s.sketch(Reference::Plane(plane), sk);
+        s.add("extrude", move |p| {
+            p.set("bodyType", ParamValue::Enum("SURFACE".into()));
+            p.set("surfaceEntities", ParamValue::Query(vec![Reference::SketchEntity { sketch: sid, entity: l }]));
+            p.set("depth", expr(depth));
+            p.set("symmetric", ParamValue::Bool(true));
+        });
+    };
+    line(&mut s, DatumPlane::Front, (-0.02, 0.01), (0.02, 0.01), "40 mm");
+    line(&mut s, DatumPlane::Right, (0.0, 0.0), (0.0, 0.02), "120 mm");
+    let mut sk = noshape_sketch::Sketch::new();
+    rect(&mut sk, 0.03, -0.01, 0.02, 0.02);
+    let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    s.extrude_largest(id, "5 mm");
+    let r = s.ok();
+    let edge = |m: DVec3| {
+        r.context.bodies.iter().find_map(|b| {
+            let i = b.shape.edges().iter().position(|e| e.endpoints().is_ok_and(|(p, q)| ((p + q) * 0.5).distance(m) < 1e-7))?;
+            Some(Reference::Edge((*b.edges[i]).clone()))
+        })
+        .expect("an edge there")
+    };
+    let (front, vertical) = (edge(DVec3::new(0.0, -0.02, 0.01)), edge(DVec3::new(0.05, -0.01, 0.0025)));
+    s.add("ruledSurface", move |p| {
+        p.set("edges", ParamValue::Query(vec![front]));
+        p.set("ruledType", ParamValue::Enum("ANGLE_FROM_VECTOR".into()));
+        p.set("axis", ParamValue::Query(vec![vertical]));
+        p.set("angleFromVector", expr("90 deg"));
+        p.set("distance", expr("25 mm"));
+        p.set("surfaceOperationType", ParamValue::Enum("ADD".into()));
+        p.set("defaultSurfaceScope", ParamValue::Bool(true));
+    });
+    let r = s.regen();
+    let st = r.display.features.last().unwrap();
+    assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Info, Some("Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.")));
+    let areas: Vec<f64> = (0..r.context.bodies.len()).filter(|&i| r.context.bodies[i].kind == BodyKind::Surface).map(|i| surface_area(&r, i) * 1e6).collect();
+    assert!(areas.len() == 2 && near(areas[0], 1600.0, 1e-6) && near(areas[1], 2400.0, 1e-6), "{areas:?}");
+}
+
 /// Live "psb (10-24 d) fill guides": Precise passes through the guide
 /// curves, which have to reach the boundary at an end; Guides on with
 /// nothing picked is the plain (flat) fill.
@@ -3369,10 +3515,10 @@ fn move_boundary_up_to_a_part_stops_the_offset_short_of_it() {
 }
 
 /// psui's move-boundary-up-to-face / -vertex: with a surface picked, an Up to end condition without its Target marks
-/// that field (std's EXTEND_SHEET_BODY_NO_TARGET); Up to part/surface asks for one only with an offset.
+/// that field (std's EXTEND_SHEET_BODY_NO_TARGET), Up to part/surface with or without an offset (live mb79-up-to-part).
 #[test]
 fn move_boundary_up_to_without_a_target_marks_the_target() {
-    for (cond, offset, want) in [("UP_TO_FACE", false, Some("targetFace")), ("UP_TO_VERTEX", false, Some("targetVertex")), ("UP_TO_BODY", true, Some("targetPart")), ("UP_TO_BODY", false, None)] {
+    for (cond, offset, want) in [("UP_TO_FACE", false, Some("targetFace")), ("UP_TO_VERTEX", false, Some("targetVertex")), ("UP_TO_BODY", true, Some("targetPart")), ("UP_TO_BODY", false, Some("targetPart"))] {
         let mut s = Studio::new();
         let mut a = noshape_sketch::Sketch::new();
         let la = a.add_line(DVec2::new(-0.02, 0.01), DVec2::new(0.02, 0.01)).0;

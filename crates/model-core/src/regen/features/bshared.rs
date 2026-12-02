@@ -226,6 +226,14 @@ pub fn surface_result(ev: &mut EvalCtx, tool: NamedShape) -> FResult<()> {
     } else {
         ev.resolve_bodies(ev.query("booleanSurfaceScope")).into_iter().filter(|&i| ev.ctx.bodies[i].kind == BodyKind::Surface).collect()
     };
+    // std's joinSurfaceBodiesWithAutoMatching: Add with no surface at all to join (live fl91-skew-add:
+    // BOOLEAN_NO_SURFACE_TO_MERGE_WITH, no field red), or an empty merge scope (BOOLEAN_NO_SURFACE_IN_MERGE_SCOPE).
+    if scope.is_empty() {
+        if ev.bool("defaultSurfaceScope") {
+            return err(crate::regen::custom_features::error_text("BOOLEAN_NO_SURFACE_TO_MERGE_WITH"));
+        }
+        return crate::regen::eval::err_at(&["booleanSurfaceScope"], crate::regen::custom_features::error_text("BOOLEAN_NO_SURFACE_IN_MERGE_SCOPE"));
+    }
     join_surface(ev, tool, scope)
 }
 
@@ -255,7 +263,7 @@ pub fn join_surface(ev: &mut EvalCtx, tool: NamedShape, scope: Vec<usize>) -> FR
     let holds = |b: &Option<k::BoundingBox>, pts: &[DVec3]| b.as_ref().is_none_or(|b| pts.iter().all(|p| p.cmpge(b.min - DVec3::splat(1e-6)).all() && p.cmple(b.max + DVec3::splat(1e-6)).all()));
     let duplicated = |f: &Shape| {
         let pts: Vec<DVec3> = f.vertices().iter().filter_map(|v| v.vertex_point().ok()).collect();
-        target_faces.iter().zip(&target_boxes).any(|(g, b)| holds(b, &pts) && face_duplicates(f, g))
+        target_faces.iter().zip(&target_boxes).any(|(g, b)| holds(b, &pts) && face_lies_on(f, g))
     };
     if !tool_faces.is_empty() && tool_faces.iter().all(duplicated) {
         ev.infos.push(crate::regen::eval::NO_GEOMETRY_CHANGE.into());
@@ -293,10 +301,16 @@ pub fn join_surface(ev: &mut EvalCtx, tool: NamedShape, scope: Vec<usize>) -> FR
     Ok(())
 }
 
-/// Whether face `f` lies on face `g` all over: the same area, and its points on `g`.
-fn face_duplicates(f: &Shape, g: &Shape) -> bool {
+/// Whether face `f` lies on face `g` all over: no larger, its corners, edge middles and inner points on `g` (live
+/// rs81-angle-from-direction: a ruled surface inside the surface it merges with is "totally contained").
+fn face_lies_on(f: &Shape, g: &Shape) -> bool {
     let (Ok(a), Ok(b)) = (f.area(), g.area()) else { return false };
-    if (a - b).abs() > 1e-7 * a.max(b) {
+    if a > b * (1.0 + 1e-7) {
+        return false;
+    }
+    let mut rim = f.vertices().iter().filter_map(|v| v.vertex_point().ok()).collect::<Vec<_>>();
+    rim.extend(f.edges().iter().filter_map(|e| sample_edge(e, 2).ok().map(|p| p[1])));
+    if !rim.iter().all(|&p| g.contains_point(p, 1e-7).unwrap_or(false)) {
         return false;
     }
     let Ok([u0, u1, v0, v1]) = f.uv_bounds() else { return false };
