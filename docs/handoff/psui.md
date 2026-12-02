@@ -76,14 +76,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-4 (12-02 03:53, start here; NOW-3 below holds except its MAC line)
+
+- MAC: all green. all-test 03:45 (psui 302/302, drop-tip no-hold FAILs as it should); mesh-test 03:50 (model mesh 16/16,
+  psui cells/menus 21/21, mesh test FAILs without facets, app ui_script:: 5/5); reclick-test 03:52 (clippy clean, 26/26).
+  fill2-test (86c87f5c63; resp/fill2-test.log) running at 03:53: tail it.
+- NEW on agent/psui (not landed, after NOW-3's four): 600b8bd6bd take keys Control+/Meta+ = ctrl/cmd (crates/app
+  ui_script keystroke_for; dp59-undo); 387896bdfb Delete part row menu has no Zoom to selection (dp59-suppress s8);
+  3ffc6f9821 Delete part's deleted parts drawn at alpha 0.27 (ui.deleted_ghost, display_for_scene_inner) and picked
+  (body_of falls back to preview_before) so a re-click takes one out (dp59-reclick-deselect); b915c7a482 a driven
+  array's preselection counts as an edit, enables OK (cs62-preselect); 1b6e332a56 ui_state: a driven array whose entry
+  has a query reads as a query of entry titles (fb55-fill-tangent); 86c87f5c63 a second Fill entry's Tangency leaves the
+  first's empty Adjacent faces active (fb55-fill-curvature s13).
+- OPEN q2: cs62-tolerance s17: Tab after typing "1 mm" keeps focus in Tolerance (our DialogTab capture accepts the open
+  unit completion and stays, "live 152"); live moves to Optimize. Read when the list is open on a full unit in live.
+  cs62-tolerance s20 Maximum deviation 0 mm + red vs live 0.248 mm: core (Constrained surface deviation).
+- LAND ORDER: 2373651c still not on main at 03:53 (its batch split 2+2, requeued); then acaa3729b8 alone; then the
+  agent/psui stack (squash fixup e007fcb02f).
+
 ## NOW-3 (12-02 03:28, start here; NOW-2 below still holds)
 
-- MAC all-in run (task bofqi6qi6, resp/all-test.log) still in its tests at 03:27 (clippy clean): tail it first. Then run
-  `NOSHAPE_RB_HOST=mac tools/tiers/rb.sh bash -c "$(cat /root/psui-scratch/mesh-test.sh)" > resp/mesh-test.log 2>&1`
-  (NOT before all-test ends: both sync into the same Mac dir and all-test sed-edits behaviors.rs). mesh-test: clippy
-  model-core+psui; model features_a mesh/probe, features_b mesh, sketch_assoc::; psui configured_length_cell,
-  framed_cell, configuration, a_value_cell_completes, dynamic_suppression_box, the_feature_list_matrix; then the mesh
-  test with the facets sed-removed (must FAIL), eval.rs restored by cp -p.
 - NEW on agent/psui (not landed, after the five of NOW-2): 15cfb2a6d4 touch probe tests a mesh part's facets
   (eval.rs `touching`; import24-stl-boolean-union s31 Add); ab26ab66aa configured length/angle cell autofill
   (config_panel `with_cell_completion` shared with pvar cells; ui_script detail for "cp-" keys; cfg45 s17);
