@@ -819,6 +819,9 @@ pub struct UiState {
     pub transform_ghost: Vec<BodyId>,
     /// The Transform's picked edges (its axis, line or direction) on a moved part: kept on the ghost, so they draw lit.
     pub transform_ghost_edges: Vec<Reference>,
+    /// Parts an open Delete part's preview deleted: drawn see-through where they were, still picked (live
+    /// dp59-reclick-deselect: a re-click takes one out again).
+    pub deleted_ghost: Vec<BodyId>,
     /// Default geometry row being renamed in place.
     pub dg_renaming: Option<(Reference, Entity<InputState>, Subscription)>,
     /// Parts list › Rename: the part's inline input (live part-studio/450).
@@ -1190,6 +1193,7 @@ impl UiState {
             triad_drag: None,
             transform_ghost: Vec::new(),
             transform_ghost_edges: Vec::new(),
+            deleted_ghost: Vec::new(),
             dg_renaming: None,
             part_renaming: None,
             plane_dependencies: None,
@@ -1241,13 +1245,17 @@ const GHOST_INDEX_BIT: u32 = 1 << 31;
 /// A Transform's old place (live manip-feel-1118 m6: #D6DADD on top, (198, 202, 205) on the sides over white).
 const GHOST_GREY: u32 = 0xc9ced2;
 const GHOST_ALPHA: f32 = 0.6;
+const DELETED_ALPHA: f32 = 0.27;
 
 impl PartStudioView {
     // ------------------------------------------------------------ helpers
 
     /// Body owning a reference (faces, edges, vertices, the body itself).
     pub(super) fn body_of(&self, r: &Reference) -> Option<BodyId> {
-        noshape_ops::studio::body_of(&self.display, r)
+        noshape_ops::studio::body_of(&self.display, r).or_else(|| {
+            let before = self.ui.preview_before.as_deref().filter(|_| !self.ui.deleted_ghost.is_empty())?;
+            noshape_ops::studio::body_of(before, r).filter(|b| self.ui.deleted_ghost.contains(b))
+        })
     }
 
     /// Entities that light up when a feature is hovered or selected in the
@@ -3317,6 +3325,14 @@ impl PartStudioView {
 
     /// The parts an open Transform moves away from where they were (no
     /// ghost while they still coincide, or when it copies them).
+    pub(super) fn deleted_ghost(&self, cx: &App) -> Vec<BodyId> {
+        let (Some(e), Some(before)) = (&self.edit, &self.ui.preview_before) else { return Vec::new() };
+        if e.dialog.read(cx).feature.type_id != "deleteBodies" {
+            return Vec::new();
+        }
+        before.bodies.iter().filter(|b| !b.hidden && self.display.body(&b.id).is_none()).map(|b| b.id.clone()).collect()
+    }
+
     pub(super) fn transform_ghost(&self, cx: &App) -> (Vec<BodyId>, Vec<Reference>) {
         let (Some(e), Some(before)) = (&self.edit, &self.ui.preview_before) else { return Default::default() };
         let d = e.dialog.read(cx);
@@ -3399,6 +3415,18 @@ impl PartStudioView {
                 b.coarser.clear();
                 // Its own id, so `display_only` (the moved copy) skips only the copy.
                 b.id.index |= GHOST_INDEX_BIT;
+                d.bodies.push(b);
+            }
+            return Arc::new(d);
+        }
+        // Live dp59-reclick-deselect "two": a deleted part stays where it was in its own colour, about a quarter opaque.
+        if let Some(before) = &self.ui.preview_before
+            && !self.ui.deleted_ghost.is_empty()
+        {
+            let mut d = (*self.display).clone();
+            for b in before.bodies.iter().filter(|b| self.ui.deleted_ghost.contains(&b.id)) {
+                let mut b = b.clone();
+                b.color[3] = DELETED_ALPHA;
                 d.bodies.push(b);
             }
             return Arc::new(d);

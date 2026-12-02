@@ -2029,6 +2029,50 @@ fn a_delete_part_rows_menu_has_no_zoom(cx: &mut TestAppContext) {
     assert!(!menu.iter().any(|r| r == "Zoom to selection") && menu.iter().any(|r| r == "Show dependencies…"), "{menu:?}");
 }
 
+/// Live dp59-reclick-deselect: in Delete part, the parts its preview deleted stay drawn see-through and a click on one
+/// takes it out of Entities to delete again.
+#[gpui::test]
+fn a_part_delete_part_deleted_is_reclicked_out(cx: &mut TestAppContext) {
+    use noshape_scene::builder::{PickKind, PickTarget};
+    let l = studio(cx, "fl-delete-part-reclick", 1.);
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| {
+        v.selection.clear();
+        v.start_feature("deleteBodies", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    let face = |cx: &mut TestAppContext, part: &str| cx.update(|cx| {
+        let v = l.view.read(cx);
+        let b = v.ui.preview_before.as_deref().unwrap_or(&v.display).bodies.iter().find(|b| b.name == part).expect("the part");
+        b.face_refs.first().cloned().expect("a face")
+    });
+    let click = |cx: &mut TestAppContext, part: &str| {
+        let reference = face(cx, part);
+        cx.update(|cx| l.view.update(cx, |v, cx| v.pick(PickTarget { reference, kind: PickKind::Face, anchor: None }, cx)));
+        wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+        draw(cx, l.window);
+    };
+    let picked = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = l.view.read(cx);
+        let refs = v.edit.as_ref().map(|e| e.dialog.read(cx).feature.params.query("entities").to_vec()).unwrap_or_default();
+        let shown = v.display_for_scene();
+        let ghosts: Vec<String> = shown.bodies.iter().filter(|b| b.color[3] < 0.5).map(|b| b.name.clone()).collect();
+        let names: Vec<String> = refs.iter().filter_map(|r| match r {
+            Reference::Body(id) => v.ui.preview_before.as_deref().and_then(|d| d.body(id)).map(|b| b.name.clone()),
+            _ => None,
+        }).collect();
+        (names, ghosts)
+    });
+    click(cx, "Part 1");
+    click(cx, "Part 2");
+    let both = picked(cx);
+    click(cx, "Part 1");
+    assert_eq!((both, picked(cx)), (
+        (names(&["Part 1", "Part 2"]), names(&["Part 1", "Part 2"])),
+        (names(&["Part 2"]), names(&["Part 2"])),
+    ), "(picked, drawn see-through) with both picked, after Part 1's re-click");
+}
+
 /// Live section-view-include-tab-part / -exclude-part: with Section view open, a Parts list row selects nothing while
 /// Section planes is active, and goes into Items to exclude (and the selection, till ✓) once that field is active.
 #[gpui::test]

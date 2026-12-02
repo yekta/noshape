@@ -1305,6 +1305,7 @@ impl PartStudioView {
         self.ui.measure_lines = None;
         self.opts.vertex_colors = self.vertex_colors(cx);
         (self.ui.transform_ghost, self.ui.transform_ghost_edges) = self.transform_ghost(cx);
+        self.ui.deleted_ghost = self.deleted_ghost(cx);
         let shown = self.display_for_scene();
         let opts = self.scene_options(cx);
         let base = self.preview_base_job(&opts, cx);
@@ -1551,6 +1552,7 @@ impl PartStudioView {
         }
         self.opts.vertex_colors = self.vertex_colors(cx);
         (self.ui.transform_ghost, self.ui.transform_ghost_edges) = self.transform_ghost(cx);
+        self.ui.deleted_ghost = self.deleted_ghost(cx);
         let shown = self.display_for_scene();
         let opts = self.scene_options(cx);
         let base = self.preview_base_job(&opts, cx);
