@@ -1,0 +1,172 @@
+{
+ "name": "ic108-approx-two",
+ "about": "Intersection curve: Surface 2 against Surface 1 and Part 1 (two separate results), Approximate ticked (DOM), \u2713. Live: Surface 2 in Group 1, Surface 1 and Part 1 in Group 2; Approximate ticked adds Target degree 3, Maximum control points 15, Tolerance 0.01 mm, Keep start derivative and Keep end derivative (off), Show deviation (off). \u2713: OK, two wires, each one B-spline: the 40 mm edge (20,0,10) \u2192 (-20,0,10), degree 3, 4 control points, 8 knots; the box's section in y 0 as one closed curve of 48.2467 mm from (30.413,0,0.2537) back to it, degree 3, 15 control points, 19 knots, control points z -1.03..5.97 (the corners rounded).",
+ "area": "part-studio",
+ "source": "live batch 108 (standing approval: Intersection curve)",
+ "start": "surfaces",
+ "remembered": {
+  "intersectionCurve": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Intersection curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ap-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -30,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Group 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -10,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Approximate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ap-in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ap"
+  }
+ ]
+}

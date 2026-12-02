@@ -1,0 +1,78 @@
+{
+ "name": "ic108-none",
+ "about": "Intersection curve with nothing picked (DOM), \u2713 (the state); Escape. Live: nothing picked: Group 1 empty and red (title red), Group 2 empty, Approximate off; \u2713 is disabled and a click does nothing. Escape closes it with no feature.",
+ "area": "part-studio",
+ "source": "live batch 108 (standing approval: Intersection curve)",
+ "start": "surfaces",
+ "remembered": {
+  "intersectionCurve": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Intersection curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "none-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "none"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "none-esc"
+  }
+ ]
+}
