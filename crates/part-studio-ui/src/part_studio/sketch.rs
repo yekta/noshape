@@ -1750,6 +1750,13 @@ impl PartStudioView {
             }
             ViewportEvent::ToolDown { position, modifiers, click_count } => {
                 self.close_dim_menu(cx);
+                let region = match &self.hover {
+                    Some(Reference::SketchRegion { key, .. }) if text_letter_glyph(key).is_some() => Some(key.clone()),
+                    _ => None,
+                };
+                if let Some(ed) = &mut self.sketch {
+                    ed.pressed_region = region;
+                }
                 // A click on the canvas with a new text's dialog open: nothing starts or commits, the focus goes back
                 // to its field, all selected (live sketch-tools-1123 text.md).
                 if self.sketch.as_ref().is_some_and(|s| s.pending_text.is_some()) {
@@ -5172,7 +5179,17 @@ impl PartStudioView {
         if picks.iter().any(|e| data.text_of_entity(*e) != Some(t)) {
             return None;
         }
+        // Some of its box's sides alone measure as lines (live text23-box-select s22: "Parallel dist").
+        let glyph = |e: &noshape_sketch::EntityId| noshape_sketch::text::glyph_text_id(*e).is_some();
+        if !picks.iter().any(glyph) && !data.whole_texts(&ed.selection).contains(&t) {
+            return None;
+        }
         let shown = self.display.sketches.iter().find(|s| s.feature == ed.feature)?;
+        // Picked by a press inside one of its regions: that region (live text23-delete s22: the O's counter, 46.430 mm²).
+        let pressed = ed.pressed_region.as_ref().filter(|k| data.whole_texts(&ed.selection) == [t] && text_letter_glyph(k).is_some_and(|g| data.text_of_entity(g) == Some(t)));
+        if let Some(r) = pressed.and_then(|k| shown.regions.iter().find(|r| r.key == *k)) {
+            return Some(vec![("Area".to_string(), self.measure_fmt(Quantity::new(r.area.abs(), Dim { length: 2, angle: 0 }), cx))]);
+        }
         // The letters' regions only, not the box's frame round them (live text23-hover-select s24: 46.430 mm²).
         let of_text = |key: &[u32]| text_letter_glyph(key).is_some_and(|g| data.text_of_entity(g) == Some(t));
         let area: f64 = shown.regions.iter().filter(|r| !r.imprinted && of_text(&r.key)).map(|r| r.area.abs()).sum();

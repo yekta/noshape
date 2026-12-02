@@ -12710,6 +12710,42 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
     }));
 }
 
+/// Live text23-delete s22 / text23-box-select s22 (NOSHAPE's 64.95 x 10.133 mm box at (5.155, 10.044)): the text picked
+/// by a press inside the O measures as the O's counter, "Area 46.430 mm2"; its left side and middle line as lines,
+/// "Parallel dist 32.475 mm".
+#[gpui::test]
+fn a_text_picked_inside_its_o_measures_the_counter(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-counter", Tool::Select);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| { data.add_text("NOSHAPE", "Open Sans", false, false, DVec2::new(0.005155, 0.010044), 0.010133).unwrap(); data.sketch.solve(); });
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    cx.run_until_parked();
+    let readout = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"]["readout"][0].clone()).unwrap();
+    let mm = |r: &serde_json::Value| r["value"].as_str().and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0);
+    let lines = cx.update(|cx| view.update(cx, |v, cx| {
+        let d = v.sketch_data(cx).unwrap();
+        let lines: Vec<_> = d.texts[0].box_lines.iter().map(|l| noshape_sketch::EntityId(*l)).collect();
+        let sk = v.display.sketches.iter().find(|s| s.feature == v.sketch.as_ref().unwrap().feature).unwrap();
+        let counter = sk.regions.iter().filter(|r| super::text_letter_glyph(&r.key).is_some()).map(|r| r.key.clone()).find(|k| {
+            let r = sk.regions.iter().find(|r| r.key == *k).unwrap();
+            (r.area.abs() * 1e6 - 46.43).abs() < 1.0
+        });
+        let ed = v.sketch.as_mut().unwrap();
+        ed.pressed_region = Some(counter.expect("the O's counter is one of its regions"));
+        ed.selection = lines.clone();
+        lines
+    }));
+    let r = readout(cx);
+    assert!(r["name"] == "Area" && (mm(&r) - 46.430).abs() < 0.05, "{r}");
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().pressed_region = None));
+    let r = readout(cx);
+    assert!(r["name"] == "Area" && mm(&r) > 150.0, "pressed outside its regions: the letters' area, {r}");
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![lines[3], lines[4]]));
+    let r = readout(cx);
+    assert!(r["name"] == "Parallel dist" && (mm(&r) - 32.475).abs() < 0.05, "{r}");
+}
+
 /// Live cfg29-sml-depth-switch s7: the shown row being renamed in the Configuration panel reads as typed ("Small" before
 /// Enter), as its row does.
 #[gpui::test]

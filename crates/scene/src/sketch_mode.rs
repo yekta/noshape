@@ -951,6 +951,9 @@ pub struct SketchEditor {
     pub pressed_glyph: Option<(ConstraintId, EntityId, bool)>,
     /// The pressed glyph tile's centre on the sketch plane, where the view draws it.
     pub pressed_glyph_at: Option<DVec2>,
+    /// The text's region the last press was in (set by the view): a text picked there measures as that region (live
+    /// text23-delete s22: inside the O, "Area 46.430 mm2", its counter).
+    pub pressed_region: Option<Vec<u32>>,
     /// Constraints the solver reported as conflicting (set by the view).
     pub conflicting: Vec<ConstraintId>,
     /// World units per pixel at the sketch (for snap radii).
@@ -1750,6 +1753,7 @@ impl SketchEditor {
             pressed_label: None,
             pressed_glyph: None,
             pressed_glyph_at: None,
+            pressed_region: None,
             conflicting: Vec::new(),
             world_per_px: 1e-4,
             exact_inference: false,
