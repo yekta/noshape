@@ -640,7 +640,7 @@ fn a_slow_sketch_drags_off_the_ui_thread(cx: &mut TestAppContext) {
     let (o, dx, dy) = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().screen_map.unwrap());
     let m = glam::DMat2::from_cols(dx, dy);
     let px = |q: DVec2| (m.inverse() * (q - o)).round();
-    let plane = |p: DVec2| o + m * (p + DVec2::splat(0.5));
+    let plane = |p: DVec2| o + m * (p + DVec2::new(0.5, -0.5));
     let point = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.point(end).unwrap());
     let start = point(cx);
     let from = px(start);

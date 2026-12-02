@@ -826,7 +826,7 @@ impl PartStudioView {
     fn under_pointer_over_label(&self, e: noshape_sketch::EntityId, cx: &App) -> bool {
         let Some(ed) = self.sketch.as_ref() else { return false };
         let vp = self.viewport.read(cx);
-        let (o, d) = vp.ray(vp.pointer_position() + DVec2::splat(0.5));
+        let (o, d) = vp.ray(pointer_pixel_point(vp.pointer_position()));
         let Some(at) = ed.plane_point(o, d) else { return true };
         let Some(data) = self.sketch_data(cx) else { return false };
         data.sketch.distance_to(e, at).is_none_or(|d| d <= ed.world_per_px * GEOMETRY_OVER_LABEL_PX)
@@ -1532,9 +1532,7 @@ impl PartStudioView {
             v.camera.world_per_pixel(v.size().y)
         };
         let to_plane = |this: &Self, pos: DVec2, cx: &App| -> Option<DVec2> {
-            // The pointer stands for its pixel's centre (live sketch/51: a
-            // point placed at a pointer pixel draws centred on that pixel row).
-            let (o, d) = vp.read(cx).ray(pos + DVec2::splat(0.5));
+            let (o, d) = vp.read(cx).ray(pointer_pixel_point(pos));
             this.sketch.as_ref()?.plane_point(o, d)
         };
         let wpp_changed = self.sketch.as_ref().is_some_and(|ed| (ed.world_per_px - wpp).abs() > wpp * 1e-6);
@@ -7758,6 +7756,12 @@ fn unknown_variable(text: &str, vars: &std::collections::BTreeMap<String, noshap
         rest = &after[end..];
     }
     None
+}
+
+/// Where the sketch takes the pointer at whole pixel `pos`: half a pixel right and half a pixel up (live: the sketch points
+/// of 438 takes clicked at whole pixels land there, sk28-chamfer-corner-typed-drag's corners at 39.8231 and 30.4054).
+fn pointer_pixel_point(pos: DVec2) -> DVec2 {
+    pos + DVec2::new(0.5, -0.5)
 }
 
 /// Screen to sketch map of the current view (sketch point under the

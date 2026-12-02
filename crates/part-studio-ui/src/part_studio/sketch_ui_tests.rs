@@ -3018,7 +3018,7 @@ fn a_circles_rim_lights_and_selects_the_circle_not_its_centre_beyond_reach(cx: &
         let (vp, frame) = (v.viewport.read(cx), v.sketch.as_ref().unwrap().frame);
         let Some(noshape_sketch::Curve2::Circle { center, radius }) = v.sketch_data(cx).unwrap().sketch.curve(circle) else { panic!("a circle") };
         // (A pointer pixel stands for its centre: the point under it is half a pixel on.)
-        let screen = |q: DVec2| vp.project(frame.to_world(q)).unwrap() - DVec2::splat(0.5);
+        let screen = |q: DVec2| vp.project(frame.to_world(q)).unwrap() - DVec2::new(0.5, -0.5);
         let c = screen(center);
         (0..72).map(|k| screen(center + DVec2::from_angle(k as f64 * 5f64.to_radians()) * radius)).map(|s| (s, (s - c).length())).max_by(|a, b| a.1.total_cmp(&b.1)).unwrap()
     });
