@@ -8,7 +8,31 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-02 12:48 RESUME HERE (newest). LAND48 QUEUED c1da87f0 (11 commits, from worktree /root/projects/noshape-wt/land48/skasm,
+- 12-02 17:27 RESUME HERE (newest). LAND48 c1da87f0 still NOT on main at 17:27: it was split with psui's 06376ec3 (split timed out
+  ~16:31) and retests alone (lead: not mine to fix). Don't poll land.sh --status; check `git log origin/main | grep "ui-parity compares
+  measure readouts"`. When it is on main: `git worktree remove /root/projects/noshape-wt/land48/skasm; git branch -D land48-tmp`;
+  in worktree skasm `git switch agent/skasm`, `git rebase origin/main` (land48's commits drop as patch-identical; test_compare.py
+  conflict = keep both blocks), fetch + `git diff --name-only origin/main | xargs touch -c`, TICKETS dup check, land.sh.
+  agent/skasm (already rebased once on main 14:xx, test_compare resolved) = the five psui rows + follow-ups + 2e0fa2913a (Create variable
+  popup keeps its field's picks selected; idle_query). t70 (fields + clippy) and t71 (psui lib 893/893, history-ui 18, app 21) GREEN on it.
+- The worktree skasm is NOW ON BRANCH skasm-fill (from agent/skasm): c6fea7db3e (render_params skips only a driven array entry's first,
+  driving query: Fill's Adjacent faces now drawn; debug_selector q-{path}; test fills_curvature_draws_the_edges_adjacent_faces) and
+  d4b66675a3 (script_entry_field_name: an entry's query named field:<label>#n by its order among open entries showing it; entry_values
+  helper; the test checks ["field:Adjacent faces", "field:Adjacent faces#1"]). d4b6 is UNTESTED (not even compiled). t72
+  (/root/tmp/skasm/mac-t72.sh: full psui lib + clippy) runs on the Mac on c6fea7db3e only (log /root/tmp/skasm/mac-t72.log; Mac files
+  ~/noshape-host/skasm-tmp/t72p.txt, t72c.txt); rerun as t73 for d4b6. Side effect to watch: Fillet's Edge limits entries now draw "Side".
+  Land skasm-fill only AFTER agent/skasm lands (rebase it on main then).
+- qa rows taken (6eaabb70e5 / 89506ca2b7, lead 16:xx; told psui): FILL-POSITION-CONTINUITY (TICKETS rows fl91 + fb55; psui handed it over).
+  psui's 764a24bffb + 8c6393e859 (in agent/psui, land after 45bff553) fix s20/s27; r60 (vibex8, my fix + psui's two cherry-picked on a
+  detached tree): fb55 x2 match; fl91-curvature-front/-tangent-front s27, -reedit-tangent s34: live titleState "error" after the front
+  face [20,0,5] is picked into Adjacent faces, ours ok (core: Fill evaluation; file a row for core); fl91-tangent-two s28 = the naming,
+  fixed by d4b6 (replay to confirm). RIB-SELECT-ALL-FOCUS: mine, waits on a live re-take (REQUESTS 12-02 15:59: rb85 s14 focus moved
+  to the "3 deg" field with a pointer run.mjs never moved to; sw93 s33 keeps the checkbox). SWEEP-TAB-CLICK-FOCUS and
+  COMPOSITE-CURVE-FOURTH-EDGE / MATE-CONNECTOR-FACE-NEAR-CORNER are psui's (theirs, not mine).
+- No skasm/sketch rows in those two qa commits. Replays: detached tree = `git switch --detach skasm-fill; git cherry-pick 764a24bffb
+  8c6393e859`, start rb.sh, wait until its log is non-empty (sync done), `git switch skasm-fill`, touch -c the files. Mac rb.sh runs
+  wait for the slot silently after the sync (empty log is normal).
+- 12-02 12:48 RESUME HERE (previous). LAND48 QUEUED c1da87f0 (11 commits, from worktree /root/projects/noshape-wt/land48/skasm,
   branch land48-tmp; test_compare.py conflict resolved keeping both tests). When it lands: git worktree remove that dir,
   git branch -D land48-tmp.
   agent/skasm (NOT rebased, old base) = land48's old shas + 2e440f7544 (batch 45-49: the five psui rows) + f5f69beba1
