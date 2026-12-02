@@ -23,6 +23,8 @@ pub(super) struct InferenceHover {
     locked: bool,
     /// A vertex reached from a face or an edge: its connector glyph shows ([`noshape_model::assembly::inference::vertex_glyph`]).
     glyph: bool,
+    /// Where the pointer came onto the entity: while it stays there, the face's centroid.
+    entry: Option<glam::DVec2>,
 }
 
 impl PartStudioView {
@@ -47,7 +49,7 @@ impl PartStudioView {
                 let before = self.ui.inference.take();
                 let had = before.as_ref().is_some_and(|i| i.marks.is_some());
                 let glyph = noshape_model::assembly::inference::vertex_glyph(&on, before.as_ref().map(|i| (&i.on, i.glyph)));
-                self.ui.inference = Some(InferenceHover { on: on.clone(), context: address, points: None, choice: None, marks: None, locked: false, glyph });
+                self.ui.inference = Some(InferenceHover { on: on.clone(), context: address, points: None, choice: None, marks: None, locked: false, glyph, entry: self.ui.pointer });
                 let units = self.doc.read(cx).session.doc.settings.units;
                 let task = cx.background_spawn(async move { inference_candidates(&ctx, None, &on, &units) });
                 self.ui.inference_task = Some(cx.spawn_in(window, async move |this, cx| {
@@ -79,16 +81,19 @@ impl PartStudioView {
     }
 
     /// The point the pointer brings the connector to: the assembly's choice ([`noshape_model::assembly::inference::choose`],
-    /// live mc-infer-1122: the same in both). Shift keeps the entity: the same rule on it wherever the pointer is. (Not
-    /// the assembly's centroid on entering: the points come after the pointer is on the entity.)
+    /// live mc-infer-1122: the same in both). Shift keeps the entity: the same rule on it wherever the pointer is. A
+    /// pointer that has not moved since it came onto the face: its centroid, as the assembly's on entering, also once
+    /// the points come (live mc95-face-corner s7: one move onto the top face, a click 3.9 s later, "Face of Extrude 1";
+    /// asm40-mc-face-offcentre the same). Not for a dragged ball.
     fn choose_inference(&mut self, cx: &App) -> bool {
         use noshape_model::assembly::inference::{OnScreen, choose};
         let Some(pointer) = self.ui.pointer else { return false };
+        let dragged = self.triad_ball_dragged();
         let vp = self.vp().read(cx);
         let Some(i) = self.ui.inference.as_mut() else { return false };
         let Some(points) = &i.points else { return false };
         let on_screen = OnScreen { on: &i.on, points: points.iter().map(|p| (&p.reference, vp.project(p.frame.origin))).collect() };
-        let choice = choose(&on_screen, pointer, false);
+        let choice = choose(&on_screen, pointer, !i.locked && !dragged && i.entry == Some(pointer));
         if choice == i.choice && i.marks.is_some() {
             return false;
         }

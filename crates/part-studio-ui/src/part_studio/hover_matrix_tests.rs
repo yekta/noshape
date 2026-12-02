@@ -2159,11 +2159,14 @@ fn the_mate_connector_feature_infers_as_live(cx: &mut TestAppContext) {
     let mut wrong = Vec::new();
     // Hover (pointer, the pick under it, Shift) and what the inference chose, once its points came.
     let hover = |cx: &mut TestAppContext, at: DVec2, face: &Reference, shift: bool| {
+        // (Moved on the face: a pointer still where it came onto it takes the centroid.)
         cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| {
-            v.ui.pointer = Some(at);
             v.ui.hover_raw = Some(T { reference: face.clone(), kind: K::Face, anchor: None });
-            v.rehover(cx);
-            v.update_inference(shift, w, cx);
+            for p in [at + DVec2::new(1.0, 0.0), at] {
+                v.ui.pointer = Some(p);
+                v.rehover(cx);
+                v.update_inference(shift, w, cx);
+            }
             v.refresh_scene(false, cx);
         }))
         .unwrap();
