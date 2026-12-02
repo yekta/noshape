@@ -76,6 +76,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-13 (12-02 19:26, start here; NOW-12 below holds except where this says otherwise)
+UNCOMMITTED in psui-land (on queued 8cab220c), three fixes, commit as three "psui: ..." commits once green, land.sh there:
+1. fl91-face-click s6 (regression from my 45d8d313e1 before_edge_under): the occlusion tolerance 1e-4*(1+t) was ~25 mm
+   (ortho ray starts distance*1000 back), so the hidden bottom edge under the top face's centre was taken. Now an absolute
+   1e-5 in before_vertex_under and before_edge_under (mod.rs). Test dialogs_feel_tests a_click_on_a_face_takes_no_edge_it_hides.
+2. iso72-one-curve s8 (mine, from 1db4761254's Add button): Add <item> focuses the new item's first SHOWN query, else the
+   active field stays (feature_dialog.rs; debug_selector add-<path>). Test add_item_keeps_the_active_field_when_the_new_items_selection_is_hidden.
+3. P0 corner pick (gu78-rect s7): live corner-edge-pick-1202 (live/psui/corner-edge-pick-1202/index.md): 1-3 px along an
+   edge from a corner takes that edge; the exact corner is sub-pixel noise. Renderer pick_reaching_exact((x,y), ..., exact):
+   of the pixel-near edges, those within 0.25 px of the exactly nearest stay, then `across`. noshape_render::EdgeDistanceFn;
+   viewport PickRules (all pick_reaching call sites) + pub pick_edge_distance (default none: assembly unchanged); scene
+   PickMap::edge_distance_fn(display) set in behaviors.rs sync_pick_filter. Unit test renderer edges_meeting_under_the_pointer_go_to_the_nearest_line.
+   NOT matched: live Fillet block corner (40,0,10) itself -> upright (ours x), and 1-3 px along its y edge -> upright (ours y).
+RUNS: Mac bg7bc69dn (/root/psui-scratch/ff.sh: clippy render/scene/app-core/psui + tests; resp/ff-mac.log,
+~/noshape-host/psui-clipff.txt, psui-ffr.txt, psui-ff.txt). vibex9 b7gpf8dvo (r65 1 ff: 12 gu78-* + cc87-loop,
+fl91-face-click, iso72-one-curve, fl91-tangent-two; resp/ff-rep.log, vibex9 ~/tmp/psui/r63-ff). If those background
+ids are gone after compaction: rerun the same commands from psui-land.
+DONE: fill replay checked (fl91-tangent-two s31 ok; rest core titleState); agent/psui reset to 8cab220cfb; skasm told.
+Mac mc5 green (clippy clean, 13 mate_connector/inference/routing tests). px3 still queued on the Mac (resp/px3.log).
+Lead told about all three.
+
 ## NOW-12 (12-02 18:28, start here; NOW-11/NOW-9 below hold except LANDS/NEXT)
 LANDS: 45bff553 landed 17:52 (4deeff62). ccbaa16c (psui-p0) and f5887c9c (asm waits) in batches since 17:5x. agent/psui
 stack QUEUED 8cab220c (35 commits, from psui-land): cc87 fourth edge (before_edge_under in the click fallback),
