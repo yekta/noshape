@@ -1,0 +1,3436 @@
+{
+ "source": "live batch 114 (standing approval: Trim curve)",
+ "start": "two starts. curves-fillet: each take first makes Composite curve 1 of Sketch 3's spline (71.7513 mm, (-10, -45, 0) to (50, -40, 0), degree 3, 6 poles), picked at (10, -35, 0), its end vertex at (50, -40, 0). block: a 40 x 30 x 10 block; each take first makes Helix 1 on its vertical edge (40, 0, 5) (Axis tab, Start radius 10, Height 20: 252.1219 mm from (50, 0, 10) to (50, 0, -10)), picked at (50, 0, 5). Wire lengths, ends and curve definitions come from b91/curvedef.js",
+ "note": "two starts. curves-fillet: each take first makes Composite curve 1 of Sketch 3's spline (71.7513 mm, (-10, -45, 0) to (50, -40, 0), degree 3, 6 poles), picked at (10, -35, 0), its end vertex at (50, -40, 0). block: a 40 x 30 x 10 block; each take first makes Helix 1 on its vertical edge (40, 0, 5) (Axis tab, Start radius 10, Height 20: 252.1219 mm from (50, 0, 10) to (50, 0, -10)), picked at (50, 0, 5). Wire lengths, ends and curve definitions come from b91/curvedef.js. Extend with Blind always needs a Help point: once a curve is picked the Help point field turns red, and ✓ gives MOVE_CURVE_BOUNDARY_SELECT_HELP_POINT (the spline as well as the helix). Trim and Extend Up to entity need none. Trim curve remembers its tab, end type and shape (extensionShape: Tangent was remembered); Distance is not remembered (each dialog opened on 25 mm). The account opened on Extend, Blind, 25 mm, Curvature before the batch and again after it (tc114-peek2, after tc114-extend-100 set Curvature).",
+ "takes": {
+  "tc114-helix-extend": {
+   "about": "block: Helix, Axis tab on the vertical edge (40, 0, 5), Start radius 10, Height 20, ✓; Trim curve, Extend, the helix at (50, 0, 5) (DOM), Blind 10 mm, Curvature, ✓. Live: Helix 1 (Axis tab, the edge (40, 0, 5), Start radius 10, Height 20) is 252.1219 mm from (50, 0, 10) to (50, 0, -10), degree 2, 465 poles. Trim curve opened on Extend, Blind, 25 mm, Curvature. The helix click gives chip 'Curve 1' and turns Help point red. Blind 10, ✓: Trim curve 1 ERROR MOVE_CURVE_BOUNDARY_SELECT_HELP_POINT; the helix is unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "featureRows": [],
+     "wires": [
+      [
+       {
+        "length": 252.1219,
+        "from": [
+         50,
+         0,
+         10
+        ],
+        "to": [
+         50,
+         0,
+         -10
+        ],
+        "degree": 2,
+        "controlPoints": 465,
+        "knots": 468,
+        "rational": false,
+        "poleZ": [
+         -10,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 32,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 33,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 36,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 36,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 37,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 41,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 42,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 42,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 43,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 44,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 45,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 49,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "error"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 252.1219,
+        "from": [
+         50,
+         0,
+         10
+        ],
+        "to": [
+         50,
+         0,
+         -10
+        ],
+        "degree": 2,
+        "controlPoints": 465,
+        "knots": 468,
+        "rational": false,
+        "poleZ": [
+         -10,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "10 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#0",
+       "helpPoint": "#0",
+       "flipHeuristics": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Trim curve 1": [
+       "MOVE_CURVE_BOUNDARY_SELECT_HELP_POINT"
+      ]
+     }
+    }
+   ]
+  },
+  "tc114-helix-help": {
+   "about": "block: the same helix; Trim curve (opens on Extend, Up to entity, Tangent, as remembered), Extend, Blind, the helix at (50, 0, 5), Help point its top end vertex (50, 0, 10), Distance 10 mm, Tangent, ✓. Live: Trim curve opened on Extend, Up to entity, Tangent (remembered). Blind, the helix (chip 'Curve 1'), Help point on its top end vertex (chip 'Vertex of Helix 1'; both fields ok), Distance 10, Tangent, ✓: OK; the wire is 262.1219 mm from (50, 9.9685, 10.7925) to (50, 0, -10), degree 3, 469 poles (the top end extended 10 mm along its tangent).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 35,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 36,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 39,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 39,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 40,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 43,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 44,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 45,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Helix 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 50,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Helix 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 51,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Helix 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 53,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Helix 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 58,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 262.1219,
+        "from": [
+         50,
+         9.9685,
+         10.7925
+        ],
+        "to": [
+         50,
+         0,
+         -10
+        ],
+        "degree": 3,
+        "controlPoints": 469,
+        "knots": 473,
+        "rational": false,
+        "poleZ": [
+         -10,
+         10.7925
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "10 mm",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc114-extend-inch": {
+   "about": "curves-fillet: Composite curve of Sketch 3's spline; Trim curve, Extend, the curve, Help point its end vertex (50, -40, 0), Distance 0.5 in (Tangent as remembered), ✓. Live: the dialog opened on Extend, Blind, 25 mm, Tangent (Tangent remembered from an earlier uncommitted Tangent ✓). The curve, Help point its end vertex (chip 'Vertex of Composite curve 1'), Distance 0.5 in shows 12.7 mm. ✓: OK, 84.4514 mm from (-10, -45, 0) to (59.6918, -31.7927, 0), degree 3, 9 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 37,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 84.4514,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         59.6918,
+         -31.7927,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 9,
+        "knots": 13,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "0.5 in",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc114-extend-negative": {
+   "about": "curves-fillet: Composite curve of Sketch 3's spline; Trim curve, Extend, the curve, Distance -5 (DOM), ✓ clicked, Escape. Live: the dialog opened on Extend, Blind, 25 mm, Tangent (Tangent remembered from an earlier uncommitted Tangent ✓). The curve turns Help point red. Distance -5: the Distance field turns red (-5 mm). ✓ clicked: the dialog stays open, unchanged. Escape: no feature, the curve stays 71.7513 mm.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [
+      "Curves to adjust",
+      "Distance",
+      "Help point"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Curves to adjust",
+      "Distance",
+      "Help point"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "error"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 30,
+     "dialogError": [
+      "Curves to adjust",
+      "Distance",
+      "Help point"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 33,
+     "featureRows": [],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "tc114-solid-edge": {
+   "about": "curves-fillet: Composite curve of Sketch 3's spline; Trim curve, Extend, the block's front edge (20, 0, 15) clicked (DOM), then the curve (DOM), Escape. Live: the dialog opened on Extend, Blind, 25 mm, Tangent (Tangent remembered from an earlier uncommitted Tangent ✓). A click on the block's front edge (20, 0, 15) is not taken (Curves to adjust stays empty and red). The curve then gives chip 'Curve 1' and Help point turns red.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    }
+   ]
+  },
+  "tc114-reedit-distance": {
+   "about": "curves-fillet: Composite curve of Sketch 3's spline; Trim curve, Extend, the curve, Help point its end vertex (50, -40, 0), Blind 10, ✓; re-edited (DOM), Distance 30, ✓. Live: the dialog opened on Extend, Blind, 25 mm, Tangent (Tangent remembered from an earlier uncommitted Tangent ✓). The curve, Help point its end vertex, Blind 10, ✓: 81.7513 mm, end (57.6313, -33.5376, 0). The re-edit opens with Curve 1, Blind, 10 mm, Tangent and the Help point chip. Distance 30, ✓: 101.7513 mm, end (72.894, -20.6128, 0).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 36,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 81.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         57.6313,
+         -33.5376,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 9,
+        "knots": 13,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "10 mm",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 42,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 43,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 45,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 49,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 101.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         72.894,
+         -20.6128,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 9,
+        "knots": 13,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "30 mm",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc114-extend-100": {
+   "about": "curves-fillet: Composite curve of Sketch 3's spline; Trim curve, Extend, the curve, Help point its end vertex (50, -40, 0), Blind 100 mm, Tangent switched to Curvature, ✓. Live: the dialog opened on Extend, Blind, 25 mm, Tangent (Tangent remembered from an earlier uncommitted Tangent ✓). The curve, Help point its end vertex, Blind 100, Tangent switched to Curvature, ✓: OK, 171.7513 mm, end (129.0967, 21.1709, 0), degree 3, 10 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 34,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 41,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 171.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         129.0967,
+         21.1709,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 10,
+        "knots": 14,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "100 mm",
+       "extendTo": "#0",
+       "extensionShape": "CURVATURE",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc114-suppress": {
+   "about": "curves-fillet: Composite curve of Sketch 3's spline; Trim curve, Extend, the curve, Help point its end vertex (50, -40, 0), Blind 10, ✓; Trim curve 1 suppressed, then unsuppressed. Live: the dialog opened on Extend, Blind, 25 mm, Tangent (Tangent remembered from an earlier uncommitted Tangent ✓). The curve, Help point its end vertex, Blind 10, ✓: 81.7513 mm, end (57.6313, -33.5376, 0). Trim curve 1 suppressed: the curve is back to 71.7513 mm ending at (50, -40, 0); unsuppressed: 81.7513 mm again.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Vertex of Composite curve 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 36,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 81.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         57.6313,
+         -33.5376,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 9,
+        "knots": 13,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "10 mm",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 42,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "suppressed"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "10 mm",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 48,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 81.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         57.6313,
+         -33.5376,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 9,
+        "knots": 13,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "10 mm",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#0",
+       "helpPoint": "#1",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc114-helix-trim-top": {
+   "about": "block: the same helix; Trim curve, Trim, the helix at (50, 0, 5), Up to entity the Top plane, ✓. Live: Helix 1 (Axis tab, the edge (40, 0, 5), Start radius 10, Height 20) is 252.1219 mm from (50, 0, 10) to (50, 0, -10), degree 2, 465 poles. Trim curve opened on Extend, Blind, Tangent; the Trim tab, the helix (chip 'Curve 1'), Up to entity the Top plane: no Help point needed (all fields ok). ✓: OK, 126.0609 mm from (50, 0, 10) to (50, 0, 0) (the upper half kept), degree 2, 233 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 35,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 35,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 36,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 39,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 40,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 41,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Top plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 48,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 126.0609,
+        "from": [
+         50,
+         0,
+         10
+        ],
+        "to": [
+         50,
+         0,
+         0
+        ],
+        "degree": 2,
+        "controlPoints": 233,
+        "knots": 236,
+        "rational": false,
+        "poleZ": [
+         0,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "TRIM",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "25 mm",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#1",
+       "helpPoint": "#0",
+       "flipHeuristics": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc114-helix-trim-flip": {
+   "about": "block: the same helix; Trim curve, Trim, the helix at (50, 0, 5), Up to entity the Top plane, the flip icon, ✓. Live: the dialog opened on the Trim tab (remembered). The helix, Up to entity the Top plane, the flip icon (flipHeuristics true), ✓: OK, 126.0609 mm from (50, 0, 0) to (50, 0, -10) (the lower half kept).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 35,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 35,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 36,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 39,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 40,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 41,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Top plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 45,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Top plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 52,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 126.0609,
+        "from": [
+         50,
+         0,
+         0
+        ],
+        "to": [
+         50,
+         0,
+         -10
+        ],
+        "degree": 2,
+        "controlPoints": 233,
+        "knots": 236,
+        "rational": false,
+        "poleZ": [
+         -10,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "TRIM",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "25 mm",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#1",
+       "helpPoint": "#0",
+       "flipHeuristics": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "tc114-trim-in-plane": {
+   "about": "curves-fillet: Composite curve of Sketch 3's spline; Trim curve, Trim, the curve, Up to entity the Top plane (the curve lies in it), ✓. Live: the dialog opened on the Trim tab. The curve, Up to entity the Top plane, in which the curve lies: Curves to adjust turns red. ✓: ERROR MOVE_CURVE_BOUNDARY_TRIM_NO_INTERSECTION; the curve stays 71.7513 mm.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Top plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 32,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "error"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "TRIM",
+       "wires": "#1",
+       "endCondition": "BLIND",
+       "extensionDistance": "25 mm",
+       "extendTo": "#0",
+       "extensionShape": "TANGENT",
+       "trimTo": "#1",
+       "helpPoint": "#0",
+       "flipHeuristics": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Trim curve 1": [
+       "MOVE_CURVE_BOUNDARY_TRIM_NO_INTERSECTION"
+      ]
+     }
+    }
+   ]
+  },
+  "tc114-upto-crossed": {
+   "about": "curves-fillet: Composite curve of Sketch 3's spline; Trim curve, Extend, the curve, Up to entity, the Right plane (which the curve already crosses), ✓. Live: the dialog opened on the Trim tab. Extend, the curve, Blind → Up to entity, the Right plane (x 0, which the curve already crosses): Help point stays ok and Curves to adjust turns red. ✓: ERROR MOVE_CURVE_BOUNDARY_EXTENSION_NO_INTERSECTION; the curve stays 71.7513 mm.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Curves to adjust",
+      "Help point"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [
+      "Up to entity"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 29,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Curve 1"
+      ],
+      [
+       "Right plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "dialogError": [
+      "Curves to adjust"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 36,
+     "featureRows": [
+      [
+       "Trim curve 1",
+       "error"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.7513,
+        "from": [
+         -10,
+         -45,
+         0
+        ],
+        "to": [
+         50,
+         -40,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         0,
+         0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Trim curve 1": {
+       "moveBoundaryType": "EXTEND",
+       "wires": "#1",
+       "endCondition": "UP_TO_ENTITY",
+       "extensionDistance": "25 mm",
+       "extendTo": "#1",
+       "extensionShape": "TANGENT",
+       "trimTo": "#0",
+       "helpPoint": "#0",
+       "flipHeuristics": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Trim curve 1": [
+       "MOVE_CURVE_BOUNDARY_EXTENSION_NO_INTERSECTION"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
