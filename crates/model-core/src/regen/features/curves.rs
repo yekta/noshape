@@ -829,6 +829,8 @@ fn ray_hit(ev: &EvalCtx, r: &Reference, p: DVec3, t: DVec3) -> FResult<Option<f6
 /// curve fields), then [`move_curve_boundary`].
 pub fn trim_curve(ev: &mut EvalCtx) -> FResult<()> {
     if ev.is("moveBoundaryType", "EXTEND") {
+        // The curves first: an empty later field stays ok while they are (live tc66-trim-flip s13).
+        wire_body_indices(ev)?;
         if ev.is("endCondition", "UP_TO_ENTITY") && ev.query("extendTo").is_empty() {
             return crate::regen::eval::err_at(&["extendTo"], "Select a boundary to extend to.");
         }

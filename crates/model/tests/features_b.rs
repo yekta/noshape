@@ -897,8 +897,9 @@ fn curves_from_sketch_and_edges() {
     assert!(near(len, 0.03, 1e-7), "trimmed length {len}");
 }
 
-/// Live tc66-extend-* (qa TRIM-CURVE-EXTEND-ERRORS): Trim curve's Extend needs a help point (Curves to adjust and Help
-/// point red, Blind), and Up to entity first needs its entity (that field red).
+/// Live tc66-extend-* (qa TRIM-CURVE-EXTEND-ERRORS, TRIM-CURVE-EXTEND-EMPTY-RED): Trim curve's Extend asks for its
+/// curves first (only Curves to adjust red), then Up to entity's entity (that field red), then a help point (Curves to
+/// adjust and Help point red).
 #[test]
 fn a_curve_extension_asks_for_its_boundary_then_its_help_point() {
     let mut s = Studio::new();
@@ -908,11 +909,11 @@ fn a_curve_extension_asks_for_its_boundary_then_its_help_point() {
     let comp = s.add("compositeCurve", move |p| p.set("edges", ParamValue::Query(vec![Reference::SketchEntity { sketch: sid, entity: l }])));
     s.ok();
     let mut got = Vec::new();
-    for cond in ["BLIND", "UP_TO_ENTITY"] {
+    for (cond, picked) in [("BLIND", false), ("UP_TO_ENTITY", false), ("BLIND", true), ("UP_TO_ENTITY", true)] {
         let f = s.add("trimCurve", move |p| {
             p.set("moveBoundaryType", ParamValue::Enum("EXTEND".into()));
             p.set("endCondition", ParamValue::Enum(cond.into()));
-            p.set("wires", ParamValue::Query(vec![Reference::Body(BodyId { feature: comp, index: 0 })]));
+            p.set("wires", ParamValue::Query(if picked { vec![Reference::Body(BodyId { feature: comp, index: 0 })] } else { Vec::new() }));
             p.set("extensionDistance", expr("10 mm"));
         });
         let r = s.regen();
@@ -921,7 +922,8 @@ fn a_curve_extension_asks_for_its_boundary_then_its_help_point() {
         s.ps.features.retain(|x| x.id != f);
     }
     let row = |f: &[&str], m: &str| (true, f.iter().map(|x| x.to_string()).collect::<Vec<_>>(), m.to_string());
-    assert_eq!(got, vec![row(&["wires", "helpPoint"], "Select help point to choose end of curve to extend from."), row(&["extendTo"], "Select a boundary to extend to.")]);
+    let none = row(&["wires"], "Select a curve to adjust.");
+    assert_eq!(got, vec![none.clone(), none, row(&["wires", "helpPoint"], "Select help point to choose end of curve to extend from."), row(&["extendTo"], "Select a boundary to extend to.")]);
 }
 
 /// Live tc66-undo / tc66-trim-flip: Trim curve up to the Right plane with no help point keeps the curve's end side
