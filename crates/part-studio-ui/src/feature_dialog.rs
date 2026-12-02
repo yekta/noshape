@@ -2735,19 +2735,21 @@ impl FeatureDialog {
         (y + h).round() - y.round()
     }
 
+    /// Entry `i` of array `arr` with the feature's values around it (FeatureScript reads `definition.isAsymmetric`
+    /// inside its item loops); the entry's win.
+    fn entry_values(&self, arr: &str, i: usize) -> ParamValues {
+        let mut v = self.feature.params.clone();
+        v.0.shift_remove(arr);
+        for (k, x) in self.feature.params.array(arr).get(i).map(|it| it.0.clone()).unwrap_or_default() {
+            v.0.insert(k, x);
+        }
+        v
+    }
+
     fn render_params(&mut self, specs: &'static [ParamSpec], prefix: Option<(&'static str, usize)>, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        // Array items see the feature's values too (FeatureScript reads
-        // `definition.isAsymmetric` inside its item loops); theirs win.
         let values: ParamValues = match prefix {
             None => self.feature.params.clone(),
-            Some((arr, i)) => {
-                let mut v = self.feature.params.clone();
-                v.0.shift_remove(arr);
-                for (k, x) in self.feature.params.array(arr).get(i).map(|it| it.0.clone()).unwrap_or_default() {
-                    v.0.insert(k, x);
-                }
-                v
-            }
+            Some((arr, i)) => self.entry_values(arr, i),
         };
         // Items of a driven array show their driving (first) query in the array's field; their other queries stay
         // (Fill's Adjacent faces, live fl91-curvature-front s24). An opened COLLAPSE_ARRAY_ITEMS entry shows the
@@ -3809,7 +3811,7 @@ impl FeatureDialog {
                         div()
                             .id(SharedString::from(format!("q-{path}")))
                             .debug_selector(|| format!("q-{path}"))
-                            .map(|d| crate::ui_script::mark(d, || self.script_field_name(s)))
+                            .map(|d| crate::ui_script::mark(d, || self.script_entry_field_name(s, prefix)))
                             .track_focus(&q_focus)
                             .flex_1()
                             .min_w_0()

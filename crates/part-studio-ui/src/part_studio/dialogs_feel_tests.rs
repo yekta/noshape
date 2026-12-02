@@ -1515,10 +1515,11 @@ fn add_item_keeps_the_active_field_when_the_new_items_selection_is_hidden(cx: &m
 }
 
 /// Live fl91-curvature-front s24: an edge's Curvature draws its Adjacent faces inside the Edges field (a click there
-/// lands).
+/// lands); with a second edge's Tangency, scripts name the first edge's field plainly and the second's by its order
+/// (live fl91-tangent-two s28: `{"field": "Adjacent faces", "index": 0}` is the first edge's).
 #[gpui::test]
 fn fills_curvature_draws_the_edges_adjacent_faces(cx: &mut TestAppContext) {
-    use noshape_model::params::{ParamValue, ParamValues};
+    use noshape_model::params::{ParamKind, ParamValue, ParamValues};
     let (window, view) = block(cx, "dlg-fill-adjacent-drawn");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fill", w, cx))).unwrap();
     let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Fill dialog").dialog.clone());
@@ -1532,6 +1533,17 @@ fn fills_curvature_draws_the_edges_adjacent_faces(cx: &mut TestAppContext) {
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     vcx.run_until_parked();
     assert!(vcx.debug_bounds("q-edges.0.adjacentFaces").is_some(), "Adjacent faces drawn");
+    let names = cx.update(|cx| dialog.update(cx, |d, cx| {
+        let mut it = ParamValues::default();
+        it.set("continuity", ParamValue::Enum("G1".into()));
+        let mut both = d.feature.params.array("edges").to_vec();
+        both.push(it);
+        d.set_value("edges", ParamValue::Array(both), cx);
+        let Some(ParamKind::Array { item, .. }) = d.ty.params.iter().find(|p| p.id == "edges").map(|p| &p.kind) else { return vec![] };
+        let adjacent = item.iter().find(|p| p.id == "adjacentFaces").expect("Adjacent faces");
+        (0..2).map(|k| d.script_entry_field_name(adjacent, Some(("edges", k)))).collect::<Vec<_>>()
+    }));
+    assert_eq!(names, ["field:Adjacent faces", "field:Adjacent faces#1"]);
 }
 
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge

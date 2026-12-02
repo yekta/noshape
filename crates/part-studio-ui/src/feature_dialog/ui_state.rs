@@ -130,6 +130,15 @@ impl FeatureDialog {
         }
     }
 
+    /// `s`'s name for scripts inside array entry `prefix`: after the open entries above that show it, its order among
+    /// them (the runner's `{"field": "Adjacent faces", "index": 1}`: Fill's second edge, live fl91-tangent-two s28).
+    pub(crate) fn script_entry_field_name(&self, s: &ParamSpec, prefix: Option<(&str, usize)>) -> String {
+        let Some((arr, k)) = prefix else { return self.script_field_name(s) };
+        let n = (0..k).filter(|j| !self.closed_items.contains(&format!("{arr}.{j}")) && s.is_visible(&self.entry_values(arr, *j))).count();
+        let label = crate::i18n::spec(s.label);
+        if n == 0 { format!("field:{label}") } else { format!("field:{label}#{n}") }
+    }
+
     /// The top-level parameters the dialog draws, in order: visible ones outside folded groups (as
     /// `render_params`: a group holds the parameters its header hides when off).
     fn shown_params(&self) -> Vec<&'static ParamSpec> {
