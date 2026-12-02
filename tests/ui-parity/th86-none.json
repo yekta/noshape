@@ -1,0 +1,56 @@
+{
+ "name": "th86-none",
+ "about": "Thicken with nothing picked, \u2713. Live: with nothing picked, \u2713 does nothing: the dialog stays open with Faces and surfaces to thicken and the title red, and no Thicken feature is made.",
+ "area": "part-studio",
+ "source": "live batch 86 (standing approval: Thicken)",
+ "start": "surfaces",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  }
+ ]
+}

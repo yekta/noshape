@@ -1,0 +1,108 @@
+{
+ "name": "th86-new",
+ "about": "Thicken of Surface 1 with the defaults (New, Thickness 1 5, Thickness 2 0), \u2713; re-edit (DOM); Escape. Live: Thicken opens on the New tab with Faces and surfaces to thicken empty (red; title red), Mid plane off, Thickness 1 5 mm with its flip, Thickness 2 0 mm, Keep tools off (no Merge fields on New). Surface 1 goes in as 'Face of Extrude 1'. \u2713: OK, Part 2 6 faces, 12 edges, 8000 mm\u00b3, box z 5..10 (Thickness 1 goes towards -z); Surface 1 is consumed (Surfaces (1)). The re-edit opens with the same values.",
+ "area": "part-studio",
+ "source": "live batch 86 (standing approval: Thicken)",
+ "start": "surfaces",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     0,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "new"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "new"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Thicken 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

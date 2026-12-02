@@ -1,0 +1,2418 @@
+{
+ "source": "live batch 86 (standing approval: Thicken)",
+ "start": "surfaces: Surface 1 the plane z 10 (x, y -20..20, 1600 mm², Extrude 1), Surface 2 the plane y 0 (x -60..60, z 0..20, 2400 mm², Extrude 2), Part 1 a 20 x 20 x 5 box (x 30..50, y -10..10, z 0..5, 2000 mm³; Surface 2 runs through it); the topology read also lists an unnamed 400 mm² planar body at z 0 under Part 1. Surface 1 is picked at (0, -10, 10) ('Face of Extrude 1'), Surface 2 at (-40, 0, 10) ('Face of Extrude 2').",
+ "note": "surfaces: Surface 1 the plane z 10 (x, y -20..20, 1600 mm², Extrude 1), Surface 2 the plane y 0 (x -60..60, z 0..20, 2400 mm², Extrude 2), Part 1 a 20 x 20 x 5 box (x 30..50, y -10..10, z 0..5, 2000 mm³; Surface 2 runs through it); the topology read also lists an unnamed 400 mm² planar body at z 0 under Part 1. Surface 1 is picked at (0, -10, 10) ('Face of Extrude 1'), Surface 2 at (-40, 0, 10) ('Face of Extrude 2'). Thicken remembers nothing: after th86-rem (Thickness 1 3, Thickness 2 1, the flip, ✓; Part 2 6400 mm³, z 9..13) and th86-rem2 (Mid plane, Keep tools, ✓) the next Thicken opened at the defaults (New, Thickness 1 5, Thickness 2 0, flip off, Mid plane and Keep tools off), the state the batch started from.",
+ "takes": {
+  "th86-new": {
+   "about": "Thicken of Surface 1 with the defaults (New, Thickness 1 5, Thickness 2 0), ✓; re-edit (DOM); Escape. Live: Thicken opens on the New tab with Faces and surfaces to thicken empty (red; title red), Mid plane off, Thickness 1 5 mm with its flip, Thickness 2 0 mm, Keep tools off (no Merge fields on New). Surface 1 goes in as 'Face of Extrude 1'. ✓: OK, Part 2 6 faces, 12 edges, 8000 mm³, box z 5..10 (Thickness 1 goes towards -z); Surface 1 is consumed (Surfaces (1)). The re-edit opens with the same values.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 8000,
+       "bbox": [
+        -20,
+        -20,
+        5,
+        20,
+        20,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "NEW",
+       "entities": "#1",
+       "midplane": false,
+       "thickness1": "5 mm",
+       "oppositeDirection": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "keepTools": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "th86-flip": {
+   "about": "Thicken of Surface 1, the flip, ✓. Live: the flip, ✓: OK (oppositeDirection true), Part 2 8000 mm³, box z 10..15.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 8000,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "NEW",
+       "entities": "#1",
+       "midplane": false,
+       "thickness1": "5 mm",
+       "oppositeDirection": true,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "keepTools": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "th86-mid": {
+   "about": "Thicken of Surface 1, Mid plane on (Thickness 5), ✓. Live: Mid plane on replaces Thickness 1, the flip and Thickness 2 with one 'Thickness' field (5 mm). ✓: OK (midplane true), Part 2 8000 mm³, box z 7.5..12.5.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 8000,
+       "bbox": [
+        -20,
+        -20,
+        7.5,
+        20,
+        20,
+        12.5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "NEW",
+       "entities": "#1",
+       "midplane": true,
+       "thickness1": "5 mm",
+       "oppositeDirection": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "keepTools": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "th86-t2": {
+   "about": "Thicken of Surface 1, Thickness 1 5, Thickness 2 2, ✓. Live: Thickness 1 5, Thickness 2 2, ✓: OK, Part 2 11200 mm³, box z 5..12 (Thickness 2 goes the other way).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 11200,
+       "bbox": [
+        -20,
+        -20,
+        5,
+        20,
+        20,
+        12
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "NEW",
+       "entities": "#1",
+       "midplane": false,
+       "thickness1": "5 mm",
+       "oppositeDirection": false,
+       "thickness2": "2 mm",
+       "thickness": "5 mm",
+       "keepTools": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "th86-add": {
+   "about": "Thicken, the Add tab, a click at (40, 5, 5) (it picks Surface 2, which stands in front of Part 1's top face in this view), Thickness 1 5, Merge with all on, ✓. Live: the Add tab adds Merge with all (off) and Merge scope (empty, red; title red). The click at (40, 5, 5) picks Surface 2 ('Face of Extrude 2'). Merge with all on, ✓: OK (operationType ADD, defaultScope true): one Part 1, 14 faces, 36 edges, 13500 mm³ (2000 + 12000 for Surface 2 thickened 5 mm towards -y, less the 500 mm³ overlap), box x -60..60, y -10..10, z 0..20; Surfaces (1).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 14,
+       "edges": 36,
+       "faceTypes": {
+        "PLANE": 14
+       },
+       "volume": 13500,
+       "bbox": [
+        -60,
+        -10,
+        0,
+        60,
+        10,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "ADD",
+       "entities": "#1",
+       "midplane": false,
+       "thickness1": "5 mm",
+       "oppositeDirection": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "keepTools": false,
+       "defaultScope": true,
+       "booleanScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "th86-add-noscope": {
+   "about": "Thicken, the Add tab, a click at (40, 5, 5) (it picks Surface 2), Merge with all off and no Merge scope, ✓. Live: Add, Surface 2, Merge with all off and Merge scope empty (red; title red); ✓ commits: Thicken 1 ERROR BOOLEAN_NEED_ONE_SOLID; Part 1 unchanged, Surface 2 kept (Surfaces (2)).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "ADD",
+       "entities": "#1",
+       "midplane": false,
+       "thickness1": "5 mm",
+       "oppositeDirection": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "keepTools": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Thicken 1": [
+       "BOOLEAN_NEED_ONE_SOLID"
+      ]
+     }
+    }
+   ]
+  },
+  "th86-remove": {
+   "about": "Thicken, the Remove tab, Surface 2 at (-40, 0, 10), Mid plane, Thickness 2, Merge with all on, ✓. Live: Remove, Surface 2, Mid plane, Thickness 2, Merge with all on, ✓: OK (operationType REMOVE; /features also shows oppositeDirection true, never clicked): Part 1 split into Part 1 (y -10..-1, 900 mm³) and Part 2 (y 1..10, 900 mm³), 6 faces each; Surface 2 consumed.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 900,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        -1,
+        5
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 900,
+       "bbox": [
+        30,
+        1,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "REMOVE",
+       "entities": "#1",
+       "midplane": true,
+       "thickness1": "5 mm",
+       "oppositeDirection": true,
+       "thickness2": "0 mm",
+       "thickness": "2 mm",
+       "keepTools": false,
+       "defaultScope": true,
+       "booleanScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "th86-intersect": {
+   "about": "Thicken, the Intersect tab, Surface 2, Mid plane, Thickness 4, Merge with all on, ✓. Live: Intersect, Surface 2, Mid plane, Thickness 4, Merge with all on, ✓: OK (operationType INTERSECT; oppositeDirection true as for Remove): Part 1 400 mm³, box x 30..50, y -2..2, z 0..5.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Merge scope"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 400,
+       "bbox": [
+        30,
+        -2,
+        0,
+        50,
+        2,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "INTERSECT",
+       "entities": "#1",
+       "midplane": true,
+       "thickness1": "5 mm",
+       "oppositeDirection": true,
+       "thickness2": "0 mm",
+       "thickness": "4 mm",
+       "keepTools": false,
+       "defaultScope": true,
+       "booleanScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "th86-keep-tools": {
+   "about": "Thicken of Surface 1 (New), Keep tools on, ✓. Live: Keep tools on (New), ✓: OK (keepTools true), Part 2 8000 mm³ (z 5..10) and Surface 1 kept: Surfaces (2).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 8000,
+       "bbox": [
+        -20,
+        -20,
+        5,
+        20,
+        20,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "NEW",
+       "entities": "#1",
+       "midplane": false,
+       "thickness1": "5 mm",
+       "oppositeDirection": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "keepTools": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "th86-reedit-change": {
+   "about": "Thicken of Surface 1 with the defaults, ✓; re-edit to Thickness 1 2, ✓. Live: the defaults, ✓: Part 2 8000 mm³ (z 5..10); re-edited to Thickness 1 2, ✓: OK, 3200 mm³, box z 8..10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 8000,
+       "bbox": [
+        -20,
+        -20,
+        5,
+        20,
+        20,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "NEW",
+       "entities": "#1",
+       "midplane": false,
+       "thickness1": "5 mm",
+       "oppositeDirection": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "keepTools": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3200,
+       "bbox": [
+        -20,
+        -20,
+        8,
+        20,
+        20,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "NEW",
+       "entities": "#1",
+       "midplane": false,
+       "thickness1": "2 mm",
+       "oppositeDirection": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "keepTools": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "th86-none": {
+   "about": "Thicken with nothing picked, ✓. Live: with nothing picked, ✓ does nothing: the dialog stays open with Faces and surfaces to thicken and the title red, and no Thicken feature is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "th86-zero": {
+   "about": "Thicken of Surface 1, Thickness 1 0 (Thickness 2 0), ✓. Live: Thickness 1 0 (Thickness 2 0) turns only the title red (the field stays normal); ✓ commits: Thicken 1 ERROR INVALID_INPUT, no part made, Surface 1 kept.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces and surfaces to thicken"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Thicken 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Thicken 1": {
+       "operationType": "NEW",
+       "entities": "#1",
+       "midplane": false,
+       "thickness1": "0 mm",
+       "oppositeDirection": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "keepTools": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Thicken 1": [
+       "INVALID_INPUT"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

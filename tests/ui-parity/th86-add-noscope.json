@@ -1,0 +1,91 @@
+{
+ "name": "th86-add-noscope",
+ "about": "Thicken, the Add tab, a click at (40, 5, 5) (it picks Surface 2), Merge with all off and no Merge scope, \u2713. Live: Add, Surface 2, Merge with all off and Merge scope empty (red; title red); \u2713 commits: Thicken 1 ERROR BOOLEAN_NEED_ONE_SOLID; Part 1 unchanged, Surface 2 kept (Surfaces (2)).",
+ "area": "part-studio",
+ "source": "live batch 86 (standing approval: Thicken)",
+ "start": "surfaces",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "noscope"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "noscope"
+  }
+ ]
+}
