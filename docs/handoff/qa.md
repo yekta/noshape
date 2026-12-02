@@ -158,14 +158,17 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   SPEED-CHAMFER-TANGENT-ARC (core 0bff3624 queued, 226 -> 108 ms): qa-ch3time (bin/ch3time.sh) waits until the compat loop has
   checked a commit holding it, then qatime A/B on vibex8 (crash957 rolled back after Draft 2, 2 mm tangent chamfer on the arc at
   (51.829,0,-1.867), Chamfer 4's feature_list regen_ms, 5 x A/B; compat/ch3time.txt). Pre-fix, untimed: 4aafef9f 209-273 ms
-  (12121.459 mm3), v0.4.81 525 ms (12120.065). Live 7 ms. crash957 Chamfer 3 geometry row closed (93fa951b7f, no live rebuild).
+  (12121.459 mm3), v0.4.81 525 ms (12120.065). Live 7 ms.
+  Lead 20:1x: also c2-curve-pattern-composite Curve pattern 1 after core 53d59808 vs live 318 ms: qa-cptime (bin/cptime.sh, same
+  trigger, doc vibex8 ~/tmp/qa/cp/src.noshape from a parity run; compat/cptime.txt). Pre-fix untimed 4aafef9f: 5.9-6.3 s (Replace
+  face 1 343-369 ms). Report both to the lead in one line each. crash957 Chamfer 3 geometry row closed (93fa951b7f, no live rebuild).
   19:2x accepted cli-delete-crash Shell 2 0.4.81 Error -> Warning (0039; compat/accepted.txt). v0.4.82: macOS re-run, not out at 20:0x. 36 cv50/ec67/tc66 takes as uipmcb (uipdiff 0 up/down).
   16:50 qa-cut-1650 auto verdict: GO ee28fec4 vs 0.4.81, SPEED OK (compat/cut-1202-1650.txt). qa-compat-loop on 0.4.81.
   RELEASE-CLI-NOT-ITS-COMMIT closed not a bug (lead 16:4x: /opt/occt had 0039 ahead of its land; 52907b1b9e). v0.4.82 cut from
   ee28fec474: qa-relbase482 (rel-baseline.sh 0.4.82: CLI + compat loop baseline once published) and qa-rel482c (bin/rel482-confirm.sh:
   0.4.81 vs 0.4.82 on cli-delete-crash/cli-shell-gpf/crash957; expect Warning + 41203.21, 53628.96/112 faces, 12102.81/54 faces;
   compat/rel482-confirm.txt, REL482-DONE) -> confirm to the lead.
-  Waiter bin/wait4.sh watches qa-dep96102 qa-rel482c qa-relbase482 qa-dep7374 qa-addbtn qa-ch3time + cut-auto/qa-alerts lines (re-arm after each fire, 7200000 ms).
+  Waiter bin/wait4.sh watches qa-dep96102 qa-rel482c qa-relbase482 qa-dep7374 qa-addbtn qa-ch3time qa-cptime + cut-auto/qa-alerts lines (re-arm after each fire, 7200000 ms).
   NEXT (lead 16:5x): v0.4.82 confirm when it publishes, then 96-103 (qa-dep96102) score/file/tell.
   DEPTH 96-102 + RESEEDED (live 15:0x, e834fba44a "remembered values for the depth takes..." queued with the 96-102 chain):
   qa-dep96102 (bin/uipdep96102.sh, display 531, suites/uipdep96102-1202, 156 takes: tr96 cp97 sp98 dr99 cl100 bs101 mt102 +
