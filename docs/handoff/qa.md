@@ -144,7 +144,11 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   qa-chk481 = compat-check.sh 0.4.81 ee28fec4 (COMPAT_TIMING, no corpus; writes cut-pick ee28fec4); qa-loop481 then sets
   last-checked ee28fec4 and restarts qa-compat-loop on 0.4.81 (I stopped its redundant 7c811e8a check). 0.4.80 results kept as
   compat/{ee28fec4,7c811e8a}-vs0480.txt. 16:50 qa-cut-1650 = cut-auto.sh verdict on ee28fec4 vs 0.4.81 (CI 4aafef9f still running).
-  hand7095 on 7577, then 7073. Suite loop waits for qa-hand7095. NEXT (lead 15:4x): those reruns, qa-dep96102, then the 16:50 cut
+  16:36 CUT VERDICT GIVEN: GO ee28fec4 vs v0.4.81, correctness only (bin/compat-split3.sh = qa-split481: user docs vibex8 nice 19,
+  tickets/authored vibex9 nice 19 outside qaslot; compat/ee28fec4-correct.txt). TICKETS ef9e48ded0: SHELL-GPF-CRASH957-GEOMETRY (bool,
+  not messaged: 212k) + RELEASE-CLI-NOT-ITS-COMMIT (lead P1: v0.4.81 artifact = 0.4.80 on cli-delete-crash, qa's c31708d4 build not).
+  qa-chk481 (timed, advisory) still queued for vibex8's slot; the 16:50 timer's cut-auto waits for it and adds its own line.
+  hand7095 on 7577, then 7073. Suite loop waits for qa-hand7095. NEXT (lead 15:4x): those reruns, qa-dep96102 (done: 16:50 cut
   verdict for 17:00 (newest 3-platform green vs v0.4.81, correctness on qatime-free hosts; timing advisory without a qatime A/B).
   DEPTH 96-102 + RESEEDED (live 15:0x, e834fba44a "remembered values for the depth takes..." queued with the 96-102 chain):
   qa-dep96102 (bin/uipdep96102.sh, display 531, suites/uipdep96102-1202, 156 takes: tr96 cp97 sp98 dr99 cl100 bs101 mt102 +
