@@ -11343,6 +11343,18 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       pending = std::move(waiting);
     }
     lap("pocket one by one");
+    // A piece thinner than a hundredth of the wall (twice its volume over its area) is no pocket either: a film between
+    // a slab and a face it nearly follows, left by the order the cuts came in (cli-shell-gpf's Shell 3: 0.16 mm³ over
+    // 104 mm² behind a drafted face, a 22-face groove in the floor OCCT's order never made).
+    const auto film = [&](const Piece& pc) {
+      if (pc.low >= t * t * t)
+        return false;
+      GProp_GProps g;
+      BRepGProp::SurfaceProperties(pc.shape, g);
+      return 2 * volume_of(pc.shape) < 1e-2 * t * g.Mass();
+    };
+    cavity.erase(std::remove_if(cavity.begin(), cavity.end(), film), cavity.end());
+    ok = ok && !cavity.empty();
     ShapeList a1, a2;
     a1.Append(solid);
     for (size_t i = 0; ok && i < cavity.size(); ++i)
