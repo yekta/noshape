@@ -1,0 +1,2556 @@
+{
+ "source": "live batch 92 (standing approval: Replace face)",
+ "start": "overlap: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10, 12000 mm³, Extrude 1), Part 2 a 20 x 10 x 15 block over its right edge (x 30..50, y 10..20, z 0..15, 3000 mm³, Extrude 2); the topology read also lists the two sketch regions as unnamed one-face bodies at z 0. Picks: Part 1 top (10, 15, 10), front (20, 0, 5), right (40, 5, 5); Part 2 top (40, 15, 15), front (45, 10, 7), right (50, 15, 7).",
+ "note": "overlap: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10, 12000 mm³, Extrude 1), Part 2 a 20 x 10 x 15 block over its right edge (x 30..50, y 10..20, z 0..15, 3000 mm³, Extrude 2); the topology read also lists the two sketch regions as unnamed one-face bodies at z 0. Picks: Part 1 top (10, 15, 10), front (20, 0, 5), right (40, 5, 5); Part 2 top (40, 15, 15), front (45, 10, 7), right (50, 15, 7). Replace face remembers nothing: after rf92-rem (Offset distance 2, the flip icon, ✓: OK, Part 1 z 0..13, 15600 mm³) the next Replace face opened with Flip alignment off, Offset distance 0 mm and the flip icon off.",
+ "takes": {
+  "rf92-top-up": {
+   "about": "Replace face of Part 1's top face (z 10) with Part 2's top face (z 15), ✓; re-edit (DOM); Escape. Live: Replace face opens with Faces to replace (empty, red; title red), Faces to replace with, Flip alignment (off), Offset distance 0 mm and a flip icon. Part 1's top face reads 'Face of Extrude 1', Part 2's top face 'Face of Extrude 2'; Flip alignment stays off for these two faces facing the same way (/features showFlip true, oppositeSense false). ✓: OK, Part 1 z 0..15, 18000 mm³, 6 faces, 12 edges; Part 2 unchanged (3000). The re-edit opens with the same values.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 18000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        15
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rf92-right-out": {
+   "about": "Replace face of Part 1's right face (x 40) with Part 2's right face (x 50), ✓. Live: Part 1's right face (x 40) onto Part 2's right face (x 50), ✓: OK, Part 1 x 0..50, 15000 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 15000,
+       "bbox": [
+        0,
+        0,
+        0,
+        50,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rf92-front-in": {
+   "about": "Replace face of Part 1's front face (y 0) with Part 2's front face (y 10), ✓. Live: Part 1's front face (y 0) onto Part 2's front face (y 10), ✓: OK, Part 1 y 10..30, 8000 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 8000,
+       "bbox": [
+        0,
+        10,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rf92-p2-top-down": {
+   "about": "Replace face of Part 2's top face (z 15) with Part 1's top face (z 10), ✓. Live: Part 2's top face (z 15) onto Part 1's top face (z 10), ✓: OK, Part 2 z 0..10, 2000 mm³; Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rf92-p2-right-in": {
+   "about": "Replace face of Part 2's right face (x 50) with Part 1's right face (x 40), ✓. Live: Part 2's right face (x 50) onto Part 1's right face (x 40), ✓: OK, Part 2 x 30..40, 1500 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 1500,
+       "bbox": [
+        30,
+        10,
+        0,
+        40,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rf92-offset": {
+   "about": "Replace face of Part 1's top face with Part 2's top face, Offset distance 2, ✓. Live: Part 1's top face onto Part 2's top face, Offset distance 2, ✓: OK, Part 1 z 0..17, 20400 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 20400,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        17
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "2 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rf92-offset-flip": {
+   "about": "Replace face of Part 1's top face with Part 2's top face, Offset distance 2, the flip icon, ✓. Live: the same with the flip icon (oppositeDirection true), ✓: OK, Part 1 z 0..13, 15600 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 15600,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        13
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "2 mm",
+       "oppositeDirection": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rf92-perpendicular": {
+   "about": "Replace face of Part 1's top face with Part 2's front face (perpendicular to it), ✓. Live: Part 1's top face onto Part 2's front face (perpendicular): no field turns red, but the title does; ✓: Replace face 1 ERROR DIRECT_EDIT_REPLACE_FACE_FAILED, both parts unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Replace face 1": [
+       "DIRECT_EDIT_REPLACE_FACE_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "rf92-same-face": {
+   "about": "Replace face of Part 1's top face with the same face, ✓. Live: Part 1's top face replaced with itself (it is accepted in both fields), ✓: OK, both parts unchanged (12000, 3000 mm³).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rf92-with-edge": {
+   "about": "Replace face of Part 1's top face; in Faces to replace with a click on Part 2's top right edge (50, 15, 15), then Part 2's top face, ✓. Live: in Faces to replace with, a click on Part 2's top right edge at (50, 15, 15) put a face of Part 2 in the field ('Face of Extrude 2', the same face id the top face click gives); the following click on Part 2's top face left the field at that one face. ✓: OK, Part 1 z 0..15, 18000 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 18000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        15
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rf92-reedit-change": {
+   "about": "Replace face of Part 1's top face with Part 2's top face, ✓; re-edit Offset distance 3, ✓. Live: Part 1's top face onto Part 2's top face, ✓ (18000 mm³); re-edited to Offset distance 3, ✓: OK, Part 1 z 0..18, 21600 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Faces to replace with"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 18000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        15
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "0 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 35,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 21600,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        18
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Replace face 1": {
+       "replaceFaces": "#1",
+       "templateFace": "#1",
+       "showFlip": true,
+       "oppositeSense": false,
+       "offset": "3 mm",
+       "oppositeDirection": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rf92-none": {
+   "about": "Replace face with nothing picked, ✓. Live: with nothing picked, ✓ does nothing: the dialog stays open with Faces to replace red and the title red, and no Replace face feature is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Replace face 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Faces to replace"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}
