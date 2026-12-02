@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-02 03:55 UTC. Read docs/DECISIONS.md
+Updated 2026-12-02 06:05 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-02 03:55 RESUME HERE (newest). 107f7e2a still QUEUED (#6 at 03:5x), not on main.
+- 12-02 06:05 RESUME HERE (newest). 107f7e2a still QUEUED, not on main. LAND48 = whole branch agent/skasm on 107f7e2a:
+    829931eb feeebc3f 38bf2899 99db443e | 35ef4cc3 Suppress keeps other sketches' selection | e591c4e4 Esc keeps the slot
+    refusal message | 72eec833 edge-on circle Use line ends at its start vertex (+TICKETS) | ac730908 TICKETS split-circle
+    verified, dim-arc-angle waits on live re-take | c3760731 tangent arc start click leaves the line unselected (test;
+    P0 SKT-TANGENT-ARC-START-LINE-AMBER was fixed by 211e180e on main 11-29, qa's v1129 predates it; row says qa to
+    verify) | adf6f48f scene test uses_partial_face_notice_outlives_the_tool: its "other message" no longer SLOT_REFUSED.
+  Mac t57 (up to c3760731): psui lib 885 ok, ops 532 ok, clippy scene+psui clean; scene lib FAILED only on
+  uses_partial_face_notice_outlives_the_tool (fixed in adf6f48f). NEXT: run /root/tmp/skasm/mac-t58.sh (scene lib +
+  clippy scene) on the Mac; green -> land48 when 107f7e2a is on main (fetch, touch -c, three-dot TICKETS dup check,
+  land.sh). t56 covered model/model-core/ops for 72eec833.
+  r51: text23-pin-use-face, used22-box-failed, sketch-slot-on-circle MATCH. r52: sketch-split-circle MATCH;
+  sketch-dim-arc-angle s6 = live take clicked during the view's turn to Top (live REQUESTS 12-02 05:09 re-take asked).
+  Click-phase stops (hover-over-a s6, hover-spline-states s10, slot-on-spline s12): live's pixel->world mapping differs
+  0.1-0.7 mm (camera), not sketch logic; psui 8f7960a0 changes the pointer pixel to pos+(0.5,-0.5) (may help).
+  psui told: latency_tests.rs:643 fz211 offset updated in their 8f7960a0. Next: sketch-feel rows (TICKETS P0/P1 skasm:
+  FEEL-MC-PS-ORIGIN-CORNER-MARKER, FEEL-SK-LONGPRESS-SELECTS, FEEL-SPLINE-PLACED-POINTS are "fixed, to verify":
+  replay/verify them), text23-delete 46.429 vs 46.430 (tell lead).
+- 12-02 03:55 RESUME HERE (previous). 107f7e2a still QUEUED (#6 at 03:5x), not on main.
   Branch agent/skasm on top of 107f7e2a, oldest first (old tip kept as branch skasm-pre-seam-drop):
     829931eb 3+ curves Length | feeebc3f TICKETS | 38bf2899 text region area | 99db443e TICKETS row |
     35ef4cc3 psui Suppress/Unsuppress keep other sketches' entities selected (used22-box-failed s59) |
