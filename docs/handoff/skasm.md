@@ -8,7 +8,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-02 01:37 RESUME HERE (newest). land46 ee8b13be FAILED 00:59 (ops e2e coincident_on_one_point: it took
+- 12-02 02:5x RESUME HERE (newest). 107f7e2a (land46 fix + land47, 20 commits) QUEUED, no result yet. On top, unlanded
+  (land48): 829931eb 3+ selected sketch curves read their total Length (MEASURE-FAILED-USED-LINES closed; psui
+  menus.rs selection_readout `curves` branch; psui test failed_used_lines_kept_selected_after_closing_measure; Mac t48
+  green: psui measure/readout 26 + clippy); feeebc3f TICKETS (SKETCH-FIRST-CIRCLES-DISTANCE-SCALES and
+  SKETCH-USE-CYLINDER-SILHOUETTE closed). Land48 = land.sh after 107f7e2a lands (fetch, touch -c, land.sh).
+  r49 (code = 107f7e2a, BEFORE 829931eb): 0/4, 127/155. TODO next, in order:
+  1. text23-delete s22: measure value live 46.430 (letters' area) / ours 232.695: likely my whole_texts change (the
+     selected text = 5 box lines) broke SKETCH-TEXT-SELECTED-AREA's letters-area path in psui: grep the text area code
+     (sketch.rs ~5177 of_text / text_letter_glyph) and check what it keys on.
+  2. text23-box-select s22: readout live "Parallel dist" (left side + middle line, 32.475 apart) / ours "Area": the
+     sketch readout takes the 2 box lines as the text; make the partial-box case measure the lines.
+  3. text23-pin-use-face s17: geometry[1].points[0][0] live 5 / ours -5: live lists the x=+5 silhouette line second
+     at s17 (check s12-s17 steps: what reorders; the s10 order already matches).
+  4. used22-box-failed s55: fixed by 829931eb (re-check in r50).
+  Then r50 = those 4 + the "to verify by replay" sketch rows (TICKETS 194, 239, 240, 405, 406, 419, 425).
+- 12-02 01:37 RESUME HERE (previous). land46 ee8b13be FAILED 00:59 (ops e2e coincident_on_one_point: it took
   lines[3] of a corner rectangle, whose order c7203a63 changed). Fixed forward; the whole stack (land46 + land47,
   20 commits) QUEUED 107f7e2a 01:3x (9 ahead). Mac-green before it (t42-t46): ops full, sketch full, model-core lib,
   model-data lib, scene/psui text+tab+offset+selection_cursor, sketch_assoc, clippy (model-data scene psui ops core).
