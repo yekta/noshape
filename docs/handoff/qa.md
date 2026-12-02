@@ -112,6 +112,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   Out compat/c31708d4-correct.txt: user docs ALL-SAME, ticket rows = e7c0e9cb's accepted rows. The timing checks (loop's qaslot,
   cut-auto's qatime) stay queued on vibex8. Old split's vibex9 flock waiter (ssh gone) dies on its first write.
   DEPTH 78-87: live 5dbc2b7f (queued 04:53; wr83 cp84 rb85 th86 cc87 + 78-82): new rerun group once on main, not made yet.
+  DEPTH 96-97 (Transform, Circular pattern; live, queued after ae13ae71): qa-dep9697 (bin/uipdep9697.sh, display 531,
+  suites/uipdep9697-1202) waits for a *97 take on main + green holding them 30 min. 88-95 landed as ae13ae71 11:4x.
   DEPTH 88-95: live a460e0e7 (queued 09:2x; df88 mf89 fb90 fl91 rf92 sw93 pl94 mc95, 96 takes, docs/parity/<tool>-live-1202.json):
   qa-dep8895 (bin/uipdep8895.sh, display 529, suites/uipdep8895-1202) waits for a *95 take on main + green holding them 30 min.
   MCB (core 11:1x): ops_harness moveCurveBoundary fix-forward de735440cb -> rerun takes on starts curves-fillet, spline-parts,
@@ -127,7 +129,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   all VERIFIED, TICKETS 04411516e3; skasm and lead told.
   70-77 triggers: core's start-spline commit 3f21f74153 rides in core-tag 2f63f3fb (requeued 07:20); the units match its subject.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units
-  qa-dep7073 qa-dep7577 qa-dep7887 qa-ab1151b qa-dep8895 qa-uipmcb. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+  qa-dep7073 qa-dep7577 qa-dep7887 qa-ab1151b qa-dep8895 qa-uipmcb qa-dep9697. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 DONE 22:24 (parts 1-3 green 37c1e7927, last 5 3-wide on e5f9e8215; suites/uipdep5060-1201, steps.txt): 90/125
   scenarios, 2776/3163 states; TICKETS 6f02d927d2 (8 psui + 3 core rows; dp59 x6 = ui_script opens two-blocks' asm tab). core:
   fb55-bnd-uv fixed in a change landing tonight. DEPTH 61-69: see NEXT (pc61..cl69, ahc68, retakes 66694ad269). RULE (lead 17:0x): one rerun per new batch group, newest first;
