@@ -147,17 +147,17 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   16:36 CUT VERDICT GIVEN: GO ee28fec4 vs v0.4.81, correctness only (bin/compat-split3.sh = qa-split481: user docs vibex8 nice 19,
   tickets/authored vibex9 nice 19 outside qaslot; compat/ee28fec4-correct.txt). TICKETS ef9e48ded0: SHELL-GPF-CRASH957-GEOMETRY (bool,
   not messaged: 212k) + RELEASE-CLI-NOT-ITS-COMMIT (lead P1: v0.4.81 artifact = 0.4.80 on cli-delete-crash, qa's c31708d4 build not).
-  16:43 (pre-compaction 2): 7577 DONE 16:34 48/81 scenarios, 1807/2112 states (suites/uipdep7577-1201, part 2 app 7aaad01cd)
-  NOT YET SCORED: uipdiff.py vs the earlier 75-77 rows' run, uipshow.py per failing take, file by owner, tell them + lead. hand7095
-  now on 7073. qa-chk481 (timed ee28fec4 vs 0.4.81) DONE: compat/ee28fec4.txt COMPAT-DONE (speed advisory; the 16:50 timer's
-  cut-auto adds its line from it). qa-loop481 restarted qa-compat-loop on 0.4.81.
+  16:5x: 75-77 + 70-74 SCORED (first runs; hand7095 DONE 16:48): 7577 48/81, 7073 24/60, TICKETS 6136b25530 (live: 73-74 seeds
+  lengths under "" not "length:Millimeter"; psui: ISO-CURVE-ADD-CURVE ui_script array add button, MIRROR-FEATURES-ORDER; core:
+  OFFSET-CURVE-TYPE-SWITCH-RED, BODY-DRAFT-*, 3D-FIT-SPLINE-EDGES, FIT-SPLINE-MAX-DEVIATION, core not messaged: 231k, lead asked
+  to relay). live + psui + lead told. Rerun 73-74 when live moves the seeds. 36 cv50/ec67/tc66 takes as uipmcb (uipdiff 0 up/down).
+  16:50 qa-cut-1650 auto verdict: GO ee28fec4 vs 0.4.81, SPEED OK (compat/cut-1202-1650.txt). qa-compat-loop on 0.4.81.
   RELEASE-CLI-NOT-ITS-COMMIT closed not a bug (lead 16:4x: /opt/occt had 0039 ahead of its land; 52907b1b9e). v0.4.82 cut from
   ee28fec474: qa-relbase482 (rel-baseline.sh 0.4.82: CLI + compat loop baseline once published) and qa-rel482c (bin/rel482-confirm.sh:
   0.4.81 vs 0.4.82 on cli-delete-crash/cli-shell-gpf/crash957; expect Warning + 41203.21, 53628.96/112 faces, 12102.81/54 faces;
-  compat/rel482-confirm.txt) -> confirm to the lead.
-  qa-chk481 (timed, advisory) still queued for vibex8's slot; the 16:50 timer's cut-auto waits for it and adds its own line.
-  hand7095 on 7577, then 7073. Suite loop waits for qa-hand7095. NEXT (lead 15:4x): those reruns, qa-dep96102 (done: 16:50 cut
-  verdict for 17:00 (newest 3-platform green vs v0.4.81, correctness on qatime-free hosts; timing advisory without a qatime A/B).
+  compat/rel482-confirm.txt, REL482-DONE) -> confirm to the lead.
+  Waiter bin/wait4.sh watches qa-dep96102 qa-rel482c qa-relbase482 + cut-auto/qa-alerts lines (re-arm after each fire, 7200000 ms).
+  NEXT (lead 16:5x): v0.4.82 confirm when it publishes, then 96-103 (qa-dep96102) score/file/tell.
   DEPTH 96-102 + RESEEDED (live 15:0x, e834fba44a "remembered values for the depth takes..." queued with the 96-102 chain):
   qa-dep96102 (bin/uipdep96102.sh, display 531, suites/uipdep96102-1202, 156 takes: tr96 cp97 sp98 dr99 cl100 bs101 mt102 +
   df88 fb90 pl94 sw93 mt64 ft63, + fr103 and bc82 since 16:0x: 180 takes) waits for live 11b7f021f0's subject (Bridging curve
