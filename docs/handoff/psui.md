@@ -76,35 +76,36 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NOW-10 (12-02 14:41, start here; NOW-9 below holds except LANDS/NEXT)
-
-- P0 FIX-FORWARD (first): worktree psui-p0, branch agent/psui-p0 = c206a2e227 + 06376ec305 (the P0 waits) + 745d3a6e66
-  (= f5887c9c, assembly waits) + 0117787a99 (a hover wait ends at once when no pick is asked for; assembly's move_to
-  just settles). Why: the new waits sat out the 300 s guard where nothing is picked: Mac psui list 318 s (mt5) ->
-  1639 s (mt8), 24 tests over 60 s (3 before); assembly lib 1976 s, 23 over 60 s. Mac timing run item11
-  (/root/psui-scratch/item11-test.sh: clippy psui+asm, psui list -> ~/noshape-host/psui-mt11.txt, asm lib ->
-  asm-mt11.txt, each with an "over 60 seconds" count; log resp/item11-test.log, task bxwdkiqp5) was waiting for the Mac
-  slot (bool's perfeat-mac.sh, timeout 5400 from 13:34). When psui is back near 318 s: `cd psui-p0 &&
-  NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` ALONE at once; tell the lead. Then apply 0117787a99's psui hunk to
-  agent/psui too (its cherry-picked hover_back has the old wait).
-- LAND QUEUE: the 11:31 batch timed out 14:01 and split: 45bff553 (acaa) tests alone in slot 2; 06376ec3 with skasm
-  c1da87f0 in slot 1 (will likely time out ~16:31, then alone; the fix-forward above supersedes it, its failure is
-  harmless). f5887c9c (assembly waits) queued. If 45bff553 fails on a timeout, requeue it with the fix.
-- AREA GAP (sketch-used-select-submenu-line etc. s49 1867.077 vs 1873.003): click placement, not area math. Ours sat 1 px
-  low (live maps a whole pixel to (x+0.5, y-0.5): the parked pointer commit 7014c2f4c3) and 0.5 px right: 562 takes
-  (128 sketch ones) were recorded with a 1292 px graphics area (even) vs our 1673 (odd), so the view's centre sits a
-  half pixel apart. Branch agent/psui-px (worktree psui-px) = agent/psui + pointer commit + run.py
-  `recorded_canvas_width` -> NOSHAPE_UI_WINDOW_WIDTH=1918 for those takes (ui_script view_width reads it).
-  A/B on 36 such takes (vibex9 ~/tmp/psui/r63-pxa / r63-pxb): A 15/36, 1800/2112; B 14/36, 1476/2112. B's sketch
-  geometry equals live's to 4 decimals and the area reads 1867.076 (live .077), but 18 used takes then differ from s58:
-  a Use click on the spline edge (49.4, 4.7, 10) takes a point at (47.46, 0.49) instead of the spline (probably our
-  spline's shape vs live's: the open spline-derivatives row). Not landing until that and the 3 feel tests the pointer
-  commit breaks (recalibrate with skasm) are fixed.
-- Transform: 6f7c0bc662 on agent/psui: a white-space click ends Transform at its release, moved or not; a drag keeps
-  it (scene 320 green on vibex9 10/10; the Mac log's one failure was a stale build of the set-aside WIP, line 11992).
-- live's depth batches 88-95 on main (ae13ae71); 96 Transform + 97 Circular pattern next: replay them after the stack.
-- NEXT: fix-forward land; agent/psui stack (rebase drops landed ones; read diff --stat; add 0117787a99's hunk); the
-  Use-on-spline step (s58) on psui-px; depth 88-97 replays; open rows of NOW-9.
+## NOW-11 (12-02 16:41, start here; NOW-9 below holds except LANDS/NEXT)
+LANDS: ccbaa16c queued 14:59 (psui-p0: the wait fix-forward 0117787a99 on the P0 waits; the queue folded 06376ec3 into it
+at 16:31). Mac with it: psui list 421 s (318 before the P0, 1639 with it; shared Mac), 2 tests > 60 s; asm lib 448 s
+(was 1976). 45bff553 (acaa) retesting alone in slot 2. f5887c9c (asm waits) queued.
+agent/psui (rebased on main 15:1x; skasm's b9918ed506 replaced my chamfer commit 529a8b4a9d, dropped), new on top:
+- 67f78361c2 ui_script: {"dropdown":"*"} = the dialog's first dropdown (live run.mjs: first .os-select-match in the
+  dialog); "Opposite direction" with no index and no such button = flip #0. Replay: all df88/mf89 pass.
+- 08c08a9641 feature_dialog: a click on the already-selected bodyType tab takes focus off (sw93-none + 4). Replay: s6 ok.
+  sw93-path-apart s18, -scale-flip s18, -twist-flip s27 then differ: live's sweep FAILS (SWEEP_SELF_INT,
+  BOOLEAN_NON_MANIFOLD_RESULT), ours succeeds: a core row, tell qa.
+- ce872659cf behaviors related_features: a composite body picked lights nothing (cp84-nested-closed s23). Not replayed.
+- UNCOMMITTED feature_dialog.rs: Mate connector's axis flip marked flip-icon:<path>, button:<label>, mark_first
+  button:Opposite direction (mc95-flip s12 "no flip #0"). Commit after the probe replay.
+- UNCOMMITTED TEMP probe in part_studio/mod.rs (PSUI_PICKPROBE eprintln before `let own = ...`): REMOVE before commit.
+  Probe replay b9mnv03ky (vibex9, list-probe: cc87-loop, mc95-face-corner, mc95-flip) -> resp/probe.log, stderr in
+  vibex9 ~/tmp/psui/r63-probe/<take>.json.stderr (grep PICKPROBE).
+- cc87-loop s12 (COMPOSITE-CURVE-FOURTH-EDGE, P2): our click (1131,445) = live's; nothing added. Guess: the pick is the
+  dialog's own preview wire (made_by own) and the fallback chain (held_face/before_vertex/before_plane/...) has no edge.
+  Live picks the left top edge. skasm knows I have it.
+- mc95-face-corner s7 (P2): live picks the FACE 8 px from the front edge (inference MID_POINT, origin = left edge's
+  middle, the nearest inference point 22.2 px); ours the edge. Probe shows what ours picks.
+- RIB-SELECT-ALL-FOCUS: skasm's (live re-take asked). FILL-POSITION-CONTINUITY offered to skasm.
+px-pointer A/B (psui-px, branch agent/psui-px): 76ddf8a399 pointer + 93ba01f965 (Use's midpoint reach measured from
+pointer_pixel_point: live s58 11.8 px, the spline) + 034f8bc8f6 (run.py: a 1292-even take replays at window 1918) +
+cherry-picked 0117787a99 (drops on rebase). B2: 1991/2025 states vs A 1800/2112; each sketch-used take only differs at
+s49 area 1867.076 vs live .077; sketch-used-click-circle timed out at 180 s on load (rerun). Mac run bbdz3c7ps
+(item12-test.sh: clippy psui+app, full psui lib -> ~/noshape-host/psui-mt12.txt) finds the feel tests the pointer
+breaks: recalibrate with skasm, then land the 3 commits (not the cherry-pick).
+NEXT: probe -> fix cc87 + mc95-face-corner; commit the flip mark; land agent/psui stack once 45bff553 lands (read
+diff --stat; landed commits drop); psui-px land; depth 88-97 replays; NOW-9 rows.
 
 ## NOW-9 (12-02 09:0x, start here; NOW-8 below holds except LANDS)
 
