@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-TOP (12-02 22:13 UTC). LEAD ORDER: knifehandle rail fix (FILLET-CUTTER-RAILS-OFF-BODY), then impeller F29; P3
+TOP (12-02 22:30 UTC). LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket; NOW impeller F29; P3
    BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
    edge -> psui's pick (lead passed it on). core-gu worktree + vibex9 dirs removed. 53d59808 QUEUED (precheck ok).
@@ -15,7 +15,7 @@ TOP (12-02 22:13 UTC). LEAD ORDER: knifehandle rail fix (FILLET-CUTTER-RAILS-OFF
    (bool-btfix) declines "no point inside a face piece". NOT landable as is. The 2 spots (r10, WIP2 diff
    rail-wip2.diff prints TMPDBG onfaces): at 0.024-0.026 and 0.048-0.059 m along the edge the true ball's contacts
    land 1.2-5.9 mm from the frame's (the cusps: setback 2-5 mm > the handle's bend), so those stations keep
-   tangent-plane sections. A rolling-ball section can't put the rail on the handle there: needs a decision (lead).
+   tangent-plane sections. PARKED by lead (22:3x); bool-btfix stays held. core-rail/core-btr worktrees kept (WIP+probe).
    britatap Fillet 1: ball-route cutters (cut 5715b348) have rails ON the body (probe: only section arcs) but the cut
    leaves 3 solids -> declined -> section route (795a07e5, faces not B-spline so no air/ball frame: contacts 54 um off),
    bool brep on btfix: "an edge twice in a face". 0dbd7a4e26 did not clear it (bool confirmed 22:0x).
