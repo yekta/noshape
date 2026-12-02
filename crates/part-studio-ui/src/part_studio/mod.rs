@@ -6674,7 +6674,9 @@ impl PartStudioView {
         // Suppressed directly, or by a configuration / expression (the
         // regenerated state says so).
         let suppressed = f.suppressed || (!rolled_back && status == FeatureStatus::Suppressed);
-        let inactive = rolled_back || suppressed;
+        // Only the rollback bar's rows open nothing; those below a feature being edited do (live var45-ps-use-edit s54:
+        // Extrude 1 double-clicked in Sketch 1).
+        let inactive = self.studio(cx).is_some_and(|s| i >= s.rollback_index()) || suppressed;
         // Hidden features (a sketch consumed by a feature) read gray too (live part-studio/92),
         // unless they fail: a failing hidden sketch is red (qa5 P1-7, behaviours 6432 / 6491).
         let failing = matches!(status, FeatureStatus::Error | FeatureStatus::Warning);

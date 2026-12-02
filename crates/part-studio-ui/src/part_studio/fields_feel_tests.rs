@@ -330,6 +330,7 @@ fn feature_fields_reject_what_live_rejects(cx: &mut TestAppContext) {
 #[gpui::test]
 fn escape_in_create_variable_closes_only_the_popup(cx: &mut TestAppContext) {
     let (window, view, dialog) = edit_extrude(cx, "fl-cv-escape");
+    let before = field(cx, window, &view, "Depth").map(|f| f.0);
     type_in(cx, window, &dialog, "depth", "#a", &["enter"]);
     draw(cx, window);
     assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("create-variable").is_some(), "Create variable open");
@@ -340,8 +341,15 @@ fn escape_in_create_variable_closes_only_the_popup(cx: &mut TestAppContext) {
     let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_eq!((state["focus"]["label"].as_str(), state["focus"]["all"].as_bool()), (Some("Depth"), Some(true)), "{}", state["focus"]);
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
-    let title = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["dialog"]["titleState"].clone();
-    assert_eq!((field(cx, window, &view, "Depth").map(|f| f.1), title.as_str()), (Some("error".to_string()), Some("error")), "Depth '#a' fails the feature");
+    let dialog_state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["dialog"].clone();
+    assert_eq!((field(cx, window, &view, "Depth").map(|f| f.1), dialog_state["titleState"].as_str()), (Some("error".to_string()), Some("error")), "Depth '#a' fails the feature");
+    assert_eq!(dialog_state["fields"][0]["active"], false, "no query field active (live vs45-errors s46)");
+    // Live s48: a second Esc gives Depth its text from before and the keyboard back to the view; the dialog stays.
+    keys(cx, window, &["escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the Extrude dialog stays after the second Esc");
+    assert_eq!((field(cx, window, &view, "Depth"), state["focus"]["kind"].as_str(), state["dialog"]["titleState"].as_str()), (before.map(|t| (t, "ok".to_string())), Some("none"), Some("ok")), "(Depth, focus, title)");
 }
 
 /// Live var45-create-from-field s10: the Create variable popup's ✓ gives Depth the keyboard back with the caret at the
@@ -357,6 +365,7 @@ fn accepting_create_variable_leaves_the_caret_at_the_end(cx: &mut TestAppContext
     assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("create-variable").is_none(), "the popup closed");
     let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_eq!((state["focus"]["label"].as_str(), state["focus"]["text"].as_str(), state["focus"]["selection"].clone()), (Some("Depth"), Some("#h"), serde_json::json!([2, 2])), "{}", state["focus"]);
+    assert_eq!(state["dialog"]["fields"][0]["active"], false, "no query field active (live s9)");
 }
 
 /// Live var45-undefined-selfref s14: with the Create variable popup open and nothing focused (the Extrude ✓ clicked),

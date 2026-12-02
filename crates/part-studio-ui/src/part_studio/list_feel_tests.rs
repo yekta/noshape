@@ -1474,6 +1474,11 @@ fn rows() -> Vec<Row> {
                 "(suppressed: dialog, selected), after Escape, (rolled back: dialog, selected)",
             )
         } },
+        Row { id: "double-click / a feature below the one being edited opens", live: "Sketch 1 open, Extrude 1 double-clicked (its row greyed below the edited sketch): the sketch closes as with ✓ and Extrude 1's dialog opens (live var45-ps-use-edit s54)", gap: false, check: |l, cx| {
+            l.double_click(cx, "feature:Extrude 1");
+            l.double_click(cx, "feature:Extrude 2");
+            expect(l.editing(cx), Some("Extrude 2".to_string()), "the dialog's feature")
+        } },
         Row { id: "menu / a suppressed used sketch shows", live: "Sketch 2 › Suppress: Extrude 2 fails, Sketch 2 no longer hidden; its menu Rename | Add selection to folder… | Hide other sketches | Hide all sketches | Section view… | Unsuppress | Dynamic suppression | Roll to here | Delete; Unsuppress hides it again (live fl-suppress-used-sketch s2-9; Add comment: cloud)", gap: false, check: |l, cx| {
             let hidden = |cx: &mut TestAppContext| cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 2").map(|f| f.hidden)));
             let item = |cx: &mut TestAppContext, label: &str| -> Result<(), String> {

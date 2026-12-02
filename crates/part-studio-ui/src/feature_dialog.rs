@@ -90,6 +90,8 @@ struct CreateVar {
     description: Entity<InputState>,
     min: Entity<InputState>,
     max: Entity<InputState>,
+    /// The field's applied text when the popup opened: what Esc in the field returns to after the popup closes.
+    before: Option<String>,
 }
 
 const CREATE_VAR_KINDS: [(&str, &str); 4] = [("LENGTH", "Length"), ("ANGLE", "Angle"), ("NUMBER", "Number"), ("ANY", "Any")];
@@ -2169,7 +2171,8 @@ impl FeatureDialog {
             s.focus(window, cx);
             s.select_all(window, cx);
         });
-        self.create_var = Some(CreateVar { path, initial, configuration: false, kind: k, config_kind: ck, name, value, description, min, max });
+        let before = self.baselines.get(&path).cloned();
+        self.create_var = Some(CreateVar { path, initial, configuration: false, kind: k, config_kind: ck, name, value, description, min, max, before });
     }
 
     /// The text a number field shows (`None`: not drawn yet).
@@ -2355,8 +2358,8 @@ impl FeatureDialog {
     /// ✓: create the variable; the field then resolves.
     /// ✕ / Esc: back to the field with its text selected (bundle
     /// `focusControlAndSelectValue`).
-    /// Esc with nothing focused closes an open Create variable popup only (live var45-undefined-selfref s14). False
-    /// when none is open.
+    /// Esc outside the popup (nothing focused, or the dialog after its ✓ was clicked) closes an open Create variable
+    /// popup only (live var45-undefined-selfref s14). False when none is open.
     pub(crate) fn escape_create_variable(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.create_var.is_none() {
             return false;
@@ -2367,12 +2370,18 @@ impl FeatureDialog {
 
     fn cancel_create_variable(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(c) = self.create_var.take() else { return };
+        // Closed by ✓ or Esc, the popup leaves no query field active (live var45-create-from-field s9, vs45-errors s46).
+        self.active_query = None;
         // The field keeps the unknown variable as typed and applied, its feature failing on it (live vs45-errors s47:
         // Depth "#a" pink, the title red), its text selected.
         if let Some(st) = self.field_state(&c.path) {
             st.update(cx, |s, cx| s.focus(window, cx));
             if !self.apply_on_enter(&c.path, &st, window, cx) {
                 st.update(cx, |s, cx| s.select_all(window, cx));
+            }
+            // A second Esc gives the field its text from before (live vs45-errors s48: "#a" back to "10 mm").
+            if let Some(before) = c.before {
+                st.update(cx, |s, _| s.set_escape_text(before.into(), window));
             }
             self.flush_typed(cx);
         }
@@ -2385,6 +2394,7 @@ impl FeatureDialog {
             return;
         }
         let Some(c) = self.create_var.take() else { return };
+        self.active_query = None;
         let name = c.name.read(cx).value().trim().trim_start_matches('#').to_string();
         let value = c.value.read(cx).value().to_string();
         let kind = if c.configuration { CREATE_CONFIG_KINDS[c.config_kind].0 } else { CREATE_VAR_KINDS[c.kind].0 };
@@ -4545,6 +4555,7 @@ impl FeatureDialog {
             cx.stop_propagation();
             this.keyboard_left = true;
             let base = st_esc.read(cx).value().to_string();
+            this.baselines.insert(p_esc.clone(), base.clone());
             this.on_text_changed(&p_esc, base, cx);
             cx.notify();
         }));
@@ -4882,8 +4893,8 @@ impl Render for FeatureDialog {
                 }
             }))
             // With a Select … panel open, the first Esc closes only the panel (live docs-import-feel-1118: Derived).
-            .on_action(cx.listener(|this, _: &crate::actions::Cancel, _, cx| {
-                if !this.close_reference_panel(cx) {
+            .on_action(cx.listener(|this, _: &crate::actions::Cancel, window, cx| {
+                if !this.escape_create_variable(window, cx) && !this.close_reference_panel(cx) {
                     cx.emit(DialogEvent::Cancel);
                 }
             }))

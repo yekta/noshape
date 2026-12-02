@@ -1526,6 +1526,16 @@ impl<M: InputModeKind> InputBaseState<M> {
         self.focus(window, cx);
     }
 
+    /// NOSHAPE PATCH: what Esc returns the field to, now or from the focus just given to it (a popup that took the
+    /// keyboard mid-edit gives it back).
+    pub fn set_escape_text(&mut self, text: SharedString, window: &Window) {
+        if self.focus_handle.is_focused(window) && self.escape_baseline.is_some() {
+            self.escape_baseline = Some(text);
+        } else {
+            self.focus_text.replace(Some(text));
+        }
+    }
+
     /// Focus the input field.
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.focus_handle.is_focused(window) {
