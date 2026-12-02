@@ -150,13 +150,14 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   16:5x: 75-77 + 70-74 SCORED (first runs; hand7095 DONE 16:48): 7577 48/81, 7073 24/60, TICKETS 6136b25530 (live: 73-74 seeds
   lengths under "" not "length:Millimeter"; psui: ISO-CURVE-ADD-CURVE ui_script array add button, MIRROR-FEATURES-ORDER; core:
   OFFSET-CURVE-TYPE-SWITCH-RED, BODY-DRAFT-*, 3D-FIT-SPLINE-EDGES, FIT-SPLINE-MAX-DEVIATION, core not messaged: 231k, lead asked
-  to relay). live + psui + lead told. Rerun 73-74 when live moves the seeds. 36 cv50/ec67/tc66 takes as uipmcb (uipdiff 0 up/down).
+  to relay). live + psui + lead told. 73-74 seeds fixed by live 590935c377 (lands after batch 105): qa-dep7374 (bin/uipdep7374.sh,
+  display 532, suites/uipdep7374-1202, 24 ec73/os74 takes) waits for its subject on main and in green, then reruns. 36 cv50/ec67/tc66 takes as uipmcb (uipdiff 0 up/down).
   16:50 qa-cut-1650 auto verdict: GO ee28fec4 vs 0.4.81, SPEED OK (compat/cut-1202-1650.txt). qa-compat-loop on 0.4.81.
   RELEASE-CLI-NOT-ITS-COMMIT closed not a bug (lead 16:4x: /opt/occt had 0039 ahead of its land; 52907b1b9e). v0.4.82 cut from
   ee28fec474: qa-relbase482 (rel-baseline.sh 0.4.82: CLI + compat loop baseline once published) and qa-rel482c (bin/rel482-confirm.sh:
   0.4.81 vs 0.4.82 on cli-delete-crash/cli-shell-gpf/crash957; expect Warning + 41203.21, 53628.96/112 faces, 12102.81/54 faces;
   compat/rel482-confirm.txt, REL482-DONE) -> confirm to the lead.
-  Waiter bin/wait4.sh watches qa-dep96102 qa-rel482c qa-relbase482 + cut-auto/qa-alerts lines (re-arm after each fire, 7200000 ms).
+  Waiter bin/wait4.sh watches qa-dep96102 qa-rel482c qa-relbase482 qa-dep7374 + cut-auto/qa-alerts lines (re-arm after each fire, 7200000 ms).
   NEXT (lead 16:5x): v0.4.82 confirm when it publishes, then 96-103 (qa-dep96102) score/file/tell.
   DEPTH 96-102 + RESEEDED (live 15:0x, e834fba44a "remembered values for the depth takes..." queued with the 96-102 chain):
   qa-dep96102 (bin/uipdep96102.sh, display 531, suites/uipdep96102-1202, 156 takes: tr96 cp97 sp98 dr99 cl100 bs101 mt102 +
