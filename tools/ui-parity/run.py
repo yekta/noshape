@@ -297,10 +297,32 @@ def popup_buttons_as_live(steps, live):
     return steps if changed else None
 
 
+def recorded_canvas_width(live):
+    """The width of live's graphics area in a take (px; its cameras' width_mm / mmPerPixel), None without one."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    for o in [d.get("start")] + [s.get("state") for s in d.get("steps") or []]:
+        cam = (o or {}).get("camera") if isinstance(o, dict) else None
+        if isinstance(cam, dict) and isinstance(cam.get("width_mm"), (int, float)) and cam.get("mmPerPixel"):
+            return round(cam["width_mm"] / cam["mmPerPixel"])
+    return None
+
+
+# The app's graphics area in a 1919 px window (live's usual one too). The view's centre sits on a pixel's edge when its
+# width is even and on a pixel's middle when odd, so a sketch point clicked at a whole pixel lands half a pixel apart
+# between the two: a take recorded with an even area (1292 px, a lane with a 381 px panel) replays one pixel narrower.
+APP_CANVAS_WIDTH = 1673
+
+
 def run_one(app, scenario, out, display, timeout, height=None, live=None):
     env = dict(os.environ)
     if height:
         env["NOSHAPE_UI_WINDOW_HEIGHT"] = str(height)
+    canvas = recorded_canvas_width(live) if live else None
+    if canvas and (canvas - APP_CANVAS_WIDTH) % 2:
+        env["NOSHAPE_UI_WINDOW_WIDTH"] = "1918"
     at, exact, rounded = live_clicks(live) if live else (None, None, False)
     if rounded:
         env["NOSHAPE_UI_SKETCH_POINTS_ROUND"] = "1"

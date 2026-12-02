@@ -1215,9 +1215,11 @@ async fn newest_page_state(cx: &mut AsyncApp) -> Value {
     Value::Null
 }
 
-/// The scenario's window width (`"window": {"width": 1480}`, live 2466), else live's runner's 1919 px.
+/// The scenario's window width (`"window": {"width": 1480}`, live 2466), else the take's (NOSHAPE_UI_WINDOW_WIDTH: the
+/// runner's 1918 px for a take whose graphics area's width is even), else live's runner's 1919 px.
 fn view_width(scenario: &Value) -> f32 {
-    scenario["window"]["width"].as_f64().map_or(1919.0, |w| w as f32)
+    let take = std::env::var("NOSHAPE_UI_WINDOW_WIDTH").ok().and_then(|w| w.parse::<f32>().ok());
+    scenario["window"]["width"].as_f64().map(|w| w as f32).or(take).unwrap_or(1919.0)
 }
 
 /// The window's height: the take's (NOSHAPE_UI_WINDOW_HEIGHT, which the runner reads from the recording: live2's lanes
