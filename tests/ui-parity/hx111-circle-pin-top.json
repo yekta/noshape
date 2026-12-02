@@ -1,0 +1,111 @@
+{
+ "name": "hx111-circle-pin-top",
+ "about": "Helix, Circle tab (DOM), the pin's top circular edge (3.536, -3.536, 30) (DOM), \u2713. Live: the Circle tab shows Circular edge (empty, red), Input type, Start condition, Start angle, End condition Height, Height 25 mm, Target revolutions, Clockwise (no Start radius). The pin's top edge gives 'Edge of Extrude 1'. \u2713: 128.1264 mm from (5, 0, 30) to (5, 0, 55): it rises 25 mm above the top face, away from the part.",
+ "area": "part-studio",
+ "source": "live batch 111 (standing approval: Helix)",
+ "start": "pin",
+ "remembered": {
+  "helix": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Circle"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "circle"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     3.536,
+     -3.536,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "circle"
+  }
+ ]
+}

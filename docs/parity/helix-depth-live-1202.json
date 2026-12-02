@@ -1,0 +1,1789 @@
+{
+ "source": "live batch 111 (standing approval: Helix)",
+ "start": "four starts. pin: a Ø10 x 30 pin (circle r5 at the origin on Top extruded 30), its face picked at (3.536, -3.536, 15), its top edge at (3.536, -3.536, 30). block-fillet: block 40 x 30 x 10 with the top front edge R2, its face at (20, 0.586, 9.414). block: 40 x 30 x 10, the vertical edge at (40, 0, 5). hole-sketch: box 40 x 30 x 10 below Top and Sketch 2, a circle r3 at (20, 15) on Top, picked at (22.121, 12.879, 0). Wires read over /featurescript (length, end points, curve definition).",
+ "note": "four starts. pin: a Ø10 x 30 pin (circle r5 at the origin on Top extruded 30), its face picked at (3.536, -3.536, 15), its top edge at (3.536, -3.536, 30). block-fillet: block 40 x 30 x 10 with the top front edge R2, its face at (20, 0.586, 9.414). block: 40 x 30 x 10, the vertical edge at (40, 0, 5). hole-sketch: box 40 x 30 x 10 below Top and Sketch 2, a circle r3 at (20, 15) on Top, picked at (22.121, 12.879, 0). Wires read over /featurescript (length, end points, curve definition). Helix remembers nothing: every take opened on Cylinder/Cone with Turns, Start angle 0 deg, Height, Target revolutions 4, Clockwise, and a closing peek opened the same after ✓s with Pitch, Turns and pitch, Counterclockwise, the flip, and the Axis and Circle tabs.",
+ "takes": {
+  "hx111-pin-default": {
+   "about": "Helix on the pin's cylindrical face (3.536, -3.536, 15) with the defaults (DOM), ✓. Live: the dialog opens on Cylinder/Cone with Conical or cylindrical face empty and red (title red), Input type Turns with a flip, Start condition Start angle, Start angle 0 deg, End condition Height (no Height field on this tab), Target revolutions 4, Clockwise, Show start and end profiles unticked. The pin's face gives 'Face of Extrude 1'. ✓: one wire edge 129.1951 mm from (5, 0, 30) to (5, 0, 0) (4 turns over the face's 30 mm, from the top down), a degree-2 B-spline with 529 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 129.1951,
+        "from": [
+         5,
+         0,
+         30
+        ],
+        "to": [
+         5,
+         0,
+         0
+        ],
+        "degree": 2,
+        "controlPoints": 529,
+        "knots": 532,
+        "rational": false,
+        "poleZ": [
+         0,
+         30
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-pin-pitch": {
+   "about": "Helix on the pin's face, Input type Pitch (DOM), Target pitch 5, ✓. Live: Input type Pitch replaces Target revolutions with Target pitch 25 mm. Target pitch 5, ✓: 190.8679 mm from (5, 0, 30) to (5, 0, 0) (6 turns), 697 poles; /features helicalPitch '5 mm'.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 190.8679,
+        "from": [
+         5,
+         0,
+         30
+        ],
+        "to": [
+         5,
+         0,
+         0
+        ],
+        "degree": 2,
+        "controlPoints": 697,
+        "knots": 700,
+        "rational": false,
+        "poleZ": [
+         -0.0,
+         30
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "PITCH",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "5 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-pin-turns-pitch": {
+   "about": "Helix on the pin's face, Input type Turns and pitch (DOM), Target revolutions 3, Target pitch 4 (DOM), ✓. Live: Input type Turns and pitch hides End condition and shows Target revolutions 4 and Target pitch 25 mm. Revolutions 3, pitch 4, ✓: 95.0086 mm from (5, 0, 30) to (5, 0, 18) (12 mm down from the top), 325 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 95.0086,
+        "from": [
+         5,
+         0,
+         30
+        ],
+        "to": [
+         5,
+         0,
+         18
+        ],
+        "degree": 2,
+        "controlPoints": 325,
+        "knots": 328,
+        "rational": false,
+        "poleZ": [
+         18,
+         30
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS_PITCH",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "3",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "4 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-pin-ccw-90": {
+   "about": "Helix on the pin's face, Counterclockwise, Start angle 90, ✓. Live: Counterclockwise and Start angle 90, ✓: 129.1951 mm from (0, -5, 30) to (0, -5, 0) (the start moves a quarter turn from (5, 0, 30)).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 129.1951,
+        "from": [
+         0,
+         -5,
+         30
+        ],
+        "to": [
+         0,
+         -5,
+         0
+        ],
+        "degree": 2,
+        "controlPoints": 529,
+        "knots": 532,
+        "rational": false,
+        "poleZ": [
+         0,
+         30
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "90 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CCW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-pin-flips": {
+   "about": "Helix on the pin's face, the Input type flip (the Cylinder/Cone tab's only flip), ✓; re-edit (the dialog as it opens). Live: the flip by Input type (the only flip on the Cylinder/Cone tab), ✓: oppositeDirection true, 129.1951 mm from (5, 0, 0) to (5, 0, 30) (now bottom up). The re-edit shows the flip as set (its icon is svg-icon-flip-direction instead of svg-icon-flip-direction-opposite). (The Cylinder/Cone tab has no second flip; the take ends at the re-edit.)",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 129.1951,
+        "from": [
+         5,
+         0,
+         0
+        ],
+        "to": [
+         5,
+         0,
+         30
+        ],
+        "degree": 2,
+        "controlPoints": 529,
+        "knots": 532,
+        "rational": false,
+        "poleZ": [
+         0,
+         30
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": true,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-fillet-half": {
+   "about": "Helix on block-fillet's R2 face (20, 0.586, 9.414), Target revolutions 0.5, ✓. Live: block-fillet's R2 face gives 'Face of Fillet 1'. Target revolutions 0.5, ✓: 40.4905 mm from (40, 0, 8) to (0, 4, 8): half a turn around the fillet's axis (y 2, z 8) along its 40 mm length, from x 40 to x 0, leaving the quarter-cylinder face.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40.4905,
+        "from": [
+         40,
+         0,
+         8
+        ],
+        "to": [
+         0,
+         4,
+         8
+        ],
+        "degree": 2,
+        "controlPoints": 145,
+        "knots": 148,
+        "rational": false,
+        "poleZ": [
+         8,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "0.5",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-axis-edge": {
+   "about": "Helix, Axis tab (DOM), the block's vertical edge (40, 0, 5), Start radius 10, Height 20, ✓. Live: the Axis tab shows Helix axis (empty, red), Input type Turns with a flip, Start condition Start angle with a second flip, Start angle 0 deg, Start radius 25 mm, End condition Height, Height 25 mm, End radius (unticked), Target revolutions 4, Clockwise. The block's vertical edge gives 'Edge of Extrude 1'. Start radius 10, Height 20, ✓: 252.1219 mm from (50, 0, 10) to (50, 0, -10) (from the top of the edge downward, past the block's bottom).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 252.1219,
+        "from": [
+         50,
+         0,
+         10
+        ],
+        "to": [
+         50,
+         0,
+         -10
+        ],
+        "degree": 2,
+        "controlPoints": 465,
+        "knots": 468,
+        "rational": false,
+        "poleZ": [
+         -10,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "AXIS",
+       "entities": "#0",
+       "axis": "#1",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "10 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "20 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-axis-end-radius": {
+   "about": "Helix, Axis tab, the block's vertical edge (40, 0, 5), Start radius 5, End radius ticked (DOM), Tab to its value, 15, ✓. Live: Axis tab, the vertical edge, Start radius 5, End radius ticked: a second End radius field appears with 25 mm. 15, ✓: a conical spiral 252.9047 mm from (45, 0, 10) to (55, 0, -15) (Height 25), a degree-3 B-spline with 414 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Helix axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 33,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 252.9047,
+        "from": [
+         45,
+         0,
+         10
+        ],
+        "to": [
+         55,
+         0,
+         -15
+        ],
+        "degree": 3,
+        "controlPoints": 414,
+        "knots": 418,
+        "rational": false,
+        "poleZ": [
+         -15.0,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "AXIS",
+       "entities": "#0",
+       "axis": "#1",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "5 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": true,
+       "endRadius": "15 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-circle-pin-top": {
+   "about": "Helix, Circle tab (DOM), the pin's top circular edge (3.536, -3.536, 30) (DOM), ✓. Live: the Circle tab shows Circular edge (empty, red), Input type, Start condition, Start angle, End condition Height, Height 25 mm, Target revolutions, Clockwise (no Start radius). The pin's top edge gives 'Edge of Extrude 1'. ✓: 128.1264 mm from (5, 0, 30) to (5, 0, 55): it rises 25 mm above the top face, away from the part.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Circular edge"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Circular edge"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 128.1264,
+        "from": [
+         5,
+         0,
+         30
+        ],
+        "to": [
+         5,
+         0,
+         55
+        ],
+        "degree": 2,
+        "controlPoints": 497,
+        "knots": 500,
+        "rational": false,
+        "poleZ": [
+         30,
+         55
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "CIRCLE",
+       "entities": "#0",
+       "axis": "#0",
+       "edge": "#1",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-circle-sketch": {
+   "about": "Helix, Circle tab, Sketch 2's r3 circle (22.121, 12.879, 0) (DOM), ✓. Live: Sketch 2's r3 circle gives 'Edge of Sketch 2'. ✓: 79.4348 mm from (23, 15, 0) to (23, 15, 25) (4 turns of r3 up from Top).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Circular edge"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Circular edge"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 79.4348,
+        "from": [
+         23,
+         15,
+         0
+        ],
+        "to": [
+         23,
+         15,
+         25
+        ],
+        "degree": 2,
+        "controlPoints": 497,
+        "knots": 500,
+        "rational": false,
+        "poleZ": [
+         0,
+         25
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "CIRCLE",
+       "entities": "#0",
+       "axis": "#0",
+       "edge": "#1",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-reedit-tab": {
+   "about": "Helix on the pin's face, ✓; re-edit, Circle tab (DOM: what the tab keeps), the pin's top edge, ✓. Live: the pin's face, ✓ (129.1951 mm). The re-edit's Circle tab shows Circular edge empty and red (the face does not carry over; /features keeps it in entities). The pin's top edge, ✓: the helix becomes the Circle one, 128.1264 mm from (5, 0, 30) to (5, 0, 55).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 129.1951,
+        "from": [
+         5,
+         0,
+         30
+        ],
+        "to": [
+         5,
+         0,
+         0
+        ],
+        "degree": 2,
+        "controlPoints": 529,
+        "knots": 532,
+        "rational": false,
+        "poleZ": [
+         0,
+         30
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "SURFACE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#0",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Circular edge"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Circular edge"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "featureRows": [
+      [
+       "Helix 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 128.1264,
+        "from": [
+         5,
+         0,
+         30
+        ],
+        "to": [
+         5,
+         0,
+         55
+        ],
+        "degree": 2,
+        "controlPoints": 497,
+        "knots": 500,
+        "rational": false,
+        "poleZ": [
+         30,
+         55
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Helix 1": {
+       "initEntities": "#0",
+       "axisType": "CIRCLE",
+       "entities": "#1",
+       "axis": "#0",
+       "edge": "#1",
+       "pathType": "TURNS",
+       "oppositeDirection": false,
+       "startType": "START_ANGLE",
+       "oppositeOrigin": false,
+       "startAngle": "0 deg",
+       "startRadius": "25 mm",
+       "startPoint": "#0",
+       "endType": "HEIGHT",
+       "height": "25 mm",
+       "endRadToggle": false,
+       "endRadius": "25 mm",
+       "endPoint": "#0",
+       "revolutions": "4",
+       "actualRevolutions": "4",
+       "roundUpTurns": false,
+       "helicalPitch": "25 mm",
+       "actualPitch": "25 mm",
+       "roundUpPitch": false,
+       "handedness": "CW",
+       "showStartEndProfiles": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "hx111-none": {
+   "about": "Helix with nothing picked (DOM), ✓ clicked, Escape. Live: nothing picked: Conical or cylindrical face empty and red, title red. ✓ clicked: the dialog stays open and unchanged. Escape: no Helix (no wire bodies).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Conical or cylindrical face"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 14,
+     "featureRows": [],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  }
+ }
+}

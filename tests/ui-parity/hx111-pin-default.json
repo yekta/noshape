@@ -1,0 +1,87 @@
+{
+ "name": "hx111-pin-default",
+ "about": "Helix on the pin's cylindrical face (3.536, -3.536, 15) with the defaults (DOM), \u2713. Live: the dialog opens on Cylinder/Cone with Conical or cylindrical face empty and red (title red), Input type Turns with a flip, Start condition Start angle, Start angle 0 deg, End condition Height (no Height field on this tab), Target revolutions 4, Clockwise, Show start and end profiles unticked. The pin's face gives 'Face of Extrude 1'. \u2713: one wire edge 129.1951 mm from (5, 0, 30) to (5, 0, 0) (4 turns over the face's 30 mm, from the top down), a degree-2 B-spline with 529 poles.",
+ "area": "part-studio",
+ "source": "live batch 111 (standing approval: Helix)",
+ "start": "pin",
+ "remembered": {
+  "helix": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     3.536,
+     -3.536,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "default"
+  }
+ ]
+}
