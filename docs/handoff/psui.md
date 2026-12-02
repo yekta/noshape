@@ -76,6 +76,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-9 (12-02 09:0x, start here; NOW-8 below holds except LANDS)
+
+- P0 (lead): Windows MSVC flakes in GPU feel tests (v0.4.81 sketch_hover::the_pointer_lights_the_line_under_it...;
+  main 06:43 feel::a_click_beside_an_edge_selects_what_is_lit): waits on hover_settled / 15 s wall caps. Fix in worktree
+  /root/projects/noshape-wt/psui-p0 (branch agent/psui-p0 on main): 02a3125a38 (= b7a49defe5: Pointer::hover_back waits
+  for the pick at the pointer's place) + 1f4b7d959a (one HUNG = 300 s in sketch_ui_tests.rs for every condition wait in
+  the psui test modules; sketch_hover view-key test's fixed 1.5 s -> hover_back). Same commit cherry-picked on
+  agent/psui. Mac run item8 (/root/psui-scratch/item8-test.sh, log resp/item8-test.log, ~/noshape-host/psui-mt8.txt:
+  clippy + full psui list) was running at 09:0x. When green: land psui-p0 ALONE (land.sh there), then acaa3729b8 alone
+  from psui-land (rebase), then agent/psui (read diff --stat; drop landed commits; exclude agent/psui-pointer).
+  assembly-ui feel tests wait the same way (assembly_feel_tests.rs:1067 15 s, :186 hover_settled): asm's, told lead.
+- LANDED: 2373651c (08:46).
+- agent/psui also has a978aa4d09 fillet/chamfer refusal outlives Esc, cleared at undo (sk28-fillet-line-circle; Mac
+  scene 319 + psui sketch 576 green). Transform-ends-at-empty-click SET ASIDE (/root/psui-scratch/transform-wip.diff):
+  it broke scene a_transform_drag_that_moves_nothing_changes_nothing (live sk39 s67: a drag from inside keeps the tool);
+  redo as click-only (decide at tool_up, no drag).
+- REPLAYS r66 (agent/psui pre-rebase, no pointer): p1 27/42, 1267/1405; p2 35/46, 1669/1798 (outputs local
+  resp/r66-p1/, vibex9 ~/tmp/psui/r63-p2). Open: sk28-offset-circle-typed-drag (live Enter = 5 mm, ignores hover 3 and
+  typed "3"; ours 2.975), sk28-fillet-four-corners (selection swaps at corners 2/3: click rule?), sk28-offset-loop-*,
+  sk36-split 9.726 vs 10, sketch-spline-escape derivatives, used22-upstream-follow-probe, sketch-used-* area 1867.077 vs
+  1873.003 (real 0.3%), text23-off-face FACE vs SKETCH_ENTITY, sketch-transform-escape-no-change focus 3.9 vs -0.113.
+  Next: replay agent/psui + pointer commit 7014c2f4c3 (sk28 rows) on vibex9. Helper: /root/psui-scratch/bin/steps.py
+  <json> <from> <to> <dotted fields>.
+
 ## NOW-8 (12-02 06:3x, start here; NOW-7/NOW-6 below hold except where this says otherwise)
 
 - NOW-7's (1)-(6) are COMMITTED on agent/psui (bb19b2f483 Add <item> + item numbering, 94c53fd0b9 part: -> feature:,
