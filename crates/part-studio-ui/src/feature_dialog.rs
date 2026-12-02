@@ -932,6 +932,22 @@ impl FeatureDialog {
         self.add_picks([r], cx)
     }
 
+    /// The active field's features in the feature list's `order` (live mi54-feature-fillet s36: Fillet 1, then Extrude 1
+    /// clicked, reads Extrude 1, Fillet 1).
+    pub fn sort_active_features(&mut self, order: &[FeatureId]) {
+        let Some((path, _, _)) = self.active_filter() else { return };
+        let Some((vals, id)) = self.values_for_path_mut(&path) else { return };
+        let Some(ParamValue::Query(q)) = vals.0.get_mut(&id) else { return };
+        let at: Option<Vec<usize>> = q.iter().map(|r| match r {
+            Reference::Feature(f) => Some(order.iter().position(|o| o == f).unwrap_or(usize::MAX)),
+            _ => None,
+        }).collect();
+        let Some(at) = at else { return };
+        let mut keyed: Vec<(usize, Reference)> = at.into_iter().zip(q.drain(..)).collect();
+        keyed.sort_by_key(|(k, _)| *k);
+        q.extend(keyed.into_iter().map(|(_, r)| r));
+    }
+
     /// Whether the active field takes mate connector inference points: a Mate connector's Origin entity, or a
     /// field with its mate connector button on.
     pub fn takes_inference(&self) -> bool {

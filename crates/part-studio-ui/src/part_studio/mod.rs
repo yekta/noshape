@@ -2645,8 +2645,12 @@ impl PartStudioView {
         let current = dialog.read(cx).selected_refs();
         let missing: Vec<Reference> = refs.iter().filter(|r| !current.contains(r)).cloned().collect();
         let toggle = if missing.is_empty() { refs } else { missing };
+        let order: Vec<FeatureId> = self.studio(cx).map(|s| s.features.iter().map(|f| f.id).collect()).unwrap_or_default();
         dialog.update(cx, |d, cx| {
             d.add_picks(toggle, cx);
+            if filter.intersects(QueryFilter::FEATURE) {
+                d.sort_active_features(&order);
+            }
         });
         self.refresh_scene(false, cx);
         true
