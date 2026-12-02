@@ -80,7 +80,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
     G's release CLI). compat-loop3.sh and cut-auto.sh no longer download CI artifacts. Baks *.bak-1201b. vibex8's
     noshape-compat / noshape-cand* deleted.
   - v0.4.80 published 21:43; the compat loop runs on 0.4.80 since 22:14 (compat/loop3-0480.out). a684ebda's alerts: 3 crash957 rows
-    (accepted.txt re-add still open with the lead) + Move boundary 3's text ("outward" dropped, core ab60af0ef8: intended, in
+    (01:29: lead/core cleared Chamfer 1 + Fillet 2, Shell 1/2 per core 19:2x: all four in accepted.txt for 0.4.80) + Move boundary 3's text ("outward" dropped, core ab60af0ef8: intended, in
     accepted.txt for 0.4.79 and 0.4.80, 22:28).
   NEXT (lead 18:5x): (1) DONE 19:01: qa-suites stopped after ui part 1/5 of 1201-1648-f8d9f243 (parts 2-5 dropped, no orphans)
   and runs bin/qa-suites-loop2.sh (depth reruns first; ui parts <= 450 scenarios). (2) crash957 DONE (below).
@@ -94,10 +94,12 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   (live bdf8b91d); waits for a *77 and an ahc68 below take on main, then green holding them 30 min.
   Plus ch53-tangent-propagation, mi54-feature-fillet, fv51-asymmetric, gu57 x4: live's Fillet 4 mm / Gusset 20 mm were account
   leftovers (live 22:3x, remembered added in b76eb6bef5); the unit waits for green's ch53 take to have "fillet" in remembered.
+  OPEN (asked core 01:3x, answer before the 04:50 verdict): crash957 Fillet 1 0.4.80 Ok -> 'Overlapping fillets.' (since a684ebda)
+  and 3 message-only ticket-doc rows (cli-fillet2-segv Fillet 4, cli-chamfer-hang-pre Shell 4, cli-delete-crash Shell 2).
   Plus batches 50-69's 36 curves-fillet takes (cv50, ec67, tc66; suites/uipdep7577-1201/extra.txt): core's start-loader fix
   (queued 2314ebbf, "core: ui-parity start splines take the end derivatives ...") changes that start. qa-dep7073 and qa-dep7577 both
   wait for that subject in green's log (stopped/edited/restarted 22:5x). core: ft63-face-flip and en60-part-body are live failures
-  (asked live to mark them live defects); rc68's 0 mm after Process is psui's. psui, core, live, lead told 22:3x.
+  (live 352a4fb8ae, landing with batch 78: live_defects from s13 / s4); rc68's 0 mm after Process is psui's. psui, core, live, lead told 22:3x.
   qa-spdnm (bin/spdnm.sh, tmp/spdnm.log): core's one-check fix 3e0eb13a02 vs 0.4.79 on hat8/AWD/hat15/hat15b once on main.
   crash957 DONE 19:11 (44feae2a54, sent to core): Shell 1 Warning (shells), Shell 2 Error in 650 ms, 12100.56 mm3; doc 33.06 -> 3.88 s.
   core 19:2x: ticket Chamfer 3 (ours 1075 ms on the shelled body) only if live is >= 2x and >= 100 ms faster. Asked live
