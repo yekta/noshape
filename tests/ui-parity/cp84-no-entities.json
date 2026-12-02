@@ -1,0 +1,56 @@
+{
+ "name": "cp84-no-entities",
+ "about": "Composite part with nothing picked, \u2713. Live: with Entities empty, \u2713 does nothing: the dialog stays open with Entities and the title red, and no Composite part feature is made (Parts (2), no Composite parts heading).",
+ "area": "part-studio",
+ "source": "live batch 84 (standing approval: Composite part)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Composite part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  }
+ ]
+}

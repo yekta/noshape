@@ -1,0 +1,91 @@
+{
+ "name": "cp84-one-part-closed",
+ "about": "Composite part of Part 1 only with Closed on, \u2713. Live: Part 1 only with Closed on, \u2713: OK (bodies 1, closed true); the parts list shows 'Parts (1)' with one row 'Part 1' and Composite parts (1): the 12000 mm\u00b3 body has no part name and the 3000 mm\u00b3 block (Part 2 before) is now named Part 1.",
+ "area": "part-studio",
+ "source": "live batch 84 (standing approval: Composite part)",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Composite part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Closed"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "oneclosed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "oneclosed"
+  }
+ ]
+}

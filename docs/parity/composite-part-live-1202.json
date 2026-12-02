@@ -1,0 +1,2236 @@
+{
+ "source": "live batch 84 (standing approval: Composite part)",
+ "start": "overlap: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10, 12000 mm³, Extrude 1), Part 2 a 20 x 10 x 15 block over its right edge (x 30..50, y 10..20, z 0..15, 3000 mm³, Extrude 2). The parts are picked by a click on Part 1's top face at (10, 15, 10) and Part 2's top face at (40, 15, 15). The parts list is read below the \"Parts (n)\" heading; the topology read gives each body's name.",
+ "note": "overlap: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10, 12000 mm³, Extrude 1), Part 2 a 20 x 10 x 15 block over its right edge (x 30..50, y 10..20, z 0..15, 3000 mm³, Extrude 2). The parts are picked by a click on Part 1's top face at (10, 15, 10) and Part 2's top face at (40, 15, 15). The parts list is read below the \"Parts (n)\" heading; the topology read gives each body's name. Composite part remembers nothing: after cp84-rem (Closed on, ✓) the next Composite part (cp84-peek) opened with Closed off, and the final cp84-peek after the takes opened the same way; the account was left as it started.",
+ "takes": {
+  "cp84-open": {
+   "about": "Composite part of Part 1 and Part 2 (top faces), Closed off, ✓; re-edit (DOM); Escape. Live: Composite part opens with Entities (empty, red; title red) and Closed off, nothing else. The face clicks go in as the chips 'Part 1' and 'Part 2'. ✓: OK (bodies 2, closed false); the parts list shows Parts (2) Part 1, Part 2 and a 'Composite parts (1)' heading; both bodies keep their names. The re-edit opens with the same chips and Closed off.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cp84-closed": {
+   "about": "Composite part of Part 1 and Part 2 with Closed on, ✓. Live: Closed on, ✓: OK (closed true); the parts list shows 'Parts (0)' and 'Composite parts (1)'; the two bodies are still there (12000 and 3000 mm³) but have no part names.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cp84-reedit-closed": {
+   "about": "Composite part of Part 1 and Part 2 (open), ✓; re-edit, Closed on, ✓. Live: the open composite (Parts (2)), re-edited with Closed on, ✓: OK (closed true), Parts (0) and Composite parts (1), the bodies unnamed.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cp84-reedit-deselect": {
+   "about": "Composite part of Part 1 and Part 2, ✓; re-edit, Part 2's top face clicked again (DOM), ✓. Live: re-editing the composite of both parts and clicking Part 2's top face again removes its chip (Entities 'Part 1' only). ✓: OK (bodies 1); the parts list still shows Part 1, Part 2 and Composite parts (1).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#1",
+       "closed": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cp84-no-entities": {
+   "about": "Composite part with nothing picked, ✓. Live: with Entities empty, ✓ does nothing: the dialog stays open with Entities and the title red, and no Composite part feature is made (Parts (2), no Composite parts heading).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "cp84-one-part": {
+   "about": "Composite part of Part 1 only, ✓. Live: Part 1 only, ✓: OK (bodies 1, closed false); Parts (2) Part 1, Part 2 and Composite parts (1).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#1",
+       "closed": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cp84-one-part-closed": {
+   "about": "Composite part of Part 1 only with Closed on, ✓. Live: Part 1 only with Closed on, ✓: OK (bodies 1, closed true); the parts list shows 'Parts (1)' with one row 'Part 1' and Composite parts (1): the 12000 mm³ body has no part name and the 3000 mm³ block (Part 2 before) is now named Part 1.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#1",
+       "closed": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cp84-select-twice": {
+   "about": "Composite part: Part 1's top face clicked twice (DOM), then Part 2's, ✓. Live: a second click on Part 1's top face removes its chip (Entities empty and red again); then Part 2's face adds 'Part 2'. ✓: OK (bodies 1), Parts (2) and Composite parts (1).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#1",
+       "closed": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cp84-undo": {
+   "about": "Composite part of Part 1 and Part 2, ✓, then Ctrl+Z. Live: the composite of both parts, ✓ (Composite parts (1)), then Ctrl+Z: the feature is gone; Parts (2) Part 1, Part 2 and no Composite parts heading.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "cp84-second-composite": {
+   "about": "Composite part 1 of Part 1 and Part 2 (open), ✓; a new Composite part with Part 2's top face (DOM), ✓. Live: Composite part 1 of both parts (open), ✓; a new Composite part with Part 2's top face takes the chip 'Part 2' (Part 2 is already in Composite part 1). ✓: Composite part 2 OK (bodies 1); the parts list shows Parts (2) and 'Composite parts (2)'.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (2)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ],
+      [
+       "Composite part 2",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": false,
+       "status": "OK"
+      },
+      "Composite part 2": {
+       "bodies": "#1",
+       "closed": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cp84-nested-closed": {
+   "about": "Composite part 1 of Part 1 and Part 2 with Closed on, ✓; a new Composite part with a click on Part 1's top face (DOM), ✓. Live: Composite part 1 of both parts with Closed on, ✓ (Parts (0)); a new Composite part with a click on Part 1's top face takes the chip 'Composite part 1' (the closed composite is picked as a whole). ✓: Composite part 2 OK (bodies 1, closed false); Parts (0) and 'Composite parts (2)'.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Composite part 1"
+      ]
+     ],
+     "partsList": [
+      "Composite parts (2)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 3000,
+       "bbox": [
+        30,
+        10,
+        0,
+        50,
+        20,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite part 1",
+       "ok"
+      ],
+      [
+       "Composite part 2",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Composite part 1": {
+       "bodies": "#2",
+       "closed": true,
+       "status": "OK"
+      },
+      "Composite part 2": {
+       "bodies": "#1",
+       "closed": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cp84-escape": {
+   "about": "Composite part of Part 1 and Part 2 picked, then Escape (no feature). Live: both parts picked (chips Part 1, Part 2), then Escape: no feature; Parts (2) Part 1, Part 2 and no Composite parts heading.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1",
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [],
+     "featureRows": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
