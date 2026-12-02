@@ -1,7 +1,17 @@
 # Core modelling (agent "core"): current state
-TOP (12-02 20:41 UTC). LEAD ORDER: GUSSET-FRAME-CORNER-ERRORS s7 (now, unmasked by psui's pick fix); curve-pattern
-   Replace face speed (landing); then the Fillet cutter job (impeller F29 short edges, knifehandle frame tools); P3
+TOP (12-02 21:40 UTC). LEAD ORDER: knifehandle rail fix (FILLET-CUTTER-RAILS-OFF-BODY), then impeller F29; P3
    BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
+ GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
+   edge -> psui's pick (lead passed it on). core-gu worktree + vibex9 dirs removed. 53d59808 QUEUED (precheck ok).
+ RAIL PROBE (worktree core-rail, branch core-rail off main 1e02b17ec1; TMPDBG in blend_section.rs ball_tools: env
+   TMPDBG_RAIL rail2/rail3 lines, TMPDBG_NMUL section multiplier; scripts core-scratch/rail/r1-r3.sh, logs r*.log;
+   outputs vibex9 ~/tmp/core-rail/<doc>-r3.txt). Found: loft rails sit <=3.5 um off their support SURFACES (more
+   sections: <0.3 um but britatap F1 10.8 -> 47.6 s dev: not the fix). knifehandle sup [0,4] (11 secs = 8 + 3 run-on)
+   rails 1/3/5: on surf0/surf1 (0.0) all along but 187-565 um off the BODY at both end samples: the run-on rolls on
+   extend_face(face, 12r) (ball_tools `carried`), not on the body's neighbouring face there = bool's 10-250 um.
+   FIX NEXT: run-on supports = the real neighbouring face(s) past the face's edge (foot on whichever face holds it),
+   extension only where no face continues. britatap (after 0dbd7a4e26): no rail off the body, only section arcs
+   (sup [4,5] edges 4/6); bool replays its F1 cut on main to confirm.
  QUEUED 6fe59be1 (core-tc, 6 commits; core-tc-bak = old stack, rm after it lands): qa's 4 rows, FILL-LOOP-ERRORS,
    FILL-SKEW-GUIDE-STALLS, FACE-BLEND-WALL-SENSE, RULED-SURFACE-NO-CHANGE-MESSAGE, REPLACE-FACE-WITH-EDGE, aligned Gusset
    err (a8f03d5f = gu78-aligned-flip s26 ONLY, not s7). Also queued: 1e2d54a7, core-fc 0c886b44, core-bnd 2d03bbc9 (rm
@@ -17,15 +27,6 @@ TOP (12-02 20:41 UTC). LEAD ORDER: GUSSET-FRAME-CORNER-ERRORS s7 (now, unmasked 
    from direct.rs replace_with grid x 15 template faces): Replace face 1 225 -> 24 ms, Curve pattern 1 4.4 -> 0.9 s
    (dev, NOSHAPE_KERNEL_PROFILE, A/B 3x each). Model 9 + ops 3 replace tests ok, parity test ok, clippy clean. Tell
    bool/lead when landed; left: prism_until.split 249 ms/34, op_split 160/30, props_volume 123/12 (live 318 total).
- GUSSET s7 (P1, mine again): psui's pick fix (psui-land 573ab3a045, unlanded) cherry-picked in worktree core-gu (branch
-   core-gu-ab = core-tc + it); gu78-rect replay: 7/30, Gusset 1 error from s7, 2 parts (live 3). TEMP test in core-gu
-   crates/ops/src/ui_parity.rs tmpdbg_gusset_frame_l (DON'T COMMIT): frame-l start, Gusset Triangle 20/10 Centered:
-   upright edge (12.7,-12.7, z -5.334..5.334) OK + Part 3; every neighbouring edge (x/y edges at z 5.334, 12.7) ERROR
-   "Cannot fit a gusset for the highlighted edge(s)." So either the app still picks a neighbour or the app's params
-   differ. RUNNING unit core-gu5 (log core-scratch/hl/gu5.log, script gu5.sh): app build with TEMP eprintln
-   "TMPDBG gusset edge" in frames.rs gusset (resolved edge ends + length param) + gu78-rect replay; read the TMPDBG lines
-   after "UI-SCRIPT step 7". Then fix (Gusset if params, else hand pick evidence to psui via lead). Remove the TMPDBG
-   frames.rs line + tmpdbg test; core-gu is scratch (rm worktree + vibex9 ~/agents/core-gu after).
  CRASH957 CHAMFER 3: CLOSED by qa (93fa951b7f).
  GAPS told to lead: fit spline deviation 0.822 vs live 0.566; Projected/Offset curve ignore Approximate (no take);
    WRAP-POSITION-FIELDS scenario gap; SWEEP-FAILS-IN-LIVE likely Onshape failures: still check ours is valid geometry.
