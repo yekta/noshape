@@ -452,10 +452,12 @@ impl PickBuffer {
             (1.0 + distance) * (1.0 - coverage)
         };
         let best = hits.iter().enumerate().max_by(|(_, a), (_, b)| a.1.cmp(&b.1).then_with(|| score(b).total_cmp(&score(a))).then_with(|| b.0.cmp(&a.0)))?;
-        if !far(best.1.0) || best.1.3 > 10 {
+        // An edge drawn under the pointer is taken (live gu78-rect s7: the floored pointer 0.66 px off the upright, its
+        // pixel, and 0.11 px off Part 2's edge along -y leaving the corner, 1 px off).
+        if !far(best.1.0) || best.1.3 > 10 || best.1.3 == 0 {
             return Some(best.1.0);
         }
-        // Edges meeting under the pointer (the nearest at most 3 px off, past a point glyph drawn over their corner, as
+        // Edges meeting near the pointer (the nearest at most 3 px off, past a point glyph drawn over their corner, as
         // the origin's; the others within a pixel of it): the one
         // running most nearly across the screen (live hover-matrix b3: at the block's corners, the origin and a Fillet
         // field's vertex, live lights the edge along x, never the upright one).
@@ -4817,6 +4819,8 @@ mod tests {
         assert_eq!(pick(Some(0.3), Some(1.0)), Some(154), "1 px down the upright");
         assert_eq!(pick(Some(0.1), Some(0.2)), Some(225), "at the corner");
         assert_eq!(pick(Some(0.34), Some(0.59)), Some(154), "s7 clicked a pixel right");
+        let on_upright = buf.pick_reaching_exact((6, 8), (5, 7.0), class, |_| 1, prio, |id| Some(if id == 154 { 0.66 } else { 0.11 }));
+        assert_eq!(on_upright, Some(154), "gu78-rect s7: the upright's pixel under the pointer, the other line nearer");
     }
 
     /// Live's ranking (webgl gatherPicksFromPickPass): priority first, then (1 + distance)·(1 − coverage). An 11 × 11

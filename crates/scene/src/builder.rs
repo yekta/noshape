@@ -347,6 +347,21 @@ impl PickMap {
                 .reduce(f64::min)
         })
     }
+    /// Each edge pick id's twin in an earlier body (the same line, both parts' edges where they meet), else the id
+    /// itself: a click on one takes the earlier part's (live gu78-aligned-flip s7: Part 1's upright, drawn under Part
+    /// 2's). Found on the first pick that asks.
+    pub fn same_edge_fn(&self, display: &StudioDisplay) -> Arc<dyn Fn(u32) -> u32 + Send + Sync> {
+        let bodies: Vec<(u32, Arc<noshape_model::display::MeshBuffers>)> = self
+            .bodies
+            .iter()
+            .filter_map(|b| {
+                let mesh = &display.bodies.get(b.3)?.mesh;
+                (mesh.edges.len() == b.4 as usize).then(|| (b.2, mesh.clone()))
+            })
+            .collect();
+        let twins = std::sync::OnceLock::<HashMap<u32, u32>>::new();
+        Arc::new(move |id| *twins.get_or_init(|| earlier_twins(&bodies)).get(&id).unwrap_or(&id))
+    }
     pub fn ids_for(&self, r: &Reference) -> &[u32] {
         let same = |a: u32| self.get(a).is_some_and(|t| t.reference == *r);
         match self.by_ref.get(&shallow_hash(r)) {
@@ -404,6 +419,37 @@ impl PickMap {
             .collect();
         Arc::new(move |id| if id == 0 { -1 } else { prio.get(id as usize - 1).copied().unwrap_or(0) })
     }
+}
+
+/// Edges by their sorted quantized end points: (edge id, body index, edge index).
+type EdgesByEnds = HashMap<([i64; 3], [i64; 3]), Vec<(u32, usize, usize)>>;
+
+/// Edge ids (bodies' first edge id − 1 and meshes, ascending) whose polyline an earlier body has too (within 10 µm,
+/// either way along), each to that earlier body's edge.
+fn earlier_twins(bodies: &[(u32, Arc<noshape_model::display::MeshBuffers>)]) -> HashMap<u32, u32> {
+    let key = |p: &[f32; 3]| p.map(|c| (f64::from(c) / 1e-5).round() as i64);
+    let ends = |l: &[[f32; 3]]| {
+        let (a, b) = (key(l.first()?), key(l.last()?));
+        Some(if a <= b { (a, b) } else { (b, a) })
+    };
+    let close = |p: &[f32; 3], q: &[f32; 3]| p.iter().zip(q).all(|(a, b)| (a - b).abs() <= 1e-5);
+    let same = |l: &[[f32; 3]], m: &[[f32; 3]]| l.len() == m.len() && (l.iter().zip(m).all(|(p, q)| close(p, q)) || l.iter().zip(m.iter().rev()).all(|(p, q)| close(p, q)));
+    let mut seen = EdgesByEnds::new();
+    let mut twins = HashMap::new();
+    for (k, (base, mesh)) in bodies.iter().enumerate() {
+        for (i, line) in mesh.edges.iter().enumerate() {
+            let Some(ends) = ends(line) else { continue };
+            let id = base + 1 + i as u32;
+            let earlier = seen.get(&ends).and_then(|v| v.iter().find(|&&(_, b, e)| b != k && same(&bodies[b].1.edges[e], line)));
+            match earlier {
+                Some(&(first, _, _)) => {
+                    twins.insert(id, first);
+                }
+                None => seen.entry(ends).or_default().push((id, k, i)),
+            }
+        }
+    }
+    twins
 }
 
 /// Pick `id`'s target in `runs` (ascending by first id − 1) and the singly pushed `own`.
@@ -2745,6 +2791,19 @@ mod pick_priority_tests {
     fn a_mate_connector_wins_over_a_vertex_an_edge_and_a_face() {
         let order = [PickKind::Connector, PickKind::Vertex, PickKind::Edge, PickKind::Face].map(PickKind::priority);
         assert!(order.windows(2).all(|w| w[0] > w[1]), "{order:?}");
+    }
+
+    /// Live gu78-aligned-flip s7: two parts' uprights on one line; a click on either takes Part 1's.
+    #[test]
+    fn an_edge_on_an_earlier_parts_edge_gives_that_one() {
+        use noshape_model::display::MeshBuffers;
+        let up = vec![[0.0127f32, -0.0127, -0.005334], [0.0127, -0.0127, 0.005334]];
+        let top = vec![[0.0f32, 0.0, 0.005334], [0.0127, -0.0127, 0.005334]];
+        let part1 = MeshBuffers { edges: vec![top.clone(), up.clone()], ..Default::default() };
+        let part2 = MeshBuffers { edges: vec![up.iter().rev().copied().collect(), top.iter().map(|p| [p[0] + 0.001, p[1], p[2]]).collect()], ..Default::default() };
+        let twins = super::earlier_twins(&[(10, std::sync::Arc::new(part1)), (20, std::sync::Arc::new(part2))]);
+        assert_eq!(twins.get(&21), Some(&12), "Part 2's upright, reversed, is Part 1's");
+        assert_eq!(twins.len(), 1, "{twins:?}");
     }
 }
 

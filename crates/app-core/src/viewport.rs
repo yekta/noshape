@@ -73,6 +73,7 @@ struct PickRules {
     class: Arc<dyn Fn(u32) -> noshape_render::PickClass + Send + Sync>,
     body: Arc<dyn Fn(u32) -> u32 + Send + Sync>,
     edge: noshape_render::EdgeDistanceFn,
+    same: Arc<dyn Fn(u32) -> u32 + Send + Sync>,
     camera: Camera,
     size: DVec2,
     radius: f64,
@@ -85,7 +86,11 @@ impl PickRules {
     fn pick(&self, b: &PickBuffer, local: DVec2, skip: impl Fn(u32) -> bool) -> Option<u32> {
         let project = |p: DVec3| self.camera.project(p, self.size, self.radius);
         let at = ((local.x * self.scale) as i32, (local.y * self.scale) as i32);
-        b.pick_reaching_exact(at, self.reach, |id| (self.class)(id), |id| (self.body)(id), |id| if skip(id) { i32::MIN } else { (self.prio)(id) }, |id| (self.edge)(id, local, &project))
+        let prio = |id| if skip(id) { i32::MIN } else { (self.prio)(id) };
+        let id = b.pick_reaching_exact(at, self.reach, |id| (self.class)(id), |id| (self.body)(id), prio, |id| (self.edge)(id, local, &project))?;
+        // An edge drawn over an earlier part's twin gives that part's, when it may be picked.
+        let twin = (self.same)(id);
+        Some(if twin != id && prio(twin) != i32::MIN { twin } else { id })
     }
 }
 
@@ -564,6 +569,8 @@ pub struct Viewport {
     pub pick_body: Arc<dyn Fn(u32) -> u32 + Send + Sync>,
     /// Each edge pick id's exact distance from the pointer: of edges meeting under it, the clearly nearest is taken.
     pub pick_edge_distance: noshape_render::EdgeDistanceFn,
+    /// Each edge pick id's twin in an earlier body (the same line), which a pick of it gives instead.
+    pub pick_same_edge: Arc<dyn Fn(u32) -> u32 + Send + Sync>,
     /// A finished box carries the pick ids inside it (read back from the GPU first). Off: the box's event goes out at
     /// the release, with no ids (a Part Studio works out what a box takes itself; the readback held its selection
     /// 4–5 frames, live recheck 11-18).
@@ -882,6 +889,7 @@ impl Viewport {
             pick_class: Arc::new(|_| noshape_render::PickClass::Other),
             pick_body: Arc::new(|_| 0),
             pick_edge_distance: Arc::new(|_, _, _| None),
+            pick_same_edge: Arc::new(|id| id),
             box_by_pick: true,
             fit_bounds: None,
             fit_inset_left: 0.0,
@@ -1543,6 +1551,7 @@ impl Viewport {
             class: self.pick_class.clone(),
             body: self.pick_body.clone(),
             edge: self.pick_edge_distance.clone(),
+            same: self.pick_same_edge.clone(),
             camera: self.camera,
             size: self.size(),
             radius: self.scene_radius(),
