@@ -526,3 +526,18 @@ fn a_coons_patch_of_four_beziers_is_lives_boundary_surface() {
     // Sides that don't meet at four corners: no patch.
     assert!(coons_surface(&[vec![front.clone()], vec![top.clone()], vec![left.clone()], vec![left]]).is_err());
 }
+
+/// Live's Boundary surface with two arcs for sides (live bsurf-g1-second-derivative-1201 case ta: a 60 x 40 x 20 block's
+/// top back edge, a spline at y 80, R 50 arcs at x 0 and 60): the bilinear Coons patch of the four sides, each arc run by
+/// its angle, 3089.62397 mm² (live's arcs are 7-pole cubics within 0.24 um of R 50).
+#[test]
+fn a_coons_patch_with_arc_sides_runs_them_by_angle_as_live() {
+    let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+    let line = make_line(mm(60.0, 40.0, 20.0), mm(0.0, 40.0, 20.0)).unwrap();
+    let poles = [mm(60.0, 80.0, 40.0), mm(52.906844, 80.0, 40.916091), mm(39.717214, 80.0, 42.260926), mm(19.508225, 80.0, 62.079481), mm(6.184968, 80.0, 47.220834), mm(0.0, 80.0, 40.0)];
+    let spline = make_bspline(&poles, None, &[0.0, 0.318199442273451, 0.649593473988644, 1.0], &[4, 1, 1, 4], 3, false).unwrap();
+    let arc = |x: f64| make_arc(mm(x, 40.0, 70.0), DVec3::X, -DVec3::Z, 0.05, 0.0, (0.8f64).atan2(0.6)).unwrap();
+    let r = coons_surface(&[vec![line], vec![spline], vec![arc(60.0)], vec![arc(0.0)]]).unwrap();
+    assert_eq!(r.shape.faces().len(), 1);
+    assert!((area(&r.shape) * 1e6 - 3089.624).abs() < 0.01, "{}", area(&r.shape) * 1e6);
+}

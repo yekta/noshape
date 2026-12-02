@@ -15316,7 +15316,9 @@ OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
   return make_result(args, mk.Shape(), h.get());
 }
 
-// One non-rational B-spline along a chain of edges, its parameter 0..1; null where the chain doesn't join or is rational.
+// One non-rational B-spline along a chain of edges, its parameter 0..1; null where the chain doesn't join. A rational
+// edge (an arc) is fitted on its own parameter, as live's boundary surface takes an arc (its angle; live bsurf-g1-second-
+// derivative-1201: a cubic of 7 poles within 0.24 um of R 50, the patch the bilinear Coons patch of those sides).
 static occ::handle<Geom_BSplineCurve> coons_side(const std::vector<TopoDS_Edge>& es)
 {
   std::vector<occ::handle<Geom_BSplineCurve>> cs;
@@ -15326,7 +15328,13 @@ static occ::handle<Geom_BSplineCurve> coons_side(const std::vector<TopoDS_Edge>&
     occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, a, b);
     if (c.IsNull())
       return nullptr;
-    occ::handle<Geom_BSplineCurve> bs = GeomConvert::CurveToBSplineCurve(new Geom_TrimmedCurve(c, a, b));
+    const occ::handle<Geom_TrimmedCurve> trimmed = new Geom_TrimmedCurve(c, a, b);
+    occ::handle<Geom_BSplineCurve>       bs = GeomConvert::CurveToBSplineCurve(trimmed);
+    if (!bs.IsNull() && bs->IsRational())
+    {
+      GeomConvert_ApproxCurve approx(trimmed, 1e-9, GeomAbs_C2, 100, 5);
+      bs = approx.HasResult() ? approx.Curve() : nullptr;
+    }
     if (bs.IsNull() || bs->IsRational())
       return nullptr;
     if (e.Orientation() == TopAbs_REVERSED)
