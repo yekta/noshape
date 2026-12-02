@@ -990,6 +990,15 @@ fn an_aligned_gusset_needs_its_alignment_entity() {
         p.set("gussetPosition", ParamValue::Enum("ALIGNED".into()));
     });
     assert_eq!(s.last_status(), (FeatureStatus::Error, "Select a linear edge to align to.".to_string()));
+    // An alignment edge whose line misses the first edge's (live gu78-aligned-flip): both fields at fault.
+    let b0 = &r.context.bodies[0];
+    let along_x = b0.shape.edges().iter().position(|e| e.endpoints().is_ok_and(|(a, c)| near(a.y, mm(-20.0), 1e-7) && near(c.y, mm(-20.0), 1e-7) && near(a.z, c.z, 1e-9) && (a.x - c.x).abs() > mm(50.0))).expect("a long edge along x at y -20");
+    let skew = Reference::Edge((*b0.edges[along_x]).clone());
+    s.ps.features.last_mut().unwrap().params.set("alignedReference", ParamValue::Query(vec![skew]));
+    let r = s.regen();
+    let st = r.display.features.last().unwrap();
+    assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Unable to find intersection point between first edge and alignment entity.")));
+    assert_eq!(st.faulty, vec!["edges".to_string(), "alignedReference".to_string()]);
 }
 
 /// End cap's manipulators as std's (audit-part-studio M15): a 5 mm cap on the free end at the origin of an SHS

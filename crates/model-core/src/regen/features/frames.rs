@@ -887,12 +887,19 @@ pub fn gusset(ev: &mut EvalCtx) -> FResult<()> {
         super::sheetmetal_util::line_of(&ev.ctx.bodies[b].shape.sub_shape(ShapeType::Edge, i).ok()?)
     };
     let aligned = match (ev.is("gussetPosition", "ALIGNED"), refs.first(), ev.query("alignedReference").first()) {
-        (true, Some(r), Some(ar)) => line(ev, r).zip(line(ev, ar)).and_then(|((p, q), (a0, a1))| {
-            let (m, e, d) = ((p + q) * 0.5, (q - p).normalize(), (a1 - a0).normalize());
-            let n = e.cross(d).cross(d);
-            let den = e.dot(n);
-            (den.abs() > 1e-9).then(|| e * ((a0 - m).dot(n) / den))
-        }),
+        (true, Some(r), Some(ar)) => match line(ev, r).zip(line(ev, ar)) {
+            Some(((p, q), (a0, a1))) => {
+                let (m, e, d) = ((p + q) * 0.5, (q - p).normalize(), (a1 - a0).normalize());
+                // std's intersection(Line, Line): parallel or skew lines have no point (live gu78-aligned-flip: the
+                // first edge and the alignment edge red).
+                if e.cross(d).length() < 1e-8 || (a0 - m).dot(e.cross(d)).abs() > 1e-8 {
+                    return crate::regen::eval::err_at(&["edges", "alignedReference"], crate::regen::custom_features::error_text("GUSSET_ALIGNMENT_NO_INTERSECTION"));
+                }
+                let n = e.cross(d).cross(d);
+                Some(e * ((a0 - m).dot(n) / e.dot(n)))
+            }
+            None => None,
+        },
         _ => None,
     };
     for r in refs.iter().rev() {
