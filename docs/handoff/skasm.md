@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-02 10:24 UTC. Read docs/DECISIONS.md
+Updated 2026-12-02 12:48 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,19 +8,20 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-02 10:24 RESUME HERE (newest). 107f7e2a LANDED (as 7ef09477). LAND48 QUEUED c1da87f0 (11 commits, from worktree
-  /root/projects/noshape-wt/land48/skasm, branch land48-tmp; rebase conflict in test_compare.py resolved keeping both
-  tests). When it lands: git worktree remove that dir, delete branch land48-tmp.
-  agent/skasm (NOT rebased yet, still on old base) = land48's old shas + 2e440f7544 (batch 45-49 rows) + f5f69beba1
-  (follow-ups: Create variable popup Esc focused/unfocused and ✓ give the field back as live, cancel applies the field
-  as Enter (apply_on_enter) so Depth "#a" is pink + title red; edit_feature finishes an open sketch; marks cv-ok/cv-cancel
-  + run.py popup_buttons_as_live, assembly_read_as_part_studio, Merge empty-history; TICKETS VER-FEATURE-DIALOG-READ-ONLY
-  P2, TAB-DRAG-DROP-SLOT P3). t66 full psui lib: 888/890 (the two new tests), fixed, t67 history+fields 11/11 + clippy
-  clean. Rebasing agent/skasm on main will conflict in test_compare.py the same way (keep both).
-  r56 replay running on vibex8: tab46-delete-active-reorder var45-create-from-field var45-ps-order var45-ps-use-edit
-  var45-undefined-selfref vs45-errors (r55 open: create-from-field s10, ps-use-edit s54, undefined-selfref s14,
-  ps-order s25 / vs45 s47; tab46 s11 = ticket).
-  NEXT: r56 result -> fixes -> after land48 lands: rebase agent/skasm, land 2e440f7544 + f5f69beba1. Report each land.
+- 12-02 12:48 RESUME HERE (newest). LAND48 QUEUED c1da87f0 (11 commits, from worktree /root/projects/noshape-wt/land48/skasm,
+  branch land48-tmp; test_compare.py conflict resolved keeping both tests). When it lands: git worktree remove that dir,
+  git branch -D land48-tmp.
+  agent/skasm (NOT rebased, old base) = land48's old shas + 2e440f7544 (batch 45-49: the five psui rows) + f5f69beba1
+  (follow-ups) + 1b0518902b (popup closes to no active query field; dialog Esc closes only the popup; a second Esc
+  restores the field via new kit fn InputState::set_escape_text (vendor/gpui-base); rows below an edited feature open on
+  double-click). t69 on 1b05 GREEN: psui lib 890/890, history-ui 18, app workspace_tests 21.
+  UNCOMMITTED: feature_dialog idle_query (the query the popup left inactive still gives active_refs, so its picks stay
+  the selection) + fields_feel_tests selection count check. r58 with it: var45-create-from-field, var45-ps-order,
+  var45-undefined-selfref, vs45-errors ALL MATCH (190/190); r57 var45-ps-use-edit match. tab46 s11 = TAB-DRAG-DROP-SLOT.
+  t70 (psui fields + clippy psui) running on the Mac -> commit "skasm: the Create variable popup keeps its field's picks
+  selected, as live".
+  NEXT (lead): after land48 lands: rebase agent/skasm on main (expect the test_compare.py conflict: keep both), fetch +
+  touch -c, three-dot TICKETS dup check, land.sh (the five psui rows + follow-ups). Report each land (<=5 lines).
 - 12-02 06:05 (older). 107f7e2a still QUEUED, not on main. LAND48 = whole branch agent/skasm on 107f7e2a:
     829931eb feeebc3f 38bf2899 99db443e | 35ef4cc3 Suppress keeps other sketches' selection | e591c4e4 Esc keeps the slot
     refusal message | 72eec833 edge-on circle Use line ends at its start vertex (+TICKETS) | ac730908 TICKETS split-circle
