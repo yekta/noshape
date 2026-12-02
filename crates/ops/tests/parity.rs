@@ -54,14 +54,15 @@ struct ModelResult {
 }
 
 /// A live mass-property reading the suite allows past, written next to its evidence (PARITY-SUITES.md): from
-/// `from_feature` on, `part` may lie `volume_above` mm³ above live's volume or `volume_below` below it, `area_below` mm² below
-/// its area and `centroid` mm from its centroid. Topology is still compared.
+/// `from_feature` on, `part` may lie `volume_above` mm³ above live's volume or `volume_below` below it, `area_above` mm² above or
+/// `area_below` below its area and `centroid` mm from its centroid. Topology is still compared.
 struct LiveReading {
     doc: &'static str,
     from_feature: &'static str,
     part: &'static str,
     volume_above: f64,
     volume_below: f64,
+    area_above: f64,
     area_below: f64,
     centroid: f64,
 }
@@ -69,23 +70,28 @@ const LIVE_VOLUME_ALLOWANCES: &[LiveReading] = &[
     // live 2484: evVolume HIGH reads 45,272.919 mm³ as massproperties does, its own tessellation of the part converges to
     // about 45,277.97 mm³ / 32,144.50 mm² (ours 45,277.36 / 32,144.49; its evArea reads 32,145.58): evVolume and evArea
     // mis-integrate the 3 mm offset face JKG, which stays in Part 1, and the centroid moves with them (5-7 µm).
-    LiveReading { doc: "c2-impeller-loft", from_feature: "Shell Gehäuse", part: "Part 1", volume_above: 5.05, volume_below: 0.0, area_below: 1.2, centroid: 0.01 },
+    LiveReading { doc: "c2-impeller-loft", from_feature: "Shell Gehäuse", part: "Part 1", volume_above: 5.05, volume_below: 0.0, area_above: 0.0, area_below: 1.2, centroid: 0.01 },
     // live sweep2-tube-volume-1201 (lead 12-01): Part 2, a 2.2401014 mm circle (the same radius in live and ours) swept 32°
     // oblique along Curve 4. Live's tessellation converges to 994.992 mm³ (its evVolume HIGH 994.9912); the exact
     // rotation-minimizing sweep, whose caps live's match to 5e-5 rad, is 995.081, ours 995.079: ours is the exact tube,
     // live's v-cubic approximation of it lies 0.09 µm inside, its centroid 1.4 µm off. (Our area, 0.03 mm² above live's,
     // is within the freeform widening already.)
-    LiveReading { doc: "c2-surfaces-lofts-projected", from_feature: "Sweep 2", part: "Part 2", volume_above: 0.09, volume_below: 0.0, area_below: 0.0, centroid: 0.002 },
+    LiveReading { doc: "c2-surfaces-lofts-projected", from_feature: "Sweep 2", part: "Part 2", volume_above: 0.09, volume_below: 0.0, area_above: 0.0, area_below: 0.0, centroid: 0.002 },
     // live sweep1-volume-1201 (lead 12-01): Part 3, a 2.3 mm circle swept both ways from its sketch along Projected curve 1.
     // Live's side face is cubic in v with 9 knots: exact r 2.3 circles at the knots, up to 3e-4 mm out of round between,
     // which reads 1097.0627 mm³ against its evVolume 1097.0633. With r 2.3 on its own centre path the solid is 1097.0456 and
     // ours, round to 7e-6 mm, 1097.0550; our path lies on both extrusions to 0.002 µm, live's sweep passes 9.6 µm off it near
     // y 34 (its centroid 1.1 µm off ours).
-    LiveReading { doc: "c2-surfaces-lofts-projected", from_feature: "Sweep 1", part: "Part 3", volume_above: 0.0, volume_below: 0.02, area_below: 0.02, centroid: 0.0015 },
+    LiveReading { doc: "c2-surfaces-lofts-projected", from_feature: "Sweep 1", part: "Part 3", volume_above: 0.0, volume_below: 0.02, area_above: 0.0, area_below: 0.02, centroid: 0.0015 },
+    // live lofts-projected-ruled1-1202 (core 12-02): Ruled surface 1's two sectors run from the R 65.594418 arc to an
+    // R 40.594418 one about the same centre, exactly 1536.4764 mm² each (ours). Live's far edge is curveType OTHER: it meets
+    // that circle at t 0, 1/4, 1/2, 3/4, 1 and sags up to 0.634 µm inside it between, so each sector reads 1536.453234
+    // and Surface 2 0.046 mm² below ours (the squares are 625 in both).
+    LiveReading { doc: "c2-surfaces-lofts-projected", from_feature: "Ruled surface 1", part: "Surface 2", volume_above: 0.0, volume_below: 0.0, area_above: 0.05, area_below: 0.0, centroid: 0.0 },
     // live trunk-fill2-loft4-surfaces-1201 (lead 12-01): Fill 2's face is the rounded rectangle 64.4 × 34.4 mm with r 10.8
     // corners, exactly 64.4·34.4 − (4 − π)·10.8² = 2115.23537 mm² (ours); live's r 10.8 arcs over-run a quarter turn by
     // 0.06-0.11 µm (16.96466-16.96471 mm long), so its evArea reads 2115.24024, and Part 14 0.005 mm² above ours.
-    LiveReading { doc: "c2-genesis-trunk-hanger", from_feature: "Fill 2", part: "Part 14", volume_above: 0.0, volume_below: 0.0, area_below: 0.006, centroid: 0.0 },
+    LiveReading { doc: "c2-genesis-trunk-hanger", from_feature: "Fill 2", part: "Part 14", volume_above: 0.0, volume_below: 0.0, area_above: 0.0, area_below: 0.006, centroid: 0.0 },
 ];
 
 /// Live's own scatter in a document, derived from two of its readings of one quantity that disagree (PARITY-SUITES.md):
@@ -312,7 +318,7 @@ fn allow_live_readings(doc: &str, reached: &[&str], mut parts: Vec<PartState>) -
         if r.doc != doc || !reached.contains(&r.from_feature) {
             continue;
         }
-        let (mm3, below, mm2, mm) = (r.volume_above, r.volume_below, r.area_below, r.centroid);
+        let (mm3, below, mm2_above, mm2, mm) = (r.volume_above, r.volume_below, r.area_above, r.area_below, r.centroid);
         for p in parts.iter_mut().filter(|p| p.name == r.part) {
             if let Some(v) = p.volume {
                 let [lo, hi] = p.volume_band.unwrap_or([v, v]);
@@ -320,7 +326,7 @@ fn allow_live_readings(doc: &str, reached: &[&str], mut parts: Vec<PartState>) -
             }
             if let Some(a) = p.area {
                 let [lo, hi] = p.area_band.unwrap_or([a, a]);
-                p.area_band = Some([lo.min(a - mm2 * 1e-6), hi.max(a)]);
+                p.area_band = Some([lo.min(a - mm2 * 1e-6), hi.max(a + mm2_above * 1e-6)]);
             }
             if let Some(c) = p.centroid {
                 p.centroid_band = Some([c.map(|x| x - mm * 1e-3), c.map(|x| x + mm * 1e-3)]);
