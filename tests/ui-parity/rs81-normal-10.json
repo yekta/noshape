@@ -1,0 +1,123 @@
+{
+ "name": "rs81-normal-10",
+ "about": "Ruled surface on Surface 1's front edge (5, -20, 10), Normal, Distance 10, \u2713 (the surfaces); re-edit (the dialog), Escape. Live: Ruled surface opens at New with Edges and curves for ruled surface path empty (red), Ruled surface type Normal, Angle 0 deg, Distance 25 mm, both flips off, Reference faces empty, Use cubic interpolation and Show ruled lines off, Corner type Spun corner. The front edge goes in as 'Edge of Extrude 1', Reference faces fills itself with 'Face of Extrude 1', and the tab switches to Add with Merge with all (on). Distance 10, \u2713: Ruled surface 1 OK, Surface 1 now 2 faces, 7 edges, 2000 mm\u00b2, box z 0..10 (a 40 x 10 wall down from the edge). The re-edit shows the chips, Distance 10 and Add.",
+ "area": "part-studio",
+ "source": "live batch 81 (standing approval: Ruled surface)",
+ "start": "surfaces",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Ruled surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     -20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "10"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "n10"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Ruled surface 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

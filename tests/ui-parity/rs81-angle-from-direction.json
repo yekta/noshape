@@ -1,0 +1,130 @@
+{
+ "name": "rs81-angle-from-direction",
+ "about": "Ruled surface on the front edge, Angle from direction (the dialog), Part 1's vertical edge (50, -10, 2.5) (the state), Distance 10, \u2713. Live: Angle from direction hides Reference faces and adds Direction (red, empty) with Angle 90 deg and its flip. Part 1's vertical edge goes in as 'Edge of Extrude 3'. Distance 10, \u2713: Ruled surface 1 status INFO with no error key; Surface 1 unchanged (one face, 1600 mm\u00b2, z 10).",
+ "area": "part-studio",
+ "source": "live batch 81 (standing approval: Ruled surface)",
+ "start": "surfaces",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Ruled surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     -20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Normal",
+    "pick": "Angle from direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "afd"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     50,
+     -10,
+     2.5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "afddir"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "10"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "afd"
+  }
+ ]
+}

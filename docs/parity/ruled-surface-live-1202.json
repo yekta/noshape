@@ -1,0 +1,2770 @@
+{
+ "source": "live batch 81 (standing approval: Ruled surface)",
+ "start": "surfaces: Surface 1 the plane z 10 (x, y -20..20, 1600 mm², Extrude 1 of a Front line, symmetric 40), Surface 2 the plane y 0 (x -60..60, z 0..20, 2400 mm²), Part 1 a 20 x 20 x 5 box (x 30..50, y -10..10, z 0..5, 2000 mm³; Surface 2 runs through it); the topology read also lists an unnamed one-face planar body of 400 mm² at z 0 under Part 1 (x 30..50, y -10..10). The ruled path is Surface 1's front edge, picked at (5, -20, 10) (y -20, z 10).",
+ "note": "surfaces: Surface 1 the plane z 10 (x, y -20..20, 1600 mm², Extrude 1 of a Front line, symmetric 40), Surface 2 the plane y 0 (x -60..60, z 0..20, 2400 mm²), Part 1 a 20 x 20 x 5 box (x 30..50, y -10..10, z 0..5, 2000 mm³; Surface 2 runs through it); the topology read also lists an unnamed one-face planar body of 400 mm² at z 0 under Part 1 (x 30..50, y -10..10). The ruled path is Surface 1's front edge, picked at (5, -20, 10) (y -20, z 10). Ruled surface remembers nothing: rs81-rem committed Tangent, Distance 8, Lofted corner, Use cubic interpolation and Show ruled lines on (Show ruled lines adds Count 40), and the next Ruled surface (rs81-peek) opened at the defaults (New, Normal, Angle 0, Distance 25, Spun corner, checkboxes off); after the batch it still opened at the defaults (rs81-peek2). Type list: Normal, Tangent, Aligned with direction, Angle from direction; Corner type list: Spun corner, Extended corner, Lofted corner, No corner. Not taken: Extended and Lofted corners on two edges, Vertex overrides, the Angle flip, a curved path.",
+ "takes": {
+  "rs81-normal-10": {
+   "about": "Ruled surface on Surface 1's front edge (5, -20, 10), Normal, Distance 10, ✓ (the surfaces); re-edit (the dialog), Escape. Live: Ruled surface opens at New with Edges and curves for ruled surface path empty (red), Ruled surface type Normal, Angle 0 deg, Distance 25 mm, both flips off, Reference faces empty, Use cubic interpolation and Show ruled lines off, Corner type Spun corner. The front edge goes in as 'Edge of Extrude 1', Reference faces fills itself with 'Face of Extrude 1', and the tab switches to Add with Merge with all (on). Distance 10, ✓: Ruled surface 1 OK, Surface 1 now 2 faces, 7 edges, 2000 mm², box z 0..10 (a 40 x 10 wall down from the edge). The re-edit shows the chips, Distance 10 and Add.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 2,
+       "edges": 7,
+       "faceTypes": {
+        "PLANE": 2
+       },
+       "area": 2000,
+       "bbox": [
+        -20,
+        -20,
+        0,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#1",
+       "ruledType": "NORMAL",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rs81-normal-flip": {
+   "about": "Ruled surface on the front edge, Normal, Distance 10 with its Opposite direction (the state), ✓. Live: the Distance flip (the second Opposite direction button) turns its icon from flip-direction-opposite to flip-direction. ✓: OK (oppositeDirection true), Surface 1 2000 mm², box z 10..20 (the wall goes up).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 2,
+       "edges": 7,
+       "faceTypes": {
+        "PLANE": 2
+       },
+       "area": 2000,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        20
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#1",
+       "ruledType": "NORMAL",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": true,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rs81-reedit-change": {
+   "about": "Ruled surface on the front edge, Normal, Distance 10, ✓; re-edit, Distance 5, ✓ (the surfaces). Live: Distance 10, ✓: Surface 1 2000 mm², z 0..10; re-edited to Distance 5, ✓: 1800 mm², z 5..10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 2,
+       "edges": 7,
+       "faceTypes": {
+        "PLANE": 2
+       },
+       "area": 2000,
+       "bbox": [
+        -20,
+        -20,
+        0,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#1",
+       "ruledType": "NORMAL",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 2,
+       "edges": 7,
+       "faceTypes": {
+        "PLANE": 2
+       },
+       "area": 1800,
+       "bbox": [
+        -20,
+        -20,
+        5,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#1",
+       "ruledType": "NORMAL",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "5 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rs81-tangent": {
+   "about": "Ruled surface on the front edge, Tangent, Distance 10, ✓. Live: Tangent, Distance 10, ✓: OK (ruledType TANGENT), Surface 1 one face, 4 edges, 2000 mm², box y -30..20 at z 10 (the face extended 10 mm in its own plane, merged into one face).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2000,
+       "bbox": [
+        -20,
+        -30,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#1",
+       "ruledType": "TANGENT",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rs81-angle-30": {
+   "about": "Ruled surface on the front edge, Normal, Angle 30, Distance 10, ✓. Live: Normal, Angle 30, Distance 10, ✓: OK, Surface 1 2 faces, 2000 mm², box y -25..20, z 1.3397..10 (the wall tilted 30° outward: 5 mm out, 8.66 mm down).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 2,
+       "edges": 7,
+       "faceTypes": {
+        "PLANE": 2
+       },
+       "area": 2000,
+       "bbox": [
+        -20,
+        -25,
+        1.3397,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#1",
+       "ruledType": "NORMAL",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "30 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rs81-aligned": {
+   "about": "Ruled surface on the front edge, Aligned with direction (the dialog), Part 1's vertical edge (50, -10, 2.5) (the state), Distance 10, ✓. Live: Aligned with direction hides Angle, its flip and Reference faces and adds Direction (red, empty; the title red). Part 1's vertical edge goes in as 'Edge of Extrude 3' and the title turns black. Distance 10, ✓: OK (ruledType ALIGNED_WITH_VECTOR), Surface 1 2 faces, 2000 mm², z 0..10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 2,
+       "edges": 7,
+       "faceTypes": {
+        "PLANE": 2
+       },
+       "area": 2000,
+       "bbox": [
+        -20,
+        -20,
+        0,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#1",
+       "ruledType": "ALIGNED_WITH_VECTOR",
+       "axis": "#1",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rs81-angle-from-direction": {
+   "about": "Ruled surface on the front edge, Angle from direction (the dialog), Part 1's vertical edge (50, -10, 2.5) (the state), Distance 10, ✓. Live: Angle from direction hides Reference faces and adds Direction (red, empty) with Angle 90 deg and its flip. Part 1's vertical edge goes in as 'Edge of Extrude 3'. Distance 10, ✓: Ruled surface 1 status INFO with no error key; Surface 1 unchanged (one face, 1600 mm², z 10).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#1",
+       "ruledType": "ANGLE_FROM_VECTOR",
+       "axis": "#1",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Ruled surface 1": null
+     }
+    }
+   ]
+  },
+  "rs81-new-tab": {
+   "about": "Ruled surface on the front edge, the New tab (the dialog), Normal, Distance 10, ✓. Live: the New tab after the edge pick drops Merge with all. Distance 10, ✓: OK, a separate Surface 3 (one face, 400 mm², the plane y -20, x -20..20, z 0..10); Surface 1 unchanged at 1600 mm².",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (3)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (3)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (3)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (3)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      },
+      {
+       "name": "Surface 3",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        -20,
+        -20,
+        0,
+        20,
+        -20,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "NEW",
+       "edges": "#1",
+       "ruledType": "NORMAL",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rs81-dist-0": {
+   "about": "Ruled surface on the front edge, Normal, Distance 0 (the state), ✓ (applies?), Escape. Live: Distance 0 is accepted in the field (not red) but the title turns red; ✓ applies: Ruled surface 1 ERROR RULED_SURFACE_FAILED, Surface 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#1",
+       "ruledType": "NORMAL",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "0 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Ruled surface 1": [
+       "RULED_SURFACE_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "rs81-no-edge": {
+   "about": "Ruled surface with no edges, Distance 10 (the state), ✓. Live: with no edge the path field and the title are red (tab New); ✓ applies: Ruled surface 1 ERROR RULED_SURFACE_SELECT_EDGES, Surface 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "NEW",
+       "edges": "#0",
+       "ruledType": "NORMAL",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#0",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Ruled surface 1": [
+       "RULED_SURFACE_SELECT_EDGES"
+      ]
+     }
+    }
+   ]
+  },
+  "rs81-two-edges-spun": {
+   "about": "Ruled surface on Surface 1's front edge and right edge (20, -10, 10), Normal, Distance 10, Spun corner, ✓. Live: the right edge (20, -10, 10) adds a second 'Edge of Extrude 1' chip; Reference faces stays one chip 'Face of Extrude 1'. Distance 10, Spun corner, ✓: OK (edges 2), Surface 1 3 faces, 9 edges, 2400 mm², box z 0..10 (walls down from both edges).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 3,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 3
+       },
+       "area": 2400,
+       "bbox": [
+        -20,
+        -20,
+        0,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#2",
+       "ruledType": "NORMAL",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "SPUN",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rs81-two-edges-no-corner": {
+   "about": "Ruled surface on the front and right edges, Normal, Distance 10, Corner type No corner, ✓. Live: the same two edges, Distance 10, Corner type No corner, ✓: OK (cornerType NO_CORNER), Surface 1 3 faces, 9 edges, 2400 mm², z 0..10: the same as Spun corner at this square corner.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges and curves for ruled surface path"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 3,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 3
+       },
+       "area": 2400,
+       "bbox": [
+        -20,
+        -20,
+        0,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Ruled surface 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Ruled surface 1": {
+       "surfaceOperationType": "ADD",
+       "edges": "#2",
+       "ruledType": "NORMAL",
+       "axis": "#0",
+       "angleFromVector": "90 deg",
+       "oppositeAngleFromVector": false,
+       "angle": "0 deg",
+       "oppositeAngle": false,
+       "distance": "10 mm",
+       "oppositeDirection": false,
+       "referenceFaces": "#1",
+       "vertexOverrides": null,
+       "useCubicInterpolation": false,
+       "showRuledLines": false,
+       "ruledLineCount": "40",
+       "cornerType": "NO_CORNER",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
