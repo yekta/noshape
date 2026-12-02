@@ -76,7 +76,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NEXT (12-01 22:57, start here)
+## NOW (12-02 02:4x, start here; NEXT 12-01 22:57 below is older)
+
+- LANDS: 2373651c (b5a2ce2756 dp59 on Part Studio, 20f66c33c7 wgpu poll lock, cs62 80-char cut, mt64 k-th flip,
+  Constrained surface preselect) QUEUED 23:41, NOT on main at 02:37 (lead reports lands; never poll --status).
+  acaa3729b8 (std buttons marked "button:<text>": rc68 Process; tests routing_process_titles_the_curve_length,
+  routing_target_length_starts_at_the_curve_length) lands ALONE after 2373651c is on main: worktree psui-land already
+  holds it cherry-picked on main (6aa0afccaa); rebase it and land.sh there.
+- Mac checks passed 23:29 (clippy app/render/psui clean; psui 48/48; render ok; asm feel x3 59/59). Mac clippy filter:
+  grep "--> crates|^error|Finished" (vendored gpui-pre-macos deprecations swamp head -30).
+- PART 3 (new click rule) 82/116, 2905/3278 states; resp/r63-3-score.log. Missing json: sketch-used-click-line,
+  text23-emboss, used22-hover-failed. A/B of its 34 non-matches on the old rule (resp/ab-3.log): 1/34 match =
+  sketch-line-started-on-line-off-midpoint-1mm (old only: a click-rule regression to read). sk28-chamfer-corner-typed-drag
+  failed s20 again in q2 (35.10 vs 39.82): a real click-rule regression, not a flake. Parts 5-9 still to run.
+- Q2 done 02:31: 21/58, resp/r63-q2.log + resp/r63-q2/. Process now clicks (rc68-curve-input 18/19, s14 focus Edges vs
+  live none). Open from q2 (read with stepdiff.py): rc68-target-length/-short s14 field text "0 mm" vs 91.69259 (vertex
+  picks; offset points give the right length in the test), rc68-orthogonal Previous/Confirm, rc68-polyline/poly-override
+  Bend radius rows, rc68-offset, ec67-override "Add point override" not shown, fv51-variable-* "Add point on edge" /
+  Radius#N not shown, rc56-cp-* composite part, cs62-preselect ok disabled, cs62-tolerance focus, cs62-deviation,
+  cv50-bridging s3, dp59-undo unknown key "Control+z", dp59-suppress menu row, dp59-reclick-deselect, fb55-fill-* kind
+  enum vs query, ahc68-* (b9fc67f493 queued earlier, not seen on main), fr58-lock-faces (live slow), ft63 "Rectangular
+  tube" (live leftover: needs a retake).
+- CUT-LIST-SELECT-ALL-FOCUS: cl69-reedit-pick NOT RUN in q2 ("no scenario file": agent/psui predates it): rebase agent/psui on main (drop the 5 queued + acaa once landed) before the next replay. Other q2 takes may be missing too: grep "no scenario file" resp/r63-q2/score.log.
+- psui-q2-chain unit (systemd, local) is done; the lead wants slot tickets held by a living ssh (unit or bg task).
+
+## NEXT (12-01 22:57, older)
 HOSTS (user 21:45): replays + builds on VIBEX9 only; never build on vibex8 while a qa timing run holds its slot.
 RUNNING: (1) task bhnr9zoip: ab-4 DONE 22:36; now `rb.sh vibex9 r65.sh r65 10 3` -> resp/r63-3.log (BUILT 22:49,
   waits for vibex9's slot behind qa's uishards run). (2) task by5jk21wr: Mac `cargo clippy -p noshape-app` (clip-app.sh
@@ -160,102 +184,3 @@ Open: asm43-explode triad, seeds waiting for takes (cv50, exp44, gu57 Length, ga
 Live on main 12-01: batches 57-68, retakes 86336590aa, ahc68; batch 69 (Cut list) queued 08001a1d; all since
   14:58/15:02 record atExact.
 
-## STATE 11-30 16:49 (older)
-- CELL 6 committed and queued after 90807546 (hover under a reopened Extrude's preview as live: end cap lights only the
-  arrow, a held region lights nothing, the reopened sketch's region lights as its face; PointerMove re-runs the pick under
-  a preview). Mac run green 16:44 (hover_matrix, dialogs_feel, region, preview: 269/269); cell numbers TFn 402 (live 365),
-  TFb 248 (249), PF 348 (308), CF 0, CW 0. Delete branch psui-wip-c6b.
-- QUEUE: live batches 39+40 on main: replay batch 40 (asm40 mate offsets/flip/limits, connectors, mated drags) with the
-  asm26/hist25 + mate rescore once 90807546 lands. Batch 41 (mate types, errors) queued at live; 42 (Gear, Rack, Screw
-  relations, patterns, Replicate) follows.
-  Batch 43 (assembly-everyday-live-1130.json, lands with 42 after 41): Hide/Show, Suppress, Isolate (no check mark,
-  one Esc ends it), Measure 10/40/41.231 mm (Esc keeps the selection), Section view + its menu, Explode (triad drag
-  Distance 6 mm, typed 30, edited 15), Move to new subassembly, Insert via the Assemblies tab, Edit in context (Part 2
-  stays selected after Esc; Exit context stays in the Part Studio). Replay each batch once on main.
-  Batch 44 (export-import-live-1130.json): Export dialog remembers the account's last format/version/units/Y up/
-  individual files across documents; individual files on -> a tab's 3MF/STEP/Parasolid export is a zip, one file per
-  part; STEP "Use latest version" = AP242; Import makes a Part Studio tab + a CAD Imports folder; appearance alpha 0..1.
-  Check our dialog AND output files against the takes (bytes, triangles, bbox in the JSON).
-## STATE 11-30 15:06 (older)
-- P0 chain QUEUED 90807546 (14:58), rebased onto core's e7325f5d after 61373759 + ac73feb1 failed on its solver.rs
-  conflict (skasm's batch 28 chamfer-leg return vs core's zero-length return: both kept). Carries the Windows fix,
-  coverage, label/region fixes. Reported. After it lands: asm26/hist25 + mate rescore, batch 40 replay (0939b1b5 queued).
-
-## STATE 11-30 14:05 (older)
-- P0 chain QUEUED 61373759 at 14:02 (07148c87 + 4e92d9af + 9b28521d + the Hide instances coverage line; the 13:34 fail was
-  that line). Reported to the lead. Rescore asm26/hist25 + mate takes once it is on main.
-- fx8 (13:40): 861/862 green; an_edited_extrudes_region_shows_through_its_sides_as_live failed (the reopened sketch drawn,
-  8 levels off live). Fixed: edit_sketches only feed picking (`sketches_pickable_now`), drawing unchanged. fx9 (resp/fx9.sh:
-  hover_matrix, dialogs_feel, region, ops coverage + ui_parity) green 14:44; the label/region work committed and landed
-  as its own chain (see the land line). Branch psui-wip-1350 can be deleted once it is on main.
-- QUEUED NEXT (lead 11-30 14:1x, asm parked): replay live batch 40 (assembly-mates-live-1130.json, 15 asm40 takes; lands
-  with 39 after 38) once on main, with the asm26 rescore. Live's rules: mate offsets move the part live in the open dialog
-  and follow Opposite direction; limits added after an out-of-range drag snap the part to 0 at once; a connector clicked
-  off centre goes to the face centre, on an edge to its midpoint with Z along the edge; a dragged Fastened/fixed part stays.
-
-## STATE 11-30 12:56 (older)
-- Test runs: fx4 (12:24) passed the label test, failed the crescent (reproduced) and hover cell 6. fx7 (12:34), after the
-  edit_sketches fix: label + region tests pass, cell 6 still off (moved out, see NEXT). fx8 (started 12:4x, vibex9) = the
-  pre-land check; read resp/fx8.log (FX8-DONE). Land: `git fetch -q origin && git diff --name-only origin/main | xargs -r
-  touch -c && NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` (background, clean tree), then report to the lead (≤5 lines).
-- IN FLIGHT (uncommitted; lead: ONE land with 4e92d9af + 9b28521d once green):
-  - Label fix (bool b32 ext-add-scope-pick s73): reopened Extrude reads "Faces of Sketch N" when picked from its row (hidden
-    Extrude param `groupedSketches`, mod.rs `keep_grouped_sketches`); test `a_reopened_extrude_reads_a_row_picked_sketch_as_its_faces`.
-  - core b33 (1) rect-in-rect-unpick-inner: "Faces of" groups only the row's regions (`sketch_row_regions`, not inner), an
-    inner region clicked adds "Face of" (live: ["Faces of Sketch 2", "Face of Sketch 2"]; the row picks the frame only).
-    (2) face-circles-edit-pick-crescent: live SHOWS the hidden Sketch 2 while Extrude 2 is edited; ours kept it hidden, so the
-    click took Extrude 1's face. Fix: `ui.edit_sketches` (a reopened feature's sketches) in `sketches_shown_for_now` and
-    `nearest_region_hit(.., shown, ..)`. Test dialogs `extrude_region_clicks_add_a_holes_inside_and_unpick_a_reopened_crescent`.
-  - ops ui_parity start: `"plane": "face through [x, y, z]"` sketches on a part face. ops coverage: "assembly:Hide instances"
-    (my 55fb06e2's menu item) -> assembly_set_state (coverage:: passes).
-  - Hover test hover_matrix `combined_hover_in_extrude_previews_as_live` = cells 3 + 5-sk-LN-facesel (interaction-feel "=").
-  - resp/fx8.log: full part-studio-ui lib + ops coverage/ui_parity + model-data. Green -> commit, land ONE land.sh.
-- CELL 6 WIP (branch psui-wip-c6b, 15:05; patch /root/psui-scratch/wip-c6b.patch): hover rules in apply_hover_pick /
-  before_face_under(hover) / over_preview_end_cap: a held region lights nothing, an undrawn region gives way to its face,
-  the preview's end cap lights nothing. With it TFn + TFb pass (TFb was None: the undrawn outer region had no pick id).
-  Still off: PF 557 px (the pick goes through the see-through preview to the block top; over_preview_end_cap finds no
-  CapEnd of the edited feature in self.display), CF 311 / CW 440 px. Debug showed the CF ray meets z=20 in Sq's OUTER
-  region: check first whether the test's Remove (oppositeDirection: true) cuts a pocket at all, and our iso vs live's.
-- NEXT (interaction-feel rows "Extrude (New)/(Remove) preview", ≠): cell 6 test in /root/psui-scratch/cell6.rs (paste back
-  before the assert of combined_hover_in_extrude_previews_as_live). With the reopened feature's face sketch shown, ours hovers
-  its regions but draws them heavier than a face (TFn 771 vs committed 397; TFb 560; live 365 / 249), and a picked region
-  (Remove CF/CW) lights 727 / 874 px where live draws nothing new (0). PF (preview top): live lights only the depth arrow.
-- QUEUED 07148c87 (my chain, with skasm's commits under it: 57 commits not on main). When it lands: rescore asm26/hist25
-  (live retakes 8e14a959e6) + ~5 old-recorder mate takes + asm26-fastened-infer-face/-hole. If it fails: fix forward (Windows P0).
-- Local 4e92d9af: T2 bench ops many_parts::big_studio_frame_and_pick_time. STEP hover fast on Metal (frame+pick 8.5 ms).
-- REQUESTS 12:12: "Face of"/"Faces of" on Revolve, Thicken, regions (live).
-
-## STATE 11-30 10:05 (older)
-- QUEUED 40d9e368 (the P0 chain + batch 29 fixes; the 07:27 batch with bool went red 08:35 and was split). If it fails:
-  fix forward at once (Windows P0).
-- LANDING 853bbf91 + 2e1c179e: a configured variable's column reads "#width › Value" (config_group_name;
-  cfg29-sml-variable-per-row s34, err29-config-var-deleted s34); "*" Select other `index` counts from 1 as live's runner
-  (run.mjs rows[(index||1)-1]; ours was from 0: sel27-other-keeps-pick s13, -key-boss s10); UI timing `drawn` = when the
-  frame with a new hover highlight (update_hover) or a click's result was shown (perf::HOVER_DRAWN / CLICK_DRAWN,
-  perf::last_shown), medians column "drawn". part-studio-ui list module 9/9 (path part_studio::sketch::ui_tests::list::).
-- Batch 29 replay 08:5x (binary with the 07:5x fixes): 11/21, 634/765. Left: the 2 above (fixed), asm tab name +
-  4 timed dropdown picks (waiting on live, REQUESTS 03:45), sel27-other-twice-cycles s4 (.features.rows[1].related).
-- Batch 30, round 1 (09:01, resp/b30t-0901.log): hover/select first frame 4-70 ms on cov2 and the STEP (live first
-  220-1990 ms) but that is the first GPUI frame, not the highlight: rerun RUNNING with `drawn` (resp/b30t.log,
-  B30T-DONE) and the cov2 list steps fixed (rows are only painted in view: scroll 100 notches to the end first; rollback
-  to "B6" = live's 14 rows up; scroll1/spin upward over "Body draft edges"). Binary ~/tmp/psui/noshape-r29b (10:03).
-  Then: compare with docs/parity/speed-live-1130.json, fix ≥100 ms and ≥2×, tell qa (ids from roster.md) + lead.
-- A stray probe (b30-probe, my slot ticket from 09:00) may still run on vibex9 into ~/tmp/psui/b30p: ignore it.
-
-## EARLIER
-- sketch-tool-insert-image s3: retake asked (REQUESTS "psui 11-27 15:42").
-- frame-corner-coped-limit s5 and the other focus disagreements: retakes asked in REQUESTS "psui 11-27 06:2x".
-
-## NEXT
-- qa's diffs from live's option-combination batches as filed; interaction-feel rows to verify (archive 11-27).
-
-## Agents
-
-- skasm owns the hover matrix's sk/* cells (lead 11-22); psui the 3D / Part Studio cells.
-- Agent ids: ONLY in /root/lead-scratch/roster.md (lead rule 11-19); read it before every message_agent, never copy ids
-  into notes. Context cap 200k (user 11-19).
-- P0 sketch-vertical-key: matches live on green f6f8069f, 10 of 10 states (qa 11-20).
-
-## Open decisions
-
-- None.
