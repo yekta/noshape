@@ -1,0 +1,99 @@
+{
+ "name": "et112-pin-bottom",
+ "about": "External thread on the pin's bottom edge (0, -5, 0) (DOM), \u2713. Live: the dialog opens with Cylinder edges empty and red (title red), Standard ANSI, Size 3/8, Threads/inch 16 tpi, Blind, Length 5 mm, Add chamfer and Add undercut unticked, Split face ticked. The pin's bottom edge gives 'Edge of Extrude 1', the same values. \u2713: status INFO, Part 1 4 faces, 3 edges, 2356.1945 mm\u00b3 (the side split at the bottom end; volume unchanged).",
+ "area": "part-studio",
+ "source": "live batch 112 (standing approval: External thread)",
+ "start": "pin",
+ "remembered": {
+  "externalThread": {
+   "length:Millimeter": {
+    "threadDepth": "5 mm"
+   },
+   "": {
+    "branchOfStandard": [
+     "ANSI",
+     "3/8",
+     "16 tpi"
+    ],
+    "splitFace": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "External thread"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     -5,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "bottom"
+  }
+ ]
+}

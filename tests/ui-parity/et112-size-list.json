@@ -1,0 +1,144 @@
+{
+ "name": "et112-size-list",
+ "about": "External thread on the pin's top edge, the Size list, 1/4 (DOM: Threads/inch follows), \u2713. Live: the Size list read returned 20 entries, #0, #1, #2, #3, #4, #5, #6, #8, #10, #12, 1/4, 5/16, 3/8, 7/16, 1/2, 9/16, 5/8, 11/16, 3/4, 13/16. 1/4 sets Threads/inch to 20 tpi. \u2713: INFO, 4 faces, 3 edges. The next dialog opened on ANSI 1/4, 20 tpi.",
+ "area": "part-studio",
+ "source": "live batch 112 (standing approval: External thread)",
+ "start": "pin",
+ "remembered": {
+  "externalThread": {
+   "length:Millimeter": {
+    "threadDepth": "5 mm"
+   },
+   "": {
+    "branchOfStandard": [
+     "ANSI",
+     "3/8",
+     "24 tpi"
+    ],
+    "splitFace": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "External thread"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     -5,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "3/8"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "sizes"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "3/8",
+    "pick": "1/4"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "size"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "size"
+  }
+ ]
+}

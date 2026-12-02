@@ -1,0 +1,99 @@
+{
+ "name": "et112-boss",
+ "about": "External thread on boss-block's \u00d88 boss top edge (10, -4, 20) (DOM: the size it picks), \u2713. Live: the dialog opened on 3/8, 16 tpi; the \u00d88 boss's top edge gives 'Edge of Extrude 2' and Size **5/16, 18 tpi** (the size follows the cylinder). \u2713: INFO, Part 1 9 faces, 15 edges, 12502.6548 mm\u00b3.",
+ "area": "part-studio",
+ "source": "live batch 112 (standing approval: External thread)",
+ "start": "boss-block",
+ "remembered": {
+  "externalThread": {
+   "length:Millimeter": {
+    "threadDepth": "5 mm"
+   },
+   "": {
+    "branchOfStandard": [
+     "ANSI",
+     "3/8",
+     "16 tpi"
+    ],
+    "splitFace": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "External thread"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     10,
+     -4,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "boss"
+  }
+ ]
+}

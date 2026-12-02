@@ -1,0 +1,99 @@
+{
+ "name": "et112-wrap-ansi",
+ "about": "External thread on wrap-cylinder's \u00d820 top edge (7.071, -7.071, 30) (DOM: the size it picks), \u2713. Live: the dialog opened on 5/16, 18 tpi (remembered from the take before); the \u00d820 top edge gives Size **13/16, 12 tpi**. \u2713: INFO, Part 1 4 faces, 3 edges, 9424.778 mm\u00b3.",
+ "area": "part-studio",
+ "source": "live batch 112 (standing approval: External thread)",
+ "start": "wrap-cylinder",
+ "remembered": {
+  "externalThread": {
+   "length:Millimeter": {
+    "threadDepth": "5 mm"
+   },
+   "": {
+    "branchOfStandard": [
+     "ANSI",
+     "5/16",
+     "18 tpi"
+    ],
+    "splitFace": true
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "External thread"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     7.071,
+     -7.071,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "wrap"
+  }
+ ]
+}
