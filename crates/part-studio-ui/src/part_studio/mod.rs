@@ -2290,7 +2290,7 @@ impl PartStudioView {
         // (Not one a face of that model hides.)
         let (o, d) = vp.ray(vp.project(p)?);
         let t = (p - o).dot(d) / d.length_squared();
-        if face_depths(before, None, o, d).iter().any(|f| *f < t - 1e-4 * (1.0 + t.abs())) {
+        if face_depths(before, None, o, d).iter().any(|f| *f < t - 1e-5) {
             return None;
         }
         if behaviors::made_by(r, dialog.feature.id) || dialog.selected_refs().contains(r) {
@@ -2331,7 +2331,9 @@ impl PartStudioView {
         // (Not one a face of that model hides.)
         let (o, d) = vp.ray(vp.project(p)?);
         let t = (p - o).dot(d) / d.length_squared();
-        if face_depths(before, None, o, d).iter().any(|f| *f < t - 1e-4 * (1.0 + t.abs())) {
+        // (Absolute: an orthographic ray starts a thousand view distances back, live fl91-face-click s6: the block's
+        // hidden bottom edge under its top face's centre.)
+        if face_depths(before, None, o, d).iter().any(|f| *f < t - 1e-5) {
             return None;
         }
         Some(scene_builder::PickTarget { reference: r.clone(), kind: PickKind::Edge, anchor: Some(p) })

@@ -1467,6 +1467,37 @@ fn fills_tangency_activates_the_edges_adjacent_faces(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| dialog.read(cx).active_query.clone()).as_deref(), Some("edges.0.adjacentFaces"), "the active field after the second");
 }
 
+/// Live fl91-face-click s6: with Fill's Edges active a click on the block's top face takes nothing, not the bottom edge
+/// it hides within 5 px of the pointer.
+#[gpui::test]
+fn a_click_on_a_face_takes_no_edge_it_hides(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-fill-face-click");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fill", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Fill dialog").dialog.clone());
+    draw(cx, window);
+    let (at, hidden) = cx.update(|cx| {
+        let v = view.read(cx);
+        let vp = v.viewport.read(cx);
+        let p = glam::DVec3::new(0.011, 0.03, 0.0);
+        let at = vp.project(p).expect("the bottom back edge on screen");
+        let (o, d) = vp.ray(at);
+        let t = (p - o).dot(d) / d.length_squared();
+        (at, crate::part_studio::face_depths(&v.display, None, o, d).iter().any(|f| *f < t - 1e-3))
+    });
+    assert!(hidden, "the top face hides the bottom back edge at {at}");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::Click { pick: None, position: at, modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let edges = cx.update(|cx| match dialog.read(cx).feature.params.0.get("edges") {
+        Some(noshape_model::params::ParamValue::Array(a)) => a.len(),
+        _ => 0,
+    });
+    assert_eq!(edges, 0, "Fill's edges after the click");
+}
+
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge
 /// filleted, Variable fillet on, a click on the edge's end corner adds that vertex of the model before the fillet to
 /// Vertices.
