@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-02 03:11 UTC. Read docs/DECISIONS.md
+Updated 2026-12-02 03:55 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,25 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-02 03:11 RESUME HERE (newest). 107f7e2a (land46 fix + land47) still QUEUED, not on main at 03:11.
+- 12-02 03:55 RESUME HERE (newest). 107f7e2a still QUEUED (#6 at 03:5x), not on main.
+  Branch agent/skasm on top of 107f7e2a, oldest first (old tip kept as branch skasm-pre-seam-drop):
+    829931eb 3+ curves Length | feeebc3f TICKETS | 38bf2899 text region area | 99db443e TICKETS row |
+    35ef4cc3 psui Suppress/Unsuppress keep other sketches' entities selected (used22-box-failed s59) |
+    e591c4e4 Esc keeps the slot refusal message (sketch-slot-on-circle s10; scene a_slot_on_a_circle_is_refused) |
+    72eec833 a whole circle seen edge-on is Used as a line ENDING at its start vertex (model-core sketch.rs
+    project_edge_with; model sketch_assoc a_circle_seen_edge_on_is_used_toward_its_start) + TICKETS (row renamed
+    SKETCH-USE-EDGE-ON-CIRCLE-DIRECTION [x]; SKETCH-DRAG-SPLINE-KEEPS-END-TANGENTS [x], r50 match).
+  All Mac-green (t56: model 710, model-core 141, ops 532, scene slot, psui failed_used_lines/suppress/list_feel/slot,
+  clippy model-core model scene psui).
+  LAND48 = the whole branch (lead 03:5x: the Use-line fix rides with land48, no gate: no kernel/brep change). When
+  107f7e2a is on main: fetch, `git diff --name-only origin/main | xargs touch -c`, three-dot TICKETS dup check, land.sh.
+  SEAM: 349bcd05 DROPPED. Our seam was already Parasolid's: op_prism seat_circles restarts swept circles at gp_Ax2's
+  default x for z = -sweep (-X for a pin on Top; live fs 10-26 b (a) "z -z x -x"); a whole circle reaches the kernel
+  as Segment2d::Circle (no start angle), so whole_closed's angle had no effect. Lead correcting DECISIONS c03567f515.
+  r51 running on vibex8 (log /root/tmp/skasm/uip-r51.log): text23-pin-use-face used22-box-failed sketch-slot-on-circle
+  dim-arc-angle split-circle. Then: r50's click-phase stops (sketch-hover-over-a s6, -spline-states s10, slot-on-spline
+  s12, 0.1-0.7 mm); text23-delete 46.429 vs 46.430 (tell lead: no area tolerance in run.py).
+- 12-02 03:11 RESUME HERE (previous; the +X seam part is WRONG, see above). 107f7e2a (land46 fix + land47) still QUEUED, not on main at 03:11.
   Branch agent/skasm on top of 107f7e2a, oldest first:
     829931eb 3+ curves total Length (Mac t48 green) | feeebc3f TICKETS | 38bf2899 text picked inside a region measures
     that region (O's counter 46.43) + partial box sides measure as lines (Mac t49 green: psui 54 + clippy) |
