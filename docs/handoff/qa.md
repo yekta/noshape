@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-11-30 18:0x)
+# QA handoff (agent qa; current state only, updated 2026-12-02 05:0x)
 
 qa tests releases and greens against the last release and live, times speed, files tickets in docs/TICKETS.md, and never
 edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISIONS.md (read first). History (all before
@@ -106,6 +106,13 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   (REQUESTS "qa 12-01 19:15 UTC: chamfer3-957", input qa-scratch/live-in/c3-957/pre-chamfer3.x_t); the waiter watches for it.
   dogbone DONE 20:35 (sent to core): cf-sheet-metal-overcut-dogbone 10/10 (was 2/10), custom 5/5; wt-x9 removed.
   Cut timers qa-cut-0345/0450 (and 1545/1650) armed daily.
+  CUT 12-02 05:03: GO to lead, c31708d4 vs 0.4.80, correctness only (lead 04:2x: its check was 3rd in vibex8's slot queue).
+  bin/compat-split.sh (user docs on vibex8 at nice 19 outside the slot: private docs never to a third host) + compat-split2.sh
+  (tickets + authored on vibex9 at nice 19 outside qaslot, which my ui part held); userdocs.py QA_NOTIME=1 skips retiming.
+  Out compat/c31708d4-correct.txt: user docs ALL-SAME, ticket rows = e7c0e9cb's accepted rows. The timing checks (loop's qaslot,
+  cut-auto's qatime) stay queued on vibex8. Old split's vibex9 flock waiter (ssh gone) dies on its first write.
+  DEPTH 78-87: live 5dbc2b7f (queued 04:53; wr83 cp84 rb85 th86 cc87 + 78-82): new rerun group once on main, not made yet.
+  psui acaa3729b8 (rc68 replay: std buttons get a ui_script mark) lands after 2373651c; rescore rc68 after it.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units
   qa-dep6169 qa-dep7073 qa-dep7577. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 DONE 22:24 (parts 1-3 green 37c1e7927, last 5 3-wide on e5f9e8215; suites/uipdep5060-1201, steps.txt): 90/125
