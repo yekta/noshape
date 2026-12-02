@@ -4332,7 +4332,8 @@ pub fn rim_chamfer_cut(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::Ch
 /// the revolved section kept inside the faces along the axis its run-ons meet. False where it doesn't apply or doesn't
 /// come out one valid solid with less volume.
 pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::ChamferSpec, reference: &[Shape]) -> FResult<bool> {
-    use super::sheetmetal_util::{body_named, bool_named};
+    use super::sheetmetal_util::body_named;
+    use rayon::prelude::*;
     use std::f64::consts::{PI, TAU};
     let body = ev.ctx.bodies[bi].clone();
     let shape = &body.shape;
@@ -4407,8 +4408,15 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         let near_box = |f: &Shape| {
             f.bounding_box(false).is_ok_and(|b| boxes.iter().any(|r| (b.min - r.max).max_element() <= tol && (r.min - b.max).max_element() <= tol))
         };
+        // (In parallel, by contact: a distance to each face took 38 of crash957's 180 ms.)
+        let legacy = k::kernel_legacy();
+        let met: Vec<bool> = faces
+            .par_iter()
+            .enumerate()
+            .map(|(i, f)| !pair.contains(&i) && near_box(f) && k::with_kernel_legacy(legacy.clone(), || [&run0, &run1].iter().any(|r| k::touching(r, f, tol).unwrap_or(false))))
+            .collect();
         for (i, f) in faces.iter().enumerate() {
-            if pair.contains(&i) || !near_box(f) || ![&run0, &run1].iter().any(|r| k::distance(r, f).is_ok_and(|x| x.distance <= tol)) {
+            if !met[i] {
                 continue;
             }
             if let Some(pl) = f.face_plane()? {
@@ -4436,37 +4444,44 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
             let drum = k::make_cylinder(&k::Plane::from_normal(base, axis), radius, 4.0 * scale, TAU)?;
             let off = rim.p - origin;
             let inside = (off - axis * off.dot(axis)).length() < radius;
-            let mut next = Vec::new();
-            for c in &pieces {
-                // (A piece wholly inside the drum keeps as it is.)
+            let trim = |c: &Shape| -> FResult<Vec<Shape>> {
+                // (A piece wholly inside the drum keeps as it is; one wholly outside it, round its box, keeps as it is
+                // where the drum is cut away and goes where it is kept.)
                 if inside && corners(c)?.iter().all(|&q| (q - origin - axis * (q - origin).dot(axis)).length() < radius - tol) {
-                    next.push(c.clone());
-                    continue;
+                    return Ok(vec![c.clone()]);
+                }
+                let b = c.bounding_box(false)?;
+                let off = b.center() - origin;
+                if (off - axis * off.dot(axis)).length() - 0.5 * b.diagonal() > radius + tol {
+                    return Ok(if inside { Vec::new() } else { vec![c.clone()] });
                 }
                 let r = if inside { k::common(c, &drum)? } else { k::cut(c, &drum)? };
-                next.extend(r.shape.solids());
-            }
-            pieces = next;
+                Ok(r.shape.solids())
+            };
+            let next: FResult<Vec<Vec<Shape>>> = pieces.par_iter().map(|c| k::with_kernel_legacy(legacy.clone(), || trim(c))).collect();
+            pieces = next?.concat();
         }
         for pl in &walls {
             let keep = (rim.p - pl.origin).dot(pl.normal);
-            let mut next = Vec::new();
-            for c in &pieces {
+            let trim = |c: &Shape| -> FResult<Vec<Shape>> {
                 // (A piece wholly on the kept side keeps as it is.)
                 if corners(c)?.iter().all(|&q| (q - pl.origin).dot(pl.normal) * keep.signum() > tol) {
-                    next.push(c.clone());
-                    continue;
+                    return Ok(vec![c.clone()]);
                 }
+                let mut kept = Vec::new();
                 for cell in k::split_by_plane(c, pl)?.shape.solids() {
                     if (cell.centroid()? - pl.origin).dot(pl.normal) * keep > 0.0 {
-                        next.push(cell);
+                        kept.push(cell);
                     }
                 }
-            }
-            pieces = next;
+                Ok(kept)
+            };
+            let next: FResult<Vec<Vec<Shape>>> = pieces.par_iter().map(|c| k::with_kernel_legacy(legacy.clone(), || trim(c))).collect();
+            pieces = next?.concat();
         }
         // (Only the cells joined to the arc's own: a run-on trimmed by a wall may come back round past it.)
-        let pieces: Vec<Shape> = pieces.into_iter().filter(|c| k::distance(c, &arc_cell).is_ok_and(|x| x.distance <= tol)).collect();
+        let joined: Vec<bool> = pieces.par_iter().map(|c| k::with_kernel_legacy(legacy.clone(), || k::touching(c, &arc_cell, tol).unwrap_or(false))).collect();
+        let pieces: Vec<Shape> = pieces.into_iter().zip(joined).filter_map(|(c, j)| j.then_some(c)).collect();
         let ename = body.edges[e].clone();
         let blend = Arc::new(TopoName::face(ev.feature, Role::Blend(ename.clone())));
         let generated = Arc::new(TopoName::face(ev.feature, Role::Generated(ename)));
@@ -4475,14 +4490,25 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
             tools.push(NamedShape::new(piece, names));
         }
     }
-    let (cut, names) = bool_named(ev, k::BooleanOp::Cut, &body_named(&body), &tools)?;
-    let cut = NamedShape::new(cut, names);
-    let un = k::unify_same_domain(&cut.shape)?;
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || un.shape.volume()? >= shape.volume()? {
+    // (A piece at a time, unified as cut: one tool takes OCCT's local Boolean, its unify looking only where it cut;
+    // the pieces cut together and the whole part unified took 45 ms of crash957's.)
+    let mut un = body_named(&body);
+    for t in &tools {
+        let r = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&un.shape), std::slice::from_ref(&t.shape), &k::BooleanOptions { unify: true, ..Default::default() })?;
+        let names = ev.name_result(&[&un.names, &t.names], &r.history, &r.shape, &BTreeMap::new(), None);
+        un = NamedShape::new(r.shape, names);
+    }
+    // (Material taken off, by the faces the cut changed: the whole part's two volumes took 24 ms here.)
+    if un.shape.count(ShapeType::Solid) != 1 || k::volume_change_estimate(shape, &un.shape)? >= 0.0 {
         return Ok(false);
     }
-    let names = ev.name_result(&[&cut.names], &un.history, &un.shape, &BTreeMap::new(), None);
-    ev.replace_body(bi, un.shape, names);
+    // (Valid where the cut changed it: the faces it made or trimmed and their neighbours, as a draft's; the whole part
+    // checked again was a tenth of crash957's chamfer.)
+    let changed: Vec<u32> = un.shape.faces().iter().enumerate().filter(|(_, f)| shape.index_of(f, ShapeType::Face).is_none()).map(|(i, _)| i as u32).collect();
+    if !(if changed.is_empty() { un.shape.is_valid() } else { un.shape.faces_valid(&changed) }) {
+        return Ok(false);
+    }
+    ev.replace_body(bi, un.shape, un.names.faces);
     Ok(true)
 }
 
