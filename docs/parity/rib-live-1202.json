@@ -1,0 +1,1916 @@
+{
+ "source": "live batch 85 (standing approval: Rib)",
+ "start": "bracket: Part 1 an L bracket centred on the Right plane: base 40 x 30 x 5 (x -20..20, y 0..30, z 0..5), wall 40 x 5 x 30 at the back (y 25..30, z 0..30; Extrude 2 adds), 11000 mm³, 8 faces; Sketch 3 on Right a rib line from the wall (y 25, z 25) to the base (y 5, z 5), picked at (0, 10, 10). The topology read also lists the unnamed sketch bodies (1200 and 200 mm² at z 0).",
+ "note": "bracket: Part 1 an L bracket centred on the Right plane: base 40 x 30 x 5 (x -20..20, y 0..30, z 0..5), wall 40 x 5 x 30 at the back (y 25..30, z 0..30; Extrude 2 adds), 11000 mm³, 8 faces; Sketch 3 on Right a rib line from the wall (y 25, z 25) to the base (y 5, z 5), picked at (0, 10, 10). The topology read also lists the unnamed sketch bodies (1200 and 200 mm² at z 0). Rib remembers nothing: after rb85-rem (Thickness 3, Draft, Extend profiles to part, ✓) and rb85-rem2 (Normal to sketch plane, Merge ribs off, ✓; ERROR RIB_NO_PARTS) the next Rib opened at the defaults (Thickness 2.5, Parallel to sketch plane, Draft and Extend off, Merge ribs on), the state the batch started from.",
+ "takes": {
+  "rb85-parallel": {
+   "about": "Rib of Sketch 3's line with the defaults (Thickness 2.5, Parallel to sketch plane, Merge ribs on), ✓; re-edit (DOM); Escape. Live: Rib opens with Sketch profiles empty (red; title red), Parts empty, Thickness 2.5 mm, Parallel to sketch plane with its flip, Draft off, Extend profiles to part off, Merge ribs on. The line pick goes in as 'Edge of Sketch 3' and fills Parts with 'Part 1'. ✓: OK, Part 1 11 faces, 27 edges, 11500 mm³ (+500: the 200 mm² triangle under the line, 2.5 thick). The re-edit opens with the same values.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 11,
+       "edges": 27,
+       "faceTypes": {
+        "PLANE": 11
+       },
+       "volume": 11500,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#1",
+       "thickness": "2.5 mm",
+       "ribExtrusionDirection": "PARALLEL_TO_SKETCH_PLANE",
+       "oppositeDirection": false,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftOpposite": false,
+       "extendProfilesUpToPart": false,
+       "mergeRibs": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rb85-thickness-5": {
+   "about": "Rib, Thickness 5, ✓. Live: Thickness 5, ✓: OK, Part 1 11 faces, 12000 mm³ (+1000).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 11,
+       "edges": 27,
+       "faceTypes": {
+        "PLANE": 11
+       },
+       "volume": 12000,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#1",
+       "thickness": "5 mm",
+       "ribExtrusionDirection": "PARALLEL_TO_SKETCH_PLANE",
+       "oppositeDirection": false,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftOpposite": false,
+       "extendProfilesUpToPart": false,
+       "mergeRibs": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rb85-flip": {
+   "about": "Rib, the direction flip (first Opposite direction), ✓. Live: the direction flip (first Opposite direction), ✓: Rib 1 ERROR RIB_NO_INTERSECTIONS (oppositeDirection true), Part 1 unchanged at 11000 mm³: the rib grows away from the bracket.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "PLANE": 8
+       },
+       "volume": 11000,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#1",
+       "thickness": "2.5 mm",
+       "ribExtrusionDirection": "PARALLEL_TO_SKETCH_PLANE",
+       "oppositeDirection": true,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftOpposite": false,
+       "extendProfilesUpToPart": false,
+       "mergeRibs": true,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Rib 1": [
+       "RIB_NO_INTERSECTIONS"
+      ]
+     }
+    }
+   ]
+  },
+  "rb85-normal": {
+   "about": "Rib, Normal to sketch plane, ✓. Live: Normal to sketch plane empties Parts and turns the title red. ✓ applies: Rib 1 ERROR RIB_NO_PARTS, Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "PLANE": 8
+       },
+       "volume": 11000,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#0",
+       "thickness": "2.5 mm",
+       "ribExtrusionDirection": "NORMAL_TO_SKETCH_PLANE",
+       "oppositeDirection": false,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftOpposite": false,
+       "extendProfilesUpToPart": false,
+       "mergeRibs": true,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Rib 1": [
+       "RIB_NO_PARTS"
+      ]
+     }
+    }
+   ]
+  },
+  "rb85-normal-flip": {
+   "about": "Rib, Normal to sketch plane and its flip, ✓. Live: Normal to sketch plane and its flip, ✓: Rib 1 ERROR RIB_NO_INTERSECTIONS (oppositeDirection true), Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "PLANE": 8
+       },
+       "volume": 11000,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#1",
+       "thickness": "2.5 mm",
+       "ribExtrusionDirection": "NORMAL_TO_SKETCH_PLANE",
+       "oppositeDirection": true,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftOpposite": false,
+       "extendProfilesUpToPart": false,
+       "mergeRibs": true,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Rib 1": [
+       "RIB_NO_INTERSECTIONS"
+      ]
+     }
+    }
+   ]
+  },
+  "rb85-draft": {
+   "about": "Rib, Draft on (3 deg), ✓. Live: Draft on adds an unlabelled angle field 3 deg with a rotation flip. ✓: OK (hasDraft true, 3 deg), Part 1 11 faces, 11598.8211 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 11,
+       "edges": 27,
+       "faceTypes": {
+        "PLANE": 11
+       },
+       "volume": 11598.8211,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#1",
+       "thickness": "2.5 mm",
+       "ribExtrusionDirection": "PARALLEL_TO_SKETCH_PLANE",
+       "oppositeDirection": false,
+       "hasDraft": true,
+       "draftAngle": "3 deg",
+       "draftOpposite": false,
+       "extendProfilesUpToPart": false,
+       "mergeRibs": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rb85-draft-5-flip": {
+   "about": "Rib, Draft on, Draft angle 5, the draft flip (second Opposite direction), ✓. Live: Draft on, angle 5 deg, the draft flip (second Opposite direction, its icon to flip-rotation), ✓: OK (draftAngle 5 deg, draftOpposite true), Part 1 11 faces, 11335.0298 mm³. (The first run of this take, at 3 deg flipped, gave 11401.1789.)",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 11,
+       "edges": 27,
+       "faceTypes": {
+        "PLANE": 11
+       },
+       "volume": 11335.0298,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#1",
+       "thickness": "2.5 mm",
+       "ribExtrusionDirection": "PARALLEL_TO_SKETCH_PLANE",
+       "oppositeDirection": false,
+       "hasDraft": true,
+       "draftAngle": "5 deg",
+       "draftOpposite": true,
+       "extendProfilesUpToPart": false,
+       "mergeRibs": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rb85-extend": {
+   "about": "Rib, Extend profiles to part on, ✓. Live: Extend profiles to part on, ✓: OK (extendProfilesUpToPart true), Part 1 11 faces, 11500 mm³: the same as without it, the line already ends on the wall and the base.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 11,
+       "edges": 27,
+       "faceTypes": {
+        "PLANE": 11
+       },
+       "volume": 11500,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#1",
+       "thickness": "2.5 mm",
+       "ribExtrusionDirection": "PARALLEL_TO_SKETCH_PLANE",
+       "oppositeDirection": false,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftOpposite": false,
+       "extendProfilesUpToPart": true,
+       "mergeRibs": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rb85-merge-off": {
+   "about": "Rib, Merge ribs off, ✓. Live: Merge ribs off, ✓: OK (mergeRibs false); Part 1 unchanged (8 faces, 11000 mm³) and a new Part 2, 5 faces, 9 edges, 500 mm³, box x -1.25..1.25, y 5..25, z 5..25.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "PLANE": 8
+       },
+       "volume": 11000,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 5,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 5
+       },
+       "volume": 500,
+       "bbox": [
+        -1.25,
+        5,
+        5,
+        1.25,
+        25,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#1",
+       "thickness": "2.5 mm",
+       "ribExtrusionDirection": "PARALLEL_TO_SKETCH_PLANE",
+       "oppositeDirection": false,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftOpposite": false,
+       "extendProfilesUpToPart": false,
+       "mergeRibs": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rb85-reedit-change": {
+   "about": "Rib with the defaults, ✓; re-edit to Thickness 4, ✓. Live: the defaults, ✓: 11500 mm³; re-edited to Thickness 4, ✓: OK, 11800 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 11,
+       "edges": 27,
+       "faceTypes": {
+        "PLANE": 11
+       },
+       "volume": 11500,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#1",
+       "thickness": "2.5 mm",
+       "ribExtrusionDirection": "PARALLEL_TO_SKETCH_PLANE",
+       "oppositeDirection": false,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftOpposite": false,
+       "extendProfilesUpToPart": false,
+       "mergeRibs": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 11,
+       "edges": 27,
+       "faceTypes": {
+        "PLANE": 11
+       },
+       "volume": 11800,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Rib 1": {
+       "profiles": "#1",
+       "parts": "#1",
+       "thickness": "4 mm",
+       "ribExtrusionDirection": "PARALLEL_TO_SKETCH_PLANE",
+       "oppositeDirection": false,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftOpposite": false,
+       "extendProfilesUpToPart": false,
+       "mergeRibs": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rb85-no-profile": {
+   "about": "Rib with nothing picked, ✓. Live: with nothing picked, ✓ does nothing: the dialog stays open with Sketch profiles and the title red, and no Rib feature is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "PLANE": 8
+       },
+       "volume": 11000,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "rb85-thickness-0": {
+   "about": "Rib, Thickness 0, ✓. Live: Thickness 0 turns the field and the title red; ✓ does nothing: the dialog stays open and no Rib feature is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Sketch profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Thickness"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Thickness"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Thickness"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "PLANE": 8
+       },
+       "volume": 11000,
+       "bbox": [
+        -20,
+        0,
+        0,
+        20,
+        30,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 200,
+       "bbox": [
+        -20,
+        25,
+        0,
+        20,
+        30,
+        0
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Rib 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Thickness"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}

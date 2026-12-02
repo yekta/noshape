@@ -1,0 +1,108 @@
+{
+ "name": "rb85-parallel",
+ "about": "Rib of Sketch 3's line with the defaults (Thickness 2.5, Parallel to sketch plane, Merge ribs on), \u2713; re-edit (DOM); Escape. Live: Rib opens with Sketch profiles empty (red; title red), Parts empty, Thickness 2.5 mm, Parallel to sketch plane with its flip, Draft off, Extend profiles to part off, Merge ribs on. The line pick goes in as 'Edge of Sketch 3' and fills Parts with 'Part 1'. \u2713: OK, Part 1 11 faces, 27 edges, 11500 mm\u00b3 (+500: the 200 mm\u00b2 triangle under the line, 2.5 thick). The re-edit opens with the same values.",
+ "area": "part-studio",
+ "source": "live batch 85 (standing approval: Rib)",
+ "start": "bracket",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Rib"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "par"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "par"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Rib 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
