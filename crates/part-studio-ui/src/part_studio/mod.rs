@@ -2299,6 +2299,44 @@ impl PartStudioView {
         Some(scene_builder::PickTarget { reference: r.clone(), kind: PickKind::Vertex, anchor: Some(p) })
     }
 
+    /// As `before_vertex_under`, for a field that takes edges: the model before it's visible edge within the pick's reach
+    /// (live cc87-loop s12: the loop's fourth edge, under Composite curve's preview of the other three, added).
+    fn before_edge_under(&self, position: glam::DVec2, cx: &App) -> Option<scene_builder::PickTarget> {
+        let dialog = self.edit.as_ref()?.dialog.read(cx);
+        let (_, filter, _) = dialog.active_filter()?;
+        if !filter.intersects(noshape_model::params::QueryFilter::EDGE) {
+            return None;
+        }
+        let before = self.ui.preview_before.as_ref()?;
+        let vp = self.viewport.read(cx);
+        let mut nearest: Option<(f64, &Reference, glam::DVec3)> = None;
+        for b in before.bodies.iter().filter(|b| !b.hidden) {
+            for (r, pl) in b.edge_refs.iter().zip(&b.mesh.edges) {
+                if behaviors::made_by(r, dialog.feature.id) || dialog.selected_refs().contains(r) {
+                    continue;
+                }
+                let pts: Vec<glam::DVec3> = pl.iter().map(|p| glam::DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]))).collect();
+                for w in pts.windows(2) {
+                    let (Some(a), Some(c)) = (vp.project(w[0]), vp.project(w[1])) else { continue };
+                    let s = c - a;
+                    let u = ((position - a).dot(s) / s.length_squared().max(1e-12)).clamp(0.0, 1.0);
+                    let dist = (a + s * u).distance(position);
+                    if dist <= 5.0 && nearest.is_none_or(|(n, _, _)| dist < n) {
+                        nearest = Some((dist, r, w[0].lerp(w[1], u)));
+                    }
+                }
+            }
+        }
+        let (_, r, p) = nearest?;
+        // (Not one a face of that model hides.)
+        let (o, d) = vp.ray(vp.project(p)?);
+        let t = (p - o).dot(d) / d.length_squared();
+        if face_depths(before, None, o, d).iter().any(|f| *f < t - 1e-4 * (1.0 + t.abs())) {
+            return None;
+        }
+        Some(scene_builder::PickTarget { reference: r.clone(), kind: PickKind::Edge, anchor: Some(p) })
+    }
+
     /// A shown plane under the pointer on the open feature's own preview where the model before it has no face (live
     /// mi54-face-mirror s22: Right plane clicked through a Mirror's preview face unpicks it; a Fillet's band over its
     /// part takes the part's faces, not Front plane in front of them).
@@ -2981,7 +3019,7 @@ impl PartStudioView {
                 let own = self.edit.as_ref().map(|e| e.dialog.read(cx).feature.id);
                 let target = match target {
                     Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) => Some(t),
-                    t => self.held_face_under(*position, cx).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
+                    t => self.held_face_under(*position, cx).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
                 };
                 let (now, os_double) = self.viewport.update(cx, |vp, _| (vp.now(), vp.take_click_count() >= 2));
                 let dbl = target.as_ref().is_some_and(|t| self.edit.is_none() && self.is_double_click(&t.reference, now, os_double));
