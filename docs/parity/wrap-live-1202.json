@@ -1,0 +1,2746 @@
+{
+ "source": "live batch 83 (standing approval: Wrap)",
+ "start": "wrap-cylinder: Part 1 a cylinder r 10 x 30 mm on Top (Extrude 1, z 0..30, 9424.778 mm³); Plane 1 = Front offset 10 mm (y -10, tangent to the cylinder along x 0); Sketch 2 on Plane 1 a rectangle x -5..5, z 10..20 (100 mm²). The topology read also lists the unnamed sketch bodies (Sketch 1's disk 314.159 mm² at z 0, Sketch 2's rectangle 100 mm²). Tools = Sketch 2's region clicked at (-3, -10, 15) ('Face of Sketch 2'); a click in the Target field, then Target = the cylinder face at (10, 0, 25) ('Face of Extrude 1'). The Position group is opened by a mouse click on its expander.",
+ "note": "wrap-cylinder: Part 1 a cylinder r 10 x 30 mm on Top (Extrude 1, z 0..30, 9424.778 mm³); Plane 1 = Front offset 10 mm (y -10, tangent to the cylinder along x 0); Sketch 2 on Plane 1 a rectangle x -5..5, z 10..20 (100 mm²). The topology read also lists the unnamed sketch bodies (Sketch 1's disk 314.159 mm² at z 0, Sketch 2's rectangle 100 mm²). Tools = Sketch 2's region clicked at (-3, -10, 15) ('Face of Sketch 2'); a click in the Target field, then Target = the cylinder face at (10, 0, 25) ('Face of Extrude 1'). The Position group is opened by a mouse click on its expander. Wrap remembers nothing: wr83-rem (Solid, Trim to target, ✓) and wr83-rem2 (Solid, Remove, Thickness 4, the Thickness flip, Trim to target, Angle 30, U shift 2, ✓) were each followed by a Wrap that opened on Surface with Trim to target off, a collapsed Position group and, on the Solid tab, Thickness 2.5 mm (operation New with nothing picked), the state the batch started from. In wr83-rem2 the Thickness flip after Remove set oppositeDirection back to false and Wrap 1 went INFO with Part 1 unchanged.",
+ "takes": {
+  "wr83-surface": {
+   "about": "Wrap Sketch 2's rectangle region onto the cylinder face on the Surface tab (defaults), ✓; re-edit (DOM); Escape. Live: Wrap opens on the Surface tab (tabs Solid | Surface | Split) with Tools empty (red, title red), Target empty with its flip, Trim to target and Specify anchor points off, and a collapsed Position group. After the picks, ✓: OK (resultType SURFACE), Surface 1 one CYLINDER face, 4 edges, 100 mm², box x -4.7943..4.7943, y -10..-8.7758, z 10..20 (the 10 mm width wrapped as 1 rad of the r 10 cylinder); Part 1 unchanged. The re-edit opens with the same fields.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 9424.778,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "CYLINDER": 1
+       },
+       "area": 100,
+       "bbox": [
+        -4.7943,
+        -10,
+        10,
+        4.7943,
+        -8.7758,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SURFACE",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "0 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "wr83-solid": {
+   "about": "Wrap on the Solid tab with the default Thickness (Add, merge scope Part 1), ✓. Live: the Solid tab adds the New | Add | Remove | Intersect tabs (Add selected with Tools and Target picked; New in a fresh dialog with nothing picked), Thickness 2.5 mm with its flip, Merge with all off and Merge scope 'Part 1'. ✓: OK (SOLID, ADD), Part 1 8 faces, 14 edges, 9706.028 mm³ (+281.25, the band r 10..12.5 over 1 rad, 10 high), box y -12.5..10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 14,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 6
+       },
+       "volume": 9706.028,
+       "bbox": [
+        -10,
+        -12.5,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SOLID",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "0 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "wr83-solid-flip": {
+   "about": "Wrap on the Solid tab, the Thickness flip (second Opposite direction button), ✓. Live: the Thickness flip (second Opposite direction) turns its icon to flip-direction. ✓: Wrap 1 status INFO with no error key (oppositeDirection true), Part 1 unchanged (3 faces, 9424.778 mm³): the inward band adds nothing.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 9424.778,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SOLID",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "0 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": true,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Wrap 1": null
+     }
+    }
+   ]
+  },
+  "wr83-solid-remove": {
+   "about": "Wrap on the Solid tab, Remove, ✓. Live: the Remove tab turns the Thickness flip to flip-direction on its own (oppositeDirection true). ✓: OK (REMOVE), Part 1 8 faces, 14 edges, 9206.028 mm³ (-218.75, the band r 7.5..10 over 1 rad, 10 high), box unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 14,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 6
+       },
+       "volume": 9206.028,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SOLID",
+       "operationType": "REMOVE",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "0 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": true,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "wr83-split": {
+   "about": "Wrap on the Split tab, ✓ (the cylinder face split by the wrapped rectangle). Live: the Split tab hides Trim to target (Tools, Target and its flip, Specify anchor points and Position stay). ✓: OK (resultType IMPRINT), Part 1 4 faces, 6 edges, 9424.778 mm³ (the cylinder face split by the wrapped rectangle); no surface body.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 4,
+       "edges": 6,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 2
+       },
+       "volume": 9424.778,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "IMPRINT",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "0 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "wr83-angle": {
+   "about": "Wrap on the Surface tab, the Position group expanded, Angle 30, ✓. Live: the Position group opens to Angle 0 deg (flip-rotation icon), U shift 0 mm and V shift 0 mm (each with a flip). Angle 30, ✓: OK (angle 30 deg), Surface 1 100 mm², box x -6.3113..6.3113, y -10..-7.7567, z 8.1699..21.8301 (the rectangle turned 30° about its centre before wrapping).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 9424.778,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "CYLINDER": 1
+       },
+       "area": 100,
+       "bbox": [
+        -6.3113,
+        -10,
+        8.1699,
+        6.3113,
+        -7.7567,
+        21.8301
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SURFACE",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "30 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "0 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "wr83-shift": {
+   "about": "Wrap on the Surface tab, Position: U shift 5, V shift 3, ✓. Live: U shift 5, V shift 3, ✓: OK, Surface 1 100 mm², box x -8.4147..0, y -10..-5.403, z 7..17: U shift 5 moves the wrap 0.5 rad round towards -x, V shift 3 moves it 3 mm down (-z).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 9424.778,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "CYLINDER": 1
+       },
+       "area": 100,
+       "bbox": [
+        -8.4147,
+        -10,
+        7,
+        0,
+        -5.403,
+        17
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SURFACE",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "5 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "3 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "wr83-target-flip": {
+   "about": "Wrap on the Surface tab, the Target flip (first Opposite direction button), ✓. Live: the Target flip (first Opposite direction) turns its icon to flip-direction. ✓: OK (flipAlignment true), Surface 1 100 mm² with the same box as unflipped (x -4.7943..4.7943, z 10..20; the rectangle is symmetric about x 0).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 9424.778,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "CYLINDER": 1
+       },
+       "area": 100,
+       "bbox": [
+        -4.7943,
+        -10,
+        10,
+        4.7943,
+        -8.7758,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SURFACE",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": true,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "0 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "wr83-reedit-change": {
+   "about": "Wrap on the Solid tab, ✓; re-edit to Thickness 1, ✓. Live: Solid, ✓: 9706.028 mm³, box y -12.5..10; re-edited to Thickness 1, ✓: OK, Part 1 8 faces, 9529.778 mm³ (+105), box y -11..10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 14,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 6
+       },
+       "volume": 9706.028,
+       "bbox": [
+        -10,
+        -12.5,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SOLID",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "0 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 35,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 14,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 6
+       },
+       "volume": 9529.778,
+       "bbox": [
+        -10,
+        -11,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SOLID",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "0 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "1 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "wr83-overhang": {
+   "about": "Wrap on the Solid tab, Position V shift 15 (the rectangle runs past the cylinder's end), Trim to target off, ✓. Live: Solid, V shift 15 (the rectangle wraps to z -5..5, past the cylinder's bottom end), Trim to target off, ✓: OK, Part 1 9 faces, 17 edges, 9706.028 mm³ (the whole band added, half of it hanging below z 0), box z -5..30.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 9,
+       "edges": 17,
+       "faceTypes": {
+        "CYLINDER": 3,
+        "PLANE": 6
+       },
+       "volume": 9706.028,
+       "bbox": [
+        -10,
+        -12.5,
+        -5,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SOLID",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "15 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "wr83-trim": {
+   "about": "Wrap on the Solid tab, Position V shift 15, Trim to target on, ✓. Live: the same with Trim to target on, ✓: OK (trim true), Part 1 7 faces, 13 edges, 9565.403 mm³ (+140.625, the band cut at the cylinder's end), box z 0..30.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 13,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 5
+       },
+       "volume": 9565.403,
+       "bbox": [
+        -10,
+        -12.5,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SOLID",
+       "operationType": "ADD",
+       "source": "#1",
+       "destination": "#1",
+       "flipAlignment": false,
+       "trim": true,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "15 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#1",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "wr83-no-target": {
+   "about": "Wrap with Tools only (Target empty), ✓. Live: with Tools only the Target field and the title stay red. ✓ applies: Wrap 1 ERROR WRAP_SELECT_TARGET (operationType NEW, empty Merge scope), Part 1 unchanged, no surface.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Tools"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Target"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 314.1593,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 9424.778,
+       "bbox": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        30
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 100,
+       "bbox": [
+        -5,
+        -10,
+        10,
+        5,
+        -10,
+        20
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Wrap 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Wrap 1": {
+       "resultType": "SURFACE",
+       "operationType": "NEW",
+       "source": "#1",
+       "destination": "#0",
+       "flipAlignment": false,
+       "trim": false,
+       "customAnchors": false,
+       "sourceAnchor": "#0",
+       "destinationAnchor": "#0",
+       "angle": "0 deg",
+       "angleOppositeDirection": false,
+       "uShift": "0 mm",
+       "uShiftOppositeDirection": false,
+       "vShift": "0 mm",
+       "vShiftOppositeDirection": false,
+       "thickness": "2.5 mm",
+       "oppositeDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Wrap 1": [
+       "WRAP_SELECT_TARGET"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
