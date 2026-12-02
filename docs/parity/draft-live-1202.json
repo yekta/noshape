@@ -1,0 +1,2817 @@
+{
+ "source": "live batch 99 (standing approval: Draft)",
+ "start": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10), the front face (20, 0, 5), the right face (40, 15, 5); edges bottom front (20, 0, 0), top front (20, 0, 10); Top in the feature list.",
+ "note": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10), the front face (20, 0, 5), the right face (40, 15, 5); edges bottom front (20, 0, 0), top front (20, 0, 10); Top in the feature list. Draft remembers its Draft angle (the last ✓'s) but not its tab: before the batch it opened at 6 deg (the default second angle reads 3 deg); after a ✓ at 5 deg on the Neutral plane tab it opened at 5 deg, after a ✓ on the Parting line tab it opened on Neutral plane. Every take opened at 6 deg except as noted; restored to 6 deg after dr99-angle (a ✓ at 6 deg, then a peek at 6 deg).",
+ "takes": {
+  "dr99-neutral": {
+   "about": "Draft (Neutral plane): Neutral plane the top face, Entities to draft the front face, Draft angle as opened, ✓; re-edit (DOM); Escape. Live: Draft opens on the Neutral plane tab (tabs Neutral plane, Parting line) with Neutral plane (red), Entities to draft, Draft angle 6 deg (the account's remembered value), the rotation flip icon, Tangent propagation (on), Reapply fillet (off). The top face as Neutral plane, Entities to draft focused, the front face, ✓: OK, Part 1 12210.2085 mm³, y -1.051..30 (the front face hinged at its top edge, its bottom 1.051 mm out); the re-edit shows the same values.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12210.2085,
+       "bbox": [
+        0,
+        -1.051,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "NEUTRAL_PLANE",
+       "neutralPlane": "#1",
+       "draftFaces": "#1",
+       "pullDirectionEntity": "#0",
+       "partingEdges": "#0",
+       "hintFaces": "#0",
+       "partingLineSides": "ONE_SIDED",
+       "alongPull": true,
+       "angle": "6 deg",
+       "pullDirection": false,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "dr99-flip": {
+   "about": "Draft: the top face, the front face, the flip icon (DOM), ✓. Live: the rotation flip icon (pullDirection true; the icon becomes flip-rotation), ✓: OK, Part 1 11789.7915 mm³, box unchanged (the front face's bottom 1.051 mm in).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 11789.7915,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "NEUTRAL_PLANE",
+       "neutralPlane": "#1",
+       "draftFaces": "#1",
+       "pullDirectionEntity": "#0",
+       "partingEdges": "#0",
+       "hintFaces": "#0",
+       "partingLineSides": "ONE_SIDED",
+       "alongPull": true,
+       "angle": "6 deg",
+       "pullDirection": true,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "dr99-two": {
+   "about": "Draft: the top face, Entities to draft the front and right faces, ✓. Live: Entities to draft the front and right faces, ✓: OK, Part 1 12371.5471 mm³, x 0..41.051, y -1.051..30.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12371.5471,
+       "bbox": [
+        0,
+        -1.051,
+        0,
+        41.051,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "NEUTRAL_PLANE",
+       "neutralPlane": "#1",
+       "draftFaces": "#2",
+       "pullDirectionEntity": "#0",
+       "partingEdges": "#0",
+       "hintFaces": "#0",
+       "partingLineSides": "ONE_SIDED",
+       "alongPull": true,
+       "angle": "6 deg",
+       "pullDirection": false,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "dr99-front-neutral": {
+   "about": "Draft: Neutral plane the front face, Entities to draft the top face, ✓. Live: Neutral plane the front face, Entities to draft the top face, ✓: OK, Part 1 13891.8762 mm³, z 0..13.1531 (the top face hinged at its front edge, rising 30 tan 6 deg = 3.1531 mm at the back).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 13891.8762,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        13.1531
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "NEUTRAL_PLANE",
+       "neutralPlane": "#1",
+       "draftFaces": "#1",
+       "pullDirectionEntity": "#0",
+       "partingEdges": "#0",
+       "hintFaces": "#0",
+       "partingLineSides": "ONE_SIDED",
+       "alongPull": true,
+       "angle": "6 deg",
+       "pullDirection": false,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "dr99-top-plane": {
+   "about": "Draft: Neutral plane Top (the feature list; the bottom face's plane), Entities to draft the front face, ✓. Live: Neutral plane Top clicked in the feature list (chip 'Top plane', the plane of the bottom face), the front face, ✓: OK, Part 1 11789.7915 mm³, box unchanged (hinged at the bottom edge, the top 1.051 mm in).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Top plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Top plane"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Top plane"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 11789.7915,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "NEUTRAL_PLANE",
+       "neutralPlane": "#1",
+       "draftFaces": "#1",
+       "pullDirectionEntity": "#0",
+       "partingEdges": "#0",
+       "hintFaces": "#0",
+       "partingLineSides": "ONE_SIDED",
+       "alongPull": true,
+       "angle": "6 deg",
+       "pullDirection": false,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "dr99-self": {
+   "about": "Draft: Neutral plane the top face, Entities to draft the top face too, ✓. Live: Neutral plane the top face and Entities to draft the top face too, ✓: Draft 1 ERROR DRAFT_FAILED, Part 1 unchanged (12000 mm³).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "NEUTRAL_PLANE",
+       "neutralPlane": "#1",
+       "draftFaces": "#1",
+       "pullDirectionEntity": "#0",
+       "partingEdges": "#0",
+       "hintFaces": "#0",
+       "partingLineSides": "ONE_SIDED",
+       "alongPull": true,
+       "angle": "6 deg",
+       "pullDirection": false,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Draft 1": [
+       "DRAFT_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "dr99-pl-one": {
+   "about": "Draft (Parting line, One sided): Pull direction the top face, Parting edges the bottom front edge, ✓; re-edit (DOM); Escape. Live: the Parting line tab names the fields Pull direction (red) and Parting edges, adds an unlabelled list (One sided, Symmetric, Two sided), the direction flip icon, Draft angle, the rotation flip, Parting line propagation (on), Reapply fillet (off). Pull direction the top face, Parting edges focused, the bottom front edge, ✓: OK, Part 1 11789.7915 mm³, box unchanged; the re-edit shows the same values.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 11789.7915,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "PARTING_LINE",
+       "neutralPlane": "#0",
+       "draftFaces": "#0",
+       "pullDirectionEntity": "#1",
+       "partingEdges": "#1",
+       "hintFaces": "#1",
+       "partingLineSides": "ONE_SIDED",
+       "alongPull": true,
+       "angle": "6 deg",
+       "pullDirection": false,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "dr99-pl-sym": {
+   "about": "Draft (Parting line): Symmetric, Pull direction the top face, Parting edges the top front edge (DOM), ✓. Live: Symmetric drops the direction flip icon; Pull direction the top face, Parting edges the top front edge, ✓: Draft 1 ERROR DRAFT_FAILED, Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "PARTING_LINE",
+       "neutralPlane": "#0",
+       "draftFaces": "#0",
+       "pullDirectionEntity": "#1",
+       "partingEdges": "#1",
+       "hintFaces": "#1",
+       "partingLineSides": "SYMMETRIC",
+       "alongPull": true,
+       "angle": "6 deg",
+       "pullDirection": false,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Draft 1": [
+       "DRAFT_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "dr99-pl-two": {
+   "about": "Draft (Parting line): Two sided (DOM), Pull direction the top face, Parting edges the bottom front edge, ✓. Live: Two sided drops the direction flip and adds Second draft angle 3 deg with its own rotation flip; Pull direction the top face, Parting edges the bottom front edge, ✓: Draft 1 ERROR DRAFT_FAILED, Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 32,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "PARTING_LINE",
+       "neutralPlane": "#0",
+       "draftFaces": "#0",
+       "pullDirectionEntity": "#1",
+       "partingEdges": "#1",
+       "hintFaces": "#1",
+       "partingLineSides": "TWO_SIDED",
+       "alongPull": false,
+       "angle": "6 deg",
+       "pullDirection": false,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Draft 1": [
+       "DRAFT_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "dr99-pl-flip": {
+   "about": "Draft (Parting line): Pull direction the top face, Parting edges the bottom front edge, the pull direction flip (DOM), ✓. Live: One sided with the direction flip (alongPull false), the top face and the bottom front edge, ✓: Draft 1 ERROR DRAFT_FAILED, Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Pull direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Parting edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "PARTING_LINE",
+       "neutralPlane": "#0",
+       "draftFaces": "#0",
+       "pullDirectionEntity": "#1",
+       "partingEdges": "#1",
+       "hintFaces": "#1",
+       "partingLineSides": "ONE_SIDED",
+       "alongPull": false,
+       "angle": "6 deg",
+       "pullDirection": false,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Draft 1": [
+       "DRAFT_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "dr99-none": {
+   "about": "Draft: nothing picked (DOM), ✓ (reads); Escape. Live: with nothing picked (Neutral plane red), ✓ does nothing: the dialog stays open and no Draft feature is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "dr99-angle": {
+   "about": "Draft: the top face, the front face, Draft angle 10, ✓ (the next Draft opens at 10, restored afterwards). Live: Draft angle 10, the top face and the front face, ✓: OK, Part 1 12352.654 mm³, y -1.7633..30. Draft then opens at 10 deg (restored to 6 deg after the batch).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Neutral plane"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Entities to draft"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12352.654,
+       "bbox": [
+        0,
+        -1.7633,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Draft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Draft 1": {
+       "draftFeatureType": "NEUTRAL_PLANE",
+       "neutralPlane": "#1",
+       "draftFaces": "#1",
+       "pullDirectionEntity": "#0",
+       "partingEdges": "#0",
+       "hintFaces": "#0",
+       "partingLineSides": "ONE_SIDED",
+       "alongPull": true,
+       "angle": "10 deg",
+       "pullDirection": false,
+       "secondAngle": "3.0*deg",
+       "secondPullDirection": true,
+       "tangentPropagation": true,
+       "referenceEdgePropagation": true,
+       "reFillet": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
