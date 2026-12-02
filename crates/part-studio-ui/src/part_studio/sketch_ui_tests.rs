@@ -11503,7 +11503,7 @@ fn a_used_line_deleted_while_failed_leaves_the_sketch_in_error(cx: &mut TestAppC
 /// Live used22-box-failed s54: Sketch 3's 4 used lines failed (Extrude 2 suppressed), selected in it and kept with ✓,
 /// measure as their last geometry ("Length", 4 x 20 mm).
 #[gpui::test]
-fn failed_used_lines_kept_selected_after_closing_measure(cx: &mut TestAppContext) {
+fn failed_used_lines_kept_selected_after_closing_measure_and_unsuppress(cx: &mut TestAppContext) {
     let block = |n: u32, x: f64, depth: &str| [
         serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[x, 0], [x + 20.0, 20]] }] }),
         serde_json::json!({ "type": "extrude", "name": format!("Extrude {n}"), "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": depth, "operationType": "NEW" } }),
@@ -11550,6 +11550,11 @@ fn failed_used_lines_kept_selected_after_closing_measure(cx: &mut TestAppContext
     assert_eq!(count, 4, "{r}");
     assert_eq!(r[0]["name"].as_str(), Some("Length"), "{r}");
     assert!(r[0]["value"].as_str().and_then(|v| v.parse::<f64>().ok()).is_some_and(|v| (v - 80.0).abs() < 1e-3), "4 x 20 mm: {r}");
+    // Extrude 2 unsuppressed: the lines stay selected (live s59).
+    cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![extrude], false, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (count, r) = readout(cx);
+    assert_eq!(count, 4, "{r}");
 }
 
 /// Live used22-use-twice: an edge used twice makes a second line on the first, its ends COINCIDENT with the first's,

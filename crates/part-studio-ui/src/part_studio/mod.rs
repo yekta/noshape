@@ -3754,13 +3754,14 @@ impl PartStudioView {
         self.selected_features.clear();
     }
 
-    /// Suppress or unsuppress, clearing the selection (live fl-suppress-two-selected s4, s11; fl-folder-suppress-folder s10).
+    /// Suppress or unsuppress, clearing the selection (live fl-suppress-two-selected s4, s11; fl-folder-suppress-folder s10)
+    /// but other sketches' entities (live used22-box-failed s59: Sketch 3's 4 lines stay selected through Unsuppress).
     pub(super) fn set_suppressed(&mut self, ids: Vec<FeatureId>, suppressed: bool, cx: &mut Context<Self>) {
         let desc = self.studio(cx).map(|s| noshape_ops::studio::suppress_description(s, &ids, suppressed)).unwrap_or_default();
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| noshape_ops::studio::set_suppressed(ps, &ids, suppressed));
         });
-        self.selection.clear();
+        self.selection.retain(|r| matches!(r, Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } if !ids.contains(sketch)));
         self.selected_features.clear();
         self.ui.selected_folder = None;
         self.ui.fresh_folder = None;
