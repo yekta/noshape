@@ -354,6 +354,8 @@ pub struct FeatureDialog {
     select_actions: HashMap<String, SelectAction>,
     /// Values the model computed for read-only parameters (by path).
     computed: HashMap<String, String>,
+    /// The unlabelled value boxes' paths in the order the last render built them (their script names `field:#n`).
+    unlabelled_boxes: Vec<String>,
     /// The initial-focus text field got the keyboard once.
     initial_focus_done: bool,
 }
@@ -459,6 +461,7 @@ impl FeatureDialog {
             selects: HashMap::new(),
             select_actions: HashMap::new(),
             computed: HashMap::new(),
+            unlabelled_boxes: Vec::new(),
             initial_focus_done: false,
             baselines: HashMap::new(),
             dirty: false,
@@ -4555,6 +4558,13 @@ impl FeatureDialog {
         } else {
             field
         };
+        // An unlabelled box (a row drawn with an icon, a number beside a checkbox) is named by its order in the dialog,
+        // as painted (live 1991; rc68-target-length: Target length 0, rc68-offset: the point's X before its Y and Z).
+        let icon = param_icon(self.ty.id, s.id).is_some();
+        let unlabelled = (icon || path == s.id && self.is_companion(s.id)).then(|| {
+            self.unlabelled_boxes.push(path.to_string());
+            self.unlabelled_boxes.len() - 1
+        });
         // Esc in a changed field reverts it; the next Esc cancels the dialog.
         let (p_esc, st_esc) = (path.to_string(), state.clone());
         // (The kit's revert: the focus leaves the field too.)
@@ -4579,11 +4589,10 @@ impl FeatureDialog {
                     div()
                         .id(SharedString::from(format!("numf-{path}")))
                         .debug_selector(|| format!("numf-{path}"))
-                        // Named as shown: a row drawn with an icon instead of its label has no name (live 1991), only its order.
-                        .map(|d| crate::ui_script::mark(d, || match param_icon(self.ty.id, s.id) {
-                            Some(_) => format!("field:#{}", self.icon_field_index(s.id)),
-                            None => self.script_field_name(s),
-                        }))
+                        // Named as shown: a row drawn with an icon has no name, only its order; a box beside a checkbox
+                        // answers to its label and its order.
+                        .when(!icon, |d| crate::ui_script::mark(d, || self.script_field_name(s)))
+                        .when_some(unlabelled, |d, n| crate::ui_script::mark(d, || format!("field:#{n}")))
                         .border_b_1()
                         .border_color(if invalid { pal.error } else { pal.border })
                         .map(|d| crate::quantity_field::invalid_field_tip(d, invalid, invalid_tip))
@@ -4768,6 +4777,7 @@ fn item_slice(item: &Arc<Vec<ParamSpec>>) -> &'static [ParamSpec] {
 impl Render for FeatureDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let _t = noshape_render::perf::scope("fd.render");
+        self.unlabelled_boxes.clear();
         if std::mem::take(&mut self.focus_dialog_pending) {
             window.focus(&self.focus, cx);
         }

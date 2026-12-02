@@ -78,11 +78,21 @@ impl FeatureDialog {
         }
     }
 
-    /// Which of the dialog's unlabelled value boxes (rows drawn with an icon) `id` is, from 0: the runner's
-    /// `{"field": "", "index": n}` (qa RUNNER-UNLABELLED-FIELD-INDEX: the Hole's diameter box).
-    pub(crate) fn icon_field_index(&self, id: &str) -> usize {
-        let boxed = |p: &ParamSpec| param_icon(self.ty.id, p.id).is_some() && !matches!(p.kind, ParamKind::Enum { .. });
-        self.shown_params().into_iter().filter(|p| boxed(p)).position(|p| p.id == id).unwrap_or(0)
+    /// The unlabelled value boxes' paths, in the order drawn: the runner's `{"field": "", "index": n}` is the n-th.
+    #[cfg(test)]
+    pub(crate) fn unlabelled_boxes(&self) -> &[String] {
+        &self.unlabelled_boxes
+    }
+
+    /// Whether `s` is drawn beside the row before it (Draft's angle, Routing curve's Target length), with no label.
+    pub(crate) fn companion(prev: Option<&ParamSpec>, s: &ParamSpec) -> bool {
+        prev.is_some_and(|p| p.hints.has(Hints::FIRST_IN_ROW) && p.hints.has(Hints::DISPLAY_SHORT)) && s.hints.has(Hints::DISPLAY_SHORT)
+    }
+
+    /// Whether the top-level `id` is drawn beside the row before it ([`Self::companion`]).
+    pub(crate) fn is_companion(&self, id: &str) -> bool {
+        let shown = self.shown_params();
+        shown.iter().position(|p| p.id == id).is_some_and(|at| at > 0 && Self::companion(Some(shown[at - 1]), shown[at]))
     }
 
     /// `s`'s name for scripts: its label, and after a field shown above with the same label, its order among them
@@ -156,7 +166,7 @@ impl FeatureDialog {
         let mut prev: Option<&ParamSpec> = None;
         for s in self.shown_params() {
             // A value drawn beside the row before it (Draft's angle) shows no label of its own.
-            let companion = prev.is_some_and(|p| p.hints.has(Hints::FIRST_IN_ROW) && p.hints.has(Hints::DISPLAY_SHORT)) && s.hints.has(Hints::DISPLAY_SHORT);
+            let companion = Self::companion(prev, s);
             prev = Some(s);
             // A row drawn with an icon instead of its label (the Hole's diameter, depth, tip angle) reads "" (live).
             let label = if companion {

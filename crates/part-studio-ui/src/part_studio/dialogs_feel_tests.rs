@@ -3057,8 +3057,31 @@ fn a_holes_unlabelled_boxes_go_by_their_order(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("hole", w, cx))).unwrap();
     draw(cx, window);
     let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Hole dialog").dialog.clone());
-    let index = cx.update(|cx| ["holeDiameterV3", "holeDepthV3"].map(|id| dialog.read(cx).icon_field_index(id)));
-    assert_eq!(index, [0, 1], "(diameter, depth)");
+    let index = cx.update(|cx| ["holeDiameterV3", "holeDepthV3"].map(|id| dialog.read(cx).unlabelled_boxes().iter().position(|p| p == id)));
+    assert_eq!(index, [Some(0), Some(1)], "(diameter, depth)");
+}
+
+/// Live rc68-target-length / rc68-offset: Routing curve's Target length box (beside its checkbox) is unlabelled #0, the
+/// active point's X / Y / Z offsets follow it (without Target length the X offset is #0).
+#[gpui::test]
+fn routing_curves_unlabelled_boxes_go_by_their_order(cx: &mut TestAppContext) {
+    use noshape_model::params::{ParamValue, ParamValues};
+    let (window, view) = block(cx, "dlg-routing-index");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("routingCurve", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Routing curve dialog").dialog.clone());
+    let mut item = ParamValues::default();
+    item.set("referenceType", ParamValue::Enum("ORIGIN".into()));
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("points", ParamValue::Array(vec![item.clone(), item.clone(), item]), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let boxes = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).unlabelled_boxes().iter().map(|p| p.rsplit('.').next().unwrap_or_default().to_string()).collect::<Vec<_>>());
+    let off = boxes(cx);
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("hasTargetLength", ParamValue::Bool(true), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let on = boxes(cx);
+    assert_eq!((off.first().cloned(), on.get(..2).map(|s| s.to_vec())), (Some("dx".to_string()), Some(vec!["targetLength".to_string(), "dx".into()])), "(off: {off:?}, on: {on:?})");
 }
 
 /// Live hole-tapped-through-ok / hole-clearance-through-ok: a Hole type picked from its dropdown leaves nothing with
