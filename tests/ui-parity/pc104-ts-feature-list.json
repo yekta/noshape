@@ -1,0 +1,142 @@
+{
+ "name": "pc104-ts-feature-list",
+ "about": "Projected curve, Two sketches: Sketch 2 clicked in the feature list, the Second sketch field, Sketch 3 in the feature list (DOM), \u2713. Live: Two sketches, Sketch 2 clicked in the feature list fills First sketch with 'Edges of Sketch 2'; after a click on the Second sketch field, Sketch 3 in the feature list gives 'Edges of Sketch 3'. \u2713: OK, one wire 60 mm (\u221210,\u221220,20)\u2192(50,\u221220,20).",
+ "area": "part-studio",
+ "source": "live batch 104 (standing approval: Projected curve)",
+ "start": "curves",
+ "remembered": {
+  "projectCurves": {
+   "": {
+    "curveProjectionType": "CURVE_TO_FACE"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Projected curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "fl-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Two sketches"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Second sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 3"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fl"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "fl"
+  }
+ ]
+}

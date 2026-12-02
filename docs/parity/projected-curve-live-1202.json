@@ -1,0 +1,3368 @@
+{
+ "source": "live batch 104 (standing approval: Projected curve)",
+ "start": "curves: block 40 × 30 × 10 (Sketch 1 its rectangle on Top, corner at the origin; Extrude 1); Sketch 2 a Top line y −20, x −10..50; Sketch 3 a Front line z 20, x −10..50. Picks: Sketch 2's line (5, −20, 0), Sketch 3's line (5, 0, 20), the top face (20, 15, 10), the front face (20, 0, 5), the vertical edge (40, 0, 5); sketches and Part 1 from the feature and parts lists.",
+ "note": "curves: block 40 × 30 × 10 (Sketch 1 its rectangle on Top, corner at the origin; Extrude 1); Sketch 2 a Top line y −20, x −10..50; Sketch 3 a Front line z 20, x −10..50. Picks: Sketch 2's line (5, −20, 0), Sketch 3's line (5, 0, 20), the top face (20, 15, 10), the front face (20, 0, 5), the vertical edge (40, 0, 5); sketches and Part 1 from the feature and parts lists. Projected curve remembers its tab (curveProjectionType), not the Direction / Normal to target dropdown. Before the batch it was Two sketches (pc104-peek); the batch's last ✓s are on Two sketches and a closing peek opened on Two sketches. Each take's opening tab is in its \"remembered\".",
+ "takes": {
+  "pc104-ctf-normal": {
+   "about": "Projected curve, Curve to face: Sketch 3's line, the dropdown Direction set to Normal to target (DOM), Targets the top face, ✓. Live: opens on Two sketches (the account's state before the batch); the Curve to face tab, Edges Sketch 3's line, the dropdown set to Normal to target: the Direction field and the flip go, Targets stays (empty, red). Targets the top face, ✓: OK (projectionType NORMAL_TO_TARGET), one wire 40 mm (0,0,10)→(40,0,10), a line.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "CURVE_TO_FACE",
+       "sketchEdges1": "#0",
+       "sketchEdges2": "#0",
+       "dropTools": "#1",
+       "projectionType": "NORMAL_TO_TARGET",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc104-ctf-two-targets": {
+   "about": "Projected curve, Curve to face: Sketch 3's line, Direction the vertical edge (40, 0, 5), Targets the top and front faces (DOM), ✓. Live: opens on Curve to face with the dropdown on Direction (the previous take's Normal to target is not remembered). Sketch 3's line, Direction the vertical edge (40,0,5), Targets the top face and the front face (two 'Face of Extrude 1' chips). ✓: OK, one wire 40 mm (0,0,10)→(40,0,10); the front face (which holds the line's plane) adds nothing.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 39,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "CURVE_TO_FACE",
+       "sketchEdges1": "#0",
+       "sketchEdges2": "#0",
+       "dropTools": "#1",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#1",
+       "oppositeDirection": false,
+       "targets": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc104-ctf-two-edges": {
+   "about": "Projected curve, Curve to face: Sketch 2's and Sketch 3's lines, Direction the vertical edge, Targets the top face (DOM), ✓. Live: Edges Sketch 2's line and Sketch 3's line, Direction the vertical edge, Targets the top face. ✓: OK, one wire 40 mm (0,0,10)→(40,0,10) from Sketch 3's line; Sketch 2's line (y −20, off the face) gives nothing and no warning.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2",
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Sketch 2",
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Sketch 2",
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "Edge of Sketch 2",
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [
+       "Edge of Sketch 2",
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 39,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "CURVE_TO_FACE",
+       "sketchEdges1": "#0",
+       "sketchEdges2": "#0",
+       "dropTools": "#2",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#1",
+       "oppositeDirection": false,
+       "targets": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc104-ctf-part": {
+   "about": "Projected curve, Curve to face: Sketch 3's line, Direction the vertical edge, Targets Part 1 from the parts list (DOM), ✓. Live: Targets Part 1 from the parts list (chip 'Part 1'), Sketch 3's line along the vertical edge. ✓: OK, two wires 40 mm: (0,0,0)→(40,0,0) on the bottom face and (0,0,10)→(40,0,10) on the top face.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Part 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (2)"
+     ]
+    },
+    {
+     "afterStep": 35,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         0
+        ],
+        "to": [
+         40,
+         0,
+         0
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "CURVE_TO_FACE",
+       "sketchEdges1": "#0",
+       "sketchEdges2": "#0",
+       "dropTools": "#1",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#1",
+       "oppositeDirection": false,
+       "targets": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc104-ctf-reedit-targets": {
+   "about": "Projected curve, Curve to face: Sketch 3's line, Direction the vertical edge, Targets the top face, ✓; re-edit: Targets, the front face added (DOM), ✓. Live: Sketch 3's line along the vertical edge onto the top face, ✓: OK (one wire 40 mm at z 10). In the re-edit the front face added to Targets (two chips), ✓: OK, still one wire 40 mm (0,0,10)→(40,0,10).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Direction"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "Targets"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 35,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "CURVE_TO_FACE",
+       "sketchEdges1": "#0",
+       "sketchEdges2": "#0",
+       "dropTools": "#1",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#1",
+       "oppositeDirection": false,
+       "targets": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 40,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 44,
+     "chips": [
+      [
+       "Edge of Sketch 3"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 52,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "CURVE_TO_FACE",
+       "sketchEdges1": "#0",
+       "sketchEdges2": "#0",
+       "dropTools": "#1",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#1",
+       "oppositeDirection": false,
+       "targets": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc104-ctf-none": {
+   "about": "Projected curve, Curve to face with nothing picked (DOM), ✓ (the state); Escape. Live: Curve to face with nothing picked: Edges red, Direction and Targets empty but not red, title red, ✓ disabled; clicking ✓ does nothing (dialog stays, no feature). Escape closes it.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "pc104-ts-feature-list": {
+   "about": "Projected curve, Two sketches: Sketch 2 clicked in the feature list, the Second sketch field, Sketch 3 in the feature list (DOM), ✓. Live: Two sketches, Sketch 2 clicked in the feature list fills First sketch with 'Edges of Sketch 2'; after a click on the Second sketch field, Sketch 3 in the feature list gives 'Edges of Sketch 3'. ✓: OK, one wire 60 mm (−10,−20,20)→(50,−20,20).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edges of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edges of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edges of Sketch 2"
+      ],
+      [
+       "Edges of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         20
+        ],
+        "to": [
+         50,
+         -20,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc104-ts-same": {
+   "about": "Projected curve, Two sketches: Sketch 2's line, the Second sketch field, Sketch 2's line again (DOM), ✓. Live: Sketch 2's line in First sketch and again in Second sketch: both hold 'Edge of Sketch 2', title red, ✓ enabled. ✓: ERROR PROJECT_CURVES_PARALLEL_PLANES, no wire.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Projected curve 1": [
+       "PROJECT_CURVES_PARALLEL_PLANES"
+      ]
+     }
+    }
+   ]
+  },
+  "pc104-ts-reclick": {
+   "about": "Projected curve, Two sketches: Sketch 2's line clicked twice (DOM), once more, the Second sketch field, Sketch 3's line, ✓. Live: Sketch 2's line clicked twice leaves First sketch empty (red); a third click adds it back. Second sketch Sketch 3's line, ✓: OK, one wire 60 mm (−10,−20,20)→(50,−20,20).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 30,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 38,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         20
+        ],
+        "to": [
+         50,
+         -20,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc104-ts-sketch1": {
+   "about": "Projected curve, Two sketches: Sketch 1 (the block's rectangle) from the feature list, the Second sketch field, Sketch 3's line (DOM), ✓. Live: First sketch Sketch 1 from the feature list ('Edges of Sketch 1', the block's 40 × 30 rectangle on Top), Second sketch Sketch 3's line. ✓: OK, one wire body of four edges, the rectangle raised to z 20: 40 mm (0,0,20)→(40,0,20), 30 mm →(40,30,20), 40 mm →(0,30,20), 30 mm →(0,0,20).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edges of Sketch 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Edges of Sketch 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edges of Sketch 1"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         20
+        ],
+        "to": [
+         40,
+         0,
+         20
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 30,
+        "from": [
+         40,
+         0,
+         20
+        ],
+        "to": [
+         40,
+         30,
+         20
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 40,
+        "from": [
+         40,
+         30,
+         20
+        ],
+        "to": [
+         0,
+         30,
+         20
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 30,
+        "from": [
+         0,
+         30,
+         20
+        ],
+        "to": [
+         0,
+         0,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc104-ts-approx-degree": {
+   "about": "Projected curve, Two sketches: the two lines, Approximate ticked, Target degree 5, Maximum control points 8 (DOM), ✓. Live: the two lines, Approximate ticked, Target degree 5, Maximum control points 8 (Tolerance 0.01 mm, Keep start/end derivative and Show deviation unticked). ✓: OK, one wire 60 mm (−10,−20,20)→(50,−20,20), a non-rational degree 5 B-spline with 6 control points and 12 knots (poles' z 20).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 33,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 34,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 36,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 41,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         20
+        ],
+        "to": [
+         50,
+         -20,
+         20
+        ],
+        "degree": 5,
+        "controlPoints": 6,
+        "knots": 12,
+        "rational": false,
+        "poleZ": [
+         20.0,
+         20.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": true,
+       "approximationDegree": "5",
+       "approximationMaxCPs": "8",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "pc104-ts-tab-switch": {
+   "about": "Projected curve, Two sketches: the two lines (DOM); the Curve to face tab (DOM); Two sketches again (DOM), ✓. Live: the two lines on Two sketches; the Curve to face tab shows Edges empty and red, Direction dropdown, Direction and Targets empty; back on Two sketches, First and Second sketch still hold the lines. ✓: OK, one wire 60 mm (−10,−20,20)→(50,−20,20).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First sketch"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "Second sketch"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 35,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Projected curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         20
+        ],
+        "to": [
+         50,
+         -20,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Projected curve 1": {
+       "preselectedEntities": "#0",
+       "curveProjectionType": "TWO_SKETCHES",
+       "sketchEdges1": "#1",
+       "sketchEdges2": "#1",
+       "dropTools": "#0",
+       "projectionType": "DIRECTION",
+       "directionQuery": "#0",
+       "oppositeDirection": false,
+       "targets": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
