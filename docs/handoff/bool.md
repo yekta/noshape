@@ -2,31 +2,28 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History: docs/handoff/archive/bool.md (the logs of
-11-19 .. 12-01 are at its end). Rulings: docs/DECISIONS.md. Updated 12-02 00:56 UTC.
+11-19 .. 12-01 are at its end). Rulings: docs/DECISIONS.md. Updated 12-02 21:55 UTC.
 
 ## NOW
-- bool-slab50 bc36e9b026 (worktree bool-slab50, on 0039): 50 um Shell slab rule removed (tolerant slabs are ours),
-  curve2 segment-arc touch gives one point, SHELLS_KNOWN + b6d529b5, 7606a33e, d4d9563e (lead-approved 12-01). Gate
-  chain /root/bool-hat-scratch/chain-bc36e9b026.out (branch on vibex8 ~/agents/bool-keep/occt0039-full); CHECK with
-  only the knurls unrun / PASS, shells only SHELLS_KNOWN -> land, tell lead.
-- Next item: parity-docs recording (vibex8 ~/agents/bool-keep/recpar-run.sh, started after that gate: 4 shards of the
-  parity docs on main's gate binaries recording every Boolean, replayed -> ~/agents/bool-keep/recpar-dec.tsv: OCCT ms,
-  case, reason). Take the top real-doc decline.
-- Dropped as stale (lead 12-01 23:40): corpus6 addb9a14 (72-slab Shell fuse), corpus2-5 b2511301 and corpus6 f516559d
-  (40-tool fuse, "two edges leave a vertex in one direction"): recorded 10-29 before shell.cpp's INTERNAL-face strip; no
-  current T1 or model test makes them; OCCT's results invalid. corpus6 is the 10-29 kernel + model T1s: not today's docs.
+- Tolerant-slab win-back (lead 12-02): bool-tolwin 147ad2654a (on P1 49cb39ed): P1's 50 um slab decline reverted, and
+  Shell's pocket drops a cavity piece thinner than a hundredth of the wall (2V/A < t/100, low < t^3). cli-shell-gpf's
+  +21 faces were such a piece: ours' cut order (a non-manifold cut waiting a round) left a 3 um film (0.16 mm3) between
+  a slab and a drafted face, cut out as a 22-face groove; with the filter Part 2 = OCCT's 91 faces, 53629.124797 mm3.
+  Gate chain /root/bool-hat-scratch/chain-147ad2654a18f6fc17ec8b4aee76474b7ae11dab.out; clean -> land (after P1 is on
+  main), tell lead. Also wins back ba29571089c4a8f5 (mirror fuse, live's 26 faces).
+- Shell 3 of cli-shell-gpf takes 17-21 s on a loaded vibex8 against the 30 s blend budget (probes or
+  NOSHAPE_RECORD_BOOLEANS push it over: Error). No live time for the private doc yet.
+- bool-btfix (worktree bool-khprobe, 4 commits 32a0089f31, 6864b6f9ec, 8ed78abfd5, 238fa471e6) HELD for core's
+  FILLET-CUTTER-RAILS-OFF-BODY: britatap Fillet 1's cut 5715b3485f2de3d7 still declines on main 0dbd7a4e2 (also with
+  the layers), 795a07e5 now "a face lost" (12-02 21:5x, core told).
 
-## Landed / queued 12-01 .. 12-02
-- OCCT 0039 (UnifySameDomain TransformPCurves: a cone's axial v shift divided by cos(semi-angle), so pieces of one cone
-  made from different bases merge into one face of their area; fuzz shell 2756e521 ours = OCCT): QUEUED a9c59768, lib
-  installed on all hosts + Mac (lead 12-02 00:05). walls_usd tests now 30 faces / 71 edges (three pieces of one 45-deg
-  cone one face); 17488d26 off SHELLS_KNOWN.
-- 620253d9 fix 79ef8f42f1 (coincident cones match without each input's apex edge; a shell of cone pieces in two planes
-  measured from points on its faces; corpus4 3cca316c in SLAB_VERTEX_OFF_PLANE) and apex fix 53799ffcb3.
-- Seam fix dd1128092b; Shell slab fuse 1cd2bbf954 (SLAB_VERTEX_OFF_PLANE d5cd8b8d05820322, b0c36850ebb3b255,
-  9f2625292f252147: OCCT's INTERNAL vertex 1.085 mm off z=0; volume exact; lead 12-01 13:1x).
-- OCCT 0038 05123e492c; ticket BOOL-COAXIAL-HOLE-CUT (P3, b3e73ea36d; skasm's 10 um fuzzy-retry patch at
-  /root/bool-scratch/skasm-e4-retry.patch).
+## Landed / queued 12-02
+- Flansch off_shared_edges (nearest of 65 samples + Newton foot point): QUEUED 9a110582; Mac 0c55 op_boolean 161 ms vs
+  live 96 (stop, lead agreed).
+- P1 cli-shell-gpf: Shell slab Booleans with 50 um inputs to OCCT: QUEUED 49cb39ed (the win-back above replaces it).
+- bool-xbox spline_face_box (Bezier-patch branch and bound for B-spline face boxes; Loft 5 cold 145-190 -> 32-53 ms):
+  QUEUED 2cff0c41. d6cf7ed927 2D crossings cells (impellerraum Boolean 3.1 -> 0.7 s Mac): QUEUED 1f17b0f4.
+- impeller Shell 122 -> 104 ms QUEUED 0660eafc. OCCT 0039 a9c59768 (cone pieces' pcurves, lib on all hosts).
 
 ## Parked (lead)
 - BOOL-COAXIAL-HOLE-CUT P3 (a04711 Extrude 4: OCCT leaves Part 3 whole and non-manifold; live 9/22/15).
@@ -57,8 +54,8 @@ columns: case, path, reason, OCCT ms) grouped by reason, summed OCCT ms.
   `NOSHAPE_RB_HOST=vibex8 tools/tiers/rb.sh bash /home/ngyekta/agents/bool-keep/<script>` (remote paths: rb.sh drops
   env prefixes, use `rb.sh env A=b bash <script>`) inside a systemd-run unit.
 - Corpora: vibex8 ~/agents/bool-corpora/<corpus>/<hash>.brep + .txt (op, counts, volume, OCCT ms, path).
-- Gate: `systemd-run -q -E HOME=/root -E PATH=$PATH --unit bool-gate-<sha>-x8 bash /root/bool-scratch/gate-chain-own.sh
-  <sha>` (detaches bool-tube at the sha, tools/bool/gate.sh on vibex8) -> /root/bool-hat-scratch/chain-<sha>.out
+- Gate: `systemd-run -q -E HOME=/root -E PATH=$PATH --unit bool-gate-<sha12> bash /root/bool-scratch/gate-chain.sh
+  <full sha>` (bool-tube detached at origin/main runs tools/bool/gate.sh on vibex8) -> /root/bool-hat-scratch/chain-<sha>.out
   ("CHAIN DONE rc N"; VERDICT CHECK = knurls not run, accepted), log /root/bool-tube-scratch/gate-<sha9>.log. One gate
   at a time. Exceptions: tools/bool/gate-host.py REPLAY_EXCEPTIONS (case hash -> reason citing a live capture; lead
   approves). Cached TSVs compare: ssh vibex8 'cd ~/agents/bool-gate && python3 bin/gate-host.py cmpfiles <a> <b>'.
