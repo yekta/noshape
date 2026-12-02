@@ -1,0 +1,2146 @@
+{
+ "source": "live batch 87 (standing approval: Composite curve)",
+ "start": "curves: the block 40 x 30 x 10 (x 0..40, y 0..30, z 0..10) and two sketch lines outside it: Sketch 2 on Top, y -20 from x -10 to 50, picked at (20, -20, 0); Sketch 3 on Front, z 20 from x -10 to 50, picked at (5, 0, 20). Block edges are picked at the top front (10, 0, 10), top right (40, 10, 10), top back (20, 30, 10), top left (0, 27, 10) and the front right vertical (40, 0, 5); all go in as 'Edge of Extrude 1'. A click at (0, 15, 10) picks Sketch 3's line instead of the top left edge (first runs of cc87-loop and cc87-approx-loop).",
+ "note": "curves: the block 40 x 30 x 10 (x 0..40, y 0..30, z 0..10) and two sketch lines outside it: Sketch 2 on Top, y -20 from x -10 to 50, picked at (20, -20, 0); Sketch 3 on Front, z 20 from x -10 to 50, picked at (5, 0, 20). Block edges are picked at the top front (10, 0, 10), top right (40, 10, 10), top back (20, 30, 10), top left (0, 27, 10) and the front right vertical (40, 0, 5); all go in as 'Edge of Extrude 1'. A click at (0, 15, 10) picks Sketch 3's line instead of the top left edge (first runs of cc87-loop and cc87-approx-loop). Composite curve remembers nothing: after cc87-rem (Approximate on with its defaults, ✓: a 69.341 mm degree-3 spline, 15 control points) and cc87-rem2 (Approximate, Target degree 4, Tolerance 0.05, Keep end derivative, ✓: 69.199 mm, degree 4, 15 control points) the next Composite curve opened with Edges empty and Approximate off, and ticking Approximate showed its defaults (3, 15, 0.01 mm, all off), the state the batch started from.",
+ "takes": {
+  "cc87-two": {
+   "about": "Composite curve of the top front and top right edges, ✓; re-edit (DOM); Escape. Live: Composite curve (Helix menu) opens with Edges empty (red; title red) and Approximate off; nothing else. Two touching top edges, ✓: OK, one wire of the two lines (40 + 30 mm, from (0, 0, 10) via (40, 0, 10) to (40, 30, 10)), no B-spline. The re-edit opens with the two edges and Approximate off.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 30,
+        "from": [
+         40,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-loop": {
+   "about": "Composite curve of the four top edges (a closed loop), ✓. Live: the four top edges, ✓: OK, one closed wire of 4 lines (40, 30, 40, 30 mm) starting and ending at (0, 0, 10). (The first run picked Sketch 3's line with the fourth click and gave a 3-line wire plus a separate 60 mm line wire, OK.)",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1",
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 19,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 30,
+        "from": [
+         40,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 40,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         0,
+         30,
+         10
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 30,
+        "from": [
+         0,
+         30,
+         10
+        ],
+        "to": [
+         0,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#4",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-one": {
+   "about": "Composite curve of the top front edge alone, ✓. Live: one top edge, ✓: OK, one wire of one 40 mm line.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 13,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-sketch-line": {
+   "about": "Composite curve of Sketch 2's line at (20, -20, 0), ✓. Live: Sketch 2's line ('Edge of Sketch 2'), ✓: OK, one wire of one 60 mm line, (-10, -20, 0) to (50, -20, 0).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 13,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         50,
+         -20,
+         0
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#1",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-edge-and-line": {
+   "about": "Composite curve of the top front edge and Sketch 2's line (they don't touch), ✓. Live: a top edge and Sketch 2's line, which don't touch, ✓: OK (no error), two separate wires: the 40 mm edge and the 60 mm line.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         50,
+         -20,
+         0
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-two-lines": {
+   "about": "Composite curve of Sketch 2's line and Sketch 3's line at (5, 0, 20) (they don't touch), ✓. Live: Sketch 2's and Sketch 3's lines, which don't touch, ✓: OK, two separate 60 mm wires.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 2",
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         50,
+         -20,
+         0
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         0,
+         20
+        ],
+        "to": [
+         50,
+         0,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-gap": {
+   "about": "Composite curve of the top front and top back edges (parallel, not touching), ✓. Live: the top front and top back edges (parallel, not touching), ✓: OK, two separate 40 mm wires.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ],
+      [
+       {
+        "length": 40,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         0,
+         30,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-corner": {
+   "about": "Composite curve of the top front edge and the vertical edge at (40, 0, 5) (an L), ✓. Live: the top front edge and the front right vertical edge, ✓: OK, one wire of the two lines (the 10 mm vertical edge, (40, 0, 10) to (40, 0, 0), listed first, then the 40 mm edge).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 10,
+        "from": [
+         40,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         0
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-approx-loop": {
+   "about": "Composite curve of the four top edges, Approximate on, ✓. Live: the four top edges with Approximate on (Target degree 3, Maximum control points 15, Tolerance 0.01 mm), ✓: OK, one closed non-periodic degree-3 B-spline, 15 control points, 19 knots, 134.013 mm (the exact loop is 140), starting and ending at (0.7567, 1.1168, 10). (The first run, with Sketch 3's line as the fourth pick, gave a 107.5322 mm spline (15 control points) over the 3 edges and the line as a degree-3 spline with 4 control points.)",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1",
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1",
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 23,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 134.013,
+        "from": [
+         0.7567,
+         1.1168,
+         10
+        ],
+        "to": [
+         0.7567,
+         1.1168,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 15,
+        "knots": 19,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#4",
+       "approximate": true,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-reedit-add": {
+   "about": "Composite curve of the top front and right edges, ✓; re-edit, add the top back edge, ✓. Live: two top edges, ✓ (40 + 30 mm wire); re-edited, the top back edge added, ✓: OK, one wire of 3 lines (40, 30, 40 mm).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 14,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 30,
+        "from": [
+         40,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 26,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 30,
+        "from": [
+         40,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "curve": "not a B-spline"
+       },
+       {
+        "length": 40,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         0,
+         30,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#3",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-approx-settings": {
+   "about": "Composite curve of the top front and right edges, Approximate on, Target degree 5, Maximum control points 8, Tolerance 0.1, Keep start derivative on, Show deviation on, ✓. Live: Approximate on adds Target degree 3, Maximum control points 15, Tolerance 0.01 mm, Keep start derivative, Keep end derivative, Show deviation (all off). Degree 5, 8 control points, Tolerance 0.1, Keep start derivative and Show deviation on: Show deviation adds a disabled 'Maximum deviation' field reading 1.915 mm. ✓: OK (no warning; /features maxDeviation '0 mm'), one degree-5 B-spline, 8 control points, 14 knots, 68.3381 mm (the exact wire is 70).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 35,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 42,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 42,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 68.3381,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "degree": 5,
+        "controlPoints": 8,
+        "knots": 14,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Composite curve 1": {
+       "edges": "#2",
+       "approximate": true,
+       "approximationDegree": "5",
+       "approximationMaxCPs": "8",
+       "approximationTolerance": "0.1 mm",
+       "keepStartDerivative": true,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": true,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cc87-none": {
+   "about": "Composite curve with nothing picked, ✓. Live: with nothing picked, ✓ does nothing: the dialog stays open with Edges and the title red, and no Composite curve feature is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "error"
+      ]
+     ]
+    },
+    {
+     "afterStep": 9,
+     "featureRows": [
+      [
+       "Composite curve 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}
