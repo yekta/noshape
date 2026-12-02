@@ -1,25 +1,16 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 14:24 UTC). LEAD ORDER: impeller F29 (core-hl) -> land if 1 valid solid near live's 39 faces and not slow;
-   knifehandle F1 parked (needs a direct build for frame tools). bool-btfix lands on its own later (lead 12-02).
+ TOP (12-02 15:20 UTC). LEAD ORDER (12-02 15:2x): qa's P2s FACE-BLEND-WALL-SENSE, FILL-LOOP-ERRORS, FILL-SKEW-GUIDE-STALLS,
+   REPLACE-FACE-WITH-EDGE first; then ONE day-scale cutter-build job: impeller F29's short-edge rounds + knifehandle F1's
+   frame tools. bool-btfix lands on its own later.
+ QUEUED: 1e2d54a7 (core-tc: P1 TRIM-CURVE-EXTEND-EMPTY-RED, my 59efb3c35f's regression); after it lands rm worktree core-tc.
  QUEUED: core-fc 1e158b3783 as 0c886b44 (britatap Fillet 1 14/25/13 as live, doc 21/22; knifehandle 30/32 unchanged;
    same-run A/B median of 3 vibex8: britatap 7451 -> 7511 ms, knifehandle 16143 -> 12719). Watch it; after it lands rm
    worktrees core-fc + core-fcb and vibex8 ~/agents/core-fc + ~/agents/core-fcb.
    core-bnd 57e476ae7c QUEUED as 2d03bbc9; after it lands rm worktree core-bnd + vibex9 ~/agents/core-bnd.
- IMPELLER HALTER #29 (core-hl, rebased on main fe5f31af91 12-02 14:0x, UNCOMMITTED, has TMPDBG: never land as is):
-   ROOT (dumps kept: vibex9 ~/agents/core-keep/hl-dump body+tool0-3.brep): the ball-loft cutters' sides stray um off the
-   free-form support (Fillet 3's BSpline face), so tool 0 only touches the body: the fuse leaves 2 solids.
-   NEW (core-hl, kernel): op_merge_on_surfaces got a `merge` flag; k::put_on_surfaces(shape, ons, tol) puts faces lying
-   within tol on an ons surface onto it (edges' pcurves projected, no merge). kt2 (kernel test blend::tmpdbg_fuse,
-   TMPDBG_ON): every dumped tool then fuses to 1 valid solid (tol 1e-6..3e-5), all 4: 1 solid 49 faces, +1.79 mm3
-   (live 39 faces, +2.48 mm3). Wired into ball_tools after k::loft_tool (support faces that are BSpline, tol r*5e-3;
-   TMPDBG_NOON turns it off).
-   hl5 (vibex9, release parity c2-impeller-loft, 29/48 in all): F29 still ERROR in every variant:
-     default (deep 0.05r + mitre): Fuse 4 tools BuilderFailed, F29 103 s (!);
-     TMPDBG_NODEEP: Fuse 4 BuilderFailed, 9.4 s; NODEEP+NOMITRE: no Fuse line (fails before the fuse), 2.7 s;
-     NOON+NODEEP: BuilderFailed 10.5 s. Mitre commons: 59|60 and 56|55 empty, 60|56 ~0.9 mm3.
-   NEXT: why the in-doc tools differ from the dumped ones (dump was mitre-off? re-dump with TMPDBG_DUMP for NODEEP+mitre
-   and NODEEP+NOMITRE; find the NOMITRE failure (NOSHAPE_BLEND_DEBUG)); drop `deep`; then the x 0 end / junction faces.
-   Logs core-scratch/hl/hl5.log, kt2.log; scripts hl5.sh, kt2.sh.
+ IMPELLER HALTER #29 PARKED (lead 12-02): state in TICKETS IMPELLER-HALTER-F29-MITRE. core-hl worktree UNCOMMITTED (TMPDBG;
+   kernel put_on_surfaces + merge flag; mitre wall on face plane), saved as core-scratch/hl/halter-wip2.diff. Dumps vibex9
+   ~/agents/core-keep/hl-dump (old, fuse after put-on), hl-dump-nd/-nd2 (in-doc NODEEP+mitre: cutter 59 invalid),
+   hl-ndnm.err (NOMITRE debug: 60/56 lofts inside out). Logs core-scratch/hl/hl6.log, hl7.log, kt3.log (TMPDBG_FIX probe).
  LIVE REQUESTS OPEN: surf-workshop-loft2-seams-1202.
  PARITY DOC COPIES: NOSHAPE_PARITY_ONLY=<doc> NOSHAPE_PARITY_SAVE=<dir> on a release test binary (copy .noshape + -wal +
    -shm); roll back by feature_rollback {after} in a CLI batch on the copy (vibex8 ~/tmp/core/th62, sv, lp, pe, swl).
