@@ -129,8 +129,14 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   VERIFY DONE 09:1x (skasm for the lead): long press (7892fe749), origin corner marker and spline placed points (0abdfb955)
   all VERIFIED, TICKETS 04411516e3; skasm and lead told.
   70-77 triggers: core's start-spline commit 3f21f74153 rides in core-tag 2f63f3fb (requeued 07:20); the units match its subject.
-  Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units
-  qa-hand7095 qa-uipmcb qa-dep9697. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+  DONE 14:55 (TICKETS 6eaabb70e5, core/psui/live told 15:0x): uipmcb 95/134 scenarios, 1709/1993 (6 up, 7 down: P1
+  TRIM-CURVE-EXTEND-EMPTY-RED core, regression of 59efb3c35f; bin/uipdiff.py old new compares uip.logs); 88-95 36/96, 1740/2485
+  (live: no "remembered" in df88/fb90/pl94/sw93, 26 takes; psui: ui_script dropdown:* + unindexed Opposite direction, 18 takes;
+  core 4 rows). hand7095 now on 7887, then 7577, 7073: score each, file by owner, tell them + lead.
+  SUITE LOOP YIELDS (lead 14:5x: it starved the reruns): qa-suites-loop2.sh pending() also waits while qa-hand7095 is active;
+  qa-suites-pause (bin/suites-pause.sh) stops qa-suites at the current run's "run done" and restarts it on the new script.
+  Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, the count of " done " lines in
+  tmp/hand7095.log, units qa-hand7095 qa-dep9697. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 DONE 22:24 (parts 1-3 green 37c1e7927, last 5 3-wide on e5f9e8215; suites/uipdep5060-1201, steps.txt): 90/125
   scenarios, 2776/3163 states; TICKETS 6f02d927d2 (8 psui + 3 core rows; dp59 x6 = ui_script opens two-blocks' asm tab). core:
   fb55-bnd-uv fixed in a change landing tonight. DEPTH 61-69: see NEXT (pc61..cl69, ahc68, retakes 66694ad269). RULE (lead 17:0x): one rerun per new batch group, newest first;
