@@ -2005,6 +2005,30 @@ fn a_variables_row_menu_as_live(cx: &mut TestAppContext) {
     assert_eq!(l.menu(cx), ["Edit…", "Add selection to folder…", "Suppress", "Dynamic suppression", "Show dependencies…", "Roll to here", "Delete"]);
 }
 
+/// Live dp59-suppress s8: a Delete part row's menu has no Zoom to selection (Rename | Edit… | Add selection to folder… |
+/// Suppress, Dynamic suppression | Show dependencies… | Delete; Add comment: cloud).
+#[gpui::test]
+fn a_delete_part_rows_menu_has_no_zoom(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-delete-part-menu", 1.);
+    let name = cx.update(|cx| {
+        let part = l.view.read(cx).display.bodies.iter().find(|b| b.name == "Part 2").map(|b| Reference::Body(b.id.clone())).expect("Part 2");
+        let (doc, tab) = { let v = l.view.read(cx); (v.doc.clone(), v.tab) };
+        doc.update(cx, |d, cx| {
+            let units = d.session.doc.settings.units;
+            d.edit_studio(tab, "Delete part", cx, |ps| {
+                let mut f = ps.new_feature("deleteBodies", &units).unwrap();
+                f.params.set("entities", noshape_model::ParamValue::Query(vec![part]));
+                ps.features.push(f);
+            });
+        });
+        l.view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "deleteBodies")).map(|f| f.name.clone()).expect("the Delete part")
+    });
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    l.right_click(cx, &format!("feature:{name}"));
+    let menu = l.menu(cx);
+    assert!(!menu.iter().any(|r| r == "Zoom to selection") && menu.iter().any(|r| r == "Show dependencies…"), "{menu:?}");
+}
+
 /// Live section-view-include-tab-part / -exclude-part: with Section view open, a Parts list row selects nothing while
 /// Section planes is active, and goes into Items to exclude (and the selection, till ✓) once that field is active.
 #[gpui::test]

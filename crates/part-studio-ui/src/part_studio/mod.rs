@@ -7192,8 +7192,10 @@ impl PartStudioView {
         let linked_doc = noshape_ops::workspace_update::linked_feature(&f.type_id).map(|(x, _)| x.path);
         let linked_outdated = self.ui.outdated_linked.contains(&id);
         let feature_name = f.name.clone();
-        // A Variable's row has no Rename nor Zoom to selection (live var-delete-used-variable s11).
+        // A Variable's row has no Rename nor Zoom to selection (live var-delete-used-variable s11), a Delete part's no Zoom
+        // to selection (live dp59-suppress s8).
         let variable = f.type_id == "assignVariable";
+        let no_zoom = variable || f.type_id == "deleteBodies";
         // A Derived feature's source studio ("Switch to qa5 src", live "qa5
         // derived" (6)).
         let derived_source: Option<(TabId, String)> = (f.type_id == "importDerived")
@@ -7509,7 +7511,7 @@ impl PartStudioView {
             if let Some((tab, name)) = derived_source.clone() {
                 m = m.separator().item(item(&format!("Switch to {name}"), Box::new(move |_, _, cx| cx.emit(PartStudioEvent::ActivateTab(tab)))).icon_name("part-studio"));
             }
-            m = m.separator().when(!errored && !variable, |m| m.item(item("Zoom to selection", Box::new(move |this, _, cx| {
+            m = m.separator().when(!errored && !no_zoom, |m| m.item(item("Zoom to selection", Box::new(move |this, _, cx| {
                 if !this.selected_features.contains(&id) {
                     this.selected_features = vec![id];
                 }
