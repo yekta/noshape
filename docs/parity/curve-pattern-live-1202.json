@@ -1,0 +1,3177 @@
+{
+ "source": "live batch 80 (standing approval: Curve pattern)",
+ "start": "curves: Part 1 the block 40 x 30 x 10 (x 0..40, y 0..30, z 0..10, 12000 mm³, Extrude 1 of Sketch 1); Sketch 2 a Top line y -20, x -10..50; Sketch 3 a Front line z 20, x -10..50. The topology read also lists an unnamed one-face planar body of 1200 mm² at z 0 under Part 1. Most takes pattern Part 1 (its top face at (20, 15, 10)) along Sketch 2's line (picked at (20, -20, 0)).",
+ "note": "curves: Part 1 the block 40 x 30 x 10 (x 0..40, y 0..30, z 0..10, 12000 mm³, Extrude 1 of Sketch 1); Sketch 2 a Top line y -20, x -10..50; Sketch 3 a Front line z 20, x -10..50. The topology read also lists an unnamed one-face planar body of 1200 mm² at z 0 under Part 1. Most takes pattern Part 1 (its top face at (20, 15, 10)) along Sketch 2's line (picked at (20, -20, 0)). Curve pattern remembers nothing: cp80-rem committed Distance 15, Instance count 3, Locked, and the next Curve pattern (cp80-peek) opened at the defaults (Part pattern, Equal spacing, 2, Tangent to curve, Skip instances off); after Feature and Face pattern takes it still opened at Part pattern (cp80-sketch3-path, cp80-peek2). Successful patterns end in status INFO with no error key. Not taken: a curved path (orientations differ only there), skipping an instance with its manipulator, Reapply features, the Add/Remove/Intersect tabs.",
+ "takes": {
+  "cp80-equal-3": {
+   "about": "Curve pattern of Part 1 along Sketch 2's line, Part pattern, Equal spacing, Instance count 3, ✓ (the parts, the row's tooltip); re-edit (the dialog), Escape. Live: Curve pattern opens at Part pattern, Entities to pattern empty (red), Path to pattern along, Equal spacing, Instance count 2, Orientation Tangent to curve, Skip instances off, New. Part 1's top face goes in as the chip 'Part 1', the line as 'Edge of Sketch 2'. Instance count 3, ✓: Curve pattern 1 in status INFO (no error key; its row tooltip reads 'Curve pattern 1 <- Sketch 2'), new Part 2 (x 30..70) and Part 3 (x 60..100), each 12000 mm³ with 6 faces and 12 edges: the instances span the 60 mm line. The re-edit shows the chips and Instance count 3.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        30,
+        0,
+        0,
+        70,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        60,
+        0,
+        0,
+        100,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "3",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": null
+     }
+    }
+   ]
+  },
+  "cp80-distance-tangent": {
+   "about": "Curve pattern of Part 1 along Sketch 2's line, Distance 15, Instance count 3, Tangent to curve, ✓. Live: Distance adds a Distance field at 25 mm above Instance count. Distance 15, Instance count 3, ✓: INFO, Part 2 at x 15..55 and Part 3 at x 30..70 (15 mm steps).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        15,
+        0,
+        0,
+        55,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        30,
+        0,
+        0,
+        70,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "DISTANCE",
+       "distance": "15 mm",
+       "instanceCount": "3",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": null
+     }
+    }
+   ]
+  },
+  "cp80-locked": {
+   "about": "Curve pattern of Part 1 along Sketch 2's line, Equal spacing, Instance count 3, Orientation Locked, ✓. Live: Orientation Locked, Equal spacing, Instance count 3, ✓: INFO (orientationType KEEP_ORIENTATION), Part 2 x 30..70 and Part 3 x 60..100, as Tangent to curve on this straight line.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        30,
+        0,
+        0,
+        70,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        60,
+        0,
+        0,
+        100,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "3",
+       "orientationType": "KEEP_ORIENTATION",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": null
+     }
+    }
+   ]
+  },
+  "cp80-normal-face": {
+   "about": "Curve pattern of Part 1 along Sketch 2's line, Equal spacing, Instance count 3, Orientation Normal to face (the dialog), Part 1's top face (the state), ✓. Live: Normal to face adds 'Faces to be normal to' (red, empty); Part 1's top face fills it with 'Face of Extrude 1' and the title turns black. ✓: INFO (orientationType LOCK_FACES), Part 2 x 30..70, Part 3 x 60..100.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Faces to be normal to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Faces to be normal to"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        30,
+        0,
+        0,
+        70,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        60,
+        0,
+        0,
+        100,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "3",
+       "orientationType": "LOCK_FACES",
+       "lockedFaces": "#1",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": null
+     }
+    }
+   ]
+  },
+  "cp80-reedit-change": {
+   "about": "Curve pattern of Part 1 along Sketch 2's line, Equal spacing, Instance count 3, ✓; re-edit, Instance count 5, ✓ (the parts). Live: Instance count 3, ✓: Parts 2 and 3 at x 30 and 60; re-edited to Instance count 5, ✓: Parts 2 to 5 at x 15, 30, 45 and 60 (Equal spacing over the 60 mm line).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        30,
+        0,
+        0,
+        70,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        60,
+        0,
+        0,
+        100,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "3",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": null
+     }
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3",
+      "Part 4",
+      "Part 5"
+     ]
+    },
+    {
+     "afterStep": 33,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        15,
+        0,
+        0,
+        55,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        30,
+        0,
+        0,
+        70,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 4",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        45,
+        0,
+        0,
+        85,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 5",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        60,
+        0,
+        0,
+        100,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "5",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": null
+     }
+    }
+   ]
+  },
+  "cp80-count-1": {
+   "about": "Curve pattern of Part 1 along Sketch 2's line, Instance count 1 (the state), ✓ (applies?), Escape. Live: Instance count 1 is accepted (field and title not red). ✓: Curve pattern 1 OK, no new part (Part 1 only).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "1",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "cp80-no-path": {
+   "about": "Curve pattern of Part 1 with no path, Instance count 3 (the state), ✓. Live: with Part 1 and no path, Path to pattern along and the title are red; ✓ applies: Curve pattern 1 ERROR PATTERN_CURVE_NO_EDGES, no new part.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#0",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "3",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": [
+       "PATTERN_CURVE_NO_EDGES"
+      ]
+     }
+    }
+   ]
+  },
+  "cp80-skip": {
+   "about": "Curve pattern of Part 1 along Sketch 2's line, Instance count 4, Skip instances on (the dialog), ✓. Live: Skip instances on (no instance skipped in the take), Instance count 4, ✓: INFO (skipInstances true, skippedInstances empty), Parts 2 to 4 at x 20, 40 and 60.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3",
+      "Part 4"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3",
+      "Part 4"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        20,
+        0,
+        0,
+        60,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        40,
+        0,
+        0,
+        80,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 4",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        60,
+        0,
+        0,
+        100,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "4",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": true,
+       "skippedInstances": null,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": null
+     }
+    }
+   ]
+  },
+  "cp80-feature-pattern": {
+   "about": "Curve pattern, Feature pattern (the dialog), Extrude 1 from the feature list, Sketch 2's line as the path, Instance count 3 (the state), ✓. Live: Feature pattern changes the first field to 'Features to pattern' (red) and adds Reapply features (off); the operation tabs (New) are not shown. Extrude 1 from the feature list goes in as the chip 'Extrude 1'. Sketch 2's line, Instance count 3, ✓: INFO (patternType FEATURE), new Part 2 x 30..70 and Part 3 x 60..100.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Features to pattern"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Features to pattern"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Extrude 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Extrude 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Extrude 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Extrude 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        30,
+        0,
+        0,
+        70,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        60,
+        0,
+        0,
+        100,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "FEATURE",
+       "operationType": "NEW",
+       "entities": "#0",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "3",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": null
+     }
+    }
+   ]
+  },
+  "cp80-face-pattern": {
+   "about": "Curve pattern, Face pattern (the dialog), Part 1's top face, Sketch 2's line as the path, Instance count 2 (the state), ✓. Live: Face pattern changes the first field to 'Faces to pattern' (red); Part 1's top face goes in as 'Face of Extrude 1'; with the path the title stays red. ✓: Curve pattern 1 ERROR PATTERN_FACE_FAILED, Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Faces to pattern"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Faces to pattern"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "FACE",
+       "operationType": "NEW",
+       "entities": "#0",
+       "faces": "#1",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "2",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": [
+       "PATTERN_FACE_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "cp80-sketch3-path": {
+   "about": "Curve pattern of Part 1 along Sketch 3's line (Front, z 20) at (20, 0, 20), Equal spacing, Instance count 3, ✓. Live: the dialog opened at Part pattern after cp80-face-pattern (Pattern type is not remembered). Sketch 3's line goes in as 'Edge of Sketch 3'. Instance count 3, ✓: INFO, Part 2 x 30..70 and Part 3 x 60..100 at z 0..10 (the instances move along the line's direction, not onto it).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        30,
+        0,
+        0,
+        70,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        60,
+        0,
+        0,
+        100,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "3",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": null
+     }
+    }
+   ]
+  },
+  "cp80-undo": {
+   "about": "Curve pattern of Part 1 along Sketch 2's line, Equal spacing, Instance count 3, ✓ (the parts); Ctrl+Z (the parts). Live: Instance count 3, ✓: Parts 2 and 3; Ctrl+Z removes Curve pattern 1 and the parts: Part 1 only.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Entities to pattern"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Path to pattern along"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Part 1"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        30,
+        0,
+        0,
+        70,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        60,
+        0,
+        0,
+        100,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Curve pattern 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Curve pattern 1": {
+       "patternType": "PART",
+       "operationType": "NEW",
+       "entities": "#1",
+       "faces": "#0",
+       "instanceFunction": null,
+       "edges": "#1",
+       "spacingType": "EQUAL",
+       "distance": "25 mm",
+       "instanceCount": "3",
+       "orientationType": "DEFAULT",
+       "lockedFaces": "#0",
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "fullFeaturePattern": false,
+       "skipInstances": false,
+       "skippedInstances": null,
+       "status": "INFO"
+      }
+     },
+     "errors": {
+      "Curve pattern 1": null
+     }
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  }
+ }
+}

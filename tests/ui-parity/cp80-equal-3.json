@@ -1,0 +1,156 @@
+{
+ "name": "cp80-equal-3",
+ "about": "Curve pattern of Part 1 along Sketch 2's line, Part pattern, Equal spacing, Instance count 3, \u2713 (the parts, the row's tooltip); re-edit (the dialog), Escape. Live: Curve pattern opens at Part pattern, Entities to pattern empty (red), Path to pattern along, Equal spacing, Instance count 2, Orientation Tangent to curve, Skip instances off, New. Part 1's top face goes in as the chip 'Part 1', the line as 'Edge of Sketch 2'. Instance count 3, \u2713: Curve pattern 1 in status INFO (no error key; its row tooltip reads 'Curve pattern 1 <- Sketch 2'), new Part 2 (x 30..70) and Part 3 (x 60..100), each 12000 mm\u00b3 with 6 faces and 12 edges: the instances span the 60 mm line. The re-edit shows the chips and Instance count 3.",
+ "area": "part-studio",
+ "source": "live batch 80 (standing approval: Curve pattern)",
+ "start": "curves",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Linear pattern",
+    "menu": "Curve pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Path to pattern along"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Instance count"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "3"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "eq3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Curve pattern 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Curve pattern 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
