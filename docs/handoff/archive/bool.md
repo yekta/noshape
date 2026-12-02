@@ -7145,3 +7145,14 @@ STATE 51 (12-01 20:00): 620253d9 FIXED within the time box: commit 23713e1eed (w
   fix 2); bool_patterns 184 ok + brep 68 ok on vibex8. Gate unit bool-gate-23713e1eed-x8 waits for chain-16c659b511 CHAIN DONE ->
   chain-23713e1eed.out. On CHECK/PASS: fetch, rebase origin/main (after 1124049e lands), diff --stat, touch -c, land, tell lead.
   Handoff draft for the merge: /root/bool-scratch/bool-md-new.md.
+
+### 12-01 22:00 .. 12-02 01:00
+- 0039 gate d269b15db2 FAIL on bool_patterns walls_usd x2: their shapes hold 3 pieces of one 45-deg cone (apex x=-10.414
+  mm) that 0039 merges (11.98 mm2, area kept to 1e-14, valid): expectations -> 30 faces / 71 edges, 17488d26 off
+  SHELLS_KNOWN, amended 9255201a16, gate CHECK (knurls only). Lib staged in /root/lead-scratch/occt0039/ (sha256 730efbcb),
+  installed by the lead everywhere, QUEUED a9c59768. The walls_usd tests fail on stock OCCT from then on.
+- addb9a14 / b2511301 / f516559d: all kernel + model T1s and model Shell T2s recorded on vibex8 (NOSHAPE_RECORD_BOOLEANS):
+  none makes a 72- or 40-tool fuse like theirs; recorded 10-29 before shell.cpp's INTERNAL-face strip; OCCT's results
+  invalid. Dropped (lead 23:40). f516559d on slab50 declines "two edges leave a vertex in one direction" (arrange.rs:71,
+  coincident edges).
+- bool-slab50 rebased on 0039 -> bc36e9b026 (SHELLS_KNOWN conflicts: 99b55ec9 f815832c b6d529b5 7606a33e d4d9563e).

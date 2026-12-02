@@ -2,32 +2,31 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History: docs/handoff/archive/bool.md (the logs of
-11-19 .. 12-01 are at its end). Rulings: docs/DECISIONS.md. Updated 12-01 20:00 UTC.
+11-19 .. 12-01 are at its end). Rulings: docs/DECISIONS.md. Updated 12-02 00:56 UTC.
 
 ## NOW
-- 620253d9 (corpus6 sh-new2, a user doc's Shell slab Common, OCCT 0.56 s): FIXED 23713e1eed (worktree bool-apexkey, on
-  1124049e): piece_key skips Geo::Apex sedges (coincident cones differed by each input's own apex edge); a shell whose
-  chord volume is ~0 is measured again by shell_volume(on_face) (fans from the boundary mean put on its
-  cylinder/cone/sphere: a cone tip whose edges lie in the planes z=2.5 and y=6). Case: path rust, 95/211/110, 10773.2554
-  mm3 = OCCT. T1 bool_patterns::a_cones_halves_common_with_slabs_and_with_the_cone_as_occt (cone case fails without fix
-  1, "tips swapped" without fix 2). Gate unit bool-gate-23713e1eed-x8 (after bool-slab50's) -> chain-23713e1eed.out;
-  CHECK/PASS -> rebase on main once 1124049e is there, land, tell lead.
-- bool-slab50 16c659b511 (50 um Shell slab rule removed: +19 cases taken; gate exception gpf ba29571089c4a8f5 citing
-  live/bool/mirror-union-tilted-plane-1201: live merges a mirrored half's coplanar faces across x=0, as ours, OCCT keeps
-  them apart). Gate unit bool-gate-16c659b511-x8 -> chain-16c659b511.out; CHECK/PASS with only gpf + the 3 slab
-  exceptions differing -> from worktree bool-slab50: fetch, rebase origin/main, land, tell lead.
-- Apex fix QUEUED 1124049e. After it lands: remove worktree bool-conetip (+ vibex8 ~/agents/bool-conetip).
+- bool-slab50 bc36e9b026 (worktree bool-slab50, on 0039): 50 um Shell slab rule removed (tolerant slabs are ours),
+  curve2 segment-arc touch gives one point, SHELLS_KNOWN + b6d529b5, 7606a33e, d4d9563e (lead-approved 12-01). Gate
+  chain /root/bool-hat-scratch/chain-bc36e9b026.out (branch on vibex8 ~/agents/bool-keep/occt0039-full); CHECK with
+  only the knurls unrun / PASS, shells only SHELLS_KNOWN -> land, tell lead.
+- Next item: parity-docs recording (vibex8 ~/agents/bool-keep/recpar-run.sh, started after that gate: 4 shards of the
+  parity docs on main's gate binaries recording every Boolean, replayed -> ~/agents/bool-keep/recpar-dec.tsv: OCCT ms,
+  case, reason). Take the top real-doc decline.
+- Dropped as stale (lead 12-01 23:40): corpus6 addb9a14 (72-slab Shell fuse), corpus2-5 b2511301 and corpus6 f516559d
+  (40-tool fuse, "two edges leave a vertex in one direction"): recorded 10-29 before shell.cpp's INTERNAL-face strip; no
+  current T1 or model test makes them; OCCT's results invalid. corpus6 is the 10-29 kernel + model T1s: not today's docs.
 
-## Landed / queued 12-01
-- Seam fix (joint rule at a cylinder's seam) c919a977; Shell slab fuse (apex angle, coincident pieces by identical
-  curves, apex sedges apart per input, C++ degenerate_pcurve) d2384256 with gate exceptions SLAB_VERTEX_OFF_PLANE
-  (d5cd8b8d05820322, b0c36850ebb3b255, 9f2625292f252147: OCCT's INTERNAL vertex 1.085 mm off z=0; ours 91/201/106 vs
-  91/201/108, volume exact; lead 12-01 13:1x).
-- Apex fix 1124049e (coaxial cones of unlike slopes meeting at an apex: no section, the apex alone; T1
-  cones_apex_to_apex_of_unlike_slopes_meet_at_the_apex_alone_as_occt).
-- OCCT-UNIFY-PCURVE-PI patch 38544e2300; 0038 stack; ticket BOOL-COAXIAL-HOLE-CUT (P3, with skasm's a04711 Extrude 4
-  numbers, b3e73ea36d; skasm's 10 um fuzzy-retry patch kept at /root/bool-scratch/skasm-e4-retry.patch).
-- P0 speed 12-01 (d715 vs 0.4.79): not bool's (qa: CLI vs CI artifact, like for like level).
+## Landed / queued 12-01 .. 12-02
+- OCCT 0039 (UnifySameDomain TransformPCurves: a cone's axial v shift divided by cos(semi-angle), so pieces of one cone
+  made from different bases merge into one face of their area; fuzz shell 2756e521 ours = OCCT): QUEUED a9c59768, lib
+  installed on all hosts + Mac (lead 12-02 00:05). walls_usd tests now 30 faces / 71 edges (three pieces of one 45-deg
+  cone one face); 17488d26 off SHELLS_KNOWN.
+- 620253d9 fix 79ef8f42f1 (coincident cones match without each input's apex edge; a shell of cone pieces in two planes
+  measured from points on its faces; corpus4 3cca316c in SLAB_VERTEX_OFF_PLANE) and apex fix 53799ffcb3.
+- Seam fix dd1128092b; Shell slab fuse 1cd2bbf954 (SLAB_VERTEX_OFF_PLANE d5cd8b8d05820322, b0c36850ebb3b255,
+  9f2625292f252147: OCCT's INTERNAL vertex 1.085 mm off z=0; volume exact; lead 12-01 13:1x).
+- OCCT 0038 05123e492c; ticket BOOL-COAXIAL-HOLE-CUT (P3, b3e73ea36d; skasm's 10 um fuzzy-retry patch at
+  /root/bool-scratch/skasm-e4-retry.patch).
 
 ## Parked (lead)
 - BOOL-COAXIAL-HOLE-CUT P3 (a04711 Extrude 4: OCCT leaves Part 3 whole and non-manifold; live 9/22/15).
