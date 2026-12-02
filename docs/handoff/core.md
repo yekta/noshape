@@ -13,9 +13,9 @@
    imprint edge); else the cut set is only split. projected-curve-enclose #5: Fill 1 bounded on the extruded wall ->
    wall in 3 faces, 5615.94 mm2 (live). Test features_b a_mutual_trim_of_a_fill_bounded_on_the_other_surface_only_splits_it.
    Green -> suite pair (core-scratch/ch3pair.sh pattern: base = main) -> land.
- core-mt: features_b 86/86 green, committed 92a4e00ddd; A/B on the 4 mutualTrim docs (projected-curve-enclose, surf-intro-
-   mutualtrim, surf-workshop-knifehandle, surf-workshop-mutualtrim) running: unit core-mtab, /root/core-scratch/mtab.sh ->
-   mtab.log (base = core-ch3's release binary, matched main per doc). No doc worse -> touch -c + land.sh from core-mt.
+ core-mt A/B DONE (vibex8 /root/core-scratch/mtab.log): projected-curve-enclose 5 -> 7/11 (next: #7 Fill 2, our Surface 1
+   a solid, live a sheet), surf-intro-mutualtrim, knifehandle, surf-workshop-mutualtrim unchanged. land.sh started from
+   core-mt 01:0x (background); if it didn't print QUEUED, rerun touch -c + land.sh from core-mt.
  core-bsc COMMITTED (kernel surfacing::a_coons 2/2 + model boundary 20/20 green; worktree core-bsc, vibex9): op_coons refused rational sides, so a
    Boundary surface with arc sides fell back (live case ta 3089.624 mm2, ours 3066.03). Live's Default patch IS the
    bilinear Coons patch of its 4 sides (to 1e-12), arcs run by angle (core-scratch/bs2/coons.py, hyp.py on live's
