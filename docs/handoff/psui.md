@@ -76,6 +76,36 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-10 (12-02 14:41, start here; NOW-9 below holds except LANDS/NEXT)
+
+- P0 FIX-FORWARD (first): worktree psui-p0, branch agent/psui-p0 = c206a2e227 + 06376ec305 (the P0 waits) + 745d3a6e66
+  (= f5887c9c, assembly waits) + 0117787a99 (a hover wait ends at once when no pick is asked for; assembly's move_to
+  just settles). Why: the new waits sat out the 300 s guard where nothing is picked: Mac psui list 318 s (mt5) ->
+  1639 s (mt8), 24 tests over 60 s (3 before); assembly lib 1976 s, 23 over 60 s. Mac timing run item11
+  (/root/psui-scratch/item11-test.sh: clippy psui+asm, psui list -> ~/noshape-host/psui-mt11.txt, asm lib ->
+  asm-mt11.txt, each with an "over 60 seconds" count; log resp/item11-test.log, task bxwdkiqp5) was waiting for the Mac
+  slot (bool's perfeat-mac.sh, timeout 5400 from 13:34). When psui is back near 318 s: `cd psui-p0 &&
+  NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` ALONE at once; tell the lead. Then apply 0117787a99's psui hunk to
+  agent/psui too (its cherry-picked hover_back has the old wait).
+- LAND QUEUE: the 11:31 batch timed out 14:01 and split: 45bff553 (acaa) tests alone in slot 2; 06376ec3 with skasm
+  c1da87f0 in slot 1 (will likely time out ~16:31, then alone; the fix-forward above supersedes it, its failure is
+  harmless). f5887c9c (assembly waits) queued. If 45bff553 fails on a timeout, requeue it with the fix.
+- AREA GAP (sketch-used-select-submenu-line etc. s49 1867.077 vs 1873.003): click placement, not area math. Ours sat 1 px
+  low (live maps a whole pixel to (x+0.5, y-0.5): the parked pointer commit 7014c2f4c3) and 0.5 px right: 562 takes
+  (128 sketch ones) were recorded with a 1292 px graphics area (even) vs our 1673 (odd), so the view's centre sits a
+  half pixel apart. Branch agent/psui-px (worktree psui-px) = agent/psui + pointer commit + run.py
+  `recorded_canvas_width` -> NOSHAPE_UI_WINDOW_WIDTH=1918 for those takes (ui_script view_width reads it).
+  A/B on 36 such takes (vibex9 ~/tmp/psui/r63-pxa / r63-pxb): A 15/36, 1800/2112; B 14/36, 1476/2112. B's sketch
+  geometry equals live's to 4 decimals and the area reads 1867.076 (live .077), but 18 used takes then differ from s58:
+  a Use click on the spline edge (49.4, 4.7, 10) takes a point at (47.46, 0.49) instead of the spline (probably our
+  spline's shape vs live's: the open spline-derivatives row). Not landing until that and the 3 feel tests the pointer
+  commit breaks (recalibrate with skasm) are fixed.
+- Transform: 6f7c0bc662 on agent/psui: a white-space click ends Transform at its release, moved or not; a drag keeps
+  it (scene 320 green on vibex9 10/10; the Mac log's one failure was a stale build of the set-aside WIP, line 11992).
+- live's depth batches 88-95 on main (ae13ae71); 96 Transform + 97 Circular pattern next: replay them after the stack.
+- NEXT: fix-forward land; agent/psui stack (rebase drops landed ones; read diff --stat; add 0117787a99's hunk); the
+  Use-on-spline step (s58) on psui-px; depth 88-97 replays; open rows of NOW-9.
+
 ## NOW-9 (12-02 09:0x, start here; NOW-8 below holds except LANDS)
 
 - P0 (lead): Windows MSVC flakes in GPU feel tests (v0.4.81 sketch_hover::the_pointer_lights_the_line_under_it...;
