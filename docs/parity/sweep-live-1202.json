@@ -2172,7 +2172,7 @@
    ]
   },
   "sw93-scale-flip": {
-   "about": "Sweep on the Solid tab (clicked first): the front face along the top right edge, the path flip icon, Scale on, a Scale factor of 0.5 tried (no Scale factor field found), ✓. Live: ticking Scale showed no Scale factor field in the dialog (scaleFactor stays 1 in /features); ✓: Sweep 1 INFO (hasScale true), Part 1 unchanged.",
+   "about": "Sweep on the Solid tab (clicked first): the front face along the top right edge, the path flip icon, Scale on, the Scale value input clicked (unlabelled, at (369, 359)) and 0.5 typed, ✓. Live: ticking Scale shows an unlabelled value input (1) on its row; clicked at (369, 359) it takes the focus with 1 selected, 0.5 typed and Tab; ✓: Sweep 1 INFO (hasScale true, scaleFactor 0.5), Part 1 unchanged (12000 mm³).",
    "states": [
     {
      "afterStep": 3,
@@ -2261,6 +2261,9 @@
       ],
       [
        "Edge of Extrude 1"
+      ],
+      [
+       "Part 1"
       ]
      ],
      "partsList": [
@@ -2484,7 +2487,7 @@
        "pitch": "25 mm",
        "ccw": false,
        "hasScale": true,
-       "scaleFactor": "1",
+       "scaleFactor": "0.5",
        "trimEnds": true,
        "defaultScope": false,
        "booleanScope": "#1",

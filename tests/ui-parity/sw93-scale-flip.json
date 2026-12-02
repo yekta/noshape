@@ -1,6 +1,6 @@
 {
  "name": "sw93-scale-flip",
- "about": "Sweep on the Solid tab (clicked first): the front face along the top right edge, the path flip icon, Scale on, a Scale factor of 0.5 tried (no Scale factor field found), \u2713. Live: ticking Scale showed no Scale factor field in the dialog (scaleFactor stays 1 in /features); \u2713: Sweep 1 INFO (hasScale true), Part 1 unchanged.",
+ "about": "Sweep on the Solid tab (clicked first): the front face along the top right edge, the path flip icon, Scale on, the Scale value input clicked (unlabelled, at (369, 359)) and 0.5 typed, \u2713. Live: ticking Scale shows an unlabelled value input (1) on its row; clicked at (369, 359) it takes the focus with 1 selected, 0.5 typed and Tab; \u2713: Sweep 1 INFO (hasScale true, scaleFactor 0.5), Part 1 unchanged (12000 mm\u00b3).",
  "area": "part-studio",
  "source": "live batch 93 (standing approval: Sweep)",
  "start": "block",
@@ -178,7 +178,10 @@
   {
    "do": "click",
    "on": {
-    "field": "Scale factor"
+    "px": [
+     369,
+     359
+    ]
    }
   },
   {

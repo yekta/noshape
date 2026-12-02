@@ -3352,7 +3352,28 @@
     "measure": null
    },
    "t": 63436,
-   "te": 63436,
+   "te": 63436
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "click",
+    "on": {
+     "px": [
+      369,
+      274
+     ]
+    }
+   },
+   "ok": true,
+   "at": [
+    369,
+    274
+   ],
+   "atExact": [
+    369,
+    274
+   ],
    "liveRead": [
     {
      "read": "draftang",
@@ -3361,10 +3382,11 @@
       "was": "3 deg"
      }
     }
-   ]
+   ],
+   "liveNote": "live clicked the centre of the unlabelled Draft angle input (\"3 deg\") here (b111/draftang.js); the point is the pointer read at the next step. Restored 12-02: conversion had dropped this click, so the take's mod+a seemed to move focus off the Draft checkbox"
   },
   {
-   "step": 14,
+   "step": 15,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -3665,7 +3687,7 @@
    "te": 67205
   },
   {
-   "step": 15,
+   "step": 16,
    "do": {
     "do": "type",
     "text": "5"
@@ -3959,7 +3981,7 @@
    "te": 69132
   },
   {
-   "step": 16,
+   "step": 17,
    "do": {
     "do": "key",
     "key": "Tab"
@@ -4255,7 +4277,7 @@
    "te": 71056
   },
   {
-   "step": 17,
+   "step": 18,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -4543,7 +4565,7 @@
    "te": 74660
   },
   {
-   "step": 18,
+   "step": 19,
    "do": {
     "do": "click",
     "on": {
@@ -4844,7 +4866,7 @@
    "te": 76901
   },
   {
-   "step": 19,
+   "step": 20,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -5132,7 +5154,7 @@
    "te": 79607
   },
   {
-   "step": 20,
+   "step": 21,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -5419,7 +5441,7 @@
    "te": 83908
   },
   {
-   "step": 21,
+   "step": 22,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6022,7 +6044,7 @@
    ]
   },
   {
-   "step": 22,
+   "step": 23,
    "do": {
     "do": "shot",
     "name": "d5"
@@ -6310,7 +6332,7 @@
    "te": 92591
   },
   {
-   "step": 23,
+   "step": 24,
    "do": {
     "do": "click",
     "on": {
@@ -6445,7 +6467,7 @@
    "te": 94911
   },
   {
-   "step": 24,
+   "step": 25,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -6567,7 +6589,7 @@
    "te": 99200
   },
   {
-   "step": 25,
+   "step": 26,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6924,7 +6946,7 @@
    ]
   },
   {
-   "step": 26,
+   "step": 27,
    "do": {
     "do": "shot",
     "name": "d5"
