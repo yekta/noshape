@@ -1,0 +1,123 @@
+{
+ "name": "mf109-cf-front-r3",
+ "about": "Modify fillet on curves-fillet (top edges R5): the front fillet face (DOM), Fillet radius 3, \u2713. Live: the dialog opens with Fillet faces to modify empty and red (title red), Change radius, Fillet radius 5 mm, Reapply fillet ticked. The front R5 face gives 'Face of Fillet 1' (Fillet radius stays 5 mm); Fillet radius 3, \u2713: OK, Part 1 23297.6052 -> 23740.0609 mm\u00b3, still 10 faces, 20 edges: the volume is that of all four top edges at R3 (the tangent chain changes, not only the picked face; mf109-cf-two-r3 gives the same volume).",
+ "area": "part-studio",
+ "source": "live batch 109 (standing approval: Modify fillet)",
+ "start": "curves-fillet",
+ "remembered": {
+  "modifyFillet": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Modify fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "fr-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     1.464,
+     18.536
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fr-in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Fillet radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "3"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fr-r3"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "fr"
+  }
+ ]
+}

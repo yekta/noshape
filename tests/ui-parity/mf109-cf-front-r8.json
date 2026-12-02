@@ -1,0 +1,119 @@
+{
+ "name": "mf109-cf-front-r8",
+ "about": "Modify fillet on curves-fillet: the front fillet face, Fillet radius 8 (past the R5 neighbours), \u2713. Live: the front R5 face, Fillet radius 8 (past the 5 mm neighbours, the block is 20 high), \u2713: OK, Part 1 22273.9248 mm\u00b3, 10 faces, 20 edges (no error).",
+ "area": "part-studio",
+ "source": "live batch 109 (standing approval: Modify fillet)",
+ "start": "curves-fillet",
+ "remembered": {
+  "modifyFillet": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Modify fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "f8-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     1.464,
+     18.536
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Fillet radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "8"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "f8-in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "f8"
+  }
+ ]
+}

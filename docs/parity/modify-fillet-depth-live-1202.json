@@ -1,0 +1,4420 @@
+{
+ "source": "live batch 109 (standing approval: Modify fillet)",
+ "start": "three starts. block-fillet: block 40 x 30 x 10, Fillet 1 R2 on the top front edge (Part 1 11965.6637 mm³, 7 faces); its face picked at (20, 0.586, 9.414). curves-fillet: block 40 x 30 x 20 with its four top edges R5 in Fillet 1 (Part 1 23297.6052 mm³, 10 faces) and Surface 1, a Front spline surface; the front fillet face picked at (20, 1.464, 18.536), the right one at (38.536, 15, 18.536). spline-fillet-asm: Part 1 a 0..40 x 0..30 outline with a fit spline through (40,0) (52,15) (40,30), extruded 20, Fillet 1 R4 on the vertical edges at x 0, Fillet 2 R2 on the spline's top edge (Part 1 28328.6279 mm³, 9 faces); the R4 face picked at (1.172, 1.172, 10), the R2 spline fillet at (50.586, 15, 19.414). Part 1 from the parts list.",
+ "note": "three starts. block-fillet: block 40 x 30 x 10, Fillet 1 R2 on the top front edge (Part 1 11965.6637 mm³, 7 faces); its face picked at (20, 0.586, 9.414). curves-fillet: block 40 x 30 x 20 with its four top edges R5 in Fillet 1 (Part 1 23297.6052 mm³, 10 faces) and Surface 1, a Front spline surface; the front fillet face picked at (20, 1.464, 18.536), the right one at (38.536, 15, 18.536). spline-fillet-asm: Part 1 a 0..40 x 0..30 outline with a fit spline through (40,0) (52,15) (40,30), extruded 20, Fillet 1 R4 on the vertical edges at x 0, Fillet 2 R2 on the spline's top edge (Part 1 28328.6279 mm³, 9 faces); the R4 face picked at (1.172, 1.172, 10), the R2 spline fillet at (50.586, 15, 19.414). Part 1 from the parts list. Modify fillet remembers nothing: every take opened with Change radius, Fillet radius 5 mm and Reapply fillet ticked, also after ✓s with Remove fillet and other radii, and a closing peek opened the same. Picking a fillet face sets Fillet radius to that face's radius (R4 -> 4 mm, R2 -> 2 mm; with two faces, the first's), and removing the pick keeps it.",
+ "takes": {
+  "mf109-cf-front-r3": {
+   "about": "Modify fillet on curves-fillet (top edges R5): the front fillet face (DOM), Fillet radius 3, ✓. Live: the dialog opens with Fillet faces to modify empty and red (title red), Change radius, Fillet radius 5 mm, Reapply fillet ticked. The front R5 face gives 'Face of Fillet 1' (Fillet radius stays 5 mm); Fillet radius 3, ✓: OK, Part 1 23297.6052 -> 23740.0609 mm³, still 10 faces, 20 edges: the volume is that of all four top edges at R3 (the tangent chain changes, not only the picked face; mf109-cf-two-r3 gives the same volume).",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23740.0609,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "20 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#4",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "5 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "60 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "3 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-cf-front-remove": {
+   "about": "Modify fillet on curves-fillet: the front fillet face, Remove fillet (DOM), ✓. Live: the front R5 face, Remove fillet hides Fillet radius and Reapply fillet. ✓: OK, Part 1 24000 mm³, 6 faces, 12 edges: the whole tangent chain of four fillets is removed (radius stays 5 mm in /features).",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 24000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "20 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#4",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "5 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "60 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "REMOVE_FILLET",
+       "radius": "5 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-cf-two-r3": {
+   "about": "Modify fillet on curves-fillet: the front and right fillet faces (DOM), Fillet radius 3, ✓. Live: the front and right R5 faces give two chips 'Face of Fillet 1'. Fillet radius 3, ✓: OK (faces #2), Part 1 23740.0609 mm³, 10 faces, as with the front face alone.",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23740.0609,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "20 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#4",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "5 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "60 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#2",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "3 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-cf-front-r8": {
+   "about": "Modify fillet on curves-fillet: the front fillet face, Fillet radius 8 (past the R5 neighbours), ✓. Live: the front R5 face, Fillet radius 8 (past the 5 mm neighbours, the block is 20 high), ✓: OK, Part 1 22273.9248 mm³, 10 faces, 20 edges (no error).",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23297.6052,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 20,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 22273.9248,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        20
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "EXTRUDED": 1
+       },
+       "area": 3977.682,
+       "bbox": [
+        -10,
+        -30,
+        12,
+        50,
+        30,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "20 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#4",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "5 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "60 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "8 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-sp-cyl-r2": {
+   "about": "Modify fillet on spline-fillet-asm: Fillet 1's R4 face at the (0, 0) corner (DOM), Fillet radius 2, ✓. Live: Fillet 1's R4 face at the (0, 0) corner gives 'Face of Fillet 1' and **Fillet radius changes from 5 mm to 4 mm** (the picked face's radius). Fillet radius 2, ✓: OK, Part 1 28328.6279 -> 28380.1324 mm³ (+51.5045, one 20 mm edge from R4 to R2; the other R4 edge of Fillet 1 at (0, 30) is untouched), 9 faces, 21 edges.",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1425.0001,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 9,
+       "edges": 21,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "EXTRUDED": 1,
+        "OTHER": 1,
+        "PLANE": 5
+       },
+       "volume": 28328.6279,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 50.2655,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        0
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 1256.6371,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Fillet 2",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1425.0001,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 9,
+       "edges": 21,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "EXTRUDED": 1,
+        "OTHER": 1,
+        "PLANE": 5
+       },
+       "volume": 28380.1324,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 50.2655,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        0
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 1256.6371,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Fillet 2",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "20 mm",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "entities": "#2",
+       "radius": "4 mm",
+       "status": "OK"
+      },
+      "Fillet 2": {
+       "entities": "#1",
+       "radius": "2 mm",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "10 mm",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "25 mm",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "2 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-sp-spline-r1": {
+   "about": "Modify fillet on spline-fillet-asm: Fillet 2's R2 face along the spline's top edge (DOM), Fillet radius 1, ✓. Live: Fillet 2's R2 face along the spline's top edge gives 'Face of Fillet 2' and Fillet radius 2 mm. Fillet radius 1, ✓: OK, Part 1 28354.0797 mm³, 9 faces, 21 edges.",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1425.0001,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 9,
+       "edges": 21,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "EXTRUDED": 1,
+        "OTHER": 1,
+        "PLANE": 5
+       },
+       "volume": 28328.6279,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 50.2655,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        0
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 1256.6371,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Fillet 2",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Face of Fillet 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Fillet 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1425.0001,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 9,
+       "edges": 21,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "EXTRUDED": 1,
+        "OTHER": 1,
+        "PLANE": 5
+       },
+       "volume": 28354.0797,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 50.2655,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        0
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 1256.6371,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Fillet 2",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "20 mm",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "entities": "#2",
+       "radius": "4 mm",
+       "status": "OK"
+      },
+      "Fillet 2": {
+       "entities": "#1",
+       "radius": "2 mm",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "10 mm",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "25 mm",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "1 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-sp-both-r3": {
+   "about": "Modify fillet on spline-fillet-asm: the R4 corner face and the spline's R2 face (two Fillet features) (DOM), Fillet radius 3, ✓. Live: the R4 corner face, then the spline's R2 face: chips 'Face of Fillet 1' and 'Face of Fillet 2', Fillet radius 4 mm (the first face's). Fillet radius 3, ✓: OK (faces #2), Part 1 28315.6139 mm³, 9 faces, 21 edges.",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1425.0001,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 9,
+       "edges": 21,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "EXTRUDED": 1,
+        "OTHER": 1,
+        "PLANE": 5
+       },
+       "volume": 28328.6279,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 50.2655,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        0
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 1256.6371,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Fillet 2",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1425.0001,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 9,
+       "edges": 21,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "EXTRUDED": 1,
+        "OTHER": 1,
+        "PLANE": 5
+       },
+       "volume": 28315.6139,
+       "bbox": [
+        0,
+        0,
+        0,
+        52,
+        30,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        0
+       ]
+      },
+      {
+       "name": "Part 2",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 4000,
+       "bbox": [
+        70,
+        0,
+        0,
+        90,
+        20,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 50.2655,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        0
+       ]
+      },
+      {
+       "name": "Part 3",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 2
+       },
+       "volume": 1256.6371,
+       "bbox": [
+        76,
+        36,
+        0,
+        84,
+        44,
+        25
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Fillet 2",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "20 mm",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "entities": "#2",
+       "radius": "4 mm",
+       "status": "OK"
+      },
+      "Fillet 2": {
+       "entities": "#1",
+       "radius": "2 mm",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "10 mm",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "entities": "#1",
+       "endBound": "BLIND",
+       "depth": "25 mm",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#2",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "3 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-reclick": {
+   "about": "Modify fillet on block-fillet: the fillet face clicked twice (DOM), again, Fillet radius 3, ✓. Live: block-fillet's R2 face clicked twice leaves the field empty and red (title red) but Fillet radius stays 2 mm; clicked again it is back. Fillet radius 3, ✓: OK, Part 1 11965.6637 -> 11922.7433 mm³, 7 faces.",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11922.7433,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "3 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-chip-x": {
+   "about": "Modify fillet on block-fillet: the fillet face, its chip's × (DOM), the face again, Fillet radius 1, ✓. Live: the R2 face, then its chip's ×: the field empty and red, Fillet radius stays 2 mm. The face again, Fillet radius 1, ✓: OK, Part 1 11991.4159 mm³, 7 faces.",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11991.4159,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "1 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-inch": {
+   "about": "Modify fillet on block-fillet: the fillet face, Fillet radius 0.1 in (DOM), ✓. Live: the R2 face (Fillet radius 2 mm), typed 0.1 in, Tab: the field shows 2.54 mm; /features keeps radius '0.1 in'. ✓: OK, Part 1 11944.619 mm³, 7 faces.",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11944.619,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "0.1 in",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-part": {
+   "about": "Modify fillet on block-fillet: Part 1 from the parts list (accepted or filtered) (DOM), then the fillet face, Fillet radius 4, ✓. Live: Part 1 from the parts list is not taken (field empty and red, Fillet radius 5 mm). The R2 face, Fillet radius 4, ✓: OK, Part 1 11862.6548 mm³, 7 faces.",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11862.6548,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ],
+      [
+       "Modify fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      },
+      "Modify fillet 1": {
+       "faces": "#1",
+       "modifyFilletType": "CHANGE_RADIUS",
+       "radius": "4 mm",
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf109-none": {
+   "about": "Modify fillet with nothing picked (DOM), ✓ (the state); Escape. Live: nothing picked: Fillet faces to modify empty and red (title red), Change radius, Fillet radius 5 mm, Reapply fillet ticked; ✓ is disabled and a click does nothing. Escape closes it with no feature.",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Fillet faces to modify"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 11965.6637,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fillet 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fillet 1": {
+       "filletType": "EDGE",
+       "entities": "#1",
+       "side1Face": "#0",
+       "side2Face": "#0",
+       "centerFaces": "#0",
+       "tangentPropagation": true,
+       "blendControlType": "RADIUS",
+       "crossSection": "CIRCULAR",
+       "radius": "2 mm",
+       "nonCircularRadius": "0.005*m",
+       "width": "0.005*m",
+       "rho": "0.5",
+       "magnitude": "0.5",
+       "defaultsChanged": false,
+       "isAsymmetric": false,
+       "otherRadius": "0.005*m",
+       "flipAsymmetric": false,
+       "isPartial": false,
+       "startPartialType": "PERCENTAGE",
+       "startPartialOffset": "0.005*m",
+       "startPartialEntity": "#0",
+       "partialFirstEdgeTotalParameter": "0.01",
+       "partialOppositeParameter": true,
+       "useTrimmedFirstBound": false,
+       "secondBound": false,
+       "endPartialType": "PERCENTAGE",
+       "endPartialOffset": "0.005*m",
+       "endPartialEntity": "#0",
+       "useTrimmedSecondBound": false,
+       "partialSecondEdgeTotalParameter": "0.99",
+       "isVariable": false,
+       "vertexSettings": null,
+       "pointOnEdgeSettings": null,
+       "smoothTransition": false,
+       "allowEdgeOverflow": true,
+       "keepEdges": "#0",
+       "smoothCorners": false,
+       "smoothCornerExceptions": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}

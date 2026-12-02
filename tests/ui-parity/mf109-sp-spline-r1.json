@@ -1,0 +1,119 @@
+{
+ "name": "mf109-sp-spline-r1",
+ "about": "Modify fillet on spline-fillet-asm: Fillet 2's R2 face along the spline's top edge (DOM), Fillet radius 1, \u2713. Live: Fillet 2's R2 face along the spline's top edge gives 'Face of Fillet 2' and Fillet radius 2 mm. Fillet radius 1, \u2713: OK, Part 1 28354.0797 mm\u00b3, 9 faces, 21 edges.",
+ "area": "part-studio",
+ "source": "live batch 109 (standing approval: Modify fillet)",
+ "start": "spline-fillet-asm",
+ "remembered": {
+  "modifyFillet": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Modify fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "sp-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     50.586,
+     15,
+     19.414
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "sp-in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Fillet radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "1"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "sp"
+  }
+ ]
+}

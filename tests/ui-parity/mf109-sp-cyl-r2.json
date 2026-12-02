@@ -1,0 +1,119 @@
+{
+ "name": "mf109-sp-cyl-r2",
+ "about": "Modify fillet on spline-fillet-asm: Fillet 1's R4 face at the (0, 0) corner (DOM), Fillet radius 2, \u2713. Live: Fillet 1's R4 face at the (0, 0) corner gives 'Face of Fillet 1' and **Fillet radius changes from 5 mm to 4 mm** (the picked face's radius). Fillet radius 2, \u2713: OK, Part 1 28328.6279 -> 28380.1324 mm\u00b3 (+51.5045, one 20 mm edge from R4 to R2; the other R4 edge of Fillet 1 at (0, 30) is untouched), 9 faces, 21 edges.",
+ "area": "part-studio",
+ "source": "live batch 109 (standing approval: Modify fillet)",
+ "start": "spline-fillet-asm",
+ "remembered": {
+  "modifyFillet": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Modify fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "cy-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     1.172,
+     1.172,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "cy-in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Fillet radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "cy"
+  }
+ ]
+}
