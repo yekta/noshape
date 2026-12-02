@@ -3121,6 +3121,25 @@ fn routing_curves_unlabelled_boxes_go_by_their_order(cx: &mut TestAppContext) {
     assert_eq!((off.first().cloned(), on.get(..2).map(|s| s.to_vec())), (Some("dx".to_string()), Some(vec!["targetLength".to_string(), "dx".into()])), "(off: {off:?}, on: {on:?})");
 }
 
+/// Live cv50-bridging-spline-to-corner s5: outside its sketch a spline's end handles take no picks (a click on the
+/// spline by its end picks the spline, not a hidden handle).
+#[gpui::test]
+fn a_splines_hidden_handles_take_no_picks(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dlg-spline-handles", Some(starts["curves-fillet"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.sketches.is_empty());
+    draw(cx, window);
+    let (handles, picked) = cx.update(|cx| {
+        let v = view.read(cx);
+        let handles: Vec<(noshape_model::FeatureId, u32)> =
+            v.display.sketches.iter().flat_map(|s| s.points.iter().filter(|p| p.tip || p.handle).map(move |p| (s.feature, p.entity))).collect();
+        let picks = v.built.as_ref().map(|b| b.picks.ids_where(|t| matches!(t.reference, Reference::SketchEntity { sketch, entity } if handles.contains(&(sketch, entity)))).count());
+        (handles.len(), picks)
+    });
+    assert!(handles > 0, "the start's spline has handles");
+    assert_eq!(picked, Some(0));
+}
+
 /// Live fv51-variable-two-vertices / -too-big: a variable fillet's vertex radii are "Radius" #1 and #2, after the
 /// fillet's own Radius; a point on an edge's Radius follows them.
 #[gpui::test]

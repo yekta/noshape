@@ -1065,11 +1065,18 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             let curve_end = if editing || through { CurveEnds::default() } else { CurveEnds::of(&sk.curves) };
             let curve_end = |q: &[f32; 3]| curve_end.contains(q);
             for p in &sk.points {
-                let id = picks.push(PickTarget {
-                    reference: Reference::SketchEntity { sketch: sk.feature, entity: p.entity },
-                    kind: PickKind::SketchPoint,
-                    anchor: Some(DVec3::new(p.position[0] as f64, p.position[1] as f64, p.position[2] as f64)),
-                });
+                // A spline's handles show only while its sketch is edited: hidden, they take no picks (live
+                // cv50-bridging-spline-to-corner: a click on the spline by its end's handle picks the spline).
+                let hidden_handle = (p.handle || p.tip) && !editing && !through;
+                let id = if hidden_handle {
+                    0
+                } else {
+                    picks.push(PickTarget {
+                        reference: Reference::SketchEntity { sketch: sk.feature, entity: p.entity },
+                        kind: PickKind::SketchPoint,
+                        anchor: Some(DVec3::new(p.position[0] as f64, p.position[1] as f64, p.position[2] as f64)),
+                    })
+                };
                 let color = match sk.color.filter(|_| !editing) {
                     Some(c) => lin_to_u8(c),
                     None => sketch_color(&opts.graphics, p.state, false, editing || through, p.external),
