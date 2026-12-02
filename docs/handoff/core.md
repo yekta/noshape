@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 00:29 UTC). LEAD ORDER: core-bnd (queued), core-ch3 pair (DONE, queued), trunk-hanger #62 (waits on live).
+ TOP (12-02 00:40 UTC). LEAD ORDER: core-bnd (queued), core-ch3 pair (DONE, queued), trunk-hanger #62 (waits on live).
  QUEUED (land.sh, vibe2): core-wl 4dcfc78b (its batch red 23:42, lead retests it alone: if it fails, fix forward FIRST),
    core-bnd 57ec04dc, core-tag 2314ebbf (qa 61-69 rows + start splines with live's runner end derivatives), core-ch3
    c59e231a (00:2x; pair SAME-PER-DOC 189/189, 141/189 docs both, new total 41.9 s vs 45.5 s). When each is on main: rm its
@@ -13,6 +13,17 @@
    imprint edge); else the cut set is only split. projected-curve-enclose #5: Fill 1 bounded on the extruded wall ->
    wall in 3 faces, 5615.94 mm2 (live). Test features_b a_mutual_trim_of_a_fill_bounded_on_the_other_surface_only_splits_it.
    Green -> suite pair (core-scratch/ch3pair.sh pattern: base = main) -> land.
+ core-mt: features_b 86/86 green, committed 92a4e00ddd; A/B on the 4 mutualTrim docs (projected-curve-enclose, surf-intro-
+   mutualtrim, surf-workshop-knifehandle, surf-workshop-mutualtrim) running: unit core-mtab, /root/core-scratch/mtab.sh ->
+   mtab.log (base = core-ch3's release binary, matched main per doc). No doc worse -> touch -c + land.sh from core-mt.
+ core-bsc IN FLIGHT (worktree core-bsc, vibex9; bsc.sh -> bsc.log, unit core-bsc-t1): op_coons refused rational sides, so a
+   Boundary surface with arc sides fell back (live case ta 3089.624 mm2, ours 3066.03). Live's Default patch IS the
+   bilinear Coons patch of its 4 sides (to 1e-12), arcs run by angle (core-scratch/bs2/coons.py, hyp.py on live's
+   case-ta.json). Fix: coons_side fits a rational edge on its own parameter (GeomConvert_ApproxCurve 1e-9, C2, deg 5).
+   Test kernel surfacing::a_coons_patch_with_arc_sides_runs_them_by_angle_as_live. C++: g++-13 kernel build before land;
+   A/B every boundarySurface doc. Live tb/td/tc (held, magnitude 1/2, curvature) still differ: ours 3101.28/3106.15/
+   3101.28, live 3106.34/3182.32/3112.60 (magnitude barely moves ours). Repro CLI script core-scratch/bs2/ta.py (vibex8
+   ~/tmp/core/bs2): args spline center_point_arc [MATCH_TANGENT|MATCH_CURVATURE magnitude].
  TRUNK-HANGER #62 "3.7" (WAITS on live conic-fillet-corners-1201): CONIC 3.5 rho 0.35 on 28 edges. Ours now 12569.84 mm3
    (live 12571.40) but 113 faces (live 69). The six 3-edge corners (x -7.5: (-7.5, +-3.75, 14.584), (-7.5, +-3.75 /
    +-13.75, 24.584)) are orthogonal and MIXED convex/concave (caps 3.102 mm2 in the faces' planes, 12.25 squares); the
