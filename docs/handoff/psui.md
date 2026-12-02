@@ -76,6 +76,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-6 (12-02 05:1x, start here; NOW-5 below holds except LAND ORDER's time)
+
+- NEW on agent/psui (after acd7e33a35; Mac green 05:09: clippy clean, non-GPU psui 639/639 + 9 ignored, 20 routing /
+  matrix tests): a589bed1ec unlabelled dialog boxes numbered in the order drawn (FeatureDialog.unlabelled_boxes, per
+  render), a number beside a checkbox included: script names "field:#n" (rc68-target-length: Target length #0;
+  rc68-offset: point X before Y/Z; test routing_curves_unlabelled_boxes_go_by_their_order); f4062ff707 a value above
+  the first list takes the keyboard (focus_first_field `break`; rc68-polyline Bend radius on re-edit) + ui_state lists
+  the Orthogonal path's Previous/Next (only previousPoint/nextPoint skipped; rc68-orthogonal).
+- NEXT: ec67-override s9: "button:Add point override is not shown" after Edit control points (Edit curve on the
+  edge (10,-35,0)): read the schema in model-data features curve.rs (editCurve) vs std editCurve.fs. Then from NOW:
+  fv51-variable-* Add point on edge / Radius#N, rc56-cp-*, cv50-bridging s3, sk28-chamfer-corner-typed-drag and
+  sketch-line-started-on-line-off-midpoint click-rule regressions.
+- LANDS: 13e21896b3 (b9fc67f493 ahc68) on main. The split batch's first half (live bdf8b91d + core-bnd) landed 04:52;
+  2373651c + core-tag half is next in the queue (lead). After it: acaa3729b8 alone from psui-land; then the agent/psui
+  stack (squash fixup e007fcb02f; drop already-landed commits; read diff --stat).
+- live batches 78-87 (5dbc2b7f, queued 04:53): wr83/cp84/rb85/th86/cc87 takes, docs/parity/<tool>-live-1202.json; qa
+  usually reruns depth batches.
+
 ## NOW-5 (12-02 04:45, start here; NOW-4 below holds except its OPEN and MAC lines)
 
 - NEW on agent/psui: acd7e33a35 Tab after a whole unit ("1 mm", list open on mm) closes the list and moves on
