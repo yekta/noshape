@@ -2086,7 +2086,14 @@ impl Ctx<'_> {
                 c2.at(((a.0 + b.0) * 0.5 - t0) / (t1 - t0))
             };
             let dist = distance_with(mid, &bound, spans);
-            if let (Path::Nurbs { .. }, true) = (path, dist > GREY * tol) {
+            // (A section within its own tolerance of the boundary all along, past the band of its accuracy: on the
+            // boundary, as OCCT's common block of the two (two mirrored lofts' section along their shared end circle,
+            // 0.2-2.3 um off it, its tolerance 5.1 um).)
+            let along = matches!(path, Path::Nurbs { .. })
+                && dist > GREY * tol
+                && dist <= vtol
+                && (0..=32).all(|k| distance_with(c2.at((a.0 + (b.0 - a.0) * k as f64 / 32.0 - t0) / (t1 - t0)), &bound, spans) <= vtol);
+            if let (Path::Nurbs { .. }, true) = (path, dist > GREY * tol && !along) {
                 // (The distance's local minima along it, each narrowed down.)
                 let margin = 3.0 * GREY * tol;
                 let d = |t: f64| distance_with(c2.at((t - t0) / (t1 - t0)), &bound, spans);
@@ -2141,8 +2148,8 @@ impl Ctx<'_> {
                     }
                 }
             }
-            let away = dist > GREY * tol;
-            let inside = if dist <= tol {
+            let away = dist > GREY * tol && !along;
+            let inside = if dist <= tol || along {
                 closed
             } else if dist <= GREY * tol {
                 // Judged where it is farthest from the boundary (a shallow helix rising from a rod's end, an arc
@@ -2558,6 +2565,22 @@ impl Ctx<'_> {
         Some((t, m, (0.5 * d).max(band)))
     }
 
+    /// Whether edges `e` and `x` lie on one circle or one line, within `reach` (no one point where they come nearest).
+    fn one_curve(&self, e: usize, x: usize, reach: f64) -> bool {
+        match (&self.edges[e].g, &self.edges[x].g) {
+            (Geo::Arc { k: k1, .. }, Geo::Arc { k: k2, .. }) => (k1.c - k2.c).length() <= reach && (k1.r - k2.r).abs() <= reach && k1.n.cross(k2.n).length() <= 1e-9,
+            (Geo::Line, Geo::Line) => {
+                let a = self.p(self.edges[e].v[0]);
+                let d = (self.p(self.edges[e].v[1]) - a).normalize();
+                self.edges[x].v.iter().all(|&v| {
+                    let w = self.p(v) - a;
+                    (w - d * w.dot(d)).length() <= reach
+                })
+            }
+            _ => false,
+        }
+    }
+
     /// Edge `x`'s point nearest `p`, and its distance.
     fn edge_point_near(&self, x: usize, p: DVec3) -> (f64, DVec3) {
         let sx = self.edge_seg(x);
@@ -2732,7 +2755,7 @@ impl Ctx<'_> {
             // far past b), if that's within them: a circle grazing a thread's run-out edge stays within 0.8 um of it for
             // 44 degrees and crosses it at one point, OCCT's vertex (c2-config-parts-standoffs).)
             let reach = if x == usize::MAX { 0.0 } else { self.pool.pair(self.edges[e].t, self.edges[x].t) };
-            let (b, at) = match (x != usize::MAX && near.0 > reach).then(|| self.nearest_to_edge(x, &point, from.min(2.0 * b - from), from.max(2.0 * b - from))) {
+            let (b, at) = match (x != usize::MAX && near.0 > reach && !self.one_curve(e, x, reach)).then(|| self.nearest_to_edge(x, &point, from.min(2.0 * b - from), from.max(2.0 * b - from))) {
                 Some((tb, d, q)) if d <= reach => (tb, End::Vertex(self.pool.add_tol((point(tb) + q) * 0.5, (0.5 * d).max(band))?)),
                 _ if near.0 <= 1e3 * gap => (b, End::Vertex(self.pool.add_tol(near.1, (1.5 * near.0).max(band))?)),
                 _ => (b, End::Point(p)),
@@ -8183,9 +8206,33 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             h.push(rec(Kind::Face, cx.faces[f].arg, cx.faces[f].index, Relation::Generated, Kind::Edge, o));
         }
     }
+    let mut edges_through: HashMap<u32, Vec<usize>> = HashMap::default();
     for (e, inner) in edge_inner.iter().enumerate() {
         for &w in inner {
-            if let (true, Some(o)) = (cx.pool.inputs[w as usize].is_empty(), vmap.get(w as usize)) {
+            edges_through.entry(w).or_default().push(e);
+        }
+    }
+    let mut faces_through: HashMap<u32, Vec<usize>> = HashMap::default();
+    for (f, inner) in face_inner.iter().enumerate() {
+        for &w in inner {
+            faces_through.entry(w).or_default().push(f);
+        }
+    }
+    // An edge made a new vertex inside it where it crosses another argument's edge or pierces its face (OCCT's
+    // edge-edge and edge-face vertices); not one along another edge or on a face it lies on, a section's end (two
+    // mirrored lofts' shared end circle and caps).
+    for (e, inner) in edge_inner.iter().enumerate() {
+        for &w in inner {
+            let (true, Some(o)) = (cx.pool.inputs[w as usize].is_empty(), vmap.get(w as usize)) else { continue };
+            let along = |x: usize| edge_pieces[e].iter().any(|p| sedges[p.0].seg.v.contains(&w) && edge_pieces[x].iter().any(|q| q.0 == p.0));
+            let mut made = edges_through[&w].iter().any(|&x| cx.edges[x].arg != cx.edges[e].arg && !along(x));
+            for &f in faces_through.get(&w).map_or(&[][..], |v| &v[..]) {
+                if made {
+                    break;
+                }
+                made = cx.faces[f].arg != cx.edges[e].arg && !cx.edge_on_surface(e, f)?;
+            }
+            if made {
                 h.push(rec(Kind::Edge, cx.edges[e].arg, cx.edges[e].index, Relation::Generated, Kind::Vertex, o));
             }
         }
@@ -8193,12 +8240,6 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     // A face made a new vertex inside it where an input edge pierces it, across (edges lying on it crossing
     // there made it, not the face; where faces alone meet, no one); of faces of several arguments on one plane
     // there, each of them (OCCT's: a Shell's slab disks end to end, both made the vertex).
-    let mut edges_through: HashMap<u32, Vec<usize>> = HashMap::default();
-    for (e, inner) in edge_inner.iter().enumerate() {
-        for &w in inner {
-            edges_through.entry(w).or_default().push(e);
-        }
-    }
     let mut makers: HashMap<u32, Vec<usize>> = HashMap::default();
     for (f, inner) in face_inner.iter().enumerate() {
         for &w in inner {
