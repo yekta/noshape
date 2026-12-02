@@ -76,6 +76,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-15 (12-02 21:23, start here; NOW-14 below holds except where this says otherwise)
+P0 ORDER (lead 21:2x): (1) fdd06964 LANDED 21:06: rebase psui-land on origin/main (mod.rs: keep both functions), read
+diff --stat, land.sh. (2) COINCIDENT-EDGE PICK: all 11 gu78 takes pick Part 2's upright at s7 (1060,523); live takes
+Part 1's KSNE in every one. Core (CLI, frame-l): Gusset on Part 1's upright (body .1, (12.7,-12.7,+-5.334)) gives Part 3
+as live; Part 2's upright gives "Cannot fit a gusset" = all 10 gu78 titleState errors are this pick. My TWIN fix
+(agent/psui 8597c32261: same exact distance at pointer + 4 probes -> lower id) did NOT change it (replay resp/tw-rep.log):
+Part 1's upright likely has no pixels near the pointer (z-fight: Part 2 drawn over it), so the fix must find a coincident
+lower-body edge beyond the hits (e.g. scene PickMap: edges with the same endpoints in an earlier body). Pick-debug replay
+running: agent/psui + TEMP PICKDBG eprintln in renderer.rs tie step (remove before commit); vibex9 r65 1 g1 (gu78-rect)
+-> resp/g1.log, stderr vibex9 ~/tmp/psui/r63-g1/gu78-rect.json.stderr (grep PICKDBG). If the id is gone, rerun it from
+psui. Then tell core/lead; replay the 12 gu78 takes.
+RUNS also in flight: Mac tw2 (agent/psui; resp/tw-mac.log), Mac px5 (psui-px glyph debug; resp/px5.log).
+
 ## NOW-14 (12-02 21:00, start here; NOW-12 below holds except where this says otherwise)
 LANDS: psui-land = main + the queued stack (35) + 3 fixes as commits (fl91-face-click absolute 1e-5 hidden test;
 iso72 Add keeps the active field; corner pick cc9d8137bf). Queue FAILED 8cab220c 19:29 on a rebase conflict with skasm
