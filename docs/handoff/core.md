@@ -1,8 +1,19 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 15:20 UTC). LEAD ORDER (12-02 15:2x): qa's P2s FACE-BLEND-WALL-SENSE, FILL-LOOP-ERRORS, FILL-SKEW-GUIDE-STALLS,
-   REPLACE-FACE-WITH-EDGE first; then ONE day-scale cutter-build job: impeller F29's short-edge rounds + knifehandle F1's
-   frame tools. bool-btfix lands on its own later.
- QUEUED: 1e2d54a7 (core-tc: P1 TRIM-CURVE-EXTEND-EMPTY-RED, my 59efb3c35f's regression); after it lands rm worktree core-tc.
+ TOP (12-02 15:5x UTC). LEAD ORDER: qa's 4 P2s first, then ONE day-scale cutter-build job (impeller F29 short-edge rounds +
+   knifehandle F1 frame tools). F29 PARKED: state in TICKETS IMPELLER-HALTER-F29-MITRE (12-02 note).
+ IN FLIGHT worktree core-tc (stacked on queued 1e2d54a7, UNCOMMITTED, untested except rf1 running on vibex8):
+   REPLACE-FACE-WITH-EDGE: behaviors.rs face_field_exact (faces-no-edges field: click on an edge takes the face at the exact
+     point / above, as section_field_pick), called in mod.rs Click after pick_through_transparent; UI test
+     sketch_ui_tests a_faces_field_click_on_an_edge_takes_the_face_above_it (log core-scratch/hl/rf1.log).
+   FILL-LOOP-ERRORS (skew-add half): bshared.rs surface_result: Add with no surface -> err "No surfaces to merge with." (std
+     joinSurfaceBodiesWithAutoMatching; text a guess), empty merge scope -> err_at booleanSurfaceScope; test features_b
+     a_fill_added_with_no_surface_to_add_to_fails. Other half (fl91-two-loops s20: 4 top edges + front right vertical:
+     live ok, ours error) NOT started.
+   FACE-BLEND-WALL-SENSE: detail_a.rs: adjacent sides with one flip -> err_at side1/side2 "Side N direction is invalid.";
+     CHECK features_c.rs:4468 ("cyl" flipSide2 true succeeds?) and features_a:1584 before landing.
+   FILL-SKEW-GUIDE-STALLS (replay >180 s, fl91-skew-guide) NOT started.
+   Then: cargo test -p noshape-model features_a/b/c, part-studio-ui, clippy; land.
+ QUEUED: 1e2d54a7 (core-tc P1 TRIM-CURVE-EXTEND-EMPTY-RED fix).
  QUEUED: core-fc 1e158b3783 as 0c886b44 (britatap Fillet 1 14/25/13 as live, doc 21/22; knifehandle 30/32 unchanged;
    same-run A/B median of 3 vibex8: britatap 7451 -> 7511 ms, knifehandle 16143 -> 12719). Watch it; after it lands rm
    worktrees core-fc + core-fcb and vibex8 ~/agents/core-fc + ~/agents/core-fcb.
