@@ -1498,6 +1498,22 @@ fn a_click_on_a_face_takes_no_edge_it_hides(cx: &mut TestAppContext) {
     assert_eq!(edges, 0, "Fill's edges after the click");
 }
 
+/// Live iso72-one-curve s8: Add Curve keeps Select face active, as the new curve's Select point field is hidden (its
+/// Select point box off); an item whose selection field shows takes the focus there.
+#[gpui::test]
+fn add_item_keeps_the_active_field_when_the_new_items_selection_is_hidden(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-iso-add-curve");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("isoparametricCurve", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Isoparametric curve dialog").dialog.clone());
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| dialog.read(cx).active_query.clone()).as_deref(), Some("face"), "the active field on open");
+    let add = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("add-uvParamList").expect("the Add Curve button");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(add.center(), Modifiers::default());
+    draw(cx, window);
+    let got = cx.update(|cx| { let d = dialog.read(cx); (d.active_query.clone(), d.feature.params.0.get("uvParamList").map(|a| matches!(a, noshape_model::params::ParamValue::Array(v) if v.len() == 1))) });
+    assert_eq!(got, (Some("face".to_string()), Some(true)), "(active field, one curve added)");
+}
+
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge
 /// filleted, Variable fillet on, a click on the edge's end corner adds that vertex of the model before the fillet to
 /// Vertices.

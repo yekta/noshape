@@ -4244,6 +4244,7 @@ impl FeatureDialog {
                 col = col.child(
                     div()
                         .id(SharedString::from(format!("add-{path}")))
+                        .debug_selector(|| format!("add-{path}"))
                         .h(px(30.))
                         .flex()
                         .items_center()
@@ -4271,10 +4272,12 @@ impl FeatureDialog {
                                         }
                                     }
                                 }
+                                // New items take focus on their first shown selection field; with none shown the active field
+                                // stays (live iso72-one-curve s8: Add Curve keeps Select face, its Select point is off).
+                                let shown = item_specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. }) && p.is_visible(&v)).map(|p| p.id);
                                 a.push(v);
-                                // New items take focus on their first selection field.
-                                if let Some(q) = item_specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. })) {
-                                    this.active_query = Some(item_path(arr_id, a.len() - 1, q.id));
+                                if let Some(q) = shown {
+                                    this.active_query = Some(item_path(arr_id, a.len() - 1, q));
                                 }
                             }
                             this.changed(cx);
