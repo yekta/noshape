@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-02 08:35 UTC. Read docs/DECISIONS.md
+Updated 2026-12-02 10:24 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,30 +8,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-02 08:35 RESUME HERE (newest). 107f7e2a still QUEUED (#2), not on main (watch: grep main's log for its subject
-  "skasm: a whole text is one entity in the selection"; the queue rebases, so the sha changes). LAND48 (whole agent/skasm
-  up to 1202c888 run.py readout precision) is Mac-tested; land it once 107f7e2a is on main (fetch, touch -c, three-dot
-  TICKETS dup check, land.sh).
-  BATCH 45-49 (lead 06:3x: psui's rows, psui told): COMMITTED 2e440f7544 on top of land48 (t64 green: psui history+fields,
-  app workspace_tests, history-ui lib, clippy). Paste-sketch Undo drops the selection (drop_gone_selection on TabChanged
-  AND Reloaded); delete open tab -> left neighbour; "Can't open tab ... workspace." notice stays until closed; opening a
-  version forgets undo; Esc in Create variable closes only the popup.
-  r54 (11 scenarios): cp47 + ver46-version-tabs match; ver46-branch-edit-merge = live's late reorder only.
-  UNCOMMITTED follow-ups in agent/skasm (t66 = full psui lib + clippy psui on the Mac, running):
-   - popup marks renamed button:cv-ok / cv-cancel; run.py popup_buttons_as_live maps a {"button": ok|cancel} step whose
-     live liveAction.js is cvok/cvcancel (the dialog's are fok/fcancel) (r54 regression var45-undefined-selfref 11/65).
-   - run.py assembly_read_as_part_studio (live recorder without an `assembly` key reads an empty Variable table) and the
-     empty-history exception extended to the Merge button (ver46-branch-tab-merge now matches). test_compare.py passes.
-   - feature_dialog: cancel commits the field text (vs45 s47 / ps-order s25: Depth "#a" pink, title red: NOT yet seen
-     working in r55; vs45's a/b are cyclic), ✓ leaves the caret at the end (create-from-field s10), Esc unfocused closes
-     only the popup (mod.rs Cancel -> escape_create_variable; undefined-selfref s14); edit_feature finishes an open
-     sketch first (ps-use-edit s54). Tests: fields_feel_tests accepting_create_variable_leaves_the_caret_at_the_end,
-     escape_unfocused_closes_only_the_create_variable_popup (+ escape test checks the error); history_tests
-     editing_another_feature_from_a_sketch_closes_the_sketch.
-   - TICKETS new rows: VER-FEATURE-DIALOG-READ-ONLY (P2, keep-editing-view s43: in a version live's dialog is read-only),
-     TAB-DRAG-DROP-SLOT (P3, tab46 s11).
-  NEXT: t66 result -> fix -> commit "skasm: batch 45-49 follow-ups" -> replay r56 of tab46 var45-* vs45 on vibex8 ->
-  land after land48. Report to the lead after each land (<=5 lines).
+- 12-02 10:24 RESUME HERE (newest). 107f7e2a LANDED (as 7ef09477). LAND48 QUEUED c1da87f0 (11 commits, from worktree
+  /root/projects/noshape-wt/land48/skasm, branch land48-tmp; rebase conflict in test_compare.py resolved keeping both
+  tests). When it lands: git worktree remove that dir, delete branch land48-tmp.
+  agent/skasm (NOT rebased yet, still on old base) = land48's old shas + 2e440f7544 (batch 45-49 rows) + f5f69beba1
+  (follow-ups: Create variable popup Esc focused/unfocused and ✓ give the field back as live, cancel applies the field
+  as Enter (apply_on_enter) so Depth "#a" is pink + title red; edit_feature finishes an open sketch; marks cv-ok/cv-cancel
+  + run.py popup_buttons_as_live, assembly_read_as_part_studio, Merge empty-history; TICKETS VER-FEATURE-DIALOG-READ-ONLY
+  P2, TAB-DRAG-DROP-SLOT P3). t66 full psui lib: 888/890 (the two new tests), fixed, t67 history+fields 11/11 + clippy
+  clean. Rebasing agent/skasm on main will conflict in test_compare.py the same way (keep both).
+  r56 replay running on vibex8: tab46-delete-active-reorder var45-create-from-field var45-ps-order var45-ps-use-edit
+  var45-undefined-selfref vs45-errors (r55 open: create-from-field s10, ps-use-edit s54, undefined-selfref s14,
+  ps-order s25 / vs45 s47; tab46 s11 = ticket).
+  NEXT: r56 result -> fixes -> after land48 lands: rebase agent/skasm, land 2e440f7544 + f5f69beba1. Report each land.
 - 12-02 06:05 (older). 107f7e2a still QUEUED, not on main. LAND48 = whole branch agent/skasm on 107f7e2a:
     829931eb feeebc3f 38bf2899 99db443e | 35ef4cc3 Suppress keeps other sketches' selection | e591c4e4 Esc keeps the slot
     refusal message | 72eec833 edge-on circle Use line ends at its start vertex (+TICKETS) | ac730908 TICKETS split-circle
