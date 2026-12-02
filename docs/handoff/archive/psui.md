@@ -4412,3 +4412,35 @@ Live on main 12-01: batches 57-68, retakes 86336590aa, ahc68; batch 69 (Cut list
   stack (squash fixup e007fcb02f; drop already-landed commits; read diff --stat).
 - live batches 78-87 (5dbc2b7f, queued 04:53): wr83/cp84/rb85/th86/cc87 takes, docs/parity/<tool>-live-1202.json; qa
   usually reruns depth batches.
+
+## NOW-7 (12-02 05:4x, start here; NOW-6 below holds except NEXT)
+
+- CONTEXT RULE (lead): read takes, replay outputs and logs only through python/jq/grep printing the few fields needed;
+  never cat/Read a whole file.
+- UNCOMMITTED on agent/psui (worktree psui), all untested until the Mac runs pass:
+  (1) feature_dialog.rs: array "Add <item>" button marked `button:Add <item>` (ec67-override s9, fv51-variable-point-on-edge);
+  (2) array item value boxes named by draw order after same-label top-level fields above the array: `item_boxes`
+      (render-cleared), ui_state `script_item_name` + `#[cfg(test)] item_box_names` (fv51 Radius#1/#2); test
+      dialogs_feel_tests `variable_fillet_radii_go_by_their_order`;
+  (3) app ui_script.rs: a `part:X` target goes to `feature:X` when that row is shown (live runner: first list label,
+      feature list first; rc56-cp-open-select s17 selects the Composite part 1 FEATURE);
+  (4) part_studio/mod.rs: Implicit edge midpoint chip "Edge point" (was "Midpoint of edge"; live 5 takes, behaviours 49500);
+  (5) scene builder.rs: sketch points with handle/tip take no picks outside editing (cv50-bridging s5: ours picked a
+      hidden spline handle "Vertex of Sketch 3", live the spline); test `a_splines_hidden_handles_take_no_picks`;
+  (6) sketch tools.rs chamfer: the line runs from the line ending at the corner to the one starting there; both
+      ending/starting -> the old clockwise rule (sk28 live (39.8,25.4)->(34.8,30.4); sk37 corner rectangle unchanged);
+      sketch/tests/onshape_ux.rs chamfer_corner test now expects (8,0)->(10,3). skasm wrote the old rule: tell them.
+- MAC: run 1 (bo1zwoadp, script /root/psui-scratch/item-test.sh, log resp/item-test.log; covers (1)-(2) only) was waiting
+  for the slot at 05:40. Then run /root/psui-scratch/item2-test.sh (clippy app+sketch+scene+psui, focused psui incl.
+  chamfer, app ui_script::, sketch, scene lib; outputs ~/noshape-host/psui-*2.txt). Then commit (1)-(2), (3), (4), (5),
+  (6) separately and add to the stack.
+- psui-tools: 3bbb1146c0 cv50-bridging-spline-to-corner remembered editControlPoints true (live opens it ticked).
+- FILED 6d5084915c TICKETS CLOSED-COMPOSITE-MEMBER-FILLET (core, rc56-cp-then-fillet); its heading says 05:5x, real 05:21.
+- OPEN: cv50 End error: ours "Select a vertex or edge at the ending position…" vs live "Select a single edge or face for
+  tangency matching." (std bridgingCurve.fs path: our Implicit edge point isn't a vertex there): recheck after a rerun.
+  Click-rule 1 px: under the rounded rule (takes since 11-26 14:05 click live's `at`), our sketch lands at live's pixel
+  y+1 (sk28 corners 40.0984/29.9285 vs live 39.8231/30.4054; off-midpoint-1mm misses live's Midpoint snap). Live's
+  graphics top-left is (246, 76), centre y 519 (fits sk28's `at`s); camera px conventions match (render camera.rs). Find
+  whether our sketch-mode canvas sits 1 px off (e.g. the sketch toolbar), or where the sketch tool reads the pointer.
+- NEXT after the commits: rerun on vibex9 ec67-override, fv51-variable-*, rc56-cp-*, cv50-bridging-spline-to-corner,
+  sk28-chamfer-corner-typed-drag, sk37-chamfer-*, sketch-line-started-on-line-off-midpoint-1mm.
