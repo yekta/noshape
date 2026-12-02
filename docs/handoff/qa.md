@@ -147,6 +147,10 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   16:36 CUT VERDICT GIVEN: GO ee28fec4 vs v0.4.81, correctness only (bin/compat-split3.sh = qa-split481: user docs vibex8 nice 19,
   tickets/authored vibex9 nice 19 outside qaslot; compat/ee28fec4-correct.txt). TICKETS ef9e48ded0: SHELL-GPF-CRASH957-GEOMETRY (bool,
   not messaged: 212k) + RELEASE-CLI-NOT-ITS-COMMIT (lead P1: v0.4.81 artifact = 0.4.80 on cli-delete-crash, qa's c31708d4 build not).
+  16:43 (pre-compaction 2): 7577 DONE 16:34 48/81 scenarios, 1807/2112 states (suites/uipdep7577-1201, part 2 app 7aaad01cd)
+  NOT YET SCORED: uipdiff.py vs the earlier 75-77 rows' run, uipshow.py per failing take, file by owner, tell them + lead. hand7095
+  now on 7073. qa-chk481 (timed ee28fec4 vs 0.4.81) DONE: compat/ee28fec4.txt COMPAT-DONE (speed advisory; the 16:50 timer's
+  cut-auto adds its line from it). qa-loop481 restarted qa-compat-loop on 0.4.81.
   RELEASE-CLI-NOT-ITS-COMMIT closed not a bug (lead 16:4x: /opt/occt had 0039 ahead of its land; 52907b1b9e). v0.4.82 cut from
   ee28fec474: qa-relbase482 (rel-baseline.sh 0.4.82: CLI + compat loop baseline once published) and qa-rel482c (bin/rel482-confirm.sh:
   0.4.81 vs 0.4.82 on cli-delete-crash/cli-shell-gpf/crash957; expect Warning + 41203.21, 53628.96/112 faces, 12102.81/54 faces;
