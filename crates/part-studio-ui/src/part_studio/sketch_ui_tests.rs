@@ -9650,6 +9650,51 @@ fn typing_on_a_framed_cell_edited_before_keeps_the_first_key(cx: &mut TestAppCon
     assert_eq!((first.contains("\"20 mm\""), second.contains("\"30 mm\"")), (true, true), "({first}, {second})");
 }
 
+/// Live cfg45-list-checkbox s17: "40 mm" typed on a framed length cell lists mm, max(, min( as a field does; Enter
+/// takes "mm" and commits 40 mm.
+#[gpui::test]
+fn a_configured_length_cell_lists_units_and_functions_while_typed(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "cfg-autofill", &[("width", "30 mm")]);
+    let rows = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let id = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "assignVariable")).map(|f| f.id).expect("the variable");
+            v.edit_config("Configure", cx, |ps| {
+                let input = noshape_ops::config::add_input(ps, "List");
+                noshape_ops::config::add_option(ps, &input, "A".into());
+                noshape_ops::config::configure_parameter(ps, id, "lengthValue", &input);
+            });
+            v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations);
+            match v.studio(cx).and_then(|s| s.configuration.inputs.first()).map(|i| &i.kind) {
+                Some(noshape_model::configuration::ConfigInputKind::List { options, .. }) => options.iter().map(|o| o.id.clone()).collect::<Vec<_>>(),
+                _ => Vec::new(),
+            }
+        })
+    });
+    let cell = format!("cp-0-{}", rows[1]);
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let f = cx.focus_handle();
+            w.focus(&f, cx);
+            v.ui.cfg_framed = Some((cell.clone(), f));
+            cx.notify();
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    keys(cx, window, &["secondary-a", "4", "0", "space", "m", "m"]);
+    draw(cx, window);
+    let list = cx.update(|cx| view.read(cx).ui.cell_completion.as_ref().filter(|c| c.key == cell).map(|c| c.ui_state(None)["rows"].clone()));
+    keys(cx, window, &["enter"]);
+    let (value, open) = cx.update(|cx| {
+        let v = view.read(cx);
+        let value = v.studio(cx).and_then(|s| s.configuration.configured.first()).and_then(|c| c.values.get(&rows[1]).cloned()).map(|p| format!("{p:?}")).unwrap_or_default();
+        (value, v.ui.cell_completion.is_some())
+    });
+    assert_eq!(list, Some(serde_json::json!(["mm", "max(", "min("])), "the list while typed");
+    assert!(value.contains("\"40 mm\"") && !open, "Enter commits 40 mm and closes the list ({value}, open {open})");
+}
+
 /// Live workflow 14 (qa CONFIG-NAME-FOCUS-BOX): the add row's Name input taking the keys has the blue focus box, and
 /// after a name + Enter the next empty Name row has it.
 #[gpui::test]

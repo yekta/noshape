@@ -235,6 +235,58 @@ impl PartStudioView {
         cx.notify();
     }
 
+    /// Cell `key`'s autofill list under it while open: ↑ / ↓ move, Enter inserts and commits, Tab inserts, Esc closes.
+    fn with_cell_completion(&self, cell: Stateful<Div>, key: &str, scope: &std::collections::BTreeMap<String, noshape_units::Quantity>, cx: &mut Context<Self>) -> Stateful<Div> {
+        use gpui_kit::component::input::{Enter, Escape, MoveDown, MoveUp};
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let completion = self.ui.cell_completion.as_ref().filter(|c| c.key == key).map(|c| {
+            let view = cx.entity();
+            c.render(scope, &units, move |i, window, cx| view.update(cx, |this, cx| this.accept_cell_completion(Some(i), false, window, cx)))
+        });
+        fn open(this: &PartStudioView, key: &str) -> bool {
+            this.ui.cell_completion.as_ref().is_some_and(|c| c.key == key)
+        }
+        let (k1, k2, k3, k4, k5) = (key.to_string(), key.to_string(), key.to_string(), key.to_string(), key.to_string());
+        cell.children(completion)
+            .capture_action(cx.listener(move |this, _: &MoveUp, _, cx| {
+                if open(this, &k1) {
+                    cx.stop_propagation();
+                    if let Some(c) = &mut this.ui.cell_completion {
+                        c.move_selection(-1);
+                    }
+                    cx.notify();
+                }
+            }))
+            .capture_action(cx.listener(move |this, _: &MoveDown, _, cx| {
+                if open(this, &k2) {
+                    cx.stop_propagation();
+                    if let Some(c) = &mut this.ui.cell_completion {
+                        c.move_selection(1);
+                    }
+                    cx.notify();
+                }
+            }))
+            .capture_action(cx.listener(move |this, _: &Enter, window, cx| {
+                if open(this, &k3) {
+                    cx.stop_propagation();
+                    this.accept_cell_completion(None, true, window, cx);
+                }
+            }))
+            .capture_action(cx.listener(move |this, _: &Escape, _, cx| {
+                if open(this, &k4) {
+                    cx.stop_propagation();
+                    this.ui.cell_completion = None;
+                    cx.notify();
+                }
+            }))
+            .capture_action(cx.listener(move |this, _: &crate::actions::DialogTab, window, cx| {
+                if open(this, &k5) {
+                    cx.stop_propagation();
+                    this.accept_cell_completion(None, false, window, cx);
+                }
+            }))
+    }
+
     /// Tab › Show code: this Part Studio's FeatureScript, view only, docked on the right in place of a panel (live
     /// part-studio/615, dom/fs-showcode.txt).
     pub fn show_code(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -737,14 +789,7 @@ impl PartStudioView {
                 let badge = focused.then(|| value_now.unwrap_or_else(|| r.value.clone())).filter(|v| !v.is_empty());
                 let fill = if failed { gpui_kit::rgb(0xf9ebec) } else { crate::theme::p().bg_senary };
                 let st = value_st.clone();
-                let completion = self.ui.cell_completion.as_ref().filter(|c| c.key == key).map(|c| {
-                    let view = cx.entity();
-                    c.render(&scope, &units, move |i, window, cx| view.update(cx, |this, cx| this.accept_cell_completion(Some(i), false, window, cx)))
-                });
-                let open = |this: &Self, key: &str| this.ui.cell_completion.as_ref().is_some_and(|c| c.key == key);
-                let (k1, k2, k3, k4, k5) = (key.clone(), key.clone(), key.clone(), key.clone(), key.clone());
-                use gpui_kit::component::input::{Enter, Escape, MoveDown, MoveUp};
-                div()
+                let cell = div()
                     .id(SharedString::from(format!("pvar-value-cell-{fid}")))
                     .relative()
                     .child(input_cell_filled(&value_st, 14., fill, ws[2]))
@@ -779,47 +824,8 @@ impl PartStudioView {
                     .when_some(badge, |d, v| {
                         d.child(div().debug_selector(|| "pvar-old-value".into()).absolute().top(px(-30.)).right(px(45.)).h(px(26.)).px(px(5.)).flex().items_center().bg(pal.tooltip).text_color(pal.text).text_size(px(11.)).font_weight(FontWeight::BOLD).whitespace_nowrap().child(v))
                     })
-                    .when(failed, |d| d.tooltip(crate::ui::tooltip("Error regenerating.")))
-                    .children(completion)
-                    // The list open: ↑ / ↓ move, Enter inserts and commits, Tab inserts, Esc closes.
-                    .capture_action(cx.listener(move |this, _: &MoveUp, _, cx| {
-                        if open(this, &k1) {
-                            cx.stop_propagation();
-                            if let Some(c) = &mut this.ui.cell_completion {
-                                c.move_selection(-1);
-                            }
-                            cx.notify();
-                        }
-                    }))
-                    .capture_action(cx.listener(move |this, _: &MoveDown, _, cx| {
-                        if open(this, &k2) {
-                            cx.stop_propagation();
-                            if let Some(c) = &mut this.ui.cell_completion {
-                                c.move_selection(1);
-                            }
-                            cx.notify();
-                        }
-                    }))
-                    .capture_action(cx.listener(move |this, _: &Enter, window, cx| {
-                        if open(this, &k3) {
-                            cx.stop_propagation();
-                            this.accept_cell_completion(None, true, window, cx);
-                        }
-                    }))
-                    .capture_action(cx.listener(move |this, _: &Escape, _, cx| {
-                        if open(this, &k4) {
-                            cx.stop_propagation();
-                            this.ui.cell_completion = None;
-                            cx.notify();
-                        }
-                    }))
-                    .capture_action(cx.listener(move |this, _: &crate::actions::DialogTab, window, cx| {
-                        if open(this, &k5) {
-                            cx.stop_propagation();
-                            this.accept_cell_completion(None, false, window, cx);
-                        }
-                    }))
-                    .into_any_element()
+                    .when(failed, |d| d.tooltip(crate::ui::tooltip("Error regenerating.")));
+                self.with_cell_completion(cell, &key, &scope, cx).into_any_element()
             };
             // Live 11-02: a row drags by its Name cell (a blue pill with the name; a blue line where it goes), its
             // Variable feature moving in the feature list.
@@ -2200,7 +2206,13 @@ impl PartStudioView {
         // Editing keeps the cell's blue frame round the in-place input (live `os-table-cell-selected` +
         // `input.os-param-number`; CONFIG-CELL-EDIT-LOOK).
         if self.ui.cfg_editing.as_deref() == Some(cell.as_str()) {
-            return div().flex_1().min_w_0().h_full().flex().items_center().border_2().border_color(p().accent).child(editor).into_any_element();
+            let framed = div().id(SharedString::from(format!("cpv-edit-{cell}"))).relative().flex_1().min_w_0().h_full().flex().items_center().border_2().border_color(p().accent).child(editor);
+            // A number cell's autofill as a field's (live cfg45-list-checkbox: "40 mm" lists mm, max(, min().
+            let scope = self.display.variables.clone();
+            if numeric {
+                self.ui.var_scope.insert(cell.clone(), (dim, scope.clone()));
+            }
+            return self.with_cell_completion(framed, &cell, &scope, cx).into_any_element();
         }
         // Live 10-27 (CONFIG-CELL-EDIT): a click frames the whole cell (blue 2 px), typing on it replaces the value
         // in place, Esc unframes, a double-click edits with the value selected.

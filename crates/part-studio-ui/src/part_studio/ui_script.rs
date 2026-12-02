@@ -128,7 +128,8 @@ impl PartStudioView {
             .or_else(|| {
                 let c = self.ui.cell_completion.as_ref()?;
                 let units = self.doc.read(cx).session.doc.settings.units;
-                Some(c.ui_state((c.key == super::behaviors::DYN_SUPPRESSION_KEY).then_some((&self.display.variables, &units))))
+                // With each row's whole text where live reads it: Dynamic suppression's box, a configured cell (cfg45-list-checkbox).
+                Some(c.ui_state((c.key == super::behaviors::DYN_SUPPRESSION_KEY || c.key.starts_with("cp-")).then_some((&self.display.variables, &units))))
             })
             .or_else(|| self.ui_select_other_state(cx))
             .or_else(|| self.ui_mini_toolbar_state())
