@@ -2122,12 +2122,14 @@ impl FeatureDialog {
                 cx.notify();
             }
         }))
-        // Tab accepts too (live 152: "Tab/Enter"), applies the field and keeps the keyboard there, the list closed:
-        // ✓ after it commits (live behaviours "5 mm": "Tab, then ✓ commits").
+        // Tab accepts too (live 152: "Tab/Enter"), applies the field and keeps the keyboard there, the list closed;
+        // with nothing to insert it moves on (✓ after it commits, live behaviours "5 mm": "Tab, then ✓ commits").
         .capture_action(cx.listener(move |this, _: &crate::actions::DialogTab, window, cx| {
-            // Nothing highlighted (a bare "#": only "New variable…"): the list closes and Tab moves on, the text kept (live
-            // fields-gaps: "#" stays).
-            if open(this, &p5) && this.completion.as_ref().is_some_and(|c| c.highlighted().is_none()) {
+            // Nothing highlighted (a bare "#": only "New variable…"), or the highlighted row already typed ("1 mm"): the
+            // list closes and Tab moves on, the text kept (live fields-gaps: "#" stays; cs62-tolerance: "1 mm" + Tab
+            // focuses Optimize).
+            let text = this.inputs.get(&p5).map(|s| s.read(cx).value().to_string()).unwrap_or_default();
+            if open(this, &p5) && this.completion.as_ref().is_some_and(|c| c.highlighted().is_none() || (!c.picks_new(None) && !c.changes(&text))) {
                 this.completion = None;
                 cx.notify();
                 return;

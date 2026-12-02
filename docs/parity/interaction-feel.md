@@ -775,7 +775,7 @@ live2's dialogs.json (11-13 05:40–07:25; rules read from the client bundle). p
 | A field's row hovered | its entity lit yellow-green (#f2ff80) while hovered, cleared on leaving (a consumed edge too) | the same | = |
 | A field's row clicked (not its ×) | the field keeps its entities | the same | = |
 | Tab from Fillet's Radius | Radius's ± button, then Asymmetric, Partial, Variable, Allow edge overflow, Smooth fillet corners; selection fields and dropdowns skipped | the same | = |
-| Tab with the unit list open ("6 mm" typed), then ✓ | Tab takes the entry and applies the field, the keyboard stays there; ✓ then commits (behaviours "Tab, then ✓ commits") | Tab took the entry only: ✓ then applied the value and left the dialog open (qa's hat15 fillet edit); now it applies too (`completion_keys`) | = (fixed) |
+| Tab with the unit list open ("6 mm" typed), then ✓ | Tab applies the field and moves on (cs62-tolerance 12-01: "1 mm" + Tab focuses the next control); ✓ then commits (behaviours "Tab, then ✓ commits") | Tab took the entry only: ✓ then applied the value and left the dialog open (qa's hat15 fillet edit); then it applied but kept the keyboard; now it moves on (psui 12-02) | = (fixed) |
 | Properties' Enter and Esc | do nothing (no apply, no close) | the same | = |
 | Properties' Tab order | Name, Description, Part number, Revision, Vendor, Project, Product line, Title 1–3, Not revision managed, Exclude from all BOMs | Tab stayed in Description (indented it) and the checkboxes took no Tab; now live's order (Description passes Tab on, the two checkboxes are Tab stops) | = (fixed) |
 | Appearance on opening | 220 × 400 at the graphics area's bottom left; hex focused and selected, uppercase without '#'; A "1.00" | the same | = |
@@ -801,7 +801,7 @@ live2's dialogs.json (11-13 05:40–07:25; rules read from the client bundle). p
 live2's fields.json "numericFields" (11-13 10:07, Extrude 1's Depth and Draft angle). part-studio-ui
 `fields::the_fields_matrix_matches_live` (T1, no GPU) on the block start.
 
-**Matched: 17 / 17** (11-18 02:17 UTC: live2 dialog-keys-1118 rows, all as ours; 14 / 14 at 11-16 00:47 UTC: live's fields-gaps rows added (wheel, Tab after a bare "#", Create variable's place), 2 fixed; 11 / 11 at 11-15 20:35 UTC with the open list row; 10 / 10 at 20:06 UTC with the right press row; 9 / 9 at 11-14 00:33 UTC; 6 / 9 at the first run).
+**Matched: 18 / 18** (12-02 04:0x UTC: Tab after a whole unit ("1 mm", live cs62-tolerance) moves on, fixed; 17 / 17 at 11-18 02:17 UTC: live2 dialog-keys-1118 rows, all as ours; 14 / 14 at 11-16 00:47 UTC: live's fields-gaps rows added (wheel, Tab after a bare "#", Create variable's place), 2 fixed; 11 / 11 at 11-15 20:35 UTC with the open list row; 10 / 10 at 20:06 UTC with the right press row; 9 / 9 at 11-14 00:33 UTC; 6 / 9 at the first run).
 
 | Row | Live | Ours | Status |
 |---|---|---|---|
@@ -819,6 +819,7 @@ live2's fields.json "numericFields" (11-13 10:07, Extrude 1's Depth and Draft an
 | Autocomplete open (lead P1 11-15; live2 ac-menu) | the "#" and "asin" lists overlay the rows below, which keep their rects; the list's top is the input's bottom, its right edge the input's; 5.25 px corners, no shadow, the rows fill the 1 px border | the rows below moved 2 px down (the list hung from a box in the field's column, which took its gap); the list was left-aligned, inset 1 px with square highlighted corners and a shadow; now as live | = (fixed) |
 | Wheel over the focused field (live fields-gaps 11-16) | +1 mm per notch, −1 down, Shift ×10, Ctrl ×0.1 | the same | = |
 | Tab after a bare "#" (live fields-gaps) | only New variable…, nothing highlighted (with a name typed, "#nope", it is highlighted: live extrude-depth-new-variable); Tab closes the list, the field keeps "#", the keyboard moves on | New variable… highlighted, Tab opened Create variable; now as live (`VarCompletion::highlighted`) | = (fixed) |
+| Tab after a whole unit (live cs62-tolerance 12-01) | "1 mm" typed lists mm, highlighted; Tab keeps "1 mm", closes the list and moves to the next control (Optimize) | Tab took "mm" again and kept the keyboard in the field; now as live (`VarCompletion::changes`) | = (fixed) |
 | Create variable's place (live fields-gaps) | top-left ~4 px right of the field's right end, top level with the field's | 107 px right of the field's left, 12 px above its top; now as live | = (fixed) |
 | Arrow keys, more (live2 dialog-keys-1118) | Ctrl+Up +0.1; a committed "1 in" Up "26.4 mm" (a workspace unit, rewritten in it); typed text not yet Entered: arrows do nothing | the same | = (new) |
 | "5+" (live2 dialog-keys-1118 a1-a2) | no error while typing; Enter: the box pink, the title red, so after blur too | the same | = (new) |

@@ -224,6 +224,16 @@ fn rows() -> Vec<Row> {
             let text = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["dialog"]["fields"].as_array().and_then(|f| f.iter().find(|f| f["label"] == "Depth").map(|f| f["text"].clone()));
             expect((highlighted, list, popover, text), (Some(serde_json::Value::Null), false, false, Some(serde_json::json!("#"))), "(highlighted row, list open, Create variable open, Depth's text) after '#' then Tab")
         } },
+        Row { id: "autocomplete: Tab after a whole unit moves on", live: "live cs62-tolerance (12-01): Tolerance '1 mm' + Tab keeps '1 mm' and focuses the next control (Optimize)", gap: false, check: |cx| {
+            let (window, view, dialog) = edit_extrude(cx, "fl-unit-tab");
+            type_in(cx, window, &dialog, "depth", "1 mm", &[]);
+            let listed = cx.update(|cx| dialog.read(cx).ui_list().is_some());
+            keys(cx, window, &["tab"]);
+            let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+            let text = state["dialog"]["fields"].as_array().and_then(|f| f.iter().find(|f| f["label"] == "Depth").map(|f| f["text"].clone()));
+            let (list, focused) = cx.update_window(window, |_, w, cx| (dialog.read(cx).ui_list().is_some(), dialog.read(cx).focused_control(w, cx))).unwrap();
+            expect((listed, list, text, focused.as_deref() == Some("in:depth")), (true, false, Some(serde_json::json!("1 mm")), false), "(list open after '1 mm', list open after Tab, Depth's text, Depth's input still focused)")
+        } },
         Row { id: "New variable…: Create variable beside the field", live: "live fields-gaps (11-16): its top-left ~4 px right of the field's right end, its top level with the field's", gap: false, check: |cx| {
             let (window, _view, dialog) = edit_extrude(cx, "fl-new-variable");
             type_in(cx, window, &dialog, "depth", "#", &["enter"]);

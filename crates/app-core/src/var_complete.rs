@@ -284,11 +284,16 @@ impl VarCompletion {
     /// with the arrows: live2 11-17 sketch-dim-sel, "1abc" Enter commits the text (invalid) though the list shows
     /// abs( and acos(.
     pub fn enter_inserts(&self, text: &str) -> bool {
-        if !self.inserted(None, text).is_some_and(|(t, _)| t != text) {
+        if !self.changes(text) {
             return false;
         }
         let word = text.get(self.range.clone()).unwrap_or_default().to_ascii_lowercase();
         self.moved || matches!(self.entries.get(self.selected), Some(Entry::Variable(_))) || self.entries.get(self.selected).is_some_and(|e| match_rank(e.name(), &word).is_some())
+    }
+
+    /// Whether inserting the selected entry changes `text` (`1 mm` with mm highlighted doesn't).
+    pub fn changes(&self, text: &str) -> bool {
+        self.inserted(None, text).is_some_and(|(t, _)| t != text)
     }
 
     /// Insert entry `index` (the selected one when `None`) into `state`.
