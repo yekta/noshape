@@ -1,0 +1,1510 @@
+{
+ "source": "live batch 88 (standing approval: Delete face)",
+ "start": "maker-plate: Part 1 a 60 x 40 x 10 plate (x 0..60, y 0..40, z 0..10) with its four vertical edges filleted R8 (Fillet 1): 23450.6193 mm³, 10 faces, 24 edges; the topology read also lists an unnamed 2400 mm² sketch body at z 0. Picks: the front right fillet face at (57.657, 2.343, 5), the front left (2.343, 2.343, 5), the back right (57.657, 37.657, 5) (all 'Face of Fillet 1'), the top face (30, 20, 10) and the front face (30, 0, 5) ('Face of Extrude 1'). A click at the back left fillet (2.343, 37.657, 5), hidden in this view, picks a 'Face of Extrude 1' instead (first run of the three/four-fillet take: three fillets and that face, Heal: ERROR DIRECT_EDIT_DELETE_FACE_FAILED).",
+ "note": "maker-plate: Part 1 a 60 x 40 x 10 plate (x 0..60, y 0..40, z 0..10) with its four vertical edges filleted R8 (Fillet 1): 23450.6193 mm³, 10 faces, 24 edges; the topology read also lists an unnamed 2400 mm² sketch body at z 0. Picks: the front right fillet face at (57.657, 2.343, 5), the front left (2.343, 2.343, 5), the back right (57.657, 37.657, 5) (all 'Face of Fillet 1'), the top face (30, 20, 10) and the front face (30, 0, 5) ('Face of Extrude 1'). A click at the back left fillet (2.343, 37.657, 5), hidden in this view, picks a 'Face of Extrude 1' instead (first run of the three/four-fillet take: three fillets and that face, Heal: ERROR DIRECT_EDIT_DELETE_FACE_FAILED). Delete face remembers its Type per account, not Delete fillet faces: the batch started on Leave open with Delete fillet faces on; after df88-rem (Heal, Delete fillet faces off, ✓) the next one opened on Heal with Delete fillet faces on. The takes set the Type themselves; df88-restore (Leave open, ✓) put it back and df88-peek2 opened on Leave open with Delete fillet faces on, the state the batch started from.",
+ "takes": {
+  "df88-fillet-heal": {
+   "about": "Delete face of the front right fillet face, Type Heal, ✓; re-edit (DOM); Escape. Live: Delete face opens with Delete faces empty (red; title red), the Type list unlabelled (Heal, Cap, Leave open; it opens on the remembered Type) and Delete fillet faces on. The front right fillet face, Heal, ✓: OK (healType HEAL, includeFillet true): the corner goes sharp, Part 1 9 faces, 21 edges, 23587.9645 mm³ (+137.3452). The re-edit opens with the face, Heal and Delete fillet faces on.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 9,
+       "edges": 21,
+       "faceTypes": {
+        "CYLINDER": 3,
+        "PLANE": 6
+       },
+       "volume": 23587.9645,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#1",
+       "healType": "HEAL",
+       "includeFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "df88-fillet-cap": {
+   "about": "Delete face of the front right fillet face, Type Cap, ✓. Live: the fillet face, Cap, ✓: OK (healType CAP): Part 1 as it was, 10 faces, 24 edges, 23450.6193 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#1",
+       "healType": "CAP",
+       "includeFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "df88-fillet-open": {
+   "about": "Delete face of the front right fillet face, Type Leave open, ✓. Live: the fillet face, Leave open, ✓: OK (healType VOID): the part becomes Surface 1, 9 faces, 24 edges, 6427.115 mm²; the list reads Surfaces (1) and no Parts.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 9,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 3,
+        "PLANE": 6
+       },
+       "area": 6427.115,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#1",
+       "healType": "VOID",
+       "includeFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "df88-two-fillets": {
+   "about": "Delete face of the front right and front left fillet faces, Heal, ✓. Live: the front right and front left fillet faces, Heal, ✓: OK, Part 1 8 faces, 18 edges, 23725.3096 mm³ (two corners sharp).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 8,
+       "edges": 18,
+       "faceTypes": {
+        "CYLINDER": 2,
+        "PLANE": 6
+       },
+       "volume": 23725.3096,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#2",
+       "healType": "HEAL",
+       "includeFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "df88-three-fillets": {
+   "about": "Delete face of the front right, front left and back right fillet faces, Heal, ✓. Live: three fillet faces (front right, front left, back right), Heal, ✓: OK, Part 1 7 faces, 15 edges, 23862.6548 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1",
+       "Face of Fillet 1",
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 7,
+       "edges": 15,
+       "faceTypes": {
+        "CYLINDER": 1,
+        "PLANE": 6
+       },
+       "volume": 23862.6548,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#3",
+       "healType": "HEAL",
+       "includeFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "df88-top-heal": {
+   "about": "Delete face of the top face at (30, 20, 10), Heal, ✓. Live: the top face, Heal, the preview turns the title red; ✓ commits: Delete face 1 ERROR DIRECT_EDIT_DELETE_FACE_FAILED; Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#1",
+       "healType": "HEAL",
+       "includeFillet": true,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Delete face 1": [
+       "DIRECT_EDIT_DELETE_FACE_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "df88-top-cap": {
+   "about": "Delete face of the top face, Cap, ✓. Live: the top face, Cap, ✓: OK, Part 1 unchanged (10 faces, 24 edges, 23450.6193 mm³).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#1",
+       "healType": "CAP",
+       "includeFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "df88-top-open": {
+   "about": "Delete face of the top face, Leave open, ✓. Live: the top face, Leave open, ✓: OK, Surface 1, 9 faces, 24 edges, 4207.7168 mm²; Surfaces (1).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 9,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 5
+       },
+       "area": 4207.7168,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#1",
+       "healType": "VOID",
+       "includeFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "df88-front-heal": {
+   "about": "Delete face of the front face at (30, 0, 5), Heal, Delete fillet faces on, ✓. Live: the front face, Heal, Delete fillet faces on, ✓: ERROR DIRECT_EDIT_DELETE_FACE_FAILED; Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#1",
+       "healType": "HEAL",
+       "includeFillet": true,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Delete face 1": [
+       "DIRECT_EDIT_DELETE_FACE_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "df88-front-heal-nofillet": {
+   "about": "Delete face of the front face, Heal, Delete fillet faces off, ✓. Live: the front face, Heal, Delete fillet faces off, ✓: ERROR DIRECT_EDIT_DELETE_FACE_FAILED (includeFillet false); Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#1",
+       "healType": "HEAL",
+       "includeFillet": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Delete face 1": [
+       "DIRECT_EDIT_DELETE_FACE_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "df88-reedit-change": {
+   "about": "Delete face of the front right fillet face, Heal, ✓; re-edit to Cap, ✓. Live: the fillet face, Heal, ✓ (23587.9645 mm³); re-edited to Cap, ✓: OK, back to 23450.6193 mm³, 10 faces, 24 edges. The Type set in the re-edit is remembered: the next new Delete face (df88-none) opened on Cap.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 9,
+       "edges": 21,
+       "faceTypes": {
+        "CYLINDER": 3,
+        "PLANE": 6
+       },
+       "volume": 23587.9645,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#1",
+       "healType": "HEAL",
+       "includeFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Delete face 1": {
+       "deleteFaces": "#1",
+       "healType": "CAP",
+       "includeFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "df88-none": {
+   "about": "Delete face with nothing picked, ✓. Live: with nothing picked, ✓ does nothing: the dialog stays open with Delete faces and the title red, and no Delete face feature is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Delete face 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Delete faces"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}
