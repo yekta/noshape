@@ -156,6 +156,9 @@ pub struct FeatureDialog {
     units: UnitPrefs,
     inputs: HashMap<String, Entity<InputState>>,
     pub active_query: Option<String>,
+    /// The query field the Create variable popup left inactive: its picks stay the selection (live
+    /// var45-create-from-field s9: the face still selected, no field active).
+    idle_query: Option<String>,
     /// The field a removal (a chip's ×, an entity toggled off) left without its auto-advance: refilled to its limit
     /// it keeps the focus until the user leaves it and clicks back in (live behaviours "psui (2026-10-31,
     /// PRIORITY) selection-field auto-advance", rule 6).
@@ -471,6 +474,7 @@ impl FeatureDialog {
             configured: Default::default(),
             configurable_inputs: false,
             active_query: None,
+            idle_query: None,
             advance_disarmed: None,
             title_edit: None,
             cs_target: None,
@@ -1601,7 +1605,7 @@ impl FeatureDialog {
     /// while Mirror plane is active). A selection-driven array (Loft's
     /// Profiles, Fillet's Vertices) gives every item's picks.
     pub fn active_refs(&self) -> Vec<Reference> {
-        match self.active_query.as_deref().and_then(|p| self.get_value(p)) {
+        match self.active_query.as_deref().or(self.idle_query.as_deref()).and_then(|p| self.get_value(p)) {
             Some(ParamValue::Query(q)) => q.clone(),
             Some(ParamValue::Array(items)) => items.iter().flat_map(|it| it.0.values()).filter_map(|v| if let ParamValue::Query(q) = v { Some(q.iter().cloned()) } else { None }).flatten().collect(),
             _ => Vec::new(),
@@ -2371,7 +2375,7 @@ impl FeatureDialog {
     fn cancel_create_variable(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(c) = self.create_var.take() else { return };
         // Closed by ✓ or Esc, the popup leaves no query field active (live var45-create-from-field s9, vs45-errors s46).
-        self.active_query = None;
+        self.idle_query = self.active_query.take();
         // The field keeps the unknown variable as typed and applied, its feature failing on it (live vs45-errors s47:
         // Depth "#a" pink, the title red), its text selected.
         if let Some(st) = self.field_state(&c.path) {
@@ -2394,7 +2398,7 @@ impl FeatureDialog {
             return;
         }
         let Some(c) = self.create_var.take() else { return };
-        self.active_query = None;
+        self.idle_query = self.active_query.take();
         let name = c.name.read(cx).value().trim().trim_start_matches('#').to_string();
         let value = c.value.read(cx).value().to_string();
         let kind = if c.configuration { CREATE_CONFIG_KINDS[c.config_kind].0 } else { CREATE_VAR_KINDS[c.kind].0 };

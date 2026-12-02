@@ -365,7 +365,7 @@ fn accepting_create_variable_leaves_the_caret_at_the_end(cx: &mut TestAppContext
     assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("create-variable").is_none(), "the popup closed");
     let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_eq!((state["focus"]["label"].as_str(), state["focus"]["text"].as_str(), state["focus"]["selection"].clone()), (Some("Depth"), Some("#h"), serde_json::json!([2, 2])), "{}", state["focus"]);
-    assert_eq!(state["dialog"]["fields"][0]["active"], false, "no query field active (live s9)");
+    assert_eq!((state["dialog"]["fields"][0]["active"].clone(), state["selection"]["count"].clone()), (serde_json::json!(false), serde_json::json!(1)), "no query field active, its region still selected (live s9)");
 }
 
 /// Live var45-undefined-selfref s14: with the Create variable popup open and nothing focused (the Extrude ✓ clicked),
