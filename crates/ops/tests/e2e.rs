@@ -4262,7 +4262,8 @@ fn coincident_on_one_point_is_a_no_op() {
     let v = call(&mut ctx, "sketch_constrain", json!({ "sketch": sk, "constraint": "coincident", "entities": [corner, "origin"] }));
     assert_eq!(v["added"], json!([]), "{v}");
     assert!(v["message"].as_str().unwrap().contains("already coincident"), "{v}");
-    let shared = lines[3]["start_point"].as_str().unwrap().to_string();
+    // The corner as the other line at it lists it.
+    let shared = lines[1..].iter().find_map(|l| [&l["start_point"], &l["end_point"]].into_iter().find(|p| p.as_str() == Some(corner.as_str()))).unwrap().as_str().unwrap().to_string();
     let v = call(&mut ctx, "sketch_constrain", json!({ "sketch": sk, "constraint": "coincident", "entities": [corner, shared] }));
     assert_eq!(v["added"], json!([]), "{v}");
     assert_eq!(call(&mut ctx, "history_list", json!({}))["history"].as_array().unwrap().len(), n0, "no edit");
