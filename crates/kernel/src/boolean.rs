@@ -285,6 +285,18 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
         Some(dir) => crate::bool_corpus::record(&dir, op, objects, tools, opts, run),
         None => run(),
     }?;
+    // A cut OCCT got wrong, leaving a solid of no volume or a copy of a tool (c2-impeller-loft's Fillet 47: its cutters'
+    // torus grazing the floor of a 2 mm wide boss, the part left with tool-shaped voids and the tools beside it):
+    // again with a fuzzy tolerance, up to 50 um and only here, the first right result kept.
+    if op == BooleanOp::Cut && opts.fuzzy == 0.0 && crate::last_boolean_path() != "rust" && wrong_cut(objects, tools, &res.shape) {
+        for fuzzy in [1e-6, 1e-5, 5e-5] {
+            if let Ok(r) = ck(ffi::op_boolean(code, &a, &t, &BooleanOptions { fuzzy, ..*opts }.ffi())).map(OpResult::from_ffi)
+                && !wrong_cut(objects, tools, &r.shape)
+            {
+                return Ok(r);
+            }
+        }
+    }
     // A fuse of solids that comes back without a solid (OCCT on a tool that
     // only touches the part: a face blend's curvature filler on the elliptic
     // boss, live 11850.416 mm³): again with OCCT's glue, kept only when the
@@ -307,6 +319,21 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
         }
     }
     Ok(res)
+}
+
+/// Whether a cut's result has more solids than its objects and one of them is nothing (a sliver of no volume) or a
+/// copy of a tool (its volume and centre).
+fn wrong_cut(objects: &[Shape], tools: &[Shape], res: &Shape) -> bool {
+    let solids = res.solids();
+    if solids.len() <= objects.iter().map(|o| o.count(crate::ShapeType::Solid)).sum() {
+        return false;
+    }
+    let props = |s: &Shape| Some((crate::props::volume_estimate(s).ok()?, crate::props::volume_centre_estimate(s).ok()?));
+    let got: Vec<(f64, DVec3)> = solids.iter().filter_map(props).collect();
+    let largest = got.iter().map(|p| p.0.abs()).fold(0.0, f64::max);
+    let size = largest.cbrt();
+    let tools: Vec<(f64, DVec3)> = tools.iter().filter(|t| t.count(crate::ShapeType::Solid) == 1).filter_map(props).collect();
+    got.iter().any(|&(v, c)| v.abs() < 1e-9 * largest || tools.iter().any(|&(tv, tc)| (v - tv).abs() <= 1e-4 * tv.abs() && c.distance(tc) <= 1e-4 * size))
 }
 
 /// Runs `f` with this thread's [`section`]s limited to `steps` of work each (OCCT's checks of its break hook and
