@@ -274,15 +274,23 @@ pub fn touching(bodies: &[Arc<Body>], tools: &[Shape], exact: bool) -> Vec<usize
             // boss standing on the part: the classification is cheaper
             // than the distance, REGEN-SPEED).
             let Ok(bb) = b.shape.bounding_box(false) else { return false };
+            let near: Vec<&Shape> = tools.iter().zip(&tb).filter(|(_, tbox)| tbox.as_ref().is_none_or(|x| overlaps(&bb, x))).map(|(t, _)| t).collect();
+            if near.is_empty() {
+                return false;
+            }
+            // A mesh part (one face without a surface) as its facets (import24-stl-boolean-union: live's Extrude
+            // through an STL part opens on Add).
+            let faceted = if b.shape.is_mesh() { b.shape.faceted().ok() } else { None };
+            let shape = faceted.as_ref().unwrap_or(&b.shape);
             // (A point inside each of the tool's faces too: a boss on a gear's face touches it there, and the exact
             // distance to the gear's hundreds of B-spline faces took 1.7 s, cf-spur-gear.)
-            let on = |p: DVec3| matches!(b.shape.classify_point(p, 1e-9), Ok(k::PointClass::Inside | k::PointClass::OnBoundary));
+            let on = |p: DVec3| matches!(shape.classify_point(p, 1e-9), Ok(k::PointClass::Inside | k::PointClass::OnBoundary));
             let touches = |t: &Shape| {
                 t.vertices().iter().take(8).filter_map(|v| v.vertex_point().ok()).any(on)
                     || t.faces().iter().take(16).filter_map(super::features::helpers_a::point_on_face).any(on)
-                    || ((exact || b.shape.count(ShapeType::Face) <= 64) && k::distance(&b.shape, t).map(|d| d.distance < 1e-9).unwrap_or(false))
+                    || ((exact || shape.count(ShapeType::Face) <= 64) && k::distance(shape, t).map(|d| d.distance < 1e-9).unwrap_or(false))
             };
-            tools.iter().zip(&tb).any(|(t, tbox)| tbox.as_ref().is_none_or(|x| overlaps(&bb, x)) && touches(t))
+            near.into_iter().any(touches)
         })
         .map(|(i, _)| i)
         .collect()

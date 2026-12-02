@@ -4162,6 +4162,28 @@ fn the_touched_parts_probe_runs_only_when_asked() {
     assert_eq!(touched(&mut t, Some(bx)), vec![a]);
 }
 
+/// An extrude through an imported STL part touches it (live import24-stl-boolean-union s31: the dialog opens on Add):
+/// the probe tests the mesh part's facets.
+#[test]
+fn an_extrude_through_a_mesh_part_touches_it() {
+    let path = std::env::temp_dir().join(format!("noshape-feata-meshtouch-{}.stl", std::process::id()));
+    let bx = noshape_kernel::make_box(&noshape_kernel::Plane::xy(), 0.03, 0.02, 0.01).unwrap();
+    noshape_kernel::write_stl(&bx, &path, 1e-4, noshape_kernel::StlFormat::Binary).unwrap();
+    let mesh = noshape_kernel::read_mesh_bodies(&path, noshape_kernel::LengthUnit::Meter).unwrap();
+    let _ = std::fs::remove_file(&path);
+    let brep = String::from_utf8(mesh.to_brep_bytes().unwrap()).unwrap();
+    let mut t = T::new();
+    let imp = t.add("importForeign", &[("blobData", ParamValue::Text(brep))]);
+    let s = t.sketch(Reference::Plane(DatumPlane::Top), rect(0.015, 0.005, 0.025, 0.015));
+    let r = t.regions(s)[0].clone();
+    let ex = t.extrude(r, "25 mm", "NEW");
+    let opts = RegenOptions { touch_probe: Some(ex), ..RegenOptions::default() };
+    let res = t.reg.regenerate(&t.ps, &ConfigValues::default(), &t.units, &opts);
+    assert!(res.context.bodies.iter().any(|b| b.shape.is_mesh()), "the import is a mesh part");
+    let st = res.display.features.iter().find(|f| f.id == ex).unwrap();
+    assert_eq!(st.touched.iter().map(|b| b.feature).collect::<Vec<_>>(), vec![imp]);
+}
+
 /// A block's front face swept along its own edge fills the block: the probe reports the block (live
 /// mistake-sweep-add-no-change: the dialog turns to Add).
 #[test]
