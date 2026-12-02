@@ -388,6 +388,13 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
         {
             name = longer.clone();
         }
+        // Live's runner takes the first list label with the name, the feature list's before the parts list's (live
+        // rc56-cp-open-select s17: "Composite part 1" is the feature's row).
+        if let Some(rest) = name.strip_prefix("part:")
+            && noshape_app_core::ui_script::bounds_of(&format!("feature:{rest}")).is_some()
+        {
+            name = format!("feature:{rest}");
+        }
         if let Some(b) = noshape_app_core::ui_script::bounds_of(&name) {
             // A row's top or bottom edge (where a dragged row drops above or below it).
             return Ok(match t.get("edge").and_then(Value::as_str) {
