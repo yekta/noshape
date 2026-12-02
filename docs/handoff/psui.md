@@ -76,6 +76,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-12 (12-02 18:28, start here; NOW-11/NOW-9 below hold except LANDS/NEXT)
+LANDS: 45bff553 landed 17:52 (4deeff62). ccbaa16c (psui-p0) and f5887c9c (asm waits) in batches since 17:5x. agent/psui
+stack QUEUED 8cab220c (35 commits, from psui-land): cc87 fourth edge (before_edge_under in the click fallback),
+mc95-face-corner (inference: the face centroid when the pointer hasn't moved since entering; InferenceHover.entry),
+mc95-flip marks, Mirror's Features sorted in feature-list order (sort_active_features), Fill Edges reading (ui_state:
+each open entry's title then its nested query picks), ui_script "button:Add <item>" marks. cc replay 55/56 (cc87-approx
+s35 = core COMPOSITE-CURVE-MAX-DEVIATION).
+P0 (lead, interaction feel): gu78-rect s7 corner click at (12.7,-12.7,5), px (815,447): live takes the upright edge
+154; ours 225 (top, along x) because renderer.rs pick_reaching's corner tie-break prefers the edge most across the screen
+(basis hover-matrix b3 "Fillet field, vertex hovered": live notes say "the nearest edge" lit, along x). Both edges are
+d2=1 in our id buffer. Guess: live takes the nearest edge exactly (the click point lies ON the upright edge, 0.334 mm
+below the corner; b3 hovered the vertex itself, an exact tie). Asked live REQUESTS corner-edge-pick-1202 (both corners,
+1-3 px along each edge). Fix idea: an exact screen-distance closure per edge id (viewport, set beside pick_body in
+behaviors.rs ~1916) breaking the near tie before `across`.
+IN FLIGHT: fill replay (vibex9 ~/tmp/psui/r63-fill, agent/psui + skasm's 1baffa0c0e/8fb743913f TEMP on top): check
+fl91-tangent-two s31, then `git reset --hard 8cab220cfb` in psui, tell skasm. Mac mc5 (clippy + mate_connector
+inference routing_curves on the stack, resp/mc5.log) and px3 (psui-px's 3 failing feel tests, PXDBG eprintln TEMP in
+sketch_hover_feel_tests ~1206; resp/px3.log): fix forward / recalibrate, then land psui-px 76ddf8a399 93ba01f965
+034f8bc8f6 f724427099 (not 0117787a99).
+NEXT: P0 corner pick; px land; depth 88-97 replays; NOW-9 rows.
+
 ## NOW-11 (12-02 16:41, start here; NOW-9 below holds except LANDS/NEXT)
 LANDS: ccbaa16c queued 14:59 (psui-p0: the wait fix-forward 0117787a99 on the P0 waits; the queue folded 06376ec3 into it
 at 16:31). Mac with it: psui list 421 s (318 before the P0, 1639 with it; shared Mac), 2 tests > 60 s; asm lib 448 s
