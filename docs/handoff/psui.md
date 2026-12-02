@@ -76,26 +76,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NOW-13 (12-02 19:26, start here; NOW-12 below holds except where this says otherwise)
-UNCOMMITTED in psui-land (on queued 8cab220c), three fixes, commit as three "psui: ..." commits once green, land.sh there:
-1. fl91-face-click s6 (regression from my 45d8d313e1 before_edge_under): the occlusion tolerance 1e-4*(1+t) was ~25 mm
-   (ortho ray starts distance*1000 back), so the hidden bottom edge under the top face's centre was taken. Now an absolute
-   1e-5 in before_vertex_under and before_edge_under (mod.rs). Test dialogs_feel_tests a_click_on_a_face_takes_no_edge_it_hides.
-2. iso72-one-curve s8 (mine, from 1db4761254's Add button): Add <item> focuses the new item's first SHOWN query, else the
-   active field stays (feature_dialog.rs; debug_selector add-<path>). Test add_item_keeps_the_active_field_when_the_new_items_selection_is_hidden.
-3. P0 corner pick (gu78-rect s7): live corner-edge-pick-1202 (live/psui/corner-edge-pick-1202/index.md): 1-3 px along an
-   edge from a corner takes that edge; the exact corner is sub-pixel noise. Renderer pick_reaching_exact((x,y), ..., exact):
-   of the pixel-near edges, those within 0.25 px of the exactly nearest stay, then `across`. noshape_render::EdgeDistanceFn;
-   viewport PickRules (all pick_reaching call sites) + pub pick_edge_distance (default none: assembly unchanged); scene
-   PickMap::edge_distance_fn(display) set in behaviors.rs sync_pick_filter. Unit test renderer edges_meeting_under_the_pointer_go_to_the_nearest_line.
-   NOT matched: live Fillet block corner (40,0,10) itself -> upright (ours x), and 1-3 px along its y edge -> upright (ours y).
-RUNS: Mac bg7bc69dn (/root/psui-scratch/ff.sh: clippy render/scene/app-core/psui + tests; resp/ff-mac.log,
-~/noshape-host/psui-clipff.txt, psui-ffr.txt, psui-ff.txt). vibex9 b7gpf8dvo (r65 1 ff: 12 gu78-* + cc87-loop,
-fl91-face-click, iso72-one-curve, fl91-tangent-two; resp/ff-rep.log, vibex9 ~/tmp/psui/r63-ff). If those background
-ids are gone after compaction: rerun the same commands from psui-land.
-DONE: fill replay checked (fl91-tangent-two s31 ok; rest core titleState); agent/psui reset to 8cab220cfb; skasm told.
-Mac mc5 green (clippy clean, 13 mate_connector/inference/routing tests). px3 still queued on the Mac (resp/px3.log).
-Lead told about all three.
+## NOW-14 (12-02 21:00, start here; NOW-12 below holds except where this says otherwise)
+LANDS: psui-land = main + the queued stack (35) + 3 fixes as commits (fl91-face-click absolute 1e-5 hidden test;
+iso72 Add keeps the active field; corner pick cc9d8137bf). Queue FAILED 8cab220c 19:29 on a rebase conflict with skasm
+fdd06964 (mod.rs; skasm: both functions sit at one spot, keep both). fdd06964 still in its 19:29 batch (slot 2) at 20:56:
+once on main, rebase psui-land (keep both), read diff --stat, land.sh. psui-p0 ccbaa16c retesting with bool 0660eafc.
+CORNER PICK: renderer pick_reaching_exact; near edges within 0.15 px (was 0.25) of the exactly nearest tie, then across.
+Core's gu5 replay (main + 573ab3a045, no 7f51d27f13 floor click) clicked (1061,523): upright 0.34, top 0.59 -> top won
+inside 0.25. Live's corner pixel ties at 0.06-0.08. Unit test case (0.34, 0.59) -> upright. Lead told.
+agent/psui (psui worktree) = psui-land + 8597c32261 TWIN: one line drawn twice by two parts (same exact distance at the
+pointer and 4 probes 8 px around) reads as one line, lower id wins (live gu78-aligned-flip s7: Part 1). exact closure
+now takes a probe offset. Land after the stack.
+RUNS (restart from the worktree if ids are gone): Mac /root/psui-scratch/tw2.sh from psui (clippy render/app-core/psui,
+render tests, 4 GPU tests unfinished in ff-mac2 + b3_field_vertex_hovered; resp/tw-mac.log, ~/noshape-host/psui-tw*.txt).
+vibex9 r65 1 ff from psui (16 takes; resp/tw-rep.log). ff-mac2 (psui-land): 39/43 psui ok, 0 failed, 4 cut by restart.
+REPLAY ff (psui-land, 0.25): cc87-loop, fl91-face-click, iso72-one-curve pass; gu78 picks ok, 10 gu78 stop s7 titleState
+error (core Gusset); gu78-aligned-flip Part 2 (-> TWIN). fl91-tangent-two s28 "field:Adjacent faces is not shown"
+(also without my fixes, baseline 8cab220c: item query fields' script names; open, next after lands).
+NOT MATCHED (Fillet block start corner (40,0,10), live/psui/corner-edge-pick-1202): the corner itself -> upright (ours x);
+1-3 px along y -> upright (ours y). Depth-at-pixel-centre fits the Fillet corner but picks Part 2's -y edge at Gusset; with
+Chrome's floored pointer the Fillet upright is the FARTHEST line (0.92 vs 0.75/0.85 px). No rule fits; open.
+PX (psui-px): 2/3 Mac ok after recalibration; copied-line glyph test: glyph_boxes empty right after move_to on the line
+(pointer_pixel_point shift). Glyph read moved before the right-click; PXDBG eprintln TEMP after move_to (remove).
+Run /root/psui-scratch/px5.sh (resp/px5.log). Land 76ddf8a399 93ba01f965 034f8bc8f6 f724427099 + recalibration when green.
+SKIP: Add Curve button + mirror order rows of qa 70-74 (skasm takes them, lead 20:5x).
 
 ## NOW-12 (12-02 18:28, start here; NOW-11/NOW-9 below hold except LANDS/NEXT)
 LANDS: 45bff553 landed 17:52 (4deeff62). ccbaa16c (psui-p0) and f5887c9c (asm waits) in batches since 17:5x. agent/psui
@@ -227,21 +231,3 @@ diff --stat; landed commits drop); psui-px land; depth 88-97 replays; NOW-9 rows
   whether our sketch-mode canvas sits 1 px off (e.g. the sketch toolbar), or where the sketch tool reads the pointer.
 - NEXT after the commits: rerun on vibex9 ec67-override, fv51-variable-*, rc56-cp-*, cv50-bridging-spline-to-corner,
   sk28-chamfer-corner-typed-drag, sk37-chamfer-*, sketch-line-started-on-line-off-midpoint-1mm.
-
-## NOW-6 (12-02 05:1x, start here; NOW-5 below holds except LAND ORDER's time)
-
-- NEW on agent/psui (after acd7e33a35; Mac green 05:09: clippy clean, non-GPU psui 639/639 + 9 ignored, 20 routing /
-  matrix tests): a589bed1ec unlabelled dialog boxes numbered in the order drawn (FeatureDialog.unlabelled_boxes, per
-  render), a number beside a checkbox included: script names "field:#n" (rc68-target-length: Target length #0;
-  rc68-offset: point X before Y/Z; test routing_curves_unlabelled_boxes_go_by_their_order); f4062ff707 a value above
-  the first list takes the keyboard (focus_first_field `break`; rc68-polyline Bend radius on re-edit) + ui_state lists
-  the Orthogonal path's Previous/Next (only previousPoint/nextPoint skipped; rc68-orthogonal).
-- NEXT: ec67-override s9: "button:Add point override is not shown" after Edit control points (Edit curve on the
-  edge (10,-35,0)): read the schema in model-data features curve.rs (editCurve) vs std editCurve.fs. Then from NOW:
-  fv51-variable-* Add point on edge / Radius#N, rc56-cp-*, cv50-bridging s3, sk28-chamfer-corner-typed-drag and
-  sketch-line-started-on-line-off-midpoint click-rule regressions.
-- LANDS: 13e21896b3 (b9fc67f493 ahc68) on main. The split batch's first half (live bdf8b91d + core-bnd) landed 04:52;
-  2373651c + core-tag half is next in the queue (lead). After it: acaa3729b8 alone from psui-land; then the agent/psui
-  stack (squash fixup e007fcb02f; drop already-landed commits; read diff --stat).
-- live batches 78-87 (5dbc2b7f, queued 04:53): wr83/cp84/rb85/th86/cc87 takes, docs/parity/<tool>-live-1202.json; qa
-  usually reruns depth batches.
