@@ -36,6 +36,7 @@
 #include <GeomAdaptor_Curve.hxx>
 #include <Bnd_Box.hxx>
 #include <BRepTopAdaptor_FClass2d.hxx>
+#include <GeomConvert_BSplineSurfaceToBezierSurface.hxx>
 #include <GeomAPI.hxx>
 #include <GeomProjLib.hxx>
 #include <Geom_OffsetCurve.hxx>
@@ -1112,6 +1113,169 @@ static bool torus_box(const TopoDS_Face& f, Bnd_Box& box)
   return true;
 }
 
+// A B-spline face's own extent along each axis, from its Bezier patches: their poles hold them (weights positive), and
+// their corners are points of the surface, the face's where they lie in it (OCCT's optimal box swarm-searched
+// c2-impeller-loft's Loft 5 face for 150 ms). The best point of the face so far starts from its edges' (on the
+// surface); a patch whose poles can't beat it by `eps` is done, others are halved, the likeliest first. False where
+// that runs long (a face trimmed well inside its patches): OCCT's then.
+static bool spline_face_box(const TopoDS_Face& f, Bnd_Box& box)
+{
+  occ::handle<Geom_Surface> s = BRep_Tool::Surface(f);
+  if (const occ::handle<Geom_RectangularTrimmedSurface> t = occ::down_cast<Geom_RectangularTrimmedSurface>(s); !t.IsNull())
+    s = t->BasisSurface();
+  const occ::handle<Geom_BSplineSurface> bs = occ::down_cast<Geom_BSplineSurface>(s);
+  if (bs.IsNull())
+    return false;
+  // (Poles (wx, wy, wz, w) row by row in u.)
+  struct Patch
+  {
+    int                                nu = 0, nv = 0, depth = 0;
+    std::vector<std::array<double, 4>> p;
+    double                             u0 = 0, u1 = 0, v0 = 0, v1 = 0;
+  };
+  double u0 = 0, u1 = 0, v0 = 0, v1 = 0, a0 = 0, a1 = 0, b0 = 0, b1 = 0;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  bs->Bounds(a0, a1, b0, b1);
+  const double pc = Precision::PConfusion();
+  if (u0 < a0 - pc || u1 > a1 + pc || v0 < b0 - pc || v1 > b1 + pc)
+    return false;
+  u0 = std::max(u0, a0), u1 = std::min(u1, a1), v0 = std::max(v0, b0), v1 = std::min(v1, b1);
+  if (u1 - u0 <= pc || v1 - v0 <= pc)
+    return false;
+  std::vector<Patch> start;
+  try
+  {
+    GeomConvert_BSplineSurfaceToBezierSurface conv(bs, u0, u1, v0, v1, pc);
+    if (conv.NbUPatches() * conv.NbVPatches() > 4000)
+      return false;
+    NCollection_Array1<double> uk(1, conv.NbUPatches() + 1), vk(1, conv.NbVPatches() + 1);
+    conv.UKnots(uk);
+    conv.VKnots(vk);
+    for (int i = 1; i <= conv.NbUPatches(); ++i)
+      for (int j = 1; j <= conv.NbVPatches(); ++j)
+      {
+        const occ::handle<Geom_BezierSurface> b = conv.Patch(i, j);
+        Patch                                 q;
+        q.nu = b->NbUPoles(), q.nv = b->NbVPoles();
+        q.u0 = uk(i), q.u1 = uk(i + 1), q.v0 = vk(j), q.v1 = vk(j + 1);
+        for (int k = 1; k <= q.nu; ++k)
+          for (int l = 1; l <= q.nv; ++l)
+          {
+            const gp_Pnt P = b->Pole(k, l);
+            const double w = b->Weight(k, l);
+            if (!(w > 0))
+              return false;
+            q.p.push_back({P.X() * w, P.Y() * w, P.Z() * w, w});
+          }
+        start.push_back(std::move(q));
+      }
+  }
+  catch (const Standard_Failure&)
+  {
+    return false;
+  }
+  // (The face's edges: points of the surface along their curves on it.)
+  Bnd_Box on;
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+  {
+    const TopoDS_Edge& e  = TopoDS::Edge(x.Current());
+    double             c0 = 0, c1 = 0;
+    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, c0, c1);
+    if (c.IsNull())
+      return false;
+    for (int k = 0; k <= 16; ++k)
+    {
+      const gp_Pnt2d uv = c->Value(c0 + (c1 - c0) * k / 16);
+      on.Add(s->Value(uv.X(), uv.Y()));
+    }
+  }
+  if (on.IsVoid())
+    return false;
+  double edge[6], side[6];
+  on.Get(edge[0], edge[1], edge[2], edge[3], edge[4], edge[5]);
+  // (Halved at the middle of u or v, by de Casteljau on the homogeneous poles.)
+  const auto halve = [](const Patch& a, Patch& l, Patch& r) {
+    const bool in_u = a.depth % 2 == 0;
+    l = a, r = a;
+    l.depth = r.depth = a.depth + 1;
+    const int                          n = in_u ? a.nu : a.nv, m = in_u ? a.nv : a.nu;
+    std::vector<std::array<double, 4>> w(n);
+    const auto at = [&](int i, int j) { return in_u ? i * a.nv + j : j * a.nv + i; };
+    for (int j = 0; j < m; ++j)
+    {
+      for (int i = 0; i < n; ++i)
+        w[i] = a.p[at(i, j)];
+      for (int k = 0; k < n; ++k)
+      {
+        l.p[at(k, j)]         = w[0];
+        r.p[at(n - 1 - k, j)] = w[n - 1 - k];
+        for (int i = 0; i + 1 < n - k; ++i)
+          for (int c = 0; c < 4; ++c)
+            w[i][c] = 0.5 * (w[i][c] + w[i + 1][c]);
+      }
+    }
+    if (in_u)
+      l.u1 = r.u0 = 0.5 * (a.u0 + a.u1);
+    else
+      l.v1 = r.v0 = 0.5 * (a.v0 + a.v1);
+  };
+  const double                           eps = 1e-8;
+  std::optional<BRepTopAdaptor_FClass2d> cls;
+  int                                    halved = 0, classified = 0;
+  for (int k = 0; k < 3; ++k)
+    for (const double sg : {-1.0, 1.0})
+    {
+      double     best  = sg * edge[sg < 0 ? k : k + 3];
+      const auto bound = [&](const Patch& q) {
+        double b = -RealLast();
+        for (const std::array<double, 4>& h : q.p)
+          b = std::max(b, sg * h[k] / h[3]);
+        return b;
+      };
+      const auto                              less = [](const std::pair<double, Patch>& a, const std::pair<double, Patch>& b) { return a.first < b.first; };
+      std::vector<std::pair<double, Patch>> todo;
+      for (const Patch& q : start)
+        todo.emplace_back(bound(q), q);
+      std::make_heap(todo.begin(), todo.end(), less);
+      while (!todo.empty() && todo.front().first > best + eps)
+      {
+        std::pop_heap(todo.begin(), todo.end(), less);
+        const Patch q = std::move(todo.back().second);
+        todo.pop_back();
+        const int corner[4] = {0, q.nv - 1, (q.nu - 1) * q.nv, q.nu * q.nv - 1};
+        for (int c = 0; c < 4; ++c)
+        {
+          const std::array<double, 4>& h = q.p[corner[c]];
+          if (sg * h[k] / h[3] <= best + eps)
+            continue;
+          if (++classified > 64)
+            return false;
+          if (!cls)
+            cls.emplace(f, pc);
+          if (cls->Perform(gp_Pnt2d(c < 2 ? q.u0 : q.u1, c % 2 == 0 ? q.v0 : q.v1)) != TopAbs_OUT)
+            best = sg * h[k] / h[3];
+        }
+        if (bound(q) <= best + eps)
+          continue;
+        if (++halved > 400)
+          return false;
+        Patch l, r;
+        halve(q, l, r);
+        for (Patch* c : {&l, &r})
+        {
+          const double b = bound(*c);
+          todo.emplace_back(b, std::move(*c));
+          std::push_heap(todo.begin(), todo.end(), less);
+        }
+      }
+      side[sg < 0 ? k : k + 3] = sg * best;
+    }
+  // (Padded as OCCT's optimal box is.)
+  const double pad = Precision::Confusion();
+  box.Update(side[0] - pad, side[1] - pad, side[2] - pad, side[3] + pad, side[4] + pad, side[5] + pad);
+  return true;
+}
+
 // During one of noshape's own Booleans (rust_boolean): its arguments, and the sections of free-form faces it
 // asked for (brep_occt_sections), by id: the curve and its two faces (in the order of its curves on them).
 // Faces' own extents (BRepBndLib::AddOptimal, without tolerances), each made once for a Boolean's sections (a face in
@@ -1157,7 +1321,7 @@ struct ExactBoxes
           return;
         }
       }
-      if (!torus_box(f, e->box))
+      if (!torus_box(f, e->box) && !spline_face_box(f, e->box))
         BRepBndLib::AddOptimal(f, e->box, false, false);
       if (owner != nullptr)
       {
