@@ -2929,7 +2929,13 @@ impl FeatureDialog {
         };
         // Live: the flip toggle is a Tab stop (Space / Enter press it).
         let flip_focus = self.tab_stop(&format!("axisflip:{path}"), cx);
-        let flip_btn = button(format!("axisflip-{path}"), if on { "flip-direction" } else { "flip-direction-opposite" }, flip.label, cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+        // Live's runner finds it as "Opposite direction" by its icon (mc95-flip s12), and as the dialog's k-th flip.
+        let marks = (format!("flip-icon:{path}"), format!("button:{}", crate::i18n::spec(flip.label)));
+        let flip_btn = button(format!("axisflip-{path}"), if on { "flip-direction" } else { "flip-direction-opposite" }, flip.label, cx)
+            .map(|d| crate::ui_script::mark(d, move || marks.1))
+            .map(|d| crate::ui_script::mark_first(d, || "button:Opposite direction".to_string()))
+            .map(|d| crate::ui_script::mark(d, move || marks.0))
+            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             let cur = matches!(this.get_value(&fpath), Some(ParamValue::Bool(true)));
             this.set_value(&fpath, ParamValue::Bool(!cur), cx);
         }));
