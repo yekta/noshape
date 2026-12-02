@@ -2957,6 +2957,7 @@ impl PartStudioView {
                     Some(t) if matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex) => self.pick_through_transparent(t, *position, modifiers.alt, cx),
                     other => other,
                 };
+                let target = target.map(|t| if modifiers.alt { t } else { self.face_field_exact(t, *position, cx) });
                 // A click picks the hovered midpoint target (update_hover:
                 // only once its edge is hovered, with a field that takes
                 // points).

@@ -3692,6 +3692,44 @@ fn a_section_pick_on_an_edge_takes_the_face_above_it(cx: &mut TestAppContext) {
     assert_eq!(normals, [1.0], "one section plane, the top face's");
 }
 
+/// Live rf92-with-edge: in Replace face's Faces to replace with (faces, no edges), a click on Part 2's top right edge
+/// (50, 15, 15) takes its top face, not the side face below the edge the pick buffer has there.
+#[gpui::test]
+fn a_faces_field_click_on_an_edge_takes_the_face_above_it(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "faces-field-edge-pick", Some(starts["overlap"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 2);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("replaceFace", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Replace face dialog").dialog.clone());
+    // Part 1's top face (10, 15, 10) in Faces to replace, then the side face's pick at Part 2's top right edge in Faces
+    // to replace with.
+    let click = |cx: &mut TestAppContext, part2: bool, face: &dyn Fn(&noshape_model::display::PlaneFrame) -> bool, at: glam::DVec3| {
+        let (pick, at) = cx.update(|cx| {
+            let v = view.read(cx);
+            let b = v.display.bodies.iter().find(|b| b.mesh.positions.iter().any(|p| (p[0] - 0.05).abs() < 1e-6) == part2).expect("the part");
+            let f = b.face_refs.iter().find(|f| v.frame_of_ref(f).is_some_and(|fr| face(&fr))).expect("the face");
+            (v.built.as_ref().unwrap().picks.ids_for(f).first().copied().expect("the face's pick"), v.viewport.read(cx).project(at).expect("on screen"))
+        });
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::Click { pick: Some(pick), position: at, modifiers: Modifiers::default() }, w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+    };
+    click(cx, false, &|fr| fr.normal.z.abs() > 0.99 && (fr.origin.z - 0.01).abs() < 1e-6, glam::DVec3::new(0.01, 0.015, 0.01));
+    cx.update(|cx| dialog.update(cx, |d, _| d.user_focus_query("templateFace")));
+    draw(cx, window);
+    click(cx, true, &|fr| fr.normal.x.abs() > 0.99 && (fr.origin.x - 0.05).abs() < 1e-6, glam::DVec3::new(0.05, 0.015, 0.015));
+    let normals = cx.update(|cx| {
+        let v = view.read(cx);
+        dialog.read(cx).feature.params.query("templateFace").iter().filter_map(|r| v.frame_of_ref(r).map(|f| f.normal.z.abs().round())).collect::<Vec<_>>()
+    });
+    assert_eq!(normals, [1.0], "one face, Part 2's top");
+}
+
 /// Live 11-02: a section plane keeps its number when another is removed ("Section plane 2 (Front)" alone), a new one
 /// takes the lowest number free.
 #[gpui::test]

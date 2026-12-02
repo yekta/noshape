@@ -3448,6 +3448,28 @@ impl PartStudioView {
         self.update_hover(cx)
     }
 
+    /// A click in a field that takes faces but no edges, on a part's edge: the face of that part at the pointer's exact
+    /// point, on the edge itself the one above it, as Section view's (live rf92-with-edge: Part 2's top right edge in
+    /// Replace face's Faces to replace with takes its top face, not the side face the pick buffer had).
+    pub(super) fn face_field_exact(&self, t: PickTarget, position: DVec2, cx: &App) -> PickTarget {
+        let Some(kinds) = self.pick_kinds(cx) else { return t };
+        if t.kind != PickKind::Face || !kinds.contains(&PickKind::Face) || kinds.contains(&PickKind::Edge) || !self.opts.section.is_empty() {
+            return t;
+        }
+        let (Some(built), Some(body)) = (self.built.as_ref(), self.body_of(&t.reference)) else { return t };
+        let (o, dir) = self.viewport.read(cx).ray(position - DVec2::new(0.0, 0.5));
+        let mut face: Option<(f64, &Reference)> = None;
+        super::face_hits(&self.display, None, o, dir, |r, d| {
+            if face.is_none_or(|f| d < f.0) {
+                face = Some((d, r));
+            }
+        });
+        face.filter(|(_, r)| **r != t.reference && self.body_of(r) == Some(body))
+            .and_then(|(_, r)| built.picks.ids_for(r).first().and_then(|&i| built.picks.get(i)).cloned())
+            .filter(|n| n.kind == PickKind::Face && self.field_takes(n, cx) == Some(true))
+            .unwrap_or(t)
+    }
+
     /// A pick on a see-through part goes through it: on a part made
     /// transparent by its appearance only with Alt (live "psui (2026-10-28,
     /// P1) part-studio 2.23": hover and click pick it normally, Alt the next
