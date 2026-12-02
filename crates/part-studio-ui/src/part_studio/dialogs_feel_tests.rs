@@ -1546,6 +1546,32 @@ fn fills_curvature_draws_the_edges_adjacent_faces(cx: &mut TestAppContext) {
     assert_eq!(names, ["field:Adjacent faces", "field:Adjacent faces#1"]);
 }
 
+/// Features picked into Features to mirror list in feature list order, not click order (live mi54-feature-fillet s36):
+/// Extrude 1 then Sketch 1 clicked reads Sketch 1, Extrude 1; a click on Extrude 1 again takes it out.
+#[gpui::test]
+fn features_to_mirror_list_in_feature_order(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let (window, view) = block(cx, "dlg-mirror-feature-order");
+    let ids = cx.update(|cx| {
+        let st = view.read(cx).studio(cx).expect("the studio");
+        ["Sketch 1", "Extrude 1"].map(|n| st.features.iter().find(|f| f.name == n).map(|f| f.id).expect(n))
+    });
+    let [sketch, extrude] = ids.map(Reference::Feature);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("mirror", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Mirror dialog").dialog.clone());
+    let got = cx.update(|cx| dialog.update(cx, |d, cx| {
+        d.set_value("patternType", ParamValue::Enum("FEATURE".into()), cx);
+        d.user_focus_query("instanceFunction");
+        d.add_pick(extrude.clone(), cx);
+        d.add_pick(sketch.clone(), cx);
+        let both = d.feature.params.query("instanceFunction").to_vec();
+        d.add_pick(extrude.clone(), cx);
+        (both, d.feature.params.query("instanceFunction").to_vec())
+    }));
+    assert_eq!(got, (vec![sketch.clone(), extrude], vec![sketch]));
+}
+
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge
 /// filleted, Variable fillet on, a click on the edge's end corner adds that vertex of the model before the fillet to
 /// Vertices.

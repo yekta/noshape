@@ -246,6 +246,8 @@ pub struct FeatureDialog {
     pub unresolved: Vec<Reference>,
     /// References made by a feature after this one (it was moved above its input).
     pub later: Arc<dyn Fn(&Reference) -> bool + Send + Sync>,
+    /// A feature's place in the feature list (a field of features lists them in that order).
+    pub feature_order: Arc<dyn Fn(FeatureId) -> Option<usize> + Send + Sync>,
     /// The regions a sketch's list row picks (not those inside a hole): a field holding all of them shows one "Faces
     /// of Sketch 1" row.
     pub sketch_row_regions: Arc<dyn Fn(FeatureId) -> Vec<Reference> + Send + Sync>,
@@ -521,6 +523,7 @@ impl FeatureDialog {
             missing: Arc::new(|_| false),
             unresolved: Vec::new(),
             later: Arc::new(|_| false),
+            feature_order: Arc::new(|_| None),
             sketch_row_regions: Arc::new(|_| Vec::new()),
             sketch_vertices: Arc::new(|_| Vec::new()),
             grouped_sketches: Default::default(),
@@ -1043,6 +1046,7 @@ impl FeatureDialog {
             cx.notify();
             return true;
         }
+        let order = self.feature_order.clone();
         let Some((vals, id)) = self.values_for_path_mut(&path) else { return false };
         let q = vals.query_mut(&id);
         let was_empty = q.is_empty();
@@ -1063,6 +1067,11 @@ impl FeatureDialog {
                 q.push(r);
                 added = true;
             }
+        }
+        // Features picked into a field read in feature list order, whatever the click order (live mi54-feature-fillet
+        // s36: Fillet 1 then Extrude 1 into Features to mirror lists Extrude 1, Fillet 1).
+        if q.iter().all(|r| matches!(r, Reference::Feature(_))) {
+            q.sort_by_key(|r| if let Reference::Feature(f) = r { order(*f).unwrap_or(usize::MAX) } else { usize::MAX });
         }
         let full = max.is_some_and(|n| q.len() >= n);
         let filled = was_empty && !q.is_empty();

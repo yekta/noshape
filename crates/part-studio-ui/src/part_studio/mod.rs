@@ -3479,6 +3479,8 @@ impl PartStudioView {
             }
             None => Arc::new(|_: &Reference| false),
         };
+        let order: std::collections::HashMap<FeatureId, usize> = self.studio(cx).map(|s| s.features.iter().enumerate().map(|(i, f)| (f.id, i)).collect()).unwrap_or_default();
+        let feature_order: Arc<dyn Fn(FeatureId) -> Option<usize> + Send + Sync> = Arc::new(move |f| order.get(&f).copied());
         let mut unresolved: Vec<Reference> = self.display.feature_state(feature_id).filter(|s| s.status == FeatureStatus::Error).map(|s| s.missing_refs.clone()).unwrap_or_default();
         unresolved.retain(|r| !later_refs(r));
         let missing: Arc<dyn Fn(&Reference) -> bool + Send + Sync> = match self.studio(cx) {
@@ -3507,6 +3509,7 @@ impl PartStudioView {
             d.missing = missing;
             d.unresolved = unresolved;
             d.later = later_refs;
+            d.feature_order = feature_order;
             d.configured = configured;
             d.configurable_inputs = configurable_inputs;
             let row_regions_open = row_regions.clone();
