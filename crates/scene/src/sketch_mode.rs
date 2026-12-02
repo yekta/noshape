@@ -1535,6 +1535,10 @@ const CIRCLE_TANGENT_PX: f64 = 2.5;
 /// What the Use tool reports when a face's edges were used but not all of them (live used22); it stays when the
 /// tool changes, Escape too (used22-use-face-side s9).
 pub const USE_FACE_PARTLY: &str = "Some of the face edges could not be used in the sketch.";
+/// Sketch fillet's and chamfer's refusals of a picked point: they stay after Escape ends the tool, till an undo (live
+/// sk28-fillet-line-circle s28-s31).
+pub const FILLET_REFUSED: &str = "Cannot add sketch fillet.";
+pub const CHAMFER_REFUSED: &str = "Cannot chamfer selected point.";
 
 /// The sketch Mirror's prompts (live's i18n), shown as Onshape's tool prompt at the top of the graphics area.
 pub const MIRROR_LINE_PROMPT: &str = "Select a mirror line.";
@@ -1858,8 +1862,8 @@ impl SketchEditor {
         // over the measure readout); Mirror's prompt is live's i18n text.
         self.message = match self.tool {
             Tool::Mirror => Some(MIRROR_LINE_PROMPT.into()),
-            // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up.
-            _ => self.message.take().filter(|m| m == USE_FACE_PARTLY || m == SLOT_REFUSED),
+            // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up; a fillet's or chamfer's too.
+            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, SLOT_REFUSED, FILLET_REFUSED, CHAMFER_REFUSED].contains(&m.as_str())),
         };
     }
 
@@ -3529,7 +3533,7 @@ impl SketchEditor {
                 if target.1.is_some() {
                     self.selection.clear();
                 }
-                self.message = Some(if chamfer { "Cannot chamfer selected point.".to_string() } else { "Cannot add sketch fillet.".to_string() });
+                self.message = Some(if chamfer { CHAMFER_REFUSED } else { FILLET_REFUSED }.to_string());
                 EditOutcome::redraw()
             }
         }
@@ -3543,7 +3547,7 @@ impl SketchEditor {
         let mut next = preview.clone();
         let made = if chamfer { next.sketch.chamfer_corner(pid, da, db) } else { next.sketch.fillet_corner(pid, r) };
         let Ok(res) = made else {
-            self.message = Some(if chamfer { "Cannot chamfer selected point.".to_string() } else { "Cannot add sketch fillet.".to_string() });
+            self.message = Some(if chamfer { CHAMFER_REFUSED } else { FILLET_REFUSED }.to_string());
             return EditOutcome::redraw();
         };
         *preview = next;
@@ -12647,6 +12651,15 @@ mod tests {
         ed.message = Some("Start a tangent arc at the end of a curve".into());
         ed.set_tool(Tool::Line);
         assert_eq!(ed.message, None);
+    }
+
+    /// Live sk28-fillet-line-circle s28: "Cannot add sketch fillet." stays when Escape ends the tool.
+    #[test]
+    fn a_fillet_refusal_outlives_the_tool() {
+        let (mut ed, _) = editor(Tool::Fillet);
+        ed.message = Some(FILLET_REFUSED.into());
+        ed.set_tool(Tool::Select);
+        assert_eq!(ed.message.as_deref(), Some(FILLET_REFUSED));
     }
 
     /// Live ui-parity used22-equal-to-used s21: Equal on an own line then a used one leaves the used line and grows the
