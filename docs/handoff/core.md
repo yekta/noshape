@@ -1,18 +1,39 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 15:5x UTC). LEAD ORDER: qa's 4 P2s first, then ONE day-scale cutter-build job (impeller F29 short-edge rounds +
-   knifehandle F1 frame tools). F29 PARKED: state in TICKETS IMPELLER-HALTER-F29-MITRE (12-02 note).
- IN FLIGHT worktree core-tc (stacked on queued 1e2d54a7, UNCOMMITTED, untested except rf1 running on vibex8):
-   REPLACE-FACE-WITH-EDGE: behaviors.rs face_field_exact (faces-no-edges field: click on an edge takes the face at the exact
-     point / above, as section_field_pick), called in mod.rs Click after pick_through_transparent; UI test
-     sketch_ui_tests a_faces_field_click_on_an_edge_takes_the_face_above_it (log core-scratch/hl/rf1.log).
-   FILL-LOOP-ERRORS (skew-add half): bshared.rs surface_result: Add with no surface -> err "No surfaces to merge with." (std
-     joinSurfaceBodiesWithAutoMatching; text a guess), empty merge scope -> err_at booleanSurfaceScope; test features_b
-     a_fill_added_with_no_surface_to_add_to_fails. Other half (fl91-two-loops s20: 4 top edges + front right vertical:
-     live ok, ours error) NOT started.
-   FACE-BLEND-WALL-SENSE: detail_a.rs: adjacent sides with one flip -> err_at side1/side2 "Side N direction is invalid.";
-     CHECK features_c.rs:4468 ("cyl" flipSide2 true succeeds?) and features_a:1584 before landing.
-   FILL-SKEW-GUIDE-STALLS (replay >180 s, fl91-skew-guide) NOT started.
-   Then: cargo test -p noshape-model features_a/b/c, part-studio-ui, clippy; land.
+ TOP (12-02 16:52 UTC). LEAD ORDER (16:5x): GUSSET-FRAME-CORNER-ERRORS (P1, 13 takes) first, then qa's 4 new rows (TICKETS
+   6136b25530: OFFSET-CURVE-TYPE-SWITCH-RED, BODY-DRAFT-SYMMETRIC-ERROR, 3D-FIT-SPLINE-EDGES, FIT-SPLINE-MAX-DEVIATION),
+   then the earlier P2s; later ONE day-scale cutter job (impeller F29 + knifehandle F1). CONTEXT: read logs/JSON only via
+   grep/python printing needed fields (lead: 19k -> 231k in 40 min).
+ IN FLIGHT worktree core-tc (on queued 1e2d54a7), ALL UNCOMMITTED; model tests of the first 3 passed (mt3: 720 + 141), rest untested:
+   - REPLACE-FACE-WITH-EDGE: behaviors.rs face_field_exact + mod.rs Click; UI test a_faces_field_click_on_an_edge_takes_
+     the_face_above_it (passes, rf5).
+   - FILL-LOOP-ERRORS: bshared surface_result (Add, no surface: BOOLEAN_NO_SURFACE_TO_MERGE_WITH; empty scope:
+     booleanSurfaceScope); surfaces.rs loop_edges (dangling chains dropped, shared-edge loops FILL_SURFACE_OPEN_LOOP);
+     tests features_b a_fill_added_with_no_surface_to_add_to_fails, a_fill_leaves_out_edges_hanging_off_its_loop.
+   - FACE-BLEND-WALL-SENSE: detail_a.rs flip on adjacent sides -> "Side N direction is invalid."; features_a test.
+   - NEW, UNTESTED: FILL-SKEW-GUIDE-STALLS: surfaces.rs guide_leaves_loop (Precise guide on/outside the loop seen along its
+     Newell normal -> FILL_SURFACE_FAIL); test features_b a_fill_guide_running_outside_its_loop_fails.
+   - NEW, UNTESTED: COMPOSITE-CURVE-MAX-DEVIATION: curves.rs composite_curve runs std compositeCurve.fs when approximate;
+     test engine::an_approximated_composite_curve_shows_its_maximum_deviation (live 1.915 mm, 68.3381 mm; HAS A TMPDBG
+     eprintln: remove).
+   - NEW, UNTESTED: MOVE-BOUNDARY-UP-TO-TARGET-RED: surfaces.rs extend_surface Up to part/surface marks empty targetPart
+     always (std's final isQueryEmpty); features_b move_boundary_up_to_without_a_target_marks_the_target updated.
+   - NEW, UNTESTED: RULED-SURFACE-NO-CHANGE-MESSAGE: bshared face_duplicates -> face_lies_on (contained, not equal area,
+     corners + edge middles on g); test features_b a_ruled_surface_inside_the_surface_it_merges_with_changes_nothing.
+   - NEW, UNTESTED: GUSSET aligned-flip s26: frames.rs gusset std intersection(Line,Line): skew/parallel ->
+     err_at [edges, alignedReference] GUSSET_ALIGNMENT_NO_INTERSECTION; sheetmetal_frames
+     an_aligned_gusset_needs_its_alignment_entity extended (skew edge at (100,-20,20) of SHS 40).
+   - REMOVE before commit: sketch_ui_tests.rs tmpprobe_gusset_frame_l (end of file); grep TMPDBG/TMPPROBE.
+   RUNS (vibex9; vibex8 held by qa timing): unit core-ps4 (log core-scratch/hl/ps4.log; raw vibex9 ~/tmp/core-ps3-probe.txt
+   and core-ps3-all.txt): gusset UI probe then full psui lib. core-mt4 (composite test). NEXT: mt5.sh (written: focused
+   tests, full model + model-core lib, clippy model-core/model/psui), then commit (split per ticket), touch -c, land.
+ GUSSET P1 (gu78 x10 s7): click on frame-l corner edge (12.7,-12.7,5): live Part 3 box 12.7..32.7 x -32.7..-12.7 x -5..5,
+   i.e. the LONG corner edge z -5.334..5.334 (Part 1 owner). Model probe: native gusset OK on that edge, fails ("Cannot fit")
+   on the short collinear/slot segments (z +-5.334..6.35 etc.). ps4's UI probe (exact pick id through the dialog) decides:
+   OK -> our pick takes another edge near the vertex (1.2 px above the click; renderer.rs pick_reaching scoring);
+   red -> dialog path differs (std gussetEditLogic / params).
+ NOT OURS: WRAP-POSITION-FIELDS = scenario gap (live note: Position group opened by an expander click; wr83 scenarios
+   record a wait at s14/15): tell qa/live. BRIDGING-CURVE-REMEMBERED: our hints match std (match1/2, method,
+   editControlPoints, editEdgePositions, editTangencyAngles all REMEMBER_PREVIOUS_VALUE): nothing to change.
  QUEUED: 1e2d54a7 (core-tc P1 TRIM-CURVE-EXTEND-EMPTY-RED fix).
  QUEUED: core-fc 1e158b3783 as 0c886b44 (britatap Fillet 1 14/25/13 as live, doc 21/22; knifehandle 30/32 unchanged;
    same-run A/B median of 3 vibex8: britatap 7451 -> 7511 ms, knifehandle 16143 -> 12719). Watch it; after it lands rm
