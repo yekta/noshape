@@ -94,8 +94,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   (live bdf8b91d); waits for a *77 and an ahc68 below take on main, then green holding them 30 min.
   Plus ch53-tangent-propagation, mi54-feature-fillet, fv51-asymmetric, gu57 x4: live's Fillet 4 mm / Gusset 20 mm were account
   leftovers (live 22:3x, remembered added in b76eb6bef5); the unit waits for green's ch53 take to have "fillet" in remembered.
-  OPEN (asked core 01:3x, answer before the 04:50 verdict): crash957 Fillet 1 0.4.80 Ok -> 'Overlapping fillets.' (since a684ebda)
-  and 3 message-only ticket-doc rows (cli-fillet2-segv Fillet 4, cli-chamfer-hang-pre Shell 4, cli-delete-crash Shell 2).
+  01:32 core accepted crash957 Fillet 1 (c1fee9fd53, live FILLET_OVERLAP) + cli-fillet2-segv Fillet 4, cli-chamfer-hang-pre Shell 4,
+  cli-delete-crash Shell 2: all in accepted.txt (0.4.80); e7c0e9cb's alert fully cleared, lead told.
   Plus batches 50-69's 36 curves-fillet takes (cv50, ec67, tc66; suites/uipdep7577-1201/extra.txt): core's start-loader fix
   (queued 2314ebbf, "core: ui-parity start splines take the end derivatives ...") changes that start. qa-dep7073 and qa-dep7577 both
   wait for that subject in green's log (stopped/edited/restarted 22:5x). core: ft63-face-flip and en60-part-body are live failures
