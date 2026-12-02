@@ -136,7 +136,11 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   SUITE LOOP YIELDS (lead 14:5x: it starved the reruns): qa-suites-loop2.sh pending() also waits while qa-hand7095 is active;
   qa-suites-pause (bin/suites-pause.sh) stops qa-suites at the current run's "run done" and restarts it on the new script.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, the count of " done " lines in
-  tmp/hand7095.log, units qa-hand7095 qa-dep9697. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+  tmp/hand7095.log, units qa-hand7095 qa-dep96102.
+  DEPTH 96-102 + RESEEDED (live 15:0x, e834fba44a "remembered values for the depth takes..." queued with the 96-102 chain):
+  qa-dep96102 (bin/uipdep96102.sh, display 531, suites/uipdep96102-1202, 156 takes: tr96 cp97 sp98 dr99 cl100 bs101 mt102 +
+  df88 fb90 pl94 sw93 mt64 ft63) waits for that subject on main and in green (6 x 300 s). qa-dep9697 stopped (replaced).
+  Seeds reach any parameter (apply_remembered sets all saved values, hint or not). qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 DONE 22:24 (parts 1-3 green 37c1e7927, last 5 3-wide on e5f9e8215; suites/uipdep5060-1201, steps.txt): 90/125
   scenarios, 2776/3163 states; TICKETS 6f02d927d2 (8 psui + 3 core rows; dp59 x6 = ui_script opens two-blocks' asm tab). core:
   fb55-bnd-uv fixed in a change landing tonight. DEPTH 61-69: see NEXT (pc61..cl69, ahc68, retakes 66694ad269). RULE (lead 17:0x): one rerun per new batch group, newest first;
