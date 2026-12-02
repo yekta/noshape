@@ -1452,7 +1452,7 @@ fn fills_tangency_activates_the_edges_adjacent_faces(cx: &mut TestAppContext) {
     cx.update(|cx| dialog.update(cx, |d, cx| {
         let mut it = ParamValues::default();
         it.set("continuity", ParamValue::Enum("G0".into()));
-        d.set_value("edges", ParamValue::Array(vec![it]), cx);
+        d.set_value("edges", ParamValue::Array(vec![it.clone(), it]), cx);
         d.keyboard_left = true;
         d.set_value("edges.0.continuity", ParamValue::Enum("G1".into()), cx);
     }));
@@ -1462,6 +1462,9 @@ fn fills_tangency_activates_the_edges_adjacent_faces(cx: &mut TestAppContext) {
     let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     let first = &state["dialog"]["fields"][0];
     assert_eq!((first["label"].as_str(), first["kind"].as_str(), first["items"][0].as_str().map(|t| t.starts_with("[Tangency]"))), (Some("Edges"), Some("query"), Some(true)), "{first}");
+    // Live fb55-fill-curvature s13: the second edge's Tangency leaves the first's empty Adjacent faces active.
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("edges.1.continuity", ParamValue::Enum("G1".into()), cx)));
+    assert_eq!(cx.update(|cx| dialog.read(cx).active_query.clone()).as_deref(), Some("edges.0.adjacentFaces"), "the active field after the second");
 }
 
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge

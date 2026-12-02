@@ -696,8 +696,12 @@ impl FeatureDialog {
         self.set_value_auto(path, v, cx);
         self.focus_new_empty_field(&shown);
         // Likewise in an array item: Fill's Continuity set to Tangency brings up its empty Adjacent faces, active and
-        // focused (live fb55-fill-tangent s16).
+        // focused (live fb55-fill-tangent s16); not while another entry's empty one is active (live fb55-fill-curvature
+        // s13: the second edge's Curvature leaves the first's Adjacent faces active, the dropdown keeps the keyboard).
+        let array = path.split_once('.').map(|(a, _)| format!("{a}."));
+        let entry_waits = active.as_deref().is_some_and(|a| array.as_deref().is_some_and(|p| a.starts_with(p)) && self.selection_empty(a));
         if self.active_query == active
+            && !entry_waits
             && let Some(next) = self.item_selection_fields(path).into_iter().find(|p| !item_shown.contains(p) && self.selection_empty(p))
         {
             self.active_query = Some(next);
