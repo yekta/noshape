@@ -1,0 +1,177 @@
+{
+ "name": "bc82-tangent",
+ "about": "Bridging curve from Sketch 2's line (45, -20, 0) to Sketch 3's line (45, 0, 20): Method Control points, Edit edge positions off, Start and End Match tangent (the remembered values set back), Edit control points on with magnitudes 1, \u2713 (the wire); re-edit (the dialog), Escape. Live: Bridging curve opens with the account's remembered state (here Start Match position, End Match curvature, Method Magnitude/bias, Magnitude 1, Edit edge positions on with Start/End edge position 0.5; Start empty and red, title red). Set Start and End to Match tangent, Method Control points, Edit control points on, Edit edge positions off: Start magnitude and End magnitude 1 appear. \u2713: OK (match1/match2 TANGENCY), one wire 44.8539 mm from (-10, -20, 0) to (-10, 0, 20), a non-rational cubic B-spline with 4 control points and 8 knots; Part 1 unchanged. The bridge joins the lines' x -10 ends although they were picked near x 45. Stored flip1 and flip2 true (the flip icons show flip-direction after Edit edge positions was on in this dialog). The re-edit opens with the same fields and values.",
+ "area": "part-studio",
+ "source": "live batch 82 (standing approval: Bridging curve)",
+ "start": "curves",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Bridging curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     45,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "End"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     45,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Magnitude/bias",
+    "pick": "Control points"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Edit edge positions"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Match position",
+    "pick": "Match tangent"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Match curvature",
+    "pick": "Match tangent"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "tan"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "tan"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Bridging curve 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

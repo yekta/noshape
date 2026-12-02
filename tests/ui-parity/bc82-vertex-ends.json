@@ -1,0 +1,114 @@
+{
+ "name": "bc82-vertex-ends",
+ "about": "Bridging curve, Method Control points, Start the vertex (50, -20, 0) (Sketch 2's right end), End the vertex (50, 0, 20) (Sketch 3's right end), Match tangent (the state), \u2713. Live: Method Control points; the vertices (50, -20, 0) and (50, 0, 20) go in as 'Vertex of Sketch 2' and 'Vertex of Sketch 3'; Edit edge positions disappears (vertex ends). \u2713: OK (side1HasVertex and side2HasVertex true), one wire 44.8539 mm from (50, -20, 0) to (50, 0, 20), cubic, 4 control points.",
+ "area": "part-studio",
+ "source": "live batch 82 (standing approval: Bridging curve)",
+ "start": "curves",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Bridging curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Magnitude/bias",
+    "pick": "Control points"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     50,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "End"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     50,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "vtx"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "vtx"
+  }
+ ]
+}

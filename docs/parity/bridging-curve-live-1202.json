@@ -1,0 +1,3070 @@
+{
+ "source": "live batch 82 (standing approval: Bridging curve)",
+ "start": "curves: Part 1 the block 40 x 30 x 10 (x 0..40, y 0..30, z 0..10, 12000 mm³, Extrude 1 of Sketch 1); Sketch 2 a Top line y -20, x -10..50; Sketch 3 a Front line z 20, x -10..50. The topology read also lists an unnamed one-face planar body of 1200 mm² at z 0 under Part 1. Start is Sketch 2's line picked at (45, -20, 0); a click in the End field, then End is Sketch 3's line picked at (45, 0, 20). Wires are read with evCurveDefinition: length, end points, then degree, control point count, knot count, rational.",
+ "note": "curves: Part 1 the block 40 x 30 x 10 (x 0..40, y 0..30, z 0..10, 12000 mm³, Extrude 1 of Sketch 1); Sketch 2 a Top line y -20, x -10..50; Sketch 3 a Front line z 20, x -10..50. The topology read also lists an unnamed one-face planar body of 1200 mm² at z 0 under Part 1. Start is Sketch 2's line picked at (45, -20, 0); a click in the End field, then End is Sketch 3's line picked at (45, 0, 20). Wires are read with evCurveDefinition: length, end points, then degree, control point count, knot count, rational. Bridging curve remembers the Start and End conditions, Edit control points, Edit edge positions and Method (bc82-rem/peek, rem2/peek2, rem3/peek3), not the magnitudes, Magnitude, edge positions or flips. The account started the batch at Match tangent / Match tangent, Control points, Edit control points on, Edit edge positions off; the take chain ends there and bc82-peek4 opened in that state, so nothing was left changed.",
+ "takes": {
+  "bc82-tangent": {
+   "about": "Bridging curve from Sketch 2's line (45, -20, 0) to Sketch 3's line (45, 0, 20): Method Control points, Edit edge positions off, Start and End Match tangent (the remembered values set back), Edit control points on with magnitudes 1, ✓ (the wire); re-edit (the dialog), Escape. Live: Bridging curve opens with the account's remembered state (here Start Match position, End Match curvature, Method Magnitude/bias, Magnitude 1, Edit edge positions on with Start/End edge position 0.5; Start empty and red, title red). Set Start and End to Match tangent, Method Control points, Edit control points on, Edit edge positions off: Start magnitude and End magnitude 1 appear. ✓: OK (match1/match2 TANGENCY), one wire 44.8539 mm from (-10, -20, 0) to (-10, 0, 20), a non-rational cubic B-spline with 4 control points and 8 knots; Part 1 unchanged. The bridge joins the lines' x -10 ends although they were picked near x 45. Stored flip1 and flip2 true (the flip icons show flip-direction after Edit edge positions was on in this dialog). The re-edit opens with the same fields and values.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 44.8539,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         -10,
+         0,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "TANGENCY",
+       "flip1": true,
+       "side2": "#1",
+       "match2": "TANGENCY",
+       "flip2": true,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-position": {
+   "about": "Bridging curve from Sketch 2's line to Sketch 3's line, Start and End Match position, ✓. Live: Start and End Match position hide both flips, Method, Edit control points and the magnitudes; only Edit edge positions stays. ✓: OK (POSITION), one wire 28.2843 mm from (-10, -20, 0) to (-10, 0, 20), a straight line (not a B-spline).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 28.2843,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         -10,
+         0,
+         20
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "POSITION",
+       "flip1": false,
+       "side2": "#1",
+       "match2": "POSITION",
+       "flip2": false,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-curvature": {
+   "about": "Bridging curve from Sketch 2's line to Sketch 3's line, Start and End Match curvature (the dialog), ✓. Live: Match curvature on both ends shows Method Control points, Edit control points on, Start magnitude 1, Start curvature offset 1, End magnitude 1, End curvature offset 1. ✓: OK (CURVATURE), one wire 51.8831 mm from (-10, -20, 0) to (-10, 0, 20), a non-rational quintic (degree 5, 6 control points, 12 knots).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 51.8831,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         -10,
+         0,
+         20
+        ],
+        "degree": 5,
+        "controlPoints": 6,
+        "knots": 12,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "CURVATURE",
+       "flip1": false,
+       "side2": "#1",
+       "match2": "CURVATURE",
+       "flip2": false,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-flow": {
+   "about": "Bridging curve from Sketch 2's line to Sketch 3's line, Start and End Match flow (G3) (the dialog), ✓. Live: Match flow (G3) on both ends hides Method and adds Start/End flow offset 1 below the curvature offsets (Edit control points stays on). ✓: OK (G3), one wire 53.269 mm from (-10, -20, 0) to (-10, 0, 20), degree 7 with 8 control points and 16 knots, non-rational.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 53.269,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         -10,
+         0,
+         20
+        ],
+        "degree": 7,
+        "controlPoints": 8,
+        "knots": 16,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "G3",
+       "flip1": false,
+       "side2": "#1",
+       "match2": "G3",
+       "flip2": false,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-mixed": {
+   "about": "Bridging curve from Sketch 2's line to Sketch 3's line, Start Match position, End Match tangent, ✓. Live: Start Match position, End Match tangent: Start loses its flip and magnitude; End keeps its flip; Method Control points with only End magnitude 1. ✓: OK (POSITION / TANGENCY), one wire 43.5662 mm from (-10, -20, 0) to (-10, 0, 20), a non-rational quadratic (3 control points, 6 knots).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 43.5662,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         -10,
+         0,
+         20
+        ],
+        "degree": 2,
+        "controlPoints": 3,
+        "knots": 6,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 20,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "POSITION",
+       "flip1": false,
+       "side2": "#1",
+       "match2": "TANGENCY",
+       "flip2": false,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-magnitudes": {
+   "about": "Bridging curve from Sketch 2's line to Sketch 3's line, Start and End Match tangent, Start magnitude 2, End magnitude 0.5, ✓. Live: both Match tangent, Start magnitude 2, End magnitude 0.5. ✓: OK (side1Magnitude 2, side2Magnitude 0.5), one wire 52.0189 mm from (-10, -20, 0) to (-10, 0, 20), cubic, 4 control points.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 52.0189,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         -10,
+         0,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "TANGENCY",
+       "flip1": false,
+       "side2": "#1",
+       "match2": "TANGENCY",
+       "flip2": false,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "2",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "0.5",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-start-flip": {
+   "about": "Bridging curve from Sketch 2's line to Sketch 3's line, Match tangent, the Start flip (the dialog), ✓. Live: the Start flip (first Opposite direction) turns its icon from flip-direction-opposite to flip-direction. ✓: OK (flip1 true, flip2 false), one wire 38.9254 mm from (-10, -20, 0) to (-10, 0, 20), cubic, 4 control points.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 38.9254,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         -10,
+         0,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "TANGENCY",
+       "flip1": true,
+       "side2": "#1",
+       "match2": "TANGENCY",
+       "flip2": false,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-reedit-change": {
+   "about": "Bridging curve from Sketch 2's line to Sketch 3's line, Match tangent, ✓; re-edit, Start magnitude 3, ✓ (the wire). Live: both Match tangent, magnitudes 1, ✓: one wire 44.8539 mm (flips false; the same length as with both flips true). Re-edited to Start magnitude 3, ✓: OK (side1Magnitude 3), 71.0461 mm, same ends, cubic, 4 control points.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 44.8539,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         -10,
+         0,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "TANGENCY",
+       "flip1": false,
+       "side2": "#1",
+       "match2": "TANGENCY",
+       "flip2": false,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 71.0461,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         -10,
+         0,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "TANGENCY",
+       "flip1": false,
+       "side2": "#1",
+       "match2": "TANGENCY",
+       "flip2": false,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "3",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-edge-positions": {
+   "about": "Bridging curve from Sketch 2's line to Sketch 3's line, Match tangent, Edit edge positions on, Start edge position 0.25, End edge position 0.75, ✓. Live: Edit edge positions on adds Start edge position and End edge position (0.5) and turns both flip icons to flip-direction. Set 0.25 and 0.75, ✓: OK (editEdgePositions true, startEdgeParameter 0.25, endEdgeParameter 0.75, flip1 and flip2 true), one wire 63.0362 mm from (5, -20, 0) to (35, 0, 20), cubic, 4 control points.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 63.0362,
+        "from": [
+         5,
+         -20,
+         0
+        ],
+        "to": [
+         35,
+         0,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "TANGENCY",
+       "flip1": true,
+       "side2": "#1",
+       "match2": "TANGENCY",
+       "flip2": true,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": true,
+       "startEdgeParameter": "0.25",
+       "endEdgeParameter": "0.75",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-mag-bias": {
+   "about": "Bridging curve from Sketch 2's line to Sketch 3's line, Match tangent, Edit edge positions off, Method Magnitude/bias, Magnitude 2, Bias 0.3, ✓. Live: Method Magnitude/bias hides Edit control points and the magnitudes and shows Magnitude 1 and Bias 0.5. Edit edge positions off, Magnitude 2, Bias 0.3, ✓: OK (MAGNITUDE_BIAS, magnitude 2, bias 0.3; flips stay true from the edge-position state), one wire 45.3022 mm from (-10, -20, 0) to (-10, 0, 20), cubic, 4 control points.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 45.3022,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         -10,
+         0,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "TANGENCY",
+       "flip1": true,
+       "side2": "#1",
+       "match2": "TANGENCY",
+       "flip2": true,
+       "method": "MAGNITUDE_BIAS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "2",
+       "bias": "0.3",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-vertex-ends": {
+   "about": "Bridging curve, Method Control points, Start the vertex (50, -20, 0) (Sketch 2's right end), End the vertex (50, 0, 20) (Sketch 3's right end), Match tangent (the state), ✓. Live: Method Control points; the vertices (50, -20, 0) and (50, 0, 20) go in as 'Vertex of Sketch 2' and 'Vertex of Sketch 3'; Edit edge positions disappears (vertex ends). ✓: OK (side1HasVertex and side2HasVertex true), one wire 44.8539 mm from (50, -20, 0) to (50, 0, 20), cubic, 4 control points.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [
+      [
+       "Vertex of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Vertex of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Vertex of Sketch 2"
+      ],
+      [
+       "Vertex of Sketch 3"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 44.8539,
+        "from": [
+         50,
+         -20,
+         0
+        ],
+        "to": [
+         50,
+         0,
+         20
+        ],
+        "degree": 3,
+        "controlPoints": 4,
+        "knots": 8,
+        "rational": false,
+        "poleZ": [
+         0,
+         20
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "TANGENCY",
+       "flip1": false,
+       "side2": "#1",
+       "match2": "TANGENCY",
+       "flip2": false,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": true,
+       "side2HasVertex": true,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "bc82-no-end": {
+   "about": "Bridging curve with only a Start (Sketch 2's line) (the state), ✓. Live: with Start only, the End field and the title stay red. ✓ applies: Bridging curve 1 ERROR BRIDGING_CURVE_NO_END_SELECTION, no wire.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Start"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "End"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "error"
+      ]
+     ],
+     "wires": []
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Bridging curve 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Bridging curve 1": {
+       "preselectedEntities": "#0",
+       "side1": "#1",
+       "match1": "TANGENCY",
+       "flip1": false,
+       "side2": "#0",
+       "match2": "TANGENCY",
+       "flip2": false,
+       "method": "CONTROL_POINTS",
+       "editControlPoints": true,
+       "side1Magnitude": "1",
+       "side1CurvatureOffset": "1",
+       "side1G3Offset": "1",
+       "side2Magnitude": "1",
+       "side2CurvatureOffset": "1",
+       "side2G3Offset": "1",
+       "magnitude": "1",
+       "bias": "0.5",
+       "side1HasVertex": false,
+       "side2HasVertex": false,
+       "editEdgePositions": false,
+       "startEdgeParameter": "0.5",
+       "endEdgeParameter": "0.5",
+       "side1HasFace": false,
+       "side2HasFace": false,
+       "editTangencyAngles": false,
+       "startAngle": "0 deg",
+       "endAngle": "0 deg",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Bridging curve 1": [
+       "BRIDGING_CURVE_NO_END_SELECTION"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
