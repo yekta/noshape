@@ -1,0 +1,153 @@
+{
+ "name": "sp98-right",
+ "about": "Split (Part): Part 1 (the block's top face clicked), Entity to split with Right (the feature list), \u2713; re-edit (DOM); Escape. Live: Split opens on the Part tab with Parts, surfaces, or curves to split (red), Entity to split with, Keep tools (off), Trim to face boundaries (off), Keep both sides (on). The top face picks Part 1; Entity to split with focused, Right in the feature list: the chip 'Right plane' and Keep tools reads ticked (keepTools true). \u2713: OK, Part 1 x 0..20 (8 faces, 14 edges, 6502.6548 mm\u00b3, with the boss) and Part 2 x -20..0 (6 faces, 12 edges, 6000 mm\u00b3). Re-edit: the same fields and chips.",
+ "area": "part-studio",
+ "source": "live batch 98 (standing approval: Split)",
+ "start": "boss-block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Split"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "right-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -10,
+     -5,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Entity to split with"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Right"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "right"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "right"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Split 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
