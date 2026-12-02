@@ -16,7 +16,7 @@
  core-mt: features_b 86/86 green, committed 92a4e00ddd; A/B on the 4 mutualTrim docs (projected-curve-enclose, surf-intro-
    mutualtrim, surf-workshop-knifehandle, surf-workshop-mutualtrim) running: unit core-mtab, /root/core-scratch/mtab.sh ->
    mtab.log (base = core-ch3's release binary, matched main per doc). No doc worse -> touch -c + land.sh from core-mt.
- core-bsc IN FLIGHT (worktree core-bsc, vibex9; bsc.sh -> bsc.log, unit core-bsc-t1): op_coons refused rational sides, so a
+ core-bsc COMMITTED (kernel surfacing::a_coons 2/2 + model boundary 20/20 green; worktree core-bsc, vibex9): op_coons refused rational sides, so a
    Boundary surface with arc sides fell back (live case ta 3089.624 mm2, ours 3066.03). Live's Default patch IS the
    bilinear Coons patch of its 4 sides (to 1e-12), arcs run by angle (core-scratch/bs2/coons.py, hyp.py on live's
    case-ta.json). Fix: coons_side fits a rational edge on its own parameter (GeomConvert_ApproxCurve 1e-9, C2, deg 5).
