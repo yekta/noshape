@@ -205,15 +205,6 @@ pub(super) fn at_window(cx: &mut TestAppContext, view: &Entity<AssemblyView>, at
 pub(super) fn move_to(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>, at: DVec2) {
     let w = at_window(cx, view, at);
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(w, None, Modifiers::default());
-    hover_back(cx, window, view);
-}
-
-/// Frames until the pick of the pointer's place is back and its hover shown.
-pub(super) fn hover_back(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>) {
-    let t = std::time::Instant::now();
-    while cx.update(|cx| view.read(cx).viewport.read(cx).pick_under_pointer().is_none()) && t.elapsed() < HUNG {
-        frames(cx, window, view);
-    }
     settle(cx, window, view);
 }
 
@@ -1436,7 +1427,7 @@ fn releasing_shift_over_another_face_lights_it_at_once(cx: &mut TestAppContext) 
         cx.update(|cx| view.update(cx, |v, cx| v.modifiers_changed(shift, cx)));
         let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
         vcx.simulate_mouse_move(bw, None, shift);
-        hover_back(cx, window, &view);
+        settle(cx, window, &view);
         assert!(infer_on(cx, "Part 1 <1>"), "Shift: Part 1's top kept over Part 2");
         let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
         if release_by_move {
@@ -1445,7 +1436,7 @@ fn releasing_shift_over_another_face_lights_it_at_once(cx: &mut TestAppContext) 
             vcx.simulate_modifiers_change(Modifiers::default());
             cx.update(|cx| view.update(cx, |v, cx| v.modifiers_changed(Modifiers::default(), cx)));
         }
-        hover_back(cx, window, &view);
+        settle(cx, window, &view);
         assert!(infer_on(cx, "Part 2 <1>"), "released (by a move: {release_by_move}): Part 2's top at once");
         assert!(cx.update(|cx| !view.read(cx).infer_locked), "unlocked");
         // ... and drawn so: the scene shown lights Part 2's top, not Part 1's (qa r8: the state moved, the frame didn't).

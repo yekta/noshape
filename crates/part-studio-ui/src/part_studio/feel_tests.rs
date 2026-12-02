@@ -59,10 +59,12 @@ impl Pointer {
 
     /// After a move: waits for the GPU's pick of the pointer's place and the hover it gives (a jump is a fast move: the
     /// hover waits for the pointer to pause, as live's pre-highlight), then until the scene shows it and the pick is
-    /// drawn again with it, so the next pick holds a lit line (a loaded machine builds the scene slowly).
+    /// drawn again with it, so the next pick holds a lit line (a loaded machine builds the scene slowly). Ends at once
+    /// when no pick is asked for (the pointer where nothing is picked).
     pub(super) fn hover_back(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
         let t = std::time::Instant::now();
-        while !cx.update(|cx| self.vp.read(cx).pick_under_pointer().is_some() && self.vp.read(cx).hover_settled()) && t.elapsed() < HUNG {
+        self.frame(cx, view);
+        while cx.update(|cx| self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending() || !self.vp.read(cx).hover_settled()) && t.elapsed() < HUNG {
             self.frame(cx, view);
         }
         self.settle(cx, view);
