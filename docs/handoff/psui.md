@@ -76,6 +76,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-2 (12-02 02:56, start here; NOW 02:4x below still holds)
+
+- QUEUED e4e2d3a8 (worktree psui-tools, tools only): the comparer compares a face of a sketch the take made by kind
+  (live's reader names it "Sketch"): maker-extrude-offset-ring matches; sketch-used-select-submenu-line 67->74 (s49
+  area 1867.077 vs 1873.003 next). test_compare.py passes.
+- On agent/psui, five part-3 fixes (not landed):
+  a88f6d142f preselect: a field takes the entities, else their parts, in field order (feat20-linear-preselect);
+  715e99b3c9 Mass properties' Face tab ✓ only when it cleared the parts it opened with (chk21-mass-face);
+  fl47 commit: a dropped feature row holds its tooltip till the pointer leaves (row_tip_held in drop_features);
+  540d9c380c + fixup! (crate::actions::MeasureTool path): a graphics click takes the keyboard off Measure's field
+  (ui.measure_keyboard_left; chk21-measure-inch); 55b0c29036 Unsuppress keeps the selected geometry (used22-break-open).
+- MAC: 02:51 run green for the first three (54 passed, clippy clean). All-in run (resp/all-test.log, script
+  psui-scratch/all-test.sh: clippy; measure suppress hover_matrix presel feedback; then the dropped-row test with the
+  hold sed-removed, which must FAIL, file restored by cp -p) was running at 02:56: read it first.
+- LAND ORDER: after 2373651c is on main: (1) acaa3729b8 alone from psui-land; (2) the five fixes (squash the fixup)
+  from psui-land after (1) queues. a88f6d142f touches preselect() like 52329f49b5, so never before 2373651c.
+- Not fixed, read: hole17-metric-tab-types (tapped depth after Metric, Hole's std logic); sc17-category-nuts (Insert
+  panel's standard form has no replay fields, extra "Head slot"); text23-box-select (2 ids for one text);
+  sketch-transform-escape-no-change (sketch Linear pattern drag text 3.9 vs -0.113 mm).
+
 ## NOW (12-02 02:4x, start here; NEXT 12-01 22:57 below is older)
 
 - LANDS: 2373651c (b5a2ce2756 dp59 on Part Studio, 20f66c33c7 wgpu poll lock, cs62 80-char cut, mt64 k-th flip,
