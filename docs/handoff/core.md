@@ -1,46 +1,37 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 00:40 UTC). LEAD ORDER: core-bnd (queued), core-ch3 pair (DONE, queued), trunk-hanger #62 (waits on live).
- QUEUED (land.sh, vibe2): core-wl 4dcfc78b (its batch red 23:42, lead retests it alone: if it fails, fix forward FIRST),
-   core-bnd 57ec04dc, core-tag 2314ebbf (qa 61-69 rows + start splines with live's runner end derivatives), core-ch3
-   c59e231a (00:2x; pair SAME-PER-DOC 189/189, 141/189 docs both, new total 41.9 s vs 45.5 s). When each is on main: rm its
-   worktree and target (core-wl/bnd/tag: vibex9 ~/agents/<name>; core-ch3: vibex8). core-ch3b + its vibex8 target removed.
- core-tag's start splines change the curves-fillet, spline-parts and spline-fillet-asm starts: tell qa to rerun those when
-   2314ebbf is on main.
- core-bnd STACKED, NOT QUEUED: 57e476ae7c on 57ec04dc (live bsurf-condition-texts-1201 texts). Land it (touch -c + land.sh
-   from core-bnd) once 57ec04dc is on main.
- core-mt IN FLIGHT (worktree core-mt, vibex8 target; /root/core-scratch/mt.sh -> mt.log, unit core-mt-t1): Mutual trim as
-   std: faces deleted only where BOTH sets get cut (findFacesToDelete returns qNothing when either has no two-sided
-   imprint edge); else the cut set is only split. projected-curve-enclose #5: Fill 1 bounded on the extruded wall ->
-   wall in 3 faces, 5615.94 mm2 (live). Test features_b a_mutual_trim_of_a_fill_bounded_on_the_other_surface_only_splits_it.
-   Green -> suite pair (core-scratch/ch3pair.sh pattern: base = main) -> land.
- core-mt A/B DONE (vibex8 /root/core-scratch/mtab.log): projected-curve-enclose 5 -> 7/11 (next: #7 Fill 2, our Surface 1
-   a solid, live a sheet), surf-intro-mutualtrim, knifehandle, surf-workshop-mutualtrim unchanged. land.sh started from
-   core-mt 01:0x (background); if it didn't print QUEUED, rerun touch -c + land.sh from core-mt.
- core-bsc COMMITTED (kernel surfacing::a_coons 2/2 + model boundary 20/20 green; worktree core-bsc, vibex9): op_coons refused rational sides, so a
-   Boundary surface with arc sides fell back (live case ta 3089.624 mm2, ours 3066.03). Live's Default patch IS the
-   bilinear Coons patch of its 4 sides (to 1e-12), arcs run by angle (core-scratch/bs2/coons.py, hyp.py on live's
-   case-ta.json). Fix: coons_side fits a rational edge on its own parameter (GeomConvert_ApproxCurve 1e-9, C2, deg 5).
-   Test kernel surfacing::a_coons_patch_with_arc_sides_runs_them_by_angle_as_live. C++: g++-13 kernel build before land;
-   A/B every boundarySurface doc. Live tb/td/tc (held, magnitude 1/2, curvature) still differ: ours 3101.28/3106.15/
-   3101.28, live 3106.34/3182.32/3112.60 (magnitude barely moves ours). Repro CLI script core-scratch/bs2/ta.py (vibex8
-   ~/tmp/core/bs2): args spline center_point_arc [MATCH_TANGENT|MATCH_CURVATURE magnitude].
- TRUNK-HANGER #62 "3.7" (WAITS on live conic-fillet-corners-1201): CONIC 3.5 rho 0.35 on 28 edges. Ours now 12569.84 mm3
-   (live 12571.40) but 113 faces (live 69). The six 3-edge corners (x -7.5: (-7.5, +-3.75, 14.584), (-7.5, +-3.75 /
-   +-13.75, 24.584)) are orthogonal and MIXED convex/concave (caps 3.102 mm2 in the faces' planes, 12.25 squares); the
-   x -22.04 caps are concave rounds' ends under the ribs' slanted ends. Block corner3 (all convex) gives a crease corner
-   (3 rounds meet, no patch). Plan: per corner, cut each round back from the vertices where neighbouring contacts meet
-   (P on each face), drop the corner side, fill the 3-sided hole G1/G2 as fill_pinched_corner does (blend_section.rs),
-   once live gives the corner faces' boundaries. vibex8 ~/tmp/core/th62, ~/tmp/core/cb/cb.py.
- LIVE REQUESTS OPEN: conic-fillet-corners-1201; lofts-projected-ruled1-1202 (#21 Ruled surface 1: ours two exact annular
-   sectors 1536.4764 mm2 (R 65.594 -> 40.594, 66.32 deg) + two 625 squares = 4322.9528; live 4322.9065. If live's far
-   edge is a B-spline off the arc -> LIVE_VOLUME_ALLOWANCES row in ops/tests/parity.rs); surf-workshop-loft-seams-1202 (#9
-   Loft - With single line: live splits the single-edge profiles in 3; end line 3 x 7.924354 as ours, but the middle
-   splines' split differs (seams 89.462/93.161 vs live 90.178/92.781): equal parameter or equal length?).
+ TOP (12-02 02:41 UTC). LEAD ORDER: land what's green; trunk-hanger #62 (core-th, IN FLIGHT); surf-workshop-loft #9 (core-ls, HELD).
+ core-wl 4dcfc78b FAILED in the land queue 02:17 (lead): if it is exactly bool_patterns::walls_usd_leaves_apart_are_merged_after_it
+   / _valid (OCCT 0039), re-run touch -c + land.sh from core-wl once bool's a9c59768 or 5d22d5e5 is on main; anything else: fix forward FIRST.
+ QUEUED (land.sh, vibe2): core-bnd 57ec04dc, core-tag 2314ebbf, core-ch3 c59e231a, core-mt 48d95950, core-bsc d7c0835c
+   (kernel: same OCCT 0039 rule as core-wl), core-lp ea3d0141 (lofts-projected #21: LiveReading.area_above, Ruled surface 1
+   0.05 mm2; rerun 21 -> 29/45, next #29 Offset curve 1). When each is on main: rm its worktree and target (core-wl/bnd/tag/bsc:
+   vibex9 ~/agents/<name>; core-ch3/mt/lp: vibex8). core-tag on main -> tell qa to rerun curves-fillet, spline-parts, spline-fillet-asm.
+ core-bnd STACKED, NOT QUEUED: 57e476ae7c on 57ec04dc: land it once 57ec04dc is on main.
+ core-ls HELD (uncommitted features.cpp match_vertex_counts equal-parameter split + kernel test features::an_open_spline_lofted_
+   to_three_edges_is_cut_at_equal_parameter; patch /root/core-scratch/ls.patch; g++-13 green). Loft A/B 21 docs (lsab.log):
+   only surf-workshop-loft moves, 12 -> 11: #6 Loft 2 (same splines vs Sketch 1's 3 lines) 4775.658 vs the 11-17 capture's
+   4775.756 (equal length gave that). Live seams changed since 11-17 (#9 today at equal parameter). Asked live 02:27:
+   surf-workshop-loft2-seams-1202 (Loft 2 today). If Loft 2 is equal parameter today -> recapture/refresh live.jsonl for the doc
+   (ask lead/live) and land; else find what differs between #6 and #9.
+ TRUNK-HANGER #62 IN FLIGHT (worktree core-th from a36b1cd390, vibex9 target; script core-scratch/th.sh, logs th*.log):
+   live (conic-fillet-corners-1201) = concave edges rounded FIRST, then the convex ones with tangent propagation, which now runs
+   x-edge -> the concave round's end curve on the side face -> z-edge: the corner face is that curve's conic round (my
+   integration 40.1099 mm2, our loft 40.1101, live 40.115128; plane edge 10.8695 vs live 10.8704). Probed with the CLI
+   (vibex8 ~/tmp/core/th62/cls.py cc/ccs, step.py): 3.7's concave edges are #0,1,7,8 (x-edges z 24.584) and #26.
+   Code (uncommitted): detail.rs concave_first() (mixed 3-edge vertex -> concave pass, convex mids re-found, tangent_chain,
+   convex pass; restores the body on any failure); blend_section.rs general path splits pieces at sharp turns (apart()) and
+   runs a convex piece on 2R past a sharp joint when the probe is outside (flush ends left "the rounds' Booleans left the
+   part open"). REMOVE the TMPDBG eprintln in frame_at (blend_section.rs ~423) before committing.
+   Test features_c::a_conic_round_of_a_mixed_corner_runs_the_convex_rounds_round_the_concave_one (L step + back edge) was
+   failing on the sharp corner; run th6 (unit core-th6 -> th6.log) tests the run-on fix. Then: CLI/parity on trunk-hanger
+   (live 69 faces, 12571.408364 mm3, area 5280.519642), parity A/B of every conic-fillet doc, g++-13 not needed (Rust only).
+   If our corner area (40.110) stays 0.005 under live's per corner, check the body area tolerance (1e-6 rel).
+ LIVE REQUESTS OPEN: surf-workshop-loft2-seams-1202.
  PARITY DOC COPIES: NOSHAPE_PARITY_ONLY=<doc> NOSHAPE_PARITY_SAVE=<dir> on a release test binary (copy .noshape + -wal +
-   -shm); roll back by feature_delete in a CLI batch on the copy (vibex8 ~/tmp/core/sv, lp, pe, swl).
- NEXT: core-mt land; trunk-hanger #62 / lofts-projected #21 / surf-workshop-loft #9 when live answers; BSURF (below,
-   surf-workshop-bridging Boundary surface 1 17442.87 vs live 17559.14 mm2); transform #104, extend #33 (parked).
-   P3: exact-RMF mode-0 sweep default behind an A/B over every sweep doc.
+   -shm); roll back by feature_rollback {after} in a CLI batch on the copy (vibex8 ~/tmp/core/th62, sv, lp, pe, swl).
+ NEXT: core-th land; core-ls per live; projected-curve-enclose #7 Fill 2; BSURF (surf-workshop-bridging Boundary surface 1
+   17442.87 vs live 17559.14); surf-intro Tail fin #8 (Surface 2 3567.1455 vs 3567.1883); britatap Fillet 1 4.5 s (speed);
+   singularities Loft 3 match tangent/curvature; transform #104, extend #33 (parked). P3: exact-RMF mode-0 sweep default.
  STALE WORKTREES (dirty: check before rm): core-b33, core-de49, core-ext, core-f3m (TMPDBG), core-fpb, core-g2mac2,
    core-nm2, core-oc, core-rf, core-tw, core-vlv. vibex9 ~/agents: core-f3m, core-keep, core-nm, core-wl.
  BSURF (P2): live's Boundary surface = quintic Hermite Coons with 2nd cross derivatives (core-scratch/bs/*.py; WIP
