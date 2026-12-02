@@ -740,6 +740,13 @@ pub fn face_blend(ev: &mut EvalCtx) -> FResult<()> {
                 .collect())
         };
         let mut edges = between(&body.shape, &a, &b)?;
+        // Sides meeting at an edge: their senses are the faces' own; one side flipped points that wall the wrong way
+        // (live fb90-r2-flip: FACE_BLEND_WRONG_LEFT_WALL_SENSE, Side 1 red, the part as it was).
+        match (edges.is_empty(), ev.bool("flipSide1"), ev.bool("flipSide2")) {
+            (false, true, false) => return crate::regen::eval::err_at(&["side1"], "Side 1 direction is invalid."),
+            (false, false, true) => return crate::regen::eval::err_at(&["side2"], "Side 2 direction is invalid."),
+            _ => {}
+        }
         let spec = super::blend_section::BlendSpec {
             section,
             r1,
@@ -1196,15 +1203,20 @@ pub fn body_draft(ev: &mut EvalCtx) -> FResult<()> {
         }
         // Each side of the parting plane narrows away from it, turning about
         // its far end (or the held edges).
+        let heights: Vec<f64> = body.shape.vertices().iter().filter_map(|v| v.vertex_point().ok()).map(height).collect();
+        // Live bd77-symmetric: matching faces at the parting needs the part on both of its sides.
+        if both && ev.bool("matchFacesAtParting") && (heights.iter().all(|h| *h < 1e-9) || heights.iter().all(|h| *h > -1e-9)) {
+            return err(crate::regen::custom_features::error_text("BODY_DRAFT_MITER_NEED_BOTH_SIDES"));
+        }
         let sides: Vec<(Shape, f64)> = if both {
             let cut = k::split_by_plane(&body.shape, &k::Plane::new(parting.origin, pull, parting.x)).map_err(|_| fe(BODY_DRAFT_FAILED))?;
             cut.shape.solids().into_iter().map(|s| { let up = s.centroid().map(|c| height(c) >= 0.0).unwrap_or(true); (s, if up { 1.0 } else { -1.0 }) }).collect()
-        } else if body.shape.vertices().iter().filter_map(|v| v.vertex_point().ok()).all(|p| height(p) < 1e-9) {
+        } else if heights.iter().all(|h| *h < 1e-9) {
             // Live (request 1664 (c)): nothing on the pull side of the
             // parting (the top face with the pull up) is left as it is.
             ev.infos.push(BODY_DRAFT_NO_EFFECT.into());
             continue;
-        } else if body.shape.vertices().iter().filter_map(|v| v.vertex_point().ok()).any(|p| height(p) < -1e-9) {
+        } else if heights.iter().any(|h| *h < -1e-9) {
             // Live 1672: parted across the body, only the pull side is
             // drafted (about its far end); the other side stays as it was,
             // a ledge between them at the parting plane.

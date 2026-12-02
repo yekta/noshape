@@ -777,6 +777,32 @@ fn a_fill_guide_running_outside_its_loop_fails() {
     }
 }
 
+/// Live bd77-symmetric: a symmetric Body draft of the block parted at its top face has nothing below the parting to
+/// match faces with, opBodyDraft's error, and leaves the part as it was.
+#[test]
+fn a_symmetric_body_draft_needs_the_part_on_both_sides_of_the_parting() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+    let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    s.extrude_largest(id, "10 mm");
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let top = b.shape.faces().iter().position(|f| f.centroid().is_ok_and(|c| c.distance(DVec3::new(0.02, 0.015, 0.01)) < 1e-7)).expect("the top face");
+    let (part, top) = (Reference::Body(b.id.clone()), Reference::Face((*b.faces[top]).clone()));
+    let f = s.add("bodyDraft", move |p| {
+        p.set("selectionType", ParamValue::Enum("PARTS".into()));
+        p.set("bodies", ParamValue::Query(vec![part]));
+        p.set("pullDirection", ParamValue::Query(vec![top.clone()]));
+        p.set("partingObject", ParamValue::Query(vec![top]));
+        p.set("angle", expr("5 deg"));
+        p.set("bothSides", ParamValue::Bool(true));
+    });
+    let r = s.regen();
+    let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+    assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Cannot match faces at parting without references on both sides of parting entity.")));
+}
+
 /// Live rs81-angle-from-direction (start "surfaces"): a ruled surface from Surface 1's front edge, 90 deg from Part 1's
 /// vertical edge, lies inside Surface 1: merged with all, it changes nothing, with the Boolean's note.
 #[test]

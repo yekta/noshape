@@ -1300,11 +1300,18 @@ fn face_blend_adjacent_faces() {
     let b0 = res.context.bodies[0].clone();
     let top = face_with_normal(&b0, DVec3::Z);
     let side = face_with_normal(&b0, DVec3::X);
-    t.add("faceBlend", &[("side1", q(vec![top])), ("side2", q(vec![side])), ("radius", e("4 mm"))]);
+    let fb = t.add("faceBlend", &[("side1", q(vec![top])), ("side2", q(vec![side])), ("radius", e("4 mm"))]);
     let res = t.ok();
     assert_eq!(res.context.bodies[0].faces.len(), 7);
     let removed = 0.04 * 0.04 * 0.02 - total_volume(&res.context);
     assert!(near(removed, (1.0 - PI / 4.0) * 0.004f64.powi(2) * 0.04, 1e-3));
+    // Live fb90-r2-flip: Side 1 flipped turns the top away from the side: FACE_BLEND_WRONG_LEFT_WALL_SENSE, the part
+    // as it was.
+    t.set(fb, "flipSide1", b(true));
+    let res = t.regen();
+    let st = res.display.features.last().unwrap();
+    assert!(st.status == FeatureStatus::Error && st.message.as_deref() == Some("Side 1 direction is invalid."), "{:?}", st.message);
+    assert_eq!(res.context.bodies[0].faces.len(), 6);
 }
 
 /// Face blend's Adjacent propagation carries the blend on only along edges as convex or concave as the picked faces'
