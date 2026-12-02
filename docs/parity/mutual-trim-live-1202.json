@@ -1,0 +1,5199 @@
+{
+ "source": "live batch 102 (standing approval: Mutual trim)",
+ "start": "surfaces: Surface 1 the plane z 10 (x, y -20..20, 1600 mm²), Surface 2 the plane y 0 (x -60..60, z 0..20, 2400 mm²), Part 1 a 20 x 20 x 5 box (x 30..50, y -10..10, z 0..5), and an unnamed 400 mm² sheet at z 0. Picks: Surface 1 (10, -10, 10), Surface 2 (10, 0, 15), Surface 1's front edge (0, -20, 10).",
+ "note": "surfaces: Surface 1 the plane z 10 (x, y -20..20, 1600 mm²), Surface 2 the plane y 0 (x -60..60, z 0..20, 2400 mm²), Part 1 a 20 x 20 x 5 box (x 30..50, y -10..10, z 0..5), and an unnamed 400 mm² sheet at z 0. Picks: Surface 1 (10, -10, 10), Surface 2 (10, 0, 15), Surface 1's front edge (0, -20, 10). Mutual trim remembers Merge (the last ✓'s). Before the batch it was unticked (mt102-peek); the batch's last ✓ has it unticked and a closing peek opened unticked.",
+ "takes": {
+  "mt102-merge-flip1": {
+   "about": "Mutual trim: Merge ticked, Surface 1 (z 10) and Surface 2 (y 0), the first set's flip (DOM), ✓. Live: Mutual trim opened with Merge unticked (the account's remembered state). Merge ticked, Surface 1 and Surface 2, the first set's flip: its icon changes from flip-direction-opposite to flip-direction. ✓: OK, one sheet 'Surface 1' (2 faces, 9 edges, 2000 mm², box x -60..60, y 0..20, z 10..20): Surface 1 keeps y 0..20 and Surface 2 z 10..20; /features keepOtherSide1 true, merge true.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 2,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 2
+       },
+       "area": 2000,
+       "bbox": [
+        -60,
+        0,
+        10,
+        60,
+        20,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#1",
+       "keepOtherSide1": true,
+       "body2": "#1",
+       "keepOtherSide2": false,
+       "merge": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mt102-merge-flip-both": {
+   "about": "Mutual trim: Merge ticked, Surface 1 and Surface 2, both flips (DOM), ✓. Live: Mutual trim opened with Merge ticked (remembered from the previous ✓). Both flips, ✓: OK, one sheet 'Surface 1' (2 faces, 9 edges, 2000 mm², box x -60..60, y 0..20, z 0..10).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 34,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 2,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 2
+       },
+       "area": 2000,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        20,
+        10
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#1",
+       "keepOtherSide1": true,
+       "body2": "#1",
+       "keepOtherSide2": true,
+       "merge": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mt102-merge-reedit": {
+   "about": "Mutual trim: Merge ticked, Surface 1 and Surface 2, ✓; re-edit (DOM), Merge unticked, ✓. Live: opened with Merge ticked; Surface 1 and Surface 2, ✓: one merged sheet 'Surface 1' (2000 mm², box x -60..60, y -20..0, z 10..20). The re-edit shows both chips and Merge ticked; Merge unticked, ✓: OK, two sheets again, Surface 1 800 mm² (y -20..0) and Surface 2 1200 mm² (z 10..20); merge false.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 2,
+       "edges": 9,
+       "faceTypes": {
+        "PLANE": 2
+       },
+       "area": 2000,
+       "bbox": [
+        -60,
+        -20,
+        10,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#1",
+       "keepOtherSide1": false,
+       "body2": "#1",
+       "keepOtherSide2": false,
+       "merge": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 38,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 800,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        0,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -60,
+        0,
+        10,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#1",
+       "keepOtherSide1": false,
+       "body2": "#1",
+       "keepOtherSide2": false,
+       "merge": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mt102-reclick": {
+   "about": "Mutual trim: Surface 1 clicked twice in the first set (DOM), then once more, the Second set field, Surface 2, ✓. Live: clicking Surface 1 a second time removes it from the first set (empty, red, ✓ disabled); a third click adds it back. With Surface 2 in the second set, ✓: OK, Surface 1 800 mm² and Surface 2 1200 mm².",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 37,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 800,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        0,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -60,
+        0,
+        10,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#1",
+       "keepOtherSide1": false,
+       "body2": "#1",
+       "keepOtherSide2": false,
+       "merge": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mt102-two-first": {
+   "about": "Mutual trim: Surface 1 and Surface 2 both clicked into the first set (DOM), ✓. Live: Surface 1 and Surface 2 both clicked go into the first set (two chips); the Second set of surfaces turns red. ✓: Mutual trim 1 ERROR MUTUAL_TRIM_SURFACE_NOT_SELECTED, the surfaces untrimmed (1600 and 2400 mm²).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Surface 1",
+       "Surface 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#2",
+       "keepOtherSide1": false,
+       "body2": "#0",
+       "keepOtherSide2": false,
+       "merge": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Mutual trim 1": [
+       "MUTUAL_TRIM_SURFACE_NOT_SELECTED"
+      ]
+     }
+    }
+   ]
+  },
+  "mt102-remove-second": {
+   "about": "Mutual trim: Surface 1 and Surface 2, then the second set's chip × (DOM), ✓. Live: the second set's chip × empties it and turns it red, the title in error. ✓: ERROR MUTUAL_TRIM_SURFACE_NOT_SELECTED, the surfaces untrimmed.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#1",
+       "keepOtherSide1": false,
+       "body2": "#0",
+       "keepOtherSide2": false,
+       "merge": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Mutual trim 1": [
+       "MUTUAL_TRIM_SURFACE_NOT_SELECTED"
+      ]
+     }
+    }
+   ]
+  },
+  "mt102-feature-list": {
+   "about": "Mutual trim: Extrude 2 clicked in the feature list for the first set, the Second set field, Extrude 3 in the feature list (DOM), ✓. Live: clicking Extrude 2 and Extrude 3 in the feature list fills neither set (both empty, nothing selected, ✓ disabled); ✓ does nothing and no feature is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 24,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "mt102-edge": {
+   "about": "Mutual trim: Surface 1's front edge (0, -20, 10) clicked for the first set (DOM), then Surface 1's face, the Second set field, Surface 2, ✓. Live: a click on Surface 1's front edge (0, -20, 10) puts 'Surface 1' in the first set; the next click on Surface 1's face removes it again (first set empty). With Surface 2 in the second set, ✓: ERROR MUTUAL_TRIM_SURFACE_NOT_SELECTED.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 32,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#0",
+       "keepOtherSide1": false,
+       "body2": "#1",
+       "keepOtherSide2": false,
+       "merge": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Mutual trim 1": [
+       "MUTUAL_TRIM_SURFACE_NOT_SELECTED"
+      ]
+     }
+    }
+   ]
+  },
+  "mt102-plane": {
+   "about": "Mutual trim: Surface 1 in the first set, the Second set field, the Top plane clicked in the feature list (DOM), ✓. Live: with Surface 1 in the first set, clicking Top in the feature list leaves the second set empty (red, ✓ enabled). ✓: ERROR MUTUAL_TRIM_SURFACE_NOT_SELECTED.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#1",
+       "keepOtherSide1": false,
+       "body2": "#0",
+       "keepOtherSide2": false,
+       "merge": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Mutual trim 1": [
+       "MUTUAL_TRIM_SURFACE_NOT_SELECTED"
+      ]
+     }
+    }
+   ]
+  },
+  "mt102-preselect-two": {
+   "about": "Surface 1 and Surface 2 clicked with no dialog open, then Mutual trim (DOM), ✓. Live: Surface 1 and Surface 2 selected with no dialog open both fill the first set when Mutual trim opens; the second set is empty and red. ✓: ERROR MUTUAL_TRIM_SURFACE_NOT_SELECTED, the surfaces untrimmed.",
+   "states": [
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Surface 1",
+       "Surface 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#2",
+       "keepOtherSide1": false,
+       "body2": "#0",
+       "keepOtherSide2": false,
+       "merge": false,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Mutual trim 1": [
+       "MUTUAL_TRIM_SURFACE_NOT_SELECTED"
+      ]
+     }
+    }
+   ]
+  },
+  "mt102-none": {
+   "about": "Mutual trim with nothing picked (DOM), ✓ (the state); Escape. Live: nothing picked: the first set red, the title in error, ✓ disabled; clicking it does nothing (the dialog stays open, no feature), Escape closes it.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 10,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1600,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        -60,
+        0,
+        0,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "mt102-flip-reedit": {
+   "about": "Mutual trim: Merge unticked, Surface 1 and Surface 2, ✓; re-edit, the first set's flip (DOM), ✓. Live: Surface 1 and Surface 2, Merge unticked, ✓: Surface 1 800 mm² (y -20..0), Surface 2 1200 mm² (z 10..20). The re-edit's first-set flip makes ✓ keep Surface 1's other side: OK, Surface 1 800 mm² at y 0..20, keepOtherSide1 true, Surface 2 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "First set of surfaces"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Second set of surfaces"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 800,
+       "bbox": [
+        -20,
+        -20,
+        10,
+        20,
+        0,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -60,
+        0,
+        10,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#1",
+       "keepOtherSide1": false,
+       "body2": "#1",
+       "keepOtherSide2": false,
+       "merge": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 30,
+     "chips": [
+      [
+       "Surface 1"
+      ],
+      [
+       "Surface 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (2)"
+     ]
+    },
+    {
+     "afterStep": 37,
+     "bodies": [
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 800,
+       "bbox": [
+        -20,
+        0,
+        10,
+        20,
+        20,
+        10
+       ]
+      },
+      {
+       "name": "Surface 2",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        -60,
+        0,
+        10,
+        60,
+        0,
+        20
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 2000,
+       "bbox": [
+        30,
+        -10,
+        0,
+        50,
+        10,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Sketch 2",
+       "ok"
+      ],
+      [
+       "Extrude 2",
+       "ok"
+      ],
+      [
+       "Sketch 3",
+       "ok"
+      ],
+      [
+       "Extrude 3",
+       "ok"
+      ],
+      [
+       "Mutual trim 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "40 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 2": {
+       "domain": "MODEL",
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#0",
+       "surfaceEntities": "#1",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "120 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": true,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Extrude 3": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "5 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Mutual trim 1": {
+       "body1": "#1",
+       "keepOtherSide1": true,
+       "body2": "#1",
+       "keepOtherSide2": false,
+       "merge": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
