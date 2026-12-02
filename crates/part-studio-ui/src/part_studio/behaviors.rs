@@ -4695,6 +4695,9 @@ impl PartStudioView {
     /// a move above a feature's dependencies is done all the same; the
     /// feature then fails on its missing selection.
     pub(super) fn drop_features(&mut self, dragged: FeatureId, to: usize, after: bool, cx: &mut Context<Self>) {
+        // The dropped row, under the pointer, shows no tooltip until the pointer leaves it (live fl47-reorder-above-input
+        // s15-s19).
+        self.ui.row_tip_held = Some(dragged);
         let Some(studio) = self.studio(cx) else { return };
         let moving = self.dragged_features(dragged, cx);
         let Some(order) = interaction::reordered_at(&studio.features, &moving, to, after) else { return };

@@ -336,6 +336,36 @@ fn a_linked_notice_stays_while_the_user_works(cx: &mut TestAppContext) {
     assert!(!shown(cx), "left alone: gone at 36 s");
 }
 
+/// Live fl47-reorder-above-input s15-s19: a row dropped under the pointer shows no tooltip, even with the pointer moved
+/// on it; once the pointer leaves and comes back it does.
+#[gpui::test]
+fn a_dropped_row_shows_no_tooltip_till_the_pointer_leaves(cx: &mut TestAppContext) {
+    let (window, view) = start(cx, "fb-drop-tip", serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Front", "shapes": [{ "corner_rectangle": [[0, 0], [20, 10]] }] },
+    ] }));
+    let (s2, to) = cx.update(|cx| {
+        let f = &view.read(cx).studio(cx).unwrap().features;
+        (f.iter().find(|f| f.name == "Sketch 2").unwrap().id, f.iter().position(|f| f.name == "Sketch 1").unwrap())
+    });
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature:Sketch 1").expect("Sketch 1's row");
+    let at = point(b.origin.x + px(40.), b.origin.y + px(4.));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: at, pressed_button: None, modifiers: NONE });
+    cx.update(|cx| view.update(cx, |v, cx| v.drop_features(s2, to, false, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    crate::ui_script::clear_tooltip();
+    let on = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature:Sketch 2").expect("Sketch 2's row");
+    assert!(on.contains(&at), "Sketch 2 dropped under the pointer");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: on.center(), pressed_button: None, modifiers: NONE });
+    for _ in 0..80 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(10));
+        draw(cx, window);
+    }
+    assert_eq!(crate::ui_script::shown_tooltip(), None, "on the dropped row");
+    assert_eq!(row_tooltip(cx, window, "Sketch 2").as_deref(), Some("Sketch 2 is not fully defined"), "left and back");
+}
+
 /// Live 11-12 "sketch snapping and hover" (state rows): an under-defined sketch's row tooltip is "Sketch 1 is not fully
 /// defined".
 #[gpui::test]
