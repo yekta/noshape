@@ -1,42 +1,25 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 12:56 UTC). LEAD ORDER: britatap seams (core-fc, CHECKS RUNNING) -> land; then impeller F29; knifehandle F1
-   parked (needs a direct build for frame tools). bool-btfix 32a0089f31/6864b6f9ec/8ed78abfd5/238fa471e6 "lands with this
-   fix after one gate": ASK LEAD whether core-fc lands alone (fc37 shows if britatap matches without bool-btfix).
- CLEANUP DONE 12-02: worktrees + vibex9/vibex8 targets of core-cp/wl/bsc/tag/th/lp/ls removed (branches deleted).
-   core-bnd: stacked 57e476ae7c QUEUED as 2d03bbc9; after it lands rm worktree core-bnd + vibex9 ~/agents/core-bnd.
- FILLET CUTTERS core-fc (base a0ef57cc, UNCOMMITTED; Across + chord rail DROPPED: fc36 showed neither changes britatap or
-   knifehandle). Contents:
-   (a) blend_section.rs: split_at_support_seams + own_blend_face (end of section_blend): round split across its rail where
-       a tangent seam of two other faces ends on it; then k::join_across_closure(shape, round) rejoins the two pieces either
-       side of the closed loft's closure edge.
-   (b) kernel op_join_across_closure (boolean.cpp, ffi, boolean.rs, lib.rs): for each closed non-periodic way of the
-       round's BSpline (u then v), pairs pieces sharing an edge at lo/hi (closure edge is a seam on the old surface: each
-       piece takes its own pcurve); rebuilds both on a SetVPeriodic copy (low piece's pcurves +period), unify across that
-       edge only (kept marks honoured); then rails joined at the closure's ends (2nd unify edges-only, concat, ang tol 1e-3,
-       ON A COPY: unify edits kept edges in place) + ShapeFix_Face on faces left invalid (revolution neighbour's pcurve a
-       period off); result only if valid.
-   (c) kernel test core::a_closed_lofts_pieces_either_side_of_its_closure_join (closed half-circle band, 2 cuts -> 3 -> 2).
-   g++-13 -fsyntax-only boolean.cpp clean (vibex8, before the u/v loop restructure: rerun before land).
-   RESULT (core-fcb fc35/fc36, vibex8): britatap 21/22 (Fillet 1 = live 14/25/13; only diff Extrude 1 area), knifehandle
-   unchanged 30/32 (F1 ERROR as before).
-   fc37 RUNNING (unit core-fc37, log core-scratch/fc/fc37.log, vibex8 ~/agents/core-fc): kernel test, clippy kernel+model-core,
-   model `fillet` tests, release parity britatap+knifehandle on core-fc itself. NEXT: if green -> g++-13 recheck, commit
-   "core: a fillet's round splits where its support changes along a tangent seam, as live (britatap Fillet 1 14/25/13)",
-   land.sh. core-fcb = throwaway (TMPDBG probes, bool-btfix); rm with its vibex8 target after landing.
-   KNIFEHANDLE F1 (parked): open part = 2 gaps at the handle end's tight turn (stations ~6 mm apart, rails sag off the face);
-   needs a direct build for frame tools.
- IMPELLER HALTER #29 (core-hl, STACKED on core-th, has TMPDBG + kernel probe test tmpdbg_fuse: never land as is):
-   FOUND (probe replay of dumped body+4 tools, ~/tmp/core/hl/dump on vibex9): tool 0 (edge 59, on Fillet 3's BSpline face
-   15) lies wholly outside the body and only TOUCHES it: body+tool0 alone fuses to 2 solids, OCCT and brep alike; fuzzy >=3e-6
-   -> empty. So the ball-loft tool's sides (built ON the supports) sit um off the free-form face: same root as bool's
-   knifehandle/britatap rails. Section count only reshuffles it (N 8 open part, 24 empty fuse, 32 2 solids).
-   TRIED in core-hl: (a) true mitre (each tool trimmed at the other edge's face plane + the two tools' common): commons at
-   +-0.279 come out empty (the common Boolean hits the same touching faces); (b) ball_section `deep` (concave corner moved
-   0.05 r past the ball into the material, sides leave the support at the contacts; TMPDBG_NODEEP off): fuse now OCCT
-   BuilderFailed at N 8 and 24 (bisector walls TMPDBG_BISECT: kernel crash signal 11). Neither builds F29 yet.
-   NEXT: keep the rails (contacts) on the face between sections: e.g. loft rails projected/approximated on the support, or
-   sides as the support's own trimmed patch, or more stations where the face curves; then mitre. Logs core-scratch/hl/hl1-4.log,
-   kt1.log; scripts hl3.sh/hl4.sh (vibex9, ops release test binary, NOSHAPE_PARITY_ONLY=c2-impeller-loft).
+ TOP (12-02 14:24 UTC). LEAD ORDER: impeller F29 (core-hl) -> land if 1 valid solid near live's 39 faces and not slow;
+   knifehandle F1 parked (needs a direct build for frame tools). bool-btfix lands on its own later (lead 12-02).
+ QUEUED: core-fc 1e158b3783 as 0c886b44 (britatap Fillet 1 14/25/13 as live, doc 21/22; knifehandle 30/32 unchanged;
+   same-run A/B median of 3 vibex8: britatap 7451 -> 7511 ms, knifehandle 16143 -> 12719). Watch it; after it lands rm
+   worktrees core-fc + core-fcb and vibex8 ~/agents/core-fc + ~/agents/core-fcb.
+   core-bnd 57e476ae7c QUEUED as 2d03bbc9; after it lands rm worktree core-bnd + vibex9 ~/agents/core-bnd.
+ IMPELLER HALTER #29 (core-hl, rebased on main fe5f31af91 12-02 14:0x, UNCOMMITTED, has TMPDBG: never land as is):
+   ROOT (dumps kept: vibex9 ~/agents/core-keep/hl-dump body+tool0-3.brep): the ball-loft cutters' sides stray um off the
+   free-form support (Fillet 3's BSpline face), so tool 0 only touches the body: the fuse leaves 2 solids.
+   NEW (core-hl, kernel): op_merge_on_surfaces got a `merge` flag; k::put_on_surfaces(shape, ons, tol) puts faces lying
+   within tol on an ons surface onto it (edges' pcurves projected, no merge). kt2 (kernel test blend::tmpdbg_fuse,
+   TMPDBG_ON): every dumped tool then fuses to 1 valid solid (tol 1e-6..3e-5), all 4: 1 solid 49 faces, +1.79 mm3
+   (live 39 faces, +2.48 mm3). Wired into ball_tools after k::loft_tool (support faces that are BSpline, tol r*5e-3;
+   TMPDBG_NOON turns it off).
+   hl5 (vibex9, release parity c2-impeller-loft, 29/48 in all): F29 still ERROR in every variant:
+     default (deep 0.05r + mitre): Fuse 4 tools BuilderFailed, F29 103 s (!);
+     TMPDBG_NODEEP: Fuse 4 BuilderFailed, 9.4 s; NODEEP+NOMITRE: no Fuse line (fails before the fuse), 2.7 s;
+     NOON+NODEEP: BuilderFailed 10.5 s. Mitre commons: 59|60 and 56|55 empty, 60|56 ~0.9 mm3.
+   NEXT: why the in-doc tools differ from the dumped ones (dump was mitre-off? re-dump with TMPDBG_DUMP for NODEEP+mitre
+   and NODEEP+NOMITRE; find the NOMITRE failure (NOSHAPE_BLEND_DEBUG)); drop `deep`; then the x 0 end / junction faces.
+   Logs core-scratch/hl/hl5.log, kt2.log; scripts hl5.sh, kt2.sh.
  LIVE REQUESTS OPEN: surf-workshop-loft2-seams-1202.
  PARITY DOC COPIES: NOSHAPE_PARITY_ONLY=<doc> NOSHAPE_PARITY_SAVE=<dir> on a release test binary (copy .noshape + -wal +
    -shm); roll back by feature_rollback {after} in a CLI batch on the copy (vibex8 ~/tmp/core/th62, sv, lp, pe, swl).
