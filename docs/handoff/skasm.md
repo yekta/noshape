@@ -8,7 +8,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-02 06:05 RESUME HERE (newest). 107f7e2a still QUEUED, not on main. LAND48 = whole branch agent/skasm on 107f7e2a:
+- 12-02 06:56 RESUME HERE (newest). 107f7e2a still not on main (a bg watch was waiting; re-check `git merge-base
+  --is-ancestor 107f7e2a origin/main`). t57+t58 GREEN (scene 321, clippy): LAND48 (below) is fully Mac-tested; land it once
+  107f7e2a is on main (fetch, touch -c, three-dot TICKETS dup check, land.sh). On top of land48 in agent/skasm:
+  1202c888 run.py: measure readouts compare within 1 in the last shown digit (text23-delete 46.430/46.429; lead's ask;
+  test_compare.py passes). Lands with land48.
+  LEAD 06:3x ORDER: psui's batch 45-49 rows (psui told, qa asked to rerun fieldsel/hm2/s6-spline-esc for the 3 FEEL
+  to-verify rows; TEXT-FEATURE-REGION-KINDS P3 waits): 1 PASTE-SKETCH-READOUT 2 TAB-DELETE-ACTIVE-NEXT
+  3 VER-TAB-NOT-IN-WORKSPACE 4 VER-MERGE-HISTORY-AND-VIEW-UNDO 5 VAR-FIELD-FOCUS-AFTER-CLOSE. Replay r53 (vibex8) on main
+  reproduced all; ALL FIVE CODED, UNCOMMITTED in agent/skasm worktree (+ TICKETS rows updated "fixed skasm, to verify"):
+   1 readout already fixed; new stop s20: Undo of Paste sketch kept the pasted lines selected -> psui mod.rs
+     drop_gone_selection on DocEvent::TabChanged(own tab) (skips while edit/sketch open); history_tests
+     undoing_a_paste_sketch_drops_its_selected_lines.
+   2 app workspace.rs delete_tab: open tab deleted -> left neighbour (first tab: right); workspace_tests
+     deleting_the_open_tab_opens_the_one_to_its_left.
+   3 workspace.rs sync_tabs: tabs_workspace field; switch to a workspace lacking the open tab -> "Can't open tab. The tab
+     does not exist in this document workspace."; app-core doc_model::notice_stays_until_closed (time_toast + psui message
+     timer skip it); workspace_tests a_workspace_without_the_open_tab_says_so_until_closed.
+   4 (a) live's history reorder is ~3 s late (harness timing, noted); (b) history_panel view_mv forgets undo when opening a
+     version; history_feel_tests opening_a_version_leaves_nothing_to_undo.
+   5 feature_dialog.rs: popup cv-ok/cv-cancel get ui_script marks button:ok/cancel; popup capture_action Cancel/Escape ->
+     cancel_create_variable only; fields_feel_tests escape_in_create_variable_closes_only_the_popup.
+  NEXT: read /root/tmp/skasm/mac-t59.log (psui history_tests + clippy psui, synced before rows 2-5); then touch -c the
+  9 changed files and run /root/tmp/skasm/mac-t60.sh on the Mac (psui history+fields, history-ui lib, app workspace_tests,
+  clippy app-core/history-ui/psui/noshape); fix; commit (one commit "skasm: batch 45-49 rows: ..."), replay r54 of the 11
+  scenarios (cp47-copy-paste-sketch tab46-delete-active-reorder ver46-branch-tab-merge ver46-version-tabs
+  ver46-branch-edit-merge ver46-version-keep-editing-view var45-create-from-field var45-ps-order var45-ps-use-edit
+  var45-undefined-selfref vs45-errors), land after land48. psui's pointer change is parked (agent/psui-pointer).
+- 12-02 06:05 RESUME HERE (previous). 107f7e2a still QUEUED, not on main. LAND48 = whole branch agent/skasm on 107f7e2a:
     829931eb feeebc3f 38bf2899 99db443e | 35ef4cc3 Suppress keeps other sketches' selection | e591c4e4 Esc keeps the slot
     refusal message | 72eec833 edge-on circle Use line ends at its start vertex (+TICKETS) | ac730908 TICKETS split-circle
     verified, dim-arc-angle waits on live re-take | c3760731 tangent arc start click leaves the line unselected (test;
