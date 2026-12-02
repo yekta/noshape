@@ -1242,6 +1242,54 @@ fn a_fit_spline_without_end_directions_is_centripetal_with_natural_ends() {
 }
 
 #[test]
+fn an_approximated_composite_curve_shows_its_maximum_deviation() {
+    // live cc87-approx-settings: the block's top front and right edges (40 + 30 mm), degree 5, 8 control points,
+    // 0.1 mm, Keep start derivative: one B-spline of 68.3381 mm, Maximum deviation 1.915 mm.
+    noshape_model::custom::register();
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let a = sk.add_line(DVec2::new(0.0, 0.0), DVec2::new(0.04, 0.0)).0;
+    let c = sk.add_line(DVec2::new(0.04, 0.0), DVec2::new(0.04, 0.03)).0;
+    let s = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let edges = q(vec![Reference::SketchEntity { sketch: s, entity: a }, Reference::SketchEntity { sketch: s, entity: c }]);
+    t.add("compositeCurve", &[("edges", edges), ("approximate", b(true)), ("approximationDegree", e("5")), ("approximationMaxCPs", e("8")), ("approximationTolerance", e("0.1 mm")), ("keepStartDerivative", b(true)), ("approximationShowDeviation", b(true))]);
+    let res = t.ok();
+    let wire = res.context.bodies.iter().find(|b| b.kind == BodyKind::Wire).unwrap();
+    let [edge] = wire.shape.edges().try_into().unwrap_or_else(|v: Vec<_>| panic!("{} edges", v.len()));
+    let spline = edge.edge_bspline().unwrap();
+    let len = edge.edge_info().unwrap().length;
+    let dev = res.display.features.last().unwrap().computed("maxDeviation").cloned();
+    assert_eq!((spline.degree, spline.poles.len()), (5, 8));
+    assert!((len - 0.0683381).abs() < 1e-5, "{len}");
+    let Some(noshape_model::display::ComputedValue::Length(d)) = dev else { panic!("{dev:?}") };
+    assert!((d - 0.001915).abs() < 1e-5, "{d}");
+}
+
+#[test]
+fn an_approximated_fit_spline_shows_its_maximum_deviation() {
+    // live fs70-approx-tol: three corners of the block's top, Approximate, degree 2, 1 mm, Show deviation: a 90.9397 mm
+    // degree-2 spline with 10 poles, Maximum deviation 0.566 mm.
+    noshape_model::custom::register();
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let pts: Vec<_> = [(0.04, 0.03), (0.0, 0.03), (0.04, 0.0)].iter().map(|(x, y)| sk.add_point(DVec2::new(*x, *y))).collect();
+    let s = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let vertices = q(pts.iter().map(|p| Reference::SketchEntity { sketch: s, entity: p.0 }).collect());
+    t.add("fitSpline", &[("vertices", vertices), ("approximate", b(true)), ("approximationDegree", e("2")), ("approximationTolerance", e("1 mm")), ("approximationShowDeviation", b(true))]);
+    let res = t.ok();
+    let wire = res.context.bodies.iter().find(|b| b.kind == BodyKind::Wire).unwrap();
+    let [edge] = wire.shape.edges().try_into().unwrap_or_else(|v: Vec<_>| panic!("{} edges", v.len()));
+    let spline = edge.edge_bspline().unwrap();
+    let len = edge.edge_info().unwrap().length;
+    let dev = res.display.features.last().unwrap().computed("maxDeviation").cloned();
+    assert_eq!((spline.degree, spline.poles.len()), (2, 10));
+    assert!((len - 0.0909397).abs() < 1e-3, "{len}");
+    // (Ours 0.822 mm: approximateSpline's fit isn't Parasolid's; the reading is the deviation of our fit.)
+    let Some(noshape_model::display::ComputedValue::Length(d)) = dev else { panic!("{dev:?}") };
+    assert!(d > 0.0004 && d < 0.001, "{d}");
+}
+
+#[test]
 fn edit_curve_moves_control_points() {
     // std's editCurve runs on the FeatureScript host, as in the app.
     noshape_model::custom::register();

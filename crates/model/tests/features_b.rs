@@ -803,6 +803,42 @@ fn a_symmetric_body_draft_needs_the_part_on_both_sides_of_the_parting() {
     assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Cannot match faces at parting without references on both sides of parting entity.")));
 }
 
+/// Live fs70-edges-chain / fs70-edges-two: 3D fit spline's Edges must be one tangent-continuous chain; two box edges
+/// meeting at a corner, or two that don't touch, are opSplineThroughEdges errors that mark no field.
+#[test]
+fn a_fit_spline_through_edges_needs_one_tangent_chain() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+    let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    s.extrude_largest(id, "10 mm");
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let edge = |x: f64, y: f64, z: f64| {
+        let m = DVec3::new(x, y, z) * 2e-3;
+        let i = b.shape.edges().iter().position(|e| e.endpoints().is_ok_and(|(p, q)| (p + q).distance(m) < 1e-7)).expect("an edge there");
+        Reference::Edge((*b.edges[i]).clone())
+    };
+    let cases = [
+        (vec![edge(20.0, 0.0, 10.0)], None),
+        (vec![edge(20.0, 0.0, 10.0), edge(40.0, 0.0, 5.0)], Some("Selected edges are not tangent continuous.")),
+        (vec![edge(20.0, 0.0, 10.0), edge(20.0, 30.0, 0.0)], Some("Selected edges do not form a continuous chain.")),
+    ];
+    for (edges, want) in cases {
+        let f = s.add("fitSpline", move |p| {
+            p.set("fitType", ParamValue::Enum("EDGES".into()));
+            p.set("edges", ParamValue::Query(edges));
+        });
+        let r = s.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        match want {
+            None => assert_eq!(st.status, FeatureStatus::Ok, "{:?}", st.message),
+            Some(m) => assert_eq!((st.status, st.message.as_deref(), st.faulty.is_empty()), (FeatureStatus::Error, Some(m), true)),
+        }
+        s.ps.features.pop();
+    }
+}
+
 /// Live rs81-angle-from-direction (start "surfaces"): a ruled surface from Surface 1's front edge, 90 deg from Part 1's
 /// vertical edge, lies inside Surface 1: merged with all, it changes nothing, with the Boolean's note.
 #[test]
@@ -1839,6 +1875,48 @@ fn a_routing_curves_end_derivative_scales_with_the_points_span() {
         let w = (0..r.context.bodies.len()).find(|&i| r.context.bodies[i].kind == BodyKind::Wire).unwrap();
         let l = wire_length(&r, w);
         assert!(near(l, length, 5e-7), "magnitude {magnitude}: {l}");
+    }
+}
+
+/// Live oc76-euclidean / -extend / -extend-trim / -split (start "curves-fillet"): the R5 fillet's edge on the block's
+/// top, offset 3 mm onto the fillet. Euclidean gives the 30 mm line 3 mm from the edge (y 2.1382, z 19.1); every type
+/// and scope makes the curve.
+#[test]
+fn an_offset_curve_onto_a_fillet_works_for_every_type_and_scope() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+    let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    s.extrude_largest(id, "20 mm");
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let top: Vec<Reference> = b.shape.edges().iter().enumerate().filter(|(_, e)| e.endpoints().is_ok_and(|(p, q)| near(p.z, 0.02, 1e-9) && near(q.z, 0.02, 1e-9))).map(|(i, _)| Reference::Edge((*b.edges[i]).clone())).collect();
+    assert_eq!(top.len(), 4);
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(top));
+        p.set("radius", expr("5 mm"));
+    });
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let m = DVec3::new(0.02, 0.005, 0.02) * 2.0;
+    let i = b.shape.edges().iter().position(|e| e.endpoints().is_ok_and(|(p, q)| (p + q).distance(m) < 1e-7)).expect("the fillet's top edge");
+    let edge = Reference::Edge((*b.edges[i]).clone());
+    for (kind, scope) in [("GEODESIC", "OFFSET"), ("EUCLIDEAN", "OFFSET"), ("GEODESIC", "OFFSET_AND_EXTEND"), ("GEODESIC", "OFFSET_EXTEND_AND_SPLIT")] {
+        let edge = edge.clone();
+        let f = s.add("offsetCurveOnFace", move |p| {
+            p.set("edges", ParamValue::Query(vec![edge]));
+            p.set("distance", expr("3 mm"));
+            p.set("offsetType", ParamValue::Enum(kind.into()));
+            p.set("scope", ParamValue::Enum(scope.into()));
+        });
+        let r = s.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        let pts: Vec<DVec3> = r.context.bodies.iter().filter(|b| b.id.feature == f).flat_map(|b| b.shape.vertices()).filter_map(|v| v.vertex_point().ok()).collect();
+        assert_eq!(st.status, FeatureStatus::Ok, "{kind} {scope}: {:?}", st.message);
+        if kind == "EUCLIDEAN" {
+            assert!(pts.len() == 2 && pts.iter().all(|p| near(p.y, 0.0021382, 1e-6) && near(p.z, 0.0191, 1e-6)), "{pts:?}");
+        }
+        s.ps.features.pop();
     }
 }
 

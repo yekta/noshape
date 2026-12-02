@@ -276,16 +276,34 @@ fn flat_spiral(ev: &mut EvalCtx, base: DVec3, z: DVec3, x: DVec3, r0: f64, revs:
 // ------------------------------------------------------------------ fit spline
 
 pub fn fit_spline(ev: &mut EvalCtx) -> FResult<()> {
+    // std's approximateResults (the Maximum deviation it shows, live fs70-approx-tol: 0.566 mm).
+    if ev.bool("approximate") && crate::regen::custom_features::host().is_some() {
+        return crate::regen::custom_features::evaluate_std(ev, "fitSpline.fs", "fitSpline");
+    }
     let edge = if ev.is("fitType", "EDGES") {
         let edges = curve_edges(ev, ev.query("edges"))?;
         if edges.is_empty() {
             return crate::regen::eval::err_at(&["edges"], "Select tangent continuous edges to be approximated by a spline.");
         }
-        let chain = order_chain(&edges, 1e-6)?;
+        // opSplineThroughEdges' errors name no field (live fs70-edges-two, fs70-edges-chain).
+        let Ok(chain) = order_chain(&edges, 1e-6) else {
+            return err(crate::regen::custom_features::error_text("SPLINE_THROUGH_EDGES_SELECTED_EDGES_DONT_FORM_CHAIN"));
+        };
         let closed = {
             let pts = sample_chain(&chain, 1)?;
             pts.len() > 2 && (pts[0] - pts[pts.len() - 1]).length() < 1e-6
         };
+        let joints = chain.len() - usize::from(!closed);
+        for i in 0..joints {
+            let ((e, rev), (next, _)) = (&chain[i], &chain[(i + 1) % chain.len()]);
+            let (a, b) = e.endpoints()?;
+            let at = if *rev { a } else { b };
+            if let (Some(t0), Some(t1)) = (edge_tangent_nearest(e, at), edge_tangent_nearest(next, at))
+                && t0.cross(t1).length() > 1e-3
+            {
+                return err(crate::regen::custom_features::error_text("SPLINE_THROUGH_EDGES_TANGENT_DISCONTINUITY_AT_EDGE_ENDS"));
+            }
+        }
         let mut pts = sample_chain(&chain, 24)?;
         if closed {
             pts.pop();
@@ -697,6 +715,10 @@ pub fn bridging_curve(ev: &mut EvalCtx) -> FResult<()> {
 // ------------------------------------------------------------------ composite / intersection
 
 pub fn composite_curve(ev: &mut EvalCtx) -> FResult<()> {
+    // std's approximateResults (its fit and the Maximum deviation it shows, live cc87-approx-settings: 1.915 mm).
+    if ev.bool("approximate") && crate::regen::custom_features::host().is_some() {
+        return crate::regen::custom_features::evaluate_std(ev, "compositeCurve.fs", "compositeCurve");
+    }
     let edges = curve_edges(ev, ev.query("edges"))?;
     if edges.is_empty() {
         return crate::regen::eval::err_at(&["edges"], "At least one edge is required.");
@@ -706,6 +728,9 @@ pub fn composite_curve(ev: &mut EvalCtx) -> FResult<()> {
 }
 
 pub fn intersection_curve(ev: &mut EvalCtx) -> FResult<()> {
+    if ev.bool("approximate") && crate::regen::custom_features::host().is_some() {
+        return crate::regen::custom_features::evaluate_std(ev, "faceIntersection.fs", "intersectionCurve");
+    }
     let g1 = face_shapes(ev, ev.query("group1"), true, "group1")?;
     let g2 = face_shapes(ev, ev.query("group2"), true, "group2")?;
     if g1.is_empty() || g2.is_empty() {
@@ -1324,6 +1349,26 @@ fn finish_offset(ev: &mut EvalCtx, face: &Shape, mut new_edges: Vec<Shape>, exte
 fn offset_parallels(face: &Shape, edges: &[Shape], d: f64, euclidean: bool) -> FResult<Vec<Shape>> {
     const FAILED: &str = "Could not compute offset with given parameters.";
     let unsupported = || err("Offset curve supports planar faces, and circles around a cylinder's or cone's axis");
+    // Lines along a cylinder (a fillet's edge, live oc76-euclidean): turned about its axis, by the arc (geodesic) or the
+    // chord (Euclidean) of the distance.
+    if let k::Surface::Cylinder { origin, axis, radius, .. } = face.face_surface()?
+        && edges.iter().all(|e| matches!(e.edge_curve(), Ok(k::Curve::Line { direction, .. }) if direction.normalize().cross(axis.normalize()).length() < 1e-9))
+    {
+        if euclidean && d >= 2.0 * radius - 1e-9 {
+            return crate::regen::eval::err_at(&["edges"], FAILED);
+        }
+        let angle = if euclidean { 2.0 * (d / (2.0 * radius)).asin() } else { d / radius };
+        let turn = |p: DVec3, t: f64| origin + DQuat::from_axis_angle(axis.normalize(), t) * (p - origin);
+        let (a, b) = edges[0].endpoints()?;
+        let off_face = |t: f64| k::make_vertex(turn((a + b) * 0.5, t)).and_then(|v| k::distance(face, &v)).map(|x| x.distance).unwrap_or(f64::INFINITY);
+        let Some(t) = [angle, -angle].into_iter().find(|&t| off_face(t) < 1e-7 * d.max(1e-3)) else {
+            return crate::regen::eval::err_at(&["edges"], FAILED);
+        };
+        return edges.iter().map(|e| {
+            let (p, q) = e.endpoints()?;
+            k::make_line(turn(p, t), turn(q, t)).map_err(|e| FeatureError::at(&["edges"], format!("{FAILED} ({e})")))
+        }).collect();
+    }
     let (axis, apex) = match face.face_surface()? {
         k::Surface::Cylinder { axis, .. } => (axis.normalize(), None),
         k::Surface::Cone { axis, apex, .. } => (axis.normalize(), Some(apex)),
