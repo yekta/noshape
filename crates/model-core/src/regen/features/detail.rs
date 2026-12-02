@@ -333,7 +333,8 @@ fn meeting_strips_overlap(shape: &Shape, edges: &[usize], d: f64) -> bool {
 /// Equal chamfers OCCT can't build at once, built in pieces split at the picked edges' convex corners: there each
 /// chamfer only cuts what the other keeps, so one after the other is the same solid, while a reflex corner's chamfers
 /// run on into each other and stay in one piece (live asm-hand-drill-pinslot's Chamfer 1 on a rod's threaded end: the
-/// thread's start line with the root arc, then the crest arc). Largest piece first; None if nothing splits.
+/// thread's start line with the root arc, then the crest arc). Largest piece first; None if nothing splits or no reflex
+/// corner joins two edges.
 fn chamfer_by_convex_corners(shape: &Shape, edges: &[usize], d: f64) -> Option<k::OpResult> {
     let (ef, ve, all, faces, vertices) = (shape.edge_faces().ok()?, shape.vertex_edges().ok()?, shape.edges(), shape.faces(), shape.vertices());
     // The unit direction leaving `v` along edge `e`.
@@ -387,7 +388,10 @@ fn chamfer_by_convex_corners(shape: &Shape, edges: &[usize], d: f64) -> Option<k
         let r = root(&mut piece, i);
         pieces.entry(r).or_default().push(e);
     }
-    if pieces.len() < 2 {
+    // (Only with a piece a reflex corner holds together, as the thread start's: edges that only meet at convex corners
+    // OCCT chamfers at once where it can, and one by one they don't build either, 0.23 s for nothing on qa's
+    // slow1151-pre.)
+    if pieces.len() < 2 || pieces.values().all(|p| p.len() < 2) {
         return None;
     }
     let length = |p: &Vec<usize>| p.iter().filter_map(|&e| all.get(e)?.edge_info().ok()).map(|i| i.length).sum::<f64>();

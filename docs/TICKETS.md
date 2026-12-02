@@ -7,6 +7,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-02 08:2x: slow1151-pre's v0.4.81 slowdown bisected (lead 06:0x: ship, file the first bad commit to its owner)
 - [ ] P0 **SPEED-CHAMFER-CONVEX-PIECES (core)** (qa 12-02; ticket doc slow1151-pre, vibex8 ~/qa/tickets; qa-scratch/bin/bs1151.sh,
+- [x] P0 **SPEED-CHAMFER-CONVEX-PIECES (core)** (qa 12-02; ticket doc slow1151-pre, vibex8 ~/qa/tickets; qa-scratch/bin/bs1151.sh,
   tmp/bs1151/log): slow1151-pre regenerates 20.5 % slower on v0.4.81 than v0.4.80 (qatime, alternating, median of 5, release CLIs
   on vibex8: 0.4.80 1.12 s, c31708d4 1.35 s, +0.23 s; slow1151-before-extrude 1.19 -> 1.34 s). Bisected over the engine commits
   d715aad2ed..e7c0e9cb (bad >= 1.12x vs 0.4.80): c466d3de27 1.009x, **e5edd79cc4 1.183x** (core: Chamfer of a threaded rod's
@@ -16,6 +17,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   chamfer_by_convex_corners (detail.rs) runs where OCCT fails an equal chamfer, gets nowhere and falls back to the old path. The
   hand-drill fix (23/36/15 as live) must stay: claw the time back, e.g. try the pieces only when the picked edges meet at a convex
   corner, or after the cheaper fallbacks.
+  **Fixed (core 12-02):** the pieces only where a reflex corner holds two picked edges together (the thread start's); slow1151-pre's
+  six chamfers split into single edges and skip it. A/B on vibex9 (load 15): main 1.70/1.58 s -> 1.37/1.32 s; features_b green.
 
 ## psui 12-02 05:2x: q2 replay (r63-q2), a core row
 - [ ] P2 **CLOSED-COMPOSITE-MEMBER-FILLET (core)** (rc56-cp-then-fillet s17-s28): a Closed composite of Part 1 and Part 2, then Fillet R4 on Part 1's top front edge (20, 0, 10). Live: the edge's selection owner is the member ("Part 1"); after ✓ Part 1 is filleted inside the composite, which stays ("Composite parts (1)" alone in the list). Ours: the edge's owner is "Composite part 1", and after ✓ the list shows "Composite part 1" as a plain part (its `composite` gone) beside "Part 1". refgeom.rs `refresh_open_composites` remakes open composites only; a closed one needs its member edited the same way.
