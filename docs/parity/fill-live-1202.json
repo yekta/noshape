@@ -1,0 +1,3166 @@
+{
+ "source": "live batch 91 (standing approval: Fill)",
+ "start": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0 (x 0..40, y 0..30). Edge picks at edge midpoints: top front (20, 0, 10), top right (40, 15, 10), top back (20, 30, 10), top left (0, 15, 10), front right vertical (40, 0, 5), back right vertical (40, 30, 5), front left vertical (0, 0, 5), bottom front (20, 0, 0), bottom right (40, 15, 0); faces: top (20, 15, 10), front (20, 0, 5), right (40, 15, 5).",
+ "note": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0 (x 0..40, y 0..30). Edge picks at edge midpoints: top front (20, 0, 10), top right (40, 15, 10), top back (20, 30, 10), top left (0, 15, 10), front right vertical (40, 0, 5), back right vertical (40, 30, 5), front left vertical (0, 0, 5), bottom front (20, 0, 0), bottom right (40, 15, 0); faces: top (20, 15, 10), front (20, 0, 5), right (40, 15, 5). Fill remembers nothing: after fl91-rem (the first row Curvature with Adjacent faces the front face, Show isocurves on, ✓, ERROR FILL_SURFACE_FAIL) the next Fill opened on New with Guides and Show isocurves off, and the top edges came in as Position rows.",
+ "takes": {
+  "fl91-top": {
+   "about": "Fill of the block's four top edges, all Position, ✓; re-edit (DOM); Escape. Live: Fill opens with New/Add tabs (New), Edges (empty; title red), Guides (a checkbox, off) and Show isocurves (off). Each picked edge adds a row '[Position] Edge of Extrude 1' with its own Continuity list (Position). The four top edges, ✓: OK (surfaceOperationType NEW), Surface 1: 1 face, 4 edges, 1200 mm², z 10. The re-edit opens with the same rows.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        10,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fl91-tangent-front": {
+   "about": "Fill of the four top edges, the first row (top front edge) Tangency with Adjacent faces the front face, ✓. Live: the first row (top front edge) Tangency adds an Adjacent faces field under it; the front face picked into it reads 'Face of Extrude 1' (the row reads [Tangency]). The title stays red in the dialog; ✓: Fill 1 WARNING FILL_SURFACE_G1_FAIL with Surface 1 made: 1 face, 4 edges, 1563.4455 mm², box z 10..20.5489 (it rises from the top front edge).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "Face of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 35,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1563.4455,
+       "bbox": [
+        -0.0001,
+        -0.0002,
+        9.9997,
+        40.0001,
+        30,
+        20.5489
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Fill 1": [
+       "FILL_SURFACE_G1_FAIL"
+      ]
+     }
+    }
+   ]
+  },
+  "fl91-curvature-front": {
+   "about": "Fill of the four top edges, the first row Curvature with Adjacent faces the front face, ✓. Live: the first row Curvature with Adjacent faces the front face, ✓: Fill 1 ERROR FILL_SURFACE_FAIL, no surface.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "[Curvature] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "[Curvature] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "[Curvature] Edge of Extrude 1",
+       "Face of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 35,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Fill 1": [
+       "FILL_SURFACE_FAIL"
+      ]
+     }
+    }
+   ]
+  },
+  "fl91-tangent-two": {
+   "about": "Fill of the four top edges, rows 1 and 2 (top front, top right edges) Tangency with Adjacent faces the front and right faces, ✓. Live: rows 1 and 2 (top front, top right edges) Tangency with Adjacent faces the front and right faces, ✓: Fill 1 WARNING FILL_SURFACE_G1_FAIL, Surface 1: 1 face, 4 edges, 2189.9391 mm², box z 10..29.2404.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "[Tangency] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 28,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "[Tangency] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "Face of Extrude 1",
+       "[Tangency] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 36,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "Face of Extrude 1",
+       "[Tangency] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 37,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 39,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "Face of Extrude 1",
+       "[Tangency] Edge of Extrude 1",
+       "Face of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 40,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 47,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 2189.9391,
+       "bbox": [
+        0,
+        -0.0002,
+        9.9999,
+        40.0002,
+        30,
+        29.2404
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Fill 1": [
+       "FILL_SURFACE_G1_FAIL"
+      ]
+     }
+    }
+   ]
+  },
+  "fl91-skew-add": {
+   "about": "Fill of the six-edge loop on the Add tab, ✓. Live: on the Add tab, the six-edge loop, ✓: Fill 1 ERROR BOOLEAN_NO_SURFACE_TO_MERGE_WITH (surfaceOperationType ADD), no surface.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 25,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 33,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "ADD",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Fill 1": [
+       "BOOLEAN_NO_SURFACE_TO_MERGE_WITH"
+      ]
+     }
+    }
+   ]
+  },
+  "fl91-skew": {
+   "about": "Fill of a non-planar loop of six block edges (top front, front right vertical, bottom right, back right vertical, top back, top left), ✓. Live: a non-planar loop of six block edges (top front, front right vertical, bottom right, back right vertical, top back, top left): six Position rows; ✓: OK, Surface 1: 1 face, 6 edges, 1348.776 mm², box 0..40 x 0..30 x 0..10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 6,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1348.776,
+       "bbox": [
+        -0.0001,
+        -0.0002,
+        -0.0001,
+        40.0004,
+        30.0004,
+        10.0004
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fl91-skew-guide": {
+   "about": "Fill of the six-edge loop, Guides ticked (DOM), then a click on the block's front left bottom corner vertex (0, 0, 0), ✓. Live: ticking Guides adds a 'Vertices or curves' field and a list reading Precise (constraintMode PRECISE). The click meant for the corner vertex (0, 0, 0) put 'Edge of Extrude 1' in Vertices or curves (an edge at that corner, not the vertex). ✓: Fill 1 ERROR FILL_SURFACE_FAIL (addGuides true), no surface.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 39,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": true,
+       "guideEntities": "#1",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Fill 1": [
+       "FILL_SURFACE_FAIL"
+      ]
+     }
+    }
+   ]
+  },
+  "fl91-front": {
+   "about": "Fill of the front face's four edges (top front, front right vertical, bottom front, front left vertical), ✓. Live: the front face's four edges, ✓: OK, Surface 1: 1 face, 4 edges, 400 mm², y 0 (on the front face).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 400,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        0,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fl91-two-loops": {
+   "about": "Fill of the four top edges and the front face's other three edges (front right vertical, bottom front, front left vertical): two loops sharing the top front edge, ✓. Live: the four top edges and the front face's other three edges (seven rows; two loops sharing the top front edge), ✓: Fill 1 ERROR FILL_SURFACE_OPEN_LOOP, no surface.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 26,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 34,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Fill 1": [
+       "FILL_SURFACE_OPEN_LOOP"
+      ]
+     }
+    }
+   ]
+  },
+  "fl91-face-click": {
+   "about": "Fill with a click on the top face, then the four top edges, ✓. Live: a click on the top face is filtered: Edges stays empty (no row). Then the four top edges, ✓: OK, Surface 1 1200 mm² at z 10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 18,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        10,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fl91-reedit-tangent": {
+   "about": "Fill of the four top edges, ✓; re-edit: the first row Tangency with Adjacent faces the front face, ✓. Live: the four top edges, ✓ (OK, 1200 mm²); re-edited with the first row Tangency and Adjacent faces the front face, ✓: Fill 1 WARNING FILL_SURFACE_G1_FAIL, Surface 1 1563.4455 mm², z 10..20.5489 (the same as fl91-tangent-front).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 9,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 12,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        10,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 31,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 34,
+     "chips": [
+      [
+       "[Tangency] Edge of Extrude 1",
+       "Face of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1",
+       "[Position] Edge of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 35,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 42,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 1563.4455,
+       "bbox": [
+        -0.0001,
+        -0.0002,
+        9.9997,
+        40.0001,
+        30,
+        20.5489
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "Fill 1": {
+       "preselectedEntities": "#0",
+       "surfaceOperationType": "NEW",
+       "edges": null,
+       "addGuides": false,
+       "guideEntities": "#0",
+       "constraintMode": "PRECISE",
+       "sampleSize": "5",
+       "showIsocurves": false,
+       "curveCount": "10",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "WARNING"
+      }
+     },
+     "errors": {
+      "Fill 1": [
+       "FILL_SURFACE_G1_FAIL"
+      ]
+     }
+    }
+   ]
+  },
+  "fl91-none": {
+   "about": "Fill with nothing picked, ✓. Live: with nothing picked, ✓ does nothing: the dialog stays open with the title red and no Fill feature is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1200,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 6,
+       "edges": 12,
+       "faceTypes": {
+        "PLANE": 6
+       },
+       "volume": 12000,
+       "bbox": [
+        0,
+        0,
+        0,
+        40,
+        30,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "Fill 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  }
+ }
+}
