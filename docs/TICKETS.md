@@ -6,7 +6,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 
 ## qa 12-02 08:2x: slow1151-pre's v0.4.81 slowdown bisected (lead 06:0x: ship, file the first bad commit to its owner)
-- [ ] P0 **SPEED-CHAMFER-CONVEX-PIECES (core)** (qa 12-02; ticket doc slow1151-pre, vibex8 ~/qa/tickets; qa-scratch/bin/bs1151.sh,
+- [x] verified main ee28fec47 with core f078bc846b (qa 13:0x, qatime ab5 vs 0.4.80, median of 5, vibex8: slow1151-pre 1.11 -> 1.13 s (1.018x), -before-extrude 1.10 -> 1.12 s (1.018x); tmp/ab1151b/log) P0 **SPEED-CHAMFER-CONVEX-PIECES (core)** (qa 12-02; ticket doc slow1151-pre, vibex8 ~/qa/tickets; qa-scratch/bin/bs1151.sh,
 - [x] P0 **SPEED-CHAMFER-CONVEX-PIECES (core)** (qa 12-02; ticket doc slow1151-pre, vibex8 ~/qa/tickets; qa-scratch/bin/bs1151.sh,
   tmp/bs1151/log): slow1151-pre regenerates 20.5 % slower on v0.4.81 than v0.4.80 (qatime, alternating, median of 5, release CLIs
   on vibex8: 0.4.80 1.12 s, c31708d4 1.35 s, +0.23 s; slow1151-before-extrude 1.19 -> 1.34 s). Bisected over the engine commits
