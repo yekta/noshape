@@ -1,41 +1,40 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 05:11 UTC). LEAD ORDER: core-th (trunk-hanger #62) land; impeller "Fillet Stevenrohr zum Halter" (UNPARKED, lead
-   05:0x: live builds it; before surf-workshop-loft #9); core-wl after bool's 0039 change; surf-workshop-loft #9.
- core-wl: 4dcfc78b failed only on the two walls_usd tests (OCCT 0039, lead confirmed). f09376faab on top drops the Loft 2
-   LiveScatter. Re-run touch -c + land.sh from core-wl once bool's a9c59768 / 5d22d5e5 is on main (05:10: not yet).
-   surf-workshop-loft then stops at #6 Loft 2 (12 -> 11); the 2e-5 left is the loft's v-interpolation (#6/#9).
- core-ls: REDUNDANT with core-wl (5ad18345b8, do NOT land; rm worktree once core-wl is on main).
- LANDED: core-bnd 57ec04dc (04:52): rm worktree + target; then land its STACKED 57e476ae7c. QUEUED: core-tag 2314ebbf (in the
-   2+2 split retest with psui 2373651c; if it fails naming ours, fix forward), core-ch3 c59e231a, core-mt 48d95950, core-bsc
-   d7c0835c, core-lp ea3d0141. core-tag on main -> tell qa to rerun curves-fillet, spline-parts, spline-fillet-asm.
- TRUNK-HANGER #62 (core-th, uncommitted, no TMPDBG): concave_first (detail.rs) on the real "3.7": concave pass OK, the convex
-   pass (29-edge chain 48 -> arc 49 -> 16 ...) failed "could not orient a face": a concave round's end on the side face runs
-   tangent into the floor line, a cusp nanometres high 4 um from its end. FIXES: (1) blend_section station frame fallback:
-   orient from 1e-3 inside, else from the edge's middle; (2) new BlendSpec.over_rounds (set only by concave_first's convex
-   pass): Frame.air also on Extrusion faces (the loft along the extruded concave round was 4e-4 off: the round left as 5
-   strips under each corner face). Result 3.7: 113 -> 83 faces (live 69), area 5611 -> 5296.8 (live 5280.5), vol 12572.59
-   (live 12571.40); the six corner faces = live's (40.110 vs 40.115). Air for ALL extrusions broke features_a::a_round_across_
-   a_tighter_rounds_end_folds_and_holds and body-draft Fillet 2 (-> 38274.9): hence the flag. RUNNING (05:10, vibex8, unit
-   core-thmab2, log core-scratch/thmab2.log): model fillet|round|blend|conic|chamfer tests + 2x A/B of trunk-hanger,
-   body-draft-naming, knifehandle (knifehandle 8.4 -> 9.6 s in the last A/B: check). If green: commit "core: ..." and land.sh.
-   LEFT in 3.7 (next, separate corner): around x -22 / -20.5 small plane leftovers (3.1019 x4, 2.2293 x2, 1.0157, 0.5746,
-   0.3763 x2) and the concave rounds' faces split 4 x 59.31 vs live 61.92 x2 + 56.70 x2 (same total); 34.61 vs 35.00, 16.62
-   vs 16.29, 15.43 vs 21.385. Probe: vibex8 ~/tmp/core/th62/th37.py <core-th noshape-cli> (faces new in 3.7 vs live's
-   fillet37.json by centroid), q2.py (faces/edges in a box); live data live/core/conic-fillet-corners-1201.
- IMPELLER HALTER #29 (next): TICKETS IMPELLER-HALTER-F29-MITRE; WIP core-scratch/hl/halter-wip.diff (49 faces vs live 39:
-   x 0 free-end pokes 0.24 mm, +-0.279 junction walls exposed).
+ TOP (12-02 07:38 UTC). LEAD ORDER: impeller Halter #29 Fillet-cutter fix (rails kept on their faces between sections; covers
+   impeller F29, knifehandle and britatap per bool's TICKETS row); core-wl after bool's 0039 change; surf-workshop-loft #9.
+   DROPPED (lead 07:3x): the impeller filled-voids check (bool's, OCCT fallback cut 871e18d6).
+ QUEUED: core-th a0ef57cc (trunk-hanger #62: "3.7" 113 -> 83 faces, live 69; vol 12572.59 vs 12571.40; the 6 mixed-corner
+   faces = live's; A/B green: 124 model fillet tests, body-draft unchanged, knifehandle no slower). Lead told. Left in 3.7: the
+   x -22 / -20.5 corner (small plane leftovers; concave round faces split 4 x 59.31 vs live 61.92 x2 + 56.70 x2): later.
+   Also queued: core-tag 2314ebbf, core-ch3 c59e231a, core-mt 48d95950, core-bsc d7c0835c, core-lp ea3d0141. LANDED core-bnd
+   57ec04dc: rm worktree + target, then land its STACKED 57e476ae7c. core-tag on main -> qa reruns curves-fillet,
+   spline-parts, spline-fillet-asm.
+ core-wl: re-run touch -c + land.sh once bool's a9c59768 / 5d22d5e5 is on main (07:38: not yet). core-ls redundant (rm
+   once core-wl lands, do NOT land).
+ qa bisects +0.23 s on slow1151-pre (d715..e7c0e9cb, ~30 core commits in range): P0 if it names ours.
+ IMPELLER HALTER #29 (core-hl, STACKED on core-th, has TMPDBG + kernel probe test tmpdbg_fuse: never land as is):
+   FOUND (probe replay of dumped body+4 tools, ~/tmp/core/hl/dump on vibex9): tool 0 (edge 59, on Fillet 3's BSpline face
+   15) lies wholly outside the body and only TOUCHES it: body+tool0 alone fuses to 2 solids, OCCT and brep alike; fuzzy >=3e-6
+   -> empty. So the ball-loft tool's sides (built ON the supports) sit um off the free-form face: same root as bool's
+   knifehandle/britatap rails. Section count only reshuffles it (N 8 open part, 24 empty fuse, 32 2 solids).
+   TRIED in core-hl: (a) true mitre (each tool trimmed at the other edge's face plane + the two tools' common): commons at
+   +-0.279 come out empty (the common Boolean hits the same touching faces); (b) ball_section `deep` (concave corner moved
+   0.05 r past the ball into the material, sides leave the support at the contacts; TMPDBG_NODEEP off): fuse now OCCT
+   BuilderFailed at N 8 and 24 (bisector walls TMPDBG_BISECT: kernel crash signal 11). Neither builds F29 yet.
+   NEXT: keep the rails (contacts) on the face between sections: e.g. loft rails projected/approximated on the support, or
+   sides as the support's own trimmed patch, or more stations where the face curves; then mitre. Logs core-scratch/hl/hl1-4.log,
+   kt1.log; scripts hl3.sh/hl4.sh (vibex9, ops release test binary, NOSHAPE_PARITY_ONLY=c2-impeller-loft).
  LIVE REQUESTS OPEN: surf-workshop-loft2-seams-1202.
  PARITY DOC COPIES: NOSHAPE_PARITY_ONLY=<doc> NOSHAPE_PARITY_SAVE=<dir> on a release test binary (copy .noshape + -wal +
    -shm); roll back by feature_rollback {after} in a CLI batch on the copy (vibex8 ~/tmp/core/th62, sv, lp, pe, swl).
- NEXT: core-th land; core-ls per live; projected-curve-enclose #7 Fill 2; BSURF (surf-workshop-bridging Boundary surface 1
-   17442.87 vs live 17559.14); surf-intro Tail fin #8 (Surface 2 3567.1455 vs 3567.1883); britatap Fillet 1 4.5 s (speed);
-   singularities Loft 3 match tangent/curvature; transform #104, extend #33 (parked). P3: exact-RMF mode-0 sweep default.
+ NEXT: Halter cutter fix; core-wl; surf-workshop-loft #9; 3.7's x -22 corner; projected-curve-enclose #7 Fill 2; BSURF
+   (surf-workshop-bridging Boundary surface 1 17442.87 vs live 17559.14); surf-intro Tail fin #8; britatap Fillet 1 4.5 s
+   (speed); singularities Loft 3; transform #104, extend #33 (parked). P3: exact-RMF mode-0 sweep default.
  STALE WORKTREES (dirty: check before rm): core-b33, core-de49, core-ext, core-f3m (TMPDBG), core-fpb, core-g2mac2,
-   core-nm2, core-oc, core-rf, core-tw, core-vlv. vibex9 ~/agents: core-f3m, core-keep, core-nm, core-wl.
+   core-nm2, core-oc, core-rf, core-tw, core-vlv. vibex9 ~/agents: core-f3m, core-keep, core-nm, core-wl, core-hl.
  BSURF (P2): live's Boundary surface = quintic Hermite Coons with 2nd cross derivatives (core-scratch/bs/*.py; WIP
    core-scratch/bs/bsurf-wip2.diff). Live bsurf-g1-second-derivative-1201 answered (cases in live/core/...).
- PARKED: Edit curve Elevate+Approximate 39 vs 37 cp; HALTER #29 (TICKETS IMPELLER-HALTER-F29-MITRE); manualblend Sweep
-   2 (MANUALBLEND-SWEEP1-FIT); transform #104 (Loft thin midplane); extend #33 (Replace face offset opposite ERROR).
+ PARKED: Edit curve Elevate+Approximate 39 vs 37 cp; manualblend Sweep 2 (MANUALBLEND-SWEEP1-FIT); transform #104 (Loft
+   thin midplane); extend #33 (Replace face offset opposite ERROR).
  HANDOFF RULE (lead 12-01): handoffs land alone, docs-only, from worktree core-ho, never in a code stack.
 Updated 11-29 12:4x UTC. HOST (lead 11-29 10:1x): core builds + parity on vibex9 (NOSHAPE_RB_HOST=vibex9 until rb-hosts lands; vibex7 = watcher). Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here). Land NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh
