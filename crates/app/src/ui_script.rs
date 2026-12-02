@@ -363,13 +363,23 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
     {
         return Ok(visible_center(b, noshape_app_core::ui_script::clip_of(&format!("feature:{p}"))));
     }
-    // A dialog's k-th flip (`"index"`): live's runner takes the k-th visible flip icon (mt64-flip2).
+    // A dialog's k-th flip (`"index"`): live's runner takes the k-th visible flip icon (mt64-flip2); without one the
+    // first element titled so, the first flip where ours has no such button (mc95-flip s12).
     if t["button"] == "Opposite direction"
-        && let Some(k) = t.get("index").and_then(Value::as_u64)
+        && let Some(k) = t.get("index").and_then(Value::as_u64).or_else(|| noshape_app_core::ui_script::bounds_of("button:Opposite direction").is_none().then_some(0))
     {
         let mut flips = noshape_app_core::ui_script::named("flip-icon:");
         flips.sort_by(|a, b| (a.1.top(), a.1.left()).partial_cmp(&(b.1.top(), b.1.left())).unwrap_or(std::cmp::Ordering::Equal));
         let (name, b) = flips.get(k as usize).ok_or_else(|| format!("no flip #{k} in the dialog"))?;
+        return Ok(visible_center(*b, noshape_app_core::ui_script::clip_of(name)));
+    }
+    // The dialog's unlabelled list (`"dropdown": "*"`): live's runner takes its first visible select (df88 s10: Delete
+    // face's Heal / Cap / Leave open, mf89: Move face's type).
+    if t["dropdown"] == "*" {
+        let dialog = noshape_app_core::ui_script::bounds_of("dialog").ok_or("no dialog for dropdown:*")?;
+        let mut lists: Vec<_> = noshape_app_core::ui_script::named("dropdown:").into_iter().filter(|(_, b)| dialog.contains(&b.center())).collect();
+        lists.sort_by(|a, b| (a.1.top(), a.1.left()).partial_cmp(&(b.1.top(), b.1.left())).unwrap_or(std::cmp::Ordering::Equal));
+        let (name, b) = lists.first().ok_or("dropdown:* is not shown")?;
         return Ok(visible_center(*b, noshape_app_core::ui_script::clip_of(name)));
     }
     if let Some(mut name) = control_name(t) {
