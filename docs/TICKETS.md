@@ -1047,6 +1047,10 @@ and opt-mirror-pattern-ops rerun after a script error (results to follow).
   172908.326 mm3, 59 faces / 163 edges / 98 vertices. Ours before Shell 5 = live's (49 faces, 175798.2 mm3).
   bool 11-29: fixed by 0ce6f4b9cf + 9e0a91abe5 (to land): Shell 5 OK in 2.6 s (Mac release CLI), Part 2 172908.325 mm3 (live's
   within 1e-3 mm3 both ways), 59 faces as live (two walls' pieces left 4.5e-12 rad apart now merged).
+  bool 12-02: Shell 5's speed left as it is (lead 12-02): its pocket cuts the cavity by 195 slabs one at a time, our Boolean
+  25-30 ms each (5.4-6.4 s of 9.5 s on a loaded vibex9); skipping no-op cuts (11), the per-cut conversion (0.3 s) and repeated
+  declines would buy under 15%. The fix is by_quadrics' general trimming (days), taken up when a Shell fallback in a real
+  document needs it (fallbacks are rare there: 1 of 12 parity Shells, 3 ms).
 - [x] verified green 9612b4685 (qa 11-21 07:0x, CLI on a copy of cli-shell-hang-pre, /root/qa-scratch/shell3/s3l.py: Part 3 after Shell 3 = 60 faces / 161 edges / 97 vertices, 183072.287 mm3; fixed by f724d647 ("Shell's wall at a concave edge between a cylinder and a plane")) P2 **SHELL3-PART3-CONE-FACE (bool)**: live Part 3 after Shell 3 is 59 faces / 183072.272 mm3;
   ours had 141 faces (SHELL-AFTER-WELD-FILLET follow-up); now 60 (one cone face in two, the 0.015 mm3 within live's band). Shell 3 and Shell 5 stay
   open above (this run, not a quiet window: Shell 3 17.1 s, Shell 5 Error in 34.8 s).
