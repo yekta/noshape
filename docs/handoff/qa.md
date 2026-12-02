@@ -137,6 +137,10 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   qa-suites-pause (bin/suites-pause.sh) stops qa-suites at the current run's "run done" and restarts it on the new script.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, the count of " done " lines in
   tmp/hand7095.log, units qa-hand7095 qa-dep96102.
+  15:45 (pre-compaction): 7887 DONE 87/122 scenarios, 2370/2899 states (suites/uipdep7887-1202) NOT YET SCORED: compare with
+  bin/uipdiff.py vs the 78-87 rows' run, file by owner, tell them + lead. hand7095 now on 7577, then 7073. Suite loop paused since
+  15:14 (restarted on the new script, waits for qa-hand7095). NEXT (lead 15:4x): those reruns, qa-dep96102, then the 16:50 cut
+  verdict for 17:00 (newest 3-platform green vs v0.4.81, correctness on qatime-free hosts; timing advisory without a qatime A/B).
   DEPTH 96-102 + RESEEDED (live 15:0x, e834fba44a "remembered values for the depth takes..." queued with the 96-102 chain):
   qa-dep96102 (bin/uipdep96102.sh, display 531, suites/uipdep96102-1202, 156 takes: tr96 cp97 sp98 dr99 cl100 bs101 mt102 +
   df88 fb90 pl94 sw93 mt64 ft63) waits for that subject on main and in green (6 x 300 s). qa-dep9697 stopped (replaced).
