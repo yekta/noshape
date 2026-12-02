@@ -3469,6 +3469,24 @@ fn faces_apart_across_a_slanted_gap_cut_as_occt() {
     valid_as_occt("a3f92ad8f13ac4b1", 1e-8);
 }
 
+/// c2-config-parts-screws (recorded ba0d5547): a screw head's ring face round its socket's hex fused with six tools
+/// whose arcs lie along the ring's hole, splitting it in six. The ring's point inside is taken on a ray from the rim
+/// that passes through none of their vertices (through two, both arcs missed it, and the point fell in the hole: "a
+/// face lost"). Ours, as OCCT's (199 ms).
+#[test]
+fn a_ring_whose_hole_six_tools_split_fuses_as_occt() {
+    valid_as_occt("ba0d55475031e73a", 1e-9);
+}
+
+/// c2-config-parts-screws (recorded 9031fbf1): a threaded screw cut by a drill wholly inside it under the head, and by
+/// chamfers: one solid with a void. The thread's two B-spline faces wind round the shank, and their fans give the
+/// screw's shell a negative volume as well as the void's; the shell whose box holds the other's is the solid's. Ours,
+/// as OCCT's (176 ms).
+#[test]
+fn a_threaded_screw_with_a_drilled_void_cuts_as_occt() {
+    valid_as_occt("9031fbf12575f4f3", 1e-7);
+}
+
 /// c2-hunting-knife's Mirror 1: the blade fused with its mirror image, a B-spline face and its image 21.6 um apart
 /// across the mirror plane, their 5 um vertices 11 um apart: shown apart by the faces' own tolerances, not marched by
 /// OCCT; the result is OCCT's.

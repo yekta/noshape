@@ -165,13 +165,15 @@ pub(crate) fn regions(pts: &[DVec2], segs: &[([u32; 2], C2)]) -> Result<Vec<Regi
     }
     // Each region's point inside (on all threads): from the middle of the outer loop's longest curve, halfway to
     // the nearest curve across (elsewhere on it, then on the others, when that ray passes exactly between two
-    // curves).
+    // curves, or through a vertex short of the nearest hit: its two curves both missed it, the far side's taken (a
+    // screw's six tool arcs round a ring's hole, the ray from the rim through two of their vertices)).
     let inside_of = |ri: usize| -> (Vec<u32>, Option<DVec2>) {
         let hs: Vec<usize> = members[ri].iter().flat_map(|&ci| cycles[ci].iter().copied()).collect();
         let dangling: Vec<u32> = hs.iter().filter(|&&h| h % 2 == 0 && members[ri].contains(&cycle_of[h ^ 1])).map(|&h| (h / 2) as u32).collect();
         // (Longest first, each length found once.)
         let mut by_length: Vec<(f64, usize)> = cycles[members[ri][0]].iter().map(|&h| (terms[h / 2].1, h)).collect();
         by_length.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let mut fallback = None;
         for &(len, h) in &by_length {
             let c = curve(h);
             for f in [0.5, 0.381_966, 0.618_034] {
@@ -183,12 +185,22 @@ pub(crate) fn regions(pts: &[DVec2], segs: &[([u32; 2], C2)]) -> Result<Vec<Regi
                     curve(g).ray_hits(m, dir, &mut hits);
                 }
                 let nearest = hits.into_iter().filter(|&s| s > 1e-9 * len).fold(f64::INFINITY, f64::min);
-                if nearest.is_finite() {
+                if !nearest.is_finite() {
+                    continue;
+                }
+                let dl = dir.length_squared();
+                let through = hs.iter().any(|&g| {
+                    let q = pts[from(g)] - m;
+                    let s = q.dot(dir) / dl;
+                    s > 1e-9 * len && s < nearest * (1.0 - 1e-6) && q.perp_dot(dir).abs() <= 1e-7 * len * dl.sqrt()
+                });
+                if !through {
                     return (dangling, Some(m + dir * (nearest * 0.5)));
                 }
+                fallback = fallback.or(Some(m + dir * (nearest * 0.5)));
             }
         }
-        (dangling, None)
+        (dangling, fallback)
     };
     let found = crate::boolean::par_map(regions.len(), &inside_of)?;
     for (r, (inner, inside)) in regions.iter_mut().zip(found) {

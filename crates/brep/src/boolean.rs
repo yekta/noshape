@@ -8101,21 +8101,26 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         _ => None,
     };
     let mut volumes: Vec<f64> = vec![1.0; shells.len()];
+    // (A shell's box: its vertices'.)
+    let shell_box = |faces: &[u32]| {
+        let (mut lo, mut hi) = (DVec3::INFINITY, DVec3::NEG_INFINITY);
+        for &f in faces {
+            for u in out.body.faces[f as usize].loops.iter().flatten() {
+                for &w in &out.body.edges[u.edge as usize].v {
+                    lo = lo.min(out.body.vertices[w as usize]);
+                    hi = hi.max(out.body.vertices[w as usize]);
+                }
+            }
+        }
+        (lo, hi)
+    };
     if shells.len() > 1 {
         for (s, v) in shells.iter().zip(&mut volumes) {
             if let Some(w) = whole(s) {
                 *v = w;
                 continue;
             }
-            let (mut lo, mut hi) = (DVec3::INFINITY, DVec3::NEG_INFINITY);
-            for &f in &s.shells[0] {
-                for u in out.body.faces[f as usize].loops.iter().flatten() {
-                    for &w in &out.body.edges[u.edge as usize].v {
-                        lo = lo.min(out.body.vertices[w as usize]);
-                        hi = hi.max(out.body.vertices[w as usize]);
-                    }
-                }
-            }
+            let (lo, hi) = shell_box(&s.shells[0]);
             let size = (hi - lo).max(DVec3::splat(tol));
             let clear = |v: f64| v.abs() > 1e-6 * size.x * size.y * size.z;
             *v = shell_volume(&out.body, &s.shells[0], false);
@@ -8124,6 +8129,16 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             }
             if !clear(*v) {
                 return Err(Decline("a shell whose orientation is unclear"));
+            }
+        }
+        // (None positive: the faces' fans misjudged them (a screw's thread, two B-spline faces winding round its shank,
+        // fanned across its axis: the screw -1.7e-7 m³ about its drilled 1.3e-8 m³ void). A void lies inside its solid:
+        // the shell whose box holds every other's is a solid's.)
+        if volumes.iter().all(|&v| v < 0.0) {
+            let boxes: Vec<(DVec3, DVec3)> = shells.iter().map(|s| shell_box(&s.shells[0])).collect();
+            let holds = |a: usize, b: usize| (boxes[a].0 - DVec3::splat(tol)).cmple(boxes[b].0).all() && (boxes[a].1 + DVec3::splat(tol)).cmpge(boxes[b].1).all();
+            if let Some(k) = (0..shells.len()).find(|&k| (0..shells.len()).all(|j| j == k || (holds(k, j) && !holds(j, k)))) {
+                volumes[k] = -volumes[k];
             }
         }
     }
