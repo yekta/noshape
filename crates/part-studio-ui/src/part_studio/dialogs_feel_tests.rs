@@ -1514,6 +1514,26 @@ fn add_item_keeps_the_active_field_when_the_new_items_selection_is_hidden(cx: &m
     assert_eq!(got, (Some("face".to_string()), Some(true)), "(active field, one curve added)");
 }
 
+/// Live fl91-curvature-front s24: an edge's Curvature draws its Adjacent faces inside the Edges field (a click there
+/// lands).
+#[gpui::test]
+fn fills_curvature_draws_the_edges_adjacent_faces(cx: &mut TestAppContext) {
+    use noshape_model::params::{ParamValue, ParamValues};
+    let (window, view) = block(cx, "dlg-fill-adjacent-drawn");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fill", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Fill dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| {
+        let mut it = ParamValues::default();
+        it.set("continuity", ParamValue::Enum("G0".into()));
+        d.set_value("edges", ParamValue::Array(vec![it]), cx);
+        d.set_value("edges.0.continuity", ParamValue::Enum("G2".into()), cx);
+    }));
+    cx.run_until_parked();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.run_until_parked();
+    assert!(vcx.debug_bounds("q-edges.0.adjacentFaces").is_some(), "Adjacent faces drawn");
+}
+
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge
 /// filleted, Variable fillet on, a click on the edge's end corner adds that vertex of the model before the fillet to
 /// Vertices.

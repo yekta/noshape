@@ -2749,10 +2749,11 @@ impl FeatureDialog {
                 v
             }
         };
-        // Items of a driven array show their query in the array's field;
-        // an opened COLLAPSE_ARRAY_ITEMS entry shows it again inside (live
-        // psui-loft-01: Loft's profile, "Faces and sketch regions").
+        // Items of a driven array show their driving (first) query in the array's field; their other queries stay
+        // (Fill's Adjacent faces, live fl91-curvature-front s24). An opened COLLAPSE_ARRAY_ITEMS entry shows the
+        // driving one again inside (live psui-loft-01: Loft's profile, "Faces and sketch regions").
         let driven = prefix.is_some_and(|(arr, _)| self.ty.params.iter().any(|p| p.id == arr && p.hints.has(Hints::DRIVEN_QUERY) && !p.hints.has(Hints::COLLAPSE_ARRAY_ITEMS)));
+        let driver = driven.then(|| specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. })).map(|p| p.id)).flatten();
         // Rows with their group depth (indented once the next row is known).
         let mut rows: Vec<(AnyElement, usize)> = Vec::new();
         let mut i = 0;
@@ -2765,7 +2766,7 @@ impl FeatureDialog {
         while i < specs.len() {
             let s = &specs[i];
             i += 1;
-            if !s.is_visible(&values) || (driven && matches!(s.kind, ParamKind::Query { .. })) {
+            if !s.is_visible(&values) || driver == Some(s.id) {
                 continue;
             }
             let path = match prefix {
@@ -3807,6 +3808,7 @@ impl FeatureDialog {
                     .child(
                         div()
                             .id(SharedString::from(format!("q-{path}")))
+                            .debug_selector(|| format!("q-{path}"))
                             .map(|d| crate::ui_script::mark(d, || self.script_field_name(s)))
                             .track_focus(&q_focus)
                             .flex_1()
