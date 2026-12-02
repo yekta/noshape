@@ -179,6 +179,22 @@ fn a_selected_face_preselects_its_part_in_transform(cx: &mut TestAppContext) {
     assert_eq!(picks(cx, &d, "entities"), [part], "Entities to transform or copy: the face's part");
 }
 
+/// Live feat20-linear-preselect: a face selected, Linear pattern opens with the face's part in Entities to pattern
+/// (the first field, which takes parts), not the face in Direction.
+#[gpui::test]
+fn a_selected_face_preselects_its_part_before_a_later_field(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-presel-linear");
+    let (face, part) = cx.update(|cx| {
+        let b = view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        (b.face_refs[0].clone(), Reference::Body(b.id.clone()))
+    });
+    view.update(cx, |v, _| v.selection = vec![face]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("linearPattern", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    assert_eq!((picks(cx, &d, "entities"), picks(cx, &d, "directionOne")), (vec![part], vec![]), "Entities to pattern, Direction");
+}
+
 /// Live 10-26 (psui m-0*): a Mirror's picked part is lit (outlined, its Parts row selected) only while "Entities to mirror" is the active field; with Mirror
 /// plane active it isn't, and back in Entities it is again.
 #[gpui::test]

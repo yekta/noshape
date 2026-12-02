@@ -3144,18 +3144,13 @@ impl PartStudioView {
                 // hidden `initEntities` / `preselectedEntities`, which the logic sorts into the
                 // fields (3D fit spline: Edges; Sheet metal model: the part).
                 let std_init = noshape_model::custom::std_feature::has_editing_logic(type_id);
-                preselect(ty, &mut feature, &sel, self.built.as_ref(), &|r, f| self.face_fits(r, f), std_init);
-                // No field takes the entities themselves: a parts field takes their parts (live drag16-ps-transform-*: a face
-                // selected, Transform's Entities to transform or copy reads Part 1).
-                if !feature.params.0.values().any(|v| matches!(v, ParamValue::Query(q) if !q.is_empty())) {
-                    let mut parts: Vec<Reference> = Vec::new();
-                    for b in sel.iter().filter(|r| !matches!(r, Reference::Body(_))).filter_map(|r| self.owning_body(r)).map(Reference::Body) {
-                        if !parts.contains(&b) {
-                            parts.push(b);
-                        }
+                let mut parts: Vec<Reference> = Vec::new();
+                for b in sel.iter().filter(|r| !matches!(r, Reference::Body(_))).filter_map(|r| self.owning_body(r)).map(Reference::Body) {
+                    if !parts.contains(&b) {
+                        parts.push(b);
                     }
-                    preselect(ty, &mut feature, &parts, self.built.as_ref(), &|r, f| self.face_fits(r, f), std_init);
                 }
+                preselect(ty, &mut feature, &sel, &parts, self.built.as_ref(), &|r, f| self.face_fits(r, f), std_init);
                 // A flat sketch's region preselected: the flat's Extrude (live q-flat-ops-1119).
                 if type_id == "extrude"
                     && let Some(ctx) = self.context.as_ref()
@@ -7941,9 +7936,12 @@ impl PartStudioView {
 }
 
 /// Fill the first compatible query parameter(s) with preselected references.
+/// `parts`: the selected entities' parts, which a field that takes no entity itself takes before a later field does
+/// (live feat20-linear-preselect: a face, Linear pattern's Entities to pattern reads Part 1 and Direction stays empty;
+/// drag16-ps-transform-*: Transform's Entities to transform or copy).
 /// `std_init`: a hidden `initEntities` / `preselectedEntities` / `preselection` takes them
 /// (std's editing logic reads it).
-fn preselect(ty: &FeatureType, feature: &mut Feature, selection: &[Reference], built: Option<&BuiltScene>, fits: &dyn Fn(&Reference, QueryFilter) -> bool, std_init: bool) {
+fn preselect(ty: &FeatureType, feature: &mut Feature, selection: &[Reference], parts: &[Reference], built: Option<&BuiltScene>, fits: &dyn Fn(&Reference, QueryFilter) -> bool, std_init: bool) {
     let takes = |r: &Reference, filter: QueryFilter| {
         // A preselected Origin is no part's mate connector (live mi54-preselect: Part mirror keeps Part 1 only).
         if *r == Reference::Origin && filter.intersects(QueryFilter::BODY) {
@@ -7996,7 +7994,10 @@ fn preselect(ty: &FeatureType, feature: &mut Feature, selection: &[Reference], b
             continue;
         }
         if let ParamKind::Query { filter, max_picks } = s.kind {
-            let fits: Vec<Reference> = selection.iter().filter(|r| takes(r, filter)).cloned().collect();
+            let mut fits: Vec<Reference> = selection.iter().filter(|r| takes(r, filter)).cloned().collect();
+            if fits.is_empty() {
+                fits = parts.iter().filter(|r| takes(r, filter)).cloned().collect();
+            }
             if !fits.is_empty() {
                 let q = feature.params.query_mut(s.id);
                 q.extend(fits.into_iter().take(max_picks.unwrap_or(usize::MAX)));
