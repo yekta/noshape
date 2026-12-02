@@ -861,7 +861,12 @@ impl C2 {
             return Vec::new();
         }
         let mut out: Vec<(f64, f64)> = Vec::new();
-        let chords = |ia: std::ops::Range<usize>, ib: std::ops::Range<usize>, out: &mut Vec<(f64, f64)>| {
+        // (Seeds whose chords' middles both lie in a tol-sized cell already tried find nothing new: pieces only a few
+        // tol long have hundreds of chords each, every pair of them close (an impeller's 50 um pieces of a line:
+        // 170 000 Newton runs a pair).)
+        let mut tried: std::collections::HashSet<[i64; 4]> = std::collections::HashSet::new();
+        let cell = tol.max(1e-12 * scale);
+        let mut chords = |ia: std::ops::Range<usize>, ib: std::ops::Range<usize>, out: &mut Vec<(f64, f64)>| {
             for i in ia {
                 let (a0, a1) = (pa[i], pa[i + 1]);
                 let (alo, ahi) = (a0.min(a1) - DVec2::splat(4.0 * tol), a0.max(a1) + DVec2::splat(4.0 * tol));
@@ -876,6 +881,10 @@ impl C2 {
                     // (The chords themselves farther apart than that: a segment's box (a diagonal side's) met chords far
                     // off it; a gear's cut seeded 24 Newton runs a crossing.)
                     if chord_gap(a0, a1, b0, b1) > grow + 4.0 * tol {
+                        continue;
+                    }
+                    let (ca, cb) = (((a0 + a1) * 0.5 / cell).floor(), ((b0 + b1) * 0.5 / cell).floor());
+                    if !tried.insert([ca.x as i64, ca.y as i64, cb.x as i64, cb.y as i64]) {
                         continue;
                     }
                     let (mut s, mut t) = ((i as f64 + 0.5) / na as f64, (j as f64 + 0.5) / nb as f64);
@@ -1320,5 +1329,28 @@ mod tests {
         let at: Vec<(f64, f64)> = ell.intersections(&side, 1e-7);
         assert_eq!(at.len(), 1, "{at:?}");
         assert!((at[0].0 - 0.5).abs() < 1e-12 && (at[0].1 - 0.5).abs() < 1e-12, "{at:?}");
+    }
+
+    #[test]
+    fn pieces_a_few_tolerances_long_with_many_knots() {
+        // Lines 50 um long as degree-1 B-splines of 64 knot spans each (512 samples, as an impeller's section pieces),
+        // against a tolerance of 13.5 um: every pair of their chords is close.
+        let line = |a: DVec2, b: DVec2| {
+            let poles: Vec<DVec3> = (0..=64).map(|k| a.lerp(b, k as f64 / 64.0).extend(0.0)).collect();
+            let mut knots = vec![0.0];
+            knots.extend((0..=64).map(|k| k as f64 / 64.0));
+            knots.push(1.0);
+            let c = crate::nurbs::NurbsCurve { degree: 1, knots, weights: vec![1.0; 65], poles, spans: Default::default() };
+            C2::Nurbs { c: std::sync::Arc::new(c), t0: 0.0, t1: 1.0 }
+        };
+        let tol = 1.35e-5;
+        // Crossing as an X: once, at the middle of both.
+        let (a, b) = (line(DVec2::new(0.1, 0.0), DVec2::new(0.10005, 0.00005)), line(DVec2::new(0.1, 0.00005), DVec2::new(0.10005, 0.0)));
+        let x = a.intersections(&b, tol);
+        assert_eq!(x.len(), 1, "{x:?}");
+        assert!(a.at(x[0].0).distance(DVec2::new(0.100025, 0.000025)) < 1e-9, "{x:?}");
+        // End to end on one line (they run together where they meet): none.
+        let (c, d) = (line(DVec2::new(0.1385, 0.0), DVec2::new(0.13855, 0.0)), line(DVec2::new(0.13855, 0.0), DVec2::new(0.1386, 0.0)));
+        assert!(c.intersections(&d, tol).is_empty());
     }
 }
