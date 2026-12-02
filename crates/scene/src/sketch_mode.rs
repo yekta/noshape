@@ -12644,7 +12644,7 @@ mod tests {
         ed.message = Some(USE_FACE_PARTLY.into());
         ed.set_tool(Tool::Select);
         assert_eq!(ed.message.as_deref(), Some(USE_FACE_PARTLY));
-        ed.message = Some(SLOT_REFUSED.into());
+        ed.message = Some("Start a tangent arc at the end of a curve".into());
         ed.set_tool(Tool::Line);
         assert_eq!(ed.message, None);
     }
