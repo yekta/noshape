@@ -151,13 +151,16 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   lengths under "" not "length:Millimeter"; psui: ISO-CURVE-ADD-CURVE ui_script array add button, MIRROR-FEATURES-ORDER; core:
   OFFSET-CURVE-TYPE-SWITCH-RED, BODY-DRAFT-*, 3D-FIT-SPLINE-EDGES, FIT-SPLINE-MAX-DEVIATION, core not messaged: 231k, lead asked
   to relay). live + psui + lead told. 73-74 seeds fixed by live 590935c377 (lands after batch 105): qa-dep7374 (bin/uipdep7374.sh,
-  display 532, suites/uipdep7374-1202, 24 ec73/os74 takes) waits for its subject on main and in green, then reruns. 36 cv50/ec67/tc66 takes as uipmcb (uipdiff 0 up/down).
+  display 532, suites/uipdep7374-1202, 24 ec73/os74 takes) waits for its subject on main and in green, then reruns.
+  psui 8f268fa4a9 (Add <item> buttons clickable; behind 45bff553): qa-addbtn (bin/uipaddbtn.sh, display 533, suites/uipaddbtn-1202:
+  iso72 x8, fv51-variable-point-on-edge/-too-big/-two-vertices, ec67-override) waits for it on main and in green. psui took
+  MIRROR-FEATURES-ORDER; SWEEP-FAILS-IN-LIVE (core, sw93 x3) filed bd27430dcb from psui's finding. 36 cv50/ec67/tc66 takes as uipmcb (uipdiff 0 up/down).
   16:50 qa-cut-1650 auto verdict: GO ee28fec4 vs 0.4.81, SPEED OK (compat/cut-1202-1650.txt). qa-compat-loop on 0.4.81.
   RELEASE-CLI-NOT-ITS-COMMIT closed not a bug (lead 16:4x: /opt/occt had 0039 ahead of its land; 52907b1b9e). v0.4.82 cut from
   ee28fec474: qa-relbase482 (rel-baseline.sh 0.4.82: CLI + compat loop baseline once published) and qa-rel482c (bin/rel482-confirm.sh:
   0.4.81 vs 0.4.82 on cli-delete-crash/cli-shell-gpf/crash957; expect Warning + 41203.21, 53628.96/112 faces, 12102.81/54 faces;
   compat/rel482-confirm.txt, REL482-DONE) -> confirm to the lead.
-  Waiter bin/wait4.sh watches qa-dep96102 qa-rel482c qa-relbase482 qa-dep7374 + cut-auto/qa-alerts lines (re-arm after each fire, 7200000 ms).
+  Waiter bin/wait4.sh watches qa-dep96102 qa-rel482c qa-relbase482 qa-dep7374 qa-addbtn + cut-auto/qa-alerts lines (re-arm after each fire, 7200000 ms).
   NEXT (lead 16:5x): v0.4.82 confirm when it publishes, then 96-103 (qa-dep96102) score/file/tell.
   DEPTH 96-102 + RESEEDED (live 15:0x, e834fba44a "remembered values for the depth takes..." queued with the 96-102 chain):
   qa-dep96102 (bin/uipdep96102.sh, display 531, suites/uipdep96102-1202, 156 takes: tr96 cp97 sp98 dr99 cl100 bs101 mt102 +
