@@ -78,8 +78,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
   covers 485 (hobbyist-1125: centre 495).
 ## NOW-17 (12-02 22:5x, start here; NOW-16 below holds except where this says otherwise)
 GU78 REPLAY with the fix (agent/psui uncommitted: best-under-pointer rule + same_edge_fn): 10/12 pass (resp/gu3.log).
-Left: gu78-aligned-flip s26 / gu78-aligned-top s30, live GUSSET_ALIGNMENT_NO_INTERSECTION vs ours ok -> lead routed
-to SKASM (sent details 22:5x; core declined, on impeller fillet). If skasm finds the pick at fault, it's mine.
+Left: gu78-aligned-flip s26 / aligned-top s30 = Gusset, NOT the pick (skasm: std getAlignedOffset needs the infinite
+lines to meet; fix 8b191fa5b0 queued c426d375; r67 main aligned-flip 43/43). Once my pick fix + skasm's are on main
+(or on my stack with his), replay gu78-aligned-top (stops at s7 without my fix). Stack 82faeeb1 QUEUED.
 NEXT: Mac tw3 (resp/tw3-mac.log, task bigm3qa3d) green -> in psui worktree commit "psui: an edge drawn under the pointer
 is picked before the exact-distance and across ties; a part's edge on an earlier part's gives that one (live gu78-rect
 s7, 10 of 12 gu78 takes)", land.sh, tell lead. psui-px: glyph test now waits for the glyph row (PXDBG removed;
