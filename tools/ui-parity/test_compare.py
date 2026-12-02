@@ -130,6 +130,17 @@ b["sketch"]["geometry"][0]["derivatives"][0][0] += 1
 run.click_placed_points(a, b, 0.275)
 assert b != a, "a pair never read alike differs"
 
+# A three-point arc's centre, amplified from a third click within two pixels, reads as live's (sketch-dim-arc-angle s6,
+# live's iso camera: 0.56 mm a pixel on Top); a third click farther off still differs.
+def arc(c, end):
+    return {"sketch": {"geometry": [{"kind": "arc", "points": [c, [end, 0], [0, 0]], "radius": round(math.dist(c, [0, 0]), 4)}]}}
+a, b = arc([9.9213, -4.9087], 19.8427), arc([10.0617, -6.0534], 20.1234)
+run.click_placed_points(a, b, 0.56)
+assert b == a, (a, b)
+a, b = arc([9.9213, -4.9087], 19.8427), arc([10.0617, -9.0534], 20.1234)
+run.click_placed_points(a, b, 0.56)
+assert b != a, "a third click 1.7 mm off differs"
+
 # A face of a sketch the take made: live's reader names its body, "Sketch" (maker-extrude-offset-ring s18).
 live = {"selection": {"count": 1, "items": [{"kind": "FACE", "owner": "Sketch", "id": "JKC"}]}}
 ours = {"selection": {"count": 1, "items": [{"kind": "FACE", "owner": "Sketch 2"}]}}

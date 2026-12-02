@@ -1153,6 +1153,14 @@ def click_placed_points(a, b, pixel):
                 for i, (u, w) in enumerate(zip(p, q)):
                     if free(u) and free(w) and abs(u - w) <= 2 * pixel:
                         q[i] = u
+        # A three-point arc's centre follows its third click, which it amplifies: read it as live's when the ends and the
+        # arcs' midpoints lie within the clicks' two pixels (sketch-dim-arc-angle s6: centre y live -4.9087 / ours
+        # -6.0534, midpoints 0.47 mm apart).
+        if x.get("kind") == y.get("kind") == "arc" and len(pa) == 3 and pb[1:] == pa[1:] and pb[0] != pa[0]:
+            ma, mb = arc_mid(pa), arc_mid(ours)
+            if ma and mb and math.dist(ma, mb) <= 2 * pixel:
+                pb[0] = list(pa[0])
+                y["radius"] = x.get("radius")
         # A free spline's end derivatives follow its points (Onshape's fit is the natural centripetal cubic): read as
         # live's when both are that fit of their own points (sketch-used-click-line s13: 18.1242 from our points,
         # 17.8292 from live's 0.4 mm away).
@@ -1163,6 +1171,19 @@ def click_placed_points(a, b, pixel):
             if pair in EQUATED_DERIVATIVES or (near(fit_derivatives(pa), x.get("derivatives")) and near(fit_derivatives(ours), y.get("derivatives"))):
                 EQUATED_DERIVATIVES.add(pair)
                 y["derivatives"] = x.get("derivatives")
+
+
+def arc_mid(pts):
+    """The midpoint of an arc stored as [centre, end, start] (the minor arc's), or None."""
+    if not all(isinstance(p, list) and len(p) == 2 and all(isinstance(c, (int, float)) for c in p) for p in pts):
+        return None
+    c, e, s = pts
+    d = ((e[0] + s[0]) / 2 - c[0], (e[1] + s[1]) / 2 - c[1])
+    n = math.hypot(*d)
+    if n < 1e-9:
+        return None
+    r = math.dist(c, e)
+    return (c[0] + r * d[0] / n, c[1] + r * d[1] / n)
 
 
 # Live's and our spline end derivatives once read alike as the fits of their own points (`click_placed_points`).
