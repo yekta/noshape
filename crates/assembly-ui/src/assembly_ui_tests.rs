@@ -1670,7 +1670,7 @@ fn an_opening_assembly_says_it_is_loading(cx: &mut TestAppContext) {
     let path = pattern_document(cx, "loading");
     let (window, view) = open_assembly_with_front(cx, &path);
     let t = std::time::Instant::now();
-    while !cx.update(|cx| view.read(cx).ui.real_result_in) && t.elapsed() < std::time::Duration::from_secs(30) {
+    while !cx.update(|cx| view.read(cx).ui.real_result_in) && t.elapsed() < super::feel_tests::HUNG {
         std::thread::sleep(std::time::Duration::from_millis(10));
         draw(cx, window);
     }

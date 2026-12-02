@@ -154,6 +154,11 @@ fn mated_blocks_fixed_on(cx: &mut TestAppContext, name: &str, both_fixed: bool, 
     (window, view)
 }
 
+/// How long a test waits for what it waits on (a pick, a frame, an evaluation) before it fails: only for a hang. The
+/// waits stop on their condition, never on the machine's speed (Windows CI 12-02: loaded runners' software GPUs took
+/// longer than the 15 s psui's waits had).
+pub(super) const HUNG: std::time::Duration = std::time::Duration::from_secs(300);
+
 pub(super) fn draw(cx: &mut TestAppContext, window: AnyWindowHandle) {
     cx.update_window(window, |_, w, cx| w.draw(cx).clear(cx)).unwrap();
     cx.run_until_parked();
@@ -172,7 +177,7 @@ pub(super) fn frames(cx: &mut TestAppContext, window: AnyWindowHandle, view: &En
 
 pub(super) fn wait_until(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>, done: impl Fn(&AssemblyView, &gpui_kit::App) -> bool) {
     let t = std::time::Instant::now();
-    while !cx.update(|cx| done(view.read(cx), cx)) && t.elapsed() < std::time::Duration::from_secs(60) {
+    while !cx.update(|cx| done(view.read(cx), cx)) && t.elapsed() < HUNG {
         frames(cx, window, view);
     }
 }
@@ -184,7 +189,7 @@ pub(super) fn settle(cx: &mut TestAppContext, window: AnyWindowHandle, view: &En
     while cx.update(|cx| {
         let vp = view.read(cx).viewport.read(cx);
         vp.pick_pending() || vp.hover_pending() || !vp.hover_settled()
-    }) && t.elapsed() < std::time::Duration::from_secs(60)
+    }) && t.elapsed() < HUNG
     {
         frames(cx, window, view);
     }
@@ -200,6 +205,15 @@ pub(super) fn at_window(cx: &mut TestAppContext, view: &Entity<AssemblyView>, at
 pub(super) fn move_to(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>, at: DVec2) {
     let w = at_window(cx, view, at);
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(w, None, Modifiers::default());
+    hover_back(cx, window, view);
+}
+
+/// Frames until the pick of the pointer's place is back and its hover shown.
+pub(super) fn hover_back(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>) {
+    let t = std::time::Instant::now();
+    while cx.update(|cx| view.read(cx).viewport.read(cx).pick_under_pointer().is_none()) && t.elapsed() < HUNG {
+        frames(cx, window, view);
+    }
     settle(cx, window, view);
 }
 
@@ -1064,7 +1078,7 @@ fn frame_pixels(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<
     frames(cx, window, view);
     cx.update(|cx| vp.update(cx, |v, _| v.record_frames(true)));
     let t = std::time::Instant::now();
-    while cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 && t.elapsed() < std::time::Duration::from_secs(15) {
+    while cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 && t.elapsed() < HUNG {
         frames(cx, window, view);
     }
     let img = cx.update(|cx| vp.read(cx).recorded_frames()).last().cloned().expect("a presented frame");
@@ -1422,7 +1436,7 @@ fn releasing_shift_over_another_face_lights_it_at_once(cx: &mut TestAppContext) 
         cx.update(|cx| view.update(cx, |v, cx| v.modifiers_changed(shift, cx)));
         let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
         vcx.simulate_mouse_move(bw, None, shift);
-        settle(cx, window, &view);
+        hover_back(cx, window, &view);
         assert!(infer_on(cx, "Part 1 <1>"), "Shift: Part 1's top kept over Part 2");
         let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
         if release_by_move {
@@ -1431,7 +1445,7 @@ fn releasing_shift_over_another_face_lights_it_at_once(cx: &mut TestAppContext) 
             vcx.simulate_modifiers_change(Modifiers::default());
             cx.update(|cx| view.update(cx, |v, cx| v.modifiers_changed(Modifiers::default(), cx)));
         }
-        settle(cx, window, &view);
+        hover_back(cx, window, &view);
         assert!(infer_on(cx, "Part 2 <1>"), "released (by a move: {release_by_move}): Part 2's top at once");
         assert!(cx.update(|cx| !view.read(cx).infer_locked), "unlocked");
         // ... and drawn so: the scene shown lights Part 2's top, not Part 1's (qa r8: the state moved, the frame didn't).
@@ -2242,7 +2256,7 @@ fn the_triads_ball_snaps_over_a_face_and_the_release_leaves_it_on_the_point(cx: 
         let t = std::time::Instant::now();
         let mut k = 0.0;
         while !cx.update(|cx| view.read(cx).drag.as_ref().is_some_and(|d| d.ball_snap.is_some() == snapped)) {
-            if t.elapsed() >= std::time::Duration::from_secs(60) {
+            if t.elapsed() >= HUNG {
                 // What the snap sees there now: the ray's hit, the chosen mark and its distance on screen, the meshes.
                 let why = cx.update(|cx| {
                     let v = view.read(cx);
@@ -2765,7 +2779,7 @@ fn press_cold(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<As
 fn idle(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>) {
     let t = std::time::Instant::now();
     while cx.update(|cx| view.read(cx).ui_busy(cx) || view.read(cx).ui_frame_pending(cx)) {
-        assert!(t.elapsed() < std::time::Duration::from_secs(60), "the view goes idle");
+        assert!(t.elapsed() < HUNG, "the view goes idle");
         cx.update(|cx| view.read(cx).gpu.deliver_frames());
         draw(cx, window);
         cx.executor().advance_clock(std::time::Duration::from_millis(20));
