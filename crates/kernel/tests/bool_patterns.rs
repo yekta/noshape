@@ -1266,13 +1266,10 @@ fn valid_as_occt(name: &str, rel: f64) {
     let _ = k::set_working_scale(1000.0);
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
     let c = k::bool_corpus::load(&dir, name).expect("the recorded case");
-    // (A Shell's slab Boolean as Shell runs it, tolerant slabs too.)
-    k::set_boolean_slab(c.path.starts_with("direct"));
     k::set_rust_boolean_only(true);
     let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
     let why = k::last_rust_decline();
     k::set_rust_boolean_only(false);
-    k::set_boolean_slab(false);
     let r = r.unwrap_or_else(|e| panic!("noshape's Boolean declined: {why} ({e})"));
     k::set_rust_boolean(Some(false));
     let o = k::boolean(c.op, &c.objects, &c.tools, &c.opts).expect("OCCT's");

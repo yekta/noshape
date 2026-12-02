@@ -42,16 +42,7 @@ SPEED = ["k25-15", "k25-25", "cf-spur-gear"]
 # with OCCT's inputs; here ours' results feed the next step (a slab union unified otherwise changes the Shell's faces).
 SHELLS = f"{CORPORA}/shellcorpus/cases"
 # The shells where ours already differs from OCCT's alone on main (11-19): fixed ones come off.
-# (b6d529b594ff0c2e, lead 12-01: its slab union keeps an argument's 0.1 mm-tolerance vertex at (82.950, 41.750, 5) mm
-# as a lone INTERNAL vertex in a face with OCCT (187 vertices against ours 186, all else equal; the Shell 97/64 edges and
-# vertices against 95/62 from it alone, its Common as OCCT's on the same input, volume 75012.91 mm3 both): the same
-# junk as SLAB_VERTEX_OFF_PLANE.)
-# (7606a33eda4bd853 and d4d9563e5d068eb0, one geometry, lead 12-01: OCCT's union of their 50 slabs is broken, -1.2 mm3
-# in 10 faces, ours 427.48 mm3 in 188; the Common with the solid is the whole solid either way (62/42 edges and
-# vertices, 23469.04 mm3 both), only the history differs, from OCCT's broken union.)
-# (8b2df1c30cfd75db, lead 12-02: same topology and history (43/105/63), volume 6e-9 relative apart, inside the band.)
-SHELLS_KNOWN = set("""99b55ec93fe844a6 f815832ccf431fc5 b6d529b594ff0c2e 7606a33eda4bd853 d4d9563e5d068eb0
-8b2df1c30cfd75db""".split())
+SHELLS_KNOWN = set("""99b55ec93fe844a6 f815832ccf431fc5""".split())
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
 SLAB_VERTEX_OFF_PLANE = (
