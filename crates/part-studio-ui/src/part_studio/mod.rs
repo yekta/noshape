@@ -3178,8 +3178,15 @@ impl PartStudioView {
         self.ui.select_other = None;
         self.ui.mini_toolbar = None;
         // A preselection is an edit: ✓ is enabled from the start, even with a field missing (live ui-parity
-        // face-menu-revolve, delete-face-tool, replace-face-tool).
-        let preselected = preselected && feature.params.0.values().any(|v| matches!(v, ParamValue::Query(q) if !q.is_empty()));
+        // face-menu-revolve, delete-face-tool, replace-face-tool; a driven array's entries, cs62-preselect).
+        fn picks(v: &ParamValue) -> bool {
+            match v {
+                ParamValue::Query(q) => !q.is_empty(),
+                ParamValue::Array(items) => items.iter().any(|i| i.0.values().any(picks)),
+                _ => false,
+            }
+        }
+        let preselected = preselected && feature.params.0.values().any(picks);
         self.open_dialog(feature, index, true, window, cx);
         if preselected && let Some(e) = &self.edit {
             e.dialog.update(cx, |d, _| d.mark_dirty());

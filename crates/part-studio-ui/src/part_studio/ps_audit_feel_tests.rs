@@ -146,7 +146,8 @@ fn a_preselected_edge_carries_into_fillet_its_midpoint_does_not(cx: &mut TestApp
     assert_eq!(got, [(true, true), (false, false)], "(edge in Entities to fillet, edge still lit): edge picked off its midpoint, at it");
 }
 
-/// Live cs62-preselect: a vertex selected before Constrained surface opens it as the Vertices' one entry.
+/// Live cs62-preselect: a vertex selected before Constrained surface opens it as the Vertices' one entry, ✓ enabled
+/// (a preselection is an edit) while the field is still red.
 #[gpui::test]
 fn a_preselected_vertex_fills_constrained_surface_vertices(cx: &mut TestAppContext) {
     let (window, view, _, _) = block_part(cx, "audit-presel-vertex");
@@ -161,6 +162,7 @@ fn a_preselected_vertex_fills_constrained_surface_vertices(cx: &mut TestAppConte
     let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
     let entries: Vec<Vec<Reference>> = cx.update(|cx| d.read(cx).feature.params.array("vertices").iter().map(|e| e.query("vertex").to_vec()).collect());
     assert_eq!(entries, [vec![vertex]], "Vertices' entries");
+    assert_eq!(dialog_state(cx, window, &view).0.as_deref(), Some("enabled"), "✓");
 }
 
 /// Live drag16-ps-transform-x-arrow: a face selected, Transform (whose fields take no faces) opens with the face's part
