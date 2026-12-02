@@ -2314,6 +2314,16 @@ impl FeatureDialog {
             .bg(gpui_kit::rgb(0xffffff))
             .shadow_md()
             .text_color(pal.text)
+            // Esc closes the popup only, the field's text selected (live vs45-errors s47: the Esc key's Cancel never
+            // reaches the feature dialog).
+            .capture_action(cx.listener(|this, _: &crate::actions::Cancel, window, cx| {
+                cx.stop_propagation();
+                this.cancel_create_variable(window, cx);
+            }))
+            .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| {
+                cx.stop_propagation();
+                this.cancel_create_variable(window, cx);
+            }))
             // Enter commits, Esc cancels (like a feature dialog).
             .on_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| match e.keystroke.key.as_str() {
                 "enter" => {
@@ -2332,8 +2342,8 @@ impl FeatureDialog {
                     .border_b_1()
                     .border_color(gpui_kit::rgb(0xd7d7d7))
                     .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Create variable"))
-                    .child(div().id("cv-ok").size(px(28.)).flex().items_center().justify_center().bg(pal.accept).when(blocked, crate::ui::disabled_accept).cursor_pointer().child(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
-                    .child(div().id("cv-cancel").size(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
+                    .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).size(px(28.)).flex().items_center().justify_center().bg(pal.accept).when(blocked, crate::ui::disabled_accept).cursor_pointer().child(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
+                    .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).size(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
             )
             .child(target)
             .child(kinds)

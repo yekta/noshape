@@ -683,7 +683,14 @@ impl HistoryPanel {
                 let stale = mv.is_none() && this.doc.read(cx).session.head().ok() != Some(at);
                 match read {
                     Ok(doc) if !stale => {
-                        this.doc.update(cx, |d, _| d.session.view_read(mv, at, doc));
+                        // Opening a version leaves nothing to undo, back in the workspace too (live
+                        // ver46-version-keep-editing-view s39, s48).
+                        this.doc.update(cx, |d, _| {
+                            d.session.view_read(mv, at, doc);
+                            if mv.is_some() {
+                                d.session.forget_undo();
+                            }
+                        });
                         this.after_change(cx);
                     }
                     Ok(_) => this.view_mv(mv, cx),

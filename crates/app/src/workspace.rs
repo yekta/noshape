@@ -111,6 +111,8 @@ pub struct Workspace {
     /// The last document message, shown for tabs that have no message bubble
     /// of their own (Variable / Feature Studio, Material Library, file tabs).
     toast: Option<(crate::ui::AlertKind, String)>,
+    /// The workspace whose tabs the tab bar last showed (a switch to one without the open tab says so).
+    tabs_workspace: Option<String>,
     /// Notices `toast` showed before the newest, still open (live: toasts stack).
     toasts: noshape_app_core::toasts::ToastQueue<crate::ui::AlertKind>,
     _subs: Vec<Subscription>,
@@ -175,7 +177,7 @@ impl Workspace {
         let thumbnailer = cx.new(|cx| crate::start_thumbnail::Thumbnailer::new(doc.clone(), gpu.clone(), cx));
         let tab_thumbs = cx.new(|_| crate::tab_thumbs::TabThumbs::new(doc.clone()));
         noshape_render::perf::milestone("workspace: thumbnailers");
-        let mut this = Self { behind: Default::default(), behind_refs: Vec::new(), behind_task: None, fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, toasts: Default::default(), _subs: subs };
+        let mut this = Self { behind: Default::default(), behind_refs: Vec::new(), behind_task: None, fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, tabs_workspace: None, toasts: Default::default(), _subs: subs };
         this._subs.push(focus_lost);
         // Another document may have a new version when the window comes back.
         this._subs.push(cx.observe_window_activation(window, |this: &mut Self, window, cx| {
@@ -281,10 +283,15 @@ impl Workspace {
     fn sync_tabs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let tabs: Vec<(TabId, &'static str)> = self.doc.read(cx).session.doc.ordered_tabs().iter().map(|t| (t.id, kind_of(&t.content))).collect();
         self.views.retain(|id, _| tabs.iter().any(|(t, _)| t == id));
+        let shown = self.doc.read(cx).session.shown_workspace_name();
+        let switched = self.tabs_workspace.replace(shown.clone()).is_some_and(|w| w != shown);
         if self.active.is_none_or(|a| !tabs.iter().any(|(t, _)| *t == a)) {
-            // A version opened without the tab that was showing: its first tab, and live's notice.
-            if self.active.is_some() && self.doc.read(cx).session.viewing_version().is_some() {
-                self.doc.update(cx, |_, cx| cx.emit(DocEvent::Info("Can't open tab. The tab does not exist in this document version.".into())));
+            // A version or another workspace opened without the tab that was showing: its first tab, and live's notice
+            // (ver46-version-tabs, ver46-branch-tab-merge).
+            let session = &self.doc.read(cx).session;
+            let missing = if session.viewing_version().is_some() { Some("version") } else { switched.then_some("workspace") };
+            if let Some(place) = missing.filter(|_| self.active.is_some()) {
+                self.doc.update(cx, |_, cx| cx.emit(DocEvent::Info(format!("Can't open tab. The tab does not exist in this document {place}."))));
             }
             self.active = tabs.first().map(|t| t.0);
             // The session follows (undo scope, Versions and history's wrench):
@@ -787,13 +794,22 @@ impl Workspace {
     /// Onshape: deleting a tab has no confirmation and no toast, and Ctrl+Z
     /// doesn't bring it back (Versions and history > Restore does). Only
     /// when other tabs use it does a "Delete tabs" warning ask first.
-    fn delete_tab(&mut self, tab: TabId, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn delete_tab(&mut self, tab: TabId, window: &mut Window, cx: &mut Context<Self>) {
         let doc = self.doc.read(cx);
         if doc.session.doc.tabs.len() <= 1 {
             return;
         }
         let name = doc.session.doc.tab(tab).map(|t| t.name.clone()).unwrap_or_default();
         let users: Vec<(String, &'static str)> = doc.session.doc.tab_users(tab).into_iter().filter_map(|u| doc.session.doc.tab(u).map(|t| (t.name.clone(), kind_of(&t.content)))).collect();
+        // Deleting the open tab opens the one to its left (live tab46-delete-active-reorder: Part Studio 2 -> Assembly 1).
+        let after = match self.active {
+            Some(a) if a == tab => {
+                let order: Vec<TabId> = doc.session.doc.ordered_tabs().iter().map(|t| t.id).collect();
+                let at = order.iter().position(|t| *t == tab).unwrap_or(0);
+                order[..at].last().or_else(|| order.get(at + 1)).copied()
+            }
+            a => a,
+        };
         let model = self.doc.clone();
         let ws = cx.entity().downgrade();
         // Afterwards the keyboard goes back to the active tab (Ctrl+Z etc.).
@@ -804,7 +820,7 @@ impl Workspace {
                 });
             });
             let _ = ws.update(cx, |w, cx| {
-                if let Some(a) = w.active.filter(|a| *a != tab) {
+                if let Some(a) = after {
                     w.activate(a, window, cx);
                 }
             });
@@ -816,7 +832,7 @@ impl Workspace {
                     d.remove_tab(tab);
                 });
             });
-            if let Some(a) = self.active.filter(|a| *a != tab) {
+            if let Some(a) = after {
                 self.activate(a, window, cx);
             }
             return;
@@ -2881,6 +2897,9 @@ impl Workspace {
     /// 2351: Merge ≈ 35 s; ws-1118: Deleted workspace ≈ 30 s).
     fn time_toast(&mut self, cx: &mut Context<Self>) {
         let Some((crate::ui::AlertKind::Info, msg)) = self.toast.clone() else { return };
+        if crate::doc_model::notice_stays_until_closed(&msg) {
+            return;
+        }
         let stays = self.doc.read(cx).notice_link(&msg).map_or(std::time::Duration::from_millis(4400), |l| l.stays);
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(stays).await;

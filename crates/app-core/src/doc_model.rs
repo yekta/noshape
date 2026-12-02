@@ -28,6 +28,12 @@ pub enum DocEvent {
     Ui(noshape_ops::UiRequest),
 }
 
+/// An info notice that stays until its × rather than hiding by itself (live ver46-version-tabs: "Can't open tab. …" still
+/// up 6.5 s later).
+pub fn notice_stays_until_closed(msg: &str) -> bool {
+    msg.starts_with("Can't open tab.")
+}
+
 pub struct DocModel {
     pub session: Session,
     /// Regeneration caches of Part Studios used as Derived sources.

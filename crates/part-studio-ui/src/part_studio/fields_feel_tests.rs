@@ -324,3 +324,19 @@ fn feature_fields_reject_what_live_rejects(cx: &mut TestAppContext) {
     }
     assert!(wrong.is_empty(), "fields unlike live field-errors-1124:\n{}", wrong.join("\n"));
 }
+
+/// Live vs45-errors s47: Esc in the Create variable popup closes the popup only; the Extrude dialog stays, the Depth
+/// field focused with its text selected.
+#[gpui::test]
+fn escape_in_create_variable_closes_only_the_popup(cx: &mut TestAppContext) {
+    let (window, view, dialog) = edit_extrude(cx, "fl-cv-escape");
+    type_in(cx, window, &dialog, "depth", "#a", &["enter"]);
+    draw(cx, window);
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("create-variable").is_some(), "Create variable open");
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("create-variable").is_none(), "the popup closed");
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the Extrude dialog stays");
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!((state["focus"]["label"].as_str(), state["focus"]["all"].as_bool()), (Some("Depth"), Some(true)), "{}", state["focus"]);
+}

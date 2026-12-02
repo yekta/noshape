@@ -127,3 +127,22 @@ fn an_edited_extrude_keeps_its_operation(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| dialog.read(cx).input_text("depth", cx).map(|t| t.0)).as_deref(), Some("5 mm"), "typed");
     assert_eq!(op(cx), new, "still New");
 }
+
+/// Live cp47-copy-paste-sketch s19: Paste sketch leaves the pasted lines selected; Undo takes the sketch away and the
+/// selection with it.
+#[gpui::test]
+fn undoing_a_paste_sketch_drops_its_selected_lines(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-undo-paste-sketch");
+    let sketch = feature(cx, &view, "Sketch 1");
+    let count = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).studio(cx).map(|s| s.features.len()));
+    let before = count(cx);
+    cx.update(|cx| view.update(cx, |v, cx| v.copy_sketch(sketch, cx)));
+    let top = Reference::Plane(noshape_model::reference::DatumPlane::Top);
+    cx.update(|cx| view.update(cx, |v, cx| v.paste_sketch_onto(top, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| view.read(cx).selection.len()), 4, "the pasted rectangle's lines");
+    cx.update_window(window, |_, w, cx| w.dispatch_action(Box::new(crate::actions::Undo), cx)).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(count(cx), before, "the paste undone");
+    assert!(cx.update(|cx| view.read(cx).selection.is_empty()), "nothing selected");
+}

@@ -599,3 +599,32 @@ fn a_deleted_merged_workspace_keeps_its_merge_rows() {
     assert_eq!(rows[change.unwrap()].lane, live, "B1's change on its own lane");
     assert!(rows[merged.unwrap()].changes.is_empty(), "the version shows no changes of its own");
 }
+
+/// Live ver46-version-keep-editing-view s39, s48: opening a version turns Undo off, and back in the workspace there is
+/// still nothing to undo.
+#[gpui::test]
+fn opening_a_version_leaves_nothing_to_undo(cx: &mut TestAppContext) {
+    let (window, _view, doc) = panel(cx, "version-undo");
+    doc.update(cx, |d, cx| {
+        let ps = d.session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::PartStudio(_))).map(|t| t.id).unwrap();
+        d.session.active_tab = Some(ps);
+        d.edit_tab(ps, "Rename feature", cx, |c| {
+            if let noshape_model::TabContent::PartStudio(s) = c
+                && let Some(f) = s.features.last_mut()
+            {
+                f.name = "Renamed".into();
+            }
+        });
+    });
+    draw(cx, window);
+    let undo = |cx: &mut TestAppContext| cx.update(|cx| doc.read(cx).can_undo());
+    assert!(undo(cx), "the edit to undo");
+    let v2 = bounds(cx, window, "hist-row V2");
+    click(cx, window, point(v2.origin.x + px(160.), v2.origin.y + px(15.)), 1);
+    assert_eq!(cx.update(|cx| doc.read(cx).session.viewing_version()).as_deref(), Some("V2"));
+    assert!(!undo(cx), "off in V2");
+    let main = bounds(cx, window, "hist-row Main");
+    click(cx, window, point(main.origin.x + px(160.), main.origin.y + px(15.)), 1);
+    assert_eq!(cx.update(|cx| doc.read(cx).session.viewing_version()), None);
+    assert!(!undo(cx), "still off in Main");
+}

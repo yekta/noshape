@@ -592,7 +592,10 @@ impl PartStudioView {
             // Any document change may change what the list's caches hold.
             *this.list_cache.get_mut() = ListCache::default();
             match ev {
-                DocEvent::TabChanged(t) if *t == this.tab => this.schedule_regen(window, cx),
+                DocEvent::TabChanged(t) if *t == this.tab => {
+                    this.drop_gone_selection(cx);
+                    this.schedule_regen(window, cx)
+                }
                 DocEvent::TabChanged(t) => {
                     // Variable Studio edits affect every Part Studio.
                     let doc = &this.doc.read(cx).session.doc;
@@ -612,6 +615,7 @@ impl PartStudioView {
                 }
                 DocEvent::Reloaded => {
                     this.cancel_edit(window, cx);
+                    this.drop_gone_selection(cx);
                     this.schedule_regen(window, cx)
                 }
                 DocEvent::ConfigShown { tab, values } if *tab == this.tab => this.show_config(values.clone(), cx),
@@ -3752,6 +3756,23 @@ impl PartStudioView {
             doc.edit_studio(self.tab, &desc, cx, |ps| noshape_ops::studio::delete_features(ps, &ids));
         });
         self.selected_features.clear();
+    }
+
+    /// A change that took features away (Undo of Paste sketch) drops what was selected on them (live
+    /// cp47-copy-paste-sketch s19: the pasted lines' selection goes with the undo). An open dialog's or sketch's own feature
+    /// may not be in the studio yet, so its picks stay.
+    fn drop_gone_selection(&mut self, cx: &mut Context<Self>) {
+        if self.edit.is_some() || self.sketch.is_some() {
+            return;
+        }
+        let Some(ids) = self.studio(cx).map(|s| s.features.iter().map(|f| f.id).collect::<std::collections::HashSet<_>>()) else { return };
+        let gone = |f: FeatureId| !ids.contains(&f);
+        let before = (self.selection.len(), self.selected_features.len());
+        self.selection.retain(|r| !r.depends_on().is_some_and(gone));
+        self.selected_features.retain(|f| !gone(*f));
+        if before != (self.selection.len(), self.selected_features.len()) {
+            cx.notify();
+        }
     }
 
     /// Suppress or unsuppress, clearing the selection (live fl-suppress-two-selected s4, s11; fl-folder-suppress-folder s10)
@@ -7606,7 +7627,7 @@ impl PartStudioView {
             // dialog's own info for as long as it reports it (live
             // plane-line-angle: 12 s, through an edit and its regeneration).
             let key = (st, msg.clone());
-            let dialogs = msg == NO_SKETCH_PLANE_BUBBLE || self.ui.dialog_info.as_ref() == Some(&msg);
+            let dialogs = msg == NO_SKETCH_PLANE_BUBBLE || self.ui.dialog_info.as_ref() == Some(&msg) || crate::doc_model::notice_stays_until_closed(&msg);
             if st == FeatureStatus::Info && !dialogs && self.ui.message_timed.as_ref() != Some(&key) {
                 self.ui.message_timed = Some(key.clone());
                 // A notice with a link stays as long as it says (live 2351: Merge ≈ 35 s; ws-1118: Deleted workspace ≈ 30 s).

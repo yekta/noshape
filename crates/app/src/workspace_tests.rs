@@ -732,3 +732,56 @@ fn workspace_protection_is_ticked_then_unticked_under_its_bubble(cx: &mut TestAp
     cx.update_window(w, |_, window, _| window.remove_window()).unwrap();
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Live tab46-delete-active-reorder s7: Delete on the open tab opens the tab to its left (Part Studio 2 -> Assembly 1);
+/// the first tab has none, so the one to its right.
+#[gpui::test]
+fn deleting_the_open_tab_opens_the_one_to_its_left(cx: &mut TestAppContext) {
+    let (w, ws, [ps, a, b, _]) = workspace(cx, "delete-open-tab");
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(b, window, cx))).unwrap();
+    draw(cx, w);
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.delete_tab(b, window, cx))).unwrap();
+    draw(cx, w);
+    assert_eq!(ws.read_with(cx, |ws, _| ws.active), Some(a), "B's left neighbour");
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(ps, window, cx))).unwrap();
+    draw(cx, w);
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.delete_tab(ps, window, cx))).unwrap();
+    draw(cx, w);
+    let (active, order) = ws.read_with(cx, |ws, cx| {
+        let d = &ws.doc.read(cx).session.doc;
+        (ws.active, d.ordered_tabs().iter().map(|t| t.id).collect::<Vec<_>>())
+    });
+    assert_eq!(active, order.first().copied(), "the first tab's right neighbour");
+}
+
+/// Live ver46-branch-tab-merge s24: switching to Main while a tab only the branch has is open opens Main's first tab
+/// and says so, a notice that stays until its × (still up 6.5 s later).
+#[gpui::test]
+fn a_workspace_without_the_open_tab_says_so_until_closed(cx: &mut TestAppContext) {
+    let (w, ws, _) = workspace(cx, "branch-tab-missing");
+    let doc = ws.read_with(cx, |ws, _| ws.doc.clone());
+    let main = doc.read_with(cx, |d, _| d.session.branch);
+    doc.update(cx, |d, cx| {
+        let head = d.session.head().unwrap();
+        d.session.branch_from(head, "B1").unwrap();
+        d.reloaded(cx);
+    });
+    draw(cx, w);
+    let mut plate = None;
+    doc.update(cx, |d, cx| d.edit_document("Insert tab", cx, |doc| plate = Some(doc.add_tab("Plate", noshape_model::TabContent::VariableStudio(Default::default())))));
+    let plate = plate.unwrap();
+    draw(cx, w);
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(plate, window, cx))).unwrap();
+    draw(cx, w);
+    assert_eq!(ws.read_with(cx, |ws, _| ws.shown_toast().map(str::to_string)), None, "no notice in B1");
+    doc.update(cx, |d, cx| {
+        d.session.switch_branch(main).unwrap();
+        d.reloaded(cx);
+    });
+    draw(cx, w);
+    let notice = Some("Can't open tab. The tab does not exist in this document workspace.".to_string());
+    assert_eq!(ws.read_with(cx, |ws, _| ws.shown_toast().map(str::to_string)), notice);
+    cx.executor().advance_clock(std::time::Duration::from_secs(7));
+    draw(cx, w);
+    assert_eq!(ws.read_with(cx, |ws, _| ws.shown_toast().map(str::to_string)), notice, "still up");
+}
