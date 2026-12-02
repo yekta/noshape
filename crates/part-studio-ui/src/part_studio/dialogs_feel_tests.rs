@@ -1621,6 +1621,10 @@ fn a_routing_curves_previous_and_next_step_the_active_point(cx: &mut TestAppCont
     assert!(prev.origin.y == next.origin.y, "Orthogonal's Previous / Next on one row: {prev:?} {next:?}");
     assert_eq!((geom(prev), geom(next), geom(confirm)), ((3., 104., 29.), (113., 104., 29.), (3., 214., 29.)), "live's Orthogonal path rows");
     assert_eq!(f32::from(confirm.origin.y - prev.origin.y).round(), 35., "live: Confirm 35 px under Previous");
+    // Its pair is read, with Confirm (live rc68-orthogonal: Previous, Next, Confirm after Coordinate system).
+    let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
+    let buttons: Vec<&str> = state["fields"].as_array().unwrap().iter().filter(|f| f["kind"] == "other").filter_map(|f| f["text"].as_str()).collect();
+    assert_eq!(buttons, vec!["Previous", "Next", "Confirm"], "the Orthogonal path's buttons in the state");
 }
 
 /// Live sel-feel (P0): a double-click on a part edge in the graphics selects it, then the second click deselects it;
@@ -3059,6 +3063,39 @@ fn a_holes_unlabelled_boxes_go_by_their_order(cx: &mut TestAppContext) {
     let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Hole dialog").dialog.clone());
     let index = cx.update(|cx| ["holeDiameterV3", "holeDepthV3"].map(|id| dialog.read(cx).unlabelled_boxes().iter().position(|p| p == id)));
     assert_eq!(index, [Some(0), Some(1)], "(diameter, depth)");
+}
+
+/// Live rc68-polyline s18: a Polyline Routing curve reopened gives its Bend radius (above the Vertices list) the keyboard,
+/// its text selected.
+#[gpui::test]
+fn a_polyline_routing_curve_reopens_on_its_bend_radius(cx: &mut TestAppContext) {
+    use noshape_model::params::{ParamValue, ParamValues};
+    let (window, view) = block(cx, "dlg-routing-bend-focus");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("routingCurve", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Routing curve dialog").dialog.clone());
+    let mut item = ParamValues::default();
+    item.set("referenceType", ParamValue::Enum("ORIGIN".into()));
+    cx.update(|cx| dialog.update(cx, |d, cx| {
+        d.set_value("curveType", ParamValue::Enum("POLYLINE".into()), cx);
+        d.set_value("points", ParamValue::Array(vec![item.clone(), item.clone(), item]), cx);
+    }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| {
+        d.set_expr_text("points.1.dx", "40 mm", w, cx);
+        d.set_expr_text("points.2.dy", "30 mm", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.type_id == "routingCurve").map(|f| f.id)).expect("the Routing curve");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the reopened dialog").dialog.clone());
+    let focused = cx.update_window(window, |_, w, cx| dialog.read(cx).focused_control(w, cx)).unwrap();
+    assert_eq!(focused.as_deref(), Some("in:bendRadius"), "the control with the keyboard");
 }
 
 /// Live rc68-target-length / rc68-offset: Routing curve's Target length box (beside its checkbox) is unlabelled #0, the

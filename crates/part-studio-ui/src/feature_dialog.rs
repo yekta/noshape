@@ -892,7 +892,8 @@ impl FeatureDialog {
                     window.focus(&h, cx);
                     return true;
                 }
-                ParamKind::Query { .. } => return false,
+                // A value above the first list takes the keyboard (live rc68-polyline: a Polyline's Bend radius on re-edit).
+                ParamKind::Query { .. } => break,
                 // A selection-driven array first keeps the focus as the active field (live constrained-surface-tool:
                 // Vertices, not Tolerance).
                 ParamKind::Array { .. } if first.is_none() && (s.hints.has(Hints::DRIVEN_QUERY) || s.hints.has(Hints::ALLOW_ARRAY_FOCUS)) => return false,
