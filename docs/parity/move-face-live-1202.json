@@ -1,0 +1,1934 @@
+{
+ "source": "live batch 89 (standing approval: Move face)",
+ "start": "maker-plate: Part 1 a 60 x 40 x 10 plate (x 0..60, y 0..40, z 0..10) with its four vertical edges filleted R8 (Fillet 1): 23450.6193 mm³, 10 faces, 24 edges. Picks: the top face (30, 20, 10), the right face (60, 20, 5), the front right fillet face (57.657, 2.343, 5), the top right edge (60, 20, 10).",
+ "note": "maker-plate: Part 1 a 60 x 40 x 10 plate (x 0..60, y 0..40, z 0..10) with its four vertical edges filleted R8 (Fillet 1): 23450.6193 mm³, 10 faces, 24 edges. Picks: the top face (30, 20, 10), the right face (60, 20, 5), the front right fillet face (57.657, 2.343, 5), the top right edge (60, 20, 10). Move face remembers nothing: after mf89-rem (Translate, Distance 3, the flip, Reapply fillet off, ✓) the next Move face opened on Offset, Blind, 5 mm, flip off, Reapply fillet on, the state the batch started from.",
+ "takes": {
+  "mf89-offset": {
+   "about": "Move face of the top face at (30, 20, 10), Offset 5 (the defaults), the End type list, ✓; re-edit (DOM); Escape. Live: Move face opens with Faces to move empty (red; title red), an unlabelled type list (Offset, Translate, Rotate) on Offset, End type Blind (list: Blind, Up to entity), Distance 5 mm with its flip, Reapply fillet on. Translate adds a Direction field filled with the picked face; Rotate shows Axis (empty, red) and Rotation angle 0 deg. The top face, Offset 5, ✓: OK, Part 1 10 faces, 24 edges, 35175.9289 mm³, z 0..15. The re-edit opens with the same values.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 35175.9289,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "OFFSET",
+       "direction": "#0",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "0 deg",
+       "offsetDistance": "5 mm",
+       "oppositeDirection": false,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf89-offset-flip": {
+   "about": "Move face of the top face, Offset 5, the flip, ✓. Live: Offset 5 flipped, ✓: OK (oppositeDirection true), 11725.3096 mm³, z 0..5.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 11725.3096,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        5
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "OFFSET",
+       "direction": "#0",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "0 deg",
+       "offsetDistance": "5 mm",
+       "oppositeDirection": true,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf89-offset-right": {
+   "about": "Move face of the right face at (60, 20, 5) (between two fillets), Offset 5, Reapply fillet on, ✓. Live: the right face (between the two right fillets), Offset 5, Reapply fillet on, ✓: OK, 10 faces, 24 edges, 25450.6193 mm³ (+2000), box x 0..65.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 25450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        65,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "OFFSET",
+       "direction": "#0",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "0 deg",
+       "offsetDistance": "5 mm",
+       "oppositeDirection": false,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf89-offset-right-nofillet": {
+   "about": "Move face of the right face, Offset 5, Reapply fillet off, ✓. Live: the same with Reapply fillet off, ✓: OK (reFillet false), 12 faces, 30 edges, 24650.6193 mm³ (+1200), box x 0..65.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 12,
+       "edges": 30,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 8
+       },
+       "volume": 24650.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        65,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "OFFSET",
+       "direction": "#0",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "0 deg",
+       "offsetDistance": "5 mm",
+       "oppositeDirection": false,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": false,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf89-fillet-offset": {
+   "about": "Move face of the front right fillet face at (57.657, 2.343, 5), Offset 2, ✓. Live: the front right fillet face, Offset 2, ✓: OK, 12 faces, 30 edges, 23733.3626 mm³, box x 0..62, y -2..40.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Fillet 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 12,
+       "edges": 30,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 8
+       },
+       "volume": 23733.3626,
+       "bbox": [
+        0,
+        -2,
+        0,
+        62,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "OFFSET",
+       "direction": "#0",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "0 deg",
+       "offsetDistance": "2 mm",
+       "oppositeDirection": false,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf89-translate": {
+   "about": "Move face of the top face, Translate (Direction the face itself), Distance 3, ✓. Live: the top face, Translate with Direction the face itself, Distance 3, ✓: OK (moveFaceType TRANSLATE), 30485.8051 mm³, z 0..13.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 30485.8051,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        13
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "TRANSLATE",
+       "direction": "#1",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "3 mm",
+       "angle": "0 deg",
+       "offsetDistance": "5 mm",
+       "oppositeDirection": false,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf89-rotate": {
+   "about": "Move face of the right face, Rotate, Axis the top right edge at (60, 20, 10), Rotation angle 10, ✓. Live: the right face, Rotate, Axis the top right edge ('Edge of Extrude 1', picked after clicking the Axis field), Rotation angle 10, ✓: OK, 10 faces, 24 edges, 23093.704 mm³, box unchanged (x 0..60).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [
+      "Axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [
+      "Axis"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23093.704,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "ROTATE",
+       "direction": "#0",
+       "axis": "#1",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "10 deg",
+       "offsetDistance": "5 mm",
+       "oppositeDirection": false,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf89-offset-through": {
+   "about": "Move face of the top face, Offset 12 flipped (past the 10 mm plate), ✓. Live: the top face, Offset 12 flipped (past the 10 mm plate): the preview turns the title red; ✓ commits: Move face 1 ERROR DIRECT_EDIT_OFFSET_FACE_FAILED; Part 1 unchanged.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "OFFSET",
+       "direction": "#0",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "0 deg",
+       "offsetDistance": "12 mm",
+       "oppositeDirection": true,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Move face 1": [
+       "DIRECT_EDIT_OFFSET_FACE_FAILED"
+      ]
+     }
+    }
+   ]
+  },
+  "mf89-two-faces": {
+   "about": "Move face of the top and right faces, Offset 3, ✓. Live: the top and right faces, Offset 3, ✓: OK, 10 faces, 24 edges, 32045.8049 mm³, box x 0..63, z 0..13.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Face of Extrude 1",
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 32045.8049,
+       "bbox": [
+        0,
+        0,
+        0,
+        63,
+        40,
+        13
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#2",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "OFFSET",
+       "direction": "#0",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "0 deg",
+       "offsetDistance": "3 mm",
+       "oppositeDirection": false,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf89-reedit-change": {
+   "about": "Move face of the top face, Offset 5, ✓; re-edit to Distance 2, ✓. Live: the top face, Offset 5, ✓ (35175.9289 mm³); re-edited to Distance 2, ✓: OK, 28140.7432 mm³, z 0..12.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 35175.9289,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        15
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "OFFSET",
+       "direction": "#0",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "0 deg",
+       "offsetDistance": "5 mm",
+       "oppositeDirection": false,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 28140.7432,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        12
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "OFFSET",
+       "direction": "#0",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "0 deg",
+       "offsetDistance": "2 mm",
+       "oppositeDirection": false,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "mf89-none": {
+   "about": "Move face with nothing picked, ✓. Live: with nothing picked, ✓ does nothing: the dialog stays open with Faces to move and the title red, and no Move face feature is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 9,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "error"
+      ]
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "mf89-offset-zero": {
+   "about": "Move face of the top face, Offset 0, ✓. Live: the top face, Offset 0, ✓: OK (no error), Part 1 unchanged, 23450.6193 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Faces to move"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [
+       "Face of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 4,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2400,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        0
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 10,
+       "edges": 24,
+       "faceTypes": {
+        "CYLINDER": 4,
+        "PLANE": 6
+       },
+       "volume": 23450.6193,
+       "bbox": [
+        0,
+        0,
+        0,
+        60,
+        40,
+        10
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Move face 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Move face 1": {
+       "outputType": "MOVE",
+       "moveFaces": "#1",
+       "surfacesAndFaces": "#0",
+       "moveFaceType": "OFFSET",
+       "direction": "#0",
+       "axis": "#0",
+       "limitType": "BLIND",
+       "translationDistance": "5 mm",
+       "angle": "0 deg",
+       "offsetDistance": "0 mm",
+       "oppositeDirection": false,
+       "limitEntity": "#0",
+       "limitQuery": "#0",
+       "hasOffset": false,
+       "offset": "0 mm",
+       "oppositeOffsetDirection": true,
+       "reFillet": true,
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
