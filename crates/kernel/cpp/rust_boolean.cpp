@@ -6884,6 +6884,8 @@ static std::vector<IntTools_Curve> off_shared_edges(const TopoDS_Face& fa, const
   {
     occ::handle<Geom_Curve> c;
     double                  t0, t1;
+    // (Its points at 64 even steps: where a point's nearest is looked for.)
+    std::vector<std::pair<double, gp_Pnt>> at;
   };
   struct Near
   {
@@ -6931,21 +6933,47 @@ static std::vector<IntTools_Curve> off_shared_edges(const TopoDS_Face& fa, const
       }
       if (on)
       {
-        shared.push_back({ca, a0, a1});
+        Shared e{ca, a0, a1, {}};
+        for (int k = 0; k <= 64; ++k)
+          e.at.emplace_back(a0 + (a1 - a0) * k / 64, ca->Value(a0 + (a1 - a0) * k / 64));
+        shared.push_back(std::move(e));
         break;
       }
     }
   }
   if (shared.empty())
     return lines;
+  // (A point's distance from them: Newton's steps along each from its nearest step to the foot of the perpendicular,
+  // OCCT's projection where they don't settle (it searched the whole curve each time: the impeller's flange, 1650
+  // points 125 ms); the ends too.)
   const auto off = [&](const gp_Pnt& p) {
     double d = RealLast();
     for (const Shared& e : shared)
     {
-      GeomAPI_ProjectPointOnCurve pr(p, e.c, e.t0, e.t1);
-      if (pr.NbPoints() > 0)
-        d = std::min(d, pr.LowerDistance());
       d = std::min({d, p.Distance(e.c->Value(e.t0)), p.Distance(e.c->Value(e.t1))});
+      size_t from = 0;
+      for (size_t k = 1; k < e.at.size(); ++k)
+        if (p.SquareDistance(e.at[k].second) < p.SquareDistance(e.at[from].second))
+          from = k;
+      double t       = e.at[from].first;
+      bool   settled = false;
+      for (int i = 0; i < 30 && !settled; ++i)
+      {
+        gp_Pnt q;
+        gp_Vec d1, d2;
+        e.c->D2(t, q, d1, d2);
+        const gp_Vec w(p, q);
+        const double h = d1.Dot(d1) + w.Dot(d2);
+        if (!(h > 0))
+          break;
+        const double next = std::clamp(t - w.Dot(d1) / h, e.t0, e.t1);
+        settled           = std::abs(next - t) <= 1e-12 * (e.t1 - e.t0);
+        t                 = next;
+      }
+      if (settled)
+        d = std::min(d, p.Distance(e.c->Value(t)));
+      else if (GeomAPI_ProjectPointOnCurve pr(p, e.c, e.t0, e.t1); pr.NbPoints() > 0)
+        d = std::min(d, pr.LowerDistance());
     }
     return d;
   };
