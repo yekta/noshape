@@ -12,7 +12,10 @@ TOP (12-02 22:13 UTC). LEAD ORDER: knifehandle rail fix (FILLET-CUTTER-RAILS-OFF
    TRIED (in WIP): section route rolls a ball in each station's plane on the real faces where fr.air (free-form) and
    builds the section from that frame (frame_on_faces). Rails then 0-7 um except 2 spots 103-153 um near the bend;
    parity still 30/32; BUT OCCT cut 4.3 s returns 2 faces, fuzzy retry 3.9 s: Fillet 1 7.4 -> 10.8 s dev; bool brep
-   (bool-btfix) declines "no point inside a face piece". NOT landable as is.
+   (bool-btfix) declines "no point inside a face piece". NOT landable as is. The 2 spots (r10, WIP2 diff
+   rail-wip2.diff prints TMPDBG onfaces): at 0.024-0.026 and 0.048-0.059 m along the edge the true ball's contacts
+   land 1.2-5.9 mm from the frame's (the cusps: setback 2-5 mm > the handle's bend), so those stations keep
+   tangent-plane sections. A rolling-ball section can't put the rail on the handle there: needs a decision (lead).
    britatap Fillet 1: ball-route cutters (cut 5715b348) have rails ON the body (probe: only section arcs) but the cut
    leaves 3 solids -> declined -> section route (795a07e5, faces not B-spline so no air/ball frame: contacts 54 um off),
    bool brep on btfix: "an edge twice in a face". 0dbd7a4e26 did not clear it (bool confirmed 22:0x).
