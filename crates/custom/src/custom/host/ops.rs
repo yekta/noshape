@@ -992,7 +992,7 @@ fn blend(i: &mut Interp, a: &[Value], chamfer: bool) -> R<Value> {
             };
             if let Some((r1, r2)) = distances {
                 use crate::regen::features::blend_section::{BlendSpec, Section, section_blend};
-                let spec = BlendSpec { section: Section::Chamfer, r1, r2, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None };
+                let spec = BlendSpec { section: Section::Chamfer, r1, r2, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
                 section_blend(ev, bi, &edges, &spec)?;
                 continue;
             }

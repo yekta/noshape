@@ -751,6 +751,7 @@ pub fn face_blend(ev: &mut EvalCtx) -> FResult<()> {
             sides: Some(super::blend_section::Sides { side1: a.clone(), ratio, hold: Vec::new() }),
             overflow: false,
             reference: None,
+            over_rounds: false,
         };
         let blend_failed = |e: crate::regen::eval::FeatureError| if e.message == "Failed to fillet selections." { fe("Failed to blend faces.") } else { e };
         if edges.is_empty() {

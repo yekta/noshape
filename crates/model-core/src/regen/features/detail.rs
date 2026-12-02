@@ -58,6 +58,60 @@ fn propagate(shape: &k::Shape, edges: &[usize], any_convexity: bool, cut_slivers
     set.into_iter().collect()
 }
 
+/// A round's edges with a mixed corner (three picked edges at a vertex, convex and concave) as live's: the concave ones
+/// rounded first, then the convex ones with the edges they run on into tangentially round the concave rounds, so each
+/// such corner is one face of their chain 3.5 back from the vertex (c2-genesis-trunk-hanger's "3.7": six corner faces of
+/// 40.115 mm², live conic-fillet-corners-1201), not caps where the tools crossed. False (the body as it was) where
+/// there's no such corner or either pass fails.
+fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec) -> FResult<bool> {
+    let before = ev.ctx.bodies[bi].clone();
+    let shape = &before.shape;
+    let Some(links) = TangentLinks::new(shape) else { return Ok(false) };
+    let convexity: BTreeMap<usize, i32> = edges.iter().map(|&e| (e, links.convexity(e))).collect();
+    let mixed = links.vertex_edges.iter().any(|ve| {
+        let picked: Vec<i32> = ve.iter().filter_map(|e| convexity.get(&(*e as usize)).copied()).collect();
+        ve.len() == 3 && picked.len() == 3 && picked.contains(&1) && picked.contains(&-1)
+    });
+    let (concave, convex): (Vec<usize>, Vec<usize>) = edges.iter().partition(|&&e| convexity[&e] < 0);
+    if !mixed || convex.iter().any(|e| convexity[e] == 0) {
+        return Ok(false);
+    }
+    // (Each convex edge found again by its middle: the concave rounds only cut them back at their ends.)
+    let middles: Vec<DVec3> = convex.iter().filter_map(|&e| links.edges[e].edge_info().ok().and_then(|i| links.edges[e].point_at(0.5 * (i.first_param + i.last_param)).ok())).collect();
+    if middles.len() != convex.len() {
+        return Ok(false);
+    }
+    let bodies = ev.ctx.bodies.len();
+    let restore = |ev: &mut EvalCtx| -> FResult<bool> {
+        // (A pass that split the part put its pieces after it.)
+        while ev.ctx.bodies.len() > bodies {
+            ev.ctx.bodies.remove(bi + 1);
+        }
+        ev.ctx.bodies[bi] = before.clone();
+        Ok(false)
+    };
+    if super::blend_section::section_blend(ev, bi, &concave, spec).is_err() || ev.ctx.bodies.len() != bodies {
+        return restore(ev);
+    }
+    let now = ev.ctx.bodies[bi].shape.clone();
+    let tol = now.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0) * 1e-7;
+    let now_edges = now.edges();
+    let mut picked = Vec::new();
+    for p in middles {
+        let v = k::make_vertex(p)?;
+        match now_edges.iter().position(|e| k::distance(&v, e).is_ok_and(|d| d.distance < tol)) {
+            Some(e) => picked.push(e),
+            None => return restore(ev),
+        }
+    }
+    let chain = tangent_chain(&now, &picked, true);
+    let spec = super::blend_section::BlendSpec { over_rounds: true, ..spec.clone() };
+    if super::blend_section::section_blend(ev, bi, &chain, &spec).is_err() || ev.ctx.bodies.len() != bodies {
+        return restore(ev);
+    }
+    Ok(true)
+}
+
 /// Edges meeting at a shared vertex with parallel tangents (within ~1 degree), of one convexity: a chain stops where a
 /// concave edge runs on into a convex one (asm-isaac-ball's Fillet 2: a tab's underside rounded into the cylinder below
 /// it, the tab's corner rounds' convex bottom edges left out, as live).
@@ -886,7 +940,7 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
             } else {
                 Section::Conic(ev.real("rho")?)
             };
-            Some(BlendSpec { section, r1, r2, width: width.then_some(radius * std::f64::consts::SQRT_2), partial, run_on: !ev.bool("tangentPropagation"), cliff: false, sides: None, overflow: false, reference: None })
+            Some(BlendSpec { section, r1, r2, width: width.then_some(radius * std::f64::consts::SQRT_2), partial, run_on: !ev.bool("tangentPropagation"), cliff: false, sides: None, overflow: false, reference: None, over_rounds: false })
         } else {
             None
         }
@@ -934,7 +988,7 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
         if width && !single_chain(&body.shape, &chain) {
             return err("Edges must form single chain per part.");
         }
-        let unpropagated = |r: f64| super::blend_section::BlendSpec { section: super::blend_section::Section::Circular, r1: r, r2: r, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None };
+        let unpropagated = |r: f64| super::blend_section::BlendSpec { section: super::blend_section::Section::Circular, r1: r, r2: r, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
         if stops && curved_edge_left_open(&body.shape, &chain, true) {
             return err("Adjoining edge not filleted.");
         }
@@ -944,6 +998,9 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
             let edges = chain;
             if let Some(p) = &spec.partial {
                 super::blend_section::check_partial(&body.shape, &edges, p)?;
+            }
+            if spec.partial.is_none() && propagate && !faces_only && concave_first(ev, bi, &edges, &spec)? {
+                continue;
             }
             super::blend_section::section_blend(ev, bi, &edges, &spec)?;
             continue;
@@ -1756,7 +1813,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
             _ => None,
         };
         if let Some((r1, r2)) = distances {
-            let spec = super::blend_section::BlendSpec { section: super::blend_section::Section::Chamfer, r1, r2, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None };
+            let spec = super::blend_section::BlendSpec { section: super::blend_section::Section::Chamfer, r1, r2, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
             super::blend_section::section_blend(ev, bi, &edges, &spec).map_err(|e| blend_failed("Failed to chamfer selections.", e.message))?;
             continue;
         }
@@ -1768,7 +1825,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
             k::ChamferSpec::TwoDistances(a, b) => (a, b, None),
             k::ChamferSpec::DistanceAngle(d, a) => (d, d, Some(a)),
         };
-        let sections = BlendSpec { section: Section::Chamfer, r1, r2, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: Some(ChamferRef { faces: refs, angle, offsets: None, stopped: stops }) };
+        let sections = BlendSpec { section: Section::Chamfer, r1, r2, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: Some(ChamferRef { faces: refs, angle, offsets: None, stopped: stops }), over_rounds: false };
         // (A distance and angle, or two distances on several edges: each section from its edge's reference face.)
         if stops && !matches!(spec, k::ChamferSpec::Equal(_)) {
             super::blend_section::section_blend(ev, bi, &edges, &sections).map_err(|e| blend_failed("Failed to chamfer selections.", e.message))?;

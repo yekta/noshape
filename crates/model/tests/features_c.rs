@@ -6954,3 +6954,38 @@ fn offset_curve_runs_down_the_fillets_round_a_top_face() {
     assert!(apart.len() == 4 && [20.0, 20.0, 30.0, 30.0].iter().zip(&apart).all(|(a, b)| (a - b).abs() < 1e-6), "12 mm: {apart:?}, live 30, 20, 30, 20");
     assert_eq!((curves(1, "25 mm").len(), curves(2, "25 mm").len(), curves(4, "25 mm").len()), (1, 2, 4), "live at 25 mm: a curve per edge");
 }
+
+/// A conic round (R 3.5, rho 0.35) of an L step's three edges at a mixed corner (the step's inside edge concave, the
+/// tread's and riser's top edges convex) and on round the riser's back edge, as live rounds c2-genesis-trunk-hanger's six
+/// such corners in "3.7" (live conic-fillet-corners-1201): the concave round runs out to the side, and the convex rounds
+/// run on round it along one four-sided corner face (live 40.115128 mm²: three conic cross-sections 3.5 back from the
+/// vertex and a 10.87 mm edge on the side), no planar caps left in the faces' planes.
+#[test]
+fn a_conic_round_of_a_mixed_corner_runs_the_convex_rounds_round_the_concave_one() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(0.0, 0.0), (20.0, 0.0), (20.0, 10.0), (8.0, 10.0), (8.0, 25.0), (0.0, 25.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("10 mm"));
+    });
+    let r = s.ok();
+    let edges: Vec<Reference> = [(8.0, 10.0, 5.0), (14.0, 10.0, 10.0), (8.0, 17.5, 10.0), (4.0, 25.0, 10.0)].iter().map(|&(x, y, z)| edge_near(&r, 0, DVec3::new(mm(x), mm(y), mm(z)))).collect();
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(edges));
+        p.set("crossSection", en("CONIC"));
+        p.set("radius", expr("3.5 mm"));
+        p.set("nonCircularRadius", expr("3.5 mm"));
+        p.set("rho", expr("0.35"));
+        p.set("tangentPropagation", ParamValue::Bool(true));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert!(shape.is_valid());
+    let areas: Vec<(bool, f64)> = shape.faces().iter().map(|f| (f.is_planar(), f.area().unwrap() * 1e6)).collect();
+    let corner: Vec<f64> = areas.iter().filter(|(p, a)| !p && (a - 40.115).abs() < 0.5).map(|(_, a)| *a).collect();
+    assert!(corner.len() == 1 && (corner[0] - 40.115128).abs() < 0.01, "the corner face (live 40.115128 mm²): {areas:?}");
+    assert!(!areas.iter().any(|(p, a)| *p && ((a - 12.25).abs() < 1e-3 || (a - 3.1019).abs() < 1e-3)), "caps left: {areas:?}");
+}

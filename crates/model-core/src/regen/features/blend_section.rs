@@ -55,6 +55,9 @@ pub struct BlendSpec {
     /// A chamfer OCCT can't build, as sections: `r1` on these faces, `r2` on the others or, with an angle, the chamfer
     /// at that angle to the `r1` face (its other distance from the angle between the faces at each section).
     pub reference: Option<ChamferRef>,
+    /// Convex rounds run over concave rounds this feature has just made: their sections' corners out in the air off
+    /// those rounds' extruded faces too (see [`Frame::air`]).
+    pub over_rounds: bool,
 }
 
 /// See [`BlendSpec::reference`].
@@ -1205,7 +1208,7 @@ pub fn rolling_ball_tools(shape: &Shape, edges: &[usize], r: f64, stop: &std::sy
 /// OCCT's pinch, the corners' single faces trimmed by the side planes where OCCT's split in two).
 /// (`made`: its tools from [`rolling_ball_tools`] on the body as it is.)
 pub fn rolling_ball_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64, made: Option<BallTools>) -> FResult<()> {
-    let spec = BlendSpec { section: Section::Circular, r1: r, r2: r, width: None, partial: None, run_on: false, cliff: false, sides: None, overflow: false, reference: None };
+    let spec = BlendSpec { section: Section::Circular, r1: r, r2: r, width: None, partial: None, run_on: false, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
     sections(ev, bi, edges, &spec, true, made, false)
 }
 
@@ -1330,10 +1333,15 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 };
                 let fr = match oriented.map_or_else(|| frame_at(shape, ff, p, tangent, scale), Ok) {
                     Ok(fr) => fr,
-                    // At a free end (a part's corner) the probes fall on the end face: orient from just inside.
+                    // At a free end (a part's corner) the probes fall on the end face: orient from just inside, or from
+                    // the middle where a face ends in a cusp there (a concave round's end on a side face, nanometres
+                    // high 5 µm from its tangent end: c2-genesis-trunk-hanger's "3.7").
                     Err(_) => {
-                        let fi = info.first_param + (info.last_param - info.first_param) * if c.forward { f.clamp(1e-3, 1.0 - 1e-3) } else { 1.0 - f.clamp(1e-3, 1.0 - 1e-3) };
-                        let inner = frame_at(shape, ff, c.shape.point_at(fi)?, c.shape.tangent_at(fi)?.normalize(), scale)?;
+                        let at = |g: f64| -> FResult<Frame> {
+                            let fi = info.first_param + (info.last_param - info.first_param) * if c.forward { g } else { 1.0 - g };
+                            frame_at(shape, ff, c.shape.point_at(fi)?, c.shape.tangent_at(fi)?.normalize(), scale)
+                        };
+                        let inner = at(f.clamp(1e-3, 1.0 - 1e-3)).or_else(|_| at(0.5))?;
                         let mut fr = Frame { u: inner.u, m: inner.m, extent: inner.extent, air: false };
                         for (i, face) in ff.iter().enumerate() {
                             let n = face.normal_at_point(p)?.normalize();
@@ -1347,8 +1355,14 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 // A chamfer as sections measures along the faces' sections, not their tangents (a hollow grind): each
                 // face's direction is the chord to its point at the first distance.
                 let mut fr = fr;
-                // (c2-surf-workshop-knifehandle's Fillet 1: a conic round on the lofted handle's rim.)
-                fr.air = spec.reference.is_none() && ff.iter().any(|f| matches!(f.face_surface(), Ok(k::Surface::BSpline { .. } | k::Surface::Bezier { .. })));
+                // (c2-surf-workshop-knifehandle's Fillet 1: a conic round on the lofted handle's rim; c2-genesis-trunk-hanger's
+                // "3.7": a convex round on a concave round's extruded face, the loft along it 4e-4 mm off, a sliver left.)
+                fr.air = spec.reference.is_none()
+                    && ff.iter().any(|f| match f.face_surface() {
+                        Ok(k::Surface::BSpline { .. } | k::Surface::Bezier { .. }) => true,
+                        Ok(k::Surface::Extrusion { .. }) => spec.over_rounds,
+                        _ => false,
+                    });
                 if spec.reference.is_some() {
                     for (i, face) in ff.iter().enumerate().filter(|(_, f)| !f.is_planar()) {
                         let mut a = p + fr.u[i] * spec.r1;
@@ -1546,6 +1560,11 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             true => edge_ranges.iter().map(|&(a, b, ci)| fold_of(ci, a, b)).collect::<FResult<Vec<_>>>()?,
             false => Vec::new(),
         };
+        // Where the chain breaks after edge `ci`: a gap, or a sharp turn.
+        let apart = |ci: usize| {
+            let (a, b) = (&chain[ci], &chain[ci + 1]);
+            (a.end - b.start).length() > 1e-9 || tangent_dir(a, false).ok().zip(tangent_dir(b, true).ok()).is_some_and(|(ta, tb)| ta.dot(tb) < 0.9998)
+        };
         // A chamfer as sections: one loft (one face) per edge, as live's; others one along the chain.
         let mut pieces = vec![(lo, hi, 0)];
         if held && spec.reference.is_none() {
@@ -1556,14 +1575,18 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("section blend: held pieces {pieces:?}");
             }
-        } else if spec.reference.is_none() && chain.windows(2).any(|w| (w[0].end - w[1].start).length() > 1e-9) {
+        } else if spec.reference.is_none() && (0..chain.len().saturating_sub(1)).any(&apart) {
             // Edges in separate runs (both walls of a slab picked): one loft per run, never one across the gap between
-            // them (asm-scissor-lift's Fillet 13: a loft jumping between the two walls' outlines, 23 s of Boolean).
+            // them (asm-scissor-lift's Fillet 13: a loft jumping between the two walls' outlines, 23 s of Boolean), nor
+            // round a sharp corner (a mixed corner's convex chain run on round a concave round into an edge at 90 deg).
+            // (A chain with a sharp corner: a piece per edge, each round its own face as live's (a mixed corner's: the
+            // concave round's end curve's round between the lines' ones).)
             pieces.clear();
+            let sharp = (0..chain.len() - 1).any(|ci| apart(ci) && (chain[ci].end - chain[ci + 1].start).length() <= 1e-9);
             let (mut acc, mut from, mut first) = (0.0f64, 0.0f64, 0usize);
             for (ci, c) in chain.iter().enumerate() {
                 acc += c.length;
-                if ci + 1 == chain.len() || (c.end - chain[ci + 1].start).length() > 1e-9 {
+                if ci + 1 == chain.len() || sharp || apart(ci) {
                     let (a, b) = (from.max(lo), acc.min(hi));
                     if b > a {
                         pieces.push((a, b, first));
@@ -1611,6 +1634,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     eprintln!("section blend: folding piece {pi}'s corner {pinched:?}");
                 }
             }
+            // A piece ending at a sharp corner of its chain (no gap there).
+            let joint = |q: usize| q > 0 && (chain[q - 1].end - chain[q].start).length() <= 1e-9 && apart(q - 1);
+            let (sharp_start, sharp_end) = (pi > 0 && joint(ci), pi < last_piece && joint(pieces[pi + 1].2));
             let mut secs = Vec::new();
             let mut starts = Vec::new();
             let mut convex = false;
@@ -1646,11 +1672,20 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 // (A line's piece beside a folding one runs on past their joint by its setback: what the folding one's
                 // clip leaves near its ends; within the round, the corner being convex.)
                 let line = matches!(chain[ci].shape.edge_curve(), Ok(k::Curve::Line { .. }));
+                let sharp = (k == 0 && sharp_start) || (k == n && sharp_end);
                 let beside = |q: usize| folds.get(q).is_some_and(|f| f.is_some());
                 let run_on = match run_on {
                     None if line && convex && ((k == 0 && pi > 0 && beside(pi - 1)) || (k == n && beside(pi + 1))) => {
                         let (s1, s2) = setbacks(&fr, &here, side1_first)?;
                         Some(if k == 0 { -tangent } else { tangent } * s1.max(s2))
+                    }
+                    // A convex piece runs on past a sharp corner of its chain while that's off the part (its end flush
+                    // with the other piece's faces left the Booleans open), as a line's round meets the next one there.
+                    None if convex && !held && folds[pi].is_none() && sharp => {
+                        let out = if k == 0 { -tangent } else { tangent };
+                        let e = 2.0 * here.r1.max(here.r2);
+                        let probe = p + out * e + (fr.u[0] + fr.u[1]) * (0.1 * e);
+                        (shape.classify_point(probe, scale * 1e-9)? == k::PointClass::Outside).then_some(out * e)
                     }
                     r => r,
                 };
@@ -1693,7 +1728,15 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                                     Ok((section(at, &bent, &here, side1_first)?.0, at + q * (corner - p)))
                                 })
                                 .collect::<FResult<Vec<_>>>()?,
-                            false => vec![(section(p + v, &fr, &here, side1_first)?.0, corner + v)],
+                            // (Past a sharp corner, sections as dense as the piece's own: one 7 mm on from a curving piece's
+                            // last made its loft swing out, a tool fifteen times the round.)
+                            false => {
+                                let steps = match sharp && spec.reference.is_none() {
+                                    true => (v.length() * n as f64 / (phi - plo)).ceil().clamp(1.0, 16.0) as usize,
+                                    false => 1,
+                                };
+                                (1..=steps).map(|j| Ok((section(p + v * (j as f64 / steps as f64), &fr, &here, side1_first)?.0, corner + v * (j as f64 / steps as f64)))).collect::<FResult<Vec<_>>>()?
+                            }
                         }
                     }
                     None => Vec::new(),
@@ -2082,7 +2125,11 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     } else {
         Vec::new()
     };
+    // (A convex round's side lofted along a curved face only approximates it: where the cut leaves the part open (a
+    // mixed corner's convex chain round a concave round's end), the cut again with a thousandth of the radius' tolerance.)
+    let again: Vec<NamedShape> = if adds.is_empty() && refaced.is_empty() { cuts.clone() } else { Vec::new() };
     let mut named = body_named(&body);
+    let uncut = named.clone();
     for (i, on) in &refaced {
         named.shape = k::reface_on(&named.shape, *i, on)?;
     }
@@ -2110,7 +2157,20 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         // An open part (the tools' Booleans leaving holes: asm-scissor-lift 9cbb0e's Fillet 18 with concave balls)
         // fails here: unifying it crashed the kernel.
         if named.shape.open_edges()? > 0 {
-            return Err(fail("the rounds' Booleans left the part open"));
+            let shapes: Vec<Shape> = again.iter().map(|t| t.shape.clone()).collect();
+            let res = match again.is_empty() {
+                true => None,
+                false => Some(k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&uncut.shape), &shapes, &k::BooleanOptions { fuzzy: 1e-3 * spec.r1.max(spec.r2), ..Default::default() })?),
+            };
+            match res {
+                Some(res) if res.shape.count(ShapeType::Solid) == 1 && res.shape.open_edges()? == 0 => {
+                    let mut args: Vec<&crate::naming::ShapeNames> = vec![&uncut.names];
+                    args.extend(again.iter().map(|t| &t.names));
+                    let n = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);
+                    named = NamedShape::new(res.shape, n);
+                }
+                _ => return Err(fail("the rounds' Booleans left the part open")),
+            }
         }
     }
     // (Marked after the Booleans, which drop marks.)
