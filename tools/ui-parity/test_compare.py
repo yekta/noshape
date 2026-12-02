@@ -135,3 +135,11 @@ assert run.first_difference(live, ours) is None, run.first_difference(live, ours
 ours = {"selection": {"count": 1, "items": [{"kind": "FACE", "owner": "Part 1"}]}}
 run.created_feature_owner(live, ours)
 assert run.first_difference(live, ours) is not None, "a part's face still differs"
+
+# A measure readout within one in its last shown digit reads as live's; two off, or other digits, still differ.
+def readout(v):
+    return {"measure": {"readout": [{"name": "Area", "value": v, "units": "mm^2"}]}}
+for ours_v, alike in (("46.429", True), ("46.431", True), ("46.428", False), ("46.43", False)):
+    a, b = readout("46.430"), readout(ours_v)
+    run.shown_digit_readouts(a, b)
+    assert (b == a) == alike, (ours_v, b)

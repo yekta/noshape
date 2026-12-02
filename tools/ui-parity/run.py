@@ -1049,6 +1049,28 @@ def click_placed_readouts(a, b, pixel):
             y["value"] = x.get("value")
 
 
+def shown_digit_readouts(a, b):
+    """A measure readout (a length, an area, ...) shown to the same digits on both sides reads as live's within one in
+    its last shown digit (text23-delete s22: live's area 46.430, ours 46.429; lead 12-02)."""
+    ra = ((a or {}).get("measure") or {}).get("readout")
+    rb = ((b or {}).get("measure") or {}).get("readout")
+    if not (isinstance(ra, list) and isinstance(rb, list)):
+        return
+    for x, y in zip(ra, rb):
+        if not (isinstance(x, dict) and isinstance(y, dict) and x.get("units") == y.get("units")):
+            continue
+        u, w = x.get("value"), y.get("value")
+        if not (isinstance(u, str) and isinstance(w, str)) or u == w:
+            continue
+        digits = [len(v.partition(".")[2]) for v in (u, w)]
+        try:
+            fu, fw = float(u), float(w)
+        except ValueError:
+            continue
+        if digits[0] == digits[1] and abs(fu - fw) <= 1.5 * 10 ** -digits[0]:
+            y["value"] = u
+
+
 def click_placed_points(a, b, pixel):
     """A sketch's geometry placed by free `sketch_point` clicks: a coordinate off whole mm on both sides, within two screen
     pixels on the sketch plane, reads as live's (the readouts' rule, [`click_placed_readouts`]: live's camera after Sketch
@@ -2391,6 +2413,7 @@ def compare(live, ours, whole_document=True):
         section_cut_point_read(a, b)
         placed_alike(a, b)
         click_placed_readouts(a, b, pixel)
+        shown_digit_readouts(a, b)
         click_placed_points(a, b, pixel)
         cloud_menu(a, b)
         select_submenu_unread(a, b)
