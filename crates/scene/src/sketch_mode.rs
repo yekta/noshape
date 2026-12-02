@@ -16802,6 +16802,8 @@ mod tests {
         let (mut ed, mut d) = editor(Tool::TangentArc);
         d.sketch.add_line(v(0.0, 0.0), v(0.020, 0.0));
         click(&mut ed, &mut d, v(0.020, 0.0));
+        // The line it starts from stays as it was, not selected (qa sk23 ta-1-rubber: live keeps it blue).
+        assert!(ed.selection.is_empty());
         ed.pointer_move(&mut d, v(0.030, 0.010), false, false);
         let (lines, _) = ed.overlay(&d, &UnitPrefs::default());
         assert!(lines.segments.len() >= 20, "a smooth preview: {} pieces", lines.segments.len());
