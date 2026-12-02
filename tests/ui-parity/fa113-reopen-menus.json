@@ -1,0 +1,169 @@
+{
+ "name": "fa113-reopen-menus",
+ "about": "block: the top face \u203a Add appearance to face\u2026, # FF8000, \u2713 (appearances, /features); the top face right-clicked again (the menu), Escape; the Appearance panel, Face appearance 1's row right-clicked (the menu), Escape. Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). # FF8000, \u2713: the top face reads (255, 128, 0) alpha 1; Part 1 keeps no appearance of its own (getProperty throws). /features holds only Sketch 1 and Extrude 1: a face appearance is not a feature. The top face's right-click menu now ends 'Assign material for Part 1\u2026', 'Edit appearance for Part 1\u2026', 'Edit face appearance\u2026' (no 'Add appearance to face\u2026'). The Appearance panel's rows are Part 1, Face appearance 1, '1 selection'; the row's menu is Rename\u2026, Edit appearance\u2026, Suppress, Delete.",
+ "area": "part-studio",
+ "source": "live batch 113 (standing approval: Face appearance)",
+ "start": "block",
+ "remembered": {
+  "faceAppearance": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Add appearance to face\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "#"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "FF8000"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "facemenu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Appearance panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "panel_row": "Face appearance 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "rowmenu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

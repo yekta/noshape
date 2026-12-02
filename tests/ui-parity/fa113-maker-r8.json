@@ -1,0 +1,120 @@
+{
+ "name": "fa113-maker-r8",
+ "about": "maker-plate: the R8 fillet face \u203a Add appearance to face\u2026, # 00FF00, A 0.25, \u2713 (appearances). Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). # 00FF00, A 0.25, \u2713: the R8 fillet face (125.6637 mm\u00b2, normal (-0.7071, -0.7071, 0) at (2.3431, 2.3431, 5)) reads (0, 255, 0) alpha 0.2471 (63/255).",
+ "area": "part-studio",
+ "source": "live batch 113 (standing approval: Face appearance)",
+ "start": "maker-plate",
+ "remembered": {
+  "faceAppearance": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     2.343,
+     2.343,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Add appearance to face\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "#"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "00FF00"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "A"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "0.25"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

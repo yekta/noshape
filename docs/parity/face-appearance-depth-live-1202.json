@@ -1,0 +1,1161 @@
+{
+ "source": "live batch 113 (standing approval: Face appearance)",
+ "start": "three starts. block: a 40 x 30 x 10 block from the origin (Sketch 1, Extrude 1), its top face right-clicked at (20, 15, 10) (1200 mm²), its front face at (20, 0, 5) (400 mm²), its right face at (40, 15, 5) (300 mm²). maker-plate: a plate with an R8 corner fillet, the fillet face at (2.343, 2.343, 5). spline-parts: three parts, Part 1's spline face at (52, 15, 10). Each face appearance is read with /featurescript getProperty(APPEARANCE) on every face (b141/appear.js: rgb 0-255, alpha 0-1, the face's mid-parameter point, normal and area)",
+ "note": "three starts. block: a 40 x 30 x 10 block from the origin (Sketch 1, Extrude 1), its top face right-clicked at (20, 15, 10) (1200 mm²), its front face at (20, 0, 5) (400 mm²), its right face at (40, 15, 5) (300 mm²). maker-plate: a plate with an R8 corner fillet, the fillet face at (2.343, 2.343, 5). spline-parts: three parts, Part 1's spline face at (52, 15, 10). Each face appearance is read with /featurescript getProperty(APPEARANCE) on every face (b141/appear.js: rgb 0-255, alpha 0-1, the face's mid-parameter point, normal and area). A face appearance is not a feature: /features and the feature list never show it; it is a row of the Appearance panel (Rename…, Edit appearance…, Suppress, Delete). The dialog always opens on the part's colour (9DCFED, A 1.00); nothing is remembered. A face with an appearance offers 'Edit face appearance…' in place of 'Add appearance to face…'. A typed into the A field is 0-1 (128 shows as 1).",
+ "takes": {
+  "fa113-reopen-menus": {
+   "about": "block: the top face › Add appearance to face…, # FF8000, ✓ (appearances, /features); the top face right-clicked again (the menu), Escape; the Appearance panel, Face appearance 1's row right-clicked (the menu), Escape. Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). # FF8000, ✓: the top face reads (255, 128, 0) alpha 1; Part 1 keeps no appearance of its own (getProperty throws). /features holds only Sketch 1 and Extrude 1: a face appearance is not a feature. The top face's right-click menu now ends 'Assign material for Part 1…', 'Edit appearance for Part 1…', 'Edit face appearance…' (no 'Add appearance to face…'). The Appearance panel's rows are Part 1, Face appearance 1, '1 selection'; the row's menu is Rename…, Edit appearance…, Suppress, Delete.",
+   "states": [
+    {
+     "afterStep": 6,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "FF8000",
+      "R": "255",
+      "G": "128",
+      "B": "0"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          20,
+          15,
+          10
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": 1200,
+         "rgb": [
+          255,
+          128,
+          0
+         ],
+         "alpha": 1
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 19,
+     "contextMenu": [
+      "Edit Extrude 1…",
+      "Edit Sketch 1…",
+      "Show dimensions",
+      "Show dependencies of Extrude 1…",
+      "New sketch…",
+      "Offset plane…",
+      "Extrude…",
+      "Revolve…",
+      "Hide Part 1",
+      "Isolate…",
+      "Make transparent…",
+      "Section view…",
+      "Copy Part 1",
+      "Create Drawing of Part 1…",
+      "Export as DXF/DWG…",
+      "Export…",
+      "Where used for Part 1…",
+      "Select",
+      "Select other…",
+      "Add comment",
+      "Zoom to fit",
+      "Zoom to selection",
+      "View normal to",
+      "Delete Part 1…",
+      "Delete Extrude 1",
+      "Assign material for Part 1…",
+      "Edit appearance for Part 1…",
+      "Edit face appearance…"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "contextMenu": [
+      "Rename…",
+      "Edit appearance…",
+      "Suppress",
+      "Delete"
+     ]
+    }
+   ]
+  },
+  "fa113-alpha-half": {
+   "about": "block: the top face › Add appearance to face…, A 0.5, ✓ (appearances); the front face › Add appearance to face… (whether A is remembered), Escape. Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). A 0.5 (the hex stays 9DCFED), ✓: the top face reads (157, 207, 237) alpha 0.498 (127/255). The front face's dialog opens again with A 1.00 and 9DCFED: neither colour nor A is remembered.",
+   "states": [
+    {
+     "afterStep": 6,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "0.5",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          20,
+          15,
+          10
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": 1200,
+         "rgb": [
+          157,
+          207,
+          237
+         ],
+         "alpha": 0.498
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 21,
+     "dialogTitle": "Face appearance 2",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    }
+   ]
+  },
+  "fa113-rgb-front": {
+   "about": "block: the front face › Add appearance to face…, R 255, G 0, B 255, ✓ (appearances). Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). R 255 gives # FFCFED, G 0 # FF00ED, B 255 # FF00FF (the hex follows each field). ✓: the front face (400 mm², normal -y) reads (255, 0, 255) alpha 1.",
+   "states": [
+    {
+     "afterStep": 6,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "FFCFED",
+      "R": "255",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "FF00ED",
+      "R": "255",
+      "G": "0",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "FF00FF",
+      "R": "255",
+      "G": "0",
+      "B": "255"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          20,
+          0,
+          5
+         ],
+         "normal": [
+          0,
+          -1,
+          0
+         ],
+         "area": 400,
+         "rgb": [
+          255,
+          0,
+          255
+         ],
+         "alpha": 1
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "fa113-two-faces": {
+   "about": "block: the top face › Add appearance to face…, the front face clicked as a second face, # 0000FF, ✓ (appearances). Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). A click on the front face adds a second chip 'Face of Extrude 1' (the colour stays 9DCFED). # 0000FF, ✓: the top and the front face both read (0, 0, 255) alpha 1.",
+   "states": [
+    {
+     "afterStep": 6,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1",
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1",
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "0000FF",
+      "R": "0",
+      "G": "0",
+      "B": "255"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          20,
+          0,
+          5
+         ],
+         "normal": [
+          0,
+          -1,
+          0
+         ],
+         "area": 400,
+         "rgb": [
+          0,
+          0,
+          255
+         ],
+         "alpha": 1
+        },
+        {
+         "at": [
+          20,
+          15,
+          10
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": 1200,
+         "rgb": [
+          0,
+          0,
+          255
+         ],
+         "alpha": 1
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "fa113-face-toggled": {
+   "about": "block: the top face › Add appearance to face…, the top face clicked again (nothing picked), the right face clicked, # FF0000, ✓ (appearances). Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). A click on the top face removes its chip (Faces or features empty); a click on the right face adds it. # FF0000, ✓: only the right face (300 mm², normal +x) reads (255, 0, 0); the top face has none.",
+   "states": [
+    {
+     "afterStep": 6,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogTitle": "Face appearance 1",
+     "chips": [],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "FF0000",
+      "R": "255",
+      "G": "0",
+      "B": "0"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          40,
+          15,
+          5
+         ],
+         "normal": [
+          1,
+          0,
+          0
+         ],
+         "area": 300,
+         "rgb": [
+          255,
+          0,
+          0
+         ],
+         "alpha": 1
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "fa113-reedit": {
+   "about": "block: the top face › Add appearance to face…, # FF0000, ✓; the Appearance panel, Face appearance 1's row › Edit appearance… (what it opens with), # 00FFFF, ✓ (appearances). Live: the top face at FF0000, ✓. The Appearance panel's Face appearance 1 row › Edit appearance… opens 'Face appearance 1' with # FF0000, R 255, G 0, B 0, A 1.00 (its own colour). # 00FFFF, ✓: the top face reads (0, 255, 255).",
+   "states": [
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          20,
+          15,
+          10
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": 1200,
+         "rgb": [
+          255,
+          0,
+          0
+         ],
+         "alpha": 1
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 22,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "FF0000",
+      "R": "255",
+      "G": "0",
+      "B": "0"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "00FFFF",
+      "R": "0",
+      "G": "255",
+      "B": "255"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          20,
+          15,
+          10
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": 1200,
+         "rgb": [
+          0,
+          255,
+          255
+         ],
+         "alpha": 1
+        }
+       ]
+      }
+     ],
+     "panelRows": [
+      "Part 1",
+      "Face appearance 1",
+      "1 selection"
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "fa113-mixer": {
+   "about": "block: the top face › Add appearance to face…, the Mixer tab (DOM), # 808000, ✓ (appearances). Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). The Mixer tab keeps A, #, R, G, B at the same values. # 808000, ✓: the top face reads (128, 128, 0) alpha 1.",
+   "states": [
+    {
+     "afterStep": 6,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Mixer"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "808000",
+      "R": "128",
+      "G": "128",
+      "B": "0"
+     },
+     "tab": [
+      "Mixer"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          20,
+          15,
+          10
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": 1200,
+         "rgb": [
+          128,
+          128,
+          0
+         ],
+         "alpha": 1
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "fa113-suppress": {
+   "about": "block: the top face › Add appearance to face…, # FF0000, ✓; the Appearance panel, Face appearance 1's row › Suppress (appearances). Live: the top face at FF0000, ✓ (reads (255, 0, 0)). The Appearance panel's Face appearance 1 row › Suppress: the top face reads no appearance; the panel still lists Face appearance 1.",
+   "states": [
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          20,
+          15,
+          10
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": 1200,
+         "rgb": [
+          255,
+          0,
+          0
+         ],
+         "alpha": 1
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 24,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": []
+      }
+     ],
+     "panelRows": [
+      "Part 1",
+      "Face appearance 1",
+      "1 selection"
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "fa113-stacked": {
+   "about": "block: the top face › Add appearance to face…, # FF0000, ✓; the right face › Add appearance to face…, the top face clicked as a second face, # 0000FF, ✓ (which colour the top face keeps). Live: the top face at FF0000, ✓. The right face › Add appearance to face… opens 'Face appearance 2'; a click on the top face adds a second chip (the colour stays 9DCFED). # 0000FF, ✓: the top and right faces both read (0, 0, 255): the later face appearance wins on the top face.",
+   "states": [
+    {
+     "afterStep": 14,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          20,
+          15,
+          10
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": 1200,
+         "rgb": [
+          255,
+          0,
+          0
+         ],
+         "alpha": 1
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 23,
+     "dialogTitle": "Face appearance 2",
+     "chips": [
+      "Face of Extrude 1",
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 32,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          20,
+          15,
+          10
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": 1200,
+         "rgb": [
+          0,
+          0,
+          255
+         ],
+         "alpha": 1
+        },
+        {
+         "at": [
+          40,
+          15,
+          5
+         ],
+         "normal": [
+          1,
+          0,
+          0
+         ],
+         "area": 300,
+         "rgb": [
+          0,
+          0,
+          255
+         ],
+         "alpha": 1
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "fa113-escape": {
+   "about": "block: the top face › Add appearance to face…, # FF0000 (the preview), Escape (appearances). Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). # FF0000: /featurescript still reads no face appearance while the dialog is open. Escape: the dialog closes and no face has an appearance.",
+   "states": [
+    {
+     "afterStep": 11,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "FF0000",
+      "R": "255",
+      "G": "0",
+      "B": "0"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": []
+      }
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": []
+      }
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "fa113-maker-r8": {
+   "about": "maker-plate: the R8 fillet face › Add appearance to face…, # 00FF00, A 0.25, ✓ (appearances). Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). # 00FF00, A 0.25, ✓: the R8 fillet face (125.6637 mm², normal (-0.7071, -0.7071, 0) at (2.3431, 2.3431, 5)) reads (0, 255, 0) alpha 0.2471 (63/255).",
+   "states": [
+    {
+     "afterStep": 6,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Fillet 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Fillet 1"
+     ],
+     "fields": {
+      "A": "0.25",
+      "#": "00FF00",
+      "R": "0",
+      "G": "255",
+      "B": "0"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          2.3431,
+          2.3431,
+          5
+         ],
+         "normal": [
+          -0.7071,
+          -0.7071,
+          0
+         ],
+         "area": 125.6637,
+         "rgb": [
+          0,
+          255,
+          0
+         ],
+         "alpha": 0.2471
+        }
+       ]
+      }
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "fa113-spline-face": {
+   "about": "spline-parts: the spline face › Add appearance to face…, # FFAA00, ✓; the Appearance panel, its row › Edit appearance…, the spline face clicked off (nothing picked), ✓ (appearances). Live: the dialog opens titled 'Face appearance 1' with the right-clicked face as a chip 'Face of Extrude 1', the Palette tab, A 1.00, # 9DCFED, R 157, G 207, B 237 (the part's colour). # FFAA00, ✓: Part 1's spline face (710.2946 mm²) reads (255, 170, 0); Parts 2 and 3 none. The panel row › Edit appearance… opens with # FFAA00; a click on the spline face removes its chip (Faces or features empty). ✓ with nothing picked leaves the dialog open with FFAA00, and the face keeps (255, 170, 0).",
+   "states": [
+    {
+     "afterStep": 2,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": []
+      },
+      {
+       "name": "Part 2",
+       "appearance": null,
+       "faceAppearances": []
+      },
+      {
+       "name": "Part 3",
+       "appearance": null,
+       "faceAppearances": []
+      }
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "9DCFED",
+      "R": "157",
+      "G": "207",
+      "B": "237"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          52,
+          15,
+          9
+         ],
+         "normal": [
+          1,
+          0,
+          0
+         ],
+         "area": 710.2946,
+         "rgb": [
+          255,
+          170,
+          0
+         ],
+         "alpha": 1
+        }
+       ]
+      },
+      {
+       "name": "Part 2",
+       "appearance": null,
+       "faceAppearances": []
+      },
+      {
+       "name": "Part 3",
+       "appearance": null,
+       "faceAppearances": []
+      }
+     ],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 24,
+     "dialogTitle": "Face appearance 1",
+     "chips": [
+      "Face of Extrude 1"
+     ],
+     "fields": {
+      "A": "1.00",
+      "#": "FFAA00",
+      "R": "255",
+      "G": "170",
+      "B": "0"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "dialogTitle": "Face appearance 1",
+     "chips": [],
+     "fields": {
+      "A": "1.00",
+      "#": "FFAA00",
+      "R": "255",
+      "G": "170",
+      "B": "0"
+     },
+     "tab": [
+      "Palette"
+     ]
+    },
+    {
+     "afterStep": 33,
+     "bodies": [
+      {
+       "name": "Part 1",
+       "appearance": null,
+       "faceAppearances": [
+        {
+         "at": [
+          52,
+          15,
+          9
+         ],
+         "normal": [
+          1,
+          0,
+          0
+         ],
+         "area": 710.2946,
+         "rgb": [
+          255,
+          170,
+          0
+         ],
+         "alpha": 1
+        }
+       ]
+      },
+      {
+       "name": "Part 2",
+       "appearance": null,
+       "faceAppearances": []
+      },
+      {
+       "name": "Part 3",
+       "appearance": null,
+       "faceAppearances": []
+      }
+     ],
+     "panelRows": [
+      "Part 1",
+      "Part 2",
+      "Part 3"
+     ],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
