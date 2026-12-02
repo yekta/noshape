@@ -1,25 +1,29 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 03:32 UTC). LEAD ORDER: land what's green; core-wl after bool's 0039 change; trunk-hanger #62 (core-th); surf-workshop-loft #9.
- core-wl: the 02:17 failure was exactly the two walls_usd tests (OCCT 0039). Fixed forward on top: f09376faab drops the Loft 2
-   LiveScatter (live loft2-seams-1202: JLC 1689.514015 + JLG 1461.700003 + JLK 1624.541723 = 4775.755741, so the 12-01 "face sum
-   4776.2869" premise was wrong). Re-run touch -c + land.sh from core-wl once bool's a9c59768 / 5d22d5e5 (or its walls_usd count
-   update) is on main (checked 02:43: not yet). surf-workshop-loft will then stop at #6 Loft 2 (12 -> 11): ours 1689.544 /
-   1624.470 / 1461.645 (seams as live's within 1e-4 mm; main's equal-length split gave 1538/1703/1534 = right total by chance).
-   The 2e-5 left is the loft's v-interpolation between profiles (next step for #6/#9).
- core-ls: REDUNDANT with core-wl (committed 5ad18345b8, do NOT land; rm worktree once core-wl is on main).
- QUEUED (land.sh, vibe2): core-bnd 57ec04dc, core-tag 2314ebbf, core-ch3 c59e231a, core-mt 48d95950, core-bsc d7c0835c
-   (kernel: same OCCT 0039 rule), core-lp ea3d0141. core-bnd STACKED 57e476ae7c waits for 57ec04dc on main. When each is on main:
-   rm worktree + target. core-tag on main -> tell qa to rerun curves-fillet, spline-parts, spline-fillet-asm.
- TRUNK-HANGER #62 (core-th, uncommitted, TMPDBG removed): test features_c::a_conic_round_of_a_mixed_corner_runs_the_convex_rounds_
-   round_the_concave_one PASSES (th12). Changes: detail.rs concave_first(); blend_section.rs: pieces split at sharp turns and,
-   when a chain has a sharp joint, one piece per edge (each round its own face as live); convex run-on 2R past a sharp joint
-   with sections as dense as the piece's (one 7 mm section made a 1196 mm3 tool); when the cut leaves the part open, the cut
-   again with fuzzy 1e-3*R from the uncut part (the loft's side on the curved concave round is 4e-4 mm off: sliver edge).
-   Model tests fillet|round|blend|conic|chamfer: 124 pass. Conic A/B 13 docs (thab.log, vibex8): NO doc changed; trunk-hanger
-   STILL 113/271/160 faces at 3.7 (live 69/179/112) -> concave_first falls back on the real 3.7 (28 edges, 6 mixed corners).
-   NEXT: find why (NOSHAPE_BLEND_DEBUG on a CLI/parity run of trunk-hanger: vibex8 ~/tmp/core/th62, cls.py/step.py; maybe the
-   concave pass makes >1 body or a convex middle isn't re-found, or the convex chain errors). knifehandle regen 10.4 -> 14.9 s
-   in the A/B (host noise? recheck before landing). Clippy via land.sh precheck.
+ TOP (12-02 05:11 UTC). LEAD ORDER: core-th (trunk-hanger #62) land; impeller "Fillet Stevenrohr zum Halter" (UNPARKED, lead
+   05:0x: live builds it; before surf-workshop-loft #9); core-wl after bool's 0039 change; surf-workshop-loft #9.
+ core-wl: 4dcfc78b failed only on the two walls_usd tests (OCCT 0039, lead confirmed). f09376faab on top drops the Loft 2
+   LiveScatter. Re-run touch -c + land.sh from core-wl once bool's a9c59768 / 5d22d5e5 is on main (05:10: not yet).
+   surf-workshop-loft then stops at #6 Loft 2 (12 -> 11); the 2e-5 left is the loft's v-interpolation (#6/#9).
+ core-ls: REDUNDANT with core-wl (5ad18345b8, do NOT land; rm worktree once core-wl is on main).
+ LANDED: core-bnd 57ec04dc (04:52): rm worktree + target; then land its STACKED 57e476ae7c. QUEUED: core-tag 2314ebbf (in the
+   2+2 split retest with psui 2373651c; if it fails naming ours, fix forward), core-ch3 c59e231a, core-mt 48d95950, core-bsc
+   d7c0835c, core-lp ea3d0141. core-tag on main -> tell qa to rerun curves-fillet, spline-parts, spline-fillet-asm.
+ TRUNK-HANGER #62 (core-th, uncommitted, no TMPDBG): concave_first (detail.rs) on the real "3.7": concave pass OK, the convex
+   pass (29-edge chain 48 -> arc 49 -> 16 ...) failed "could not orient a face": a concave round's end on the side face runs
+   tangent into the floor line, a cusp nanometres high 4 um from its end. FIXES: (1) blend_section station frame fallback:
+   orient from 1e-3 inside, else from the edge's middle; (2) new BlendSpec.over_rounds (set only by concave_first's convex
+   pass): Frame.air also on Extrusion faces (the loft along the extruded concave round was 4e-4 off: the round left as 5
+   strips under each corner face). Result 3.7: 113 -> 83 faces (live 69), area 5611 -> 5296.8 (live 5280.5), vol 12572.59
+   (live 12571.40); the six corner faces = live's (40.110 vs 40.115). Air for ALL extrusions broke features_a::a_round_across_
+   a_tighter_rounds_end_folds_and_holds and body-draft Fillet 2 (-> 38274.9): hence the flag. RUNNING (05:10, vibex8, unit
+   core-thmab2, log core-scratch/thmab2.log): model fillet|round|blend|conic|chamfer tests + 2x A/B of trunk-hanger,
+   body-draft-naming, knifehandle (knifehandle 8.4 -> 9.6 s in the last A/B: check). If green: commit "core: ..." and land.sh.
+   LEFT in 3.7 (next, separate corner): around x -22 / -20.5 small plane leftovers (3.1019 x4, 2.2293 x2, 1.0157, 0.5746,
+   0.3763 x2) and the concave rounds' faces split 4 x 59.31 vs live 61.92 x2 + 56.70 x2 (same total); 34.61 vs 35.00, 16.62
+   vs 16.29, 15.43 vs 21.385. Probe: vibex8 ~/tmp/core/th62/th37.py <core-th noshape-cli> (faces new in 3.7 vs live's
+   fillet37.json by centroid), q2.py (faces/edges in a box); live data live/core/conic-fillet-corners-1201.
+ IMPELLER HALTER #29 (next): TICKETS IMPELLER-HALTER-F29-MITRE; WIP core-scratch/hl/halter-wip.diff (49 faces vs live 39:
+   x 0 free-end pokes 0.24 mm, +-0.279 junction walls exposed).
  LIVE REQUESTS OPEN: surf-workshop-loft2-seams-1202.
  PARITY DOC COPIES: NOSHAPE_PARITY_ONLY=<doc> NOSHAPE_PARITY_SAVE=<dir> on a release test binary (copy .noshape + -wal +
    -shm); roll back by feature_rollback {after} in a CLI batch on the copy (vibex8 ~/tmp/core/th62, sv, lp, pe, swl).
