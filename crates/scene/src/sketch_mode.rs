@@ -7293,8 +7293,10 @@ impl SketchEditor {
         // (Model geometry counts as solid: live text23-dim-corner s26, the corner and a part's edge, Dimension shown.)
         let counted = |id: EntityId| centre(id) || lone(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.external || (!is_point(sk, id) && !e.reference_only));
         let mut shown = self.selection.iter().copied().chain(self.picks.iter().map(|p| p.0)).filter(|id| counted(*id)).peekable();
-        // (A selected text, its box lines, is one solid entity: live text23-hover-select s24, nothing shown.)
-        let text_line = |id: EntityId| !is_point(sk, id) && data.text_of_entity(id).is_some();
+        // (A selected text, all its box lines, is one solid entity: live text23-hover-select s24, nothing shown; some of
+        // its box's sides are construction: text23-box-select s22.)
+        let whole = data.whole_texts(&self.selection);
+        let text_line = |id: EntityId| !is_point(sk, id) && data.text_of_entity(id).is_some_and(|t| whole.contains(&t));
         // (A model edge a tool picked is construction reference geometry in our model, solid in live's:
         // sk36-use-edge-dim-line-then-resize s24, Dimension shown.)
         shown.peek().is_some() && shown.all(|id| centre(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.construction && !e.reference_only && !text_line(id)))
@@ -13708,6 +13710,7 @@ mod tests {
         let mut want = vec![left, middle];
         want.sort();
         assert_eq!(got, want, "the window box: the left side and the middle line");
+        assert!(ed.construction_shown(&d), "construction lines alone: Construction shows (text23-box-select s22)");
         ed.selection.clear();
         drag(&mut ed, &mut d, v(0.025, 0.025), v(0.015, 0.005));
         let mut got = ed.selection.clone();

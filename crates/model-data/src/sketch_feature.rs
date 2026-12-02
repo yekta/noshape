@@ -276,6 +276,11 @@ impl SketchData {
         self.texts.iter().find(|t| t.box_points.contains(&e.0) || t.box_lines.contains(&e.0)).map(|t| t.id)
     }
 
+    /// The texts all of whose box lines are in `selection` (a selected text).
+    pub fn whole_texts(&self, selection: &[EntityId]) -> Vec<u32> {
+        self.texts.iter().filter(|t| !t.box_lines.is_empty() && t.box_lines.iter().all(|l| selection.contains(&EntityId(*l)))).map(|t| t.id).collect()
+    }
+
     /// Drops texts whose box was deleted (and the rest of their box).
     pub fn prune_texts(&mut self) {
         let sk = &self.sketch;
