@@ -1,0 +1,2890 @@
+{
+ "source": "live batch 107 (standing approval: Fit spline)",
+ "start": "block: 40 × 30 × 10 (Sketch 1 a rectangle on Top, corner at the origin; Extrude 1, Part 1). Picks: the corners (x 0|40, y 0|30, z 0|10) as vertices from the iso view, the vertical edges (0, 0, 5) and (40, 30, 5), the top edges (20, 0, 10) and (40, 15, 10).",
+ "note": "block: 40 × 30 × 10 (Sketch 1 a rectangle on Top, corner at the origin; Extrude 1, Part 1). Picks: the corners (x 0|40, y 0|30, z 0|10) as vertices from the iso view, the vertical edges (0, 0, 5) and (40, 30, 5), the top edges (20, 0, 10) and (40, 15, 10). The dialog is titled 3D fit spline. It remembers nothing: every take opened on Vertices with every option off, also after ✓s with Closed spline, directions, Approximate and the Edges tab, and a closing peek opened the same.",
+ "takes": {
+  "fs107-closed": {
+   "about": "Fit spline: the four top corners (DOM), Closed spline ticked (DOM), ✓. Live: the four top corners give four chips ('Vertex of Extrude 1'); Closed spline ticked hides Start direction, Start magnitude, End direction, End magnitude, their flips and Match curvature. ✓: OK, one closed wire 153.155 mm from (0,0,10) back to (0,0,10), degree 3, 7 control points, 11 knots, flat at z 10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 153.155,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         0,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 7,
+        "knots": 11,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#4",
+       "closed": true,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs107-start-dir": {
+   "about": "Fit spline: three top corners from (0,0,10), Start direction the vertical edge (0,0,5) (DOM), ✓. Live: three top corners (0,0,10), (40,0,10), (40,30,10); Start direction the vertical edge (0,0,5) ('Edge of Extrude 1'). ✓: OK, wire 80.0567 mm (0,0,10) → (40,30,10), degree 3, 5 control points, control points z -6.67..16.10 (the start leaves downward).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 80.0567,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         -6.6667,
+         16.1004
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#1",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": true,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs107-start-flip": {
+   "about": "Fit spline: three top corners, Start direction the vertical edge (0,0,5), its flip clicked (DOM), ✓. Live: three top corners, Start direction the vertical edge (0,0,5), its flip clicked (the icon turns to flip-direction). ✓: OK, wire 80.0567 mm, 5 control points, z 3.90..26.67 (the start leaves upward).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 33,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 80.0567,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         3.8996,
+         26.6667
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#1",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": true,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": true,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs107-start-mag": {
+   "about": "Fit spline: three top corners, Start direction the vertical edge (0,0,5), Start magnitude 3 (DOM), ✓. Live: three top corners, Start direction the vertical edge (0,0,5), Start magnitude 3. ✓: OK, wire 106.752 mm, 5 control points, z -40..28.30.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Edge of Extrude 1"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 36,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 106.752,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         -40.0,
+         28.3013
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#1",
+       "startMagnitude": "3",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": true,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs107-end-curv": {
+   "about": "Fit spline: three top corners, End direction the vertical edge (40,30,5), Match curvature at end ticked (DOM), ✓. Live: three top corners, End direction the vertical edge (40,30,5), Match curvature at end ticked. ✓: OK, wire 93.5519 mm (0,0,10) → (40,30,10), degree 3, 6 control points, 10 knots, z -4.46..33.08.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 33,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 93.5519,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         -4.4627,
+         33.0817
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#1",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": true,
+       "hasStartDirection": false,
+       "hasEndDirection": true,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs107-approx": {
+   "about": "Fit spline: three top corners and (40,0,0), Approximate ticked (DOM), ✓. Live: three top corners and (40,0,0); Approximate ticked adds Target degree 3, Maximum control points 15, Tolerance 0.01 mm, Keep start derivative and Keep end derivative (off), Show deviation (off). ✓: OK, wire 103.6428 mm (0,0,10) → (40,0,0), degree 3, 15 control points, 19 knots, z 0..11.27.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 103.6428,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         0
+        ],
+        "degree": 3,
+        "controlPoints": 15,
+        "knots": 19,
+        "rational": false,
+        "poleZ": [
+         0,
+         11.265
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#4",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": true,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs107-edges": {
+   "about": "Fit spline, Edges tab (DOM): the top front edge (20,0,10) and the top right edge (40,15,10) (DOM), ✓; the tab put back to Vertices on a re-edit. Live: the Edges tab shows Edges (empty, red) and Approximate only. The top front edge (20,0,10) and the top right edge (40,15,10) give two chips; the title stays red. ✓: the feature is made with ERROR SPLINE_THROUGH_EDGES_TANGENT_DISCONTINUITY_AT_EDGE_ENDS and no wire. The next Fit spline opens on Vertices.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Edges"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [
+       "Edge of Extrude 1",
+       "Edge of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "EDGES",
+       "vertices": "#0",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#2",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "3D fit spline 1": [
+       "SPLINE_THROUGH_EDGES_TANGENT_DISCONTINUITY_AT_EDGE_ENDS"
+      ]
+     }
+    },
+    {
+     "afterStep": 26,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 30,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "fs107-reclick": {
+   "about": "Fit spline: (0,0,10) clicked twice (DOM), then three top corners, ✓. Live: (0,0,10) clicked twice leaves Vertices empty (title red); then three top corners. ✓: OK, wire 72.1011 mm (0,0,10) → (40,30,10), degree 3, 5 control points, 9 knots, flat at z 10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 72.1011,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs107-chip-x": {
+   "about": "Fit spline: the four top corners, the second chip's × (DOM), ✓. Live: the four top corners, the second chip's × leaves three ((0,0,10), (40,30,10), (0,30,10)). ✓: OK, wire 91.6926 mm (0,0,10) → (0,30,10), 5 control points, flat at z 10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 91.6926,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         0,
+         30,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs107-reedit-add": {
+   "about": "Fit spline: three top corners, ✓; re-edit (DOM), (0,30,10) added (DOM), ✓. Live: three top corners, ✓: OK, wire 72.1011 mm. The re-edit shows the three chips; (0,30,10) adds a fourth. ✓: OK, wire 115.5922 mm (0,0,10) → (0,30,10), degree 3, 6 control points, 10 knots, flat at z 10.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 72.1011,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#3",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 26,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 34,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 115.5922,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         0,
+         30,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#4",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs107-two": {
+   "about": "Fit spline: two corners (0,0,10) and (40,30,0) (DOM), ✓. Live: two corners (0,0,10) and (40,30,0). ✓: OK, a straight wire 50.9902 mm (not a B-spline), (0,0,10) → (40,30,0).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Vertex of Extrude 1",
+       "Vertex of Extrude 1"
+      ],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ],
+      [
+       "3D fit spline 1",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 50.9902,
+        "from": [
+         0,
+         0,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         0
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      },
+      "3D fit spline 1": {
+       "initEntities": "#0",
+       "fitType": "VERTICES",
+       "vertices": "#2",
+       "closed": false,
+       "startDirection": "#0",
+       "startMagnitude": "1",
+       "oppositeDirectionStart": false,
+       "matchStartCurvature": false,
+       "endDirection": "#0",
+       "endMagnitude": "1",
+       "oppositeDirectionEnd": false,
+       "matchEndCurvature": false,
+       "hasStartDirection": false,
+       "hasEndDirection": false,
+       "edges": "#0",
+       "approximate": false,
+       "approximationDegree": "3",
+       "approximationMaxCPs": "15",
+       "approximationTolerance": "0.01 mm",
+       "keepStartDerivative": false,
+       "keepEndDerivative": false,
+       "approximationShowDeviation": false,
+       "maxDeviation": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "fs107-none": {
+   "about": "Fit spline with nothing picked (DOM), ✓ (the state); Escape. Live: nothing picked: Vertices tab, Vertices empty and red (title red), Closed spline off, Start/End magnitude 1, Match curvature off, Approximate off; ✓ is disabled and a click does nothing. Escape closes it with no feature.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [
+      [],
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Vertices"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 13,
+     "featureRows": [
+      [
+       "Sketch 1",
+       "ok"
+      ],
+      [
+       "Extrude 1",
+       "ok"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Extrude 1": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "#1",
+       "surfaceEntities": "#0",
+       "wallShape": "#0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "10 mm",
+       "endBoundEntityFace": "#0",
+       "endBoundEntityBody": "#0",
+       "endBoundEntityVertex": "#0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "#0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "#0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "#0",
+       "secondDirectionBoundEntityBody": "#0",
+       "secondDirectionBoundEntityVertex": "#0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
