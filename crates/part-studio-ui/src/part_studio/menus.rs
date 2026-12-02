@@ -1721,7 +1721,7 @@ impl PartStudioView {
                     }
                 }
             }
-            self.ui.mass_state = Some(face_mass_ui_state(&fv, self.ui.mass_ref_active, self.ui.mass_reference.as_ref().map(|r| self.labeler(cx)(r)), variance));
+            self.ui.mass_state = Some(face_mass_ui_state(&fv, self.ui.mass_ref_active, self.ui.mass_reference.as_ref().map(|r| self.labeler(cx)(r)), variance, !self.ui.mass_opened_with.is_empty()));
             face_view = Some(fv);
         } else if self.show_mass {
             title = "Mass properties";
@@ -2091,7 +2091,12 @@ impl PartStudioView {
             // Live (part-studio/121): the letter in #999, a coloured arrow glyph.
             let axis = |l: &'static str, c: u32, glyph: &'static str| h_flex().w(px(30.)).pl(px(6.)).text_size(px(15.)).text_color(gpui_kit::rgb(0x999999)).child(l).child(crate::ui::glyph(glyph, 14., gpui_kit::rgb(c)));
             let mut body = v_flex().w_full().child(h_flex().w_full().mb(px(2.)).child(tab("mass-tab-part", "Part", false, cx)).child(tab("mass-tab-face", "Face", true, cx)));
-            let can_accept = face_view.is_none() && mass_view.as_ref().is_some_and(|m| m.changed || m.reference.is_some());
+            // The Face tab: ✓ only when it cleared the parts the dialog opened with (live mass-properties-two-faces;
+            // opened with nothing, chk21-mass-face: disabled, a face picked too).
+            let can_accept = match face_view {
+                Some(_) => !self.ui.mass_opened_with.is_empty(),
+                None => mass_view.as_ref().is_some_and(|m| m.changed || m.reference.is_some()),
+            };
             match (face_view.as_ref(), mass_view) {
                 (Some(fv), _) => {
                     // Live (skb/851): no Override boxes on this tab; blank
@@ -2663,7 +2668,7 @@ fn mass_ui_state(m: &MassView, faces: bool, ref_active: bool, variance: bool) ->
 }
 
 /// The Face tab's state as live's recorder reads it (ui-parity mass-properties-face-tab).
-fn face_mass_ui_state(f: &FaceMassView, ref_active: bool, reference: Option<String>, variance: bool) -> serde_json::Value {
+fn face_mass_ui_state(f: &FaceMassView, ref_active: bool, reference: Option<String>, variance: bool, edited: bool) -> serde_json::Value {
     use serde_json::json;
     let num = |label: &str, text: &str| json!({ "label": label, "kind": "number", "text": text, "focused": false, "state": "ok" });
     let toggle = |label: String| json!({ "label": label, "kind": "toggle", "checked": false, "state": "ok" });
@@ -2685,7 +2690,7 @@ fn face_mass_ui_state(f: &FaceMassView, ref_active: bool, reference: Option<Stri
     json!({
         "title": "Mass and section properties", "titleState": "ok", "kind": "feature",
         "tabs": [{ "label": "Part", "selected": false }, { "label": "Face", "selected": true }],
-        "fields": fields, "error": null, "ok": "enabled",
+        "fields": fields, "error": null, "ok": if edited { "enabled" } else { "disabled" },
     })
 }
 

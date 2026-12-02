@@ -631,6 +631,33 @@ fn mass_adds_a_clicked_faces_part_and_a_second_click_takes_it_out(cx: &mut TestA
     assert!(summed, "Volume: Part 1 {:?}, both {:?}, Part 2 {:?}: the two parts' sum", volumes[0], volumes[1], volumes[2]);
 }
 
+/// Live chk21-mass-face: Mass properties opened with nothing selected keeps ✓ disabled on the Face tab; opened with a
+/// part (mass-properties-two-faces), the Face tab clears it, an edit: ✓ enabled.
+#[gpui::test]
+fn mass_face_tab_accepts_only_after_clearing_the_opening_parts(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "mass-face-ok", 1.0);
+    let p1 = b.reference(cx, E::Part("Part 1")).unwrap();
+    let mut got = Vec::new();
+    for opened_with in [vec![], vec![p1]] {
+        cx.update(|cx| b.view.update(cx, |v, cx| {
+            v.set_show_mass(false, cx);
+            v.ui.mass_faces = false;
+            v.selection = opened_with;
+            v.open_mass(cx);
+        }));
+        draw(cx, b.window);
+        // The Face tab's click.
+        cx.update(|cx| b.view.update(cx, |v, cx| {
+            v.selection.clear();
+            v.ui.mass_faces = true;
+            cx.notify();
+        }));
+        draw(cx, b.window);
+        got.push(cx.update(|cx| b.view.read(cx).ui.mass_state.as_ref().map(|s| s["ok"].clone())));
+    }
+    assert_eq!(got, [Some("disabled".into()), Some("enabled".into())], "Face tab's ✓: opened with nothing, with Part 1");
+}
+
 /// qa analysis-interference (live): a face's summary goes when Interference detection opens (it takes the face's
 /// part); the other analysis tools keep it (qa ANALYSIS-READOUT-HIDDEN, live analysis-connection, -zebra,
 /// -reflection, -deviation: Area 1120 mm² under their dialogs).
