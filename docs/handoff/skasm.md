@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-02 06:05 UTC. Read docs/DECISIONS.md
+Updated 2026-12-02 08:35 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,34 +8,31 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-02 06:56 RESUME HERE (newest). 107f7e2a still not on main (a bg watch was waiting; re-check `git merge-base
-  --is-ancestor 107f7e2a origin/main`). t57+t58 GREEN (scene 321, clippy): LAND48 (below) is fully Mac-tested; land it once
-  107f7e2a is on main (fetch, touch -c, three-dot TICKETS dup check, land.sh). On top of land48 in agent/skasm:
-  1202c888 run.py: measure readouts compare within 1 in the last shown digit (text23-delete 46.430/46.429; lead's ask;
-  test_compare.py passes). Lands with land48.
-  LEAD 06:3x ORDER: psui's batch 45-49 rows (psui told, qa asked to rerun fieldsel/hm2/s6-spline-esc for the 3 FEEL
-  to-verify rows; TEXT-FEATURE-REGION-KINDS P3 waits): 1 PASTE-SKETCH-READOUT 2 TAB-DELETE-ACTIVE-NEXT
-  3 VER-TAB-NOT-IN-WORKSPACE 4 VER-MERGE-HISTORY-AND-VIEW-UNDO 5 VAR-FIELD-FOCUS-AFTER-CLOSE. Replay r53 (vibex8) on main
-  reproduced all; ALL FIVE CODED, UNCOMMITTED in agent/skasm worktree (+ TICKETS rows updated "fixed skasm, to verify"):
-   1 readout already fixed; new stop s20: Undo of Paste sketch kept the pasted lines selected -> psui mod.rs
-     drop_gone_selection on DocEvent::TabChanged(own tab) (skips while edit/sketch open); history_tests
-     undoing_a_paste_sketch_drops_its_selected_lines.
-   2 app workspace.rs delete_tab: open tab deleted -> left neighbour (first tab: right); workspace_tests
-     deleting_the_open_tab_opens_the_one_to_its_left.
-   3 workspace.rs sync_tabs: tabs_workspace field; switch to a workspace lacking the open tab -> "Can't open tab. The tab
-     does not exist in this document workspace."; app-core doc_model::notice_stays_until_closed (time_toast + psui message
-     timer skip it); workspace_tests a_workspace_without_the_open_tab_says_so_until_closed.
-   4 (a) live's history reorder is ~3 s late (harness timing, noted); (b) history_panel view_mv forgets undo when opening a
-     version; history_feel_tests opening_a_version_leaves_nothing_to_undo.
-   5 feature_dialog.rs: popup cv-ok/cv-cancel get ui_script marks button:ok/cancel; popup capture_action Cancel/Escape ->
-     cancel_create_variable only; fields_feel_tests escape_in_create_variable_closes_only_the_popup.
-  NEXT: read /root/tmp/skasm/mac-t59.log (psui history_tests + clippy psui, synced before rows 2-5); then touch -c the
-  9 changed files and run /root/tmp/skasm/mac-t60.sh on the Mac (psui history+fields, history-ui lib, app workspace_tests,
-  clippy app-core/history-ui/psui/noshape); fix; commit (one commit "skasm: batch 45-49 rows: ..."), replay r54 of the 11
-  scenarios (cp47-copy-paste-sketch tab46-delete-active-reorder ver46-branch-tab-merge ver46-version-tabs
-  ver46-branch-edit-merge ver46-version-keep-editing-view var45-create-from-field var45-ps-order var45-ps-use-edit
-  var45-undefined-selfref vs45-errors), land after land48. psui's pointer change is parked (agent/psui-pointer).
-- 12-02 06:05 RESUME HERE (previous). 107f7e2a still QUEUED, not on main. LAND48 = whole branch agent/skasm on 107f7e2a:
+- 12-02 08:35 RESUME HERE (newest). 107f7e2a still QUEUED (#2), not on main (watch: grep main's log for its subject
+  "skasm: a whole text is one entity in the selection"; the queue rebases, so the sha changes). LAND48 (whole agent/skasm
+  up to 1202c888 run.py readout precision) is Mac-tested; land it once 107f7e2a is on main (fetch, touch -c, three-dot
+  TICKETS dup check, land.sh).
+  BATCH 45-49 (lead 06:3x: psui's rows, psui told): COMMITTED 2e440f7544 on top of land48 (t64 green: psui history+fields,
+  app workspace_tests, history-ui lib, clippy). Paste-sketch Undo drops the selection (drop_gone_selection on TabChanged
+  AND Reloaded); delete open tab -> left neighbour; "Can't open tab ... workspace." notice stays until closed; opening a
+  version forgets undo; Esc in Create variable closes only the popup.
+  r54 (11 scenarios): cp47 + ver46-version-tabs match; ver46-branch-edit-merge = live's late reorder only.
+  UNCOMMITTED follow-ups in agent/skasm (t66 = full psui lib + clippy psui on the Mac, running):
+   - popup marks renamed button:cv-ok / cv-cancel; run.py popup_buttons_as_live maps a {"button": ok|cancel} step whose
+     live liveAction.js is cvok/cvcancel (the dialog's are fok/fcancel) (r54 regression var45-undefined-selfref 11/65).
+   - run.py assembly_read_as_part_studio (live recorder without an `assembly` key reads an empty Variable table) and the
+     empty-history exception extended to the Merge button (ver46-branch-tab-merge now matches). test_compare.py passes.
+   - feature_dialog: cancel commits the field text (vs45 s47 / ps-order s25: Depth "#a" pink, title red: NOT yet seen
+     working in r55; vs45's a/b are cyclic), ✓ leaves the caret at the end (create-from-field s10), Esc unfocused closes
+     only the popup (mod.rs Cancel -> escape_create_variable; undefined-selfref s14); edit_feature finishes an open
+     sketch first (ps-use-edit s54). Tests: fields_feel_tests accepting_create_variable_leaves_the_caret_at_the_end,
+     escape_unfocused_closes_only_the_create_variable_popup (+ escape test checks the error); history_tests
+     editing_another_feature_from_a_sketch_closes_the_sketch.
+   - TICKETS new rows: VER-FEATURE-DIALOG-READ-ONLY (P2, keep-editing-view s43: in a version live's dialog is read-only),
+     TAB-DRAG-DROP-SLOT (P3, tab46 s11).
+  NEXT: t66 result -> fix -> commit "skasm: batch 45-49 follow-ups" -> replay r56 of tab46 var45-* vs45 on vibex8 ->
+  land after land48. Report to the lead after each land (<=5 lines).
+- 12-02 06:05 (older). 107f7e2a still QUEUED, not on main. LAND48 = whole branch agent/skasm on 107f7e2a:
     829931eb feeebc3f 38bf2899 99db443e | 35ef4cc3 Suppress keeps other sketches' selection | e591c4e4 Esc keeps the slot
     refusal message | 72eec833 edge-on circle Use line ends at its start vertex (+TICKETS) | ac730908 TICKETS split-circle
     verified, dim-arc-angle waits on live re-take | c3760731 tangent arc start click leaves the line unselected (test;
