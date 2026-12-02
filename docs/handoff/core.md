@@ -1,30 +1,38 @@
 # Core modelling (agent "core"): current state
-TOP (12-02 19:26 UTC). LEAD ORDER: P1 SPEED-CHAMFER-TANGENT-ARC now; then P3 BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-
-   IN-LIVE, earlier P2s; later the day-scale cutter job. CONTEXT: grep/python only.
- QUEUED 6fe59be1 (core-tc, 6 commits rebased onto main WITHOUT 1e2d54a7; core-tc-bak = old stack): qa's 4 rows (3D-FIT-
-   SPLINE-EDGES, BODY-DRAFT-SYMMETRIC-ERROR, FIT-SPLINE-MAX-DEVIATION, OFFSET-CURVE-TYPE-SWITCH-RED), FILL-LOOP-ERRORS,
+TOP (12-02 20:41 UTC). LEAD ORDER: GUSSET-FRAME-CORNER-ERRORS s7 (now, unmasked by psui's pick fix); curve-pattern
+   Replace face speed (landing); then the Fillet cutter job (impeller F29 short edges, knifehandle frame tools); P3
+   BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
+ QUEUED 6fe59be1 (core-tc, 6 commits; core-tc-bak = old stack, rm after it lands): qa's 4 rows, FILL-LOOP-ERRORS,
    FILL-SKEW-GUIDE-STALLS, FACE-BLEND-WALL-SENSE, RULED-SURFACE-NO-CHANGE-MESSAGE, REPLACE-FACE-WITH-EDGE, aligned Gusset
-   err; TICKETS rows ticked. Checked: clippy clean, model 727/0, model-core lib 141/0, psui lib 887/0 (ps3 run, same change).
- QUEUED 1e2d54a7 (TRIM-CURVE-EXTEND-EMPTY-RED, CHECKING 17:56). QUEUED core-fc 0c886b44 (britatap Fillet 1; after it lands
-   rm worktrees core-fc + core-fcb, vibex8 ~/agents/core-fc + core-fcb). core-bnd 2d03bbc9 (after: rm core-bnd + vibex9
-   ~/agents/core-bnd). After 6fe59be1 lands: rm core-tc-bak branch.
- IN PROGRESS P1 SPEED-CHAMFER-TANGENT-ARC (TICKETS row; ours 735 ms vs live 7 on the one 3.767 arc, rolled back after
-   Draft 2 in ~/qa/tickets/crash957-after-del-sk4.noshape). core-tc has UNCOMMITTED stage timers in detail.rs chamfer
-   ("TMPDBG t occt/convex/section/planar/rim/arc-failed", tmp_t0): REMOVE before commit. RUNNING unit core-c3t (log
-   core-scratch/hl/c3t.log, script c3t.sh): dev app build + vibex9 ~/tmp/core-c3/c3t.py (qa's c3d.py, 'one' only, 3 runs,
-   sig.py/nscli.py copied there). Chain before arc_chamfer_run_on: OCCT chamfer_checked (with blend retries) ->
-   chamfer_by_convex_corners -> section_blend -> planar_chamfer_cut -> rim_chamfer_cut -> arc_chamfer_run_on (booleans).
-   Idea: detect the run-on case cheaply before OCCT's retries; the run-on itself (split/cut/common/unify/join) may cost too.
-   Geometry on one arc already = live (features_c an_arcs_chamfer_between_two_offset_cylinders_ends_on_them_as_live).
- GUSSET P1 -> psui (lead 19:0x: pick ranking is psui's, don't touch). Sent to lead (psui >200k): gu78-rect s6 click at
-   (12.7,-12.7,5), viewport px (815,447): upright edge 154 and top x edge 225 both d2=1, 7 px each; 154 wins on score,
-   pick_reaching's corner tie-break ("most across the screen", b3_field_vertex_hovered) swaps to 225; live takes 154.
-   Gusset itself is ok on 154. TICKETS row annotated.
- CRASH957 CHAMFER 3: CLOSED by qa (93fa951b7f): reference resolves to both arc pieces (face split by F171958736955052);
-   one arc = live; live on both = ERROR.
- GAPS told to lead: fit spline deviation 0.822 vs live 0.566 (our approximation, not Parasolid's); Projected/Offset curve
-   ignore Approximate (no take); WRAP-POSITION-FIELDS scenario gap; Bridging hints match std; SWEEP-FAILS-IN-LIVE likely
-   Onshape failures (path-apart: profile plane holds the path): still check ours makes valid geometry.
+   err (a8f03d5f = gu78-aligned-flip s26 ONLY, not s7). Also queued: 1e2d54a7, core-fc 0c886b44, core-bnd 2d03bbc9 (rm
+   their worktrees + vibex8/9 ~/agents dirs after they land).
+ QUEUED 0bff3624 (worktree core-c3, P1 SPEED-CHAMFER-TANGENT-ARC): arc_chamfer_run_on face scan/piece filter by
+   k::touching in parallel, trims per piece in parallel, drum skip by bounding sphere, one cut per piece with
+   BooleanOptions{unify:true} (local Boolean), volume_change_estimate + faces_valid on changed faces. c3t 'one' on loaded
+   vibex9 226 -> 108 ms, volume 12121.459 (live .452); 167 chamfer T1s ok. qa armed re-time (unit qa-ch3time, vibex8).
+   Rest of the 108: OCCT attempts ~12, split 5, scan 12, drums 14, walls 15, filter 9, cuts 28, vol 6, valid 7, after 13.
+ LANDING 53d59808 (worktree core-rfs, land.sh started 20:3x): Replace face nearest_on projects template faces by box
+   order, stops past the best (same face chosen: lowest index among equal distances); template faces+boxes once in
+   replace_with's 9x9 grid; grid normals at uv. c2-curve-pattern-composite (bool's profile, 24554 face_project_point
+   from direct.rs replace_with grid x 15 template faces): Replace face 1 225 -> 24 ms, Curve pattern 1 4.4 -> 0.9 s
+   (dev, NOSHAPE_KERNEL_PROFILE, A/B 3x each). Model 9 + ops 3 replace tests ok, parity test ok, clippy clean. Tell
+   bool/lead when landed; left: prism_until.split 249 ms/34, op_split 160/30, props_volume 123/12 (live 318 total).
+ GUSSET s7 (P1, mine again): psui's pick fix (psui-land 573ab3a045, unlanded) cherry-picked in worktree core-gu (branch
+   core-gu-ab = core-tc + it); gu78-rect replay: 7/30, Gusset 1 error from s7, 2 parts (live 3). TEMP test in core-gu
+   crates/ops/src/ui_parity.rs tmpdbg_gusset_frame_l (DON'T COMMIT): frame-l start, Gusset Triangle 20/10 Centered:
+   upright edge (12.7,-12.7, z -5.334..5.334) OK + Part 3; every neighbouring edge (x/y edges at z 5.334, 12.7) ERROR
+   "Cannot fit a gusset for the highlighted edge(s)." So either the app still picks a neighbour or the app's params
+   differ. RUNNING unit core-gu5 (log core-scratch/hl/gu5.log, script gu5.sh): app build with TEMP eprintln
+   "TMPDBG gusset edge" in frames.rs gusset (resolved edge ends + length param) + gu78-rect replay; read the TMPDBG lines
+   after "UI-SCRIPT step 7". Then fix (Gusset if params, else hand pick evidence to psui via lead). Remove the TMPDBG
+   frames.rs line + tmpdbg test; core-gu is scratch (rm worktree + vibex9 ~/agents/core-gu after).
+ CRASH957 CHAMFER 3: CLOSED by qa (93fa951b7f).
+ GAPS told to lead: fit spline deviation 0.822 vs live 0.566; Projected/Offset curve ignore Approximate (no take);
+   WRAP-POSITION-FIELDS scenario gap; SWEEP-FAILS-IN-LIVE likely Onshape failures: still check ours is valid geometry.
+ TOOLS: vibex8 has perf (OCCT frames unwind badly: use #[track_caller] + sampled eprintln of Location::caller instead).
+   Parity model run: cargo test -p noshape-ops --test all --no-run, then NOSHAPE_PARITY_ONLY=<doc>
+   NOSHAPE_PARITY_MODELS=$HOME/parity/models [NOSHAPE_KERNEL_PROFILE=1] <bin> parity::parity_models --exact --ignored
+   --nocapture from crates/ops (scripts core-scratch/hl/cp1.sh, cpab.sh A/B, cpt.sh).
  LOCAL SCRATCH: core-scratch/hl (scripts go10/c958/full11/c3t), core-scratch/c957 (doc copies, mode 700).
  IMPELLER HALTER #29 PARKED (lead 12-02): state in TICKETS IMPELLER-HALTER-F29-MITRE. core-hl worktree UNCOMMITTED (TMPDBG;
    kernel put_on_surfaces + merge flag; mitre wall on face plane), saved as core-scratch/hl/halter-wip2.diff. Dumps vibex9
