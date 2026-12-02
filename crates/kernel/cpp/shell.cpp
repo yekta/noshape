@@ -1533,19 +1533,18 @@ bool by_regions(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remo
 // Bumped by each Shell: normal_at's projectors of the one before dropped.
 std::atomic<unsigned> projectors_gen{0};
 
+gp_Dir normal_at_uv(const TopoDS_Face& f, double u, double v);
+
 // Outward normal of `f` at the projection of `p` (a thread's projector of a surface made once in a Shell: its search
 // grid, as GeomAPI_ProjectPointOnSurf's constructor builds it each time).
 gp_Dir normal_at(const TopoDS_Face& f, const gp_Pnt& p)
 {
   using Projector = std::pair<occ::handle<Geom_Surface>, std::unique_ptr<GeomAPI_ProjectPointOnSurf>>;
-  using Bounds    = std::pair<occ::handle<TopoDS_TShape>, std::array<double, 4>>;
   thread_local std::vector<Projector> projectors;
-  thread_local std::vector<Bounds>    bounds;
   thread_local unsigned               gen = 0;
   if (gen != projectors_gen.load(std::memory_order_relaxed))
   {
     projectors.clear();
-    bounds.clear();
     gen = projectors_gen.load(std::memory_order_relaxed);
   }
   const occ::handle<Geom_Surface> S  = BRep_Tool::Surface(f);
@@ -1568,6 +1567,20 @@ gp_Dir normal_at(const TopoDS_Face& f, const gp_Pnt& p)
   double u = 0, v = 0;
   if (pr->NbPoints() > 0)
     pr->LowerDistanceParameters(u, v);
+  return normal_at_uv(f, u, v);
+}
+
+// Outward normal of `f` at (u, v) on its surface.
+gp_Dir normal_at_uv(const TopoDS_Face& f, double u, double v)
+{
+  using Bounds = std::pair<occ::handle<TopoDS_TShape>, std::array<double, 4>>;
+  thread_local std::vector<Bounds> bounds;
+  thread_local unsigned            gen = 0;
+  if (gen != projectors_gen.load(std::memory_order_relaxed))
+  {
+    bounds.clear();
+    gen = projectors_gen.load(std::memory_order_relaxed);
+  }
   // (A foot on the face's bound moved a hair inside: on a knot where the surface is only C0 the normal is the face's
   // side's, not whichever span the last bit of u picks.)
   const std::array<double, 4>* b = nullptr;
@@ -1604,6 +1617,55 @@ gp_Dir normal_at(const TopoDS_Face& f, const gp_Pnt& p)
       n = in.Normal();
   }
   return f.Orientation() == TopAbs_REVERSED ? n.Reversed() : n;
+}
+
+// Outward normal of `f` at the foot of `p`, searched from (u, v) near it (no projector's grid over the whole surface,
+// 0.2 ms each on c2-impeller-loft's lofted faces).
+gp_Dir normal_near(const TopoDS_Face& f, const gp_Pnt& p, double u, double v)
+{
+  try
+  {
+    const BRepAdaptor_Surface s(f, false);
+    Extrema_GenLocateExtPS    loc(s);
+    loc.Perform(p, u, v);
+    if (loc.IsDone())
+    {
+      double fu, fv;
+      loc.Point().Parameter(fu, fv);
+      return normal_at_uv(f, fu, fv);
+    }
+  }
+  catch (const Standard_Failure&)
+  {
+  }
+  return normal_at(f, p);
+}
+
+// Outward normal of `f` at parameter `w` of its edge `e`: at the edge's place on it, no projection.
+gp_Dir normal_on_edge(const TopoDS_Face& f, const TopoDS_Edge& e, double w)
+{
+  double                          a, b;
+  const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, f, a, b);
+  if (pc.IsNull())
+    return normal_at(f, BRepAdaptor_Curve(e).Value(w));
+  const gp_Pnt2d uv = pc->Value(w);
+  return normal_at_uv(f, uv.X(), uv.Y());
+}
+
+// Outward normal of `f` at the foot of its vertex `v`, searched from the vertex's place on it. (That place itself, a
+// tolerance off the vertex's point, tilted c2-rings-loft's corners by 1e-5 rad, enough to lose its Shell.)
+gp_Dir normal_at_vertex(const TopoDS_Face& f, const TopoDS_Vertex& v)
+{
+  const gp_Pnt P = BRep_Tool::Pnt(v);
+  try
+  {
+    const gp_Pnt2d uv = BRep_Tool::Parameters(v, f);
+    return normal_near(f, P, uv.X(), uv.Y());
+  }
+  catch (const Standard_Failure&)
+  {
+  }
+  return normal_at(f, P);
 }
 
 // A point inside face `f` and its outward normal.
@@ -5277,8 +5339,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         BRepAdaptor_Curve c(e);
         for (int k = 0; k <= 8; ++k)
         {
-          const gp_Pnt p  = c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * k / 8);
-          const double sn = gp_Vec(normal_at(f, p)).Crossed(gp_Vec(normal_at(g, p))).Magnitude();
+          const double w  = c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * k / 8;
+          const double sn = gp_Vec(normal_on_edge(f, e, w)).Crossed(gp_Vec(normal_on_edge(g, e, w))).Magnitude();
           r               = std::max(r, std::abs(t) / std::max(sn, 0.05));
         }
       }
@@ -5515,8 +5577,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       return no("two removed faces meet");
     efi[(size_t)i] = {a, b};
     BRepAdaptor_Curve c(e);
-    const gp_Pnt      m = c.Value(0.5 * (c.FirstParameter() + c.LastParameter()));
-    const gp_Dir      na = normal_at(TopoDS::Face(faces(a)), m), nb = normal_at(TopoDS::Face(faces(b)), m);
+    const double      wm = 0.5 * (c.FirstParameter() + c.LastParameter());
+    const gp_Dir      na = normal_on_edge(TopoDS::Face(faces(a)), e, wm), nb = normal_on_edge(TopoDS::Face(faces(b)), e, wm);
     // A kept face tangent to a removed one (a removed fillet): Parasolid cuts the kept wall off along the line of
     // tangency with a flat rim normal to it, the removed face left only in the other walls' skins (live 1752:
     // 2175.27 mm³, 16 faces; 2045). Its corners as a tangent edge's, each end split (below).
@@ -5539,8 +5601,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       bool         parallel = true;
       for (double w : {0.0, 0.25, 0.5, 0.75, 1.0})
       {
-        const gp_Pnt q = c.Value(c.FirstParameter() + w * (c.LastParameter() - c.FirstParameter()));
-        parallel       = parallel && normal_at(TopoDS::Face(faces(a)), q).Angle(normal_at(TopoDS::Face(faces(b)), q)) * thickness <= et;
+        const double wq = c.FirstParameter() + w * (c.LastParameter() - c.FirstParameter());
+        parallel        = parallel && normal_on_edge(TopoDS::Face(faces(a)), e, wq).Angle(normal_on_edge(TopoDS::Face(faces(b)), e, wq)) * thickness <= et;
       }
       if (parallel)
         tangent[(size_t)i] = 1, slack[(size_t)i] = et;
@@ -5741,7 +5803,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (es.empty())
       for (ShapeList::Iterator it(ve.FindFromKey(v)); it.More(); it.Next())
         es.push_back(edges.FindIndex(it.Value()));
-    auto n_at = [&](int f) { return gp_Vec(normal_at(TopoDS::Face(faces(f)), V)).XYZ(); };
+    auto n_at = [&](int f) { return gp_Vec(normal_at_vertex(TopoDS::Face(faces(f)), v)).XYZ(); };
     // The corner on tangent edge `tp` (between `a` and another face) where its offset meets face `third`'s; the reason
     // where it isn't found.
     auto tangent_corner = [&](int tp, int a, int third, gp_XYZ& x) -> const char* {
