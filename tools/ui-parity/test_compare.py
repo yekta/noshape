@@ -143,3 +143,18 @@ for ours_v, alike in (("46.429", True), ("46.431", True), ("46.428", False), ("4
     a, b = readout("46.430"), readout(ours_v)
     run.shown_digit_readouts(a, b)
     assert (b == a) == alike, (ours_v, b)
+
+# A ✓ live clicked on the Create variable popup (`cvok`) is the popup's, the feature dialog's ✓ (`fok`) stays "ok".
+with tempfile.TemporaryDirectory() as d:
+    live = Path(d, "live.json")
+    live.write_text(json.dumps({"steps": [{"step": 1, "liveAction": {"js": "cvok"}}, {"step": 2, "liveAction": {"js": "fok"}}, {"step": 3, "liveAction": {"js": "cvcancel"}}]}))
+    steps = [{"do": "click", "on": {"button": "ok"}}, {"do": "click", "on": {"button": "ok"}}, {"do": "click", "on": {"button": "cancel"}}]
+    assert [s["on"]["button"] for s in run.popup_buttons_as_live(steps, live)] == ["cv-ok", "ok", "cv-cancel"]
+    assert run.popup_buttons_as_live([{"do": "click", "on": {"button": "ok"}}], Path(d, "none.json")) is None
+
+# An Assembly live read with its Part Studio readers (no `assembly` key): its empty Variable table is ours' none.
+live_vars = {"tables": [], "configuration": None}
+b = run.assembly_read_as_part_studio({"variables": live_vars}, {"assembly": {"instances": []}, "variables": None})
+assert b["variables"] == live_vars, b
+b = run.assembly_read_as_part_studio({"assembly": {}, "variables": live_vars}, {"assembly": {"instances": []}, "variables": None})
+assert b["variables"] is None, b

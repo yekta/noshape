@@ -270,6 +270,24 @@ def select_other_rows_as_live(steps, live):
     return steps if changed else None
 
 
+def popup_buttons_as_live(steps, live):
+    """A ✓ / ✗ click live made on the Create variable popup (its runner's `cvok` / `cvcancel`, var45-create-from-field
+    s10) as the popup's buttons, not the feature dialog's: the step only says `{"button": "ok"}`. None when no step
+    has one."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    js = {s.get("step"): ((s.get("liveAction") or {}).get("js")) for s in d.get("steps") or []}
+    changed = False
+    for i, step in enumerate(steps, 1):
+        on = step.get("on") if isinstance(step, dict) else None
+        if isinstance(on, dict) and on.get("button") in ("ok", "cancel") and js.get(i) == "cv" + on["button"]:
+            step["on"] = dict(on, button="cv-" + on["button"])
+            changed = True
+    return steps if changed else None
+
+
 def run_one(app, scenario, out, display, timeout, height=None, live=None):
     env = dict(os.environ)
     if height:
@@ -298,6 +316,7 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     script = scenario
     data = json.loads(Path(scenario).read_text())
     steps = select_other_rows_as_live(data.get("steps") or [], live) if live else None
+    steps = (popup_buttons_as_live(steps or data.get("steps") or [], live) or steps) if live else None
     if steps:
         script = Path(config, Path(scenario).name)
         script.write_text(json.dumps(dict(data, steps=steps)))
@@ -1733,6 +1752,17 @@ def old_reader_variables(a, b):
     return b
 
 
+def assembly_read_as_part_studio(a, b):
+    """Live's recorder that reads an Assembly with its Part Studio readers (no `assembly` key, tab46-delete-active-reorder
+    s7) reads its closed, empty Variable table; ours reads no variables outside Part Studios and Variable Studios."""
+    if not (isinstance(a, dict) and isinstance(b, dict)) or "assembly" in a or not isinstance(b.get("assembly"), dict):
+        return b
+    v = a.get("variables")
+    if b.get("variables") is None and isinstance(v, dict) and not v.get("tables"):
+        b["variables"] = v
+    return b
+
+
 def old_reader_measure_panel(a, b):
     """Live's older recorder (key-bracket-measure, 11-07) read neither the Part Studio's Measure panel nor its rows:
     `dialog` and `measure` null with the panel's field focused. Ours' panel reads null against it."""
@@ -2037,6 +2067,7 @@ def compare(live, ours, whole_document=True):
         b = picker_as_read(b, picker_read)
         b = mass_within_variance(a, b)
         b = old_reader_variables(a, b)
+        b = assembly_read_as_part_studio(a, b)
         b = old_reader_measure_panel(a, b)
         b = clicked_caret(a, b, step)
         a = unknown_picks(a, b)
@@ -2141,10 +2172,10 @@ def compare(live, ours, whole_document=True):
                 da["panel"] = None
             else:
                 left_open = None
-        # Versions and history right after a restore's confirm: live's panel reloads its list (empty for a moment, back by
-        # the next step, hist25-ver-restore-undo-redo).
+        # Versions and history right after a restore's or a merge's confirm: live's panel reloads its list (empty for a
+        # moment, back by the next step, hist25-ver-restore-undo-redo, ver46-branch-tab-merge s33).
         da, db = a.get("document"), b.get("document")
-        if isinstance(da, dict) and isinstance(db, dict) and da.get("history") == [] and db.get("history") and ((step or {}).get("on") or {}).get("button") == "modal-ok":
+        if isinstance(da, dict) and isinstance(db, dict) and da.get("history") == [] and db.get("history") and ((step or {}).get("on") or {}).get("button") in ("modal-ok", "Merge"):
             db["history"] = []
         if a.get("tooltip") is None and isinstance(b.get("tooltip"), str) and (tip_blanked or NATIVE_TITLE_TOOLTIPS.match(b["tooltip"])):
             b["tooltip"] = None

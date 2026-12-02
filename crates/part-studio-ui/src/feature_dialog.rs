@@ -2342,8 +2342,8 @@ impl FeatureDialog {
                     .border_b_1()
                     .border_color(gpui_kit::rgb(0xd7d7d7))
                     .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Create variable"))
-                    .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).size(px(28.)).flex().items_center().justify_center().bg(pal.accept).when(blocked, crate::ui::disabled_accept).cursor_pointer().child(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
-                    .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).size(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
+                    .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:cv-ok".into())).size(px(28.)).flex().items_center().justify_center().bg(pal.accept).when(blocked, crate::ui::disabled_accept).cursor_pointer().child(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
+                    .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cv-cancel".into())).size(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
             )
             .child(target)
             .child(kinds)
@@ -2355,13 +2355,26 @@ impl FeatureDialog {
     /// ✓: create the variable; the field then resolves.
     /// ✕ / Esc: back to the field with its text selected (bundle
     /// `focusControlAndSelectValue`).
+    /// Esc with nothing focused closes an open Create variable popup only (live var45-undefined-selfref s14). False
+    /// when none is open.
+    pub(crate) fn escape_create_variable(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.create_var.is_none() {
+            return false;
+        }
+        self.cancel_create_variable(window, cx);
+        true
+    }
+
     fn cancel_create_variable(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(c) = self.create_var.take() else { return };
+        // The field keeps the unknown variable as typed and applied, its feature failing on it (live vs45-errors s47:
+        // Depth "#a" pink, the title red), its text selected.
         if let Some(st) = self.field_state(&c.path) {
-            st.update(cx, |s, cx| {
-                s.focus(window, cx);
-                s.select_all(window, cx);
-            });
+            st.update(cx, |s, cx| s.focus(window, cx));
+            if !self.apply_on_enter(&c.path, &st, window, cx) {
+                st.update(cx, |s, cx| s.select_all(window, cx));
+            }
+            self.flush_typed(cx);
         }
         cx.notify();
     }
@@ -2393,13 +2406,15 @@ impl FeatureDialog {
         };
         let range = (c.configuration && kind != "TEXT").then(|| (c.min.read(cx).value().to_string(), c.max.read(cx).value().to_string()));
         // The field keeps `#name` (renamed when the popup's name changed) and
-        // gets the focus back (bundle `insertVariableName`).
+        // gets the focus back, the caret at its end (bundle `insertVariableName`; live var45-create-from-field s10).
         if let Some(st) = self.field_state(&c.path) {
             let text = st.read(cx).value().to_string();
             let text = noshape_model::variable_table::rename_in_expr(&text, &c.initial, &name);
             st.update(cx, |s, cx| {
+                let end = text.len();
                 s.set_value(text.clone(), window, cx);
                 s.focus(window, cx);
+                s.set_selected_range(end..end, cx);
             });
             self.on_text_changed(&c.path, text, cx);
         }

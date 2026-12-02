@@ -3189,7 +3189,11 @@ impl PartStudioView {
         if self.defer_until_regenerated(Box::new(move |this, w, cx| this.edit_feature(id, w, cx)), cx) {
             return;
         }
-        // Live (ui-parity new-variable-enter-then-dblclick-other): the open feature is kept as with ✓.
+        // Live (ui-parity new-variable-enter-then-dblclick-other): the open feature is kept as with ✓, an open sketch
+        // too (var45-ps-use-edit s54: Extrude 1 double-clicked in Sketch 1).
+        if self.sketch.as_ref().is_some_and(|s| s.feature != id) {
+            self.finish_sketch(window, cx);
+        }
         if self.edit.is_some() {
             self.accept_open_dialog(window, cx);
         }
@@ -8524,6 +8528,12 @@ impl Render for PartStudioView {
                 }
                 if this.shortcut_sheet.is_some() {
                     this.toggle_shortcut_sheet(window, cx);
+                    return;
+                }
+                // A feature dialog's Create variable popup, before the dialog itself.
+                if let Some(d) = this.edit.as_ref().map(|e| e.dialog.clone())
+                    && d.update(cx, |d, cx| d.escape_create_variable(window, cx))
+                {
                     return;
                 }
                 // The configuration variable dialog, opened by Edit definition… with no field focused (live).

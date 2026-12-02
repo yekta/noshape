@@ -326,13 +326,47 @@ fn feature_fields_reject_what_live_rejects(cx: &mut TestAppContext) {
 }
 
 /// Live vs45-errors s47: Esc in the Create variable popup closes the popup only; the Extrude dialog stays, the Depth
-/// field focused with its text selected.
+/// field focused with its text selected, pink with a red title (no variable #a).
 #[gpui::test]
 fn escape_in_create_variable_closes_only_the_popup(cx: &mut TestAppContext) {
     let (window, view, dialog) = edit_extrude(cx, "fl-cv-escape");
     type_in(cx, window, &dialog, "depth", "#a", &["enter"]);
     draw(cx, window);
     assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("create-variable").is_some(), "Create variable open");
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("create-variable").is_none(), "the popup closed");
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the Extrude dialog stays");
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!((state["focus"]["label"].as_str(), state["focus"]["all"].as_bool()), (Some("Depth"), Some(true)), "{}", state["focus"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let title = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["dialog"]["titleState"].clone();
+    assert_eq!((field(cx, window, &view, "Depth").map(|f| f.1), title.as_str()), (Some("error".to_string()), Some("error")), "Depth '#a' fails the feature");
+}
+
+/// Live var45-create-from-field s10: the Create variable popup's ✓ gives Depth the keyboard back with the caret at the
+/// end of "#h", nothing selected.
+#[gpui::test]
+fn accepting_create_variable_leaves_the_caret_at_the_end(cx: &mut TestAppContext) {
+    let (window, view, dialog) = edit_extrude(cx, "fl-cv-accept");
+    type_in(cx, window, &dialog, "depth", "#h", &["enter"]);
+    draw(cx, window);
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("create-variable").is_some(), "Create variable open");
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("create-variable").is_none(), "the popup closed");
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!((state["focus"]["label"].as_str(), state["focus"]["text"].as_str(), state["focus"]["selection"].clone()), (Some("Depth"), Some("#h"), serde_json::json!([2, 2])), "{}", state["focus"]);
+}
+
+/// Live var45-undefined-selfref s14: with the Create variable popup open and nothing focused (the Extrude ✓ clicked),
+/// Esc closes the popup only and gives Depth the keyboard back, its text selected.
+#[gpui::test]
+fn escape_unfocused_closes_only_the_create_variable_popup(cx: &mut TestAppContext) {
+    let (window, view, dialog) = edit_extrude(cx, "fl-cv-escape-unfocused");
+    type_in(cx, window, &dialog, "depth", "#nosuch", &["enter"]);
+    draw(cx, window);
+    blur(cx, window, &view);
     keys(cx, window, &["escape"]);
     draw(cx, window);
     assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("create-variable").is_none(), "the popup closed");

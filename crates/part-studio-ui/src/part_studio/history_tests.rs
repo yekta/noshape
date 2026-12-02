@@ -146,3 +146,18 @@ fn undoing_a_paste_sketch_drops_its_selected_lines(cx: &mut TestAppContext) {
     assert_eq!(count(cx), before, "the paste undone");
     assert!(cx.update(|cx| view.read(cx).selection.is_empty()), "nothing selected");
 }
+
+/// Live var45-ps-use-edit s54: Extrude 1 double-clicked while Sketch 1 is open closes the sketch (as ✓) and opens
+/// Extrude 1.
+#[gpui::test]
+fn editing_another_feature_from_a_sketch_closes_the_sketch(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-sketch-then-extrude");
+    let (sketch, extrude) = (feature(cx, &view, "Sketch 1"), feature(cx, &view, "Extrude 1"));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).sketch.is_some()), "Sketch 1 open");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(extrude, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let open = cx.update(|cx| (view.read(cx).sketch.is_some(), view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).feature.id)));
+    assert_eq!(open, (false, Some(extrude)), "(sketch open, the dialog's feature)");
+}
