@@ -772,11 +772,21 @@ pub fn sketch_picks_exist(features: &[Feature], f: &Feature, sketch: FeatureId) 
     });
     let (false, false, Some(data)) = (other, keys.is_empty(), data) else { return true };
     let ids: Vec<_> = keys.iter().filter_map(|k| crate::regen::eval::decode_region_key(k)).collect();
-    let whole = |id: &noshape_sketch::regions::RegionId| id.entities().iter().all(|e| data.sketch.curve(*e).is_some_and(|c| c.size() > 1e-9));
+    // With its text's glyph outlines, as regenerated (live text23-pin-wrap-split: a Wrap of a text hides its sketch).
+    let outlined;
+    let sk = if data.texts.is_empty() {
+        &data.sketch
+    } else {
+        let mut s = data.sketch.clone();
+        data.add_text_outlines(&mut s);
+        outlined = s;
+        &outlined
+    };
+    let whole = |id: &noshape_sketch::regions::RegionId| id.entities().iter().all(|e| sk.curve(*e).is_some_and(|c| c.size() > 1e-9));
     if ids.len() < keys.len() || ids.iter().any(whole) {
         return true;
     }
-    let regions = data.sketch.regions();
+    let regions = sk.regions();
     ids.iter().any(|id| noshape_sketch::regions::find_region_in(&regions, id).is_some())
 }
 

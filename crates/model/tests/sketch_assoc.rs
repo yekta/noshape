@@ -95,6 +95,27 @@ fn intersection_curves_follow_the_model() {
     assert!(warn.as_ref().is_none_or(|m| !m.contains("intersection")), "{warn:?}");
 }
 
+/// A feature using a text's regions still has its picks (live text23-pin-wrap-split s39: Wrap's ✓ hides the text's
+/// sketch): the regions are the glyphs', which the stored sketch doesn't hold.
+#[test]
+fn picks_of_text_regions_exist() {
+    let units = UnitPrefs::default();
+    let mut ps = PartStudio::new();
+    let mut data = SketchData::default();
+    data.add_text("AB", "Liberation Sans", false, false, DVec2::new(0.0, 0.0), 0.01).unwrap();
+    let mut sketch = ps.new_feature("sketch", &units).unwrap();
+    let sid = sketch.id;
+    sketch.params.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Front)]));
+    sketch.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+    ps.features.push(sketch);
+    let r = regen(&ps, &units);
+    let regions: Vec<Reference> = r.display.sketches[0].regions.iter().map(|x| Reference::SketchRegion { sketch: sid, key: x.key.clone() }).collect();
+    assert!(!regions.is_empty(), "the text's regions");
+    let mut wrap = ps.new_feature("wrap", &units).unwrap();
+    wrap.params.set("source", ParamValue::Query(regions));
+    assert!(noshape_model::interaction::sketch_picks_exist(&ps.features, &wrap, sid));
+}
+
 #[test]
 fn sketch_text_regenerates_glyph_regions() {
     let units = UnitPrefs::default();
