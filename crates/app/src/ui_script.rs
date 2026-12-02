@@ -226,7 +226,8 @@ fn keystroke_for(key: &str, mac: bool) -> Option<Keystroke> {
         .iter()
         .map(|m| match m.to_lowercase().as_str() {
             "mod" if mac => "cmd".to_string(),
-            "mod" => "ctrl".to_string(),
+            "mod" | "control" => "ctrl".to_string(),
+            "meta" => "cmd".to_string(),
             other => other.to_string(),
         })
         .collect();
@@ -1781,7 +1782,8 @@ mod tests {
     use serde_json::json;
 
     /// A take's keys on each OS: `mod` is Ctrl / ⌘, and its redo (Ctrl+Y) ⇧⌘Z on a Mac, where ⌘Y redoes nothing
-    /// outside a drawing (psui platform sample: sketch-undo-redo-line on the Mac).
+    /// outside a drawing (psui platform sample: sketch-undo-redo-line on the Mac). Playwright's Control and Meta are Ctrl
+    /// and ⌘ (live dp59-undo).
     #[test]
     fn a_takes_keys_press_the_platforms_keys() {
         let k = |key: &str, mac: bool| super::keystroke_for(key, mac).map(|k| k.unparse());
@@ -1791,6 +1793,8 @@ mod tests {
         assert_eq!(k("mod+y", false), p("ctrl-y"));
         assert_eq!(k("mod+y", true), p("cmd-shift-z"));
         assert_eq!(k("shift+e", true), p("shift-e"));
+        assert_eq!(k("Control+z", false), p("ctrl-z"));
+        assert_eq!(k("Meta+z", true), p("cmd-z"));
     }
 
     /// A menu row named by part of its text, never by the start of a longer row, unless what follows is its shortcut
