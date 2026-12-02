@@ -2948,6 +2948,9 @@ impl PartStudioView {
                 }
             }
             ViewportEvent::Click { pick, position, modifiers } => {
+                if self.ui.measure_pinned {
+                    self.ui.measure_keyboard_left = true;
+                }
                 // What lights is what a click takes: the shown sketches' reach.
                 let pick = self.shown_sketch_hover_id(*pick, cx);
                 let target = pick.and_then(|id| self.built.as_ref()?.picks.get(id).cloned());
@@ -8672,6 +8675,7 @@ impl Render for PartStudioView {
                 } else {
                     this.ui.measure_pinned = !this.ui.measure_pinned;
                 }
+                this.ui.measure_keyboard_left = false;
                 cx.notify();
             }))
             .on_action(cx.listener(|this, _: &MateConnectorTool, window, cx| {

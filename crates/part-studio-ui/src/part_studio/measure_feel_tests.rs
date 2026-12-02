@@ -631,6 +631,39 @@ fn mass_adds_a_clicked_faces_part_and_a_second_click_takes_it_out(cx: &mut TestA
     assert!(summed, "Volume: Part 1 {:?}, both {:?}, Part 2 {:?}: the two parts' sum", volumes[0], volumes[1], volumes[2]);
 }
 
+/// Live chk21-measure-inch s2-s5: `[` gives Measure's field the keyboard; a face clicked in the graphics leaves nothing
+/// focused; `[` twice gives it back.
+#[gpui::test]
+fn a_graphics_click_takes_the_keyboard_off_measures_field(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "measure-focus", 1.0);
+    let focus_kind = |cx: &mut TestAppContext| {
+        draw(cx, b.window);
+        cx.update_window(b.window, |_, w, cx| b.view.read(cx).ui_state(w, cx)).unwrap()["focus"]["kind"].clone()
+    };
+    let bracket = |cx: &mut TestAppContext| {
+        cx.update_window(b.window, |_, w, cx| {
+            let focus = b.view.read(cx).focus.clone();
+            w.focus(&focus, cx);
+            w.dispatch_action(Box::new(crate::actions::MeasureTool), cx);
+        })
+        .unwrap();
+    };
+    bracket(cx);
+    let mut got = vec![focus_kind(cx)];
+    let r = b.reference(cx, TOP).unwrap();
+    cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| {
+        let pick = v.built.as_ref().and_then(|bt| bt.picks.ids_for(&r).first().copied());
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: glam::DVec2::new(500., 300.), modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    got.push(focus_kind(cx));
+    bracket(cx);
+    bracket(cx);
+    got.push(focus_kind(cx));
+    assert_eq!(got, ["field", "none", "field"], "focus: after [, a face click, [ [");
+}
+
 /// Live chk21-mass-face: Mass properties opened with nothing selected keeps ✓ disabled on the Face tab; opened with a
 /// part (mass-properties-two-faces), the Face tab clears it, an edit: ✓ enabled.
 #[gpui::test]

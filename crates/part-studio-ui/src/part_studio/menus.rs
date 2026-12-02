@@ -1563,6 +1563,7 @@ impl PartStudioView {
                         this.commit_sketch_offset(window, cx);
                     }
                     this.ui.measure_pinned = !this.ui.measure_pinned;
+                    this.ui.measure_keyboard_left = false;
                     this.set_show_mass(false, cx);
                     cx.notify();
                 }))

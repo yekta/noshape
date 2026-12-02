@@ -320,6 +320,8 @@ pub struct UiState {
     pub cube_origin: Option<Point<Pixels>>,
     /// Measure details pinned open with `[`.
     pub measure_pinned: bool,
+    /// A click in the graphics area took the keyboard off Measure's field (live chk21-measure-*: focus none).
+    pub measure_keyboard_left: bool,
     /// Toolbar groups whose face is the last tool picked from the dropdown.
     pub toolbar_faces: std::collections::HashMap<&'static str, &'static str>,
     /// Search tools: name and description of the hovered result.
@@ -958,6 +960,7 @@ impl UiState {
             cube_hover: None,
             cube_origin: None,
             measure_pinned: false,
+            measure_keyboard_left: false,
             toolbar_faces: Default::default(),
             palette_sel: 0,
             appearance_sketches: false,
@@ -4455,6 +4458,7 @@ impl PartStudioView {
                                             "Section view" => this.toggle_section(window, cx),
                                             "Measure" => {
                                                 this.ui.measure_pinned = !this.ui.measure_pinned;
+                                                this.ui.measure_keyboard_left = false;
                                                 this.set_show_mass(false, cx);
                                             }
                                             "Mass and section properties" => this.open_mass(cx),

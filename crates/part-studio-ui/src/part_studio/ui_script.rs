@@ -82,8 +82,8 @@ impl PartStudioView {
         } else if let Some(sd) = self.ui.section_dialog.as_ref().filter(|sd| !sd.keyboard_left) {
             // The Section view panel's active field (live reads it as the focused control).
             json!({ "kind": "field", "label": if sd.items_active { if sd.include { "Items to include" } else { "Items to exclude" } } else { "Section planes" }, "text": null, "selection": null, "all": false })
-        } else if self.ui.measure_pinned && self.focus.is_focused(window) {
-            // [ › Measure: its selection field has the keyboard (live key-bracket-measure).
+        } else if self.ui.measure_pinned && !self.ui.measure_keyboard_left && self.focus.is_focused(window) {
+            // [ › Measure: its selection field has the keyboard (live key-bracket-measure) till a click in the graphics.
             json!({ "kind": "field", "label": "Select entities to measure", "text": null, "selection": null, "all": false })
         } else if let Some(l) = self.ui.panel_check_focus.as_ref().filter(|_| (self.ui.draft.is_some() || self.ui.analysis_tool.is_some()) && self.focus.is_focused(window)) {
             // A pressed analysis checkbox (live analysis-zebra-flip-edges, analysis-draft-undercut-off).
