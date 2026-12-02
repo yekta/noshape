@@ -148,7 +148,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   verdict for 17:00 (newest 3-platform green vs v0.4.81, correctness on qatime-free hosts; timing advisory without a qatime A/B).
   DEPTH 96-102 + RESEEDED (live 15:0x, e834fba44a "remembered values for the depth takes..." queued with the 96-102 chain):
   qa-dep96102 (bin/uipdep96102.sh, display 531, suites/uipdep96102-1202, 156 takes: tr96 cp97 sp98 dr99 cl100 bs101 mt102 +
-  df88 fb90 pl94 sw93 mt64 ft63) waits for that subject on main and in green (6 x 300 s). qa-dep9697 stopped (replaced).
+  df88 fb90 pl94 sw93 mt64 ft63, + fr103 and bc82 since 16:0x: 180 takes) waits for live 11b7f021f0's subject (Bridging curve
+  remembered, top of the chain over e834fba44a and batch 103) on main and in green (6 x 300 s). qa-dep9697 stopped (replaced).
   Seeds reach any parameter (apply_remembered sets all saved values, hint or not). qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 DONE 22:24 (parts 1-3 green 37c1e7927, last 5 3-wide on e5f9e8215; suites/uipdep5060-1201, steps.txt): 90/125
   scenarios, 2776/3163 states; TICKETS 6f02d927d2 (8 psui + 3 core rows; dp59 x6 = ui_script opens two-blocks' asm tab). core:
