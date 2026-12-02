@@ -2249,8 +2249,77 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     if !shape.is_valid() || (sheet && shape.count(ShapeType::Shell) != 1) || (!sheet && shape.count(ShapeType::Solid) != 1) {
         return Err(fail("the result is not one valid solid"));
     }
+    if !sheet && let Some((split, cuts, round)) = split_at_support_seams(&shape, &names, feature, scale)? {
+        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+            eprintln!("section blend: round split at {} support seams: valid {}", cuts.len(), split.shape.is_valid());
+        }
+        if split.shape.is_valid() && split.shape.count(ShapeType::Solid) == 1 {
+            k::mark_kept_edges(&split.shape, &cuts, false)?;
+            names = ev.name_result(&[&crate::regen::eval::names_for(&shape, names)], &split.history, &split.shape, &BTreeMap::new(), None);
+            shape = split.shape;
+            // (A closed loft's round closes where its first and last sections meet, an edge on it once the cuts open the
+            // ring (britatap's 1380.65 mm² piece in two): joined on its surface made periodic.)
+            let joined = k::join_across_closure(&shape, &round)?;
+            if joined.shape.is_valid() && joined.shape.count(ShapeType::Solid) == 1 && joined.shape.count(ShapeType::Face) < shape.count(ShapeType::Face) {
+                names = ev.name_result(&[&crate::regen::eval::names_for(&shape, names)], &joined.history, &joined.shape, &BTreeMap::new(), None);
+                shape = joined.shape;
+            }
+        }
+    }
     ev.replace_body(bi, shape, names);
     Ok(())
+}
+
+/// A round's faces split across at each end of a tangent seam on one of its rails (its support changing there), as
+/// Parasolid's blends, a face for each pair of faces they roll on (c2-surf-workshop-britatap's Fillet 1: the round in
+/// three, two 134.7 mm² ends past face 4's seams with faces 7 and 8): the round's section by the plane across the rail.
+fn split_at_support_seams(shape: &Shape, names: &[Arc<TopoName>], feature: crate::reference::FeatureId, scale: f64) -> FResult<Option<(k::OpResult, Vec<Shape>, Shape)>> {
+    let blend = |f: u32| own_blend_face(names, f, feature);
+    let (faces, edges, vertices) = (shape.faces(), shape.edges(), shape.vertices());
+    let (ef, ve) = (shape.edge_faces()?, shape.vertex_edges()?);
+    let tol = scale * 1e-6;
+    let (mut cuts, mut rounds): (Vec<Shape>, Vec<u32>) = (Vec::new(), Vec::new());
+    for (vi, es) in ve.iter().enumerate() {
+        let es: Vec<usize> = es.iter().map(|&e| e as usize).collect();
+        let rails: Vec<usize> = es.iter().copied().filter(|&e| ef[e].iter().any(|&f| blend(f))).collect();
+        let (3, &[a, b]) = (es.len(), rails.as_slice()) else { continue };
+        let Some(&seam) = es.iter().find(|e| !rails.contains(e)) else { continue };
+        let shared: Vec<u32> = ef[a].iter().copied().filter(|f| ef[b].contains(f) && blend(*f)).collect();
+        let (&[x, y], &[round]) = (ef[seam].as_slice(), shared.as_slice()) else { continue };
+        let p = vertices[vi].vertex_point()?;
+        let (nx, ny) = (faces[x as usize].normal_at_point(p)?.normalize(), faces[y as usize].normal_at_point(p)?.normalize());
+        if blend(x) || blend(y) || nx.dot(ny).abs() < 2f64.to_radians().cos() {
+            continue;
+        }
+        let info = edges[a].edge_info()?;
+        let at = if (edges[a].point_at(info.first_param)? - p).length() < (edges[a].point_at(info.last_param)? - p).length() { info.first_param } else { info.last_param };
+        let normal = edges[a].tangent_at(at)?.normalize();
+        let plane = k::Plane { origin: p, x_dir: normal.any_orthonormal_vector(), normal };
+        let cut = k::split_by_plane(&faces[round as usize], &plane)?.shape;
+        let in_plane = |q: DVec3| (q - p).dot(normal).abs() < tol;
+        let across = cut.edges().into_iter().find(|e| {
+            let ends: Vec<DVec3> = e.vertices().iter().filter_map(|v| v.vertex_point().ok()).collect();
+            ends.len() == 2 && ends.iter().all(|q| in_plane(*q)) && ends.iter().any(|q| (*q - p).length() < tol)
+        });
+        if let Some(e) = across {
+            rounds.push(round);
+            cuts.push(e);
+        }
+    }
+    if cuts.is_empty() {
+        return Ok(None);
+    }
+    let res = k::split_on(shape, &cuts, tol)?;
+    Ok(Some((res, cuts, faces[rounds[0] as usize].clone())))
+}
+
+/// Whether face `f` is one of `feature`'s blend faces (or a piece split off one).
+fn own_blend_face(names: &[Arc<TopoName>], f: u32, feature: crate::reference::FeatureId) -> bool {
+    let Some(mut n) = names.get(f as usize).map(|n| &**n) else { return false };
+    while let TopoName::Split { parent, .. } = n {
+        n = parent;
+    }
+    matches!(n, TopoName::Face { feature: g, role: Role::Blend(_) } if *g == feature)
 }
 
 /// A face a rolling ball touches; a plane or cylinder extended past the face's boundary (a ball running on past a

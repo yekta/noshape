@@ -624,6 +624,13 @@ pub fn collapse_short_edges(shape: &Shape, points: &[DVec3], len: f64) -> Result
 /// The free-form faces lying within `tol` on one of `ons`' surfaces put on it and merged where they meet, nothing else
 /// merged (a blend's pieces of a face it extended, left on copies of its surface, whose merge the unify's volume check
 /// refuses: their integrals 1e-7 apart); the shape as it was where the result isn't valid.
+/// The pieces of `face` (split off it, on its surface) that meet where its B-spline surface closes on itself without being
+/// periodic (a closed loft's first and last sections) joined into one face on a periodic copy of the surface; `shape` as
+/// it was where there are none or the result isn't valid.
+pub fn join_across_closure(shape: &Shape, face: &Shape) -> Result<OpResult> {
+    Ok(OpResult::from_ffi(ck(ffi::op_join_across_closure(shape.raw(), face.raw()))?))
+}
+
 pub fn merge_on_surfaces(shape: &Shape, ons: &[Shape], tol: f64) -> Result<OpResult> {
     let l = vec_to_list(ons);
     Ok(OpResult::from_ffi(ck(ffi::op_merge_on_surfaces(shape.raw(), &l, tol))?))

@@ -121,6 +121,7 @@
 #include <ShapeCustom_SweptToElementary.hxx>
 #include <GeomConvert_SurfToAnaSurf.hxx>
 #include <ShapeAnalysis_Surface.hxx>
+#include <ShapeBuild_ReShape.hxx>
 #include <ShapeFix_Face.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <Geom_BezierSurface.hxx>
@@ -13865,6 +13866,195 @@ OpOut op_join_edges_at(const OcShape& s, rust::Slice<const double> pts, double t
   if (!u.History().IsNull())
     hist->Merge(u.History());
   return make_result({s.shape}, u.Shape(), hist.get());
+}
+
+OpOut op_join_across_closure(const OcShape& s, const OcShape& face)
+{
+  require_non_null(s.shape, "shape");
+  const auto      none = [&] { return make_result({s.shape}, s.shape, nullptr); };
+  TopLoc_Location loc;
+  const occ::handle<Geom_Surface> surf = BRep_Tool::Surface(as_face(face.shape, "face"), loc);
+  const auto                      bs   = occ::down_cast<Geom_BSplineSurface>(surf);
+  if (bs.IsNull())
+    return none();
+  double u0, u1, v0, v1;
+  bs->Bounds(u0, u1, v0, v1);
+  // (Set for each way the surface closes without being periodic in turn, till pieces meet across it.)
+  bool   in_u = true;
+  double lo = u0, hi = u1, period = 1.0, tol = 0.0, mid = 0.0;
+  BRepBuilderAPI_Copy cp(s.shape, false, false);
+  const TopoDS_Shape  c  = cp.Shape();
+  HHist               hc = new BRepTools_History(to_list(std::vector<TopoDS_Shape>{s.shape}), cp);
+  carry_kept_marks(s.shape, [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{cp.ModifiedShape(x)}; });
+  const auto piece = [&](const TopoDS_Shape& f) {
+    TopLoc_Location l;
+    return BRep_Tool::Surface(TopoDS::Face(f), l) == surf && l.IsEqual(loc);
+  };
+  // The parameter across the closure of an edge's middle on a piece.
+  const auto across = [&](const TopoDS_Edge& e, const TopoDS_Face& f) {
+    double                           a, b;
+    const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, f, a, b);
+    if (pc.IsNull())
+      return std::nan("");
+    const gp_Pnt2d m = pc->Value(0.5 * (a + b));
+    return in_u ? m.X() : m.Y();
+  };
+  ShapeAncMap ef;
+  unique_ancestors(c, TopAbs_EDGE, TopAbs_FACE, ef);
+  // Each closure edge with its piece at the high end and its piece at the low end.
+  std::vector<std::tuple<TopoDS_Edge, TopoDS_Face, TopoDS_Face>> joins;
+  ShapeIMap                                                     used;
+  for (const bool way_u : {true, false})
+  {
+    if (!joins.empty() || !(way_u ? bs->IsUClosed() && !bs->IsUPeriodic() : bs->IsVClosed() && !bs->IsVPeriodic()))
+      continue;
+    in_u   = way_u;
+    lo     = in_u ? u0 : v0;
+    hi     = in_u ? u1 : v1;
+    period = hi - lo;
+    tol    = 1e-7 * period;
+    mid    = 0.5 * (lo + hi);
+    used.Clear();
+    for (int i = 1; i <= ef.Extent(); ++i)
+    {
+      const ShapeList& fs = ef(i);
+      if (fs.Extent() != 2 || !piece(fs.First()) || !piece(fs.Last()) || fs.First().IsSame(fs.Last()))
+        continue;
+      const TopoDS_Edge& e = TopoDS::Edge(ef.FindKey(i));
+      TopoDS_Face        f = TopoDS::Face(fs.First()), g = TopoDS::Face(fs.Last());
+      const auto         at_end = [&](double x) { return std::abs(x - lo) < tol || std::abs(x - hi) < tol; };
+      if (!at_end(across(e, f)) || !at_end(across(e, g)) || used.Contains(f) || used.Contains(g))
+        continue;
+      // (Its curve on the surface one, at either end, for both: the high piece the one whose other edges lie above the
+      // middle.)
+      const auto mean = [&](const TopoDS_Face& h) {
+        double sum = 0.0;
+        int    n   = 0;
+        for (TopExp_Explorer ex(h, TopAbs_EDGE); ex.More(); ex.Next())
+          if (!ex.Current().IsSame(e))
+          {
+            sum += across(TopoDS::Edge(ex.Current()), h);
+            ++n;
+          }
+        return n == 0 ? mid : sum / n;
+      };
+      const double mf = mean(f), mg = mean(g);
+      if ((mf - mid) * (mg - mid) >= 0.0)
+        continue;
+      if (mf < mid)
+        std::swap(f, g);
+      used.Add(f);
+      used.Add(g);
+      joins.emplace_back(e, f, g);
+    }
+  }
+  if (joins.empty())
+    return none();
+  const occ::handle<Geom_BSplineSurface> per = occ::down_cast<Geom_BSplineSurface>(bs->Copy());
+  in_u ? per->SetUPeriodic() : per->SetVPeriodic();
+  double p0, p1, q0, q1;
+  per->Bounds(p0, p1, q0, q1);
+  if (std::abs((in_u ? p0 : q0) - lo) > 1e-9 * period || std::abs((in_u ? p1 : q1) - hi) > 1e-9 * period)
+    return none();
+  occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape;
+  BRep_Builder                   B;
+  // A piece on the periodic surface, its curves on it below the middle (the low piece's) or at the low end (the high
+  // piece's) moved a period up.
+  const auto rebuilt = [&](const TopoDS_Face& f, const TopoDS_Edge& join, bool low) {
+    TopoDS_Face g;
+    B.MakeFace(g, per, loc, BRep_Tool::Tolerance(f));
+    for (TopoDS_Iterator it(f.Oriented(TopAbs_FORWARD)); it.More(); it.Next())
+      B.Add(g, it.Value());
+    g.Orientation(f.Orientation());
+    for (TopExp_Explorer ex(f, TopAbs_EDGE); ex.More(); ex.Next())
+    {
+      const TopoDS_Edge&        e = TopoDS::Edge(ex.Current());
+      double                    a, b;
+      occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, f, a, b);
+      if (pc.IsNull() || (BRep_Tool::IsClosed(e, f) && !e.IsSame(join)))
+        return TopoDS_Face();
+      // (The edge where the surface closes: its curve at the piece's own end.)
+      if (BRep_Tool::IsClosed(e, f) && std::abs(across(e, f) - (low ? lo : hi)) > tol)
+        pc = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Reversed()), f, a, b);
+      const double x = in_u ? pc->Value(0.5 * (a + b)).X() : pc->Value(0.5 * (a + b)).Y();
+      if (low ? x < mid : std::abs(x - lo) < tol)
+      {
+        pc = occ::down_cast<Geom2d_Curve>(pc->Copy());
+        pc->Translate(gp_Vec2d(in_u ? period : 0.0, in_u ? 0.0 : period));
+      }
+      B.UpdateEdge(e, pc, g, BRep_Tool::Tolerance(e));
+      B.Range(e, g, a, b);
+    }
+    return g;
+  };
+  ShapeIMap gone;
+  for (const auto& [e, f, g] : joins)
+  {
+    const TopoDS_Face nf = rebuilt(f, e, false), ng = rebuilt(g, e, true);
+    if (nf.IsNull() || ng.IsNull())
+      return none();
+    rs->Replace(f, nf);
+    rs->Replace(g, ng);
+    gone.Add(e);
+    TopExp::MapShapes(e, TopAbs_VERTEX, gone);
+  }
+  const TopoDS_Shape           in = rs->Apply(c);
+  ShapeUpgrade_UnifySameDomain u(in, true, true, false);
+  ShapeIMap                    all;
+  TopExp::MapShapes(in, TopAbs_EDGE, all);
+  TopExp::MapShapes(in, TopAbs_VERTEX, all);
+  for (int i = 1; i <= all.Extent(); ++i)
+    if (!gone.Contains(all(i)))
+      u.KeepShape(all(i));
+  keep_marked_edges(u, in);
+  u.Build();
+  carry_kept_marks(in, u);
+  if (!BRepCheck_Analyzer(u.Shape()).IsValid())
+    return none();
+  // The rails' pieces either side of where it closed one edge again (their curves concatenated), as live's.
+  // (A closed loft is C0 where it closes: britatap's rails turned 2e-4 rad there.)
+  // (On a copy: the unify changes the edges it keeps in place, a failed join left the merged faces invalid.)
+  BRepBuilderAPI_Copy cu(u.Shape(), false, false);
+  carry_kept_marks(u.Shape(), [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{cu.ModifiedShape(x)}; });
+  HHist                        hu = new BRepTools_History(to_list(std::vector<TopoDS_Shape>{u.Shape()}), cu);
+  ShapeUpgrade_UnifySameDomain r(cu.Shape(), true, false, true);
+  r.SetAngularTolerance(1e-3);
+  ShapeIMap                    vs;
+  TopExp::MapShapes(u.Shape(), TopAbs_VERTEX, vs);
+  for (int i = 1; i <= vs.Extent(); ++i)
+    if (!gone.Contains(vs(i)))
+      r.KeepShape(cu.ModifiedShape(vs(i)));
+  keep_marked_edges(r, cu.Shape());
+  r.Build();
+  carry_kept_marks(cu.Shape(), r);
+  // (The joined rail's curve on a periodic neighbour can land a period off its wire: its faces fixed.)
+  TopoDS_Shape                     rails = r.Shape();
+  occ::handle<ShapeBuild_ReShape> fixed = new ShapeBuild_ReShape;
+  if (!BRepCheck_Analyzer(rails).IsValid())
+  {
+    for (TopExp_Explorer ex(rails, TopAbs_FACE); ex.More(); ex.Next())
+      if (!BRepCheck_Analyzer(ex.Current()).IsValid())
+      {
+        ShapeFix_Face sf(TopoDS::Face(ex.Current()));
+        sf.SetContext(fixed);
+        sf.Perform();
+      }
+    rails = fixed->Apply(rails);
+  }
+  const bool joined = BRepCheck_Analyzer(rails).IsValid();
+  HHist hist = new BRepTools_History();
+  hist->Merge(hc);
+  if (!rs->History().IsNull())
+    hist->Merge(rs->History());
+  if (!u.History().IsNull())
+    hist->Merge(u.History());
+  if (joined)
+    hist->Merge(hu);
+  if (joined && !r.History().IsNull())
+    hist->Merge(r.History());
+  if (joined && !fixed->History().IsNull())
+    hist->Merge(fixed->History());
+  return make_result({s.shape}, joined ? rails : u.Shape(), hist.get());
 }
 
 OpOut op_merge_on_surfaces(const OcShape& s, const OcShapeList& ons, double tol)

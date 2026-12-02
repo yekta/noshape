@@ -1637,6 +1637,37 @@ fn an_edge_through_points_on_a_cylinder_stays_on_it_and_splits_it() {
     assert!(areas.iter().any(|a| close(*a, band, 1e-6)), "{areas:?} vs {band}");
 }
 
+/// A closed loft's band (a round's half circles round a ring) cut across twice away from where its sections close: three
+/// pieces, the two either side of the closure joined on its surface made periodic, the band's area kept
+/// (c2-surf-workshop-britatap's Fillet 1 round).
+#[test]
+fn a_closed_lofts_pieces_either_side_of_its_closure_join() {
+    let (big, r, n) = (0.03, 0.005, 12);
+    let at = |a: f64| DVec3::new(big * a.cos(), big * a.sin(), 0.0);
+    let angles: Vec<f64> = (0..n).map(|i| 2.0 * PI * i as f64 / n as f64).collect();
+    let secs: Vec<Shape> = angles.iter().map(|&a| make_wire(&[make_arc(at(a), DVec3::new(-a.sin(), a.cos(), 0.0), DVec3::Z, r, 0.0, PI).unwrap()]).unwrap()).collect();
+    let starts: Vec<DVec3> = angles.iter().map(|&a| at(a) + DVec3::Z * r).collect();
+    let band = loft(&secs, &LoftOptions { closed: true, start_points: Some(starts), ..Default::default() }).unwrap().shape;
+    let faces = band.faces();
+    assert_eq!(faces.len(), 1);
+    let cut = |deg: f64| {
+        let a = deg.to_radians();
+        let normal = DVec3::new(-a.sin(), a.cos(), 0.0);
+        let pieces = split_by_plane(&faces[0], &Plane::new(DVec3::ZERO, normal, DVec3::Z)).unwrap().shape;
+        pieces.edges().into_iter().find(|e| e.vertices().iter().all(|v| v.vertex_point().is_ok_and(|p| p.dot(normal).abs() < 1e-9 && p.distance(at(a)) < 2.0 * r))).unwrap()
+    };
+    let split = split_on(&band, &[cut(100.0), cut(230.0)], 1e-7).unwrap().shape;
+    assert!(split.is_valid());
+    assert_eq!(split.faces().len(), 3, "two cuts and the closure");
+    let area = |s: &Shape| s.faces().iter().map(|f| f.area().unwrap()).sum::<f64>();
+    let joined = join_across_closure(&split, &faces[0]).unwrap().shape;
+    assert!(joined.is_valid());
+    assert_eq!(joined.faces().len(), 2);
+    assert!(close(area(&joined), area(&split), 1e-9), "{} vs {}", area(&joined), area(&split));
+    let longest = joined.faces().iter().map(|f| f.area().unwrap()).fold(0.0, f64::max);
+    assert!(close(longest / area(&joined), 230.0 / 360.0, 1e-2), "{longest} of {}", area(&joined));
+}
+
 /// A cylinder's side, two holes in it, with its top circle replaced by two half circles: the same face, its holes kept.
 #[test]
 fn a_face_with_an_edge_replaced_by_a_run_keeps_its_other_boundaries() {
