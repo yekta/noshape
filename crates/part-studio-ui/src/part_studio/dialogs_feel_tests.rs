@@ -1971,7 +1971,7 @@ fn the_ball_dragged_onto_a_face_reaches_its_corner_from_45_px_and_turns(cx: &mut
     }
     // The pointer rests there: the GPU's pick of the face comes (each move redrew the points), then its points.
     let rest = std::time::Instant::now();
-    while cx.update(|cx| view.read(cx).inference_choice().is_none() || view.read(cx).ui_busy()) && rest.elapsed() < std::time::Duration::from_secs(15) {
+    while cx.update(|cx| view.read(cx).inference_choice().is_none() || view.read(cx).ui_busy()) && rest.elapsed() < HUNG {
         pointer.frames(cx, &view);
     }
     let t = cx.update(|cx| view.read(cx).routing_triad(cx)).expect("the triad");

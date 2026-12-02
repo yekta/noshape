@@ -109,7 +109,7 @@ impl Bench {
         loop {
             draw(cx, self.window);
             let pending = cx.update(|cx| self.view.read(cx).measure_cache.as_ref().is_some_and(|m| m.results.is_none()));
-            if !pending || t.elapsed() > std::time::Duration::from_secs(20) {
+            if !pending || t.elapsed() > HUNG {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(10));

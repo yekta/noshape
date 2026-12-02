@@ -822,7 +822,7 @@ fn a_tabs_merge_click_on_the_walls_top_edge_takes_the_wall(cx: &mut TestAppConte
     let (c, size) = (at(cx, mm(30.0, 20.0, 10.0)), cx.update(|cx| view.read(cx).viewport.read(cx).size()));
     cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| vp.zoom_to_box(c - size * 0.5 * k, c + size * 0.5 * k, cx))));
     let t = std::time::Instant::now();
-    while cx.update(|cx| view.read(cx).viewport.read(cx).camera_moving()) && t.elapsed() < std::time::Duration::from_secs(10) {
+    while cx.update(|cx| view.read(cx).viewport.read(cx).camera_moving()) && t.elapsed() < HUNG {
         pointer.frames(cx, &view);
     }
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sheetMetalTab", w, cx))).unwrap();

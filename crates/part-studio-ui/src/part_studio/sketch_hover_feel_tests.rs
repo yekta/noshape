@@ -301,7 +301,7 @@ fn the_first_pick_at_rest_lights_what_is_under_the_pointer(cx: &mut TestAppConte
     loop {
         cx.update(|cx| view.read(cx).gpu.deliver_frames());
         draw(cx, window);
-        if hovered(cx, &view).is_some() || t.elapsed() > std::time::Duration::from_secs(30) {
+        if hovered(cx, &view).is_some() || t.elapsed() > HUNG {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(5));
@@ -479,7 +479,7 @@ pub(super) fn settled_frame(cx: &mut TestAppContext, window: AnyWindowHandle, vi
     pointer.frames(cx, view);
     cx.update(|cx| vp.update(cx, |v, _| v.record_frames(true)));
     let t = std::time::Instant::now();
-    while cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 && t.elapsed() < std::time::Duration::from_secs(15) {
+    while cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 && t.elapsed() < HUNG {
         // Asked for only once the last is back (a GPU slower than 10 ms a frame would always have one in flight).
         if !cx.update(|cx| vp.read(cx).frame_in_flight()) {
             cx.update(|cx| vp.update(cx, |v, cx| v.request_frame(cx)));
@@ -874,17 +874,11 @@ fn a_shown_circles_centre_and_region_go_dark_with_the_move_away(cx: &mut TestApp
     keys(cx, window, &["shift"]);
     cx.update(|cx| view.update(cx, |v, cx| v.view(noshape_render::StandardView::Top, cx)));
     let t = std::time::Instant::now();
-    while t.elapsed() < std::time::Duration::from_secs(15) {
+    while cx.update(|cx| pointer.vp.read(cx).animating()) && t.elapsed() < HUNG {
         pointer.frames(cx, &view);
-        if cx.update(|cx| !pointer.vp.read(cx).animating() && pointer.vp.read(cx).hover_settled()) {
-            break;
-        }
     }
     // (The view's re-pick waits for 60 ms of quiet, then the GPU answers.)
-    let t = std::time::Instant::now();
-    while t.elapsed() < std::time::Duration::from_millis(1500) {
-        pointer.frames(cx, &view);
-    }
+    pointer.hover_back(cx, &view);
     let (away, at) = cx.update(|cx| {
         let v = view.read(cx);
         let s = v.display.sketches.iter().find(|s| s.feature == feature).unwrap();

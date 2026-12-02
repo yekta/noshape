@@ -87,7 +87,7 @@ fn timed(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStu
                 return t0.elapsed().as_secs_f64() * 1000.0;
             }
         }
-        assert!(t0.elapsed() < Duration::from_secs(60), "timed out");
+        assert!(t0.elapsed() < HUNG, "timed out");
         std::thread::sleep(Duration::from_micros(100));
     }
 }

@@ -146,7 +146,7 @@ fn sketch_clicks_toggle_and_ctrl_opens_the_menu_as_live(cx: &mut TestAppContext)
     // the first click lands on nothing and every row after it reads one click behind.)
     let t = std::time::Instant::now();
     pointer.move_to(cx, &view, on_a);
-    while cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover.map(|e| e.0)) != Some(a.0) && t.elapsed() < std::time::Duration::from_secs(60) {
+    while cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover.map(|e| e.0)) != Some(a.0) && t.elapsed() < HUNG {
         pointer.move_to(cx, &view, on_a + DVec2::new(0.0, 12.0));
         pointer.move_to(cx, &view, on_a);
     }
