@@ -23,7 +23,7 @@
    runs a convex piece on 2R past a sharp joint when the probe is outside (flush ends left "the rounds' Booleans left the
    part open"). REMOVE the TMPDBG eprintln in frame_at (blend_section.rs ~423) before committing.
    Test features_c::a_conic_round_of_a_mixed_corner_runs_the_convex_rounds_round_the_concave_one (L step + back edge) was
-   failing on the sharp corner; run th6 (unit core-th6 -> th6.log) tests the run-on fix. Then: CLI/parity on trunk-hanger
+   failing on the sharp corner; th6 (run-on fix) STILL FAILS (see th6.log: next cause after the run-on). Then: CLI/parity on trunk-hanger
    (live 69 faces, 12571.408364 mm3, area 5280.519642), parity A/B of every conic-fillet doc, g++-13 not needed (Rust only).
    If our corner area (40.110) stays 0.005 under live's per corner, check the body area tolerance (1e-6 rel).
  LIVE REQUESTS OPEN: surf-workshop-loft2-seams-1202.
