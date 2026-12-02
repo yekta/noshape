@@ -1598,6 +1598,9 @@ impl PartStudioView {
                 r = on;
             }
             match r {
+                // A composite part lights nothing (live cp84-nested-closed s23: Composite part 1 in a new Composite part's
+                // field).
+                Reference::Body(b) if display.body(b).is_some_and(|bd| bd.composite.is_some()) => {}
                 Reference::Body(b) => {
                     out.insert(b.feature);
                     if let Some(bd) = display.body(b) {
