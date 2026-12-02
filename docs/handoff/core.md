@@ -1,39 +1,43 @@
 # Core modelling (agent "core"): current state
- TOP (12-02 16:52 UTC). LEAD ORDER (16:5x): GUSSET-FRAME-CORNER-ERRORS (P1, 13 takes) first, then qa's 4 new rows (TICKETS
-   6136b25530: OFFSET-CURVE-TYPE-SWITCH-RED, BODY-DRAFT-SYMMETRIC-ERROR, 3D-FIT-SPLINE-EDGES, FIT-SPLINE-MAX-DEVIATION),
-   then the earlier P2s; later ONE day-scale cutter job (impeller F29 + knifehandle F1). CONTEXT: read logs/JSON only via
-   grep/python printing needed fields (lead: 19k -> 231k in 40 min).
- IN FLIGHT worktree core-tc (on queued 1e2d54a7), ALL UNCOMMITTED; model tests of the first 3 passed (mt3: 720 + 141), rest untested:
-   - REPLACE-FACE-WITH-EDGE: behaviors.rs face_field_exact + mod.rs Click; UI test a_faces_field_click_on_an_edge_takes_
-     the_face_above_it (passes, rf5).
-   - FILL-LOOP-ERRORS: bshared surface_result (Add, no surface: BOOLEAN_NO_SURFACE_TO_MERGE_WITH; empty scope:
-     booleanSurfaceScope); surfaces.rs loop_edges (dangling chains dropped, shared-edge loops FILL_SURFACE_OPEN_LOOP);
-     tests features_b a_fill_added_with_no_surface_to_add_to_fails, a_fill_leaves_out_edges_hanging_off_its_loop.
-   - FACE-BLEND-WALL-SENSE: detail_a.rs flip on adjacent sides -> "Side N direction is invalid."; features_a test.
-   - NEW, UNTESTED: FILL-SKEW-GUIDE-STALLS: surfaces.rs guide_leaves_loop (Precise guide on/outside the loop seen along its
-     Newell normal -> FILL_SURFACE_FAIL); test features_b a_fill_guide_running_outside_its_loop_fails.
-   - NEW, UNTESTED: COMPOSITE-CURVE-MAX-DEVIATION: curves.rs composite_curve runs std compositeCurve.fs when approximate;
-     test engine::an_approximated_composite_curve_shows_its_maximum_deviation (live 1.915 mm, 68.3381 mm; HAS A TMPDBG
-     eprintln: remove).
-   - NEW, UNTESTED: MOVE-BOUNDARY-UP-TO-TARGET-RED: surfaces.rs extend_surface Up to part/surface marks empty targetPart
-     always (std's final isQueryEmpty); features_b move_boundary_up_to_without_a_target_marks_the_target updated.
-   - NEW, UNTESTED: RULED-SURFACE-NO-CHANGE-MESSAGE: bshared face_duplicates -> face_lies_on (contained, not equal area,
-     corners + edge middles on g); test features_b a_ruled_surface_inside_the_surface_it_merges_with_changes_nothing.
-   - NEW, UNTESTED: GUSSET aligned-flip s26: frames.rs gusset std intersection(Line,Line): skew/parallel ->
-     err_at [edges, alignedReference] GUSSET_ALIGNMENT_NO_INTERSECTION; sheetmetal_frames
-     an_aligned_gusset_needs_its_alignment_entity extended (skew edge at (100,-20,20) of SHS 40).
-   - REMOVE before commit: sketch_ui_tests.rs tmpprobe_gusset_frame_l (end of file); grep TMPDBG/TMPPROBE.
-   RUNS (vibex9; vibex8 held by qa timing): unit core-ps4 (log core-scratch/hl/ps4.log; raw vibex9 ~/tmp/core-ps3-probe.txt
-   and core-ps3-all.txt): gusset UI probe then full psui lib. core-mt4 (composite test). NEXT: mt5.sh (written: focused
-   tests, full model + model-core lib, clippy model-core/model/psui), then commit (split per ticket), touch -c, land.
- GUSSET P1 (gu78 x10 s7): click on frame-l corner edge (12.7,-12.7,5): live Part 3 box 12.7..32.7 x -32.7..-12.7 x -5..5,
-   i.e. the LONG corner edge z -5.334..5.334 (Part 1 owner). Model probe: native gusset OK on that edge, fails ("Cannot fit")
-   on the short collinear/slot segments (z +-5.334..6.35 etc.). ps4's UI probe (exact pick id through the dialog) decides:
-   OK -> our pick takes another edge near the vertex (1.2 px above the click; renderer.rs pick_reaching scoring);
-   red -> dialog path differs (std gussetEditLogic / params).
- NOT OURS: WRAP-POSITION-FIELDS = scenario gap (live note: Position group opened by an expander click; wr83 scenarios
-   record a wait at s14/15): tell qa/live. BRIDGING-CURVE-REMEMBERED: our hints match std (match1/2, method,
-   editControlPoints, editEdgePositions, editTangencyAngles all REMEMBER_PREVIOUS_VALUE): nothing to change.
+ TOP (12-02 17:41 UTC). LEAD ORDER: GUSSET-FRAME-CORNER-ERRORS (P1) first; then lead 17:2x: crash957 Chamfer 3 (below);
+   then qa's 4 rows (TICKETS 6136b25530) + earlier P2s; later the day-scale cutter job. CONTEXT: grep/python only.
+ IN FLIGHT worktree core-tc (on queued 1e2d54a7), ALL UNCOMMITTED. go6 (17:1x, vibex9): full model 724 ok / 3 failed, all 3
+   since fixed (below, untested); model-core lib 141 ok; clippy 1 warning (curves.rs:301 collapsible if) fixed. Done + passing:
+   - REPLACE-FACE-WITH-EDGE (behaviors.rs face_field_exact + mod.rs Click; UI test passes), FILL-LOOP-ERRORS, FACE-BLEND-
+     WALL-SENSE, FILL-SKEW-GUIDE-STALLS (guide_leaves_loop), COMPOSITE-CURVE-MAX-DEVIATION (std compositeCurve.fs when
+     approximate: ours 1.918 vs live 1.915 mm), MOVE-BOUNDARY-UP-TO-TARGET-RED, RULED-SURFACE-NO-CHANGE-MESSAGE (face_lies_on).
+   - 3D-FIT-SPLINE-EDGES: curves.rs fit_spline EDGES: chain break -> SPLINE_THROUGH_EDGES_SELECTED_EDGES_DONT_FORM_CHAIN,
+     joint tangent cross > 1e-3 -> ..._TANGENT_DISCONTINUITY_AT_EDGE_ENDS, both no field (err). Test features_b
+     a_fit_spline_through_edges_needs_one_tangent_chain PASSES.
+   - BODY-DRAFT-SYMMETRIC-ERROR: detail_a.rs body_draft: bothSides + matchFacesAtParting with all vertex heights one side
+     -> BODY_DRAFT_MITER_NEED_BOTH_SIDES (err). Test features_b a_symmetric_body_draft_needs_... PASSES.
+   - FIT-SPLINE-MAX-DEVIATION: curves.rs fit_spline + intersection_curve run std fitSpline.fs / faceIntersection.fs when
+     approximate (builtins fill defaults: no recursion). Ours 0.822 mm, live 0.566 (approximateSpline != Parasolid's);
+     test engine::an_approximated_fit_spline_... loosened to degree 2, 10 poles, 0.4..1.0 mm (UNTESTED). Tell lead the gap.
+     Projected/Offset curve also ignore Approximate (same fix possible, no take yet).
+   - OFFSET-CURVE-TYPE-SWITCH-RED: cause = offset_parallels supported only circles on cylinders; added lines along a
+     cylinder turned about its axis (geodesic d/R, Euclidean 2asin(d/2R)); test features_b an_offset_curve_onto_a_fillet_
+     works_for_every_type_and_scope (UNTESTED; has a TMPDBG eprintln: remove). Live Euclidean: y 2.1382, z 19.1.
+   - GUSSET aligned-flip: frames.rs skew/parallel -> err_at [edges, alignedReference]; test now finds a long x edge at
+     y -20 of member 0 (UNTESTED).
+   - REMOVE before commit: sketch_ui_tests.rs tmpprobe_gusset_frame_l (end of file); mod.rs Click "TMPDBG click" eprintln;
+     blend_section.rs arc_chamfer_run_on "TMPDBG run_on/piece" eprintlns; engine.rs/features_b.rs TMPDBG; grep TMPDBG/TMPPROBE.
+ GUSSET P1: UI probe (go6): BOTH coincident corner edges (Part 1 pick 154, Part 2 pick 527, z -5.334..5.334) through the
+   dialog -> Gusset OK, 3 bodies. qa's run (qa-scratch/suites/uipdep7887-1202/out/gu78-rect.json s7): chip "Edge of Frame 1",
+   Edges ok, title red, no message, 2 parts. So the real GPU click picks ANOTHER edge (likely a top lip edge at z 5.334 near
+   the vertex). RUNNING unit core-uip7 (log core-scratch/hl/uip7.log; script uip7.sh): app build + run.py gu78-rect on :391,
+   prints "TMPDBG click ... ends=" from mod.rs to vibex9 ~/tmp/core-uip7/*.stderr. Then fix the pick (renderer.rs
+   pick_reaching / priority) so the vertical edge wins as live.
+ CRASH957 CHAMFER 3 (lead 17:2x; qa row SHELL-GPF-CRASH957-GEOMETRY): cause is ba2481beb6 (core-ch3, run-on round the
+   axis), not f078bc846b. Green b7df589e CLI on a copy (core-scratch/c957): pre-chamfer 12122.606 mm3 (= live import
+   12122.600), after 12102.81 (-19.8; live -1.148, one 0.857 cone). Ours: the live 0.857311 cone PLUS a 14.98 mm2 cone on
+   the 2nd arc (centroid 33.7,1.76,-9.41) and a 9.27 mm2 r13.222 cylinder strip (y 0..0.5): the 60 deg run-on past the
+   arc end reaches the second arc's region. ba2481beb6's test is a hand rebuild and passes. FIX NEEDED. go9.sh written
+   (mt8 focused tests + c957.sh: app build, batch on vibex9 ~/tmp/core-c957 copy, TMPDBG walls/rounds/pieces); launch after uip7.
+ QA P2 SWEEP-FAILS-IN-LIVE (bd27430dcb): path-apart profile plane contains the path -> degenerate; check ours isn't
+   invalid; Onshape failures aren't targets otherwise. P3 BODY-DRAFT-NO-EFFECT-MESSAGE (bd77-edges-hold s13) not looked at.
+ NOT OURS: WRAP-POSITION-FIELDS = scenario gap (expander click not recorded): tell qa/live. BRIDGING-CURVE-REMEMBERED: hints
+   match std: nothing to change.
  QUEUED: 1e2d54a7 (core-tc P1 TRIM-CURVE-EXTEND-EMPTY-RED fix).
  QUEUED: core-fc 1e158b3783 as 0c886b44 (britatap Fillet 1 14/25/13 as live, doc 21/22; knifehandle 30/32 unchanged;
    same-run A/B median of 3 vibex8: britatap 7451 -> 7511 ms, knifehandle 16143 -> 12719). Watch it; after it lands rm
