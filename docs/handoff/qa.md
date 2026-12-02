@@ -123,17 +123,14 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   HAND START 12:4x (lead: triggers hadn't fired, green cca6f633e lagged main): qa-hand7095 (bin/run-hand7095.sh, log
   tmp/hand7095.log, HAND7095-DONE) runs bin/hand{8895,7887,7577,7073}.sh in order, each its suite dir (88-95: tree main ee28fec474,
   app green cca6f633e, no ui-parity tool change between). qa-ab1151c (bin/ab1151c.sh, log tmp/ab1151b/log): main ee28fec474
-  (has f078bc846b) release CLI vs 0.4.80. The old qa-dep7073/7577/7887/8895 and qa-ab1151b units are stopped.
-  SLOW1151 DONE 08:3x: v0.4.81 shipped (lead, fix forward). qatime slow1151-pre 0.4.80 1.12 -> c31708d4 1.35 s. First bad
-  e5edd79cc4 (core, Chamfer in pieces at convex corners): its own step 1.07 -> 1.30 s (1.215x), result unchanged. Filed P0
-  SPEED-CHAMFER-CONVEX-PIECES (core) e9d43d7bda; core and lead told. Core's fix 0fe3f3e3 (core-cp, its A/B 1.70/1.58 ->
-  1.37/1.32 s): qa-ab1151b (bin/ab1151b.sh, log tmp/ab1151b/log, AB1151B-DONE) waits for its subject in green, builds green's release
-  CLI, qatime ab5 vs 0.4.80 on -pre and -before-extrude. Close the row if under the bar (< 20 % or < 0.1 s), else back to core.
+  (has f078bc846b) release CLI vs 0.4.80: done, see SLOW1151. The old qa-dep7073/7577/7887/8895 and qa-ab1151b units are stopped.
+  SLOW1151 CLOSED 13:0x: core's f078bc846b on main ee28fec47: slow1151-pre 1.018x, -before-extrude 1.018x vs 0.4.80 (qatime ab5,
+  tmp/ab1151b/log); SPEED-CHAMFER-CONVEX-PIECES verified, TICKETS 84be62cad1.
   VERIFY DONE 09:1x (skasm for the lead): long press (7892fe749), origin corner marker and spline placed points (0abdfb955)
   all VERIFIED, TICKETS 04411516e3; skasm and lead told.
   70-77 triggers: core's start-spline commit 3f21f74153 rides in core-tag 2f63f3fb (requeued 07:20); the units match its subject.
   Waiter: bin/wait4.sh (run_in_background, <=115 min, re-arm): SPD30REL, cut-auto.log, qa cut lines, units
-  qa-ab1151c qa-hand7095 qa-uipmcb qa-dep9697. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
+  qa-hand7095 qa-uipmcb qa-dep9697. qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 DONE 22:24 (parts 1-3 green 37c1e7927, last 5 3-wide on e5f9e8215; suites/uipdep5060-1201, steps.txt): 90/125
   scenarios, 2776/3163 states; TICKETS 6f02d927d2 (8 psui + 3 core rows; dp59 x6 = ui_script opens two-blocks' asm tab). core:
   fb55-bnd-uv fixed in a change landing tonight. DEPTH 61-69: see NEXT (pc61..cl69, ahc68, retakes 66694ad269). RULE (lead 17:0x): one rerun per new batch group, newest first;
