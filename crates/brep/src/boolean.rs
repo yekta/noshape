@@ -1113,6 +1113,8 @@ struct Ctx<'a> {
     arg_tol: Vec<f64>,
     /// Each argument's widest band with the arguments its box meets, itself included ([`Ctx::face_band`]).
     arg_reach: Vec<f64>,
+    /// The bands of argument pairs widened past their halves' sum ([`Ctx::args_band`]), keyed lesser argument first.
+    pair_reach: HashMap<(u32, u32), f64>,
     pool: Pool,
     faces: Vec<GFace>,
     edges: Vec<GEdge>,
@@ -1227,6 +1229,38 @@ fn arg_reaches(solids: &[GSolid], half: &[f64], tol: f64) -> Vec<f64> {
     (0..half.len()).map(|a| (0..half.len()).filter(|&b| b == a || boxes_meet(boxes[a].0, boxes[a].1, boxes[b].0, boxes[b].1, GREY * tol)).map(|b| half[a] + half[b]).fold(0.0, f64::max)).collect()
 }
 
+/// The argument pairs held to a more tolerant argument's band ([`Ctx::pair_reach`]): two whose boxes meet, where a
+/// third whose half is more than either's meets their common box, are held to that one's half plus the lesser of
+/// theirs (c2-rings-loft's patterned tools overlapping on the ring they cut; an imported pin elsewhere doesn't widen
+/// c2-gamma-imported's precise clips' junctions).
+fn pair_reaches(solids: &[GSolid], half: &[f64], tol: f64) -> HashMap<(u32, u32), f64> {
+    let mut boxes = vec![(DVec3::INFINITY, DVec3::NEG_INFINITY); half.len()];
+    for s in solids {
+        let b = &mut boxes[s.arg as usize];
+        *b = (b.0.min(s.lo), b.1.max(s.hi));
+    }
+    let grey = GREY * tol;
+    let mut out = HashMap::default();
+    let most = half.iter().fold(0.0f64, |m, &h| m.max(h));
+    for a in 0..half.len() {
+        for b in a + 1..half.len() {
+            let (ha, hb) = (half[a], half[b]);
+            if ha.max(hb) >= most || !boxes_meet(boxes[a].0, boxes[a].1, boxes[b].0, boxes[b].1, grey) {
+                continue;
+            }
+            let (lo, hi) = (boxes[a].0.max(boxes[b].0) - DVec3::splat(grey), boxes[a].1.min(boxes[b].1) + DVec3::splat(grey));
+            let band = (0..half.len())
+                .filter(|&c| half[c] > ha.max(hb) && boxes_meet(lo, hi, boxes[c].0, boxes[c].1, grey))
+                .map(|c| half[c] + ha.min(hb))
+                .fold(0.0, f64::max);
+            if band > ha + hb {
+                out.insert((a as u32, b as u32), band);
+            }
+        }
+    }
+    out
+}
+
 impl Ctx<'_> {
     /// How far apart two entities of argument `a` may be and be one: twice its half (the Boolean's tolerance for the
     /// most tolerant argument).
@@ -1249,12 +1283,13 @@ impl Ctx<'_> {
         self.arg_reach[a as usize]
     }
 
-    /// The sum of arguments `a`'s and `b`'s halves, or the lesser of their widest bands where that's more: two that
-    /// both meet a more tolerant one are held to its band (c2-rings-loft's 51 patterned tools of 0.1 um, their ends
-    /// on one plane, cutting a ring of 6.1 um: two tools' sections overlapped there, one cut 0.21 um off the other's
-    /// line, and ours declined).
+    /// The sum of arguments `a`'s and `b`'s halves, or their pair's widened band ([`pair_reaches`]): two that meet
+    /// each other where a more tolerant one meets them are held to its band (c2-rings-loft's 51 patterned tools of
+    /// 0.1 um, their ends on one plane, cutting a ring of 6.1 um: two tools' sections overlapped there, one cut
+    /// 0.21 um off the other's line, and ours declined).
     fn args_band(&self, a: u32, b: u32) -> f64 {
-        (self.arg_tol[a as usize] + self.arg_tol[b as usize]).max(self.arg_reach[a as usize].min(self.arg_reach[b as usize]))
+        let sum = self.arg_tol[a as usize] + self.arg_tol[b as usize];
+        self.pair_reach.get(&(a.min(b), a.max(b))).map_or(sum, |&w| w.max(sum))
     }
 
     /// How far apart the entities of faces `f` and `g` may be and be one: their arguments' band ([`Ctx::args_band`]).
@@ -5157,6 +5192,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         tol,
         arg_tol: arg_tols(args, tol),
         arg_reach: vec![tol; args.len()],
+        pair_reach: HashMap::default(),
         pool: Pool::new(tol, Vec::new(), regroup),
         faces: Vec::new(),
         edges: Vec::new(),
@@ -5642,6 +5678,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         cx.solids[s].hi = cx.solids[s].hi.max(hi);
     }
     cx.arg_reach = arg_reaches(&cx.solids, &cx.arg_tol, tol);
+    cx.pair_reach = pair_reaches(&cx.solids, &cx.arg_tol, tol);
     // (A tolerant vertex within its own tolerance of it, up to 1 mm, as OCCT's: Shell's slabs. It came out 3.3e-7 off
     // OCCT's in volume on a Shell's common (a vertex 44 um off, tolerance 0.12 mm; qa RUST-SHELL-GPF-REGRESS) while
     // the merged vertices kept the first one's point; at OCCT's merged vertex's, that one declines.)

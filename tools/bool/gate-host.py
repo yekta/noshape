@@ -20,10 +20,11 @@ MODELS = os.environ.get("NOSHAPE_GATE_MODELS") or f"{HOME}/parity/models"
 CACHE = f"{HOME}/agents/bool-gate/cache"
 # Bumped when what a result file holds or how a log is read changes: older cached results are not reused.
 FORMAT = "1"
-# The gate's corpora: bool's whyall set, shfall, the knurls and gears (kg.sh). parity56 against OCCT run here. kall
+# The gate's corpora: bool's whyall set, shfall, the knurls and gears (kg.sh), gamma-b1 (c2-gamma-imported's 87-tool
+# Boolean 1: precise clips and imported pins of 2.45 um, recorded 11-22 and 12-02). parity56 against OCCT run here. kall
 # (knurls of 45-50 GB a process) is the nightly run's (kall-nightly.sh, lead 11-12), not each change's.
 REPLAY = ("bool-corpus corpus2 corpus3 corpus4 corpus5 corpus6 direct-corpus sh-new2 parity56 valve2 snap sp-cut shfall "
-          "k10-25 k10-25-12 k25-15 k25-25 k25-71-12 cf-spur-gear gears gpf").split()
+          "k10-25 k10-25-12 k25-15 k25-25 k25-71-12 cf-spur-gear gears gpf gamma-b1").split()
 VS_OCCT = {"parity56"}
 # Corpora whose cases take many GB (the memory budget is 16 GB a process, as whyall.sh's): Shell's slab fuses and the
 # gears in a pool of two; the knurls, whose OCCT cuts reached 35-40 GB a process, one at a time, each with 36 GB free

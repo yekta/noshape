@@ -3714,6 +3714,24 @@ fn precise_parts_fused_with_a_far_tolerant_pin() {
     assert_eq!(r.shape.count(k::ShapeType::Face), c.summary.faces + 14);
 }
 
+/// c2-gamma-imported's Boolean 1 with 4 of its tools: two precise clips (0.1 um) whose boxes each meet a different
+/// imported pin of 2.45 um, the pins nowhere near where the clips meet: the clips are held to their own band there,
+/// not the pins' (both of the clips' bands widened to 2.55 um took two of one clip's edges for one: "a non-manifold
+/// result", and the whole 87-tool fuse went to OCCT, 6.7 s against ours' 1.1 s).
+#[test]
+fn precise_parts_each_meeting_another_tolerant_pin_keep_their_band() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
+    let c = k::bool_corpus::load(&dir, "4b5c660c79719110").expect("the recorded fuse");
+    k::set_rust_boolean_only(true);
+    let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
+    let why = k::last_rust_decline();
+    k::set_rust_boolean_only(false);
+    let r = r.unwrap_or_else(|e| panic!("noshape's Boolean declined: {why} ({e})"));
+    let v = r.shape.volume().unwrap();
+    assert!(r.shape.is_valid() && (v - c.summary.volume).abs() <= 1e-6 * c.summary.volume, "valid {}, volume {v} against OCCT's {}", r.shape.is_valid(), c.summary.volume);
+    assert_eq!(r.shape.count(k::ShapeType::Face), c.summary.faces);
+}
+
 /// c2-gamma-imported's Boolean 1 with 32 of its tools (gamma's object, precise clips and tolerant pins): a precise
 /// clip's arc a little off a tolerant part's cylinder axis and a 2.5 um chord across a quarter round's generators,
 /// each lying on its cylinder within the two parts' band, get curves on it that follow them (the arc's was turned
