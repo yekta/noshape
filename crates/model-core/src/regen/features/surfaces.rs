@@ -191,19 +191,28 @@ fn connected_groups(ev: &EvalCtx, picked: &[(usize, usize)]) -> Vec<usize> {
     (0..picked.len()).map(|i| find(&mut root, i)).collect()
 }
 
-/// Whether offsetting `f` by `d` along its normal passes its cylinder's axis
-/// or its sphere's centre.
-fn offset_past_centre(f: &Shape, d: f64) -> bool {
+/// Whether offsetting `f` by `d` along its normal passes its cylinder's axis, its sphere's centre or its torus's tube
+/// centre, or swells a torus's tube to its axis (live os119: a R 10 r 4 torus 4 mm in or 12 mm out fails).
+pub(crate) fn offset_past_centre(f: &Shape, d: f64) -> bool {
+    let mut swell = f64::INFINITY;
     let (centre_of, radius): (Box<dyn Fn(DVec3) -> DVec3>, f64) = match f.face_surface() {
         Ok(k::Surface::Cylinder { origin, axis, radius, .. }) => (Box::new(move |p: DVec3| origin + axis * (p - origin).dot(axis)), radius),
         Ok(k::Surface::Sphere { center, radius, .. }) => (Box::new(move |_| center), radius),
+        Ok(k::Surface::Torus { center, axis, major_radius, minor_radius }) => {
+            swell = major_radius - minor_radius;
+            let ring = move |p: DVec3| {
+                let q = p - center;
+                center + (q - axis * q.dot(axis)).normalize_or_zero() * major_radius
+            };
+            (Box::new(ring), minor_radius)
+        }
         _ => return false,
     };
     let Ok([u0, u1, v0, v1]) = f.uv_bounds() else { return false };
     let Ok(p) = f.point_at_uv((u0 + u1) * 0.5, (v0 + v1) * 0.5) else { return false };
     let Ok(n) = f.normal_at_point(p) else { return false };
     let toward = if n.dot(centre_of(p) - p) > 0.0 { d } else { -d };
-    toward >= radius * (1.0 - 1e-9)
+    toward >= radius * (1.0 - 1e-9) || -toward >= swell * (1.0 - 1e-9)
 }
 
 // ------------------------------------------------------------------ fill

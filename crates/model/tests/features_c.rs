@@ -989,6 +989,115 @@ fn isoparametric_curves_run_end_to_end_trimmed_to_the_face() {
     assert_eq!(s.last_status(), (FeatureStatus::Warning, "Select point to create isoparametric curve.".to_string()));
 }
 
+/// Live ip117 (isoparametric-curve-depth-live-1203.json): auto-spaced isolines leave out a closed one along the face's
+/// boundary, as the degenerate ones: a cylinder's V at 3 makes only its middle circle, a cone's V at 4 its two inner
+/// circles (no apex, no base), both "Some curves could not be created."; round a closed direction they are n apart, the
+/// seam's one made (a torus's U at 3: three tube circles 120° apart).
+#[test]
+fn isoparametric_curves_leave_out_closed_boundary_ones_as_live() {
+    let run = |entity: &dyn Fn(&mut noshape_sketch::Sketch) -> u32, dir: &'static str, n: &'static str| {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let e = entity(&mut sk);
+        let ax = sk.add_line(DVec2::ZERO, DVec2::new(0.0, mm(30.0))).0;
+        let sid = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+        s.add("revolve", move |p| {
+            p.set("bodyType", en("SURFACE"));
+            p.set("surfaceEntities", q(Reference::SketchEntity { sketch: sid, entity: e }));
+            p.set("axis", q(Reference::SketchEntity { sketch: sid, entity: ax }));
+        });
+        let r = s.ok();
+        let face = Reference::Face((*r.context.bodies[0].faces[0]).clone());
+        s.add("isoparametricCurve", move |p| {
+            p.set("face", q(face));
+            p.set("directionType", en(dir));
+            p.set("equalSpacing", ParamValue::Bool(true));
+            p.set("nCurves", expr(n));
+        });
+        let r = s.ok();
+        let mut wires: Vec<(f64, DVec3)> = r
+            .context
+            .bodies
+            .iter()
+            .filter(|b| b.kind == noshape_model::display::BodyKind::Wire)
+            .map(|b| (b.shape.edges().iter().map(|e| e.length().unwrap()).sum::<f64>() * 1e3, b.shape.bounding_box(false).unwrap().center() * 1e3))
+            .collect();
+        wires.sort_by(|a, b| a.0.total_cmp(&b.0));
+        (wires, s.last_status().0)
+    };
+    let (cyl, status) = run(&|sk| sk.add_line(DVec2::new(mm(10.0), 0.0), DVec2::new(mm(10.0), mm(20.0))).0, "V_DIRECTION", "3");
+    assert!(cyl.len() == 1 && (cyl[0].0 - 62.8319).abs() < 1e-3 && (cyl[0].1.z - 10.0).abs() < 1e-6, "cylinder {cyl:?}, live one 62.8319 mm circle at z 10");
+    assert_eq!(status, FeatureStatus::Info);
+    let (cone, status) = run(&|sk| sk.add_line(DVec2::new(0.0, mm(20.0)), DVec2::new(mm(10.0), 0.0)).0, "V_DIRECTION", "4");
+    assert!(cone.len() == 2 && (cone[0].0 - 20.944).abs() < 1e-3 && (cone[1].0 - 41.8879).abs() < 1e-3, "cone {cone:?}, live 20.944 and 41.8879 mm");
+    assert_eq!(status, FeatureStatus::Info);
+    let (torus, status) = run(&|sk| sk.add_circle(DVec2::new(mm(10.0), mm(10.0)), mm(4.0)).0, "U_DIRECTION", "3");
+    assert!(torus.len() == 3 && torus.iter().all(|w| (w.0 - 25.1327).abs() < 1e-3), "torus {torus:?}, live three 25.1327 mm tube circles");
+    let c: Vec<DVec3> = torus.iter().map(|w| w.1).collect();
+    assert!((0..3).all(|i| (c[i] - c[(i + 1) % 3]).length() > 10.0), "torus circles 120° apart: {c:?}");
+    assert_eq!(status, FeatureStatus::Ok);
+}
+
+/// Live os119: Offset surface of a R 10 r 4 torus 2 mm out is one 2368.7051 mm² face (tube r 6); 4 mm in (its tube
+/// radius) or 12 mm out (the tube past the axis) fails.
+#[test]
+fn a_torus_offset_fails_past_its_tube_centre_or_axis_as_live() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::new(mm(10.0), mm(10.0)), mm(4.0));
+    let ax = sk.add_line(DVec2::ZERO, DVec2::new(0.0, mm(30.0))).0;
+    let sid = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+    let region = s.region(sid);
+    s.add("revolve", move |p| {
+        p.set("entities", q(region));
+        p.set("axis", q(Reference::SketchEntity { sketch: sid, entity: ax }));
+    });
+    let r = s.ok();
+    let face = Reference::Face((*r.context.bodies[0].faces[0]).clone());
+    s.add("offsetSurface", move |p| {
+        p.set("surfacesAndFaces", q(face));
+        p.set("offset", expr("2 mm"));
+    });
+    let r = s.ok();
+    let sheet = r.context.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Surface).expect("the offset torus");
+    let area = sheet.shape.area().unwrap() * 1e6;
+    assert!((area - 2368.7051).abs() < 1e-2, "{area} mm², live 2368.7051");
+    for (offset, flip) in [("4 mm", true), ("12 mm", false)] {
+        let f = s.ps.features.last_mut().unwrap();
+        f.params.set("offset", expr(offset));
+        f.params.set("oppositeDirection", ParamValue::Bool(flip));
+        assert_eq!(s.last_status(), (FeatureStatus::Error, "Could not offset selected faces as requested.".to_string()), "{offset} flip {flip}");
+    }
+}
+
+/// Live th122-cyl-flip-10: Thicken of a r 10 cylinder's face 10 mm in (its radius, flipped) fails THICKEN_FAILED, the
+/// part unchanged; 9 mm in is made.
+#[test]
+fn a_cylinder_thickened_in_by_its_radius_fails_as_live() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::ZERO, mm(10.0));
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("20 mm"));
+    });
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let side = b.shape.faces().iter().position(|f| matches!(f.face_surface().unwrap(), noshape_kernel::Surface::Cylinder { .. })).unwrap();
+    let side = Reference::Face((*b.faces[side]).clone());
+    s.add("thicken", move |p| {
+        p.set("entities", q(side));
+        p.set("thickness1", expr("10 mm"));
+        p.set("oppositeDirection", ParamValue::Bool(true));
+    });
+    assert_eq!(s.last_status(), (FeatureStatus::Error, "Failed to thicken all selections.".to_string()));
+    s.ps.features.last_mut().unwrap().params.set("thickness1", expr("9 mm"));
+    let status = s.last_status();
+    assert!(status.0 != FeatureStatus::Error, "9 mm in: {status:?}");
+}
+
 #[test]
 fn feature_mirror_of_an_extrude_and_its_fillet_picked_fillet_first() {
     // Live mi54-feature-fillet: Fillet 1 alone about the Right plane errors; Fillet 1 then Extrude 1 gives Part 2.

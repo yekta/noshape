@@ -1557,12 +1557,24 @@ pub fn isoparametric_curve(ev: &mut EvalCtx) -> FResult<()> {
     let face = ev.face_shape(bi, fi)?;
     let [u0, u1, v0, v1] = face.uv_bounds()?;
     let along_u = ev.is("directionType", "U_DIRECTION");
+    // Round a closed direction (a torus's tube) its two ends are one isoline.
+    let at = |t: f64, s: f64| if along_u { face.point_at_uv(u0 + (u1 - u0) * t, v0 + (v1 - v0) * s) } else { face.point_at_uv(u0 + (u1 - u0) * s, v0 + (v1 - v0) * t) };
+    let mut periodic = true;
+    for j in 0..=4 {
+        let s = j as f64 / 4.0;
+        periodic &= at(0.0, s)?.distance(at(1.0, s)?) < 1e-9;
+    }
     let mut positions = Vec::new();
     if ev.bool("equalSpacing") {
         // Auto-spaced isolines run from one end of the face's range to the other (live cv50: U on an R5 fillet's face
-        // gives its two edges and the middle, V only the middle, its ends being the mitres' corner points).
+        // gives its two edges and the middle, V only the middle, its ends being the mitres' corner points), round a
+        // closed direction n apart (live ip117-torus: three tube circles 120° apart).
         let n = ev.integer("nCurves")?.max(1);
-        positions = if n == 1 { vec![0.5] } else { (0..n).map(|i| i as f64 / (n - 1) as f64).collect() };
+        positions = match n {
+            1 => vec![0.5],
+            _ if periodic => (0..n).map(|i| i as f64 / n as f64).collect(),
+            _ => (0..n).map(|i| i as f64 / (n - 1) as f64).collect(),
+        };
     } else {
         let items = ev.params.array("uvParamList");
         if items.is_empty() {
@@ -1613,6 +1625,11 @@ pub fn isoparametric_curve(ev: &mut EvalCtx) -> FResult<()> {
                 continue;
             }
             let closed = (pts[0] - pts[n]).length() < 1e-9;
+            // A closed one along the face's boundary isn't made, an open one is (live ip117: a cylinder's and a cone's
+            // end circles left out, a freeform side's end splines and lines made).
+            if closed && !periodic && (t < 1e-12 || t > 1.0 - 1e-12) {
+                continue;
+            }
             if closed {
                 pts.pop();
             }

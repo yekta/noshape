@@ -1886,6 +1886,11 @@ pub fn thicken(ev: &mut EvalCtx) -> FResult<()> {
         // Live's words alone (c2-surf-workshop-singularities' "Thicken failure"); the kernel's reason only in the log.
         // Live errors-1123 th-cyl-in: the selection drawn red.
         let blamed = ev.query("entities").to_vec();
+        // Live th122-cyl-flip-10: a cylinder thickened in by its radius fails (OCCT makes it, its axis a seam).
+        if inp.shape.faces().iter().any(|f| super::surfaces::offset_past_centre(f, t1) || super::surfaces::offset_past_centre(f, -t2)) {
+            ev.error_refs = blamed;
+            return err("Failed to thicken all selections.");
+        }
         let res = k::thicken(&inp.shape, t1, t2).map_err(|e| {
             ev.error_refs = blamed.clone();
             log::debug!("Failed to thicken all selections. ({e})");
