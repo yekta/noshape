@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-03 12:3x)
+## RESUME HERE (12-03 12:4x)
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-dep116 / qa-dep123 / qa-mmcheck, or suites/loop.log's line count;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
@@ -22,12 +22,13 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
    6d8df832ac): FEEL-SKETCH-SPLINE-PICK-REACH (mmq-14) and FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (mmq-17). mmq-09 was the take's:
    live picks Origin / Mate connector 1 by list row and mod+clicks Part 1 ({feature: 'Part 1'}, mods mod), as mmgen now does
    (scen.dry2 = the old takes). Live's own takes: /root/live2-scratch/l24/rt/sc (mx2.py, ent.py in l24/mm).
-1. **Depth 116-122 rerun WAITING** (unit qa-dep116, bin/uipdep116.sh, suites/uipdep116-1203, displays 541x): waits for "depth batch
-   122:" on main and in green (6 x 300 s; 116 landed 08:46, 117-119 09:10), then all 11[6-9]|12[0-2] takes (84: ec116 Edit curve, ip117
-   Isoparametric, il118 Isocline, os119 Offset surface, dp120 Delete part, fr121 Frame, th122 Thicken). Then score per batch, file a TICKETS section, tell owners + lead.
-   /root/green lagged main by ~1 h at 10:4x (green 74d2d2ca1 09:57). 122 in green 11:35 -> starts ~12:05.
-   Batches 123 End cap + 124 Shell (23 takes): unit qa-dep123 (bin/uipdep123.sh, suites/uipdep123-1203, displays 542x) waits for
-   "depth batch 124:" on main + green; same follow-up.
+1. **Depth 116-122 DONE** 12:27: 43/84, filed dd46848ee1 (core 8 rows, psui 4), owners told. Batches 123 End cap + 124 Shell (23
+   takes): unit qa-dep123 (bin/uipdep123.sh, suites/uipdep123-1203, displays 542x) waits for "depth batch 124:" on main + green; then
+   the same: per-batch score (uip.log lines), first differences by owner (bin/uipshow.py), TICKETS section, tell owners + lead.
+2. **Sketch pick matrix (lead 12:3x)**: bin/pmgen.py -> pm/scen, 30 takes on measure-matrix: reach (3/5/7 px off point, line, arc,
+   circle, spline, Sketch 9 ellipse; fit + 20 notches; sketch open / Part Studio) and occlusion (hidden sketches / hidden edges under
+   a visible edge or face). bin/pmrun.sh (unit qa-pm, displays 562x) replays on green -> pm/out, bin/pmsum.py -> pm/sum.txt. Live
+   values from interaction-feel.md where they exist; the rest asked of live in REQUESTS; mismatches to psui (P0 feel).
 2. (spare)
 3. **Compat loop** (qa-compat-loop = bin/compat-loop3.sh 0.4.83 since 11:15, out compat/loop3-0483.out; v0.4.83 published 10:23): every 5 min it picks the newest
    main commit whose ci.yml run is T1-green on all 3 OSes, builds its release CLI on vibex8 (bin/compat-check.sh, qa-bisect
