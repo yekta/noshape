@@ -1,9 +1,11 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 21:53 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-03 22:11 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
- QUEUED (lead reports lands): a4903fe3 (core-ch), 6262cf37 (core-fs TRIM-CURVE-UPTO-PART-VERTEX, CHECKING since 19:51),
-   e56a57d9 (core-el edge lengths, QUEUED #1). After lands: tick rows, rm vibex9 ~/target-core-el.
- READY, NOT QUEUED, worktree core-fs (stack on 6262cf37e1): 17ae78e0ef OFFSET-CURVE (P1 curved edges: over_rim,
+ LANDED: 6262cf37 (TRIM-CURVE-UPTO-PART-VERTEX) and e56a57d9 (edge lengths, 22:09): tick their rows, rm vibex9
+   ~/target-core-el. a4903fe3 (core-ch) status unknown.
+ FIRST ACTION: in core-fs run tools/tiers/land.sh (stack 17ae78e0ef OFFSET-CURVE + 295c9fe4f9 FILLET SKIP, both
+   prerequisites now on main; rebase drops 6262), then report both to the lead (fillet measure below).
+ READY TO QUEUE, worktree core-fs (stack on 6262cf37e1): 17ae78e0ef OFFSET-CURVE (P1 curved edges: over_rim,
    Extrusion sides, per part, fold check; + P2 OFFSET-CURVE-LOOP-ONE-CURVE: offsets leaving their faces join where
    they cross, join_lines/meet_lines; + GUSSET-CENTERED-NOT-CORNER-FIELD; tests offset_curve_curved_edges,
    offset_curve_joins_offsets_crossing_past_the_rim, gusset swept/wider/over-a-block) and 295c9fe4f9 FILLET SKIP
