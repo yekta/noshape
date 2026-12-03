@@ -1,10 +1,15 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 19:00 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-03 19:05 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
  QUEUED (lead reports lands): a4903fe3 (core-ch: Frame texts + chamfer 8c1fb739cc), 6262cf37 (core-fs 3f74c0048c:
    TRIM-CURVE-UPTO-PART-VERTEX, a vertex bound only on the extension line; features_b test). Once landed: tick rows
    (Frame texts; TRIM-CURVE-UPTO-PART-VERTEX; SPEED-CHAMFER row stays OPEN). vibex9 core-ch target removed (rebuild if
    a4903fe3 fails).
+ FIRST AFTER COMPACTION (lead 19:0x): land FAILED 18:44 core-el 74552ec9 + 346f7295 (exact edge lengths): kernel
+   features::a_loft_guide_of_pieces_runs_at_the_geometric_mean_of_their_speeds (features.rs:470) and model
+   engine::a_fit_spline_without_end_directions_is_centripetal_with_natural_ends (engine.rs:1246). Log: vibe2
+   ~/land/results/1796306241097321762-core-el-346f7295.out. Fix forward in worktree core-el, land.sh from core-el.
+   (vibex9 core-el target was removed 18:0x: cold build.) THEN SPEED-FILLET-SPLIT, then f197.
  LEAD ORDER 18:5x: SPEED-FILLET-SPLIT before f197.
  IN FLIGHT 1 - SPEED-FILLET-SPLIT-1203, worktree /root/projects/noshape-wt/core-fs (HEAD 3f74c0048c, UNCOMMITTED change):
    set_fillet_tools_only (features.cpp op_fillet_unbudgeted top: fillet_by_tools mode 3 only, finished as the fallback
