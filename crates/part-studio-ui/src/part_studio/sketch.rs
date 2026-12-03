@@ -523,6 +523,7 @@ impl PartStudioView {
             if self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED) {
                 self.message = None;
             }
+            self.ui.not_solved_closed_at = None;
             self.viewport.update(cx, |vp, _| (vp.tool_captures_left, vp.pick_on_move) = (false, false));
             if let Some(f) = &self.flat_view {
                 let fvp = f.read(cx).viewport.clone();
@@ -538,11 +539,16 @@ impl PartStudioView {
     pub(super) fn update_conflicts(&mut self) {
         let Some(ed) = &mut self.sketch else { return };
         let f = ed.feature;
-        let report = self.context.as_ref().and_then(|c| c.sketches.iter().find(|s| s.feature == f)).map(|s| &s.report);
+        let solved = self.context.as_ref().and_then(|c| c.sketches.iter().find(|s| s.feature == f));
+        let report = solved.map(|s| &s.report);
         ed.conflicting = report.map(|r| r.conflicting().to_vec()).unwrap_or_default();
         let failed = report.is_some_and(|r| !r.is_solved());
         let shown = self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED);
-        if failed && self.message.is_none() {
+        let count = solved.map(|s| s.sketch.constraints().count());
+        if self.ui.not_solved_closed_at.is_some() && self.ui.not_solved_closed_at != count {
+            self.ui.not_solved_closed_at = None;
+        }
+        if failed && self.message.is_none() && self.ui.not_solved_closed_at.is_none() {
             self.message = Some((FeatureStatus::Warning, crate::sketch_mode::SKETCH_NOT_SOLVED.into()));
         } else if !failed && shown {
             self.message = None;
@@ -2613,6 +2619,12 @@ impl PartStudioView {
 
     pub(super) fn toggle_construction(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.with_sketch(cx, |ed, data| ed.toggle_construction(data)) == Some(true) {
+            // Live sketch-hover-over-b s59, over-d s92: Q takes "Sketch could not be solved." away though the sketch
+            // still doesn't solve; a constraint or dimension added brings it back (over-b s70).
+            if self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED) {
+                self.message = None;
+                self.ui.not_solved_closed_at = self.sketch_data(cx).map(|d| d.sketch.constraints().count());
+            }
             self.regen_sync(window, cx);
         }
         cx.notify();

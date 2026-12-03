@@ -3199,6 +3199,30 @@ fn an_open_sketchs_state_follows_its_constraints(cx: &mut TestAppContext) {
     assert_eq!(bubble(cx).as_deref(), Some("Sketch could not be solved."), "the bubble after a Fix that doesn't solve it");
     keys(cx, window, &["secondary-z"]);
     settle(cx);
+    // Q takes it away though the sketch still doesn't solve (live sketch-hover-over-b s59, over-d s92); a constraint
+    // added brings it back (over-b s70).
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.sketch.as_mut().unwrap().selection = vec![line];
+            v.toggle_construction(w, cx);
+        })
+    })
+    .unwrap();
+    settle(cx);
+    assert_eq!((bubble(cx), row(cx).0), (None, FeatureStatus::Error), "after Q: no bubble, still not solved");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.sketch.as_mut().unwrap().selection = vec![ends[1]];
+            v.constraint(ConstraintTool::Fix, w, cx);
+        })
+    })
+    .unwrap();
+    settle(cx);
+    assert_eq!(bubble(cx).as_deref(), Some("Sketch could not be solved."), "a constraint added after Q");
+    keys(cx, window, &["secondary-z"]);
+    settle(cx);
+    keys(cx, window, &["secondary-z"]);
+    settle(cx);
     // Accepted and opened again: the bubble shows as it opens (live errors-1118's Sketch HV), over later regenerations.
     let id = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().feature);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();

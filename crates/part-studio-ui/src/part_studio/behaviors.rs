@@ -221,6 +221,9 @@ pub struct UiState {
     /// Where an entity was just mirrored or a chain ended by Esc: nothing hovers until the pointer leaves it (live
     /// workflow 22 steps 11 and 35: drawn plain under the still pointer).
     pub sketch_hover_held_at: Option<DVec2>,
+    /// The open sketch's constraint count when Q took "Sketch could not be solved." away: it stays away while the
+    /// sketch keeps that count (live sketch-hover-over-b s59 to s70, over-d s92).
+    pub not_solved_closed_at: Option<usize>,
     /// Where a feature dialog was accepted: nothing hovers until the pointer moves (live workflows-1123 03 steps 12-14:
     /// after Enter the bend under the still pointer drawn plain).
     pub hover_held_at: Option<DVec2>,
@@ -918,6 +921,7 @@ impl UiState {
             hover_raw: None,
             sketch_gpu_hover: None,
             sketch_hover_held_at: None,
+            not_solved_closed_at: None,
             hover_held_at: None,
             shown_sketch_gpu_hover: None,
             alt_held: false,
