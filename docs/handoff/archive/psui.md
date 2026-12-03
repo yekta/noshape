@@ -4469,3 +4469,25 @@ RUNS: vibex9 r65 1 gu (12 gu78 takes; resp/gu3.log; list ~/tmp/psui/list-gu.txt)
 app-core/psui, render + scene unit tests, 6 GPU feel tests ~35 min; resp/tw3-mac.log). Old tw2 (TWIN code): all ok.
 r65.sh now skips empty shards (an empty shard ran ALL takes). Green -> commit "psui: ...", land, tell core + lead.
 
+## NOW-8 (12-02 06:3x, start here; NOW-7/NOW-6 below hold except where this says otherwise)
+
+- NOW-7's (1)-(6) are COMMITTED on agent/psui (bb19b2f483 Add <item> + item numbering, 94c53fd0b9 part: -> feature:,
+  d14a89248f Edge point, 9a9b5affe5 hidden spline handles, 6283d8fe06 chamfer direction; skasm agreed). Mac green before
+  the rebase (clippy clean, non-GPU psui 639/639, app ui_script 5/5, sketch 47+213, scene 318). 06:3x: agent/psui
+  rebased on main + fixup autosquashed (backup branch backup/psui-pre-rebase-1202): 31 commits, 28 files; Mac rerun
+  item5-test.sh (log resp/item5-test.log, outputs ~/noshape-host/psui-*5.txt).
+- POINTER (NOT landing; branch agent/psui-pointer 7014c2f4c3): live maps a clicked whole pixel to (x+0.5, y-0.5) on
+  its canvas (246,76 1673x886): 1998 clicks / 438 takes, x+0.5 fits 373 x, y-0.5 fits 223 y, y+0.5 fits 0 (pxconv.py);
+  sk28 corners exact (39.8231, 30.4054); live's lines at the projection within 0.3 px (linefit.py). Ours is (+0.5,+0.5).
+  The branch adds sketch.rs pointer_pixel_point + skasm's latency_tests.rs:643 and sketch_ui_tests.rs:3016. It breaks
+  3 psui feel tests on the Mac (psui-mt4.txt): point disc 9.0 px (wants 9.5-12.5), copied line's glyph row missing,
+  sketchtools "trim / hover reach" row moved. Next: replay the branch (sk28, off-midpoint-1mm, part 3) then recalibrate
+  those with skasm.
+- REPLAY: vibex9 r66 (bg chain /root/psui-scratch/r66-chain.sh -> resp/r66.log; parts p1 42 / p2 46 takes from
+  resp/list-p1.txt, list-p2.txt; outputs vibex9 ~/tmp/psui/r63-p1|p2) on agent/psui before the rebase (no pointer).
+  The q2 rows listed in NOW are mostly fixed since (dp59-undo 600b8bd6bd, dp59-suppress 387896bdfb, fb55-fill
+  1b6e332a56/86c87f5c63): take open rows from the next q2/part-3 rerun, not from NOW.
+- LANDS: 2373651c running ALONE in the queue since 06:02 (split of 1). Then acaa3729b8 alone from psui-land (rebase,
+  land.sh), then agent/psui (read diff --stat; exclude agent/psui-pointer).
+- skasm took batch 45-49 rows PASTE-SKETCH-READOUT, TAB-DELETE-ACTIVE-NEXT, VER-TAB-NOT-IN-WORKSPACE,
+  VER-MERGE-HISTORY-AND-VIEW-UNDO, VAR-FIELD-FOCUS-AFTER-CLOSE (lead 12-02): skip them.

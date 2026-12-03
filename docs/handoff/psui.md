@@ -76,6 +76,38 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-19 (12-03 02:26, start here; NOW-18 below holds except where this says otherwise)
+- LANDS: 82faeeb1 (batch timed out 02:08, split) and my ae14d4f3 (queued ~02:0x, psui-px + 8596940fae) both carry
+  06376ec3's waits WITHOUT 10584569 (hover-wait fix: Mac psui lib 318 s with it, 1639 s without) and without the
+  double-click test fix -> slow / failing. Lead asked: no queue edits.
+- Rebuilt stack: branch psui-fix in worktree psui-px = origin/main (02:1x) + d7aac46c's 4 commits + ae14d4f3's stack
+  rebased (47 commits; a608f9e6/befbadd3 dropped as duplicates; diff vs ae14d4f3 = only the fixed waits).
+- Mac timing running: task log /root/psui-scratch/fix1.log (script fix1.sh: psui lib + assembly-ui lib, times in
+  ~/noshape-host/psui-fix1.txt / psui-fix1a.txt). Not started at 02:20 (slot wait).
+- If green: reset BOTH worktrees psui-land and psui-px to psui-fix, run `NOSHAPE_LAND_QUEUE_HOST=vibe2
+  tools/tiers/land.sh` from each (the daemon folds an older job of the same worktree name whose commits the later one
+  contains: psui-land folds 82faeeb1, psui-px folds ae14d4f3). Then grep the daemon log for "goes with its later" for
+  both; tell the lead. Read diff --stat first.
+- Worktree psui (agent/psui) = psui-fix + 7 new commits (not yet tested; Mac script /root/psui-scratch/fix2.sh =
+  clippy psui+noshape, psui lib timed; replay task log /root/psui-scratch/resp/cb.log, vibex9 list-cb):
+  - 6f2b6ccb ui_script.rs: a checkbox step whose `set` is already shown is not clicked (qa CHECKBOX-CLICK-TAKES-FOCUS,
+    mt102 x9: our runner flipped Merge the wrong way; live's runner skips).
+  - eb79787e list-row focus: part row refused -> keyboard_left=true, taken -> false; feature row taken -> false
+    (cs105-feature-list s14, pc104-ts-sketch1 s10). Tests in ps_audit_feel_tests.rs.
+  - e0522914 dr99 (lead row): a flip named "Opposite direction" takes the script name only via mark_first (live: first
+    flip in the dialog = Draft's Switch face; alone, the angle flip; 129 live takes). Check dr99-pl-flip s24 / dr99-flip.
+  - 086e6597 item_fields reads an entry number's focus from its input (bs101-magnitude s23; FIELD-FOCUS-AND-TAB).
+  - eb450f29 entry title "Edges of Sketch N" (bs101-sketches s7); chip_name: Origin -> "Vertex of Origin" in dialogs;
+    selection: Origin in a dialog is VERTEX of "Origin" (cs105-front-face s10, cs105-eight s22).
+  - 3273974d takes_body: a part row goes in only if the field takes its kind (os74-part s7).
+- Open: cs105-tol-small s27 Tab (likely fixed by bf8ec7e0, in the stack; replay to confirm); ec73-side-face s9 undo
+  (P3); cs105-diagonal s19 (live hover []: (0,30,0) hidden behind the top face, ours picks the hidden vertex with a
+  vertex-only field; replay on the stack, then fix the occlusion); tr96-line s15 (live "Missing Edge point" red, ours
+  "Midpoint of edge"; 4168b5ed in the stack gives "Edge point"; re-check).
+- Next replay list after cb: bs101-magnitude cs105-tol-small cs105-diagonal os74-part tr96-line bs101-sketches
+  cs105-front-face cs105-eight.
+- Reported to lead: cs105-normal-edge s32 and bs101-match-faces s27 are core's (dialogs equal, feature errors).
+
 ## NOW-18 (12-03 01:57, start here; NOW-15 below holds except where this says otherwise)
 QUEUED: db6dae47 (gu78 s7 pick: best-under-pointer + same_edge_fn; on 82faeeb1). gu78 replay on it + skasm 8b191fa5b0:
 12/12, 392/392 (resp/gu4.log). d7aac46c = psui-p0 (lead P0: hover waits + double-click test waits for the face's hover
@@ -205,25 +237,3 @@ diff --stat; landed commits drop); psui-px land; depth 88-97 replays; NOW-9 rows
   Next: replay agent/psui + pointer commit 7014c2f4c3 (sk28 rows) on vibex9. Helper: /root/psui-scratch/bin/steps.py
   <json> <from> <to> <dotted fields>.
 
-## NOW-8 (12-02 06:3x, start here; NOW-7/NOW-6 below hold except where this says otherwise)
-
-- NOW-7's (1)-(6) are COMMITTED on agent/psui (bb19b2f483 Add <item> + item numbering, 94c53fd0b9 part: -> feature:,
-  d14a89248f Edge point, 9a9b5affe5 hidden spline handles, 6283d8fe06 chamfer direction; skasm agreed). Mac green before
-  the rebase (clippy clean, non-GPU psui 639/639, app ui_script 5/5, sketch 47+213, scene 318). 06:3x: agent/psui
-  rebased on main + fixup autosquashed (backup branch backup/psui-pre-rebase-1202): 31 commits, 28 files; Mac rerun
-  item5-test.sh (log resp/item5-test.log, outputs ~/noshape-host/psui-*5.txt).
-- POINTER (NOT landing; branch agent/psui-pointer 7014c2f4c3): live maps a clicked whole pixel to (x+0.5, y-0.5) on
-  its canvas (246,76 1673x886): 1998 clicks / 438 takes, x+0.5 fits 373 x, y-0.5 fits 223 y, y+0.5 fits 0 (pxconv.py);
-  sk28 corners exact (39.8231, 30.4054); live's lines at the projection within 0.3 px (linefit.py). Ours is (+0.5,+0.5).
-  The branch adds sketch.rs pointer_pixel_point + skasm's latency_tests.rs:643 and sketch_ui_tests.rs:3016. It breaks
-  3 psui feel tests on the Mac (psui-mt4.txt): point disc 9.0 px (wants 9.5-12.5), copied line's glyph row missing,
-  sketchtools "trim / hover reach" row moved. Next: replay the branch (sk28, off-midpoint-1mm, part 3) then recalibrate
-  those with skasm.
-- REPLAY: vibex9 r66 (bg chain /root/psui-scratch/r66-chain.sh -> resp/r66.log; parts p1 42 / p2 46 takes from
-  resp/list-p1.txt, list-p2.txt; outputs vibex9 ~/tmp/psui/r63-p1|p2) on agent/psui before the rebase (no pointer).
-  The q2 rows listed in NOW are mostly fixed since (dp59-undo 600b8bd6bd, dp59-suppress 387896bdfb, fb55-fill
-  1b6e332a56/86c87f5c63): take open rows from the next q2/part-3 rerun, not from NOW.
-- LANDS: 2373651c running ALONE in the queue since 06:02 (split of 1). Then acaa3729b8 alone from psui-land (rebase,
-  land.sh), then agent/psui (read diff --stat; exclude agent/psui-pointer).
-- skasm took batch 45-49 rows PASTE-SKETCH-READOUT, TAB-DELETE-ACTIVE-NEXT, VER-TAB-NOT-IN-WORKSPACE,
-  VER-MERGE-HISTORY-AND-VIEW-UNDO, VAR-FIELD-FOCUS-AFTER-CLOSE (lead 12-02): skip them.
