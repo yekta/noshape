@@ -734,7 +734,13 @@ fn a_feature_row_the_field_takes_gives_it_the_keyboard(cx: &mut TestAppContext) 
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    // The keyboard out of the dialog, as a press in the graphics leaves it.
     d.update(cx, |d, _| d.keyboard_left = true);
+    cx.update_window(window, |_, w, cx| {
+        let h = view.read(cx).focus.clone();
+        w.focus(&h, cx);
+    })
+    .unwrap();
     assert_eq!(focus_kind(cx, window, &view)["kind"], "none");
     click_row(cx, window, "feature:Sketch 1");
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
@@ -754,9 +760,9 @@ fn the_origin_in_a_dialog_is_a_vertex_of_origin(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
     let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
-    let chips = st["dialog"]["fields"][0]["items"].clone();
+    let chips = st["dialog"]["fields"][0]["text"].clone();
     let picked = st["selection"]["items"].clone();
-    assert_eq!((chips, picked[0]["kind"].clone(), picked[0]["owner"].clone()), (serde_json::json!(["Vertex of Origin"]), serde_json::json!("VERTEX"), serde_json::json!("Origin")), "{st}");
+    assert_eq!((chips, picked[0]["kind"].clone(), picked[0]["owner"].clone()), (serde_json::json!("Vertices Vertex of Origin ×"), serde_json::json!("VERTEX"), serde_json::json!("Origin")), "{st}");
 }
 
 /// Live os74-part s7: a solid from the parts list goes nowhere in Offset surface's faces, which take sheets.
