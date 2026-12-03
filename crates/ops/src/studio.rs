@@ -435,10 +435,11 @@ pub fn auto_operation(ps: &PartStudio, display: &noshape_model::display::StudioD
             changes.push(("operationType", ParamValue::Enum(want.into())));
         }
     }
-    // The merge scope starts as the profiles' part, also when the user
-    // picked the operation (live, qa5 EXT1: Remove fills "Part 1").
-    if ty == "thicken" && !hosts.is_empty() && !scope_user && p.query("booleanScope").is_empty() {
-        changes.push(("booleanScope", ParamValue::Query(hosts.iter().map(|b| Reference::Body(b.clone())).collect())));
+    // The merge scope follows the profiles' parts until the user sets it, also when the user picked the operation
+    // (live, qa5 EXT1: Remove fills "Part 1"; th122-cyl-cone: a second face's part joins it).
+    let scope: Vec<Reference> = hosts.iter().map(|b| Reference::Body(b.clone())).collect();
+    if ty == "thicken" && !hosts.is_empty() && !scope_user && p.query("booleanScope") != scope.as_slice() {
+        changes.push(("booleanScope", ParamValue::Query(scope)));
     }
     // thickenEditLogic's canSetBooleanFlip: a user-picked Remove or Intersect flips the wall (into the part), New or
     // Add back, faces picked or not (live thicken-remove-keep-tools); not once Thickness 2 or the scope was set.

@@ -513,6 +513,39 @@ fn build_assembly(ctx: &mut Ctx, asm: &Value) -> Result<(), String> {
 mod tests {
     use super::*;
 
+    /// live th122-cyl-cone: in Thicken, a second picked face's part joins the merge scope the first face filled.
+    #[test]
+    fn a_thickens_merge_scope_takes_each_picked_faces_part() {
+        use noshape_model::params::ParamValue;
+        let start = json!({ "units": "mm", "features": [
+            { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "circle": [[80, -15], [90, -15]] }, { "circle": [[150, 0], [160, 0]] }] },
+            { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0", "Sketch 1 region 1"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } }
+        ] });
+        let dir = std::env::temp_dir().join(format!("noshape-uip-thicken-scope-{}", std::process::id()));
+        let mut ctx = Ctx::new();
+        build_start(&mut ctx, &dir.join("scope.noshape"), &start).unwrap();
+        for at in ["face through [90, -15, 10]", "face through [160, 0, 10]"] {
+            let query = entity(&mut ctx, at).unwrap();
+            let face = call(&mut ctx, "query_entities", query["query"].clone()).unwrap()["faces"][0]["id"].clone();
+            call(&mut ctx, "feature_add", json!({ "type": "thicken", "params": { "entities": [face] } })).unwrap();
+        }
+        let od = ctx.doc(None).unwrap();
+        let tab = od.tab_of_kind(None, "Part Studio", crate::doc::is_part_studio).unwrap();
+        let ps = crate::doc::studio(od.doc(), tab).unwrap().clone();
+        let [a, b] = ["Thicken 1", "Thicken 2"].map(|n| ps.features.iter().find(|f| f.name == n).expect(n).clone());
+        assert_eq!(a.params.query("booleanScope").len(), 1, "one face, one part");
+        call(&mut ctx, "feature_delete", json!({ "features": ["Thicken 1", "Thicken 2"] })).unwrap();
+        let od = ctx.doc(None).unwrap();
+        let before = od.regenerate(tab, None).unwrap();
+        let ps = crate::doc::studio(od.doc(), tab).unwrap().clone();
+        let mut f = a.clone();
+        f.params.set("entities", ParamValue::Query([a.params.query("entities"), b.params.query("entities")].concat()));
+        let changes = crate::studio::auto_operation(&ps, &before.display, &f, &|_| false);
+        let scope = changes.iter().find(|(k, _)| *k == "booleanScope").map(|(_, v)| v.clone());
+        assert!(matches!(&scope, Some(ParamValue::Query(q)) if q.len() == 2), "{scope:?}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     /// A start's `releases`: released from inside V1 (live2's ver-vrow-releases), recorded at V1, no new version.
     #[test]
     fn a_start_release_is_recorded_at_its_version() {
