@@ -1642,6 +1642,14 @@ impl PartStudioView {
         for f in self.picked_features(cx) {
             out.remove(&f);
         }
+        // A warning naming only empty selections lights the edited feature's own row (live tg110-form-add s10: Tag's
+        // "Form origin mate connector is outside…" with that field empty, std then using a connector of its own).
+        if let Some(e) = &self.edit {
+            let d = e.dialog.read(cx);
+            if matches!(d.status, Some((FeatureStatus::Warning, _))) && d.only_missing_input() {
+                out.insert(d.feature.id);
+            }
+        }
         out
     }
 
@@ -1827,9 +1835,10 @@ impl PartStudioView {
                 ALL.into_iter()
                     .filter(|k| {
                         kind_matches(*k, &dummy, f)
-                            // A curve picks the region it bounds; part geometry picks its part.
+                            // A curve picks the region it bounds; part geometry picks its part; any part of a sketch its
+                            // sketch in a whole-sketch field (live tg110-align-point s9: a corner toggles Sketch 1 off).
                             || (*k == PickKind::SketchCurve && f.intersects(QueryFilter::SKETCH_REGION))
-                            || (matches!(k, PickKind::SketchRegion | PickKind::SketchCurve) && whole_sketch_field(f))
+                            || (matches!(k, PickKind::SketchRegion | PickKind::SketchCurve | PickKind::SketchPoint) && whole_sketch_field(f))
                             || (*k == PickKind::Face && whole_sketch_field(f) && f.intersects(QueryFilter::FEATURE))
                             || (*k == PickKind::Face && f.intersects(QueryFilter::BODY))
                             || (matches!(k, PickKind::Edge | PickKind::Vertex) && f.intersects(QueryFilter::SOLID_BODY | QueryFilter::WIRE_BODY))

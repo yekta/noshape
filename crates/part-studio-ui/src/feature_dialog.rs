@@ -4266,6 +4266,7 @@ impl FeatureDialog {
                                 d.child(
                                     div()
                                         .id(SharedString::from(format!("clear-{path}")))
+                                        .debug_selector(|| format!("clear-{path}"))
                                         .px(px(4.))
                                         .text_size(px(11.))
                                         .font_weight(FontWeight::BOLD)
@@ -4275,7 +4276,11 @@ impl FeatureDialog {
                                         .child("CLEAR")
                                         .map(|d| crate::ui_script::mark(d, || "button:CLEAR".to_string()))
                                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                                            this.inputs.retain(|p, _| !p.starts_with(&format!("{arr_id}.")));
+                                            // CLEAR is a plain label: the press takes the keyboard out of the dialog (live
+                                            // tg110-col-clear s16: no field focused, Sketch profile still active).
+                                            let item = format!("{arr_id}.");
+                                            this.keyboard_left = true;
+                                            this.inputs.retain(|p, _| !p.starts_with(&item));
                                             this.set_value(arr_id, ParamValue::Array(Vec::new()), cx);
                                             cx.notify();
                                         })),

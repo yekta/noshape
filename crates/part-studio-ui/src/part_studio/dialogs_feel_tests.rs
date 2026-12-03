@@ -1661,6 +1661,28 @@ fn cut_list_overrides_read_each_title_from_the_applied_text(cx: &mut TestAppCont
     assert_eq!(titles(cx)[0], "qty = ?", "after Tab");
 }
 
+/// Live tg110-col-clear s16 (qa TAG-FOCUS-AFTER-COLUMN-CLEAR): CLEAR on Tag's Additional columns while the column's
+/// Value box has the keyboard takes the box away and no field is focused; Sketch profile stays the active field.
+#[gpui::test]
+fn clearing_a_columns_focused_box_leaves_no_field_focused(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-tag-col-clear");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Tag dialog").dialog.clone());
+    draw(cx, window);
+    let add = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("add-additionalColumns").expect("Add Column");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(add.center(), Modifiers::default());
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("additionalColumns.0.value", w, cx))).unwrap();
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| dialog.read(cx).ui_focus(w, cx)).unwrap().map(|f| f["label"].clone());
+    assert_eq!(focus(cx), Some(serde_json::json!("Value")), "the Value box has the keyboard");
+    let clear = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("clear-additionalColumns").expect("CLEAR");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(clear.center(), Modifiers::default());
+    draw(cx, window);
+    let active = cx.update(|cx| dialog.read(cx).active_query.clone());
+    assert_eq!((focus(cx), active.as_deref()), (None, Some("sketch")), "(the focused field, the active field) after CLEAR");
+}
+
 /// Live iso72-equal-off s7 and cl100-clear s10: the clicked Add <item> button keeps the keyboard and reads as its array
 /// ("Position", "Overrides"); an override with nothing typed reads "? = ?" and shows its Column and Value boxes.
 #[gpui::test]

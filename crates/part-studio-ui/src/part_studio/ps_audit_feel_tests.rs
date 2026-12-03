@@ -624,6 +624,62 @@ fn a_tags_sketch_profile_takes_the_sketch_of_a_clicked_region_or_line(cx: &mut T
     assert_eq!(got, vec![want.clone(), want], "(the sketch picked, Sketch profile's chips, title state) for a region, a line");
 }
 
+/// Live tg110-align-point s9 (qa TAG-PROFILE-VERTEX-CLICK): with Sketch 1 in Tag's Sketch profile, a click on its corner
+/// (60, 40, 0) stands for the sketch too and toggles it off: the field empty, Tag 1 red.
+#[gpui::test]
+fn a_tags_sketch_profile_toggles_its_sketch_off_on_a_corner_click(cx: &mut TestAppContext) {
+    use noshape_scene::builder::{PickKind, PickTarget};
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [60, 40]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-tag-corner", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 1);
+    let (sketch, region, corner) = cx.update(|cx| {
+        let s = &view.read(cx).display.sketches[0];
+        let p = s.points.iter().find(|p| (p.position[0] - 60.0e-3).abs() < 1e-6 && (p.position[1] - 40.0e-3).abs() < 1e-6).expect("the corner");
+        (s.feature, Reference::SketchRegion { sketch: s.feature, key: s.regions[0].key.clone() }, Reference::SketchEntity { sketch: s.feature, entity: p.entity })
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| view.update(cx, |v, cx| v.pick(PickTarget { reference: region, kind: PickKind::SketchRegion, anchor: None }, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| d.read(cx).feature.params.query("sketch").to_vec()), vec![Reference::Sketch(sketch)]);
+    let kinds = cx.update(|cx| view.read(cx).pick_kinds(cx)).unwrap_or_default();
+    assert!(kinds.contains(&PickKind::SketchPoint), "a corner is pickable: {kinds:?}");
+    cx.update(|cx| view.update(cx, |v, cx| v.pick(PickTarget { reference: corner, kind: PickKind::SketchPoint, anchor: None }, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let picked = cx.update(|cx| d.read(cx).feature.params.query("sketch").to_vec());
+    let state = cx.update_window(window, |_, w, cx| d.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!((picked, state["fields"][1]["items"].clone()), (vec![], serde_json::json!([])), "the corner toggles Sketch 1 off");
+}
+
+/// Live tg110-form-add s10 (qa TAG-EDITED-ROW-RELATED): a Form Tag whose part lies away from the origin warns "Form
+/// origin mate connector is outside…" with that field empty, and the Tag 1 row is lit as related; a Form Tag around the
+/// origin (no warning) leaves it plain.
+#[gpui::test]
+fn a_form_tags_origin_warning_lights_its_own_row(cx: &mut TestAppContext) {
+    let mut got = Vec::new();
+    for (i, x) in [70, 0].into_iter().enumerate() {
+        let doc = serde_json::json!({ "units": "mm", "features": [
+            { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "circle": [[x, 10], [x + 15, 10]] }] },
+            { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+        ] });
+        let (window, view) = part_studio_from(cx, &format!("audit-tag-form-{i}"), Some(doc));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+        let part = cx.update(|cx| Reference::Body(view.read(cx).display.bodies[0].id.clone()));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        cx.update(|cx| d.update(cx, |d, cx| d.set_value("tagPurpose", noshape_model::ParamValue::Enum("FORM".into()), cx)));
+        cx.update(|cx| d.update(cx, |d, cx| d.set_value("positivePart", noshape_model::ParamValue::Query(vec![part.clone()]), cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && if i == 0 { d.read(cx).status.is_some() } else { view.read(cx).ui.preview_before.is_some() });
+        let id = cx.update(|cx| d.read(cx).feature.id);
+        got.push(cx.update(|cx| (d.read(cx).status.as_ref().map(|s| s.0), view.read(cx).related_features(cx).contains(&id))));
+    }
+    assert_eq!(got, vec![(Some(noshape_model::display::FeatureStatus::Warning), true), (None, false)], "(the Tag's status, its row related) for a part away from the origin, one round it");
+}
+
 /// Live tg110-frame-face / tg110-align-point (qa TAG-FRAME-PROFILE-FACE): with Tag's Sketch profile active, a sketch's
 /// regions and a part's faces are pickable, and a face of Extrude 1 puts "Extrude 1" in the field.
 #[gpui::test]
