@@ -198,6 +198,22 @@ fn sweep_circle_along_line() {
     assert_eq!(res.context.bodies[0].faces.len(), 3);
 }
 
+/// A path leaving the profile along the profile's own plane sweeps it into itself: live refuses it (sw93-path-apart: the
+/// front face along the top back edge, SWEEP_SELF_INT, no part).
+#[test]
+fn a_sweep_along_the_profiles_own_plane_intersects_itself() {
+    let mut t = T::new();
+    let prof = t.sketch(Reference::Plane(DatumPlane::Front), rect(0.0, 0.0, 0.04, 0.01));
+    let mut path = noshape_sketch::Sketch::new();
+    let l = path.add_line(DVec2::new(0.0, 0.03), DVec2::new(0.04, 0.03));
+    let path_id = t.sketch(Reference::Plane(DatumPlane::Top), path);
+    let r = t.regions(prof)[0].clone();
+    t.add("sweep", &[("profiles", q(vec![r])), ("path", q(vec![Reference::SketchEntity { sketch: path_id, entity: l.0 }]))]);
+    let res = t.regen();
+    let st = res.display.features.last().unwrap();
+    assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Result of sweep intersects itself, adjust path or profile selections.")));
+}
+
 /// Two touching regions picked together sweep as one, its side faces where they met one face where they lie on one
 /// plane, as live (c2-genesis-trunk-hanger's Sweep 1: 73 faces, were 100): a 20 x 10 rectangle halved by a line, both
 /// halves swept 100 mm, one box of 6 faces.

@@ -43,6 +43,18 @@ fn tight_bend_message(profile: &Shape, path: &Shape) -> &'static str {
     if across { SELF_INTERSECTS } else { SWEEP_FAILED }
 }
 
+/// Whether the path runs along the profile's plane where it comes nearest the profile (its tangent there square to
+/// the profile's normal): live's sweep then meets itself.
+fn along_its_plane(profile: &Shape, normal: DVec3, path: &Shape) -> bool {
+    let near = path.edges().into_iter().filter_map(|e| Some((k::distance(profile, &e).ok()?, e))).min_by(|x, y| x.0.distance.total_cmp(&y.0.distance));
+    let Some((d, e)) = near else { return false };
+    let Ok(i) = e.edge_info() else { return false };
+    let at = |k: usize| i.first_param + (i.last_param - i.first_param) * k as f64 / 32.0;
+    let gap = |t: f64| e.point_at(t).map_or(f64::INFINITY, |q| q.distance(d.point_b));
+    let Some(t) = (0..=32).map(at).min_by(|x, y| gap(*x).total_cmp(&gap(*y))) else { return false };
+    e.tangent_at(t).is_ok_and(|t| t.normalize_or_zero().dot(normal.normalize_or_zero()).abs() < 1e-6)
+}
+
 /// Whether sweeping `profile` (scaled up to `scale` along the way) along `path` could make a solid that meets itself,
 /// on samples: only if the path bends tighter than the profile reaches from it, or comes back within twice that reach
 /// of itself further along. When neither, OCCT's self-intersection check (seconds on a helix of many turns:
@@ -770,6 +782,11 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
         // (cf-box-dovetail-joint's dovetail swept round a board's rim: OCCT's transformed sections made an invalid
         // solid there); where that fails, the transformed sections as before. (Only at corners: along a smooth path
         // both are the same.)
+        // A path leaving the profile along its own plane sweeps it flat into itself (live sw93-path-apart: the front face
+        // along the top back edge, SWEEP_SELF_INT).
+        if lock_faces.is_none() && along_its_plane(&p.shape, p.frame.normal, &path) {
+            return err("Result of sweep intersects itself, adjust path or profile selections.");
+        }
         let mitred = k::SweepOptions { transition: k::SweepTransition::RightCorner, ..opts.clone() };
         let solid_ok = |r: &k::OpResult| r.shape.count(ShapeType::Solid) > 0 && r.shape.is_valid();
         // Where OCCT's sweeps fail or come out invalid: a closed polygon path swept piece by piece, mitred (a profile
