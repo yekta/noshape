@@ -9,7 +9,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 
 ## RESUME HERE (12-03 13:0x)
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
-SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-dep116 / qa-dep123 / qa-mmcheck, or suites/loop.log's line count;
+SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-dep125 / qa-mmcheck2, or suites/loop.log's line count;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
 
 0. **Measure check**: run 1 (14:49, green 38113fd84, skasm's stack in): 17/20, mm/cmp-1449.txt; the 3 DIFFs are known rows
@@ -21,17 +21,15 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
    The runner row-scroll fix is psui's (f7e29253); qa's own edit was dropped. psui's f7e29253 TICKETS edit disputes
    FEEL-PS-SKETCH-MIDPOINT-REACH from the 12:59 text; live's pick-matrix backs the row (psui told 15:0x). Check for union-merge
    duplicate rows in the pick matrix section when it lands.
-1. **Depth 116-122 DONE** 12:27: 43/84, filed dd46848ee1 (core 8 rows, psui 4), owners told. Batches 123 End cap + 124 Shell (23
-   takes): unit qa-dep123 (bin/uipdep123.sh, suites/uipdep123-1203, displays 542x) waits for "depth batch 124:" on main + green; then
-   the same: per-batch score (uip.log lines), first differences by owner (bin/uipshow.py), TICKETS section, tell owners + lead.
+1. **Depth 123-124 DONE** 18:2x: ec123 0/11 (all on FRAME-PROFILE-NAME s3, raised P1), sh124 9/13; TICKETS 1e88dad9bc, lead told
+   (psui compacting). **Depth 125-132**: unit qa-dep125 (bin/uipdep125.sh, display 573, suites/uipdep125-1203) started 18:3x on green
+   e806557a2: 125 oc + 126 gu (28) + sh124-block-top (row scroll). On UIPDEP125-DONE: per-batch score, first diffs by owner
+   (bin/uipshow.py), TICKETS section, tell owners + lead. 127-132 are not on main yet: rerun the unit (same script) once they are green.
 2. **Sketch pick matrix DONE 13:56** (30/30 vs live; bin/pmhit.py infers live's per-click hits, its empty click doesn't clear): TICKETS
    2fd80bb58d + a6368a1279, section "qa 12-03 12:5x: sketch pick matrix" (psui: PS midpoint reach, PS arc 7 px, face over hidden
    edge; skasm took CIRCLE-REACH-7PX, widened to ellipse + line, and OPEN-PART-POINT-PICK). Lead + skasm told. When an owner names
    a fix: rerun qa-pm (bin/pmrun.sh) and compare pm/sum.txt with pmhit.py.
-2b. **Core fixes rerun**: unit qa-rrcore (bin/uiprrcore.sh, display 572) waits for "core: qa takes: thin loft" (b5b26e62cc) on
-   main + green, then reruns tg110 / lf115 / tc114 / tc66 (48 takes) -> suites/uiprrcore-1203. Compare with bin/uipdiff.py
-   against their first runs' uip.log; mark the fixed rows [x] b5b26e62cc (tc66: 499a87d55a). In wait4.sh's unit list.
-2. (spare)
+2b. **Core fixes rerun DONE** 18:1x: 38/48, 21 up, 11 rows [x], 5 new (4 psui Tag, 1 core); TICKETS b8a9b54980, core + lead told.
 3. **Compat loop** (qa-compat-loop = bin/compat-loop3.sh 0.4.83 since 11:15, out compat/loop3-0483.out; v0.4.83 published 10:23): every 5 min it picks the newest
    main commit whose ci.yml run is T1-green on all 3 OSes, builds its release CLI on vibex8 (bin/compat-check.sh, qa-bisect
    worktree, ~/qa-speed/bin/noshape-compat-cli, under qa-scratch/qa-compat.lock) and checks user docs, hat15, ticket docs,
