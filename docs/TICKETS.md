@@ -5,6 +5,15 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## skasm via lead 12-03 11:5x: extruded circle edges' frame
+- [ ] P1 **EXTRUDED-CIRCLE-FRAME (core; bool's gate before landing)**: an extruded circle edge must keep the sketch
+  circle's frame (live: z along the sketch normal, x the sketch's x, t = 0 at +X, ccw; behaviours.md "Extruded
+  cylinder (F)"; the cylinder face alone takes the far-end flipped frame). op_prism's `seat_circles`
+  (crates/kernel/cpp/features.cpp:352) restarts every cap circle at gp_Ax2's default x for -d (-X for a Top sketch
+  extruded up), so FS evCurveDefinition and Measure differ (measure matrix circle#14: a connector at the rim's centre
+  measures X -10, live +10). seat_circles exists because OCCT fillets fail on a circle trimmed off its own frame
+  (rust-zero-solid-f197). When it lands, skasm drops the provisional allowance in measure_matrix_tests.rs.
+
 ## skasm via lead 12-03 10:5x: a kernel row (low priority)
 - [ ] P3 **KERNEL-ELLIPSE-LENGTH-PROPS (core)**: OCCT BRepGProp::LinearProperties (kernel props_linear) reads a 12 x 6
   ellipse 58.207 mm against the exact 58.131 (0.13 %). Measure integrates ellipses itself (skasm); mass properties still
