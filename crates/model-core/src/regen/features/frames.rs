@@ -1209,6 +1209,13 @@ pub fn cutlist(ev: &mut EvalCtx) -> FResult<()> {
     if ids.is_none() && cut_list(&ev.ctx, None).is_empty() {
         return err("The selection contains no frame parts");
     }
+    // Std cutlist.fs: an override row with no Column fails on that row's Column (live cl100-empty-column).
+    if let Some(i) = ev.params.array("columnOverrides").iter().position(|o| o.text("column").is_empty()) {
+        return Err(FeatureError {
+            faulty_items: vec![format!("columnOverrides.{i}.column")],
+            ..FeatureError::new(crate::regen::custom_features::error_text("FRAME_CUTLIST_COLUMN_EMPTY"))
+        });
+    }
     // Std createOpenComposite: an open composite part of the frames, its table's, named as any new composite part
     // ("Composite part 1", live 2299; a drawing's Cut list table inserts it). Selected parts that aren't frames go in
     // too, as std's rows with no data (cutlist.fs buildUngroupedRows; c2-hgr-riser-weldment's Cut list 2 takes the Foot).

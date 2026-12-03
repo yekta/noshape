@@ -766,7 +766,7 @@ impl Regenerator {
                             Ok(Err(e)) => {
                                 state.status = if e.warning { FeatureStatus::Warning } else { FeatureStatus::Error };
                                 state.message = Some(e.message);
-                                state.faulty = e.faulty.iter().map(|s| s.to_string()).collect();
+                                state.faulty = e.faulty.iter().map(|s| s.to_string()).chain(e.faulty_items).collect();
                                 state.invalid_input = e.invalid_input;
                                 state.touched = std::mem::take(&mut ev.touched);
                                 state.touched_behind = std::mem::take(&mut ev.touched_behind);

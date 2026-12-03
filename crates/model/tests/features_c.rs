@@ -947,6 +947,23 @@ fn isoparametric_curves_run_end_to_end_trimmed_to_the_face() {
     assert!(u.len() == 3 && [30.0, 37.0711, 40.0].iter().zip(&u).all(|(a, b)| (a - b).abs() < 1e-3), "U curves {u:?} mm, live 30, 37.0711, 40 (V {v:?})");
     assert!(v.len() == 1 && (v[0] - 7.854).abs() < 1e-3, "V curves {v:?} mm, live one of 7.854");
     assert_eq!(s.last_status(), (FeatureStatus::Info, "Some curves could not be created.".to_string()));
+    // Live iso72-point: a position's Select point ticked with nothing picked turns the title red; std warns and skips
+    // it, so beside a Location it is only a warning.
+    let item = |point: bool| {
+        let mut v = ParamValues::default();
+        v.set("selectPoint", ParamValue::Bool(point));
+        v.set("uvValue", expr("0.5"));
+        v
+    };
+    let set = |s: &mut Studio, items: Vec<ParamValues>| {
+        let p = &mut s.ps.features.last_mut().unwrap().params;
+        p.set("equalSpacing", ParamValue::Bool(false));
+        p.set("uvParamList", ParamValue::Array(items));
+    };
+    set(&mut s, vec![item(true)]);
+    assert_eq!(s.last_status(), (FeatureStatus::Error, "Select point to create isoparametric curve.".to_string()));
+    set(&mut s, vec![item(false), item(true)]);
+    assert_eq!(s.last_status(), (FeatureStatus::Warning, "Select point to create isoparametric curve.".to_string()));
 }
 
 #[test]

@@ -20,6 +20,8 @@ pub struct FeatureError {
     /// The parameters at fault (Onshape's faulty parameters: their empty
     /// selection fields turn pink and show the message).
     pub faulty: Vec<&'static str>,
+    /// Array items' fields at fault, as "array.index.id" (std faultyArrayParameterId).
+    pub faulty_items: Vec<String>,
     /// The inputs were refused before any operation ran (Thicken's two zero thicknesses): live reddens no input then,
     /// as it does the inputs of an operation that failed on them (a Fillet too large).
     pub invalid_input: bool,
@@ -27,7 +29,7 @@ pub struct FeatureError {
 
 impl FeatureError {
     pub fn new(m: impl Into<String>) -> Self {
-        Self { message: m.into(), warning: false, faulty: Vec::new(), invalid_input: false }
+        Self { message: m.into(), warning: false, faulty: Vec::new(), faulty_items: Vec::new(), invalid_input: false }
     }
 
     /// An error naming the parameters at fault (their fields shown red), as [`err_at`].

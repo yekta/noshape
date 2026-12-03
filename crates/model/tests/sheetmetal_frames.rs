@@ -884,6 +884,40 @@ fn frame_alignment_points_as_std() {
 }
 
 #[test]
+fn cut_list_override_with_no_column_fails_on_it() {
+    // Live cl100-empty-column: Add Column Override with nothing typed turns the Cut list red on that row's Column
+    // (std FRAME_CUTLIST_COLUMN_EMPTY) and makes no composite part.
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(0.0, 0.0), (50.0, 0.0), (50.0, 50.0), (0.0, 50.0)], true);
+    let block = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let r = s.regen();
+    let key = r.display.sketches.iter().find(|x| x.feature == block).unwrap().regions[0].key.clone();
+    s.add("extrude", move |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch: block, key }]));
+        p.set("depth", expr("10 mm"));
+    });
+    let r = s.ok();
+    let part = Reference::Body(r.context.bodies[0].id.clone());
+    let row = |column: &str| {
+        let mut o = ParamValues::default();
+        o.set("column", ParamValue::Text(column.into()));
+        o
+    };
+    s.add("cutlist", move |p| {
+        p.set("frames", ParamValue::Query(vec![part]));
+        p.set("columnOverrides", ParamValue::Array(vec![row("Material"), row("")]));
+    });
+    let r = s.regen();
+    let st = r.display.features.last().unwrap();
+    assert_eq!(st.status, FeatureStatus::Error, "{:?}", st.message);
+    assert_eq!(st.faulty, vec!["columnOverrides.1.column".to_string()]);
+    assert!(r.context.bodies.iter().all(|b| b.composite.is_none()));
+    s.ps.features.last_mut().unwrap().params.set("columnOverrides", ParamValue::Array(vec![row("Material")]));
+    assert_eq!(s.last_status(), (FeatureStatus::Ok, String::new()));
+}
+
+#[test]
 #[ignore = "T2: sheet metal / frames (P3), long std regenerations"]
 fn frame_rectangle_mitered_cut_list() {
     let mut s = Studio::new();

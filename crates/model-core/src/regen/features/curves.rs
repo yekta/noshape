@@ -1559,10 +1559,15 @@ pub fn isoparametric_curve(ev: &mut EvalCtx) -> FResult<()> {
         if items.is_empty() {
             return err("Select an option for position.");
         }
+        // Std: a Select point with nothing picked is a warning and skipped; with no curve left the feature fails
+        // (live iso72-point: the title turns red with the same text).
+        let no_point = crate::regen::custom_features::error_text("ISOPARAMETRIC_CURVE_SELECT_POINT");
         for item in items {
             if item.bool("selectPoint") {
                 let Some(p) = item.query("point").first().and_then(|r| ev.resolve_vertex_point(r)) else {
-                    ev.warnings.push("A position has no point selected".into());
+                    if !ev.warnings.contains(&no_point) {
+                        ev.warnings.push(no_point.clone());
+                    }
                     continue;
                 };
                 let pr = face.project_point(p)?;
@@ -1570,6 +1575,10 @@ pub fn isoparametric_curve(ev: &mut EvalCtx) -> FResult<()> {
             } else {
                 positions.push(ev.eval_num_in(item, "uvValue", crate::params::NumKind::Real)?);
             }
+        }
+        if positions.is_empty() {
+            ev.warnings.clear();
+            return err(no_point);
         }
     }
     let mut wires = Vec::new();
