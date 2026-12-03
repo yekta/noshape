@@ -1,0 +1,107 @@
+{
+ "name": "dp120-sphere-torus",
+ "about": "Delete part, Part 6's sphere at (194.33, -7.5, 15) and Part 7's torus at (231.73, -13, 12) (DOM, parts list), \u2713. Live: Part 6's sphere then Part 7's torus clicked: chips 'Part 6' and 'Part 7'; the list Part 1..Part 7. \u2713: OK (two entities); 7 parts: Part 1..Part 5 as before, Part 6 12545.3214 (the old Part 8), Part 7 2262.0079 mm\u00b3.",
+ "area": "part-studio",
+ "source": "live batch 120 (standing approval: Delete part)",
+ "start": "measure-matrix",
+ "remembered": {
+  "deleteBodies": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Delete part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     194.33,
+     -7.5,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     231.73,
+     -13,
+     12
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "st"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "st"
+  }
+ ]
+}

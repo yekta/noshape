@@ -1,0 +1,109 @@
+{
+ "name": "dp120-sketch-line",
+ "about": "Delete part, Sketch 10's line at (30, -60, 0) clicked after a 10-notch wheel zoom (a sketch taken?) (DOM, parts list), \u2713. Live: a 10-notch wheel zoom on Sketch 10's line at (30, -60, 0) and a click there: nothing is taken (no chip, the selection empty), Entities to delete stays red, the title red, \u2713 disabled; the click on \u2713 does nothing and the dialog stays open; all nine parts unchanged.",
+ "area": "part-studio",
+ "source": "live batch 120 (standing approval: Delete part)",
+ "start": "measure-matrix",
+ "remembered": {
+  "deleteBodies": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Delete part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "edge": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "dy": -120,
+   "times": 10
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     30,
+     -60,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "sk"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "sk"
+  }
+ ]
+}

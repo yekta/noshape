@@ -1,0 +1,111 @@
+{
+ "name": "dp120-cyl",
+ "about": "Delete part, Part 2's r 10 cylinder face at (85, -23.66, 10) (DOM, parts list), \u2713, re-edit. Live: Delete part opens with Delete composite parts and Entities to delete red and empty. Part 2's cylinder face clicked: the chip 'Part 2', the title black; the preview's parts list shows 8 rows, Part 1..Part 8 (every part after Part 2 renamed one down). \u2713: Delete part 1 OK (compositePartOption DELETE, one entity); 8 parts: Part 1 23570.7963, Part 2 1005.3096 (the old Part 3), Part 3 2261.9467, Part 4 2094.3951, Part 5 4188.7902, Part 6 3158.2734, Part 7 12545.3214, Part 8 2262.0079 mm\u00b3. Re-edit: Delete composite parts and the chip still 'Part 2' (the deleted part's own name), the parts list Part 1..Part 8.",
+ "area": "part-studio",
+ "source": "live batch 120 (standing approval: Delete part)",
+ "start": "measure-matrix",
+ "remembered": {
+  "deleteBodies": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Delete part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     85,
+     -23.660254,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "c"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "c"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Delete part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "re"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

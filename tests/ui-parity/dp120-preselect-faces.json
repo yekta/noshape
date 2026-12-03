@@ -1,0 +1,89 @@
+{
+ "name": "dp120-preselect-faces",
+ "about": "Part 5's cone face and Part 8's spline side selected in the viewport, then Delete part (preselection taken?) (DOM, parts list), \u2713. Live: Part 5's cone face and Part 8's spline side selected in the viewport before the tool: Delete part opens with both taken as their parts, chips 'Part 5' and 'Part 8', the title black; the list Part 1..Part 7. \u2713: OK (two entities); 7 parts: Part 1 23570.7963, Part 2 6283.1853, Part 3 1005.3096, Part 4 2261.9467, Part 5 4188.7902 (the old sphere), Part 6 3158.2734, Part 7 2262.0079 mm\u00b3.",
+ "area": "part-studio",
+ "source": "live batch 120 (standing approval: Delete part)",
+ "start": "measure-matrix",
+ "remembered": {
+  "deleteBodies": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     152.5,
+     -4.33,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     280,
+     -12,
+     3
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Delete part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "pre"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "pre"
+  }
+ ]
+}
