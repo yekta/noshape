@@ -1,0 +1,18 @@
+{
+ "source": "live Onshape 12-03 15:06-15:20 UTC, depth batch 129 (standing approval), start block (Part 1 40×30×10), lanes 2 and 4; volumes mm³ from FeatureScript, parameters from /features",
+ "takes": {
+  "lp129-peek1": "Linear pattern opens as Part pattern on the New tab: Entities to pattern red (empty), Distance 25 mm, Instance count 2, opposite direction, Centered, Second direction and Skip instances off.",
+  "lp129-vertical-15x3": "Part 1, Direction the front right vertical edge, 15 mm × 3: the copies go DOWN the edge (z -15..-5 and -30..-20), Parts 2 and 3, each 12000, 6 faces, 12 edges.",
+  "lp129-touching-40": "Top front edge (x), 40 mm × 2 (the block's length): two parts touching at x 40 (Part 2 at x 40..80); New does not merge them.",
+  "lp129-front-plane": "Direction the Front plane, 40 × 2: Part 2 at y -40..-10 (along the Front plane's normal, toward -y).",
+  "lp129-count-1": "Instance count 1 (50 mm): the feature is OK and makes nothing (Part 1 only); no error.",
+  "lp129-add-overlap-20": "Add tab, 20 × 2 (the copy overlaps by 20): one part, Part 1 18000, 6 faces, 12 edges, x 0..60.",
+  "lp129-distance-0": "Distance 0, count 2: OK, and a second part, Part 2, coincident with Part 1 (same box, 12000); no error.",
+  "lp129-negative": "Distance typed -50: the Distance field goes red ('-50 mm'), the title red, OK disabled; the feature is not committed (no message text in the dialog).",
+  "lp129-expression": "Distance '40 mm + 10 mm': kept as the expression, Part 2 at x 50..90.",
+  "lp129-second-centered": "50 × 2 with Second direction the top right edge (y) 35 × 3; the click meant for the second Centered ticked the first (isCentered true, isCenteredTwo false): 9 parts, columns at x offsets -50, 0, +50 and rows at y 0, 35, 70.",
+  "lp129-feature-extrude": "Feature pattern of Extrude 1 (the block's own extrude), 50 × 2: Part 2 at x 50..90, 12000.",
+  "lp129-peek2": "After the batch: the same defaults as peek1 (Part pattern, New, 25 mm, 2, all boxes off).",
+  "lp129-peek2b": "The same on lane 2: Linear pattern remembers nothing."
+ }
+}
