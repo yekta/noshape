@@ -38,20 +38,32 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     refinement toward the Normal (yedge 7x4, sq 5x6), the z5 take (tilted points, untested). Scripts
     /root/skasm-scratch/cs105/ (ana5.py identifies μ/tangents per take, sim.py/rule.py replay our rule). After the land:
     keep CONSTRAINED-SURFACE-NORMAL-EDGE open (provisional).
-  - Sketch family (lead 16:4x: lowest in qa's suite, feel first). e7c0e9cb had sketch-used 0/18 (step 49 area) and
-    sketch-hover 1/12; r70 on today's code (worktree skasm, vibex8) matches sketch-used-click-line, -box-select-window,
-    sketch-hover-circle-states. Lead 17:2x order: (1) sketch-hover-defined s55 FIRST, a real behaviour diff: Dimension
-    tool (step idx 52 "d"), click (10,-10) picks the construction line (0,-9.46)-(19.56,-9.46) (live sel 1, id KFNE,
-    hover KFNE), click (10,-16) to place (live hover [], at px (1275,553), 9 px below the line, moves 2, 4 s after
-    tmove): live makes NO dimension (dims [] to the end, focus none), ours makes 19.56 mm and opens the value box
-    (focus other). Check the take's clicks and live's selection at each step before any code change (does live take a
-    construction line's length? is the placement click read as empty space?). Ours: ~/tmp/skasm/uip-r70/*.json on
-    vibex8 (copies /root/tmp/skasm/ours-hd.json, ours-hoa.json); live tests/ui-parity/live/<name>.json.
-    (2) sketch-hover-over-a s54 (live .sketch.tool "Construction" after a plain click on the circle, ours null): a
-    recorder quirk (3 of 53 such clicks in all live takes: over-a 53, over-d 35, plane 121); leave it unless more
-    takes show it. (3) r71: replay the other 30 of both families (lists /root/tmp/skasm/r71a.list, r71b.list; rb.sh
-    uipr2.sh on vibex8). The 17:00 run was stopped at its 30-min background limit while still waiting for vibex8's
-    slot, with no output; rerun with a longer timeout.
+  - Sketch family (lead 16:4x: lowest in qa's suite, feel first). r71a (14 sketch-hover/-used, worktree skasm, vibex8,
+    ~/tmp/skasm/uip-r71a; local copies /root/tmp/skasm/ours-h*.json): 5/14, 636/841. r71b (16) was still running on
+    vibex8 at 18:4x, out /root/tmp/skasm/r71b.out, its states in ~/tmp/skasm/uip-r71b: read its result lines next.
+    Live states: tests/ui-parity/live/<name>.json. Request filed: live REQUESTS "skasm 12-03 17:30" (items 1-6).
+    - defined s55 / face s55 / plane s55 (live places no dimension; ours does): every such live take had a Text in
+      the sketch (~150 placements without a Text never failed). LEAD RULING: keep ours; once live's capture confirms
+      the Text, mark the 3 rows with "live_defects" (tests/ui-parity/README.md; steps from 55, keys
+      sketch.dimensions + focus). over-d 107 (dimension on a fully Fixed construction line, live: none) may be a real
+      rule: match live's capture (refused, or driven/red).
+    - over-d s38: FIXED, not landed. Worktree skasm-notsolved (off main, uncommitted): sketch.rs constraint path
+      keeps "Sketch could not be solved." when a constraint is added and the sketch still fails (live: Fix keeps the
+      bubble in all 5 takes); the test is an_open_sketchs_state_follows_its_constraints (a Fix on an end, then mod+Z).
+      Mac run: /root/tmp/skasm/mac-ns.sh -> mac-ns.out (psui sketch_ui_tests + clippy). If it's green, commit and land.sh.
+    - over-b s60: live clears the bubble on Q (also Delete, mod+Z) and does not raise it again on the next Fix (s65);
+      ours keeps it while the sketch is unsolved. Rule unclear (does live raise it only when an edit newly fails?).
+      over-b s74: live slides a Fixed construction line's start to make it 30 long in the over-defined sketch; ours
+      leaves it where it was (ours solves nothing in an over-defined sketch?). Both are open.
+    - construction-states s20: live's click on empty Top at (-40,-30) ADDS Front plane (lying behind Top there; sketch
+      clicks are additive). Ours clears the selection: our own sketch plane is muted in the pick (behaviors.rs
+      sync_pick_filter own_plane -> i32::MIN) but still covers what is behind it in the pick buffer. sk35 s57 at (5,-6)
+      (Front also behind) picked nothing in live, so the rule is unclear: live request item 5. No code yet.
+    - over-c s50: live doesn't hover or take a new rectangle's line at (-35,0) in an over-defined sketch with a Text;
+      ours selects it. Request item 6.
+    - over-a s54, text-states s35 (live .sketch.tool "Construction", ours null): recorder quirk (text23-hover-select
+      selects a text with it unlit). Candidates for "reader_artefacts" on key sketch.tool, which would let the comparison
+      continue past them.
   - qa 12-03: measure check 17/20 on green 38113fd84; mmq-14 is the spline reach (in 5cd1de87, not landed then).
   - live a5fcab8a: EXTRUDED-CIRCLE-FRAME rows. Drop circle#14's allowance in measure_matrix_tests.rs when core lands it.
   - Mac rounds: /root/tmp/skasm/mac-t1NN.sh (t130 End cap round, t132 model suite); run
