@@ -11,7 +11,7 @@ oc125 Offset curve 5/13, gu126 Gusset 13/15 (1129/1270 states).
 - [ ] P2 **OFFSET-CURVE-LOOP-ONE-CURVE (core)** (oc125-p1-loop-flip, -p1-loop-round-out s10): two edges of Part 1's loop at 25 mm give one curve in live ("Curves (1)"); ours gives two ("Curves (2)").
 - [ ] P2 **GUSSET-CENTERED-NOT-CORNER-FIELD (core)** (gu126-not-corner s25: Gusset position Centered on an edge that isn't at a corner): both fail; live marks Edges red, ours leaves it ok.
 - [ ] P2 **GUSSET-OFFSET-5-FAILS (core; see GUSSET-FRAME-CORNER-ERRORS)** (gu126-offset-5 s23: after a click on edge (20, -10, 26), Thickness 25 mm): live keeps Gusset 1 ok; ours fails.
-- [ ] P2 **RUNNER-ROW-SCROLL-SHELL (psui)** (sh124-block-top s15): the double click on "Shell 1" still fails with "feature:Shell 1 is not shown" on green e806557a2, which has fce4b28c6b.
+- [ ] P2 **RUNNER-ROW-SCROLL-SHELL (psui)** (sh124-block-top s15): the double click on "Shell 1" still fails with "feature:Shell 1 is not shown" on green e806557a2, which has fce4b28c6b. Also mmq-07 (qa measure check, /root/qa-scratch/mm, green 68d2e78bc): mod+click on the Parts list row "Part 1" (below 30+ feature rows) fails with "feature:Part 1 is not shown"; it is the one DIFF left in the 20-pair measure check (19/20).
 
 ## qa 12-03 18:xx: depth 123-124 first run (qa-dep123, 24 takes on green d6d196485; suites/uipdep123-1203)
 ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1). sh124 Shell 9/13 (525/709 states over both batches).
