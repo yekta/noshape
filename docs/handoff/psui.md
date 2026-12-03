@@ -76,7 +76,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-23 (12-03 08:49; NOW-22 and below hold except where this says otherwise)
+## RESUME HERE: NOW-24 (12-03 09:08; NOW-23 below holds except where this says otherwise)
+- P0 62839297 QUEUED #1 (08:49). Stack in worktree psui REBASED on main 09:0x: 8df049b668 (= 45c9242bf1; conflict in
+  dialogs_feel_tests.rs: main's skasm tests and ours, both kept) + 1442af5329 (TICKETS: 7 rows q3 matched marked [x]).
+  vibex9: clippy clean, ui_tests::dialogs + ui_tests::list 65/0. Land it with land.sh once the P0 is on main.
+- RUNNING vibex9 (rb.sh, local log psui-scratch/resp/q4.log; host ~/tmp/psui/r63-q4a, r63-q4b, q4-full.txt): replay
+  q4a (iso72 x6, ec67, der46, fl47-folders, pl47, cfg45-row-added, cl100 x12) + q4b (fv51 x12, ec116 x12, rc56-cp x6:
+  skasm's composite fix is on main as 245b5307f7), then the full psui lib. If lost: rerun psui-scratch/q4.sh.
+- Live asked (REQUESTS 12-03 08:52): cv50 remembered editControlPoints; cfg submenu DOM after a click.
+- Next: from q4's results mark ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS / -FOCUS and the iso72/cl100 rows; fix what's left.
+
+## NOW-23 (12-03 08:49; NOW-22 and below hold except where this says otherwise)
 - QUEUED 08:48: P0 hover fix ALONE = 62839297 (worktree psui-p0, local 59a9cdec54 "psui: the hover test helpers wait
   for the view's settle re-pick"): Viewport::hover_refresh_pending() + feel_tests Pointer hover_back/settle wait on it.
   Fixes main's red watcher (08:10, a79750049) on sketch_hover::a_shown_circles_centre_and_region_go_dark_with_the_move_away.
