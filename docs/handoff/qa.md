@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-03 08:3x)
+# QA handoff (agent qa; current state only, updated 2026-12-03 09:3x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,23 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-03 08:3x, moving to a fresh thread)
+## RESUME HERE (12-03 09:3x)
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
-SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, or the state of unit qa-dep107115;
+SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, or the state of units qa-tc66v / qa-dep116;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
 
-1. **Depth 107-115 rerun RUNNING** (unit qa-dep107115, bin/uipdep107115r.sh, suites/uipdep107115-1203, tree + app 96bd52e65).
-   It started 07:58 as qa-dep107112 (bin/uipdep107112.sh) and was 78/108 takes in when I restarted that unit by mistake at 08:29.
-   The resume (UIP_RESUME=1) runs the last 33 takes 3-wide from 08:29, then scores all 108 and writes UIPDEP107115-DONE to run.log.
-   This is the first run of these batches: fs107 3D fit spline, ic108 Intersection curve, mf109 Modify fillet, tg110 Tag,
-   hx111 Helix, et112 External thread, fa113 Face appearance, tc114 Trim curve, lf115 Loft (check the prefixes in out/).
-   When done: score per batch, sort first differences by owner with `python3 bin/uipshow.py <suite> <take> <step>`, file a
-   TICKETS section "qa 12-03 HH:MMx: depth batches 107-115", tell psui/core/live (only rows they own) and the lead.
-   qa-dep107112 is stopped; leave it.
-2. **Batch 116** (ec116-* Edit curve, live queued d7995f9b) is not in the run: make the next depth rerun once it is on main.
-   Copy bin/uipdep107112.sh: wait 6 x 300 s for the batch's subject ("depth batch 116:") on main and in /root/green/SHA, then
-   bin/uipparts.sh <green> <display> <name> <suite dir> <takes>. Name the suite dir uipdep<N>-<date> and the unit qa-dep<N>
-   with the same <N>: qa-suites-loop2.sh's pending() maps one to the other to wait for the rerun.
+1. **tc66 verify RUNNING** (unit qa-tc66v, bin/uiptc66.sh, suites/uiptc66-1203, green 96bd52e65 which holds core 499a87d55a):
+   writes UIPTC66-DONE to run.log. Compare `python3 bin/uipdiff.py suites/uipmcb-1202/uip.log suites/uiptc66-1203/uip.log`; if the
+   s13 Extend-tab states match, mark TRIM-CURVE-EXTEND-EMPTY-RED [x] 499a87d55a and tell core; else add the new first diffs.
+2. **Depth 116-119 rerun WAITING** (unit qa-dep116, bin/uipdep116.sh, suites/uipdep116-1203, displays 541x): waits for "depth batch
+   119:" on main and in green (6 x 300 s; 116 landed 08:46, 117-119 09:10), then all 11[6-9] takes (48: ec116 Edit curve, ip117
+   Isoparametric, il118 Isocline, os119 Offset surface). Then score per batch, file a TICKETS section, tell owners + lead.
+   Batch 120 (dp120 Delete part) is next in the queue: its own rerun (copy uipdep116.sh) once on main.
 3. **Compat loop** (qa-compat-loop = bin/compat-loop3.sh 0.4.82, out compat/loop3-0482.out): every 5 min it picks the newest
    main commit whose ci.yml run is T1-green on all 3 OSes, builds its release CLI on vibex8 (bin/compat-check.sh, qa-bisect
    worktree, ~/qa-speed/bin/noshape-compat-cli, under qa-scratch/qa-compat.lock) and checks user docs, hat15, ticket docs,
@@ -48,6 +43,7 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
    waiters from 11-20 (qa-wait-psui-readout, qa-wait-studios-drwdlg).
 
 ## Done 12-03 (reported)
+- 09:3x depth 107-115 first run 72/108 (2680/3042): TICKETS 1bed3bfd17 (psui 20 takes, core 16); psui, core, lead told.
 - 04:50 cut verdict GO e46739b2 vs 0.4.82 (user/ticket/authored SAME, SPEED OK). 03:45 check c814637e: corpus britatap
   12/21/11 -> 14/25/13 = core's intended 0dbd7a4e26.
 - Add-button rerun (24 takes, app 601dbed6c, suites/uipaddbtn-1202): psui 1bac57294f verified, 2/24, 388/740 states; TICKETS
@@ -70,6 +66,8 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
   `python3 bin/uipdiff.py <old>/uip.log <new>/uip.log` (uip.log paths, not dirs).
 
 ## Rules that bite
+- A killed ui-parity run leaves its Xvfb :<display>0-2 on vibex9 holding ~/qa-speed/qa-slot.lock (inherited fd): the next run
+  waits forever on flock. After stopping a unit, `fuser` the lock on vibex9 and kill those exact Xvfb pids (09:1x: a 40-min stall).
 - Before restarting any qa unit, read its run.log / output: a "waiting" rerun may already be running (08:29 I killed the
   107-115 rerun mid-part that way). Resume ui-parity runs with UIP_RESUME=1 on the same suite dir.
 - Never rewrite a running bash script in place: write <name>.new, `mv -f` it over, `chmod +x`, then restart the unit (it keeps
