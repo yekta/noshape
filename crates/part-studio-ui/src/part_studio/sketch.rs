@@ -3128,14 +3128,26 @@ impl PartStudioView {
         let own = self.sketch.as_ref().map(|s| s.feature);
         let vp = self.vp().read(cx);
         let at = |p: [f32; 3]| vp.project(DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64)).map(|s| (s - position).length());
+        // A point behind a part isn't taken (qa mmq-17, live s-circle#9: Sketch 1's point under Part 1's edge, the edge).
+        let tol = vp.camera.world_per_pixel(vp.size().y) * 2.0;
+        let seen = |p: [f32; 3]| {
+            let q = DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]));
+            let Some(s) = vp.project(q) else { return false };
+            let (o, d) = vp.ray(s);
+            let depth = (q - o).dot(d.normalize_or_zero());
+            noshape_model::interaction::entities_along_ray(&self.display, o, d, 0.0, &|_| false, 8)
+                .into_iter()
+                .find(|h| matches!(h.reference, Reference::Face(_)))
+                .is_none_or(|h| h.depth >= depth - tol)
+        };
         self.display
             .sketches
             .iter()
             .filter(|s| Some(s.feature) != own)
-            .flat_map(|s| s.points.iter().filter(|p| !p.external && !p.handle).filter_map(move |p| Some((at(p.position)?, Reference::SketchEntity { sketch: s.feature, entity: p.entity }))))
-            .filter(|(d, _)| *d <= OTHER_SKETCH_POINT_REACH_PX)
+            .flat_map(|s| s.points.iter().filter(|p| !p.external && !p.handle).filter_map(move |p| Some((at(p.position)?, p.position, Reference::SketchEntity { sketch: s.feature, entity: p.entity }))))
+            .filter(|(d, q, _)| *d <= OTHER_SKETCH_POINT_REACH_PX && seen(*q))
             .min_by(|a, b| a.0.total_cmp(&b.0))
-            .map(|x| x.1)
+            .map(|x| x.2)
     }
 
     /// The model vertex lit under the click, if it is there (live hover-combined-1125 5-sk-V2: the vertex lit at an

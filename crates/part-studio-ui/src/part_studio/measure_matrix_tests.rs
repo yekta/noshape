@@ -384,3 +384,23 @@ fn the_measure_matrix_matches_lives_files(cx: &mut TestAppContext) {
     eprintln!("measure matrix: {matched} / {} selections match live ({allowed} lines allowed for kernel tickets and ties)\n{}", report.len(), report.join("\n"));
     assert!(moved.is_empty(), "selections whose status moved (update GAPS): {moved:?}");
 }
+
+/// qa FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (take mmq-17; live measure-matrix s-circle#9): with Sketch 10 open, in
+/// the fit view a click on Part 1's front top edge takes the edge, not Sketch 1's line behind the part on the same pixel.
+#[gpui::test]
+fn a_sketchs_pick_takes_the_edge_in_front(cx: &mut TestAppContext) {
+    let starts: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tests/ui-parity/starts.json")).unwrap()).unwrap();
+    let m = Matrix::open(cx, starts["measure-matrix"].clone());
+    m.enter(cx, Some("Sketch 10"));
+    let (window, view) = (m.window, m.view.clone());
+    keys(cx, window, &["f"]);
+    draw(cx, window);
+    let at = cx.update(|cx| view.read(cx).viewport.read(cx).project(DVec3::new(28., -30., 20.) * 1e-3)).unwrap();
+    click(cx, window, &view, (at.x, at.y));
+    draw(cx, window);
+    let picked = cx.update(|cx| {
+        let ed = view.read(cx).sketch.as_ref().unwrap();
+        (ed.selection.len(), ed.model_selection.iter().map(|r| format!("{r:?}").chars().take(12).collect::<String>()).collect::<Vec<_>>())
+    });
+    assert!(picked.0 == 0 && picked.1.len() == 1 && picked.1[0].starts_with("Edge"), "the edge in front: {picked:?}");
+}
