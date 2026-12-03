@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 16:0x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-03 15:56 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  QUEUED (lead reports lands): 346f7295 (core-el: KERNEL-ELLIPSE-LENGTH-PROPS + ISO-CURVE-COUNT iso part, OFFSET-
    SURFACE-TORUS-ERROR, THICKEN-FLIP-10-ERROR), 3b21991e (core-ch, 4 commits: FRAME-SINGLE-CURVE-ERROR (frames.rs
    sweepable: closed circle -> CANDIDATE_FACES; profile past the centre of curvature -> sweep failed; other closed ->
