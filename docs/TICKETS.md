@@ -15,8 +15,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   [SKETCH_ENTITY Sketch 10] x2, Min dist 66.708). Ours: /root/qa-scratch/mm take mmq-14 (selection 0 after the
   click); Part Studio: mmq-11 (selected). Green b620eb70d.
 - [ ] P0 **FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (psui)**: with Sketch 10 open, a click on Part 1's front top
-  edge at (28, -30, 20) selects Sketch 1's line (10,0)-(50,0) at z 0, which lies behind the part and projects onto
-  the same pixel in the iso fit view (0.357 mm/px); live selects the visible EDGE Part 1. Live:
+  edge at (28, -30, 20) selects Sketch 1's line (10,0)-(50,0) at z 0: Sketch 1 is hidden (its list row hidden), and the
+  line lies behind the part, on the same pixel in the iso fit view (0.357 mm/px); live selects the visible EDGE Part 1. Live:
   measure-matrix-live-s-circle.json#9 (selected [SKETCH_ENTITY Sketch 10], [EDGE Part 1]; Min dist 52.451). Ours:
   take mmq-17 (selected [SKETCH_ENTITY Sketch 10], [SKETCH_ENTITY Sketch 1]; Min dist 98.350). Green b620eb70d.
 
