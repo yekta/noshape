@@ -33,6 +33,20 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - pk-occ-sk-front-top-edge repeats FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (live EDGE Part 1, ours Sketch 1's line);
   pk-sk-spline-z20 confirms FEEL-SKETCH-SPLINE-PICK-REACH (0.112 mm/px: live spline / spline / miss, ours spline / nothing /
   nothing).
+## qa 12-03 12:5x: sketch pick matrix (lead 12:4x: reach and occlusion; 30 takes /root/qa-scratch/pm, green 3dabb3f07; live asked: REQUESTS "qa 12-03 12:51 UTC: sketch pick matrix")
+- [ ] P0 **FEEL-PS-SKETCH-MIDPOINT-REACH (psui; psui 12-03: as live's recorded spec, waits on live pick-matrix-1203: every click here is on the curve, a shown sketch curve lights to 7 px, and in the 9 px square: line (-7.6, -4.2) / (-6.4, -5.2) / (-5.3, -6.2) px, arc (4.6, 4.6) / (6.2, 4.7); 3 px off the arc takes its end point)**: in the Part Studio (Sketch 10 shown, not edited), a click off a
+  sketch line or arc selects the curve's midpoint (POINT of SKETCH_ENTITY) from 7-11 px away. Live's edge midpoint
+  target is a 9 px square round the midpoint, and only once the pointer is on the edge (interaction-feel.md "Edge
+  midpoint target"; a sketch midpoint snaps at ~±7 px, row "onto a midpoint"). Iso fit view (0.357 mm/px):
+  pk-ps-line-z0 clicks 5 / 7 px off the line (20,-60)-(40,-60) at x 25 take the midpoint (30,-60) at screen (-8.4, 6.8) /
+  (-6.8, 8.1) px; pk-ps-arc-z0 clicks 3 / 5 / 7 px off the arc (centre (65,-70), r 12) at 25 deg all take its 45 deg
+  midpoint, at (4.0, -6.0) to (8.0, -6.1) px. pk-ps-spline-z0 and -z20 take a POINT for every click too.
+- [ ] P0 **FEEL-PS-HIDDEN-EDGE-MIDPOINT-THROUGH-BODY (psui; psui 12-03: not a hidden edge, waits on live pick-matrix-1203: the POINT taken is the midpoint (20, -30, 10) of the fillet's visible tangent edge on the front face, the first hit on the ray, ~3 px from the click at live's scale)**: in the Part Studio, a click at the pixel of (10, -15, 0),
+  the midpoint of Part 1's left bottom edge, selects that midpoint (POINT Part 1) through the part: the edge is on
+  the far side of the block, behind Part 1's faces (the ray to the camera runs inside the solid), and no visible edge,
+  vertex or midpoint is within 19 px. Live picks what is seen. Take pk-occ-ps-hidden-left-edge. (pk-occ-sk-front-top-edge
+  repeats FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE below; pk-sk-spline-z20 repeats FEEL-SKETCH-SPLINE-PICK-REACH: at
+  0.112 mm/px a click 5 px off the spline selects nothing, while the line takes 5 px.)
 
 ## qa 12-03 11:3x: measure check tooling (lead 11:2x: independent real-click check of skasm's measure stack, 20 pairs; /root/qa-scratch/mm)
 - [ ] P2 **UI-DUMP-SKETCH-MEASURE-PANEL (psui)**: with a sketch open, the ui_state "measure" is the sketch readout (ui_script.rs ui_sketch_measure: `"panel": null`) even when the Measure panel is open ("["), so a ui-parity take cannot read the panel's rows in a sketch (measure-matrix-live-* rows with "context": "sketch" record them). Wanted: with the panel open, "measure.panel.items" holds its rows in a sketch too (as in the Part Studio, where measure_panel_state's rows are dumped). qa's 8 sketch pairs (mm/scen mmq-13..20) check only the quick readout until then.
