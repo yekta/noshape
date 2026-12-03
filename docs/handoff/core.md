@@ -1,44 +1,34 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 16:57 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-03 17:50 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
- QUEUED (lead reports lands): 346f7295 (core-el), 3b21991e (core-ch; CHECKING at 16:43). Then queue 786e8d0021.
+ QUEUED (lead reports lands): a4903fe3 from core-ch (6 commits: 3b21991e folded, Frame texts 786e8d0021, chamfer
+   8c1fb739cc). 346f7295 (core-el) earlier. Once they land: tick qa's rows (Frame texts, SPEED row stays OPEN).
  IN FLIGHT:
- - core-ch (worktree /root/projects/noshape-wt/core-ch, HEAD 786e8d0021 on 3b21991e, clean): FRAME TEXTS committed
-   ("a Frame whose sweep fails says live's 'Failed to sweep along specified path.' on Selections"; frames.rs consts
-   SWEEP_FAILED / NO_CAPS; sheetmetal_frames test checks each). features_c:: + sheetmetal_frames:: 164 passed
-   (vibex9 ~/tmp/core-ch/t1.log). NEXT: once 3b21991e lands, land.sh from core-ch.
- - SPEED-CHAMFER-TANGENT-ARC: the change (enum Stop/stop_of touching only stop faces; cone check instead of
-   volume_change_estimate) is PARKED on branch core-ch-arc-speed (8c1fb739cc), NOT landed: release A/B on vibex9
-   at load 18 (core-scratch/ct/ab1.sh builds ~/tmp/core-perf/cli-a|b, ct/ab2.sh alternates 15 rounds, regen_ms
-   of Chamfer 4 from feature_list) gave a min 137 / median 198 vs b min 162 / median 192 ms: no measurable win.
-   Re-time it on a quiet host (02:00-04:00) before landing; the cuts are already one piece at a time (45 ms saved
-   earlier). Baseline stages (quiet, ms): occt try 12, ring+cells 5, met 12, rounds 15, walls+joined 19-25,
-   cuts+unify+vol 34-40, valid 7; qa 110 vs live 7.
- - EXTRUDED-CIRCLE-FRAME, worktree /root/projects/noshape-wt/core-fr: b01d3cfb11 + b62b673d31 committed.
-   Bool GATE of b62b673d31 CLEAN (core-scratch/fr/gate-b62b.out, full log /root/core-fr-scratch/gate-b62b673d3.log:
-   every corpus + parity56 differing N -> N, crate tests pass). But USER-DOCS A/B (core-scratch/ch/ud-fr2.out,
-   script ch/ud-fr2.sh: base core-ho 1138add1f1 vs core-fr) has REGRESSIONS, so NOT landable yet:
-   (1) qa/tickets/rust-zero-solid-f197: Mirror 3 (PART mirror of Extrude 1's body on Front, ADD) fails "boolean
-       failed: the union lost one of its parts" (boolean.cpp ~12238, OCCT union of the part and its mirror); Draft 5
-       then "Select a neutral plane" (cascade).
-   (2) cli-draft-hang: Draft 8 Ok -> "Select a neutral plane"; Part 2/4 differ. Not yet bisected.
-   (3) cli-suppress-stall: Part 5 3 faces -> 4 (vol 2688.962 vs .966). Not yet looked at.
-   UNCOMMITTED in core-fr (WIP): op_boolean wrapped (boolean.cpp: op_boolean_as_given + retry with every input's
-   closed circles re-seated via closed_circles_reseated, declared in internal.hpp, forwarder after features.cpp's
-   first anonymous namespace) + TMPDBG prints (NOSHAPE_TMP_RESEAT) in boolean.cpp and features.cpp
-   reseat_closed_circles: REMOVE before commit. Result: retry does NOT fix f197: the inputs have 14 circles, 3/4 off
-   frame, but reseat skips 23 edges at "loc/faces" (edge Location not identity, or edge not in faces_of) so only 1
-   changed. Next: find which (likely the mirror copy's / instanced edges carry a Location): reseat could handle a
-   located edge (apply its location) or the retry could BRepBuilderAPI_Copy/locations-baked inputs first. If the
-   retry can't be made general, rethink: keep the kernel edges at [0,2pi] (old seat_circles) and fix only what live
-   reads (evCurveDefinition / measure) - needs the sketch frame, not in the geometry.
-   Scripts: fr/f1.sh (release CLI -> vibex9 ~/tmp/core-ud/cli-core-fr, f197 status diff vs s-ho.txt in
-   ~/tmp/core-f197), fr/at.py (parts summary above/after a feature: python3 at.py <cli> <doc> <feature>).
-   After it lands: tell skasm (via lead) to drop circle#14's allowance; rm vibex9 target of core-fr.
+ - EXTRUDED-CIRCLE-FRAME, worktree /root/projects/noshape-wt/core-fr: b01d3cfb11 + b62b673d31 + dd3c6addb9, clean
+   (Boolean retry dropped, no TMPDBG left). ROOT CAUSE of the user-doc regressions: blends (with_reseated_circles,
+   features.cpp ~11820) re-seated only the blended circles; the part's other circles (and located pattern copies,
+   which reseat_closed_circles skipped) left off their frame changed OCCT's result: f197 Fillet 1 22 -> 25 faces
+   (then Mirror 3 "union lost one of its parts"), cli-suppress-stall Chamfer 5 on a Linear pattern 4 copy left a
+   0.0007 mm2 sliver (Part 5 3 -> 4 faces). dd3c6addb9 re-seats all closed circles, located ones in their own frame.
+   With it f197 matches main feature for feature, Part 5 matches. cli-draft-hang Draft 8 (neutral plane = Chamfer 4
+   face between Mirror 1 copies of Chamfer 1 faces) expected fixed too: check in the A/B.
+   RUNNING (17:47): bool gate dd3c6addb9 on vibex8 -> /root/core-fr-scratch/gate-dd3c6addb.log; user-docs A/B
+   (core-scratch/ch/ud-fr2.sh: core-ho vs core-fr) -> /root/core-fr-scratch/ud-dd3c6addb.txt. NOT YET: g++-13 check
+   (ssh vibex9 "bash -s" < /root/core-scratch/g13-fr.sh, after an rb.sh sync of core-fr).
+   All clean -> land.sh from core-fr; then tell skasm (via lead) to drop circle#14's allowance; rm vibex9 target
+   of core-fr; git worktree remove core-hd (docs worktree made 17:47, core-ho is the A/B baseline).
+   Tools: fr/f1.sh (release CLI -> vibex9 ~/tmp/core-ud/cli-core-fr + f197 status diff in ~/tmp/core-f197),
+   fr/at.py (parts above/after a feature), fr/walk.sh <cli> <doc> <body id|all> <first index> (a body's faces/edges/
+   volume after each feature; scp'd to vibex9 ~/tmp/core-f197).
+ - SPEED-CHAMFER-TANGENT-ARC stays OPEN (lead 17:5x): 8c1fb739cc gave 182 vs 197 ms (interleaved 15x A/B, vibex9);
+   live 7. Remainder ~8 run-on Booleans in arc_chamfer_run_on (ticket row says so: candidate for bool's fast path).
+   Revolving the ring cells directly saved nothing (reverted). vibex9 ~/tmp/core-perf/cli-a|b: rm when done.
  - IMPELLER-CHAMFER-LENS-TOOL handed to bool (TICKETS row has the finding + core-scratch/lens diff).
- NEXT: EXTRUDED-CIRCLE-FRAME regressions above, SPEED-FILLET-SPLIT-1203. Tick the qa rows once 346f7295/3b21991e land.
+ NEXT: land EXTRUDED-CIRCLE-FRAME, then SPEED-FILLET-SPLIT-1203 (c2-impeller-loft Fillet Ansaugflansch:
+   face_project_point_near 1342 ms on the Mac = blend_section Support::foot / chord_foot; vibex9 has no perf/gdb:
+   use NOSHAPE_KERNEL_PROFILE=1 per feature, or the Mac sample tools).
  Background runs: timeout 7200000; tools/tiers/rb.sh bash -c "$(cat script)" (rb.sh is not on PATH). After lands:
-   rm vibex9 targets of core-el/core-fr (<=3 worktrees per host). core-ch target trimmed (release removed).
+   rm vibex9 targets of core-el/core-fr (<=3 worktrees per host).
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
    edge -> psui's pick (lead passed it on). core-gu worktree + vibex9 dirs removed. 53d59808 QUEUED (precheck ok).
