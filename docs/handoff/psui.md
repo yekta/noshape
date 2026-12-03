@@ -85,8 +85,9 @@ On land: qa re-filed FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE open on main (row
 Spline reach is skasm's: my fix kept as /root/psui-scratch/spline-reach-eval.patch.
 UNCOMMITTED in worktree psui (COMPOSITE-PART-ROW-AND-EDGE-OWNER, second half): ui_script.rs selection_kind_owner uses
 skasm's BodyDisplay::composite_member_name (f5f3c39394) first; test measure_matrix a_closed_composites_edge_names_its_member
-GREEN with the fix (t23.sh). A no-fix check runs (bg, reverted ui_script.rs, re-applies ~/tmp/psui-owner.patch when
-done): if `git diff --stat` lacks ui_script.rs, `git apply ~/tmp/psui-owner.patch`. Then commit + queue alone.
+GREEN with the fix (t23.sh) BUT ALSO WITHOUT it (12-03 13:5x): the old context lookup (member()) already names the
+member here, so the test doesn't show qa's "Composite part 1" (rc56-cp-then-fillet s17, picked in Fillet's dialog:
+try the pick through the dialog / preview_before). Find the real path first; don't queue the unproven change.
 The row's first half (s17 click on the collapsed "Composite parts (1)" row) is a live-runner click on a hidden row.
 der46: fixed by a6521d98f3 (field mark); added to ~/tmp/psui/list-ip117.txt (vibex9) for the post-stack replay.
 Replay r66a/r66b on vibex9 (pre-rebase tree; log /root/psui-scratch/resp/r66.log) was still building at 13:24.
