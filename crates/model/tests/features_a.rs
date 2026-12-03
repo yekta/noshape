@@ -214,6 +214,26 @@ fn a_sweep_along_the_profiles_own_plane_intersects_itself() {
     assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Result of sweep intersects itself, adjust path or profile selections.")));
 }
 
+/// Live's sw93-twist-flip: a twisted sweep Added about the block's own edge: live's union is non-manifold and the part
+/// stays as it was (OCCT's union comes out empty).
+#[test]
+fn a_twisted_sweep_about_the_parts_edge_is_non_manifold() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.04, 0.03, "10 mm");
+    let prof = t.sketch(Reference::Plane(DatumPlane::Front), rect(0.0, 0.0, 0.04, 0.01));
+    let mut path = noshape_sketch::Sketch::new();
+    let l = path.add_line(DVec2::new(0.04, 0.0), DVec2::new(0.04, 0.03));
+    let path_id = t.sketch(Reference::Plane(DatumPlane::Top), path);
+    let r = t.regions(prof)[0].clone();
+    t.add("sweep", &[("profiles", q(vec![r])), ("path", q(vec![Reference::SketchEntity { sketch: path_id, entity: l.0 }])), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true)), ("hasTwist", ParamValue::Bool(true)), ("turns", e("1"))]);
+    let res = t.regen();
+    let st = res.display.features.last().unwrap();
+    assert_eq!(st.status, FeatureStatus::Error, "{:?}", st.message);
+    assert_eq!(st.message.as_deref(), Some("Boolean operation would result in non-manifold body."));
+    assert_eq!(res.context.bodies.len(), 1);
+    assert!((total_volume(&res.context) * 1e9 - 12000.0).abs() < 1e-6);
+}
+
 /// Two touching regions picked together sweep as one, its side faces where they met one face where they lie on one
 /// plane, as live (c2-genesis-trunk-hanger's Sweep 1: 73 faces, were 100): a 20 x 10 rectangle halved by a line, both
 /// halves swept 100 mm, one box of 6 faces.
@@ -4945,3 +4965,4 @@ fn a_loft_matches_tangent_and_curvature_to_a_blocks_sides() {
     let l = side_edges(&mut t);
     assert!(l.len() == 4 && l.iter().all(|l| (l - 23.004309).abs() < 1e-5), "Match curvature: {l:?}");
 }
+

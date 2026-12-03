@@ -1448,6 +1448,11 @@ impl<'a> EvalCtx<'a> {
                 && target.kind == BodyKind::Solid
                 && solids(&target.shape) == 1
                 && near.iter().all(|&i| solids(&tool_shapes[i]) == 1);
+            // A union of solids never comes out empty: OCCT's does round a twisted sweep about the part's own edge
+            // (live sw93-twist-flip: BOOLEAN_NON_MANIFOLD_RESULT, the part as it was).
+            if fuse_of_solids && solids(&res.shape) == 0 {
+                return Err(FeatureError::new("Boolean operation would result in non-manifold body.".to_string()));
+            }
             let apart = fuse_of_solids && solids(&res.shape) == 1 + near.len();
             // One non-manifold check of the result per Boolean (it maps every edge of the part), shared below.
             let mut pinched = !apart && target.kind == BodyKind::Solid && non_manifold(&res.shape) && !non_manifold(&target.shape);
