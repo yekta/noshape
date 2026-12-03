@@ -1,0 +1,144 @@
+{
+ "name": "th122-cyl-cone",
+ "about": "Thicken, Part 2's cylinder and Part 5's cone, Thickness 1 2 mm (DOM), \u2713. Live: Part 2's cylinder and Part 5's cone clicked: two chips, the Add tab with Merge scope 'Part 2' and 'Part 5'; Thickness 1 2 mm. \u2713: OK (two entities, two scope parts); Part 2 an r 12 cylinder 9047.7868 mm\u00b3, box (68, -27, 0)..(92, -3, 20); Part 5 3765.6717 mm\u00b3, box (138.2111, -11.7889, 0)..(161.7889, 11.7889, 24.4721).",
+ "area": "part-studio",
+ "source": "live batch 122 (standing approval: Thicken)",
+ "start": "measure-matrix",
+ "remembered": {
+  "thicken": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     85,
+     -23.660254,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     152.5,
+     -4.33,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Thickness 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ck"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ck"
+  }
+ ]
+}

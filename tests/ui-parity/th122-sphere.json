@@ -1,0 +1,83 @@
+{
+ "name": "th122-sphere",
+ "about": "Thicken, Part 6's r 10 sphere at (194.33, -7.5, 15) with the defaults (DOM), \u2713. Live: Part 6's sphere clicked: the chip 'Face of Revolve 2', the Add tab with Merge scope 'Part 6'. \u2713: OK; Part 6 an r 15 sphere: 1 face, 0 edges, 14137.1669 mm\u00b3, box (175, -15, -5)..(205, 15, 25).",
+ "area": "part-studio",
+ "source": "live batch 122 (standing approval: Thicken)",
+ "start": "measure-matrix",
+ "remembered": {
+  "thicken": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     194.33,
+     -7.5,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "s"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "s"
+  }
+ ]
+}

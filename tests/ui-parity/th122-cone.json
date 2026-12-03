@@ -1,0 +1,83 @@
+{
+ "name": "th122-cone",
+ "about": "Thicken, Part 5's cone at (152.5, -4.33, 10) with the defaults (DOM), \u2713. Live: Part 5's cone clicked: the chip 'Face of Revolve 1', the Add tab with Merge scope 'Part 5'. \u2713: OK; Part 5: 3 faces, 2 edges, 7411.7593 mm\u00b3, box (135.5279, -14.4721, 0)..(164.4721, 14.4721, 31.1803) (the cone grows past its apex height).",
+ "area": "part-studio",
+ "source": "live batch 122 (standing approval: Thicken)",
+ "start": "measure-matrix",
+ "remembered": {
+  "thicken": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     152.5,
+     -4.33,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "k"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "k"
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "name": "th122-freeform",
+ "about": "Thicken, Part 8's extruded spline side at (280, -12, 3) with the defaults (DOM), \u2713. Live: Part 8's extruded spline side clicked: the chip 'Face of Extrude 5', the Add tab with Merge scope 'Part 8'. \u2713: OK; Part 8: 9 faces, 21 edges, 15822.8933 mm\u00b3, box (270, -29.2111, 0)..(304.1095, 10, 15).",
+ "area": "part-studio",
+ "source": "live batch 122 (standing approval: Thicken)",
+ "start": "measure-matrix",
+ "remembered": {
+  "thicken": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     280,
+     -12,
+     3
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "f"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "f"
+  }
+ ]
+}

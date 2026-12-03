@@ -1,0 +1,111 @@
+{
+ "name": "th122-cyl",
+ "about": "Thicken, Part 2's r 10 cylinder face at (85, -23.66, 10) with the defaults (DOM), \u2713, re-edit. Live: Thicken opens on New with the faces field red, Mid plane off, Thickness 1 5 mm with its flip off, Thickness 2 0 mm, Keep tools off. Part 2's cylinder face clicked: the chip 'Face of Extrude 2' and the dialog moves to the Add tab by itself, Merge with all off and Merge scope 'Part 2' filled. \u2713: Thicken 1 OK (operationType ADD, booleanScope one part); Part 2 grows to an r 15 cylinder: 3 faces, 2 edges, 14137.1669 mm\u00b3, box (65, -30, 0)..(95, 0, 20); the other parts unchanged. Re-edit: the Add tab, the chip, 5 mm and Merge scope 'Part 2'.",
+ "area": "part-studio",
+ "source": "live batch 122 (standing approval: Thicken)",
+ "start": "measure-matrix",
+ "remembered": {
+  "thicken": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     85,
+     -23.660254,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "c"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "c"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Thicken 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "re"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

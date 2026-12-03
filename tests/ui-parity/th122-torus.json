@@ -1,0 +1,83 @@
+{
+ "name": "th122-torus",
+ "about": "Thicken, Part 7's torus at (231.73, -13, 12) with the defaults (5 mm, more than its 4 mm tube) (DOM), \u2713. Live: Part 7's torus clicked: the chip 'Face of Revolve 3', the Add tab with Merge scope 'Part 7'; 5 mm outward. \u2713: OK; Part 7 a torus with a 9 mm tube: 1 face, 0 edges, 15988.7591 mm\u00b3, box (211, -19, 1)..(249, 19, 19).",
+ "area": "part-studio",
+ "source": "live batch 122 (standing approval: Thicken)",
+ "start": "measure-matrix",
+ "remembered": {
+  "thicken": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     231.73,
+     -13,
+     12
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "t"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "t"
+  }
+ ]
+}
