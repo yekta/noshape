@@ -4491,3 +4491,106 @@ r65.sh now skips empty shards (an empty shard ran ALL takes). Green -> commit "p
   land.sh), then agent/psui (read diff --stat; exclude agent/psui-pointer).
 - skasm took batch 45-49 rows PASTE-SKETCH-READOUT, TAB-DELETE-ACTIVE-NEXT, VER-TAB-NOT-IN-WORKSPACE,
   VER-MERGE-HISTORY-AND-VIEW-UNDO, VAR-FIELD-FOCUS-AFTER-CLOSE (lead 12-02): skip them.
+
+## Moved from the handoff 12-03 04:08 (NOW-9 .. NOW-14)
+## NOW-14 (12-02 21:00, start here; NOW-12 below holds except where this says otherwise)
+LANDS: psui-land = main + the queued stack (35) + 3 fixes as commits (fl91-face-click absolute 1e-5 hidden test;
+iso72 Add keeps the active field; corner pick cc9d8137bf). Queue FAILED 8cab220c 19:29 on a rebase conflict with skasm
+fdd06964 (mod.rs; skasm: both functions sit at one spot, keep both). fdd06964 still in its 19:29 batch (slot 2) at 20:56:
+once on main, rebase psui-land (keep both), read diff --stat, land.sh. psui-p0 ccbaa16c retesting with bool 0660eafc.
+CORNER PICK: renderer pick_reaching_exact; near edges within 0.15 px (was 0.25) of the exactly nearest tie, then across.
+Core's gu5 replay (main + 573ab3a045, no 7f51d27f13 floor click) clicked (1061,523): upright 0.34, top 0.59 -> top won
+inside 0.25. Live's corner pixel ties at 0.06-0.08. Unit test case (0.34, 0.59) -> upright. Lead told.
+agent/psui (psui worktree) = psui-land + 8597c32261 TWIN: one line drawn twice by two parts (same exact distance at the
+pointer and 4 probes 8 px around) reads as one line, lower id wins (live gu78-aligned-flip s7: Part 1). exact closure
+now takes a probe offset. Land after the stack.
+RUNS (restart from the worktree if ids are gone): Mac /root/psui-scratch/tw2.sh from psui (clippy render/app-core/psui,
+render tests, 4 GPU tests unfinished in ff-mac2 + b3_field_vertex_hovered; resp/tw-mac.log, ~/noshape-host/psui-tw*.txt).
+vibex9 r65 1 ff from psui (16 takes; resp/tw-rep.log). ff-mac2 (psui-land): 39/43 psui ok, 0 failed, 4 cut by restart.
+REPLAY ff (psui-land, 0.25): cc87-loop, fl91-face-click, iso72-one-curve pass; gu78 picks ok, 10 gu78 stop s7 titleState
+error (core Gusset); gu78-aligned-flip Part 2 (-> TWIN). fl91-tangent-two s28 "field:Adjacent faces is not shown"
+(also without my fixes, baseline 8cab220c: item query fields' script names; open, next after lands).
+NOT MATCHED (Fillet block start corner (40,0,10), live/psui/corner-edge-pick-1202): the corner itself -> upright (ours x);
+1-3 px along y -> upright (ours y). Depth-at-pixel-centre fits the Fillet corner but picks Part 2's -y edge at Gusset; with
+Chrome's floored pointer the Fillet upright is the FARTHEST line (0.92 vs 0.75/0.85 px). No rule fits; open.
+PX (psui-px): 2/3 Mac ok after recalibration; copied-line glyph test: glyph_boxes empty right after move_to on the line
+(pointer_pixel_point shift). Glyph read moved before the right-click; PXDBG eprintln TEMP after move_to (remove).
+Run /root/psui-scratch/px5.sh (resp/px5.log). Land 76ddf8a399 93ba01f965 034f8bc8f6 f724427099 + recalibration when green.
+SKIP: Add Curve button + mirror order rows of qa 70-74 (skasm takes them, lead 20:5x).
+
+## NOW-12 (12-02 18:28, start here; NOW-11/NOW-9 below hold except LANDS/NEXT)
+LANDS: 45bff553 landed 17:52 (4deeff62). ccbaa16c (psui-p0) and f5887c9c (asm waits) in batches since 17:5x. agent/psui
+stack QUEUED 8cab220c (35 commits, from psui-land): cc87 fourth edge (before_edge_under in the click fallback),
+mc95-face-corner (inference: the face centroid when the pointer hasn't moved since entering; InferenceHover.entry),
+mc95-flip marks, Mirror's Features sorted in feature-list order (sort_active_features), Fill Edges reading (ui_state:
+each open entry's title then its nested query picks), ui_script "button:Add <item>" marks. cc replay 55/56 (cc87-approx
+s35 = core COMPOSITE-CURVE-MAX-DEVIATION).
+P0 (lead, interaction feel): gu78-rect s7 corner click at (12.7,-12.7,5), px (815,447): live takes the upright edge
+154; ours 225 (top, along x) because renderer.rs pick_reaching's corner tie-break prefers the edge most across the screen
+(basis hover-matrix b3 "Fillet field, vertex hovered": live notes say "the nearest edge" lit, along x). Both edges are
+d2=1 in our id buffer. Guess: live takes the nearest edge exactly (the click point lies ON the upright edge, 0.334 mm
+below the corner; b3 hovered the vertex itself, an exact tie). Asked live REQUESTS corner-edge-pick-1202 (both corners,
+1-3 px along each edge). Fix idea: an exact screen-distance closure per edge id (viewport, set beside pick_body in
+behaviors.rs ~1916) breaking the near tie before `across`.
+IN FLIGHT: fill replay (vibex9 ~/tmp/psui/r63-fill, agent/psui + skasm's 1baffa0c0e/8fb743913f TEMP on top): check
+fl91-tangent-two s31, then `git reset --hard 8cab220cfb` in psui, tell skasm. Mac mc5 (clippy + mate_connector
+inference routing_curves on the stack, resp/mc5.log) and px3 (psui-px's 3 failing feel tests, PXDBG eprintln TEMP in
+sketch_hover_feel_tests ~1206; resp/px3.log): fix forward / recalibrate, then land psui-px 76ddf8a399 93ba01f965
+034f8bc8f6 f724427099 (not 0117787a99).
+NEXT: P0 corner pick; px land; depth 88-97 replays; NOW-9 rows.
+
+## NOW-11 (12-02 16:41, start here; NOW-9 below holds except LANDS/NEXT)
+LANDS: ccbaa16c queued 14:59 (psui-p0: the wait fix-forward 0117787a99 on the P0 waits; the queue folded 06376ec3 into it
+at 16:31). Mac with it: psui list 421 s (318 before the P0, 1639 with it; shared Mac), 2 tests > 60 s; asm lib 448 s
+(was 1976). 45bff553 (acaa) retesting alone in slot 2. f5887c9c (asm waits) queued.
+agent/psui (rebased on main 15:1x; skasm's b9918ed506 replaced my chamfer commit 529a8b4a9d, dropped), new on top:
+- 67f78361c2 ui_script: {"dropdown":"*"} = the dialog's first dropdown (live run.mjs: first .os-select-match in the
+  dialog); "Opposite direction" with no index and no such button = flip #0. Replay: all df88/mf89 pass.
+- 08c08a9641 feature_dialog: a click on the already-selected bodyType tab takes focus off (sw93-none + 4). Replay: s6 ok.
+  sw93-path-apart s18, -scale-flip s18, -twist-flip s27 then differ: live's sweep FAILS (SWEEP_SELF_INT,
+  BOOLEAN_NON_MANIFOLD_RESULT), ours succeeds: a core row, tell qa.
+- ce872659cf behaviors related_features: a composite body picked lights nothing (cp84-nested-closed s23). Not replayed.
+- UNCOMMITTED feature_dialog.rs: Mate connector's axis flip marked flip-icon:<path>, button:<label>, mark_first
+  button:Opposite direction (mc95-flip s12 "no flip #0"). Commit after the probe replay.
+- UNCOMMITTED TEMP probe in part_studio/mod.rs (PSUI_PICKPROBE eprintln before `let own = ...`): REMOVE before commit.
+  Probe replay b9mnv03ky (vibex9, list-probe: cc87-loop, mc95-face-corner, mc95-flip) -> resp/probe.log, stderr in
+  vibex9 ~/tmp/psui/r63-probe/<take>.json.stderr (grep PICKPROBE).
+- cc87-loop s12 (COMPOSITE-CURVE-FOURTH-EDGE, P2): our click (1131,445) = live's; nothing added. Guess: the pick is the
+  dialog's own preview wire (made_by own) and the fallback chain (held_face/before_vertex/before_plane/...) has no edge.
+  Live picks the left top edge. skasm knows I have it.
+- mc95-face-corner s7 (P2): live picks the FACE 8 px from the front edge (inference MID_POINT, origin = left edge's
+  middle, the nearest inference point 22.2 px); ours the edge. Probe shows what ours picks.
+- RIB-SELECT-ALL-FOCUS: skasm's (live re-take asked). FILL-POSITION-CONTINUITY offered to skasm.
+px-pointer A/B (psui-px, branch agent/psui-px): 76ddf8a399 pointer + 93ba01f965 (Use's midpoint reach measured from
+pointer_pixel_point: live s58 11.8 px, the spline) + 034f8bc8f6 (run.py: a 1292-even take replays at window 1918) +
+cherry-picked 0117787a99 (drops on rebase). B2: 1991/2025 states vs A 1800/2112; each sketch-used take only differs at
+s49 area 1867.076 vs live .077; sketch-used-click-circle timed out at 180 s on load (rerun). Mac run bbdz3c7ps
+(item12-test.sh: clippy psui+app, full psui lib -> ~/noshape-host/psui-mt12.txt) finds the feel tests the pointer
+breaks: recalibrate with skasm, then land the 3 commits (not the cherry-pick).
+NEXT: probe -> fix cc87 + mc95-face-corner; commit the flip mark; land agent/psui stack once 45bff553 lands (read
+diff --stat; landed commits drop); psui-px land; depth 88-97 replays; NOW-9 rows.
+
+## NOW-9 (12-02 09:0x, start here; NOW-8 below holds except LANDS)
+
+- P0 (lead): Windows MSVC flakes in GPU feel tests (v0.4.81 sketch_hover::the_pointer_lights_the_line_under_it...;
+  main 06:43 feel::a_click_beside_an_edge_selects_what_is_lit): waits on hover_settled / 15 s wall caps. Fix in worktree
+  /root/projects/noshape-wt/psui-p0 (branch agent/psui-p0 on main): 02a3125a38 (= b7a49defe5: Pointer::hover_back waits
+  for the pick at the pointer's place) + 1f4b7d959a (one HUNG = 300 s in sketch_ui_tests.rs for every condition wait in
+  the psui test modules; sketch_hover view-key test's fixed 1.5 s -> hover_back). Same commit cherry-picked on
+  agent/psui. Mac run item8 (/root/psui-scratch/item8-test.sh, log resp/item8-test.log, ~/noshape-host/psui-mt8.txt:
+  clippy + full psui list) was running at 09:0x. When green: land psui-p0 ALONE (land.sh there), then acaa3729b8 alone
+  from psui-land (rebase), then agent/psui (read diff --stat; drop landed commits; exclude agent/psui-pointer).
+  assembly-ui feel tests wait the same way (assembly_feel_tests.rs:1067 15 s, :186 hover_settled): asm's, told lead.
+- LANDED: 2373651c (08:46).
+- agent/psui also has a978aa4d09 fillet/chamfer refusal outlives Esc, cleared at undo (sk28-fillet-line-circle; Mac
+  scene 319 + psui sketch 576 green). Transform-ends-at-empty-click SET ASIDE (/root/psui-scratch/transform-wip.diff):
+  it broke scene a_transform_drag_that_moves_nothing_changes_nothing (live sk39 s67: a drag from inside keeps the tool);
+  redo as click-only (decide at tool_up, no drag).
+- REPLAYS r66 (agent/psui pre-rebase, no pointer): p1 27/42, 1267/1405; p2 35/46, 1669/1798 (outputs local
+  resp/r66-p1/, vibex9 ~/tmp/psui/r63-p2). Open: sk28-offset-circle-typed-drag (live Enter = 5 mm, ignores hover 3 and
+  typed "3"; ours 2.975), sk28-fillet-four-corners (selection swaps at corners 2/3: click rule?), sk28-offset-loop-*,
+  sk36-split 9.726 vs 10, sketch-spline-escape derivatives, used22-upstream-follow-probe, sketch-used-* area 1867.077 vs
+  1873.003 (real 0.3%), text23-off-face FACE vs SKETCH_ENTITY, sketch-transform-escape-no-change focus 3.9 vs -0.113.
+  Next: replay agent/psui + pointer commit 7014c2f4c3 (sk28 rows) on vibex9. Helper: /root/psui-scratch/bin/steps.py
+  <json> <from> <to> <dotted fields>.
+
