@@ -1,0 +1,2469 @@
+{
+ "kind": "sketch arc",
+ "row": "s-arc",
+ "start": "measure-matrix (tests/ui-parity/starts.json)",
+ "source": "live Onshape, measure matrix (lead P1, 12-03), lanes 1, 2 and 4",
+ "note": "Per selection: picks in pick order, a plain click each unless 'click' says otherwise. Ctrl+click on a feature-list row (Top, Front, Plane 1, Origin, Mate connector 1) does not add it to a selection in live, so list rows are picked first; Origin + Top is Shift+click on Top with nothing selected, Top + Front is Top then Shift+click on Front (Shift+click on a list row selects the range from the last selected row); Plane 1 and Mate connector 1 are clicked on the canvas ('canvas_at') when the other pick is also a list row; parts after the first pick are Ctrl+clicked in the Parts list. 'zoom_notches': the pick was made after that many mouse-wheel notches in at the pick point (the fillet arcs, the sketch arc, spline and regions: at the fit view the click takes a nearby end, mid or centre point), then f. After the picks, 2.5 s: 'quick' = the bottom-right readout rows in order; then '[': 'panel' = the Measure panel rows in order. Row names as live's DOM gives them: icon rows keep their icon name (svg-icon-XYZ-Icons-AlongX/Y/Z = the X/Y/Z of a point or a delta, svg-icon-X/Y/ZLinearLimitMin/Max = the X/Y/Z components of Min/Max dist). 'selected' = live's selection items after the picks ([kind, owner]); 'check' marks a selection whose pick count or kinds differ from the picks. 'context': 'part studio', or 'sketch' = Sketch 10 open for editing. 'not_selectable_together': pairs live would not hold as one selection, with what was tried and what live kept.",
+ "selections": [
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Radius",
+     "value": "12.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Radius",
+     "value": "12.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "65.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-s-arc-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "sketch circle",
+     "at": [
+      96,
+      -67,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "r 6",
+     "id": "s-circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Center dist",
+     "value": "25.179",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "32.571",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "7.179",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Center dist",
+     "value": "25.179",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "25.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "3.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "32.571",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "30.645",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-11.032",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "7.179",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "7.128",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.855",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "56.549",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-s-arc-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "sketch spline",
+     "at": [
+      116,
+      -60.13,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 30,
+     "id": "s-spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "28.443",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "28.443",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "28.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-5.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "72.043",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-s-arc-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "sketch region",
+     "at": [
+      93.182,
+      -63.818,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "the ring between r 3 and r 6",
+     "zoom_notches": 30,
+     "id": "s-region"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "7.179",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "32.571",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "7.179",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "7.128",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.855",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "32.571",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "30.645",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-11.032",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "84.823",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "FACE",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-s-arc-ps1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Radius",
+     "value": "12.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Radius",
+     "value": "12.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "65.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "sketch circle",
+     "at": [
+      96,
+      -67,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "r 6",
+     "id": "s-circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Center dist",
+     "value": "25.179",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "32.571",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "7.179",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Center dist",
+     "value": "25.179",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "25.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "3.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "32.571",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "30.645",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-11.032",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "7.179",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "7.128",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.855",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "56.549",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "sketch spline",
+     "at": [
+      116,
+      -60.13,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 30,
+     "id": "s-spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "28.443",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "28.443",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "28.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-5.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "72.043",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "sketch region",
+     "at": [
+      93.182,
+      -63.818,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "the ring between r 3 and r 6",
+     "zoom_notches": 30,
+     "id": "s-region"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "7.179",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "32.571",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "7.179",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "7.128",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.855",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "32.571",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "30.645",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-11.032",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "84.823",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "FACE",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "model vertex",
+     "at": [
+      50,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "id": "vertex"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "37.537",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "52.240",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "47.170",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "37.537",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "28.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "52.240",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-27.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "47.170",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "-15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "VERTEX",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "37.537",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "72.450",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "44.721",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "37.537",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "28.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "72.450",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-57.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "44.721",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "48.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "full-circle edge",
+     "at": [
+      85,
+      -23.660254,
+      20
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15), z 20",
+     "id": "circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Center dist",
+     "value": "60.415",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "68.085",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "40.319",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Center dist",
+     "value": "60.415",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "55.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "68.085",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "3.545",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "64.985",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "40.319",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "9.211",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "33.775",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "81.681",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "EDGE",
+     "Part 2"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "arc edge",
+     "at": [
+      10.937,
+      -24.226,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "fillet r 10 about z at (20, -20), z 20",
+     "zoom_notches": 20,
+     "id": "arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Center dist",
+     "value": "70.178",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "85.959",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "56.648",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Center dist",
+     "value": "70.178",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "-45.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "50.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "85.959",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-67.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "50.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "56.648",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-45.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "28.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "34.558",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "spline edge",
+     "at": [
+      280,
+      -12,
+      15
+     ],
+     "owner": "Part 8",
+     "id": "spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "199.574",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "199.574",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "193.342",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "47.157",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "239.372",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "235.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "43.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "62.513",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "EDGE",
+     "Part 8"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "248.138",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "248.138",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "241.398",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "56.564",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "281.351",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "276.954",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "48.524",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "76.980",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "EDGE",
+     "Part 9"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "37.537",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "98.939",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "37.537",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "28.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "98.939",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-67.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "35.009",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "68.085",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "57.009",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "35.009",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "9.211",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "33.775",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "68.085",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "3.545",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "64.985",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "57.009",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "55.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "FACE",
+     "Part 2"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk1"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "cone face",
+     "at": [
+      152.5,
+      -4.33,
+      10
+     ],
+     "owner": "Part 5",
+     "id": "cone"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "88.114",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "112.903",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "110.114",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "88.114",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "68.018",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "56.014",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "112.903",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "93.260",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "63.636",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "702.481",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "110.114",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "85.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "FACE",
+     "Part 5"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk2"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Center dist",
+     "value": "143.614",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "148.163",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "121.646",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Center dist",
+     "value": "143.614",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "125.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "148.163",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "134.047",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "62.198",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "10.724",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "121.646",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "105.830",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "59.265",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "9.240",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "FACE",
+     "Part 6"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk2"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "153.552",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "189.167",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "179.234",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "153.552",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "141.072",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "59.849",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "9.746",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "189.167",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "178.202",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "62.641",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "10.216",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "179.234",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "165.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk2"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "free-form face",
+     "at": [
+      280,
+      -12,
+      3
+     ],
+     "owner": "Part 8",
+     "note": "the extruded spline side",
+     "id": "freeform"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "199.009",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "199.009",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "193.342",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "47.157",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "239.372",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "235.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "43.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "654.946",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ],
+    [
+     "FACE",
+     "Part 8"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk2"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "origin",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "id": "origin"
+    },
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Radius",
+     "value": "12.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Radius",
+     "value": "12.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "65.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     null
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk2"
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "mate connector",
+     "at": [
+      80,
+      -15,
+      20
+     ],
+     "feature": "Mate connector 1",
+     "id": "mate-connector"
+    },
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "49.252",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "58.600",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "60.415",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "49.252",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "11.843",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "43.423",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "58.600",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "3.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "55.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "60.415",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "55.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     "Mate connector 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-s-arc-sk2"
+  }
+ ],
+ "not_selectable_together": [
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    }
+   ],
+   "tried": "Sketch 10 open: the list row first, then the sketch entity (plain, Ctrl+click, Shift+click), and the sketch entity first, then the list row (plain, Ctrl+click, Shift+click) (probe mm-probe9); Plane 1 clicked on the canvas at (5, -45, 0) takes Right with the sketch open. Live keeps one of the two (or neither)",
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ]
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "offset plane",
+     "plane": "Plane 1",
+     "note": "Top offset 10 mm",
+     "id": "offset-plane"
+    }
+   ],
+   "tried": "Sketch 10 open: the list row first, then the sketch entity (plain, Ctrl+click, Shift+click), and the sketch entity first, then the list row (plain, Ctrl+click, Shift+click) (probe mm-probe9); Plane 1 clicked on the canvas at (5, -45, 0) takes Right with the sketch open. Live keeps one of the two (or neither)",
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ]
+  },
+  {
+   "context": "sketch",
+   "picks": [
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    },
+    {
+     "kind": "whole part",
+     "part": "Part 1",
+     "id": "part"
+    }
+   ],
+   "tried": "Sketch 10 open: the list row first, then the sketch entity (plain, Ctrl+click, Shift+click), and the sketch entity first, then the list row (plain, Ctrl+click, Shift+click) (probe mm-probe9); Plane 1 clicked on the canvas at (5, -45, 0) takes Right with the sketch open. Live keeps one of the two (or neither)",
+   "selected": [
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ]
+  }
+ ]
+}
