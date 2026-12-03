@@ -304,6 +304,12 @@ Owners: check on today's main first. The ahc68-*-below retakes (live bdf8b91d) r
     rolled back after Draft 2, the one-arc 2 mm tangent Chamfer 4: median 110 ms (0.4.82 203 ms; live 7 ms), 12121.459 mm³, Ok.
     Still ~15x live. Same run: c2-curve-pattern-composite Curve pattern 1 (fcd18bfd) 852 ms vs 0.4.82 4418 vs live 318 ms;
     Replace face 1 18.5 vs 223 ms (compat/cptime.txt).
+  - core 12-03 17:4x: 8c1fb739cc (in a4903fe3) touches only the faces the run-on may stop at and checks by the new
+    cone: interleaved 15x A/B on vibex9 (load 27), Chamfer 4 median 182 vs 197 ms, same volume. OCCT's chamfer fails
+    (~20 ms) and arc_chamfer_run_on builds it: NOSHAPE_KERNEL_PROFILE ~180 ms, of it 8 op_boolean (~90-110 ms: the drum
+    common/cut per run-on piece, each piece's unified Cut) and 11 shapes_touch. Revolving the three ring cells directly
+    instead of splitting the ring saved nothing. The remainder is those ~8 run-on Booleans: a candidate for bool's fast
+    path (planes, cylinders, cones).
 
 ## qa 11-29 19:4x: depth batch 22, used geometry through its whole life (e4cb33df, 31 takes + chk21-section-top on green 295071c38, suites/uipdep22-1129): 10/32 scenarios, 857/1100 states
 
