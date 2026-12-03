@@ -3086,7 +3086,12 @@ impl FeatureDialog {
                         let sel = format!("flip-{fpath}");
                         move || sel
                     })
-                    .map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::i18n::spec(f.label))))
+                    // A flip named "Opposite direction" takes the name only as the dialog's first flip: live's runner
+                    // clicks the first (dr99-pl-flip s24: Draft's Switch face, not the angle's flip after it).
+                    .map(|d| match f.label {
+                        "Opposite direction" => crate::ui_script::mark_first(d, || "button:Opposite direction".to_string()),
+                        l => crate::ui_script::mark(d, || format!("button:{}", crate::i18n::spec(l))),
+                    })
                     // Live's runner finds a direction flip of its own name as "Opposite direction" too, the first one
                     // (fr58-angle-flip: Frame's Mirror across Y axis).
                     .map(|d| if circular || f.label == "Opposite direction" { d } else { crate::ui_script::mark_first(d, || "button:Opposite direction".to_string()) })
