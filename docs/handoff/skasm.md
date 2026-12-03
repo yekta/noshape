@@ -7,7 +7,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-03 15:41 RESUME HERE (newest; the only current block; older blocks are in the archive).
+- 12-03 16:31 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
     circle 7 px + part midpoint P0s, the line/ellipse 7 px test, End cap Offset. It folds 8b8042a2/b0aa138a (8b8042a2
@@ -32,19 +32,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     normals don't decide. Ours bends less than live (area 1218 vs 1360.625; live dips to z -3.03): REQUESTS.md
     "skasm 12-03 14:41" asks live's evSurfaceDefinition. Prototype /root/skasm-scratch/cs105/proto.py (helper-point
     eps 0.2 gives 1373 but wrong box). Keep CONSTRAINED-SURFACE-NORMAL-EDGE open until the bend matches.
-  - r68 done: 9/11, the 5 rows closed (a4ed072539). TAB-DRAG-DROPS-AFTER (filed there) is the scenario, not the app:
-    live's newer runner ignores "edge" on a doc_tab and drops on the tab's centre (dragPx x 179; the old
-    doc-tab-drag-reorder take dropped at x 85, the left edge, and live put it before). Our rule (left half before,
-    right half after) fits both. Fix: tab46's two drags without "edge" (fixed copy /root/tmp/skasm/tab46-fixed.json; also
-    copied UNCOMMITTED into worktree skasm's tests/ui-parity: `git checkout --` it there before any land.sh). r69
-    (vibex8, /root/tmp/skasm/r69.out) replays tab46 + doc-tab-drag-reorder with it; if both match, land the json and
-    close TAB-DRAG-DROPS-AFTER as the scenario's, docs-only from this worktree.
-  - cs105 live answer: /root/onshape-research/live/skasm/cs-bspline-1203/ (csb-out.json). Live: bicubic 5x5 poles,
-    knots [-a x4, 0, a x4], u = x, v = y over the points' box +0.05 mm, the face the whole patch; NOT exact
-    interpolation ((0,0,10) misses by 0.085 mm), corner tangent Su (0,0,-2.46), Sv (0,1,-0.23); row2 = row1 turned
-    half about x 20, z 10. Prototype /root/skasm-scratch/cs105/bsp.py (min thin-plate energy + Hermite tangent t):
-    x/y poles close, z off; t 2.2 gives area 1350.6 (live 1360.625) but poles 6 mm off. Next idea: weighted
-    least-squares (points + normals as penalties) instead of hard constraints, to get live's 0.085 mm miss.
+  - 12-03 16:3x: TAB-DRAG-DROPS-AFTER closed as the scenario's: r69 tab46 18/18 + doc-tab-drag-reorder 2/2; QUEUED
+    4b4c6270 from this worktree (tab46 drags without "edge", row closed). Worktree skasm's uncommitted copy reverted.
+    Mac 16:2x: app workspace_tests 21/21 (tab tests), skasm-cs105 kernel surfacing 14/14 + features_c constrained ok.
+  - cs105 live answer: /root/onshape-research/live/skasm/cs-bspline-1203/ (csb-out.json). Findings (scripts + NOTES.md
+    in /root/skasm-scratch/cs105/; kkt3.py, lam.py, tan.py take the take name): live is EXACTLY (KKT residual 1e-5)
+    argmin ∫|Suu|²+μ|Suv|²+μ²|Svv|² (same on x, y, z; no factor 2) with the 4 points ON the surface at shifted params
+    (P0 u +0.035 row1, +0.0525 both) and Su, Sv hard-fixed at the Normal's point (n·Su = n·Sv = 0 exactly;
+    row1 Su (0,-0.018,-2.454) Sv (0,1.005,-0.222); both Su (0,-0.039,-2.051) Sv (0,1.007,-0.279)).
+    μ 1.9355 row1/row2, 1.4924 both. The rule for μ, the tangent sizes and the point shifts is open: multipliers show
+    no Gram/penalty structure (an earlier pass fixes them). Live asked (REQUESTS "skasm 12-03 16:31") for 5 takes
+    varying one thing each (40x40, 80x30, the left edge as Normal, no Normal, a lowered corner). Ours 1218 vs 1360.625.
   - qa 12-03: measure check 17/20 on green 38113fd84; mmq-14 is the spline reach (in 5cd1de87, not landed then).
   - live a5fcab8a: EXTRUDED-CIRCLE-FRAME rows. Drop circle#14's allowance in measure_matrix_tests.rs when core lands it.
   - Mac rounds: /root/tmp/skasm/mac-t1NN.sh (t130 End cap round, t132 model suite); run
