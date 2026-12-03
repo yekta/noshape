@@ -1034,6 +1034,42 @@ std::unique_ptr<OcShape> bspline_grid_face(const PlaneF& frame, double x0, doubl
   return wrap(mf.Face());
 }
 
+std::unique_ptr<OcShape> bspline_grid_face3(rust::Slice<const double> xyz, uint32_t nx, uint32_t ny,
+                                            rust::Slice<const double> bounds)
+{
+  if (nx < 2 || ny < 2 || xyz.size() != (size_t)nx * ny * 3)
+    fail_invalid("surface fit: grid needs at least 2 x 2 points");
+  NCollection_Array2<gp_Pnt> P(1, (int)nx, 1, (int)ny);
+  for (uint32_t i = 0; i < nx; ++i)
+    for (uint32_t j = 0; j < ny; ++j)
+    {
+      const size_t k = ((size_t)i * ny + j) * 3;
+      if (!std::isfinite(xyz[k]) || !std::isfinite(xyz[k + 1]) || !std::isfinite(xyz[k + 2]))
+        fail_invalid("surface fit: non-finite point");
+      P((int)i + 1, (int)j + 1) = gp_Pnt(xyz[k], xyz[k + 1], xyz[k + 2]);
+    }
+  // Uniform parameters, so `bounds` (fractions of the grid) map linearly.
+  GeomAPI_PointsToBSplineSurface fit;
+  fit.Interpolate(P, Approx_IsoParametric);
+  if (!fit.IsDone())
+    fail_op("surface fit: B-spline interpolation failed");
+  occ::handle<Geom_BSplineSurface> s = fit.Surface();
+  double u0, u1, v0, v1;
+  s->Bounds(u0, u1, v0, v1);
+  double fb[4] = {u0, u1, v0, v1};
+  if (bounds.size() == 4)
+  {
+    fb[0] = u0 + bounds[0] * (u1 - u0);
+    fb[1] = u0 + bounds[1] * (u1 - u0);
+    fb[2] = v0 + bounds[2] * (v1 - v0);
+    fb[3] = v0 + bounds[3] * (v1 - v0);
+  }
+  BRepBuilderAPI_MakeFace mf(s, fb[0], fb[1], fb[2], fb[3], 1e-7);
+  if (!mf.IsDone())
+    fail_op("surface fit: could not build the face");
+  return wrap(mf.Face());
+}
+
 double face_max_deviation(const OcShape& face, rust::Slice<const double> pts)
 {
   const TopoDS_Face& F = as_face(face.shape, "face");

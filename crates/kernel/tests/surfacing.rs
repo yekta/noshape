@@ -171,6 +171,20 @@ fn fit_surface_through_points() {
     assert!(fit_surface(&[DVec3::ZERO, DVec3::X, DVec3::X * 2.0], &[], &SurfaceFitOptions::default()).is_err());
 }
 
+#[test]
+fn fit_surface_turns_onto_a_normal_in_its_plane() {
+    // Live's cs105-normal-edge: the top corners of a 40 x 30 block, the first
+    // with a normal along the front edge (x), so the surface stands up there.
+    let pts = [DVec3::new(0.0, 0.0, 10.0), DVec3::new(40.0, 0.0, 10.0), DVec3::new(40.0, 30.0, 10.0), DVec3::new(0.0, 30.0, 10.0)];
+    let fit = fit_surface(&pts, &[(0, DVec3::X)], &SurfaceFitOptions::default()).unwrap();
+    assert!(fit.max_deviation < 1e-6, "deviation {}", fit.max_deviation);
+    let n = fit.face.normal_at_point(pts[0]).unwrap();
+    assert!(n.dot(DVec3::X) > 0.99, "normal at the corner {n}");
+    let b = fit.face.bounding_box(true).unwrap();
+    assert!(b.min.z < 9.0 && b.max.z < 10.5, "box {b:?}");
+    assert!(area(&fit.face) > 1200.0);
+}
+
 
 /// FeatureScript's `opCreateBSplineSurface` (std's `bSplineSurface` examples,
 /// with their knots padded and control points overlapped as std does).

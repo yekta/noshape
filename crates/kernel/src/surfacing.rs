@@ -16,7 +16,7 @@
 //! Angles around the axis are taken within ±π of a reference angle (the
 //! anchor), so a wrapped region must stay within one turn.
 
-use glam::{DMat2, DVec2, DVec3};
+use glam::{DMat2, DQuat, DVec2, DVec3};
 
 use crate::error::{KernelError, Result};
 use crate::ffi::ffi;
@@ -379,7 +379,9 @@ pub fn fit_surface(points: &[DVec3], normals: &[(usize, DVec3)], opts: &SurfaceF
         return Err(KernelError::invalid("the points are collinear"));
     }
     let avg_n: DVec3 = normals.iter().map(|(_, v)| v.normalize_or_zero()).sum();
-    if avg_n.dot(z) < 0.0 {
+    let winding: DVec3 = points.iter().zip(points.iter().cycle().skip(1)).map(|(p, q)| (*p - c).cross(*q - c)).sum();
+    let side = if normals.is_empty() || avg_n.dot(z).abs() > 1e-9 * avg_n.length() { avg_n } else { winding };
+    if side.dot(z) < 0.0 {
         z = -z;
         x = -x;
     }
@@ -408,6 +410,15 @@ pub fn fit_surface(points: &[DVec3], normals: &[(usize, DVec3)], opts: &SurfaceF
     let bounds = [lo.x, hi.x, lo.y, hi.y];
     let (dx, dy) = (size.x / (nx - 3) as f64, size.y / (ny - 3) as f64);
     let lo = lo - DVec2::new(dx, dy);
+    let in_plane = normals.iter().any(|(_, v)| v.normalize_or_zero().dot(z).abs() < 0.1);
+    if opts.interpolate && points.len() <= 800 && in_plane {
+        let xyz = thin_plate_grid3(points, normals, &frame, lo, dx, dy, nx, ny)?;
+        let (w, h) = (dx * (nx - 1) as f64, dy * (ny - 1) as f64);
+        let fractions = [(bounds[0] - lo.x) / w, (bounds[1] - lo.x) / w, (bounds[2] - lo.y) / h, (bounds[3] - lo.y) / h];
+        let face = Shape::from_res(ffi::bspline_grid_face3(&xyz, nx as u32, ny as u32, &fractions))?;
+        let max_deviation = max_deviation(&face, points)?;
+        return Ok(SurfaceFit { face, max_deviation });
+    }
     let heights = if opts.interpolate && points.len() <= 800 {
         thin_plate_grid(&local, normals, &frame, lo, dx, dy, nx, ny)?
     } else {
@@ -480,40 +491,79 @@ fn thin_plate_grid(local: &[(DVec2, f64)], normals: &[(usize, DVec3)], frame: &P
             sites.push((q + DVec2::new(ox, oy), h + gx * ox + gy * oy));
         }
     }
-    // Merge coincident sites (keep the first).
-    let mut uniq: Vec<(DVec2, f64)> = Vec::new();
-    for s in sites {
-        if !uniq.iter().any(|u| (u.0 - s.0).length() < extent * 1e-9) {
-            uniq.push(s);
+    let (pos, vals): (Vec<DVec2>, Vec<f64>) = sites.into_iter().unzip();
+    let [h] = thin_plate(&pos, [vals], extent, lo, dx, dy, nx, ny)?;
+    Ok(h)
+}
+
+/// Parametric thin-plate fit: each coordinate in the frame is its own spline
+/// over the points' plane coordinates, so a point normal may lie in the plane.
+/// The tangent plane at a normal's point is the frame plane turned onto it.
+#[allow(clippy::too_many_arguments)]
+fn thin_plate_grid3(points: &[DVec3], normals: &[(usize, DVec3)], frame: &Plane, lo: DVec2, dx: f64, dy: f64, nx: usize, ny: usize) -> Result<Vec<f64>> {
+    let (ex, ey, ez) = (frame.unit_x(), frame.unit_y(), frame.unit_normal());
+    let mut sites: Vec<(DVec2, DVec3)> = points.iter().map(|p| (frame.to_local(*p), frame.to_local(*p).extend(frame.signed_distance(*p)))).collect();
+    let extent = DVec2::new(dx * (nx - 1) as f64, dy * (ny - 1) as f64).length();
+    let eps = extent * 0.01;
+    for &(i, nrm) in normals {
+        let Some(&(q, l)) = sites.get(i) else { continue };
+        let n = DVec3::new(nrm.dot(ex), nrm.dot(ey), nrm.dot(ez)).normalize_or_zero();
+        let turn = if n.z < -1.0 + 1e-12 { DQuat::from_rotation_x(std::f64::consts::PI) } else { DQuat::from_rotation_arc(DVec3::Z, n) };
+        for o in [DVec2::new(eps, 0.0), DVec2::new(-eps, 0.0), DVec2::new(0.0, eps), DVec2::new(0.0, -eps)] {
+            sites.push((q + o, l + turn * o.extend(0.0)));
+        }
+    }
+    let (pos, vals): (Vec<DVec2>, Vec<DVec3>) = sites.into_iter().unzip();
+    let cols = [vals.iter().map(|v| v.x).collect(), vals.iter().map(|v| v.y).collect(), vals.iter().map(|v| v.z).collect()];
+    let [x, y, z] = thin_plate(&pos, cols, extent, lo, dx, dy, nx, ny)?;
+    Ok((0..x.len()).map(|k| frame.to_world(DVec2::new(x[k], y[k])) + ez * z[k]).flat_map(|p| [p.x, p.y, p.z]).collect())
+}
+
+/// Thin-plate splines through `values` at the sites (coincident sites keep
+/// the first), sampled on the grid, one per value column.
+#[allow(clippy::too_many_arguments)]
+fn thin_plate<const K: usize>(pos: &[DVec2], values: [Vec<f64>; K], extent: f64, lo: DVec2, dx: f64, dy: f64, nx: usize, ny: usize) -> Result<[Vec<f64>; K]> {
+    let mut uniq: Vec<usize> = Vec::new();
+    for (k, p) in pos.iter().enumerate() {
+        if !uniq.iter().any(|&u| (pos[u] - *p).length() < extent * 1e-9) {
+            uniq.push(k);
         }
     }
     let n = uniq.len();
     let phi = |r: f64| if r < 1e-300 { 0.0 } else { r * r * r.ln() };
     let m = n + 3;
     let mut a = vec![0.0f64; m * m];
-    let mut b = vec![0.0f64; m];
-    for i in 0..n {
-        for j in 0..n {
-            a[i * m + j] = phi((uniq[i].0 - uniq[j].0).length());
+    for (i, &si) in uniq.iter().enumerate() {
+        for (j, &sj) in uniq.iter().enumerate() {
+            a[i * m + j] = phi((pos[si] - pos[sj]).length());
         }
-        let p = uniq[i].0;
-        for (k, v) in [1.0, p.x, p.y].into_iter().enumerate() {
+        for (k, v) in [1.0, pos[si].x, pos[si].y].into_iter().enumerate() {
             a[i * m + n + k] = v;
             a[(n + k) * m + i] = v;
         }
-        b[i] = uniq[i].1;
     }
-    let w = solve_dense(&mut a, &mut b, m).ok_or_else(|| KernelError::invalid("the points cannot be interpolated (duplicates or degenerate layout)"))?;
-    let mut out = Vec::with_capacity(nx * ny);
-    for i in 0..nx {
-        for j in 0..ny {
-            let q = lo + DVec2::new(dx * i as f64, dy * j as f64);
-            let mut h = w[n] + w[n + 1] * q.x + w[n + 2] * q.y;
-            for (k, s) in uniq.iter().enumerate() {
-                h += w[k] * phi((q - s.0).length());
-            }
-            out.push(h);
+    let solve = |col: &Vec<f64>| -> Result<Vec<f64>> {
+        let mut b = vec![0.0f64; m];
+        for (i, &si) in uniq.iter().enumerate() {
+            b[i] = col[si];
         }
+        let w = solve_dense(&mut a.clone(), &mut b, m).ok_or_else(|| KernelError::invalid("the points cannot be interpolated (duplicates or degenerate layout)"))?;
+        let mut out = Vec::with_capacity(nx * ny);
+        for i in 0..nx {
+            for j in 0..ny {
+                let q = lo + DVec2::new(dx * i as f64, dy * j as f64);
+                let mut h = w[n] + w[n + 1] * q.x + w[n + 2] * q.y;
+                for (k, &s) in uniq.iter().enumerate() {
+                    h += w[k] * phi((q - pos[s]).length());
+                }
+                out.push(h);
+            }
+        }
+        Ok(out)
+    };
+    let mut out: [Vec<f64>; K] = std::array::from_fn(|_| Vec::new());
+    for (o, col) in out.iter_mut().zip(&values) {
+        *o = solve(col)?;
     }
     Ok(out)
 }

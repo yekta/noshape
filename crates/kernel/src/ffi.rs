@@ -985,6 +985,7 @@ pub(crate) mod ffi {
             tol: f64,
             bounds: &[f64],
         ) -> Result<UniquePtr<OcShape>>;
+        fn bspline_grid_face3(xyz: &[f64], nx: u32, ny: u32, bounds: &[f64]) -> Result<UniquePtr<OcShape>>;
         fn face_max_deviation(face: &OcShape, pts: &[f64]) -> Result<f64>;
 
         // ---- HLR

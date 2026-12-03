@@ -1181,6 +1181,8 @@ std::unique_ptr<OcShape> bspline_surface_face(const BSplineSurfF& surface, rust:
 std::unique_ptr<OcShape> bspline_grid_face(const PlaneF& frame, double x0, double dx, double y0, double dy,
                                            rust::Slice<const double> z, uint32_t nx, uint32_t ny,
                                            int32_t deg_max, double tol, rust::Slice<const double> bounds);
+std::unique_ptr<OcShape> bspline_grid_face3(rust::Slice<const double> xyz, uint32_t nx, uint32_t ny,
+                                            rust::Slice<const double> bounds);
 double face_max_deviation(const OcShape& face, rust::Slice<const double> pts);
 
 } // namespace noshape
