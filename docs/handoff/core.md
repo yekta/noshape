@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 14:29 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-03 14:36 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  QUEUED (lead reports lands): 346f7295 (core-el: KERNEL-ELLIPSE-LENGTH-PROPS + ISO-CURVE-COUNT iso part, OFFSET-
    SURFACE-TORUS-ERROR, THICKEN-FLIP-10-ERROR), 3b21991e (core-ch, 4 commits: FRAME-SINGLE-CURVE-ERROR (frames.rs
    sweepable: closed circle -> CANDIDATE_FACES; profile past the centre of curvature -> sweep failed; other closed ->
@@ -8,9 +8,13 @@ RESUME HERE (12-03 14:29 UTC). Read docs/DECISIONS.md tail. Reads capped: grep |
    opCreateBSplineCurve takes a clamped "periodic" curve as closed clamped), THICKEN-MERGE-SCOPE-TWO-FACES
    (studio.rs auto_operation: scope follows the faces' parts until user-set)). Model 742, ops 111, custom 19 green.
  IN FLIGHT:
- - core-fr b01d3cfb11 EXTRUDED-CIRCLE-FRAME: bool's gate on vibex8 -> /root/core-scratch/ch/gate-b01d.out (VERDICT
-   line; running since 14:03). Fillet docs A/B: core-scratch/ch/ud-fr2.sh -> ud-fr2.out (base cli from core-ho at
-   1138add1f1 built; core-fr building). Both pass -> land.sh from core-fr, tell skasm (circle#14) via lead.
+ - core-fr b01d3cfb11 EXTRUDED-CIRCLE-FRAME: bool's gate FAILED 14:33 (core-scratch/ch/gate-b01d.out): (1) model tests
+   custom_features::op_chamfer_distance_lies_on_the_shared_or_left_face_as_live + op_chamfer_on_both_rims_takes_the_
+   first_rims_side_as_live (live 2336/2393: top rim's distance on the cap, bottom rim's on the cylinder): with both
+   caps' circles ccw now, our opChamfer's "left of the edge's direction" must take the face's normal (bottom cap -Z:
+   ccw looks cw -> left = cylinder), not the curve's sense alone; (2) model suite to-the-end 140 -> 139 (2408 -> 2407
+   features), document not named in the output (gate-host.py info "worse:" lines; rerun the suite pair or find it in
+   vibex8's gate cache). Replay/shells/speed unchanged. Fix both, re-gate. Fillet docs A/B still running: ud-fr2.out.
  - IMPELLER-CHAMFER-LENS-TOOL (rim_chamfer.rs prism_rim_chamfer): the final tool (vibex9 ~/tmp/core-ch/rim-tool.brep)
    is ONE 9-face solid: 2 spline sides, chamfer cone, top plane, 3 stop-cylinder faces, and the lens = 2 two-edge
    planar faces of 0.0025 mm2 (0.297 x 0.09 mm) on the slab bottom (depth d), where the chamfer's lower edge meets
