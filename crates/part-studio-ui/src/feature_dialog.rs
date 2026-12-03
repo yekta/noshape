@@ -3961,10 +3961,19 @@ impl FeatureDialog {
                     let inner_active = self.active_query.as_deref().is_some_and(|a| a.starts_with(&format!("{path}.")));
                     // Live (LOFT-PROFILES-PINK): the array the error points at is pink like a query field, unless active.
                     let error = !(active || inner_active) && self.field_error(arr_id).is_some();
+                    // A Tab stop as a selection list (live bs101-magnitude s26: Tab from U profiles' Magnitude goes to V
+                    // profiles); focused, it is the active field.
+                    let arr_focus = self.tab_stop(&format!("q:{path}"), cx);
+                    if arr_focus.is_focused(window) && self.active_query.as_deref() != Some(path) {
+                        self.user_focus_query(path);
+                        cx.emit(DialogEvent::QueryFocused);
+                        cx.notify();
+                    }
                     let mut field = v_flex()
                         .id(SharedString::from(format!("q-{path}")))
                         // qa UIS-FIELD-NOT-SHOWN (wf12 step 23): Loft's Guides named for scripts as a plain query field.
                         .map(|d| crate::ui_script::mark(d, || self.script_field_name(s)))
+                        .track_focus(&arr_focus)
                         .flex_1()
                         .min_h(px({
                             let h = self.live_h(LIVE_EMPTY_FIELD);

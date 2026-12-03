@@ -671,6 +671,22 @@ fn a_part_row_the_field_refuses_takes_the_keyboard_off_it(cx: &mut TestAppContex
     assert_eq!(f["kind"], "none", "{f}");
 }
 
+/// Live bs101-magnitude s26: a selection-driven array is a Tab stop like a selection list (Tab from U profiles'
+/// Magnitude goes to V profiles): Shift+Tab from Tolerance gives Vertices the keyboard, and reads it focused.
+#[gpui::test]
+fn a_driven_array_is_a_tab_stop(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-array-tab");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("constrainedSurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update_window(window, |_, w, cx| d.update(cx, |d, cx| d.focus_field_selected("tolerance", w, cx))).unwrap();
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| w.dispatch_keystroke(gpui_kit::Keystroke::parse("shift-tab").unwrap(), cx)).unwrap();
+    let f = focus_kind(cx, window, &view);
+    let got = cx.update_window(window, |_, w, cx| d.read(cx).focused_control(w, cx)).unwrap();
+    assert_eq!((got.as_deref(), f["label"].as_str()), (Some("q:vertices"), Some("Vertices")), "{f}");
+}
+
 /// Live mt102-plane s18: a default plane's row the field refuses takes the keyboard off it too.
 #[gpui::test]
 fn a_default_plane_row_the_field_refuses_takes_the_keyboard_off_it(cx: &mut TestAppContext) {
