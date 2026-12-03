@@ -12974,11 +12974,18 @@ fn a_round_on_a_spline_edge_runs_on_along_its_tangents_as_live() {
 }
 
 /// A thin loft between two circles is walled normal to its cone, one or both sides, and trimmed to the profiles'
-/// planes (live lf115-thin-two: 2 out and 1 in, 29245.5378 mm³; lf115-thin-mid: 5 mid plane, 47773.9052 mm³; 4 faces).
+/// planes (live lf115-thin-two: 2 out and 1 in, 29245.5378 mm³; lf115-thin-mid: 5 mid plane, 47773.9052 mm³; one side
+/// only, live 12-03: 2 out 19884.4883, 2 in 18334.6359 mm³; 4 faces each).
 #[test]
 fn thin_loft_of_circles_walls_both_sides_trimmed_as_live() {
     let starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
-    for (params, live) in [(json!({ "thickness1": "2 mm", "thickness2": "1 mm" }), 29245.5378), (json!({ "midplane": true, "thickness": "5 mm", "thickness1": "4 mm" }), 47773.9052)] {
+    let cases = [
+        (json!({ "thickness1": "2 mm", "thickness2": "1 mm" }), 29245.5378),
+        (json!({ "midplane": true, "thickness": "5 mm", "thickness1": "4 mm" }), 47773.9052),
+        (json!({ "thickness1": "2 mm", "thickness2": "0 mm" }), 19884.4883),
+        (json!({ "thickness1": "0 mm", "thickness2": "2 mm" }), 18334.6359),
+    ];
+    for (params, live) in cases {
         let mut ctx = Ctx::new();
         let path = scratch("thin-loft-circles.noshape");
         noshape_ops::ui_parity::build_start(&mut ctx, &path, &starts["loft-guides"]).unwrap();
