@@ -1921,7 +1921,9 @@ impl PartStudioView {
                     // Another sketch's point or curve too (live workflow 12: Sketch 2's line end, then u, projects it).
                     let own = self.sketch.as_ref().map(|s| s.feature);
                     let other_sketch = |r: &Reference| matches!(r, Reference::SketchEntity { sketch, .. } if Some(*sketch) != own);
-                    let model = self.other_sketch_point_at(*position, cx).or_else(|| self.lit_vertex_at(*position, cx)).or_else(|| self.model_edge_at(*position, cx)).or_else(|| self.hover.clone().filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Origin) || other_sketch(r)));
+                    // A part edge's lit midpoint too (live pk-occ-sk-hidden-left-edge: POINT Part 1, as in the Part Studio).
+                    let midpoint = self.hover.clone().filter(|r| matches!(r, Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }));
+                    let model = self.other_sketch_point_at(*position, cx).or_else(|| self.lit_vertex_at(*position, cx)).or(midpoint).or_else(|| self.model_edge_at(*position, cx)).or_else(|| self.hover.clone().filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Origin) || other_sketch(r)));
                     // A plane: selected on release unless the press becomes a box (live2 Part 2).
                     let plane = self.hover.clone().filter(|r| matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }) && !self.is_own_sketch_plane(r, cx));
                     if let Some(ed) = &mut self.sketch {

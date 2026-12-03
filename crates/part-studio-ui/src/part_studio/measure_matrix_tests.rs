@@ -305,47 +305,119 @@ impl Matrix {
     }
 }
 
+impl Matrix {
+    /// The default view (live's: Trimetric) at `wpp` m/px about `target` (mm).
+    fn view_default(&self, cx: &mut TestAppContext, target: DVec3, wpp: f64) {
+        let vp = cx.update(|cx| self.view.read(cx).viewport.clone());
+        cx.update(|cx| {
+            vp.update(cx, |vp, cx| {
+                let h = vp.size().y.max(1.0);
+                vp.camera.rotation = noshape_render::Camera::rotation_for(noshape_render::StandardView::Trimetric);
+                vp.camera.target = target * 1e-3;
+                vp.camera.distance = wpp * h * 0.5 / (vp.camera.fov_y * 0.5).tan();
+                cx.notify();
+            })
+        });
+        draw(cx, self.window);
+    }
+
+    /// The open sketch's entity under the sketch pick at `at` (mm).
+    fn sketch_entity(&self, cx: &mut TestAppContext, sketch: &str, at: DVec3) -> noshape_sketch::EntityId {
+        let Ok(Pick::SketchEntity { entity, .. }) = self.sketch_pick(cx, sketch, "edge", at) else { panic!("no curve at {at}") };
+        noshape_sketch::EntityId(entity)
+    }
+
+    /// A Select click at the pixel of `at` (mm) in the open sketch, from an empty selection; what it selects.
+    fn sketch_click(&self, cx: &mut TestAppContext, at: DVec3) -> Vec<noshape_sketch::EntityId> {
+        self.sketch_click_lit(cx, at, None)
+    }
+
+    /// [`Self::sketch_click`] with `lit` the hover (the GPU's pick) at the press.
+    fn sketch_click_lit(&self, cx: &mut TestAppContext, at: DVec3, lit: Option<Reference>) -> Vec<noshape_sketch::EntityId> {
+        cx.update_window(self.window, |_, w, cx| {
+            self.view.update(cx, |v, cx| {
+                v.sketch.as_mut().unwrap().selection.clear();
+                v.sketch.as_mut().unwrap().model_selection.clear();
+                let vp = v.viewport.clone();
+                let position = vp.read(cx).project(at * 1e-3).expect("on screen");
+                vp.update(cx, |vp, _| vp.place_pointer(position));
+                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position, modifiers: Modifiers::default() }, w, cx);
+                if lit.is_some() {
+                    v.hover = lit.clone();
+                }
+                for ev in [
+                    ViewportEvent::ToolDown { position, modifiers: Modifiers::default(), click_count: 1 },
+                    ViewportEvent::ToolUp { position, modifiers: Modifiers::default() },
+                ] {
+                    v.on_viewport_event(&vp, &ev, w, cx);
+                }
+            })
+        })
+        .unwrap();
+        draw(cx, self.window);
+        cx.update(|cx| self.view.read(cx).sketch.as_ref().unwrap().selection.clone())
+    }
+}
+
+fn measure_matrix(cx: &mut TestAppContext) -> Matrix {
+    let starts: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tests/ui-parity/starts.json")).unwrap()).unwrap();
+    Matrix::open(cx, starts["measure-matrix"].clone())
+}
+
 /// A click 5.6 px off a sketch spline selects it with its sketch open, as in the Part Studio (live
-/// measure-matrix-live-s-line.json#18, take mmf3-s-line-sk1; qa mmq-14): the start in iso, 0.063 mm/px about
+/// measure-matrix-live-s-line.json#18, take mmf3-s-line-sk1; qa mmq-14): the start's view, 0.063 mm/px about
 /// (116, -60.13, 0) (30 notches in there), Sketch 10's spline 0.377 mm away at (115.777, -60.434).
 #[gpui::test]
 fn a_click_just_off_a_sketch_spline_selects_it_in_its_sketch(cx: &mut TestAppContext) {
-    let starts: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tests/ui-parity/starts.json")).unwrap()).unwrap();
-    let m = Matrix::open(cx, starts["measure-matrix"].clone());
-    let at = DVec3::new(0.116, -0.06013, 0.0);
-    let vp = cx.update(|cx| m.view.read(cx).viewport.clone());
-    cx.update(|cx| {
-        vp.update(cx, |vp, cx| {
-            let h = vp.size().y.max(1.0);
-            vp.camera.rotation = noshape_render::Camera::rotation_for(noshape_render::StandardView::Isometric);
-            vp.camera.target = at;
-            vp.camera.distance = 0.063e-3 * h * 0.5 / (vp.camera.fov_y * 0.5).tan();
-            cx.notify();
-        })
-    });
-    draw(cx, m.window);
+    let m = measure_matrix(cx);
+    m.view_default(cx, DVec3::new(116.0, -60.13, 0.0), 0.063e-3);
     m.enter(cx, Some("Sketch 10"));
-    draw(cx, m.window);
-    let Ok(Pick::SketchEntity { entity, .. }) = m.sketch_pick(cx, "Sketch 10", "edge", DVec3::new(115.777, -60.434, 0.0)) else { panic!("no spline") };
-    let (position, wpp) = cx.update(|cx| (vp.read(cx).project(at).expect("on screen"), m.view.read(cx).sketch.as_ref().unwrap().world_per_px));
-    assert!((wpp - 0.063e-3).abs() < 1e-9, "{wpp}");
-    cx.update_window(m.window, |_, w, cx| {
-        m.view.update(cx, |v, cx| {
-            let vp = v.viewport.clone();
-            vp.update(cx, |vp, _| vp.place_pointer(position));
-            for ev in [
-                ViewportEvent::PointerMove { position, modifiers: Modifiers::default() },
-                ViewportEvent::ToolDown { position, modifiers: Modifiers::default(), click_count: 1 },
-                ViewportEvent::ToolUp { position, modifiers: Modifiers::default() },
-            ] {
-                v.on_viewport_event(&vp, &ev, w, cx);
+    let spline = m.sketch_entity(cx, "Sketch 10", DVec3::new(115.777, -60.434, 0.0));
+    assert_eq!(m.sketch_click(cx, DVec3::new(116.0, -60.13, 0.0)), vec![spline]);
+}
+
+/// Sketch 10 open in the default view, clicks 3, 5 and 7 px out from the top of its circle (90, -67) r 6 take the circle at fit
+/// (0.357 mm/px) and 20 notches in (0.112), and from its arc (65, -70) r 12 at 25 deg 20 notches in, 3 and 5 px but
+/// not 7 (live/qa/pick-matrix-1203 pk-sk-circle-z0, -z20, pk-sk-arc-z20; qa FEEL-SKETCH-CIRCLE-REACH-7PX).
+#[gpui::test]
+fn clicks_off_a_sketch_circle_and_arc_reach_as_live(cx: &mut TestAppContext) {
+    let m = measure_matrix(cx);
+    m.view_default(cx, DVec3::new(90.0, -61.0, 0.0), 0.357e-3);
+    m.enter(cx, Some("Sketch 10"));
+    let circle = m.sketch_entity(cx, "Sketch 10", DVec3::new(90.0, -61.0, 0.0));
+    let arc = m.sketch_entity(cx, "Sketch 10", DVec3::new(75.876, -64.929, 0.0));
+    let mut wrong = Vec::new();
+    for (wpp, y) in [(0.357e-3, [-59.381, -58.301, -57.221]), (0.112e-3, [-60.49, -60.15, -59.81])] {
+        m.view_default(cx, DVec3::new(90.0, -61.0, 0.0), wpp);
+        for (px, y) in [3, 5, 7].into_iter().zip(y) {
+            let got = m.sketch_click(cx, DVec3::new(90.0, y, 0.0));
+            if got != vec![circle] {
+                wrong.push(format!("circle {px} px at {wpp}: {got:?}"));
             }
-        })
-    })
-    .unwrap();
-    draw(cx, m.window);
-    let selected = cx.update(|cx| m.view.read(cx).sketch.as_ref().unwrap().selection.clone());
-    assert_eq!(selected, vec![noshape_sketch::EntityId(entity)]);
+        }
+    }
+    m.view_default(cx, DVec3::new(75.876, -64.929, 0.0), 0.112e-3);
+    for (px, at, takes) in [(3, (76.182, -64.786), true), (5, (76.387, -64.69), true), (7, (76.591, -64.595), false)] {
+        let got = m.sketch_click(cx, DVec3::new(at.0, at.1, 0.0));
+        if got.contains(&arc) != takes {
+            wrong.push(format!("arc {px} px: {got:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
+/// With Sketch 10 open, a click on Part 1's left bottom edge's lit midpoint (the edge behind the part's front) selects
+/// the midpoint, as in the Part Studio (live/qa/pick-matrix-1203 pk-occ-sk-hidden-left-edge: POINT Part 1; qa
+/// FEEL-SKETCH-OPEN-PART-POINT-PICK).
+#[gpui::test]
+fn a_click_on_a_part_edges_lit_midpoint_selects_it_in_a_sketch(cx: &mut TestAppContext) {
+    let m = measure_matrix(cx);
+    m.view_default(cx, DVec3::new(10.0, -15.0, 0.0), 0.357e-3);
+    m.enter(cx, Some("Sketch 10"));
+    let Ok(Pick::Model(edge)) = m.pick(cx, &json!({ "kind": "edge", "at": [10.0, -15.0, 0.0] })) else { panic!("no edge") };
+    let mid = Reference::Implicit { on: Box::new(edge), inference: noshape_model::reference::Inference::Midpoint };
+    assert_eq!(m.sketch_click_lit(cx, DVec3::new(10.0, -15.0, 0.0), Some(mid.clone())), vec![]);
+    assert_eq!(cx.update(|cx| m.view.read(cx).sketch.as_ref().unwrap().model_selection.clone()), vec![mid]);
 }
 
 /// Every recorded selection against live's rows. Prints each one (= / ≠ with ours); fails when a [`CHECKED`] file's
