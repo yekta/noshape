@@ -1,33 +1,35 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 20:11 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-03 20:30 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
- QUEUED (lead reports lands): a4903fe3 (core-ch: Frame texts + chamfer 8c1fb739cc), 6262cf37 (core-fs 3f74c0048c:
-   TRIM-CURVE-UPTO-PART-VERTEX, a vertex bound only on the extension line; features_b test). Once landed: tick rows
-   (Frame texts; TRIM-CURVE-UPTO-PART-VERTEX; SPEED-CHAMFER row stays OPEN). vibex9 core-ch target removed (rebuild if
-   a4903fe3 fails).
- QUEUED e56a57d9 (core-el, 20:0x): 11fe083f70 + 346f729575 + 68993444f8 fix forward (lengths per polynomial span =
-   GeomAbs_CN intervals: a fit spline's knots inside one Gauss part were 1.3e-6 off; loft test samples a step off the
-   joint knot, the loft is C1 at the mean there, probed). Kernel/model/model-core suites green, g++-13 ok. After land:
-   rm vibex9 ~/target-core-el.
- LEAD ORDER 20:0x: (1) finish fillet overflow survey -> report; (2) OFFSET-CURVE-CURVED-EDGES-FAIL P1; (3) f197.
-   Then qa's P2s OFFSET-CURVE-LOOP-ONE-CURVE, GUSSET-CENTERED-NOT-CORNER-FIELD, GUSSET-OFFSET-5-FAILS (TICKETS edb6384c0b).
- (1) SPEED-FILLET-SPLIT, worktree core-fs (HEAD 3f74c0048c; UNCOMMITTED: env-gated NOSHAPE_TMP_OVF instrumentation in
-   op_fillet_unbudgeted after the copy: TMPOVF pre=<fillet_overflows> ok|fail at <stage>; DROP before any commit).
-   CORRECTION: the impeller's "Ansaugflansch zum Gehaeuse" ENDS IN ERROR (Unfilleted edge overlapped, deferred overflow
-   check); mode 3 never succeeds, tools-first gave nothing (diff kept: core-scratch/fs/tools-only.diff, dropped).
-   Idea: fail fast on fillet_overflows (~0.1-5 ms) before OCCT's tries. Survey (core-scratch/fs/ovf.txt, ~80 docs):
-   192 fillets past the fast paths, 50 flagged: 43 fail, 7 OK (cli-delete-gpf, cli-draft-die, cli-fillet2-segv,
-   cli-suppress-segv, cli-suppress-stall x2, cf-snap-hook) -> unsafe as a plain fail-fast. RUNNING ovf2.sh
-   (-> core-scratch/fs/ovf2.txt): those 7 + impeller with the stage they succeed at. If all 7 succeed before "scaled",
-   fail fast just before scaled_blend when flagged (saves the impeller's ~2.9 s); gate = fillet suites + user-docs A/B
-   (ud-fs.sh, edit the variant). Else report "not a predictor" and leave the row open.
- (2) OFFSET-CURVE P1: probe test tmp_offset_curve_probe appended to crates/model/tests/features_c.rs in core-fs (DROP or
-   turn into the real test): cylinder r10 h20 top circle 3 flip / 25 / 3, ellipse 12x6 h10 2 flip / 7 flip; RUNNING
-   core-scratch/oc-probe.sh -> core-scratch/oc-probe.log. Code: curves.rs offset_curve / offset_parallels (cylinder
-   circles move along the generator, fail past the face: 25 mm needs to walk over the bottom rim and offset the rest
-   5 mm on the bottom face = r5 circle, live 31.4146). Live takes: tests/ui-parity/oc125-*.json about texts
-   (cyl-top-flip r7 43.9807, two-parts, ell-flip-2 45.5659, ell-flip-7 ERROR OFFSET_CURVE_ON_FACE_FAILED, spl-targets
-   43.6631 3 mm down the side face, not a B-spline).
+ QUEUED (lead reports lands): a4903fe3 (core-ch: Frame texts + chamfer 8c1fb739cc), 6262cf37 (core-fs
+   TRIM-CURVE-UPTO-PART-VERTEX; was CHECKING 19:51), e56a57d9 (core-el: edge lengths per polynomial span = GeomAbs_CN,
+   loft test off the joint knot). After lands: tick rows (Frame texts; TRIM-CURVE-UPTO-PART-VERTEX), rm vibex9
+   ~/target-core-el.
+ LEAD ORDER (20:2x, after compaction): (a) read the rerun log, queue OFFSET-CURVE; (b) fillet-fallback skip (A/B);
+   (c) f197. Then P2s OFFSET-CURVE-LOOP-ONE-CURVE, GUSSET-OFFSET-5-FAILS.
+ Survey REPORTED (20:1x): fillet_overflows not a fail-fast predictor (6 of 7 flagged-OK succeed inside scaled_blend,
+   1 in by_tools.first); flagged fillets never recover in the fallbacks (43/43). Impeller profile: fallbacks
+   by_groups ~0.8 s + split_closed ~0.8 s per pass (>= 100 ms) -> lead: do the skip.
+ WORKTREE core-fs (HEAD 6262cf37e1, all UNCOMMITTED, instrumentation already dropped):
+  * OFFSET-CURVE (curves.rs): offset_curve groups edges per part (offset_edges each, wires added once: oc125-two-parts);
+    offset_parallels(body, ..): Surface::Extrusion side faces move sections along the extrusion (ellipse/spline,
+    ell-flip-2 unflipped, spl-targets); cylinder circles past the far rim walk over it (over_rim: rest offset on the
+    flat face, cyl-top-25 r5); planar path fold check (offset point nearer its edge than d -> OFFSET_FAILED,
+    ell-flip-7). const OFFSET_FAILED. REMOVE the 3 eprintln!("TMPRIM ...") lines before commit.
+    Test features_c::offset_curve_curved_edges (replaced the probe). RERUN LOG: /root/core-scratch/oc-test.log
+    (script core-scratch/oc-test.sh = offset_curve + gusset tests): all pass except the ellipse unflipped 2 mm =
+    58.207 vs 58.1307: the old edge-length bug fixed by e56a57d9 (not on this base) -> fine once e56a57d9 lands (or
+    rebase on it); cylinder 25 mm walk now passes (sign step = d*1e-3 fix).
+  * GUSSET-CENTERED-NOT-CORNER-FIELD (frames.rs): edge not on a frame cap face -> err_at edges SWEPT_EDGE_SELECTED
+    ("Only edges adjacent to frame segment start or end faces are allowed."); test
+    sheetmetal_frames::a_gusset_on_a_swept_edge_marks_its_edges PASSES, other gusset tests pass.
+  * Fillet fallback skip (features.cpp, op_fillet_unbudgeted catch): fillet_overflows computed once up front; flagged
+    -> no fallbacks, overflow error (deferred: t_overflow_pending bool replaces DeferredOverflow; no recompute). NOT
+    YET BUILT-TESTED beyond compile: needs g++-13 (core-scratch/g13-fs.sh), fillet suites, ud-fs.sh A/B (baseline
+    core-ho now detached at 6262cf37e1 = same base) and b2.sh impeller timing. Commit it SEPARATELY after OFFSET-CURVE
+    (offset + gusset = one commit with curves.rs, frames.rs, features_c.rs, sheetmetal_frames.rs).
+ OFFSET-CURVE takes: in ours, cyl-top-flip and ell-flip-2 already committed OK; the diffs were the default 25 mm step
+   (red) and spl-targets / two-parts / ell-flip-7. Live records docs/parity/offset-curve-depth-live-1203.json.
  (3) EXTRUDED-CIRCLE-FRAME, worktree core-fr (b01d3cfb11 + b62b673d31 + dd3c6addb9), NOT LANDABLE: f197 Fillet 1 25
    faces/23764 mm3 vs main 22/16122 (compat signature = main). Picked edges (R25, 2 lines) same geometry on both; fr's
    2nd line reversed with param [0.0021, 0.0211]. Branch: both op_fillet calls fail, a detail.rs section/rolling-ball
