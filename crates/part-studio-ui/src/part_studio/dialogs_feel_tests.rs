@@ -1579,6 +1579,7 @@ fn features_to_mirror_list_in_feature_order(cx: &mut TestAppContext) {
 fn a_feature_opened_in_a_version_is_read_only(cx: &mut TestAppContext) {
     use noshape_model::params::ParamValue;
     let (window, view) = block(cx, "dlg-version-read-only");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     cx.update(|cx| {
         let doc = view.read(cx).doc.clone();
         doc.update(cx, |d, cx| {
@@ -1588,11 +1589,13 @@ fn a_feature_opened_in_a_version_is_read_only(cx: &mut TestAppContext) {
             d.reloaded(cx);
         })
     });
-    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).doc.read(cx).session.viewing.is_some()), "V1 is still shown");
     let id = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id)).expect("Extrude 1"));
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
-    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
     let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    assert!(cx.update(|cx| dialog.read(cx).read_only), "opened read-only");
     let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
     let fields = state["fields"].as_array().expect("fields");
     let field = |l: &str| fields.iter().find(|f| f["label"] == l).unwrap_or_else(|| panic!("{l}: {fields:?}"));
