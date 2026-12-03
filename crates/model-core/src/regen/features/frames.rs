@@ -879,6 +879,8 @@ fn push_trim_failed(ev: &mut EvalCtx) {
     }
 }
 
+const LENGTHWISE_TRIM: &str = "Trim produces start face adjacent to an end face.";
+
 pub fn frame_trim(ev: &mut EvalCtx) -> FResult<()> {
     let feature = ev.feature;
     if ev.is("trimType", "FACE") {
@@ -918,7 +920,7 @@ pub fn frame_trim(ev: &mut EvalCtx) -> FResult<()> {
             let (sh, nm) = bool_named(ev, k::BooleanOp::Cut, &super::sheetmetal_util::body_named(&body), &[tool])?;
             let piece = largest_piece(&sh, &nm).ok_or_else(|| fe(TRIM_FAILED))?;
             if cut_lengthwise(&piece)? {
-                return err("Trim produces start face adjacent to an end face.");
+                return err(LENGTHWISE_TRIM);
             }
             // Nothing cut (live ft63-face-bounds: the face's boundary misses the part): OK with std's info.
             if (piece.shape.volume().unwrap_or(0.0) - body.shape.volume().unwrap_or(0.0)).abs() < 1e-15 {
@@ -954,6 +956,10 @@ pub fn frame_trim(ev: &mut EvalCtx) -> FResult<()> {
                 .collect();
             let (sh, nm) = bool_named(ev, k::BooleanOp::Cut, &super::sheetmetal_util::body_named(&body), &tools)?;
             let piece = largest_piece(&sh, &nm).ok_or_else(|| fe(format!("{} was fully trimmed away", body.name)))?;
+            // Live ft63-groups-overlap: a member on the other's edge, cut along its length.
+            if cut_lengthwise(&piece)? {
+                return err(LENGTHWISE_TRIM);
+            }
             if (piece.shape.volume().unwrap_or(0.0) - body.shape.volume().unwrap_or(0.0)).abs() < 1e-15 {
                 // std doOneBoolean's FRAME_TRIM_FAILED, as an info (live ft63-groups-two: OK, nothing trimmed).
                 push_trim_failed(ev);
@@ -971,21 +977,11 @@ pub fn frame_trim(ev: &mut EvalCtx) -> FResult<()> {
 /// std validateBeamAttributes' FRAME_LENGTHWISE_TRIM: a cut along the member leaves a new face between its start and
 /// end faces (live ft103-face-top: Part 1 trimmed to the Top plane through its axis).
 fn cut_lengthwise(piece: &NamedShape) -> FResult<bool> {
-    let role = |n: &TopoName| {
-        let mut cur = n;
-        while let TopoName::Split { parent, .. } = cur {
-            cur = parent;
-        }
-        match cur {
-            TopoName::Face { role, .. } => Some(role.clone()),
-            _ => None,
-        }
-    };
     for (i, n) in piece.names.faces.iter().enumerate() {
-        if !matches!(role(n), Some(Role::New(_))) {
+        if !matches!(root_role(n), Some(Role::New(_) | Role::Generated(_))) {
             continue;
         }
-        let around: Vec<Option<Role>> = piece.shape.adjacent_faces(i)?.into_iter().map(|a| piece.names.faces.get(a).and_then(|m| role(m))).collect();
+        let around: Vec<Option<&Role>> = piece.shape.adjacent_faces(i)?.into_iter().map(|a| piece.names.faces.get(a).and_then(|m| root_role(m))).collect();
         if around.iter().any(|r| matches!(r, Some(Role::CapStart(_)))) && around.iter().any(|r| matches!(r, Some(Role::CapEnd(_)))) {
             return Ok(true);
         }
@@ -995,15 +991,20 @@ fn cut_lengthwise(piece: &NamedShape) -> FResult<bool> {
 
 // ------------------------------------------------------------------ gusset
 
-fn is_cap(n: &TopoName) -> bool {
+/// A face's role before any splits.
+fn root_role(n: &TopoName) -> Option<&Role> {
     let mut cur = n;
-    loop {
-        match cur {
-            TopoName::Face { role: Role::CapStart(_) | Role::CapEnd(_), .. } => return true,
-            TopoName::Split { parent, .. } => cur = parent,
-            _ => return false,
-        }
+    while let TopoName::Split { parent, .. } = cur {
+        cur = parent;
     }
+    match cur {
+        TopoName::Face { role, .. } => Some(role),
+        _ => None,
+    }
+}
+
+fn is_cap(n: &TopoName) -> bool {
+    matches!(root_role(n), Some(Role::CapStart(_) | Role::CapEnd(_)))
 }
 
 pub fn gusset(ev: &mut EvalCtx) -> FResult<()> {
@@ -1157,6 +1158,8 @@ pub fn gusset(ev: &mut EvalCtx) -> FResult<()> {
 
 // ------------------------------------------------------------------ end cap
 
+const INVALID_CAP_FACE: &str = "Invalid selection. Select either end or start face of frame segment to build a cap.";
+
 pub fn end_cap(ev: &mut EvalCtx) -> FResult<()> {
     let refs = ev.query("faces").to_vec();
     if refs.is_empty() {
@@ -1169,9 +1172,13 @@ pub fn end_cap(ev: &mut EvalCtx) -> FResult<()> {
         let Some(&(bi, fi)) = ev.resolve_faces(std::slice::from_ref(r)).first() else { return crate::regen::eval::err_at(&["faces"], "Select frame segment start or end face to create endcap.") };
         let body = ev.ctx.bodies[bi].clone();
         let f = body.shape.sub_shape(ShapeType::Face, fi)?;
-        let Some(pl) = f.face_plane()? else { return crate::regen::eval::err_at(&["faces"], "Invalid selection. Select either end or start face of frame segment to build a cap.") };
+        let Some(pl) = f.face_plane()? else { return crate::regen::eval::err_at(&["faces"], INVALID_CAP_FACE) };
         let n = pl.unit_normal();
         let fname = body.faces[fi].clone();
+        // std's isCapFace: a member's swept wall is no end (live ec123-perp, ec73-side-face).
+        if matches!(root_role(&fname), Some(Role::Side(_))) {
+            return crate::regen::eval::err_at(&["faces"], INVALID_CAP_FACE);
+        }
         let frame_plane = k::Plane::new(f.centroid()?, n, pl.unit_x());
         let wires = f.wires();
         let outer = outer_wire(&f).ok_or_else(|| fe("The face has no boundary"))?;

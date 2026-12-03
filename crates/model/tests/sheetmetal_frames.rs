@@ -1257,6 +1257,60 @@ fn a_frame_trim_along_the_member_fails_as_std() {
     }
 }
 
+/// Ordered groups whose members overlap along their length: std's FRAME_LENGTHWISE_TRIM whichever group is first
+/// (live ft63-groups-overlap, -swap: Frame 2 on Frame 1's edge), nothing trimmed.
+#[test]
+fn a_group_trim_of_members_side_by_side_fails_as_std() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let a = polyline(&mut sk, &[(-100.0, 0.0), (100.0, 0.0)], false);
+    let b = polyline(&mut sk, &[(-100.0, 20.0), (100.0, 20.0)], false);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    frame_on(&mut s, sid, &[a[0], b[0]], "SHS 40x40x3", "MITER");
+    let r = s.ok();
+    assert_eq!(r.context.bodies.len(), 2);
+    let ids = [r.context.bodies[0].id.clone(), r.context.bodies[1].id.clone()];
+    for order in [[0, 1], [1, 0]] {
+        let ids = ids.clone();
+        let f = s.add("frameTrim", move |p| {
+            let g = |id: &noshape_model::reference::BodyId| {
+                let mut v = ParamValues::default();
+                v.set("frames", ParamValue::Query(vec![Reference::Body(id.clone())]));
+                v
+            };
+            p.set("frameGroups", ParamValue::Array(order.iter().map(|&i| g(&ids[i])).collect()));
+        });
+        let r = s.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Trim produces start face adjacent to an end face.")), "{order:?}");
+        s.ps.features.retain(|x| x.id != f);
+    }
+}
+
+/// End cap on a member's wall is std's INVALID_CAP_FACE_SELECTED_ERROR at Faces (live ec73-side-face, ec123-perp: the
+/// other member's top in front of the end); on its end it caps.
+#[test]
+fn an_end_cap_on_a_members_wall_fails_as_std() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let ids = polyline(&mut sk, &[(-100.0, 0.0), (100.0, 0.0)], false);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    frame_on(&mut s, sid, &ids, "SHS 40x40x3", "MITER");
+    let r = s.ok();
+    for (at, fails) in [(DVec3::new(0.0, 0.0, mm(20.0)), true), (DVec3::new(mm(100.0), 0.0, 0.0), false)] {
+        let face = face_at(&r, 0, at);
+        let f = s.add("endcap", move |p| {
+            p.set("faces", ParamValue::Query(vec![face]));
+            p.set("thickness", expr("5 mm"));
+        });
+        let r = s.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        let failed = st.status == FeatureStatus::Error && st.message.as_deref() == Some("Invalid selection. Select either end or start face of frame segment to build a cap.");
+        assert_eq!(failed, fails, "{at:?}: {:?} {:?}", st.status, st.message);
+        s.ps.features.retain(|x| x.id != f);
+    }
+}
+
 #[test]
 #[ignore = "T2: sheet metal / frames (P3), long std regenerations"]
 fn frame_butt_endcap_gusset_and_trim() {
