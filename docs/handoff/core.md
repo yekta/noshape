@@ -2,6 +2,10 @@
 RESUME HERE (12-03 ~10:45 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  QUEUED 9568c8e0 (core-f29): F29 lens face (V corner cut leant 0.02, blend_section const LEAN). Lead reports the land.
    Tell lead: their note says Delete-face costs are core's, the SPEED-FILLET-SPLIT-1203 row says skasm's.
+ (11:0x) q4 run: modify fillet e2e failed only on "1.999999054142 mm": rolled_radius now rounds to 1e-8 m (rerun it).
+   Rest of q4 pending (waiter task; read q4.log by grep "^test |panicked|left:|right:" | head -20). Next q5: modify fillet
+   + features_b trim test. KERNEL-ELLIPSE-LENGTH-PROPS (P3, TICKETS f48a5abbc2, skasm): props_linear 0.13 % off on
+   ellipses; low priority, after the speed rows.
  ORDER: qa's 16 takes (TICKETS 1bed3bfd17; uipshow.py /root/qa-scratch/suites/uipdep107115-1203 <take> <step>), then
    Chamfer rows, then speed rows.
  QA WORK IN core-ch (uncommitted, all coded; probe tmpdbg removed). RUNNING q4 (core-scratch/qa/q4.sh/q4.log): modify
