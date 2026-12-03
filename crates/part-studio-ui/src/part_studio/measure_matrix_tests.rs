@@ -660,3 +660,31 @@ fn a_sketchs_measure_chips_name_the_sketch_as_live(cx: &mut TestAppContext) {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// qa COMPOSITE-PART-ROW-AND-EDGE-OWNER (live rc56-cp-then-fillet s17): a closed composite part's edge reads as its
+/// member's, "Part 1" or "Part 2", not "Composite part 1".
+#[gpui::test]
+fn a_closed_composites_edge_names_its_member(cx: &mut TestAppContext) {
+    let starts: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tests/ui-parity/starts.json")).unwrap()).unwrap();
+    let (window, view) = part_studio_from(cx, "composite-owner", Some(starts["overlap"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).context.as_ref().is_some_and(|c| c.bodies.len() == 2));
+    let bodies = cx.update(|cx| view.read(cx).context.as_ref().unwrap().bodies.iter().map(|b| b.id.clone()).collect::<Vec<_>>());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("compositePart", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    d.update(cx, |d, cx| {
+        for b in &bodies {
+            d.add_pick(Reference::Body(b.clone()), cx);
+        }
+        d.set_value("closed", noshape_model::params::ParamValue::Bool(true), cx);
+    });
+    wait_until(cx, window, |cx| view.read(cx).edit.as_ref().is_some_and(|e| e.dialog.read(cx).can_submit()));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_none() && view.read(cx).display.bodies.iter().any(|b| b.composite.as_ref().is_some_and(|c| c.closed) && !b.edge_refs.is_empty()));
+    let edge = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.composite.is_some()).unwrap().edge_refs[0].clone());
+    view.update(cx, |v, _| v.selection = vec![edge]);
+    draw(cx, window);
+    let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let item = st["selection"]["items"][0].clone();
+    assert!(item["kind"] == "EDGE" && item["owner"].as_str().is_some_and(|o| o == "Part 1" || o == "Part 2"), "{item}");
+}

@@ -500,7 +500,7 @@ pub fn make_named_composite(ev: &mut EvalCtx, idx: &[usize], closed: bool, index
 }
 
 /// A composite part's body: the compound of its members, keeping every member's face, edge and vertex names.
-fn composite_body(members: &[Arc<Body>], id: BodyId, name: String, color: usize, feature: crate::reference::FeatureId, closed: bool) -> Body {
+pub(crate) fn composite_body(members: &[Arc<Body>], id: BodyId, name: String, color: usize, feature: crate::reference::FeatureId, closed: bool) -> Body {
     let compound = Shape::compound(&members.iter().map(|b| b.shape.clone()).collect::<Vec<_>>());
     let nf = compound.count(ShapeType::Face);
     let ne = compound.count(ShapeType::Edge);

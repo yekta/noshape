@@ -400,6 +400,36 @@ fn a_fillet_on_an_open_composites_member_changes_the_member() {
     assert!((comp.shape.volume().unwrap() - sum).abs() < 1e-12, "{} vs {sum}", comp.shape.volume().unwrap());
 }
 
+/// qa COMPOSITE-PART-ROW-AND-EDGE-OWNER (live rc56-cp-then-fillet s27): a Fillet on a closed composite's edge keeps
+/// it one closed composite ("Composite parts (1)", no part listed), its member filleted; it was a plain part named
+/// "Composite part 1" beside a new "Part 1".
+#[test]
+fn a_fillet_on_a_closed_composites_edge_keeps_the_composite() {
+    let mut t = T::new();
+    t.block();
+    t.block();
+    let r = t.regen();
+    let ids: Vec<_> = r.context.bodies.iter().map(|b| b.id.clone()).collect();
+    let sum: f64 = r.context.bodies.iter().map(|b| b.shape.volume().unwrap()).sum();
+    t.add("compositePart", &[("bodies", q(ids.iter().cloned().map(Reference::Body).collect())), ("closed", ParamValue::Bool(true))]);
+    let r = t.regen();
+    let comp = &r.context.bodies[0];
+    let info = comp.composite.as_ref().expect("closed composite");
+    let edge = comp.shape.edges().iter().enumerate().position(|(i, e)| info.edge_members[i] == 0 && e.edge_info().is_ok_and(|i| (i.start.z - i.end.z).abs() > 1e-6)).unwrap();
+    let f = t.add("fillet", &[("entities", q(vec![Reference::Edge((*comp.edges[edge]).clone())])), ("radius", e("1 mm"))]);
+    assert_eq!(t.status(f).0, FeatureStatus::Ok);
+    let r = t.regen();
+    let names: Vec<_> = r.context.bodies.iter().map(|b| b.name.clone()).collect();
+    assert_eq!(names, ["Composite part 1"], "{names:?}");
+    let comp = &r.context.bodies[0];
+    let info = comp.composite.as_ref().expect("still a composite");
+    assert!(info.closed && info.members == ids && info.member_names == ["Part 1", "Part 2"], "{info:?}");
+    let faces = |m: u32| info.face_members.iter().filter(|&&x| x == m).count();
+    assert_eq!((faces(0), faces(1)), (7, 6), "Part 1 filleted, Part 2 as it was");
+    let v = comp.shape.volume().unwrap();
+    assert!(v < sum - 1e-12 && v > 0.99 * sum, "{v} vs {sum}");
+}
+
 /// MOVEFACE-TANGENT (api 10-25, samples/g47-1part.step: a 40 × 20 × 10
 /// block, r 2 vertical and r 4 top fillets): Move face (Offset 5 mm) of the
 /// +X end face moves that face only, the fillets touching it rolled again

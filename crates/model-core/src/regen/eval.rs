@@ -1657,6 +1657,26 @@ impl<'a> EvalCtx<'a> {
         self.flush_aliases();
         let old = self.ctx.bodies[bi].clone();
         let pieces = split_solids(&shape, &faces, Some(self.feature));
+        // A closed composite stays one, of its members as changed (live rc56-cp-then-fillet s27: a fillet on its edge
+        // leaves "Composite parts (1)", no part listed): each piece is the member its faces came from.
+        if let Some(c) = old.composite.as_ref().filter(|c| c.closed && !pieces.is_empty()) {
+            let member_of: HashMap<&Name, usize> = old.faces.iter().zip(&c.face_members).map(|(n, m)| (n, *m as usize)).collect();
+            let mut used = vec![false; c.members.len()];
+            let mut members = Vec::with_capacity(pieces.len());
+            for (j, p) in pieces.into_iter().enumerate() {
+                let m = p.names.faces.iter().filter_map(|n| member_of.get(n)).find(|&&m| !used[m]).copied();
+                let (id, name) = match m {
+                    Some(m) => {
+                        used[m] = true;
+                        (c.members[m].clone(), c.member_names.get(m).cloned().unwrap_or_else(|| self.ctx.alloc_part_name(old.kind)))
+                    }
+                    None => (BodyId { feature: self.feature, index: 20_000 + j as u32 }, self.ctx.alloc_part_name(old.kind)),
+                };
+                members.push(Arc::new(Body::named(id, name, old.kind, p.shape, p.names, old.color, self.feature)));
+            }
+            self.ctx.bodies[bi] = Arc::new(super::features::refgeom::composite_body(&members, old.id.clone(), old.name.clone(), old.color, self.feature, true));
+            return;
+        }
         let mut iter = pieces.into_iter();
         if let Some(first) = iter.next() {
             self.ctx.bodies[bi] = Arc::new(Body::named(old.id.clone(), old.name.clone(), old.kind, first.shape, first.names, old.color, self.feature));

@@ -828,7 +828,9 @@ impl PartStudioView {
             let before = self.ui.preview_before.as_deref();
             let shown = before.into_iter().chain(std::iter::once(&*self.display)).find_map(|d| noshape_ops::studio::body_of(d, r).and_then(|b| d.body(&b)));
             match (shown, r) {
-                (Some(b), Reference::Face(n) | Reference::Edge(n) | Reference::Vertex(n)) if b.composite.is_some() => member(n).unwrap_or_else(|| b.name.clone()),
+                (Some(b), Reference::Face(n) | Reference::Edge(n) | Reference::Vertex(n)) if b.composite.is_some() => {
+                    b.composite_member_name(r).map(str::to_string).or_else(|| member(n)).unwrap_or_else(|| b.name.clone())
+                }
                 (Some(b), _) => b.name.clone(),
                 (None, _) => String::new(),
             }
