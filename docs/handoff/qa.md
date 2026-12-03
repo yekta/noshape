@@ -22,9 +22,10 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
    FEEL-PS-SKETCH-MIDPOINT-REACH from the 12:59 text; live's pick-matrix backs the row (psui told 15:0x). Check for union-merge
    duplicate rows in the pick matrix section when it lands.
 1. **Depth 123-124 DONE** 18:2x: ec123 0/11 (all on FRAME-PROFILE-NAME s3, raised P1), sh124 9/13; TICKETS 1e88dad9bc, lead told
-   (psui compacting). **Depth 125-132**: unit qa-dep125 (bin/uipdep125.sh, display 573, suites/uipdep125-1203) started 18:3x on green
-   e806557a2: 125 oc + 126 gu (28) + sh124-block-top (row scroll). On UIPDEP125-DONE: per-batch score, first diffs by owner
-   (bin/uipshow.py), TICKETS section, tell owners + lead. 127-132 are not on main yet: rerun the unit (same script) once they are green.
+   (psui told 19:5x). **Depth 125-126 DONE** 19:5x: oc125 5/13, gu126 13/15; TICKETS edb6384c0b (core 4, psui runner row), told.
+   127-132 not on main at 19:5x: once green has them, `systemd-run --unit=qa-dep125b -E HOME=/root -E PATH=$PATH bash
+   bin/uipdep125.sh` after changing S= to suites/uipdep127-<date> (the takes regex covers 125-132; drop 125/126 from it).
+   The cut is still waiting on bool's 0d546991f3 fix: compat a4ed0725 (17:56) still has both blockers.
 2. **Sketch pick matrix DONE 13:56** (30/30 vs live; bin/pmhit.py infers live's per-click hits, its empty click doesn't clear): TICKETS
    2fd80bb58d + a6368a1279, section "qa 12-03 12:5x: sketch pick matrix" (psui: PS midpoint reach, PS arc 7 px, face over hidden
    edge; skasm took CIRCLE-REACH-7PX, widened to ellipse + line, and OPEN-PART-POINT-PICK). Lead + skasm told. When an owner names
