@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-03 10:23 UTC. Read docs/DECISIONS.md
+Updated 2026-12-03 10:53 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -20,9 +20,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     in a sketch: regions in model_picks (measure as faces), Origin beside ONE of the sketch's own picks dropped
     (beside a model pick it counts: sketch-key-l-twice), spline/ellipse picks exact edges (sketch_pick_shape).
     Harness: select() clears v.selection in a sketch (stale Part Studio picks made every sketch row "mixed").
-  - NEXT (90 rows left): panel sub-row values/signs (LinearLimit X/Y/Z: grouped by /root/tmp/skasm/mmpanel.py),
-    concentric sketch circles s-circle#1/#5 (live Min=Max=6, Length 37.699: decode first), cone/torus Max dist
-    104.480 vs 104.499 (max_row refine), connector + sphere sub-row signs (sphere#6).
+  - REMAINING 90 rows by class (Mac t105 outputs): 87 panel-only, 2 quick names, 1 quick value.
+    - ~24 Min+Max sub-row signs flipped: 22 a mate connector picked first (live measures toward the connector),
+      ~13 in a sketch where live keeps PICK ORDER across sketch entities / model picks / regions.
+    - 44 Max dist rows: some ties (equal max at another point: arbitrary), some real refine errors stuck at a seam
+      (ellipse#2 332.301 vs 332.307, cone#2 104.480 vs 104.499, ellipse#6).
+    - 9 Center axes dist sign, 6 Max-only sign, s-circle#1/#5 concentric (decode first), s-arc#10 Min point.
+  - IN FLIGHT (worktree skasm, UNCOMMITTED on top of c7c314ff50):
+    - measure.rs: measure_with sorts connectors last (stable); farthest_near wraps u/v of full-turn faces and t of
+      closed edges across the seam (was clamp); T1 seam assert in ellipses_spheres_and_three_picks_measure_as_live.
+      Mac round 6 (mac-t106.sh, log /root/tmp/skasm/mac-t106.log) was started with exactly these.
+    - PARTIAL (not in t106, not built): scene sketch_mode.rs `PickList {Entities, Model, Regions}`, SketchEditor
+      `first_list` + `note_pick()` called at the 3 push sites (sketch_mode model/region click, sketch.rs ~1932).
+      TODO: model_picks puts regions first when first_list == Regions; model-core `measure_picks(ctx, sketch, refs,
+      refs_first)` (measure_with = false) with shapes ordered refs-then-sketch; call it from
+      update_sketch_mixed_measure + sketch_panel_measurement with `first_list != Entities`; matrix harness select()
+      sets ed.first_list from the first pick's list. Then Mac round (mac-t104.sh pattern), land.
   - Tools: /root/tmp/skasm/mmcmp.py (classes), mmpanel.py; print only rows being fixed. Live mm-live, ours mm-ours
     (copy from the Mac: ~/noshape-host/skasm-tmp/mm-ours, or vibex9 ~/tmp/skasm/mm-ours). Mac scripts
     /root/tmp/skasm/mac-t104.sh (full) / mac-t105.sh (psui only); run NOSHAPE_RB_HOST=mac (lead 10:0x: Mac slot).
