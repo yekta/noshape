@@ -3,6 +3,12 @@
  "about": "Show constraints ticked (unticked after); over-defined: a rectangle's top line also made Vertical (its glyphs), a Fixed rectangle given width 30 (its region), a Fixed text dimensioned 80 to the origin (shots after each). Live-only steps dropped: live ticked Show constraints for the glyph shots (its lanes keep it unticked; ours shows them by default) and found the text/glyph pixels by scanning; the hovers and clicks on them are px targets.",
  "area": "part-studio",
  "source": "live depth batch 12 (sketch hover x state matrix, skasm's L cells; lead 11-28 P0)",
+ "live_defects": [
+  {
+   "from_step": 50,
+   "why": "Onshape selects nothing on a click on the rectangle's bottom line lying exactly on y 0, where Top meets Front, with or without the Texts (live/skasm/dim-text-1203 6); a line not taken is a live failure we don't copy (lead 12-03)"
+  }
+ ],
  "start": "empty",
  "steps": [
   {

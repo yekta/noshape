@@ -3,6 +3,12 @@
  "about": "face vs plane: a line, arc, circle (region), spline, point, construction line, text, dimension, glyph and a used edge on Top, beside the block (x + 50): plain, then each hovered and selected; Show constraints ticked for the glyph's two shots only. Live-only steps dropped: live ticked Show constraints for the glyph shots (its lanes keep it unticked; ours shows them by default) and found the text/glyph pixels by scanning; the hovers and clicks on them are px targets. Esc twice leaves a sketch selection as it is, so the selections pile up from line-selected on (each later shot also shows the earlier ones selected); the point spot misses the point and its click on empty space clears them.",
  "area": "part-studio",
  "source": "live depth batch 12 (sketch hover x state matrix, skasm's L cells; lead 11-28 P0)",
+ "live_defects": [
+  {
+   "from_step": 55,
+   "why": "Onshape places no dimension when the Dimension pick lands within 3 mm of the line's midpoint (it takes the midpoint, a lone point); 7/7 in live/skasm/dim-text-1203, a pick 5 mm off places it; older takes placing from middle picks make it mixed. A click that places nothing is a live failure we don't copy (lead 12-03); live to re-record with quarter-along picks"
+  }
+ ],
  "start": "block",
  "steps": [
   {
