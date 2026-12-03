@@ -5676,11 +5676,13 @@ impl PartStudioView {
                 } else {
                     this.ui.part_anchor = Some(id1.clone());
                     this.ui.anchor = None;
+                    let takes = this.edit.as_ref().and_then(|e| e.dialog.read(cx).active_filter()).map(|(_, f, _)| f.intersects(QueryFilter::BODY));
                     this.pick_body(id1.clone(), cx);
                     // Live (ui-parity boolean-subtract): a part picked from the list into a dialog gives the keyboard
-                    // back to its active selection field (a list row takes no focus, unlike the graphics).
-                    if let Some(e) = &this.edit {
-                        e.dialog.update(cx, |d, _| d.keyboard_left = false);
+                    // back to its active selection field (a list row takes no focus, unlike the graphics); a field
+                    // that refuses parts is left without it (live cs105-feature-list s14: Vertices).
+                    if let (Some(e), Some(takes)) = (&this.edit, takes) {
+                        e.dialog.update(cx, |d, _| d.keyboard_left = !takes);
                     }
                 }
             }))
@@ -7123,7 +7125,11 @@ impl PartStudioView {
                         return;
                     }
                 }
+                // Taken, the row gives the keyboard back to the field, as a part row (live pc104-ts-sketch1 s10).
                 if this.pick_feature_into_dialog(id, cx) {
+                    if let Some(e) = &this.edit {
+                        e.dialog.update(cx, |d, _| d.keyboard_left = false);
+                    }
                     return;
                 }
                 // A dialog field that can't take it: nothing is picked, and the field loses the keyboard (live

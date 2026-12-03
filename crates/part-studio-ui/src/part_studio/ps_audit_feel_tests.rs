@@ -644,3 +644,44 @@ fn a_mesh_only_field_leaves_a_blocks_face_out(cx: &mut TestAppContext) {
     });
     assert_eq!(got, (false, false, true), "(mesh field takes the face, its part; a face field takes it)");
 }
+
+fn click_row(cx: &mut TestAppContext, window: AnyWindowHandle, sel: &str) {
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let b = vcx.debug_bounds(Box::leak(sel.to_string().into_boxed_str())).unwrap_or_else(|| panic!("no {sel}"));
+    vcx.simulate_click(b.center(), Modifiers::default());
+}
+
+fn focus_kind(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) -> serde_json::Value {
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["focus"].clone()).unwrap()
+}
+
+/// Live cs105-feature-list s14: a part from the parts list that Constrained surface's Vertices refuses leaves the dialog
+/// without the keyboard, as a refused feature row does.
+#[gpui::test]
+fn a_part_row_the_field_refuses_takes_the_keyboard_off_it(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-part-row-refused");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("constrainedSurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let part = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).map(|b| b.name.clone()).expect("the part"));
+    click_row(cx, window, &format!("part:{part}"));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let f = focus_kind(cx, window, &view);
+    assert_eq!(f["kind"], "none", "{f}");
+}
+
+/// Live pc104-ts-sketch1 s10: with the keyboard out of the dialog, a sketch row the active field takes gives it back.
+#[gpui::test]
+fn a_feature_row_the_field_takes_gives_it_the_keyboard(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-feature-row-taken");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    d.update(cx, |d, _| d.keyboard_left = true);
+    assert_eq!(focus_kind(cx, window, &view)["kind"], "none");
+    click_row(cx, window, "feature:Sketch 1");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let f = focus_kind(cx, window, &view);
+    assert_eq!((f["kind"].as_str(), cx.update(|cx| d.read(cx).feature.params.query("entities").is_empty())), (Some("field"), false), "{f}");
+}
