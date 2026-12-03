@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-03 14:31-15:03 UTC, depth batch 128 (standing approval), start measure-matrix, lanes 2 and 4; volumes mm³ from FeatureScript",
+ "takes": {
+  "bo128-peek1": "measure-matrix's parts are all apart (Part 3, the r 4 pin, only touches Part 2's bottom at z 0). Boolean opens on Union (Tools, Keep tools off); Subtract shows Tools, Targets, Offset, Keep tools.",
+  "bo128-pin-sub": "Tool r 4.036 (rim click), coaxial at (80, -15), z 10..20 (511.834). Subtract from Part 2: a blind hole, Part 2 5771.351, 5 faces (2 cylinders, 3 planes), 4 edges; the tool is consumed.",
+  "bo128-pin-union": "The same embedded pin. Union: the boss unchanged (6283.185, 3 faces, 2 edges), renamed Part 9; no error, the tool absorbed.",
+  "bo128-pin-sub-offset": "The same pin, Subtract with Offset and Offset all (5 mm): Part 2 2435.248, 5 faces, 4 edges (the hole grown to r 9.036 and 15 deep).",
+  "bo128-wall-sub": "Tool r 3.926 at (86.653, -10.744), z 10..20 (484.163), crossing the r 10 wall. Subtract: Part 2 5898.843, 5 faces (2 cylinders, 3 planes), 7 edges.",
+  "bo128-wall-union": "The same wall pin. Union: Part 9 6383.006, 5 faces, 7 edges.",
+  "bo128-wall-intersect": "The same wall pin. Intersect: the lens, Part 9 384.342, 4 faces (2 cylinders, 2 planes), 6 edges.",
+  "bo128-wall-sub-keep": "The same wall pin. Subtract with Keep tools: Part 2 5898.843 (5 faces, 7 edges), and Part 10 kept (484.163).",
+  "bo128-cross-sub": "Tool on Top, r 3.926 at (120.15, -9.96), z 0..20 (968.326), through Part 4 (r 6 about y). Subtract: Part 4 1714.224, 4 faces (2 cylinders, 2 planes), 4 edges.",
+  "bo128-cross-union": "The same vertical pin. Union: Part 9 2682.544, 7 faces (3 cylinders, 4 planes), 6 edges.",
+  "bo128-sphere-sub": "Tool on Top, r 4.195 at (190.03, 0), z 0..20 (1105.605), through the r 10 sphere. Subtract: Part 6 3133.372, 2 faces (sphere and cylinder), 2 edges, z 0.908..19.092.",
+  "bo128-peek2": "Boolean opens on Union with Keep tools off (as at the start: restored by the last take, a Union with Keep tools off)."
+ }
+}
