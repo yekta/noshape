@@ -76,26 +76,23 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-33 (12-03 16:2x; NOW-31's items are all done, history in git)
-- QUEUED 79d5a80d (worktree psui, agent/psui; folds c89bc6e0 and 30180fbd63): TICKETS dup fix; an edge over its face
-  reaches 6.15 px from its line (feel test fails without it: Edge, not Face; GPU ran, no "skipped"); a shown sketch
-  curve's midpoint takes only the 5 px square, a sketch spline has none (live pk-ps-spline-z0: taken 2.7 px from our
-  middle); in a sketch the Measure chips name its picks (measured_refs, menus.rs); a TICKETS commit dropping the stale
-  12:5x section the landed f7e29253 (as 9e7c490f) brought back. On land: rerun r66 with ~/tmp/psui/list-ip117.txt (vibex9).
-- IN FLIGHT: FEEL-PS-SKETCH-CURVE-REACH-7PX (uncommitted in worktree psui, on top of 79d5a80d). Live
-  (live/psui/arc-reach-1203/index.md, table.txt): from the CSS pixel centre, line taken <=6.62 / missed >=6.85; arc
-  outside <=6.18 / >=6.59, inside <=6.89 / >=7.38 (live measures to its tessellation). Changes so far:
-  renderer.rs pick_reaching_exact reach is 4-tuple (+line_exact); Line class kept iff exact <= line_exact when exact is
-  Some (cached exact_of), else the old pixel rule; unit test a_line_reaches_its_exact_cap passes. viewport.rs
-  LINE_EXACT 6.75, PickRules passes `local.floor() + 0.5` to `edge` for Line ids. builder.rs edge_distance_fn maps
-  SketchCurve pick ids (enumerate+1, as class_fn) to display.sketches curves' points. Feel test feel_tests.rs
-  a_shown_sketch_curve_reaches_6_75_px_to_its_polyline_as_live (camera 0.125 mm/px at line(0.25) / arc 25 deg, integer
-  pixels at pixel-centre distances; GPU ran) FAILS: rerun ~/tmp/psui/t29.out (vibex9 ~/tmp/psui/t29-a.txt): all four
-  "miss" cases (line 7.09 both sides, arc out 6.86, in 7.65) are taken (SketchEntity 3 / 13), so the cap isn't applied:
-  check whether exact is None for these ids (curves map empty? the hover/click path not PickRules::pick? the pick
-  filter's edge_distance not refreshed after the display?). Sketch tessellation tol = bbox diag * 2.5e-4 (Sketch 10:
-  ~0.03 mm, ~0.25 px at 8 px/mm), near live's sag. Script /root/psui-scratch/t29.sh.
+## RESUME HERE: NOW-34 (12-03 17:58; NOW-33 in git)
+- QUEUED e204cd39 (worktree psui, agent/psui; folds 79d5a80d, which folded 30180fbd63; 30180fbd / 2b412516 FAILED
+  16:43 on a sketch_ui_tests.rs conflict, none of e204cd39's commits touch it, merge-tree clean): TICKETS dup fix; an
+  edge over its face reaches 6.15 px; a shown sketch curve's midpoint 5 px square, no spline midpoint; sketch Measure
+  chips; the stale 12:5x TICKETS section dropped; NEW 932df466: a shown sketch curve reaches 6.75 px from the pointer
+  pixel's centre to its drawn polyline (GPU Line rule `line_exact`, builder edge_distance_fn has sketch curves, and
+  sketch.rs shown_sketch_hover_id CURVE_REACH 7.5 -> 6.75 from the pixel centre: that CPU rule was what took the
+  misses). Without the GPU part the arc's outside at 5.89 px is missed (t32). render 88, scene 334, part-studio-ui
+  938 + 11 ignored all green (t33 + t34). FEEL-PS-SKETCH-CURVE-REACH-7PX [x]; fillet TICKETS duplicate dropped.
+- On land: r66 = `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c "$(cat /root/psui-scratch/resp/r65.sh)" r65 10
+  ip117 fv51` (lists on vibex9 ~/tmp/psui/list-ip117.txt, list-fv51.txt; out ~/tmp/psui/r63-ip117, r63-fv51). Mark
+  matched rows [x]: ISOPARAM-FOCUS-AFTER-FACE, ISOCLINE-FOCUS-TITLE, RUNNER-ROW-SCROLL-INTO-VIEW (all three fixed by
+  fce4b28c6b on main, awaiting this rerun; FRAME-CHIP-EDGE-POINT already [x]: qa dd46848ee1's 4 psui rows are done).
+- FILLET-VARIABLE-AND-CONIC next: its array-item diffs were fixed by a6521d98f3 (ADDED-ARRAY-ITEM-*); the r66 fv51 part
+  shows what's left (Width -> Radius focus "Measurement", Radius text "0.005*m", no undo after Enter).
 - Composite owner (COMPOSITE-PART-ROW-AND-EDGE-OWNER): ~/tmp/psui/composite-owner-wip.patch, test passes without the
   fix: find qa's real path first. Never queue it unproven.
-- Then FILLET-VARIABLE-AND-CONIC; qa-mmcheck2 reruns the 20 measure takes once the stack is green.
-- Scripts: /root/psui-scratch/t25-t28.sh (rb.sh scripts; a "hover" filter runs 334 tests, 35 min), reach.py.
+- qa-mmcheck2 reruns the 20 measure takes once the stack is green.
+- Scripts: /root/psui-scratch/t29-t34.sh (rb.sh scripts); a long rb.sh run needs run_in_background with timeout
+  7200000 (t33 was cut at 30 min).
