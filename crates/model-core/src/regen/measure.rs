@@ -216,13 +216,16 @@ pub fn measure_picks(ctx: &Context, sketch: &[Shape], refs: &[Reference], refs_f
     let edges: Vec<&&Shape> = own.iter().filter(|s| s.shape_type() == ShapeType::Edge).collect();
     let area: f64 = faces.iter().filter_map(|s| s.area().ok()).sum();
     let length: f64 = edges.iter().filter_map(|s| curve_length(s)).sum();
-    let crossing_planes = sketch.is_empty() && refs.iter().all(is_plane) && !rows.iter().any(|(l, _)| l == "Parallel dist");
+    let only_planes = sketch.is_empty() && refs.iter().all(is_plane);
+    let crossing_planes = only_planes && !rows.iter().any(|(l, _)| l == "Parallel dist");
     rows.into_iter()
         .filter_map(|(l, m)| match l.as_str() {
             "Max dist" | "Position" | "Center position" => None,
             "Area" => (!faces.is_empty()).then_some((l, Measurement::Area(area))),
             "Length" => (!edges.is_empty()).then_some((l, Measurement::Length(length))),
             "Min dist" if crossing_planes => None,
+            // Two parallel planes read their distance as Max dist (live measure-matrix top#2, offset-plane#12).
+            "Min dist" if only_planes => Some(("Max dist".to_string(), m)),
             _ => Some((l, m)),
         })
         .collect()
@@ -321,7 +324,26 @@ fn dist_row(label: &str, a: DVec3, b: DVec3) -> (String, Measurement) {
 /// The minimum distance between two shapes, as a row.
 fn min_row(a: &Shape, b: &Shape) -> Option<(String, Measurement)> {
     let d = k::part_distance(a, b).ok()?;
-    Some(dist_row("Min dist", d.point_a, d.point_b))
+    let (p, q) = refine_min(a, b, d.point_a, d.point_b);
+    Some(dist_row("Min dist", p, q))
+}
+
+/// OCCT's minimum between two circles in parallel planes stops short of it (live measure-matrix s-arc#10: X 9.234 for
+/// live's 9.211, on the centres' line): alternate nearest points until they settle, kept only where the distance
+/// shrinks (a tie keeps OCCT's pair).
+fn refine_min(a: &Shape, b: &Shape, p: DVec3, q: DVec3) -> (DVec3, DVec3) {
+    let nearest = |s: &Shape, x: DVec3| k::make_vertex(x).ok().and_then(|v| k::part_distance(&v, s).ok()).map(|d| d.point_b);
+    let (mut p2, mut q2) = (p, q);
+    for _ in 0..50 {
+        let Some(q3) = nearest(b, p2) else { break };
+        let Some(p3) = nearest(a, q3) else { break };
+        let moved = p3.distance(p2) + q3.distance(q2);
+        (p2, q2) = (p3, q3);
+        if moved <= 1e-13 {
+            break;
+        }
+    }
+    if p2.distance(q2) < p.distance(q) - 1e-10 { (p2, q2) } else { (p, q) }
 }
 
 /// An edge's length; an ellipse's integrated exactly (OCCT's fixed-order integration reads a 12 x 6 ellipse as
@@ -1401,6 +1423,36 @@ mod tests {
         let labels: Vec<&str> = rows.iter().map(|(l, _)| l.as_str()).collect();
         assert_eq!(labels, ["Perp planes angle"]);
         assert!(measure(&ctx, &[Reference::Plane(DatumPlane::Top)]).is_empty());
+    }
+
+    /// Live measure-matrix s-arc#10: a sketch arc and a circle 20 above it are nearest on their centres' line.
+    #[test]
+    fn min_dist_between_an_arc_and_a_circle_lies_on_their_centres_line() {
+        let arc = [k::Segment2d::Arc { center: glam::DVec2::new(0.065, -0.07), radius: 0.012, start_angle: 0.0, end_angle: std::f64::consts::FRAC_PI_2 }];
+        let arc = k::make_edge_2d(&k::Plane::xy(), &arc[0]).unwrap();
+        let rim = k::make_circle(DVec3::new(0.08, -0.015, 0.02), DVec3::Z, 0.01).unwrap();
+        let (dx, dy) = measure_shapes(&[vec![arc], vec![rim]]).into_iter().find_map(|(l, m)| match m {
+            Measurement::Distance { dx, dy, .. } if l == "Min dist" => Some((dx, dy)), _ => None,
+        }).expect("a Min dist row");
+        let u = glam::DVec2::new(0.015, 0.055);
+        let gap = u.length() - 0.022;
+        let u = u.normalize();
+        assert!((dx - gap * u.x).abs() < 1e-7 && (dy - gap * u.y).abs() < 1e-7, "({dx}, {dy})");
+    }
+
+    /// Live measure-matrix top#2: the Top plane and a plane 10 above it read Parallel dist and Max dist (no Min dist).
+    #[test]
+    fn two_parallel_planes_read_their_distance_as_max_dist() {
+        use crate::display::PlaneFrame;
+        use crate::reference::DatumPlane;
+        let plane1 = Reference::FeaturePlane(FeatureId(2));
+        let frame = PlaneFrame { origin: DVec3::new(0.0, 0.0, 0.01), ..PlaneFrame::TOP };
+        let entity = super::super::context::PlaneEntity { reference: plane1.clone(), name: "Plane 1".into(), frame, half_width: 0.05, half_height: 0.05 };
+        let ctx = Context { planes: vec![entity], ..Default::default() };
+        let rows = measure(&ctx, &[Reference::Plane(DatumPlane::Top), plane1]);
+        let labels: Vec<&str> = rows.iter().map(|(l, _)| l.as_str()).collect();
+        assert_eq!(labels, ["Parallel dist", "Max dist"]);
+        assert!(matches!(rows[1].1, Measurement::Distance { distance, .. } if (distance - 0.01).abs() < 1e-9));
     }
 
     /// qa5 AN1: a vertex or an edge with a default plane measures their

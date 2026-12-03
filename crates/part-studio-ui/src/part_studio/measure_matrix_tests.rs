@@ -22,6 +22,26 @@ const KERNEL_TICKETS: &[(&str, &str, &str)] = &[
     ("circle#14", "svg-icon-XLinearLimitMax: -10.000 mm", "svg-icon-XLinearLimitMax: 10.000 mm"),
 ];
 
+/// Selections whose Max dist is reached all round a circle about Z (coaxial circles and cylinders, a ring about a disc):
+/// live's X and Y land wherever its search stopped (40°, -58.2°, 43.2°, 43.65°, 135°: no rule), so ours stand in for
+/// them while their X-Y length is live's within display rounding (the distance and Z still match exactly).
+const CONTINUOUS_TIE: &[&str] = &["circle#6", "cylinder#1", "cylinder#9", "s-circle#3", "s-circle#7", "s-region#1", "s-region#3"];
+
+/// Selections whose Max dist is reached by mirrored pairs (two parallel splines' crossed ends, a line's two ends to a
+/// face's corners, a cylinder's two rims): live's pair follows neither pick order nor coordinates (12 pairs, live's
+/// measure-matrix-live-ties.json: least (dz, dy, dx) and "first pick at the larger x" each fit 10), so ours stand in
+/// for its X, Y and Z while they are live's up to sign.
+const DISCRETE_TIE: &[&str] = &["ellipse#3", "s-line#26", "spline#1", "spline#8"];
+
+/// A Max dist row's X, Y and Z lines in `p` (their indexes and values, mm).
+fn max_xyz(p: &[String]) -> Option<[(usize, f64); 3]> {
+    let at = |axis: &str| {
+        let key = format!("svg-icon-{axis}LinearLimitMax: ");
+        p.iter().enumerate().find_map(|(i, l)| Some((i, l.strip_prefix(&key)?.strip_suffix(" mm")?.parse().ok()?)))
+    };
+    Some([at("X")?, at("Y")?, at("Z")?])
+}
+
 /// Picks live took other than the file says: ("<kind>#<index>", pick, kind, at mm, what live took).
 const LIVE_PICKS: &[(&str, usize, &str, [f64; 3], &str)] = &[
     ("s-circle#1", 1, "sketch point", [90.0, -67.0, 0.0], "the circles' shared centre (Length is the r 6 circle's alone)"),
@@ -328,6 +348,18 @@ fn the_measure_matrix_matches_lives_files(cx: &mut TestAppContext) {
                         allowed += 1;
                     }
                 }
+                if let (Some(o), Some(l)) = (max_xyz(&p), max_xyz(&want_panel)) {
+                    let continuous = CONTINUOUS_TIE.contains(&id.as_str()) && o[2].1 == l[2].1 && (o[0].1.hypot(o[1].1) - l[0].1.hypot(l[1].1)).abs() <= 0.002;
+                    let discrete = DISCRETE_TIE.contains(&id.as_str()) && o.iter().zip(&l).all(|(o, l)| o.1.abs() == l.1.abs());
+                    if continuous || discrete {
+                        for (oi, li) in o.iter().zip(&l) {
+                            if p[oi.0] != want_panel[li.0] {
+                                p[oi.0] = want_panel[li.0].clone();
+                                allowed += 1;
+                            }
+                        }
+                    }
+                }
                 ours[fi]["selections"][si]["quick"] = quick;
                 ours[fi]["selections"][si]["panel"] = panel;
                 let panel_ok = sel["panel"].is_null() || p == want_panel;
@@ -349,6 +381,6 @@ fn the_measure_matrix_matches_lives_files(cx: &mut TestAppContext) {
         }
     }
     let matched = report.iter().filter(|l| l.starts_with('=')).count();
-    eprintln!("measure matrix: {matched} / {} selections match live ({allowed} lines allowed for kernel tickets)\n{}", report.len(), report.join("\n"));
+    eprintln!("measure matrix: {matched} / {} selections match live ({allowed} lines allowed for kernel tickets and ties)\n{}", report.len(), report.join("\n"));
     assert!(moved.is_empty(), "selections whose status moved (update GAPS): {moved:?}");
 }
