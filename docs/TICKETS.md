@@ -44,6 +44,39 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   ellipse 58.207 mm against the exact 58.131 (0.13 %). Measure integrates ellipses itself (skasm); mass properties still
   take the kernel value. Fix in props_linear (exact ellipse arc length) so every caller agrees.
 
+## qa 12-03 12:3x: depth batches 116-122, first run (84 takes, green a5f18b7ca; suites/uipdep116-1203): 43/84 scenarios, 1637/2096 states
+Per batch: ec116 Edit curve 4/12, ip117 Isoparametric 3/12, il118 Isocline 9/12, os119 Offset surface 10/12, dp120 Delete part 8/12,
+fr121 Frame 3/12, th122 Thicken 6/12. First differences by owner (`python3 /root/qa-scratch/bin/uipshow.py <suite> <take> <step>`):
+- [ ] P1 **EDIT-CURVE-CLOSED-INPUT-ERROR (core)**: Edit curve on a sketch circle or ellipse goes red with Degree 0 / Control points 0;
+  live is ok. ec116-circle s6, ec116-ellipse s6, ec116-circle-elevate s6, ec116-suppress s6, ec116-chip-swap s20.
+- [ ] P1 **EDIT-CURVE-ARC-DEGREE (core)**: Edit curve on an arc / a fillet arc reads Degree 2 (Control points 3); live 3.
+  ec116-arc-approx s8, ec116-fillet-planarize s8.
+- [ ] P1 **FRAME-SINGLE-CURVE-ERROR (core)**: Frame (Rectangular tube) on one sketch circle, spline, or a cylinder's / ellipse's /
+  spline's edge: live marks Selections red (feature error); ours is ok. fr121-circle s6, fr121-spline s8, fr121-cyl-edge s6,
+  fr121-ellipse-edge s6, fr121-spline-edge s6.
+- [ ] P1 **ISO-CURVE-COUNT (core)**: Isoparametric with equal V spacing makes one or two more curves than live (cone 9 vs 8, cylinder 10 vs
+  8); Isocline on the cone at 3 deg from Front makes 2 curves, live 1. ip117-cone-v-equal s14, ip117-cyl-v-equal s14, il118-cone-front-30 s12.
+- [ ] P1 **OFFSET-SURFACE-TORUS-ERROR (core)**: Offset surface of the torus face outward 12 mm (and inward 4 mm after a re-edit) is
+  an error in live; ours makes it. os119-torus-out s6, os119-torus-in-4 s18.
+- [ ] P1 **THICKEN-NEW-PART-NO-MERGE (core)**: Thicken 5 mm of the sphere face (and the cone's, Mid plane) adds a part with "Boolean
+  resulted in no geometry change. The parts either do not intersect or are totally contained." (10 parts); live merges silently
+  (9 parts). th122-sphere s6, th122-sphere-t2 s6, th122-cone-mid s10.
+- [ ] P2 **THICKEN-MERGE-SCOPE-TWO-FACES (core)**: Thicken of a cylinder face and a cone face: live's Merge scope holds 2 parts, ours
+  1 (Part 2). th122-cyl-cone s10.
+- [ ] P1 **THICKEN-FLIP-10-ERROR (core)**: Thicken of the Extrude 2 face at 10 mm, flipped: live marks the faces field red; ours ok.
+  th122-cyl-flip-10 s18.
+- [ ] P1 **FRAME-CHIP-EDGE-POINT (psui)**: Frame's second selection chip after picking a block edge reads "Edge point"; live "Edge of
+  Extrude 1". fr121-block-l s10, fr121-top-loop s10, fr121-top-loop-merge-off s10.
+- [ ] P1 **ISOPARAM-FOCUS-AFTER-FACE (psui)**: Isoparametric curve: after the face pick live moves focus to Position (field 3 focused);
+  ours stays in Select face. ip117-cyl s14, ip117-ellipse s14, ip117-cone s14, ip117-sphere s18, ip117-torus-v s18, ip117-freeform-v
+  s22, ip117-reedit-swap s14 (same class as FIELD-FOCUS-AFTER-PICK-AND-TAB).
+- [ ] P2 **ISOCLINE-FOCUS-TITLE (psui)**: right after the Isocline dialog opens, the focused dialog reads "Isocline 1"; live
+  "Isocline". il118-sphere-split-30 s3.
+- [ ] P2 **RUNNER-ROW-SCROLL-INTO-VIEW (psui)**: the runner's {"feature": ...} fails "feature:X is not shown" for rows below the list's
+  fold on the measure-matrix start (27 rows: Plane 1, Mate connector 1, Sketch 10, the new feature); live's runner (Playwright)
+  scrolls the row into view first. dp120-plane s5, dp120-mate-connector s6, dp120-cyl s14, dp120-reedit-add s14, ec116-reedit-swap
+  s14, fr121-line s14, th122-cyl s14, il118-sphere-top-30 s29; the measure check needs a right-click "Edit Sketch 10…" for it.
+
 ## qa 12-03 09:3x: depth batches 107-115, first run (108 takes, tree and app green 96bd52e65; suites/uipdep107115-1203): 72/108 scenarios, 2680/3042 states
 fs107 3D fit spline 12/12, ic108 Intersection curve 12/12, hx111 Helix 12/12, mf109 Modify fillet 11/12, et112 External thread 10/12, lf115 Loft 6/12, tc114 Trim curve 5/12, fa113 Face appearance 4/12, tg110 Tag 0/12. psui 20 takes, core 16.
 - [ ] P2 **FIELD-FOCUS-AFTER-PICK-AND-TAB (psui; with FIELD-FOCUS-AND-TAB)** (et112-size-list, -tpi-list s16: a Size / Threads/inch picked from its list; fa113-face-toggled, -two-faces s8: a face clicked with Appearance open; fa113-mixer s8: the Mixer tab; lf115-surface-normal s7: Loft's Surface tab): live's focus is none afterwards, ours stays on a field (fa113-mixer: "Faces or features").
