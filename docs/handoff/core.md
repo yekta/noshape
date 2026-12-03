@@ -1,34 +1,28 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 11:48 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
- QUEUED 9568c8e0 (core-f29, F29 lens face) and 5235d0de (core-ch, qa takes 107-115: two-sided thin loft of circles,
-   Tag profile face/region picks, Form origin warning field, Trim curve failures blame wires incl. tc66-trim-face s21,
-   Loft guides info, Modify fillet radius to 10 nm). Lead reports lands. Delete face 2 is core's, parked until F29's
-   rest lands (TICKETS 8ae23425d0). LOFT-PATH-SECTIONS-EDGE passed to psui by the lead.
- ORDER NOW: (1) thin loft e2e, (2) EXTRUDED-CIRCLE-FRAME, (3) back to the impeller chamfer lens, then
-   SPEED-CHAMFER-TANGENT-ARC (110 ms vs live 7), SPEED-FILLET-SPLIT-1203, KERNEL-ELLIPSE-LENGTH-PROPS (P3).
- (1) core-ch UNCOMMITTED: e2e thin_loft_of_circles_walls_both_sides_trimmed_as_live gains live's one-sided cases
-   (live 12-03: T1 2/T2 0 19884.4883 mm3, box +-32.0276; T1 0/T2 2 18334.6359, box +-30; 4 faces). NOT YET RUN:
-   `cargo test -p noshape-ops --test all e2e::thin_loft_of_circles` via rb.sh (core-scratch/qa/q5.sh pattern). Fix
-   solid_a.rs two_sided_loft_wall if ours differs; then commit + land.sh from core-ch.
- (2) EXTRUDED-CIRCLE-FRAME (TICKETS d473ab94d6, lead 12-03 11:3x): op_prism's seat_circles (crates/kernel/cpp/
-   features.cpp:352) restarts every extruded circle edge at gp_Ax2's default x for -d; live keeps the sketch circle's
-   frame (behaviours.md "Extruded cylinder (F)"; measure matrix circle#14, evCurveDefinition). Seat on the sketch frame
-   (fillets fail on a circle trimmed off its own frame: keep them working). Before landing: bool's gate (every corpus +
-   parity56 at 0 OCCT differences) and the fillet suites. Report only when it lands or blocks.
- (3) IMPELLER-CHAMFER-LENS-TOOL found (kernel rim_chamfer.rs prism_rim_chamfer): chain = circle r 9.473 (324 deg,
-   centre (5,0,-34) mm, axis x) + 2 splines 0.31 mm at its ends (on r at their ends, 12 um out between), d 3.5 = plate
-   x 1.5..5. The stop face is the same cylinder (x 5..61, y +-2.61 strip), so stop_region's whole-cylinder Common trims
-   the spline wedges along r: 2 lens faces (2.5e-9 m2, 2 edges) on the tool at x 1.5. Tried, both WORSE (revert kept):
-   tangent-only run-on for short splines (26/48, chamfer 35 faces vs live 33); sector-only Cut between the ends
-   (core-scratch/ch/sector-probe.diff: tool 28 faces, the wedges' out margins stay; part 41 faces, 26/48). Baseline
-   matches live (29/48, chamfer 33 faces); the lens is speed only. Next idea: keep the whole-cylinder Common but give
-   the spline wedges' offsets the circle (12 um) or Common with inside-cyl UNION the two thin spline sectors.
-   Probe runner: core-scratch/ch/c6.sh (TMPDBG_RIM prints; parity c2-impeller-loft on vibex9, ~10 min per variant).
+RESUME HERE (12-03 12:56 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ QUEUED (lead reports lands): 9568c8e0 (F29 lens face), cc70ff31 (core-ch: qa takes 107-115 + thin loft one-sided
+   test, live's 19884.4883 / 18334.6359 mm3). core-ch also holds f4b83811a7 (unconditional unseat): NOT to land,
+   superseded by core-fr; drop it before the next land.sh from core-ch.
+ IN FLIGHT, by worktree (vibex9; logs on the host so a dropped session loses nothing):
+ - core-fr EXTRUDED-CIRCLE-FRAME (TICKETS 6c8a9fd6b1, live a5fcab8a: cap edges keep the sketch circle's frame in all
+   5 cases; lead: generalise; face seam stays at -X per DECISIONS 240). UNCOMMITTED: features.cpp seat_circles keeps
+   the profile circle's frame trimmed [a, a+2pi] (vertex on the seam); reseat_closed_circles + with_reseated_circles
+   re-seat blended closed circles in front of op_fillet / op_chamfer / op_fillet_variable(_edges) (f197); custom
+   evaluate.rs edge_param: a whole circle's t from its frame's x. Tests: kernel extrude_sense::an_extruded_circles_
+   edges_keep_the_sketch_frame, model features_b::an_extruded_circles_edges_keep_the_sketch_frame_and_fillet.
+   Check run core-scratch/qa/q11.sh. Then g13, commit, bool's gate (tools/bool/gate.sh <sha> --host vibex8) + fillet
+   docs (core-scratch/ch/ud-frame.sh: base CLI from core-ho at the parent, userdocs.py), land, tell skasm (circle#14).
+ - core-el KERNEL-ELLIPSE-LENGTH-PROPS committed d729ad5dcb (props_linear: own Gauss per C2 span; measure's own
+   ellipse integration dropped). Kernel/model tests pass; psui measure (~/tmp/core-el/q10.log) + g13 pending; land.
+ - core-ch impeller chamfer speed (743 ms vibex9 release, Mac 287, live 15): profile = 4 Booleans 397 (the Cut 216
+   in OCCT: local_boolean declines, part < 200 faces), op_chamfer x2 105 (OCCT fails before the rim cut), is_valid
+   x5 104, join_edges_at 51. A/B of local_boolean's 200-face floor via TMPDBG_LOCAL_MIN (UNCOMMITTED in boolean.cpp,
+   bool's code: ask bool/lead before landing) -> ~/tmp/core-ch/c9b.sum.
+ NEXT: qa's 8 core rows (TICKETS dd46848ee1 "qa 12-03 12:3x"), SPEED-CHAMFER-TANGENT-ARC, SPEED-FILLET-SPLIT-1203.
  vibex9 ~/agents/core-keep/c3: c3t.py + sig.py (SPEED-CHAMFER-TANGENT-ARC timing, crash957 ticket doc ~/qa/tickets).
- Background runs: use timeout 7200000 (the 30-min default kills rb.sh runs mid-build).
+ Background runs: use timeout 7200000; rb.sh bash -c "$(cat script)" (a script path isn't readable there).
  Cleanup when idle: stale local worktrees core-tc, core-tc-bak, core-c3, core-rfs, core-hl, core-fc, core-fcb,
    core-bnd (check each is landed first).
- Then P3 BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
    edge -> psui's pick (lead passed it on). core-gu worktree + vibex9 dirs removed. 53d59808 QUEUED (precheck ok).
