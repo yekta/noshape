@@ -25,7 +25,8 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
    (psui told 19:5x). **Depth 125-126 DONE** 19:5x: oc125 5/13, gu126 13/15; TICKETS edb6384c0b (core 4, psui runner row), told.
    127-132 not on main at 19:5x: once green has them, `systemd-run --unit=qa-dep125b -E HOME=/root -E PATH=$PATH bash
    bin/uipdep125.sh` after changing S= to suites/uipdep127-<date> (the takes regex covers 125-132; drop 125/126 from it).
-   The cut is still waiting on bool's 0d546991f3 fix: compat a4ed0725 (17:56) still has both blockers.
+   Cut: bool's fix 9bed2cb07a is queued. Unit qa-cutfix (bin/cutfix.sh) waits for the compat loop's first checked green that has
+   it, re-runs featroll and ab-feat against 0.4.83, and ends with CUTFIX-DONE in compat/cutfix.txt. Then send the lead the v0.4.84 GO/NO-GO.
 2. **Sketch pick matrix DONE 13:56** (30/30 vs live; bin/pmhit.py infers live's per-click hits, its empty click doesn't clear): TICKETS
    2fd80bb58d + a6368a1279, section "qa 12-03 12:5x: sketch pick matrix" (psui: PS midpoint reach, PS arc 7 px, face over hidden
    edge; skasm took CIRCLE-REACH-7PX, widened to ellipse + line, and OPEN-PART-POINT-PICK). Lead + skasm told. When an owner names
