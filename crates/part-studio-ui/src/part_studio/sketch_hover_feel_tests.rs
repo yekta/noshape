@@ -562,9 +562,10 @@ fn sketch_lines_and_points_light_as_live(cx: &mut TestAppContext) {
         pointer.move_to(cx, &view, away);
         let (px, w) = settled_frame(cx, window, &view);
         band(&cut(&px, w, mid + DVec2::new(20.0, 0.0), false), SELECT, "selected", &mut wrong);
-        // The point's disc: from its rim on the left (away from the lines) to the one on the right.
+        // The point's disc: from its rim on the left (away from the lines) to the one on the right (within a few levels: a
+        // point half a pixel off the row, as one placed at a whole pixel, shades its rim a little).
         let disc = |row: &[[u8; 3]], colour: [u8; 3], what: &str, wrong: &mut Vec<String>| {
-            let rim: Vec<usize> = (0..row.len()).filter(|&i| row[i] == colour).collect();
+            let rim: Vec<usize> = (0..row.len()).filter(|&i| row[i].iter().zip(colour).all(|(a, b)| a.abs_diff(b) <= 4)).collect();
             let width = rim.last().zip(rim.first()).map_or(0, |(b, a)| b - a + 1) as f64 / s;
             if !(9.5..=12.5).contains(&width) {
                 wrong.push(format!("{scale}x point {what}: a {width:.1} px disc: {}", show(row)));
@@ -1209,11 +1210,14 @@ fn a_right_click_where_a_copied_lines_glyphs_were_opens_the_sketch_menu(cx: &mut
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape escape");
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let pointer = Pointer::new(cx, window, &view);
-    // Near the line's end, so the way from the menu to its glyph row crosses no line.
-    let on_line = screen(cx, 27., 0.);
+    // Near the line's end, so the way from the menu to its glyph row crosses no line (past its end point's reach: 3 mm
+    // off, 11 px, the pointer half a pixel right lit the point).
+    let on_line = screen(cx, 25., 0.);
     pointer.move_to(cx, &view, on_line);
-    pointer.right_click(cx, &view, on_line);
+    // (The row is laid out on the frame after the hover.)
+    wait_until(cx, window, |cx| !view.read(cx).ui.glyph_boxes.is_empty());
     let glyph = cx.update(|cx| view.read(cx).ui.glyph_boxes.first().map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0))).expect("the line's glyph row");
+    pointer.right_click(cx, &view, on_line);
     let target = pointer.window_point(cx, glyph);
     let item = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("menu:Copy sketch entities").expect("Copy sketch entities").center();
     // As the scenario runner: three moves to each target, a rest, then the click.
