@@ -1,0 +1,124 @@
+{
+ "name": "os119-cone-out",
+ "about": "Offset surface, Part 5's cone at (152.5, -4.33, 10), Offset 2 mm (DOM), \u2713. Live: Part 5's cone (apex (150, 0, 20), base r 10 at z 0): chip 'Face of Revolve 1', Offset 2 mm. \u2713: OK, Surface 1: 1 face, 2 edges, 953.8089 mm\u00b2, box (138.2111, -11.7889, 0.8944)..(161.7889, 11.7889, 20.8944).",
+ "area": "part-studio",
+ "source": "live batch 119 (standing approval: Offset surface)",
+ "start": "measure-matrix",
+ "remembered": {
+  "offsetSurface": {
+   "length:Millimeter": {
+    "offset": "10 mm"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     152.5,
+     -4.33,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Offset"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "k2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "k2"
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "name": "os119-freeform",
+ "about": "Offset surface, Part 8's extruded spline side at (280, -12, 3), Offset 2 mm (DOM), \u2713. Live: Part 8's extruded spline side (z 0..15): chip 'Face of Extrude 5', Offset 2 mm. \u2713: OK, Surface 1: 1 face, 4 edges, 656.5857 mm\u00b2, box (271.5791, -26.2111, 0)..(301.6438, -13.7449, 15) (z unchanged).",
+ "area": "part-studio",
+ "source": "live batch 119 (standing approval: Offset surface)",
+ "start": "measure-matrix",
+ "remembered": {
+  "offsetSurface": {
+   "length:Millimeter": {
+    "offset": "4 mm"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     280,
+     -12,
+     3
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Offset"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "f2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "f2"
+  }
+ ]
+}
