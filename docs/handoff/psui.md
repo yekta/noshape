@@ -132,7 +132,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Running units / waiters: NONE (all background runs finished; no slot tickets held).
 - Then: replay list q4 (iso72 x6, cl100 x3, ec67-override, der46, fl47-folders, pl47) + cfg45-row-added + fv51 on
   vibex9 with r65.sh; add live's ec116-* (d7995f9b, on main 08:46); 117-119 (ae033298, Isoparametric curve, Isocline,
-  Offset surface on measure-matrix) once landed. Mark TICKETS rows fixed (CFG-TABLE-AUTOCOMPLETE [x], NOW-21 q3 list).
+  Offset surface on measure-matrix, on main 09:10: ip117-*, il118-*, os119-*) and dp120-* (Delete part, on main
+  10:15; live renames later parts down in the preview and result, the dialog's chips keep the pre-feature names);
+  121 Frame + 122 Thicken when live lands them. Mark TICKETS rows fixed (CFG-TABLE-AUTOCOMPLETE [x], NOW-21 q3 list).
 - Still open: skasm-core7 (Cut list Column red from faulty path) check; rc56 chip names after 86b10127; tell live: cv50
   `remembered` needs editControlPoints:true + the Configure-suppression submenu recorder question.
 
