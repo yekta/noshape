@@ -251,6 +251,9 @@ impl FeatureDialog {
                             .child(chosen.unwrap_or_else(|| placeholder.to_string())),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                        // The field is a plain box: the press takes the keyboard out of the dialog (live
+                        // der46-derived-edit-source s10: nothing focused).
+                        this.keyboard_left = true;
                         if this.ref_picker.as_ref().is_some_and(|r| r.path == path_s) {
                             this.ref_picker = None;
                         } else {

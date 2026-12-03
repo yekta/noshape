@@ -3120,6 +3120,9 @@ fn derived_part_clicks_add_parts_and_a_studio_click_takes_them_all(cx: &mut Test
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(field.center(), Modifiers::default());
     draw(cx, window);
     let panel = cx.update(|cx| dialog.read(cx).ref_picker.as_ref().map(|r| r.panel.clone())).expect("the Select Part Studio panel");
+    // Live der46-derived-edit-source s10: the field's click leaves nothing focused (Locations was).
+    let focus = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_focus(w, cx)).unwrap();
+    assert_eq!(focus, None, "the Part Studio field's click takes the keyboard out of the dialog");
     let click = |cx: &mut TestAppContext, value: String| {
         cx.update(|cx| panel.update(cx, |_, cx| cx.emit(crate::select_item::SelectItemEvent::Picked(value))));
         draw(cx, window);

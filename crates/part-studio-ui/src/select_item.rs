@@ -722,6 +722,11 @@ impl SelectItemPanel {
 
     /// The rows of `list` matching the search (reference Part Studios
     /// expand to their parts; the picked one light blue).
+    /// Whether the rows are noted for `state.dialog`: a Part Studio picker's (Derived's), not Frame's or a form's.
+    fn studio_rows_noted(&self) -> bool {
+        self.mode == PanelMode::Reference(ReferenceKind::PartStudio) && !self.frame_profiles && !self.libraries
+    }
+
     fn source_rows(&mut self, list: &[RefSource], query: &str, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let pal = p();
         let thumbs = self.thumbs.clone();
@@ -798,8 +803,15 @@ impl SelectItemPanel {
                     }))
                     .into_any_element()
             });
-            if self.mode == PanelMode::Reference(ReferenceKind::Image) {
+            if self.mode == PanelMode::Reference(ReferenceKind::Image) || self.studio_rows_noted() {
                 crate::ui_script::note_field(|| serde_json::json!({ "label": s.name, "kind": "boolean", "checked": current == s.tab, "child": false }));
+            }
+            // Live's recorder reads a studio's parts from the page, folded or not (der46-derived-edit-source s10).
+            if self.studio_rows_noted() {
+                for (body, name) in &part_hits {
+                    let on = part_picked(&current, &s.tab, body);
+                    crate::ui_script::note_field(|| serde_json::json!({ "label": name, "kind": "boolean", "checked": on, "child": true }));
+                }
             }
             let mut r = row(SharedString::from(format!("sel-src-{}", s.tab)), 0., expander, &s.tab, icon, s.name.clone(), current == s.tab, cx);
             // Configured studios: "Set to last viewed configuration" ▾ on the row.
@@ -2487,6 +2499,17 @@ impl Render for SelectItemPanel {
                     serde_json::json!({ "title": null, "kind": "feature", "tabs": tabs, "fields": fields, "error": null, "ok": null, "titleState": "ok" })
                 });
             }
+        }
+        // Derived's Select Part Studio as live's recorder reads it (der46-derived-edit-source s10): a feature dialog,
+        // untitled, its search box and the rows noted as they were built.
+        if self.studio_rows_noted() {
+            let rows = crate::ui_script::take_fields();
+            let text = self.search.read(cx).value().to_string();
+            crate::ui_script::note_dialog(|| {
+                let fields: Vec<serde_json::Value> = std::iter::once(serde_json::json!({ "label": search_placeholder, "kind": "string", "text": text })).chain(rows).collect();
+                let tabs = serde_json::json!([{ "label": "Current document", "selected": !other }, { "label": "Other documents", "selected": other }]);
+                serde_json::json!({ "title": null, "kind": "feature", "tabs": tabs, "fields": fields, "error": null, "ok": null, "titleState": "ok" })
+            });
         }
         // The sketch's Insert an image as live's recorder reads it (sketch-image-place s3-6): a feature dialog, titled on
         // Libraries; on a document, its search box and the image rows noted as they were built.
