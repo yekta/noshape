@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-03 09:3x)
+# QA handoff (agent qa; current state only, updated 2026-12-03 10:2x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,18 +7,16 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-03 09:3x)
+## RESUME HERE (12-03 10:2x)
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, or the state of units qa-tc66v / qa-dep116;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
 
-1. **tc66 verify RUNNING** (unit qa-tc66v, bin/uiptc66.sh, suites/uiptc66-1203, green 96bd52e65 which holds core 499a87d55a):
-   writes UIPTC66-DONE to run.log. Compare `python3 bin/uipdiff.py suites/uipmcb-1202/uip.log suites/uiptc66-1203/uip.log`; if the
-   s13 Extend-tab states match, mark TRIM-CURVE-EXTEND-EMPTY-RED [x] 499a87d55a and tell core; else add the new first diffs.
-2. **Depth 116-119 rerun WAITING** (unit qa-dep116, bin/uipdep116.sh, suites/uipdep116-1203, displays 541x): waits for "depth batch
-   119:" on main and in green (6 x 300 s; 116 landed 08:46, 117-119 09:10), then all 11[6-9] takes (48: ec116 Edit curve, ip117
-   Isoparametric, il118 Isocline, os119 Offset surface). Then score per batch, file a TICKETS section, tell owners + lead.
-   Batch 120 (dp120 Delete part) is next in the queue: its own rerun (copy uipdep116.sh) once on main.
+1. **Depth 116-120 rerun WAITING** (unit qa-dep116, bin/uipdep116.sh, suites/uipdep116-1203, displays 541x): waits for "depth batch
+   120:" on main and in green (6 x 300 s; 116 landed 08:46, 117-119 09:10), then all 11[6-9]|120 takes (60: ec116 Edit curve, ip117
+   Isoparametric, il118 Isocline, os119 Offset surface, dp120 Delete part). Then score per batch, file a TICKETS section, tell owners + lead.
+   Batches 121 Frame + 122 Thicken queue next: their own rerun (copy uipdep116.sh, unit qa-dep121) once on main.
+2. (spare)
 3. **Compat loop** (qa-compat-loop = bin/compat-loop3.sh 0.4.82, out compat/loop3-0482.out): every 5 min it picks the newest
    main commit whose ci.yml run is T1-green on all 3 OSes, builds its release CLI on vibex8 (bin/compat-check.sh, qa-bisect
    worktree, ~/qa-speed/bin/noshape-compat-cli, under qa-scratch/qa-compat.lock) and checks user docs, hat15, ticket docs,
@@ -43,6 +41,7 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
    waiters from 11-20 (qa-wait-psui-readout, qa-wait-studios-drwdlg).
 
 ## Done 12-03 (reported)
+- 10:1x tc66 verify: core 499a87d55a fixes TRIM-CURVE-EXTEND-EMPTY-RED ([x] 9338f706a8); next diffs to psui CHIP-NAMES-CURVE-VERTEX, PRESELECT-TRIM-CURVE, core TRIM-CURVE-FAIL-FIELD.
 - 09:3x depth 107-115 first run 72/108 (2680/3042): TICKETS 1bed3bfd17 (psui 20 takes, core 16); psui, core, lead told.
 - 04:50 cut verdict GO e46739b2 vs 0.4.82 (user/ticket/authored SAME, SPEED OK). 03:45 check c814637e: corpus britatap
   12/21/11 -> 14/25/13 = core's intended 0dbd7a4e26.
