@@ -271,6 +271,8 @@ pub struct OsMenu {
     truncate: bool,
     /// The checked row is the active one, `#b2ddf6` whatever the pointer is on (live's sort menus, class `active`).
     active_checked: bool,
+    /// A submenu live's recorder doesn't read: its menu stays the list (`unread`).
+    unread: bool,
     /// The pointer has moved over the menu since it opened (a row merely under the pointer when it opened hasn't
     /// opened its submenu in live yet: [`root_ui_state`]).
     moved: bool,
@@ -291,7 +293,7 @@ impl Focusable for OsMenu {
 impl OsMenu {
     pub fn build(window: &mut Window, cx: &mut App, f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self) -> Entity<Self> {
         bind_keys(cx);
-        cx.new(|cx| f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, moved: false, tips: Default::default(), keep_open: Default::default() }, window, cx))
+        cx.new(|cx| f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default() }, window, cx))
     }
 
     /// Select-list style, `width` wide (the field's width).
@@ -325,6 +327,13 @@ impl OsMenu {
     /// The camera and render options menu's style.
     pub fn camera(mut self) -> Self {
         self.camera = true;
+        self
+    }
+
+    /// As a submenu, not read as the list (live cfg-submenu-1203: Configure suppression's inputs are a list the recorder
+    /// doesn't find, so it reads the menu with Configure suppression highlighted).
+    pub fn unread(mut self) -> Self {
+        self.unread = true;
         self
     }
 
@@ -1084,7 +1093,7 @@ fn state_of(menu: &Entity<OsMenu>, in_camera: bool, deepest: bool, cx: &App) -> 
     let m = menu.read(cx);
     // An open submenu is the list (live's recorder reads the deepest one: ui-parity folder-menu-collapse-all), but
     // not a page dropdown's (in-context-follow-position: Follow position ▸ open, the list its menu).
-    if let Some(sub) = m.open_submenu().filter(|_| !m.page && deepest) {
+    if let Some(sub) = m.open_submenu().filter(|s| !m.page && deepest && !s.read(cx).unread) {
         return state_of(sub, in_camera || m.camera, true, cx);
     }
     let mut rows = Vec::new();

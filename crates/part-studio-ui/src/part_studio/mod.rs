@@ -7514,7 +7514,7 @@ impl PartStudioView {
                 };
                 if all_inputs.len() > 1 {
                     let items: Vec<crate::os_menu::OsMenuItem> = all_inputs.iter().map(|(input, name)| item(name, action(input.clone()))).collect();
-                    return m.submenu("Configure suppression", window, cx, move |sm, _, _| items.into_iter().fold(sm, |sm, i| sm.item(i)));
+                    return m.submenu("Configure suppression", window, cx, move |sm, _, _| items.into_iter().fold(sm.unread(), |sm, i| sm.item(i)));
                 }
                 m.item(match &configure_with {
                     None => item("Configure suppression", action(first)),

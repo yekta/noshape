@@ -595,6 +595,10 @@ fn rows() -> Vec<Row> {
             draw(cx, l.window);
             let (second, name) = inputs.get(1).cloned().ok_or("two inputs")?;
             let first_row = l.bounds(cx, &format!("menu:{}", inputs[0].1)).is_some();
+            // Live cfg-submenu-1203: the recorder reads the menu, Configure suppression highlighted, not the inputs.
+            let list = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)["list"].clone()).unwrap();
+            let lit = list["highlighted"].as_u64().and_then(|i| list["rows"].get(i as usize)).cloned();
+            expect(lit, Some(serde_json::json!("Configure suppression")), "the list's highlighted row")?;
             let at = l.bounds(cx, &format!("menu:{name}")).ok_or("no submenu row for the second input")?.center();
             l.press(cx, at, MouseButton::Left, NONE, 1);
             let with = cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.configuration.configured.iter().find(|c| c.feature == fid && c.param == noshape_model::configuration::SUPPRESSED_PARAM).map(|c| c.input.clone())));
