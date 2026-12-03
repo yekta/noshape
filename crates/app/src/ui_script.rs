@@ -293,6 +293,16 @@ fn modifiers(step: &Value) -> Modifiers {
     m
 }
 
+/// Whether the checkbox labelled `label` in a step's state is ticked.
+fn checkbox_checked(state: &Value, label: &str) -> Option<bool> {
+    match state {
+        Value::Object(o) if o.get("label").and_then(Value::as_str) == Some(label) && o.get("checked").is_some_and(Value::is_boolean) => o["checked"].as_bool(),
+        Value::Object(o) => o.values().find_map(|v| checkbox_checked(v, label)),
+        Value::Array(a) => a.iter().find_map(|v| checkbox_checked(v, label)),
+        _ => None,
+    }
+}
+
 /// The name a control target is recorded under (`ui_script::mark`), if it is one.
 fn control_name(t: &Value) -> Option<String> {
     // A chip's × (`"index"`: which chip, the first by default), a row's eye; other buttons go by their tooltip.
@@ -816,7 +826,14 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
             let asm = ws.update(cx, |w, _| w.active_assembly()).ok().flatten();
             let drw = ws.update(cx, |w, _| w.active_drawing()).ok().flatten();
             let fsv = ws.update(cx, |w, _| w.active_feature_studio()).ok().flatten();
+            // A checkbox step's `set` already shown: live's runner leaves it unclicked (mt102-edge s7: Merge off).
+            let set = target.get("checkbox").and_then(Value::as_str).zip(target.get("set").and_then(Value::as_bool));
+            let already = match set {
+                Some((label, on)) if what == "click" => checkbox_checked(&read(cx).await, label) == Some(on),
+                _ => false,
+            };
             let result: Result<(), String> = match what {
+                _ if already => Ok(()),
                 "click" | "dblclick" | "rclick" | "hover" => match cx.update(|_, cx| fsv.as_ref().and_then(|v| v.read(cx).ui_target_point(&target, cx)).unwrap_or_else(|| locate(&target, &ps, &asm, &drw, cx))).unwrap_or_else(|e| Err(e.to_string())) {
                     Ok(mut at) => {
                         // A control below its list's fold is wheeled into view first, as a browser's click scrolls to
