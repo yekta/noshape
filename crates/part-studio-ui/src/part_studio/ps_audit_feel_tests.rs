@@ -165,6 +165,23 @@ fn a_preselected_vertex_fills_constrained_surface_vertices(cx: &mut TestAppConte
     assert_eq!(dialog_state(cx, window, &view).0.as_deref(), Some("enabled"), "✓");
 }
 
+/// Live ft63-preselect: Part 1 selected before Frame trim leaves its Frame groups empty (an array of groups takes no
+/// preselection; one of single vertices does, above).
+#[gpui::test]
+fn a_preselected_part_stays_out_of_frame_trims_groups(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-presel-frame-trim");
+    let part = cx.update(|cx| {
+        let b = view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        Reference::Body(b.id.clone())
+    });
+    view.update(cx, |v, _| v.selection = vec![part]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("frameTrim", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let groups = cx.update(|cx| d.read(cx).feature.params.array("frameGroups").iter().map(|e| e.query("frames").len()).sum::<usize>());
+    assert_eq!(groups, 0, "parts in Frame groups");
+}
+
 /// Live drag16-ps-transform-x-arrow: a face selected, Transform (whose fields take no faces) opens with the face's part
 /// in "Entities to transform or copy"; Fillet still takes an edge itself.
 #[gpui::test]

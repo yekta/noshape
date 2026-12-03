@@ -8041,12 +8041,13 @@ fn preselect(ty: &FeatureType, feature: &mut Feature, selection: &[Reference], p
         if !s.is_visible(&feature.params) && !(std_init && matches!(s.id, "initEntities" | "preselectedEntities" | "preselection")) {
             continue;
         }
-        // A driven array (Constrained surface's Vertices) takes an entry per entity (live cs62-preselect); the dialog
-        // fills the entries' other values.
+        // A driven array of one entity each (Constrained surface's Vertices) takes an entry per entity (live
+        // cs62-preselect); the dialog fills the entries' other values. One of groups (Frame trim's Frame groups) takes
+        // none (live ft63-preselect).
         if let ParamKind::Array { item, .. } = &s.kind
             && s.hints.has(Hints::DRIVEN_QUERY)
             && let Some((q, filter)) = item.iter().find_map(|p| match p.kind {
-                ParamKind::Query { filter, .. } => Some((p.id, filter)),
+                ParamKind::Query { filter, max_picks: Some(1) } => Some((p.id, filter)),
                 _ => None,
             })
         {
