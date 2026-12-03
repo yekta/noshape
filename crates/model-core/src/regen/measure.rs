@@ -346,18 +346,9 @@ fn refine_min(a: &Shape, b: &Shape, p: DVec3, q: DVec3) -> (DVec3, DVec3) {
     if p2.distance(q2) < p.distance(q) - 1e-10 { (p2, q2) } else { (p, q) }
 }
 
-/// An edge's length; an ellipse's integrated exactly (OCCT's fixed-order integration reads a 12 x 6 ellipse as
-/// 58.207 for live's 58.131, measure-matrix ellipse#0).
+/// An edge's length.
 fn curve_length(s: &Shape) -> Option<f64> {
-    let Ok(k::EdgeInfo { curve: k::Curve::Ellipse { major_radius: a, minor_radius: b, .. }, first_param: t0, last_param: t1, .. }) = s.edge_info() else {
-        return s.length().ok();
-    };
-    // Simpson's rule over 1024 steps of the ellipse's speed.
-    let n = 1024;
-    let h = (t1 - t0) / n as f64;
-    let speed = |t: f64| (a * a * t.sin().powi(2) + b * b * t.cos().powi(2)).sqrt();
-    let sum: f64 = (0..=n).map(|i| speed(t0 + h * i as f64) * if i == 0 || i == n { 1.0 } else if i % 2 == 1 { 4.0 } else { 2.0 }).sum();
-    Some((sum * h / 3.0).abs())
+    s.length().ok()
 }
 
 /// `edge` lies in `face`: points along it (at most 9) all on the face.

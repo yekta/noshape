@@ -1921,3 +1921,19 @@ fn coplanar_faces_within_live_zero_length_merge_in_a_union() {
     assert_eq!(fused_slanted_prisms(3e-7), 6);
     assert_eq!(fused_slanted_prisms(5e-6), 7);
 }
+
+/// An ellipse's length properties are exact (OCCT's LinearProperties read a 12 x 6 one 58.207 mm long, 0.13 % over).
+#[test]
+fn an_ellipses_length_is_exact() {
+    let mm = 1e-3;
+    let plane = Plane::new(DVec3::new(5.0, 0.0, 0.0) * mm, DVec3::Z, DVec3::X);
+    let e = Segment2d::Ellipse { center: DVec2::ZERO, major_radius: 12.0 * mm, minor_radius: 6.0 * mm, rotation: 0.3 };
+    let p = linear_properties(&make_wire_2d(&plane, &[e]).unwrap()).unwrap();
+    let n = 20000;
+    let exact: f64 = (0..n).map(|i| {
+        let t = (i as f64 + 0.5) / n as f64 * 2.0 * PI;
+        (12.0 * t.sin()).hypot(6.0 * t.cos()) * 2.0 * PI / n as f64
+    }).sum();
+    assert!((p.mass / mm - exact).abs() < 1e-6, "{} mm against {exact}", p.mass / mm);
+    assert!((p.center - DVec3::new(5.0, 0.0, 0.0) * mm).length() < 1e-9 * mm, "{:?}", p.center);
+}

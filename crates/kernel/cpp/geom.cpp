@@ -33,6 +33,9 @@
 #include <Bnd_Box.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
 #include <GProp_GProps.hxx>
+#include <GProp_PGProps.hxx>
+#include <math.hxx>
+#include <math_Vector.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <GeomConvert.hxx>
 #include <Geom_TrimmedCurve.hxx>
@@ -43,6 +46,8 @@
 #include <Geom_Plane.hxx>
 #include <Geom_SurfaceOfLinearExtrusion.hxx>
 #include <Geom_SurfaceOfRevolution.hxx>
+#include <TColStd_Array1OfReal.hxx>
+#include <TopExp.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopTools_IndexedMapOfShape.hxx>
 #include <Geom2d_Curve.hxx>
@@ -1706,12 +1711,47 @@ PropsF props_surface(const OcShape& s)
   return to_props(s.surface_props([&] { return surface_props(s.shape); }));
 }
 
+// Length properties of each distinct edge, by 10-point Gauss over parts of every C2 span (OCCT's LinearProperties
+// takes a 5-point rule over a whole ellipse: a 12 x 6 one 58.207 mm long against 58.131).
+static GProp_PGProps linear_props_precise(const TopoDS_Shape& shape)
+{
+  math_Vector nodes(1, 10), weights(1, 10);
+  math::GaussPoints(10, nodes);
+  math::GaussWeights(10, weights);
+  TopTools_IndexedMapOfShape edges;
+  TopExp::MapShapes(shape, TopAbs_EDGE, edges);
+  GProp_PGProps g;
+  for (int i = 1; i <= edges.Extent(); ++i)
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(edges(i));
+    if (BRep_Tool::Degenerated(e) || !BRep_Tool::IsGeometric(e))
+      continue;
+    BRepAdaptor_Curve c(e);
+    const int         n = c.NbIntervals(GeomAbs_C2);
+    TColStd_Array1OfReal knots(1, n + 1);
+    c.Intervals(knots, GeomAbs_C2);
+    const int parts = c.GetType() == GeomAbs_Line ? 1 : n > 1 ? 2 : 8;
+    for (int k = 1; k <= n; ++k)
+      for (int part = 0; part < parts; ++part)
+      {
+        const double a = knots(k) + (knots(k + 1) - knots(k)) * part / parts, b = a + (knots(k + 1) - knots(k)) / parts;
+        for (int q = 1; q <= 10; ++q)
+        {
+          gp_Pnt p;
+          gp_Vec d;
+          c.D1((a + b) / 2 + (b - a) / 2 * nodes(q), p, d);
+          if (const double w = (b - a) / 2 * weights(q) * d.Magnitude(); w > 0)
+            g.AddPoint(p, w);
+        }
+      }
+  }
+  return g;
+}
+
 PropsF props_linear(const OcShape& s)
 {
   require_non_null(s.shape, "shape");
-  GProp_GProps g;
-  BRepGProp::LinearProperties(s.shape, g, true);
-  return to_props(g);
+  return to_props(linear_props_precise(s.shape));
 }
 
 extern thread_local bool t_props_coarse;
@@ -1729,9 +1769,7 @@ PropsF props_bounds(const OcShape& s, uint8_t kind)
   PropsF       fine, coarse;
   if (kind == 2)
   {
-    GProp_GProps g;
-    BRepGProp::LinearProperties(s.shape, g, true);
-    fine       = to_props(g);
+    fine       = to_props(linear_props_precise(s.shape));
     double len = 0;
     for (TopExp_Explorer x(s.shape, TopAbs_EDGE); x.More(); x.Next())
       if (!BRep_Tool::Degenerated(TopoDS::Edge(x.Current())))
