@@ -401,7 +401,8 @@ impl FeatureDialog {
                         }
                         match entries.iter().find(|f| f["kind"] == "enum" || f["kind"] == "number") {
                             Some(f) if f["kind"] == "enum" => fields.push(json!({ "label": label, "kind": "enum", "text": f["text"].clone(), "state": "ok" })),
-                            Some(f) => fields.push(json!({ "label": label, "kind": "number", "text": f["text"].clone(), "focused": false, "state": "ok" })),
+                            // Focused as that input (live fv51-variable-two-vertices s17: the first vertex's Radius).
+                            Some(f) => fields.push(json!({ "label": label, "kind": "number", "text": f["text"].clone(), "focused": f["focused"].as_bool().unwrap_or(false), "state": "ok" })),
                             None => {}
                         }
                         fields.extend(entries);

@@ -2749,8 +2749,8 @@ impl PartStudioView {
         }
         let dialog = e.dialog.clone();
         // A number of the wrong type ("10 deg" for a depth) isn't a step: Undo stays off (live
-        // mistake-var-unit-angle-in-depth s6).
-        if dialog.read(cx).has_invalid_value() {
+        // mistake-var-unit-angle-in-depth s6), nor one out of its range (live fv51-curvature-magnitude s24: Magnitude 2).
+        if dialog.read(cx).has_invalid_value() || dialog.read(cx).range_error().is_some() {
             return;
         }
         e.history.checkpoint(&dialog.read(cx).feature);

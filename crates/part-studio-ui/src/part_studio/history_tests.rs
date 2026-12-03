@@ -161,3 +161,62 @@ fn editing_another_feature_from_a_sketch_closes_the_sketch(cx: &mut TestAppConte
     let open = cx.update(|cx| (view.read(cx).sketch.is_some(), view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).feature.id)));
     assert_eq!(open, (false, Some(extrude)), "(sketch open, the dialog's feature)");
 }
+
+/// A new Fillet on the block's first edge, its dialog.
+fn fillet_on_an_edge(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, Entity<crate::feature_dialog::FeatureDialog>) {
+    let (window, view) = block_fillet(cx, name);
+    let edge = cx.update(|cx| view.read(cx).display.bodies[0].edge_refs[0].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| d.update(cx, |d, cx| { d.add_pick(edge, cx); }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    (window, view, d)
+}
+
+/// Live fv51-curvature-magnitude s24: Enter on a Magnitude out of its range (2) is no step: Undo stays as it was.
+#[gpui::test]
+fn an_out_of_range_value_entered_is_no_undo_step(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let (window, view, d) = fillet_on_an_edge(cx, "hist-range-no-step");
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("crossSection", ParamValue::Enum("CURVATURE".into()), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.history.undo.len()));
+    let before = steps(cx);
+    cx.update_window(window, |_, w, cx| d.update(cx, |d, cx| d.focus_field_selected("magnitude", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["2", "enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| d.read(cx).range_error()), Some("magnitude"), "2 is out of Magnitude's range");
+    assert_eq!(steps(cx), before, "no undo step");
+}
+
+/// Live fv51-asymmetric s6: Measurement Width → Radius brings up "› ☑ Allow edge overflow", folded: its Edges to keep
+/// isn't drawn, so it doesn't become the active field.
+#[gpui::test]
+fn a_field_in_a_folded_group_does_not_take_the_focus(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let (window, view, d) = fillet_on_an_edge(cx, "hist-folded-no-focus");
+    for v in ["WIDTH", "RADIUS"] {
+        cx.update(|cx| d.update(cx, |d, cx| d.set_value("blendControlType", ParamValue::Enum(v.into()), cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    }
+    let active = cx.update(|cx| d.read(cx).active_query.clone());
+    assert_ne!(active.as_deref(), Some("keepEdges"), "Edges to keep is folded");
+}
+
+/// Live fv51-variable-point-on-edge s17: Add point on edge makes the new point's Edge active and gives it the keyboard.
+#[gpui::test]
+fn add_point_on_edge_focuses_the_new_edge_field(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let (window, view, d) = fillet_on_an_edge(cx, "hist-add-point-focus");
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("isVariable", ParamValue::Bool(true), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let add = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("add-pointOnEdgeSettings").expect("Add point on edge");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(add.center(), gpui_kit::Modifiers::default());
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let focus = cx.update_window(window, |_, w, cx| d.read(cx).ui_focus(w, cx)).unwrap();
+    assert_eq!(focus.as_ref().and_then(|f| f["label"].as_str()), Some("Edge"), "{focus:?}");
+}

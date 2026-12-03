@@ -1883,7 +1883,7 @@ fn bridging_and_edit_curve_editing_logic_runs_std() {
     });
     let got = edit_logic(&s, &old, &["editControlPoints", "controlPointEdits"]);
     let edits = got.iter().find(|x| x.starts_with("controlPointEdits=")).unwrap_or_else(|| panic!("{got:?}"));
-    assert!(edits.contains("\"x\": Expr(ExprValue { text: \"0 mm\""), "{edits}");
+    assert!(["0 mm", "0*m"].iter().any(|t| edits.contains(&format!("\"x\": Expr(ExprValue {{ text: \"{t}\""))), "{edits}");
 
     // Projected curve: a preselected edge becomes its Edges to project.
     let mut s = Studio::new();
@@ -1947,7 +1947,8 @@ fn routing_curve_editing_logic_runs_std() {
     s.add("routingCurve", |p| p.set("points", ParamValue::Array(vec![point("30 mm"), ParamValues::default()])));
     let got = edit_logic(&s, &old, &["points"]);
     let points = got.iter().find(|x| x.starts_with("points=")).unwrap_or_else(|| panic!("{got:?}"));
-    assert_eq!(points.matches("\"dx\": Expr(ExprValue { text: \"30 mm\"").count(), 2, "{points}");
+    let dx = |t: &str| points.matches(&format!("\"dx\": Expr(ExprValue {{ text: \"{t}\"")).count();
+    assert_eq!(dx("30 mm") + dx("0.03*m"), 2, "{points}");
 }
 
 /// std's holeEditLogic through the host natives: a new hole's Merge scope is

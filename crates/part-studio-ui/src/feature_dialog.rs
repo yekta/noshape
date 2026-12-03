@@ -753,11 +753,21 @@ impl FeatureDialog {
     /// dialog order.
     fn visible_selection_fields(&self) -> Vec<&'static str> {
         let params = &self.feature.params;
+        // A field in a folded group (Fillet's Edges to keep under "› ☑ Allow edge overflow") isn't drawn, so it never
+        // takes the focus (live fv51-asymmetric s6): it is the one hidden with the folded headers off.
+        let unfolded = (!self.collapsed_groups.is_empty()).then(|| {
+            let mut off = params.clone();
+            for h in &self.collapsed_groups {
+                off.set(h, ParamValue::Bool(false));
+            }
+            off
+        });
         self.ty
             .params
             .iter()
             .filter(|s| s.is_visible(params) && !s.hints.has(Hints::ALWAYS_HIDDEN))
             .filter(|s| matches!(s.kind, ParamKind::Query { .. }) || s.hints.has(Hints::DRIVEN_QUERY) || s.hints.has(Hints::ALLOW_ARRAY_FOCUS))
+            .filter(|s| unfolded.as_ref().is_none_or(|off| s.is_visible(off)))
             .map(|s| s.id)
             .collect()
     }
@@ -4379,7 +4389,11 @@ impl FeatureDialog {
                                 if collapse {
                                     this.closed_items.insert(format!("{arr_id}.{}", a.len() - 1));
                                 } else if let Some(q) = shown {
+                                    // The new active field takes the keyboard from the button (live
+                                    // fv51-variable-point-on-edge s17: Add point on edge, focus "Edge").
                                     this.active_query = Some(item_path(arr_id, a.len() - 1, q));
+                                    this.focus_dialog_pending = true;
+                                    this.keyboard_left = false;
                                 }
                             }
                             this.changed(cx);

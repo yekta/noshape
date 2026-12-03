@@ -2082,9 +2082,9 @@ fn routing_target_length_starts_at_the_curve_length(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("hasTargetLength", ParamValue::Bool(true), cx)));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
-    let got = cx.update(|cx| { let d = dialog.read(cx); (d.title_text(), d.feature.params.expr("targetLength").map(|e| e.text.clone())) });
-    let len = got.1.as_deref().and_then(|t| t.strip_suffix(" mm")).and_then(|t| t.parse::<f64>().ok()).unwrap_or(0.0);
-    assert!(len > 70.0, "(title, target length): {got:?}");
+    let got = cx.update(|cx| { let d = dialog.read(cx); (d.title_text(), d.feature.params.expr("targetLength").cloned()) });
+    let len = got.1.as_ref().and_then(|e| e.cached).map_or(0.0, |q| q.value);
+    assert!(len > 0.07, "(title, target length): {got:?}");
 }
 
 /// The block with a Routing curve in Multiple mode: three points at the origin, the 2nd moved 40 mm along X and the 3rd
