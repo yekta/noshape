@@ -16,14 +16,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P0 **FEEL-PS-SKETCH-CURVE-REACH-7PX (psui)**: in the Part Studio a click 7 px off a sketch arc takes it in ours;
   live misses it (takes the plane behind): pk-ps-arc-z20 (20 notches, 0.112 mm/px): live arc / arc / PLANE Front, ours
   arc x3. Lines, circles and points match live there (pk-ps-line-z20, pk-ps-circle-*, pk-ps-point-*).
-- [ ] P0 **FEEL-SKETCH-CIRCLE-REACH-7PX (psui)**: with Sketch 10 open, a click 7 px outside the circle (90,-67) r 6
+- [ ] P0 **FEEL-SKETCH-CIRCLE-REACH-7PX (skasm; lead 12-03: from psui)**: with Sketch 10 open, a click 7 px outside the circle (90,-67) r 6
   at its top takes the Front plane behind in ours; live takes the circle (pk-sk-circle-z0 and -z20: live circle x3, ours
   circle / circle / PLANE Front). Arcs match live there (pk-sk-arc-*: 7 px -> PLANE Front in both).
 - [ ] P0 **FEEL-PICK-FACE-OVER-HIDDEN-EDGE (psui)**: a click at the pixel of (330, -4, 0), the back of the extruded
   ellipse's bottom edge, hidden behind Extrude 6's side face, selects EDGE Part 9 in ours; live selects the FACE Part 9
   (pk-occ-ps-ellipse-back and pk-occ-sk-ellipse-back, Part Studio and with Sketch 10 open). The nearest visible edge
   (the top front ellipse) is 6.3 px away.
-- [ ] P0 **FEEL-SKETCH-OPEN-PART-POINT-PICK (psui)**: with Sketch 10 open, a click at the pixel of (10, -15, 0), the
+- [ ] P0 **FEEL-SKETCH-OPEN-PART-POINT-PICK (skasm; lead 12-03: from psui)**: with Sketch 10 open, a click at the pixel of (10, -15, 0), the
   midpoint of Part 1's left bottom edge, selects nothing in ours; live selects POINT Part 1, as both do in the Part Studio
   (pk-occ-sk-hidden-left-edge vs pk-occ-ps-hidden-left-edge). (12:59's FEEL-PS-HIDDEN-EDGE-MIDPOINT-THROUGH-BODY is
   withdrawn: live picks that point too.)
