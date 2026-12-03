@@ -832,9 +832,34 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 Some((label, on)) if what == "click" => checkbox_checked(&read(cx).await, label) == Some(on),
                 _ => false,
             };
+            // The pointer's target, before the match (a click, double click, right click or hover).
+            let found = if !already && matches!(what, "click" | "dblclick" | "rclick" | "hover") {
+                let mut found = cx.update(|_, cx| fsv.as_ref().and_then(|v| v.read(cx).ui_target_point(&target, cx)).unwrap_or_else(|| locate(&target, &ps, &asm, &drw, cx))).unwrap_or_else(|e| Err(e.to_string()));
+                // A feature-list row out of the list's drawn rows is wheeled into view, down then up, as live's
+                // runner scrolls to it (qa RUNNER-ROW-SCROLL-INTO-VIEW: the 27-row measure-matrix start).
+                if target.get("feature").is_some() {
+                    for down in [true, false] {
+                        for _ in 0..12 {
+                            if found.is_ok() {
+                                break;
+                            }
+                            let Some(c) = noshape_app_core::ui_script::named("feature:").into_iter().find_map(|(k, _)| noshape_app_core::ui_script::clip_of(&k)) else { break };
+                            let dy = c.size.height * if down { -0.8 } else { 0.8 };
+                            let wheel = ScrollWheelEvent { position: c.center(), delta: ScrollDelta::Pixels(point(px(0.), dy)), ..Default::default() };
+                            let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::ScrollWheel(wheel), cx));
+                            sleep(cx, 120).await;
+                            redraw(cx).await;
+                            found = cx.update(|_, cx| locate(&target, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string()));
+                        }
+                    }
+                }
+                found
+            } else {
+                Err(String::new())
+            };
             let result: Result<(), String> = match what {
                 _ if already => Ok(()),
-                "click" | "dblclick" | "rclick" | "hover" => match cx.update(|_, cx| fsv.as_ref().and_then(|v| v.read(cx).ui_target_point(&target, cx)).unwrap_or_else(|| locate(&target, &ps, &asm, &drw, cx))).unwrap_or_else(|e| Err(e.to_string())) {
+                "click" | "dblclick" | "rclick" | "hover" => match found {
                     Ok(mut at) => {
                         // A control below its list's fold is wheeled into view first, as a browser's click scrolls to
                         // it (ver-show-more-changes: Show more changes… under the history's fold).

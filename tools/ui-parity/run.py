@@ -1601,6 +1601,22 @@ def button_focused(a, b, after_button):
         b["focus"] = a.get("focus")
 
 
+def unnamed_at_open(a, b, at_tool):
+    """At the click on a tool live's dialog reads the feature's bare name for a frame before it is numbered ("Isocline",
+    then "Isocline 1": il118-sphere-split-30 s3); ours is numbered at once. Ours takes live's title there."""
+    da, db = a.get("dialog"), b.get("dialog")
+    if not (at_tool and isinstance(da, dict) and isinstance(db, dict) and isinstance(da.get("title"), str)):
+        return
+    t = da["title"]
+    if not re.fullmatch(re.escape(t) + r" \d+", str(db.get("title"))):
+        return
+    numbered = db["title"]
+    db["title"] = t
+    f = b.get("focus")
+    if isinstance(f, dict) and f.get("dialog") == numbered:
+        f["dialog"] = t
+
+
 def created_feature_owner(a, b):
     """A feature picked in the list that the take created: live's reader names no owner for it (its names come from the
     document as opened: mistake-extrude-open-sketch s12, mistake-sketch-gap-profile-extrude s13; features there before
@@ -2086,15 +2102,17 @@ def compare(live, ours, whole_document=True):
             clicked = None
         if clicked:
             frame_late[f"step {s.get('step')}"] = clicked
-    # The steps since a click on a dialog's button, until the next click or key; a hover moves no focus
-    # (button_focused; mistake-extrude-open-sketch s17: the failing Extrude's row hovered after ✓).
+    # The steps since a click on a dialog's button, until the next click or key; a hover or a shot moves no focus
+    # (button_focused; mistake-extrude-open-sketch s17: the failing Extrude's row hovered after ✓; ip117-cyl s14: the
+    # shot after Add Curve).
     button_late, on_button = set(), False
     for s in steps:
         do = s.get("do") if isinstance(s.get("do"), dict) else {}
-        if do.get("do") not in ("wait", "hover"):
+        if do.get("do") not in ("wait", "hover", "shot"):
             on_button = do.get("do") == "click" and isinstance(do.get("on"), dict) and "button" in do["on"]
         if on_button:
             button_late.add(f"step {s.get('step')}")
+    tool_clicks = {f"step {s.get('step')}" for s in steps if isinstance(s.get("do"), dict) and s["do"].get("do") == "click" and isinstance(s["do"].get("on"), dict) and "tool" in s["do"]["on"]}
     # (A drag's free end too: hist25-ver-history-entries drags a circle's centre to a sketch_point.)
     free_clicks = any(isinstance((st.get("do") or {}).get(k), dict) and "sketch_point" in st["do"][k] for st in steps for k in ("on", "to"))
     plane_normal = sketch_plane_normal(steps)
@@ -2211,6 +2229,7 @@ def compare(live, ours, whole_document=True):
         b = drawn_rows_only(a, b)
         b = same_fieldless_focus(a, b)
         button_focused(a, b, name in button_late)
+        unnamed_at_open(a, b, name in tool_clicks)
         created_feature_owner(a, b)
         # A native <select> picked from: live's pointer stays on it and its title (the picked value) shows as a
         # tooltip; ours' pointer is on the list's row it picked (ver-filter-tab).
