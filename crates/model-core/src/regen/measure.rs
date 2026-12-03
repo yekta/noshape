@@ -183,6 +183,12 @@ pub fn measure(ctx: &Context, refs: &[Reference]) -> Vec<(String, Measurement)> 
 /// An open sketch's picks (`sketch`, as shapes) measured with the model picks `refs` (live esc-sketch-click-empty s22:
 /// a sketch line and the Front plane read "Parallel dist").
 pub fn measure_with(ctx: &Context, sketch: &[Shape], refs: &[Reference]) -> Vec<(String, Measurement)> {
+    // A mate connector measures from the other pick to it (live measure-matrix mate-connector#3, sphere#6: the
+    // distances' axis rows run toward the connector).
+    let connector = |r: &Reference| ctx.connectors.iter().any(|c| &c.reference == r);
+    let mut ordered = refs.to_vec();
+    ordered.sort_by_key(connector);
+    let refs = ordered.as_slice();
     let shapes: Vec<Vec<Shape>> = sketch.iter().map(|s| vec![s.clone()]).chain(refs.iter().map(|r| resolve_shapes(ctx, r))).collect();
     let rows = measure_shapes(&shapes);
     let is_plane = |r: &Reference| matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. });
@@ -381,12 +387,15 @@ fn farthest_near(shapes: &[Shape], at: DVec3, from: DVec3) -> DVec3 {
             }
             // Kept on the face within 1 nm: at `tol` a disc's Max dist against its rim read 16.001 for live's 16.000.
             let on_face = |x: DVec3| f.project_point(x).is_ok_and(|r| r.distance <= 1e-9);
+            // A full turn (a cylinder's, a torus's) wraps across its seam rather than stopping there (live cone#2).
+            let turn = |lo: f64, hi: f64| move |x: f64| if (hi - lo - std::f64::consts::TAU).abs() < 1e-9 { lo + (x - lo).rem_euclid(hi - lo) } else { x.clamp(lo, hi) };
+            let (wu, wv) = (turn(u0, u1), turn(v0, v1));
             let (mut u, mut v) = (pr.u, pr.v);
             let mut d = pr.point.distance(from);
             let (mut su, mut sv) = ((u1 - u0) * 0.05, (v1 - v0) * 0.05);
             while su > (u1 - u0) * 1e-13 || sv > (v1 - v0) * 1e-13 {
                 let step = [(su, 0.0), (-su, 0.0), (0.0, sv), (0.0, -sv)].into_iter().find_map(|(du, dv)| {
-                    let (nu, nv) = ((u + du).clamp(u0, u1), (v + dv).clamp(v0, v1));
+                    let (nu, nv) = (wu(u + du), wv(v + dv));
                     let x = f.point_at_uv(nu, nv).ok()?;
                     (x.distance(from) > d && on_face(x)).then_some((nu, nv, x.distance(from)))
                 });
@@ -408,6 +417,8 @@ fn farthest_near(shapes: &[Shape], at: DVec3, from: DVec3) -> DVec3 {
                 continue;
             }
             let at_t = |t: f64| e.point_at(t).ok();
+            // A closed edge (an ellipse, a circle) wraps across its seam (live measure-matrix ellipse#2).
+            let wrap = |t: f64| if info.closed { t0 + (t - t0).rem_euclid(t1 - t0) } else { t.clamp(t0, t1) };
             // Where `at` is on the edge: the nearest of 64 samples, then refined.
             let n = 64;
             let Some((mut t, mut near)) = (0..=n).filter_map(|i| {
@@ -417,7 +428,7 @@ fn farthest_near(shapes: &[Shape], at: DVec3, from: DVec3) -> DVec3 {
             let mut st = (t1 - t0) / n as f64;
             while st > (t1 - t0) * 1e-13 {
                 match [st, -st].into_iter().find_map(|dt| {
-                    let nt = (t + dt).clamp(t0, t1);
+                    let nt = wrap(t + dt);
                     let dd = at_t(nt)?.distance(at);
                     (dd < near).then_some((nt, dd))
                 }) {
@@ -432,7 +443,7 @@ fn farthest_near(shapes: &[Shape], at: DVec3, from: DVec3) -> DVec3 {
             let mut st = (t1 - t0) * 0.05;
             while st > (t1 - t0) * 1e-13 {
                 match [st, -st].into_iter().find_map(|dt| {
-                    let nt = (t + dt).clamp(t0, t1);
+                    let nt = wrap(t + dt);
                     let nd = at_t(nt)?.distance(from);
                     (nd > d).then_some((nt, nd))
                 }) {
@@ -1535,6 +1546,15 @@ mod tests {
         assert_eq!(labels(&measure_shapes(&[vec![ball.clone()]])), ["Radius", "Area", "Diameter", "Center"]);
         let point = k::make_vertex(DVec3::new(0.05, 0.0, 0.0)).unwrap();
         assert_eq!(labels(&measure_shapes(&[vec![point.clone()], vec![ball.clone()]])), ["Min dist", "Area", "Center dist", "Max dist"]);
+        // Live ellipse#2: the farthest point just past the ellipse's seam (its +X end) is found across it.
+        let off = k::make_vertex(DVec3::new(0.30, -0.008, 0.0)).unwrap();
+        let r = measure_shapes(&[vec![off], vec![rim.clone()]]);
+        let max = r.iter().find_map(|(n, m)| match m { Measurement::Distance { distance, .. } if n == "Max dist" => Some(*distance), _ => None }).unwrap();
+        let exact = (0..200_000).map(|i| {
+            let t = std::f64::consts::TAU * i as f64 / 200_000.0;
+            DVec3::new(0.33 + 0.012 * t.cos(), -0.01 + 0.006 * t.sin(), 0.0).distance(DVec3::new(0.30, -0.008, 0.0))
+        }).fold(0.0, f64::max);
+        assert!((max - exact).abs() < 1e-9, "{max} vs {exact}");
         // Live s-point#4: a point and a full circle, Max dist across the centre exactly.
         let circle = k::make_circle(DVec3::new(0.08, 0.0, 0.0), DVec3::Z, 0.006).unwrap();
         let r = measure_shapes(&[vec![point.clone()], vec![circle]]);
