@@ -7,7 +7,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-03 16:31 RESUME HERE (newest; the only current block; older blocks are in the archive).
+- 12-03 17:05 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
     circle 7 px + part midpoint P0s, the line/ellipse 7 px test, End cap Offset. It folds 8b8042a2/b0aa138a (8b8042a2
@@ -33,16 +33,27 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     "skasm 12-03 14:41" asks live's evSurfaceDefinition. Prototype /root/skasm-scratch/cs105/proto.py (helper-point
     eps 0.2 gives 1373 but wrong box). Keep CONSTRAINED-SURFACE-NORMAL-EDGE open until the bend matches.
   - 12-03 16:3x: TAB-DRAG-DROPS-AFTER closed as the scenario's: r69 tab46 18/18 + doc-tab-drag-reorder 2/2; QUEUED
-    4b4c6270 from this worktree (tab46 drags without "edge", row closed). Worktree skasm's uncommitted copy reverted.
-    Mac 16:2x: app workspace_tests 21/21 (tab tests), skasm-cs105 kernel surfacing 14/14 + features_c constrained ok.
-  - cs105 live answer: /root/onshape-research/live/skasm/cs-bspline-1203/ (csb-out.json). Findings (scripts + NOTES.md
-    in /root/skasm-scratch/cs105/; kkt3.py, lam.py, tan.py take the take name): live is EXACTLY (KKT residual 1e-5)
-    argmin ∫|Suu|²+μ|Suv|²+μ²|Svv|² (same on x, y, z; no factor 2) with the 4 points ON the surface at shifted params
-    (P0 u +0.035 row1, +0.0525 both) and Su, Sv hard-fixed at the Normal's point (n·Su = n·Sv = 0 exactly;
-    row1 Su (0,-0.018,-2.454) Sv (0,1.005,-0.222); both Su (0,-0.039,-2.051) Sv (0,1.007,-0.279)).
-    μ 1.9355 row1/row2, 1.4924 both. The rule for μ, the tangent sizes and the point shifts is open: multipliers show
-    no Gram/penalty structure (an earlier pass fixes them). Live asked (REQUESTS "skasm 12-03 16:31") for 5 takes
-    varying one thing each (40x40, 80x30, the left edge as Normal, no Normal, a lowered corner). Ours 1218 vs 1360.625.
+    4b4c6270 from this worktree (tab46 drags without "edge", row closed). Mac: app workspace_tests 21/21.
+  - cs105 (lead 12-03 16:4x: ship live's energy now with PROVISIONAL constants if closer on all 3 takes and the model
+    suite to-the-end is unchanged; refine when live's 5 takes land, REQUESTS "skasm 12-03 16:31"). Worktree skasm-cs105:
+    commit 2929cc81be on 0cf0bde5 (queued): surfacing.rs energy_patch + bspline_basis + PROVISIONAL_ENERGY_FIT
+    (1 Normal: μ 1.9355, |Su| 2.454, |Sv| 1.005; 2+: 1.4924, 2.051, 1.0072): 5x5 bicubic over the points' box
+    + 0.1% diagonal, min ∫|Suu|²+μ|Suv|²+μ²|Svv|², points hard, Su/Sv = rotation-arc frame x/y times the sizes; used
+    when a Normal is in-plane and points + 2·normals <= 12, else the old thin-plate path. Areas 1367.2 (live 1360.625,
+    was 1218) and 1325.5 (live 1327.968). Kernel test fit_surface_turns_onto_a_normal_in_its_plane tightened (1%, box).
+    Mac: kernel surfacing 14/14, features_c constrained ok. UNCOMMITTED fix: clippy collapsible_if -> let-chain at
+    surfacing.rs:414 (`git commit --amend -a` it). Mac run /root/tmp/skasm/mac-cs105c.out (bg) also runs the suite doc
+    c2-constrained-surface (the only parity doc with the feature; its Normals are empty so the path can't move it;
+    baseline e7c0e9cb 4/5, first diff a WARNING). Then: re-run clippy -p noshape-kernel on the Mac, `rm .suite.sh`,
+    land.sh from skasm-cs105 (folds 0cf0bde5), and a docs-only TICKETS note on CONSTRAINED-SURFACE-NORMAL-EDGE naming
+    the constants provisional. Analysis + scripts: /root/skasm-scratch/cs105/ (NOTES.md, kkt3.py, ship.py).
+  - NEXT (lead 16:4x): lowest sketch family in qa's latest suite (e7c0e9cb, my compare /root/tmp/skasm/uipcmp-e7c0.txt):
+    sketch-used 0/18, all at step 49 (top face Area ours 1873.003 vs live 1867.077); then sketch-hover 1/12 (step 6
+    point positions ~0.35-0.7 mm off). Both look like click pixel quantisation: our points land at other sub-pixel
+    places (ours 40.0984/50.3699 vs live 39.9423/49.9753), so our camera framing after Sketch-on-Top differs from live's
+    at sub-pixel level (spline maths are not it). r70 (vibex8, /root/tmp/skasm/r70.out, bg) replays sketch-used-click-line,
+    -box-select-window, sketch-hover-over-a, -circle-states, -defined on worktree skasm: check whether they still differ
+    today, then compare our sketch view's world-per-pixel and origin pixel with live's recording (feel first).
   - qa 12-03: measure check 17/20 on green 38113fd84; mmq-14 is the spline reach (in 5cd1de87, not landed then).
   - live a5fcab8a: EXTRUDED-CIRCLE-FRAME rows. Drop circle#14's allowance in measure_matrix_tests.rs when core lands it.
   - Mac rounds: /root/tmp/skasm/mac-t1NN.sh (t130 End cap round, t132 model suite); run
