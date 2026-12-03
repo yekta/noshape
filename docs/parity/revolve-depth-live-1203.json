@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-03 16:07-16:31 UTC, depth batch 131 (standing approval), starts block (40 x 30 x 10) and sm-sketch (60 x 40 rectangle on Top), lanes 2 and 4; volumes from the topology read",
+ "takes": {
+  "rv131-remove-90": "block: the front face (y 0) revolved about the vertical edge at the origin, Remove, Full revolve off, Blind 90 deg: the default direction swings the face away from the part (flip icon flip-rotation-opposite). ✓ commits Revolve 1 with status INFO and no change: Part 1 stays 12000 mm^3, 6 faces; the row tooltip is just 'Revolve 1'. Merge scope opens holding Part 1, Merge with all unticked.",
+  "rv131-remove-90-flip": "The same with Opposite direction clicked (icon flip-rotation): ✓ OK, Part 1 keeps only the corner outside the R40 quarter: 1246.8764 mm^3, 5 faces (1 cylinder, 4 planes), 9 edges, bbox x 26.4575..40.",
+  "rv131-sketch-axis": "sm-sketch: the 60 x 40 region revolved about the rectangle's left sketch edge (x 0), Full, New: OK, Part 1 452389.3421 mm^3 (pi 60^2 40), 3 faces (1 cylinder, 2 planes), 2 edges, bbox -60..60 x 0..40 y -60..60 z.",
+  "rv131-surface-edge": "sm-sketch: Surface tab (field becomes 'Edges and sketch curves to revolve', operations New / Add only), the right sketch edge revolved about the left edge, Full: OK, Surface 1, one cylinder face, area 15079.6447 (2 pi 60 40), 2 edges. Committing Surface makes it the remembered body type (see peek3).",
+  "rv131-axis-normal": "block: the top face revolved about the vertical edge (normal to the face): the title turns red; ✓ commits Revolve 1 ERROR REVOLVE_PERPENDICULAR, row tooltip 'Revolve 1 did not regenerate properly: Revolved face is perpendicular to axis.'; the block is unchanged.",
+  "rv131-angle-zero": "Full revolve off, Revolve angle 0: the field accepts '0 deg' with no error; ✓ OK as a FULL revolve: Add, Part 1 51512.3589 mm^3 (the R40 disc plus the block's corner), 5 faces, the same as Symmetric 360.",
+  "rv131-angle-400": "Revolve angle 400: the field shows '400 deg' with no error; ✓ OK as 40 deg (wraps mod 360): Add, Part 1 17585.0536 mm^3 (12000 + 8000 x 40 deg in rad), 7 faces, bbox y -25.7115..30.",
+  "rv131-intersect-90": "Intersect, Blind 90, Opposite direction: OK, Part 1 10753.1236 mm^3 (the block within R40), 6 faces (1 cylinder).",
+  "rv131-add-merge-off": "Add, Blind 90 (default direction, away from the part): Merge with all opens unticked with Merge scope Part 1; clicking it ticks it and hides Merge scope. ✓ OK, one Part 1 24566.3706 mm^3 (12000 + the quarter disc 12566.37), 6 faces.",
+  "rv131-symmetric-360": "Symmetric, Revolve angle 360: OK, Add, Part 1 51512.3589 mm^3, 5 faces, 9 edges (equal to the full revolve).",
+  "rv131-peek3": "After rv131-surface-edge committed Surface (lane 2), Revolve opens on Surface / New with 'Edges and sketch curves to revolve' in error, Full revolve ticked: the body type is remembered per user (it reached lane 4's next take too). A committed Remove is not remembered (peek2 opened Solid / New).",
+  "rv131-peek4": "After a Solid revolve committed (sm-sketch, Solid clicked), Revolve opens on Solid / New again: the remembered body type restored."
+ }
+}

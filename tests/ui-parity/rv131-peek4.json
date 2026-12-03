@@ -1,0 +1,38 @@
+{
+ "name": "rv131-peek4",
+ "about": "Revolve opened: Full revolve, operation tab and fields as remembered (DOM); Escape",
+ "area": "part-studio",
+ "source": "live batch 131 (standing approval: Revolve)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
