@@ -204,8 +204,10 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
         };
         // Ellipse axes are typed as diameters but stored as radii.
         let scale = c.kind.display_scale();
+        // A line's negative length (live sketch-dim-typed-negative: "-10 mm") is the flipped line's length.
+        let line_length = matches!(c.kind, ConstraintKind::Length { curve, .. } if sk.kind(curve) == Some(noshape_sketch::EntityKind::Line));
         match ev.eval_text(&expr.text, dim) {
-            Ok(q) => set_value(&mut sk, id, q.value / scale),
+            Ok(q) => set_value(&mut sk, id, if line_length { (q.value / scale).abs() } else { q.value / scale }),
             Err(_) => unevaluated = true,
         }
     }
@@ -1120,6 +1122,32 @@ mod text_expression_tests {
         let solved = &r.context.sketches[0].sketch;
         let v = solved.constraint(cid).unwrap().kind.value().unwrap();
         assert!((v - 0.015).abs() < 1e-12, "stored radius = typed diameter / 2, got {v}");
+    }
+
+    /// Live sketch-dim-typed-negative: a line's length typed "-10 mm" regenerates as the flipped line, 10 long.
+    #[test]
+    fn a_lines_negative_length_regenerates_as_the_flipped_line() {
+        use crate::configuration::ConfigValues;
+        use crate::partstudio::PartStudio;
+        use crate::reference::{DatumPlane, Reference};
+        use crate::regen::{RegenOptions, Regenerator};
+        use crate::sketch_feature::SketchData;
+        let units = noshape_units::UnitPrefs::default();
+        let mut sk = noshape_sketch::Sketch::new();
+        let l = sk.add_line(glam::DVec2::ZERO, glam::DVec2::new(-0.01, 0.0));
+        let cid = sk.add_constraint(ConstraintKind::Length { curve: l, value: 0.01 }).unwrap();
+        let mut data = SketchData { sketch: sk, ..Default::default() };
+        data.dimension_exprs.insert(cid.0, noshape_units::ExprValue::new("-10 mm"));
+        let mut ps = PartStudio::new();
+        let mut f = ps.new_feature("sketch", &units).unwrap();
+        f.params.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+        f.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+        ps.features.push(f);
+        let r = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &RegenOptions::default());
+        let solved = &r.context.sketches[0].sketch;
+        assert_eq!(solved.constraint(cid).unwrap().kind.value(), Some(0.01));
+        let c = solved.curve(l).unwrap();
+        assert!((c.length() - 0.01).abs() < 1e-9 && c.end_point().x < 0.0, "the flipped line stays, got {:?}", c.end_point());
     }
 
     /// Live (qa4 DIM-UNSOLVED-GEOM): a dimension set against an Equal keeps

@@ -6894,13 +6894,16 @@ impl SketchEditor {
             }
             data.dimension_exprs.remove(&cid.0);
             match &c.kind {
-                // A negative line length flips the line about its start point.
+                // A negative line length flips the line about its start point, its value kept negative (live
+                // sketch-dim-typed-negative: "-10 mm").
                 ConstraintKind::Length { curve, .. } => {
                     if let Some((s, e)) = data.sketch.endpoints(*curve)
                         && let (Some(ps), Some(pe)) = (data.sketch.point(s), data.sketch.point(e))
                     {
                         let _ = data.sketch.set_point(e, ps * 2.0 - pe);
                     }
+                    data.sketch.set_dimension_value(cid, value.abs()).map_err(|e| e.to_string())?;
+                    data.dimension_exprs.insert(cid.0, ExprValue::new(text));
                 }
                 // An Offset's distance keeps its sign, the copy on the other side (live mistake-sketch-offset-negative:
                 // "-3 mm", no error).
@@ -16099,6 +16102,9 @@ mod tests {
         let c = d.sketch.curve(l).unwrap();
         assert!((c.length() - 0.03).abs() < 1e-9);
         assert!(c.end_point().x < c.start_point().x, "negative length flips the line");
+        // Live sketch-dim-typed-negative: the dimension keeps "-10 mm", the solver the flipped line's length.
+        assert_eq!(d.dimension_exprs.get(&cid.0).map(|e| e.text.as_str()), Some("-30 mm"));
+        assert_eq!(d.sketch.constraint(cid).and_then(|c| c.kind.value()), Some(0.03));
     }
 
     /// Live2 sk-feel2-1118: a new dimension's label has no inference to another dimension's text or line: swept 1 px at

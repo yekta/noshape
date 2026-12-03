@@ -770,6 +770,8 @@ impl PartStudioView {
             let typed = |unit: &str| data.dimension_exprs.get(&c.id.0).map(|e| onshape_dimension_expression(&e.text, unit));
             let length = typed(units.length.symbol());
             match &c.kind {
+                // A line's length typed negative flips the line and keeps its sign (live sketch-dim-typed-negative: -10).
+                K::Length { value, .. } if data.dimension_exprs.get(&c.id.0).is_some_and(|e| e.text.trim_start().starts_with('-')) => dimensions.push(("LINEAR".into(), -mm(*value), length)),
                 K::Length { value, .. } | K::Distance { value, .. } | K::HorizontalDistance { value, .. } | K::VerticalDistance { value, .. } => dimensions.push(("LINEAR".into(), mm(*value), length)),
                 K::Radius { value, .. } => dimensions.push(("RADIUS".into(), mm(*value), length)),
                 K::Diameter { value, .. } => dimensions.push(("DIAMETER".into(), mm(*value), length)),
