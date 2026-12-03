@@ -21,9 +21,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     fallback), features_a T1 an_arc_measures_its_radius_and_the_origin_measures_nothing, measure_feel "two circles"
     gap (retake asked in live/REQUESTS.md 07:59).
     - Count: 133/443 (vibex9 t98, ~/tmp/skasm/t98m.txt; JSONs ~/tmp/skasm/mm-ours, local copy /root/tmp/skasm/mm-ours).
-    - Pre-land run x9-t99 (bg, log /root/tmp/skasm/x9-t99.log): model measure 5/5 ok; psui measure + psui sketch
-      still running at 08:35. If green: `git fetch -q origin && git diff --name-only origin/main | xargs touch -c`,
-      tools/tiers/land.sh from worktree skasm (folds core7). Report the land + count to the lead.
+    - Pre-land run x9-t99 (log /root/tmp/skasm/x9-t99.log, vibex9 ~/tmp/skasm/t99s.txt): model measure 5/5, psui
+      measure 29/29 ok; psui sketch 856 ok, 4 FAILED: a_model_face_picked_in_a_sketch_lights_its_feature,
+      a_text_right_clicked_inside_a_letter_has_edit_text, model_picks_in_a_sketch_read_as_outside_it (likely mine:
+      sketch_measure_key / mixed fallback / panel in a sketch), sketch_hover::a_shown_circles_centre... (known Linux
+      fail, psui's). DO NOT LAND 7347ec4eae until the first 3 pass (check them on origin/main first). Then
+      `git fetch -q origin && git diff --name-only origin/main | xargs touch -c`, land.sh from worktree skasm.
   - NEXT RULE GROUP (classifier /root/tmp/skasm/mmcmp.py, now icon-aware on both sides; `python3 mmcmp.py "<class>" N`):
     443 = 133 match, 169 ours quick empty, 130 quick ok/panel differs, 7 quick names differ, 2 values, 2 order.
     - 98 of the 169: EVERY selection in context "sketch" (Sketch 10 open) reads ours quick [] and a STALE panel
