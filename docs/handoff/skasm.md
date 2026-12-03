@@ -64,6 +64,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       (Frame trim: live FRAME_LENGTHWISE_TRIM; ours' cut_lengthwise in frames.rs didn't fire). Lead: a validation
       rule -> match it, error key and all; live failing at work we can do -> keep ours + live_defects citing
       DECISIONS. Ours' states: replay task bgjlclzqh -> /root/tmp/skasm/rframe.out (vibex8 ~/tmp/skasm/uip-rframe).
+      Notes: in live ec123-perp both picked faces (JzO, JzC) are on Part 11, the only part Frame 1 added, and the title
+      is red from the first face. Check what ours' picks at (40,-60,9) and (50,-80,9) resolve to. A wall seen through
+      the tube's hollow is a guess. If they are not CapStart/CapEnd faces (is_cap in frames.rs), end_cap should throw
+      INVALID_CAP_FACE_SELECTED_ERROR at "faces". Frame trim: std validateBeamAttributes (frameTrim.fs 476) errors when
+      an end face touches a start face after the split.
     Open:
     - over-d 107 (a dimension on a fully Fixed construction line): match live's capture.
     - over-d s100: live shows "A constraint must involve som…" (Fix with 3 picks incl. the Front plane); ours shows
