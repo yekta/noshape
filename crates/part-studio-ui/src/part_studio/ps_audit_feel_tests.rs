@@ -687,6 +687,31 @@ fn a_driven_array_is_a_tab_stop(cx: &mut TestAppContext) {
     assert_eq!((got.as_deref(), f["label"].as_str()), (Some("q:vertices"), Some("Vertices")), "{f}");
 }
 
+/// Live tr96-line s15: a point on an edge the regeneration couldn't resolve reads "Missing " and its label, as a
+/// missing edge does.
+#[gpui::test]
+fn an_unresolved_edge_point_reads_missing(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-missing-point");
+    let edge = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        b.edge_refs.iter().find(|e| v.edge_midpoint(e).is_some()).expect("an edge with ends").clone()
+    });
+    let point = Reference::Implicit { on: Box::new(edge), inference: noshape_model::reference::Inference::Midpoint };
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("transform", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    d.update(cx, |d, cx| {
+        d.user_focus_query("transformLine");
+        d.add_pick(point.clone(), cx);
+    });
+    let plain = cx.update(|cx| d.read(cx).chip_labels("transformLine"));
+    d.update(cx, |d, _| d.unresolved = vec![point.clone()]);
+    let missing = cx.update(|cx| d.read(cx).chip_labels("transformLine"));
+    assert_eq!(missing, plain.iter().map(|l| format!("Missing {l}")).collect::<Vec<_>>(), "{plain:?}");
+    assert_eq!(plain.len(), 1);
+}
+
 /// Live mt102-plane s18: a default plane's row the field refuses takes the keyboard off it too.
 #[gpui::test]
 fn a_default_plane_row_the_field_refuses_takes_the_keyboard_off_it(cx: &mut TestAppContext) {

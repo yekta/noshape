@@ -2083,8 +2083,10 @@ impl FeatureDialog {
                 Reference::Vertex(_) if self.ref_missing(r) => Some("Missing Vertex"),
                 _ => None,
             };
+            // Any pick the last regeneration couldn't resolve, a point on an edge too (live tr96-line s15: "Missing Edge
+            // point").
             let label = match missing {
-                Some(_) if self.unresolved.contains(r) => format!("Missing {}", (self.labeler)(r)),
+                _ if self.unresolved.contains(r) => format!("Missing {}", (self.labeler)(r)),
                 Some(m) => m.to_string(),
                 None => self.chip_name(r),
             };
