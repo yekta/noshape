@@ -1,30 +1,18 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 22:11 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-03 22:56 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
- LANDED: 6262cf37 (TRIM-CURVE-UPTO-PART-VERTEX) and e56a57d9 (edge lengths, 22:09): tick their rows, rm vibex9
-   ~/target-core-el. a4903fe3 (core-ch) status unknown.
- FIRST ACTION: in core-fs run tools/tiers/land.sh (stack 17ae78e0ef OFFSET-CURVE + 295c9fe4f9 FILLET SKIP, both
-   prerequisites now on main; rebase drops 6262), then report both to the lead (fillet measure below).
- READY TO QUEUE, worktree core-fs (stack on 6262cf37e1): 17ae78e0ef OFFSET-CURVE (P1 curved edges: over_rim,
-   Extrusion sides, per part, fold check; + P2 OFFSET-CURVE-LOOP-ONE-CURVE: offsets leaving their faces join where
-   they cross, join_lines/meet_lines; + GUSSET-CENTERED-NOT-CORNER-FIELD; tests offset_curve_curved_edges,
-   offset_curve_joins_offsets_crossing_past_the_rim, gusset swept/wider/over-a-block) and 295c9fe4f9 FILLET SKIP
-   (flagged overflow -> no OCCT fallbacks; g13 ok, fillet tests 39 ok, ud A/B ALL-SAME on 4 sets, impeller op_fillet
-   3017 -> 2625 ms, by_groups 790 ms gone). QUEUE BOTH with land.sh from core-fs ONLY AFTER 6262cf37 AND e56a57d9
-   are on main (requeue from core-fs would fold 6262's job; offset_curve_curved_edges' ellipse 58.1307 needs
-   e56a57d9: until then 58.207). A background git-fetch loop waits for both subjects on main.
- GUSSET-OFFSET-5-FAILS (P2): NOT reproduced in tests (SHS frames, wide + long gusset, block under a mitred frame: OK).
-   qa's failing state: dialog opened with remembered Thickness 25 / Length 8, then the edge click -> title error
-   (gu126-thick-25 typed the same values and passed): likely the app's remembered-values path, not geometry. Parked.
- f197 / EXTRUDED-CIRCLE-FRAME, worktree core-fr REBASED on main (063799604d, 9696f9deab, 07bb9e5619) + UNCOMMITTED
-   fix in blend_section.rs chain builder: `behind(&left, last)` starts a disconnected run at its free end nearer the
-   last run's end (orientation-free). ROOT CAUSE: section_blend (overflow, two disconnected lines) runs on only at the
-   chain's own ends (free_start/free_end); fr's re-seated part has line 35 reversed (z -20 -> -1), so the run-on went
-   up into the slot (walls coplanar with the supports -> "nothing of the round is inside") instead of below z -20 as
-   main/live; then OCCT retries + rolling balls built the bad 25-face solid. A/B running: core-scratch/fr/ud-fr8.sh ->
-   core-scratch/fr/ud-fr8.log (vibex8: build, f197 Fillet 1 signature hod vs fr, fillet/chamfer/blend tests, 4 doc
-   sets vs cli-core-hod = core-ho 6262cf37 build). Known older fr diff: cli-chamfer-hang-pre 52 -> 43 faces.
-   vibex8 has ~/agents/core-fr/target + ~/agents/core-ho/target (rm after), cli-core-{fr,hod} in ~/tmp/core-ud.
+ QUEUED 155a999b (core-fs, rebased by hand onto main): OFFSET-CURVE (+ loop P2 + gusset swept edge) and FILLET SKIP.
+   Reported. After it lands: rm vibex9 ~/agents/core-fs/target.
+ GUSSET-OFFSET-5-FAILS: gu126-offset-5 matches 58/58 twice on green 22:30 (core-scratch/gu/run1.sh <names>: run.py
+   with /root/green/noshape on a private Xvfb :137); qa's 19:38 s23 was a loaded run. Row ticked "to verify".
+ f197 / EXTRUDED-CIRCLE-FRAME, worktree core-fr: 063799604d, 9696f9deab, 07bb9e5619 + 987150d23d (the f197 fix:
+   behind(&left, last) starts a disconnected run at its free end nearer the last run's end, orientation-free; plus
+   TICKETS ticks: offset rows to verify, 1e572fdefe / 5ad7eb158c+cd2901be42 rows). LEAD ORDER (22:5x): land when
+   bool's gate is CHECK (run by me on vibex8: GATE_HERE=core-fr/tools/bool bash core-scratch/fr/gate-copy.sh
+   987150d23d --host vibex8 -> core-scratch/fr/gate-9871.out) AND the A/B ticket/qa/parity-fillet sets are ALL-SAME
+   (core-scratch/fr/ud-fr8.log; user docs + f197 already ALL-SAME, tests green). g++-13 build: core-scratch/g13-fr.sh
+   on vibex9. Known older fr diff to recheck: cli-chamfer-hang-pre 52 -> 43 faces.
+   After landing: rm vibex8 ~/agents/core-fr/target, ~/agents/core-ho/target, ~/tmp/core-ud/cli-core-{fr,hod}.
  - SPEED-CHAMFER-TANGENT-ARC stays OPEN (lead 17:5x): 8c1fb739cc gave 182 vs 197 ms (interleaved 15x A/B, vibex9);
    live 7. Remainder ~8 run-on Booleans in arc_chamfer_run_on (ticket row says so: candidate for bool's fast path).
    Revolving the ring cells directly saved nothing (reverted). (vibex9 cli-a|b removed.)
