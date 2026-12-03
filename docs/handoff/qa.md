@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-03 11:5x)
+## RESUME HERE (12-03 12:3x)
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-dep116 / qa-dep123 / qa-mmcheck, or suites/loop.log's line count;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
@@ -18,10 +18,10 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
    (3 x 300 s), replays them on vibex9 (displays 561x, under uip.lock + qaslot) and bin/mmcmp.py scores quick + panel (icons
    blind; sketch: quick only until psui's UI-DUMP-SKETCH-MEASURE-PANEL) -> mm/cmp.txt, MMRUN-DONE in mm/run.log. File each
    mismatch to skasm with its row (file#index); report only failures. MM_NOWAIT=1 = a dry run now (qa-mmdry).
-   Dry run 2 (11:38, pre-skasm green b620eb70d): 6/20; all 8 sketch takes open Sketch 10. Open there: mmq-14 the spline click at
-   [116,-60.13] (30 notches in) selects nothing; mmq-17 a click on Part 1's edge [28,-30,20] in the sketch picks a Sketch 1 entity
-   (live: EDGE Part 1); mmq-09 our origin click picked Part 1's vertex (live: the Origin). If the real run repeats them, file to psui
-   (pick priority). Since 11:4x a mate connector pick clicks {world: at}, the origin {origin: true} (scen.dry2 = the old takes).
+   Dry run 2 (11:38, pre-skasm green b620eb70d): 6/20; all 8 sketch takes open Sketch 10. Filed 12:3x to psui as P0s (TICKETS
+   6d8df832ac): FEEL-SKETCH-SPLINE-PICK-REACH (mmq-14) and FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (mmq-17). mmq-09 was the take's:
+   live picks Origin / Mate connector 1 by list row and mod+clicks Part 1 ({feature: 'Part 1'}, mods mod), as mmgen now does
+   (scen.dry2 = the old takes). Live's own takes: /root/live2-scratch/l24/rt/sc (mx2.py, ent.py in l24/mm).
 1. **Depth 116-122 rerun WAITING** (unit qa-dep116, bin/uipdep116.sh, suites/uipdep116-1203, displays 541x): waits for "depth batch
    122:" on main and in green (6 x 300 s; 116 landed 08:46, 117-119 09:10), then all 11[6-9]|12[0-2] takes (84: ec116 Edit curve, ip117
    Isoparametric, il118 Isocline, os119 Offset surface, dp120 Delete part, fr121 Frame, th122 Thicken). Then score per batch, file a TICKETS section, tell owners + lead.
