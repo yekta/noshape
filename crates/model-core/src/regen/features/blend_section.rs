@@ -290,14 +290,23 @@ fn chain_from(shape: &Shape, edges: &[usize], own_ends: bool, seed: Option<usize
     // The free end of the first edge's run behind its start (a closed run: its start): a later chain starts there,
     // through its first edge as that edge runs (asm-scissor-lift's Fillet 13: a wall's outline began at a corner,
     // its edges before it a run of their own).
-    let behind = |left: &[(usize, Shape, DVec3, DVec3, f64)]| {
-        let (mut p, mut used) = (left[0].2, vec![0]);
-        while let Some((j, it)) = left.iter().enumerate().find(|(j, it)| !used.contains(j) && (near(it.2, p) || near(it.3, p))) {
-            used.push(j);
-            p = if near(it.2, p) { it.3 } else { it.2 };
+    // (Apart from the last run, from its free end nearer the last run's end, however its edges are oriented:
+    // rust-zero-solid-f197's Fillet 1 ran on into a slot once its second line came reversed.)
+    let behind = |left: &[(usize, Shape, DVec3, DVec3, f64)], last: Option<DVec3>| {
+        let walk = |from: DVec3| {
+            let (mut p, mut used) = (from, vec![0]);
+            while let Some((j, it)) = left.iter().enumerate().find(|(j, it)| !used.contains(j) && (near(it.2, p) || near(it.3, p))) {
+                used.push(j);
+                p = if near(it.2, p) { it.3 } else { it.2 };
+            }
+            let free = left.iter().flat_map(|it| [it.2, it.3]).filter(|q| near(*q, p)).count() == 1;
+            free.then_some(p)
+        };
+        let Some(p) = walk(left[0].2) else { return left[0].2 };
+        match (last, walk(left[0].3)) {
+            (Some(l), Some(q)) if (q - l).length() < (p - l).length() - tol => q,
+            _ => p,
         }
-        let free = left.iter().flat_map(|it| [it.2, it.3]).filter(|q| near(*q, p)).count() == 1;
-        if free { p } else { left[0].2 }
     };
     let seeded = seed.and_then(|e| items.iter().find(|it| it.0 == e)).and_then(|it| match (count(it.2) == 1, count(it.3) == 1) {
         (true, false) => Some(it.2),
@@ -312,7 +321,7 @@ fn chain_from(shape: &Shape, edges: &[usize], own_ends: bool, seed: Option<usize
             Some(s) => s,
             None if own_ends => first_free(&left).unwrap_or(left[0].2),
             None if out.is_empty() => start.unwrap_or(left[0].2),
-            None => behind(&left),
+            None => behind(&left, start),
         };
         let pos = left.iter().position(|it| near(it.2, at) || near(it.3, at)).unwrap_or(0);
         let (index, shape, a, b, length) = left.remove(pos);
