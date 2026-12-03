@@ -1,0 +1,108 @@
+{
+ "name": "ec116-ellipse",
+ "about": "Edit curve, Part 9's top elliptic edge at (336, -15.196, 10) (the details, DOM), Elevate (DOM), \u2713. Live: Part 9's top elliptic edge (radii 12 and 6): chip 'Edge of Extrude 6', details 3 / 7 / 2. Elevate (Target degree 3, the curve's own degree): details unchanged. \u2713: Edit curve 1 in INFO (no key), a closed wire 58.1307 mm at z 10, degree 3, 7 poles, 11 knots.",
+ "area": "part-studio",
+ "source": "live batch 116 (standing approval: Edit curve)",
+ "start": "measure-matrix",
+ "remembered": {
+  "editCurve": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Edit curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     336,
+     -15.196,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ellipse"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Elevate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "elevate"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ellipse"
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "name": "ec116-nothing",
+ "about": "Edit curve with nothing picked (DOM), \u2713 (the state), Escape. Live: Edit curve with nothing picked (Curves red, the feature row Edit curve 1 in error while the dialog is open). \u2713 does nothing: the dialog stays open, Curves red, no wire. Escape closes it and leaves no feature.",
+ "area": "part-studio",
+ "source": "live batch 116 (standing approval: Edit curve)",
+ "start": "measure-matrix",
+ "remembered": {
+  "editCurve": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Edit curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

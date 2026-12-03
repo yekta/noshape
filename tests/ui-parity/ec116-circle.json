@@ -1,0 +1,84 @@
+{
+ "name": "ec116-circle",
+ "about": "Edit curve, Sketch 10's r 6 circle at (96, -67, 0) (the details, DOM), \u2713. Live: Edit curve opened as before (Curves empty and red, nothing ticked, Show details ticked, Degree/Control points/Spans 0). Sketch 10's r 6 circle: chip 'Edge of Sketch 10', details Degree 3, Control points 7, Spans 2. \u2713: Edit curve 1 OK, a closed wire 37.6991 mm (2\u03c0\u00b76) from and to (96, -67, 0), degree 3, 7 poles, 11 knots, not rational.",
+ "area": "part-studio",
+ "source": "live batch 116 (standing approval: Edit curve)",
+ "start": "measure-matrix",
+ "remembered": {
+  "editCurve": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Edit curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     96,
+     -67,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "circle"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "circle"
+  }
+ ]
+}
