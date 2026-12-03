@@ -1,0 +1,38 @@
+{
+ "name": "tg130-peek5",
+ "about": "Tag opened: purpose and Show default points as remembered (DOM); Escape",
+ "area": "part-studio",
+ "source": "live batch 130 (standing approval: Tag)",
+ "start": "sm-sketch",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

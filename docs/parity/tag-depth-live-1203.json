@@ -1,0 +1,16 @@
+{
+ "source": "live Onshape 12-03 15:40-16:03 UTC, depth batch 130 (standing approval), starts sm-sketch (60 x 40 rectangle on Top) and block, lanes 2 and 4; attributes from FeatureScript",
+ "takes": {
+  "tg130-peek1": "Before the batch Tag opens on Frame with Show default points ticked.",
+  "tg130-column-filled": "Frame on the 60 x 40 region, Add Column, Header 'Material', Value 'Steel', ✓: OK; the region face gets frameProfile {Material: Steel}. Additional columns are not in /features.",
+  "tg130-two-columns": "Two columns (Material/Steel, Finish/Painted): with the second column just added, empty, the title turns red, OK still enabled; filled, ✓: OK, frameProfile {Finish: Painted, Material: Steel}.",
+  "tg130-header-empty": "A column with Value 'Steel' and Header empty: the title turns red, OK stays enabled; ✓ commits Tag 1 ERROR FRAME_TAG_PROFILE_HEADER_EMPTY, row tooltip 'Tag 1 did not regenerate properly: Header cannot be blank.'; no attribute. Hovering the Header field shows 'Header:'.",
+  "tg130-desc-only": "Description 'plate' only, ✓: OK, frameProfile {Description: plate} (description in /features).",
+  "tg130-form-parts": "block: Form, Part to add Part 1, Sketch for flat view the Sketch 1 row, ✓: OK (tagPurpose FORM, positivePart). Body attributes formBodyAttribute: 'positivePart' on Part 1, 'sketchForFlatView' on each of Sketch 1's four line bodies, 'cSysMateConnector' on a body at the origin. Form is now the remembered purpose.",
+  "tg130-pcb-types": "block: PCB holes, the PCB entity type list, Plated ticked, Base plane (red until picked) the Top plane, ✓: OK (PCB_HOLES, plated true, basePlane); no attribute on any face or body.",
+  "tg130-reedit-purpose": "Frame on the region, ✓ (frameProfile {}); re-edit Tag 1, Form picked: only the Form fields, title red; ✓ commits Tag 1 ERROR FORMED_TAG_FORM_SELECT_SOMETHING, tooltip 'Tag 1 did not regenerate properly: Form must be tagged with at least one part to add or remove.'; the frameProfile attribute is gone.",
+  "tg130-peek2": "After the Form take Tag opens on Form (the purpose is remembered per user, across lanes).",
+  "tg130-r-form": "Restore: Frame picked, the region, ✓.",
+  "tg130-peek5": "After the batch: Frame, Show default points ticked (restored)."
+ }
+}
