@@ -42,45 +42,38 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     r71b (16 sketch-used): 15/16, 1451/1454. Local copies of ours: /root/tmp/skasm/ours-h*.json; r71b states on vibex8
     ~/tmp/skasm/uip-r71b. Live states: tests/ui-parity/live/<name>.json. Our recorder records no hover: compare live's
     "hover" by hand.
-    In flight (19:56 UTC), each in its own worktree under /root/projects/noshape-wt/:
-    - skasm-notsolved: QUEUED 686b135c (over-d s38: a Fix in an over-defined sketch keeps "Sketch could not be
-      solved."; test an_open_sketchs_state_follows_its_constraints). Lead told.
-    - skasm-qbubble: COMMITTED 283a0c1c, NOT queued. Stacked on 86b749f4 (a cherry-pick of 686b135c). Land it only
-      after 686b135c is on main (git log origin/main | grep "a Fix in an over-defined"); the rebase then drops the
-      copy. What it does: Q clears the bubble, and it stays away while the sketch's constraint count is unchanged
-      (behaviors.rs ui.not_solved_closed_at; update_conflicts in sketch.rs). Live over-b s59 and over-d s92: 2 of 2
-      takes clear it on Q although the sketch stays over-defined; the next dimension brings it back (over-b s70). The
-      test is the Q steps in an_open_sketchs_state_follows_its_constraints. vibex8 run green (8 filtered tests),
-      clippy clean.
-    - skasm-planebehind: UNCOMMITTED; Mac run in progress (whole psui lib + scene lib + clippy). Watcher task
-      bzgn04fyz; results in the Mac's ~/noshape-host/skasm-tmp/pb.txt, pbs.txt, pbclip.txt
-      (`ssh mac`; script /root/tmp/skasm/mac-pb.sh). What it does: SceneOptions.sketch_plane
-      (scene builder.rs) makes the open sketch's own plane fill pick_through, so picks reach what is behind it. It is
-      set and cleared beside opts.editing_sketch in sketch.rs. Live: construction-states s20, over-d s96 and every
-      hover at (-40,-30) in over-b and over-d light or take the Front plane (JCC) through Top. sk35 is no
-      counterexample: it presses n (view normal) first. New test: sketch_hover_feel_tests
-      the_plane_behind_the_sketchs_own_plane_lights_and_takes_a_click. Lead: it must keep
-      a_click_on_the_right_planes_outline_picks_it_for_the_dimension (live sketch-fully-defined s12: the click at
-      (38,10) selects line JFN and the Right plane JEC). If that test fails, fix it toward the live take.
-      If green: commit "skasm: picks go through the open sketch's own plane to what is behind it, as live" and land.sh.
-    - skasm-pointselect: UNCOMMITTED; vibex8 run in progress (task btp7m3tk7 -> /root/tmp/skasm/ps.out; script
-      mac-ps.sh, menu tests + clippy). What it does: Select ▸ shows the related rows only when the selection contains a
-      curve (sketch.rs Select submenu, curves_selected). This is r71b's only diff: in sketch-used-select-submenu-arc
-      s83, live's "used arc" is the arc's midpoint used as a point, so Select ▸ shows 1 row (live answer
-      live/skasm/used-arc-select-1203). Ours takes the same used point. Test a_points_select_submenu_has_only_create_selection
-      (sketch_ui_tests). If green: commit and land.sh.
+    In flight (21:40 UTC), each in its own worktree under /root/projects/noshape-wt/ (lead told of every QUEUED):
+    - QUEUED: 686b135c skasm-notsolved (over-d s38); f0ac4561 skasm-pointselect (Select ▸ on a lone point: only
+      "Create selection…", live used-arc-select-1203); fdfcc798 skasm-planebehind (picks go through the open sketch's
+      own plane, SceneOptions.sketch_plane; Mac green incl. both right-plane-outline tests); 7890deba skasm-neg (a
+      line's length typed -10 keeps "-10 mm", the line flipped, solver 10; live sketch-dim-typed-negative);
+      aacd2b54 live_defects (s55 rows from 55, over-c from 50; lead ruling (a), live dim-text-1203); e03338fe
+      skdim18-matrix-circle-circle step 1 reader_artefacts.
+    - skasm-qbubble: COMMITTED 283a0c1c, NOT queued (stacked on a cherry-pick of 686b135c). Land.sh it once
+      `git log origin/main | grep "a Fix in an over-defined"` shows 686b135c landed. Q clears "Sketch could not be
+      solved." until the constraint count changes (live over-b s59, over-d s92); vibex8 green.
+    - skasm-deldim: test a_click_on_a_dimensioned_lines_middle_after_enter_selects_it (sketch_ui_tests; live
+      sketch-delete-key-dimensioned s17) passes on main (Mac). Keep it only if the dims replay still fails that take.
+    - Dimensions family (lead 20:5x, next after sketch-used/hover): 74 takes (/root/tmp/skasm/rdim1.list, rdim2.list;
+      skasm-dims worktree = plain main) replaying on vibex8 (task bv48vjfg8 -> /root/tmp/skasm/rdim?.out; out dirs
+      vibex8 ~/tmp/skasm/uip-rdim?). Fix the earliest diffs. qa 13:29's (older green) diffs: sketch-dim-typed-negative
+      (fixed), skdim18-delete-horizontal-glyph s13 (px glyph click doesn't select ours' Horizontal), sketch-delete-key-
+      dimensioned s17.
+    - Frame takes (lead 21:2x, after the dims replay): ec123-perp (End cap: live INVALID_CAP_FACE_SELECTED_ERROR even
+      with the first face alone; ours caps any planar face, no CapStart/CapEnd check), ft63-groups-overlap and -swap
+      (Frame trim: live FRAME_LENGTHWISE_TRIM; ours' cut_lengthwise in frames.rs didn't fire). Lead: a validation
+      rule -> match it, error key and all; live failing at work we can do -> keep ours + live_defects citing
+      DECISIONS. Ours' states: replay task bgjlclzqh -> /root/tmp/skasm/rframe.out (vibex8 ~/tmp/skasm/uip-rframe).
     Open:
-    - defined/face/plane s55 (live places no dimension; every such take has a Text): LEAD RULING keep ours. Once live
-      answers REQUESTS 17:30, mark the 3 rows with "live_defects" (steps from 55, keys sketch.dimensions + focus).
-      over-d 107 (a dimension on a fully Fixed construction line): match live's capture.
+    - over-d 107 (a dimension on a fully Fixed construction line): match live's capture.
     - over-d s100: live shows "A constraint must involve som…" (Fix with 3 picks incl. the Front plane); ours shows
-      nothing. Check after planebehind lands (the plane pick changes that step).
+      nothing. Recheck once planebehind is on main.
     - over-b s74: live slides a Fixed construction line's start to make it 30 long in the over-defined sketch; ours
       doesn't move it (the solver). Open.
-    - over-c s50: live doesn't take a new rectangle line in an over-defined sketch holding a Text; REQUESTS 17:30
-      item 6. Item 5 (plane behind) is now answered by the takes above.
     - over-a s54, text-states s35 (live sketch.tool "Construction", ours null): recorder quirk; candidates for
       "reader_artefacts" on key sketch.tool.
+    - REQUESTS 20:30 asks live to re-record sketch-hover-defined/-face/-plane with quarter-along Dimension picks; then
+      drop their live_defects.
     - After all of these land: rerun r71a/b (vibex8, /root/skasm-scratch/bin/uipr2.sh, lists /root/tmp/skasm/r71?.list).
   - qa 12-03: measure check 17/20 on green 38113fd84; mmq-14 is the spline reach (in 5cd1de87, not landed then).
   - live a5fcab8a: EXTRUDED-CIRCLE-FRAME rows. Drop circle#14's allowance in measure_matrix_tests.rs when core lands it.
