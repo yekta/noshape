@@ -4,6 +4,7 @@
  "area": "sketch",
  "source": "live batch 18 (lead 11-29: sketch dimensions and constraints as makers use them)",
  "start": "empty",
+ "reader_artefacts": [{"step": 1, "keys": ["dialog.title", "dialog.titleState"], "why": "live's reader read the Sketch dialog before it named itself: 'Sketch' / ok here, 'Sketch 1' / error (no plane yet) at step 1 in 69 of live's 70 other dimension takes"}],
  "live_defects": [{"steps": [[19, 25], [31, 37], [43, 49]], "keys": ["sketch.dimensions"], "why": "Onshape stores 32.768453 for the tops pick while its box shows 25.05823 mm (at placement and after Enter; the drawn dimension then shifts 28 px to a column with no geometry); ours stores the box's value (live circle-rim-retake-1129, 2 runs; lead 12-01: live's mismatch, not a target)"}],
  "steps": [
   {
