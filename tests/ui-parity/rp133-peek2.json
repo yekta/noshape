@@ -1,0 +1,61 @@
+{
+ "name": "rp133-peek2",
+ "about": "Replicate opened: the match mode select as remembered (DOM), and its list; Escape",
+ "area": "assembly",
+ "source": "live batch 133 (standing approval: Replicate)",
+ "start": "pin-block-holes",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replicate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "modes"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "name": "rp133-ok-empty",
+ "about": "pin-block-holes: Replicate opened, \u2713 with nothing picked: the dialog's state or the row's error and its text",
+ "area": "assembly",
+ "source": "live batch 133 (standing approval: Replicate)",
+ "start": "pin-block-holes",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replicate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Replicate 1"
+   },
+   "ms": 1500
+  }
+ ]
+}
