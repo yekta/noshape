@@ -468,12 +468,14 @@ fn transport(x: DVec3, seg: &PathSeg) -> DVec3 {
     cur
 }
 
+/// Live's FRAME_SWEEP_FAILED and FRAME_CANDIDATE_FACES (behaviours "Frame error texts").
+const SWEEP_FAILED: &str = "Failed to sweep along specified path.";
+const NO_CAPS: &str = "Cannot identify frame segment start and end faces.";
+
 /// std frame.fs sweepOneEdge: a profile reaching past the path's centre of curvature fails the sweep
 /// (FRAME_SWEEP_FAILED); a closed edge leaves no start or end cap (FRAME_CANDIDATE_FACES), checked first on a
 /// circle, which live sweeps whatever its radius.
 fn sweepable(seg: &PathSeg, profile: &Shape, x0: DVec3) -> FResult<()> {
-    const SWEEP_FAILED: &str = "Frame sweep failed. Check the profile size against the path's curvature.";
-    const NO_CAPS: &str = "Frame cannot sweep a closed path edge.";
     let Ok(info) = seg.edge.edge_info() else { return Ok(()) };
     if info.closed && matches!(info.curve, k::Curve::Circle { .. }) {
         return err_at(&["selections"], NO_CAPS);
@@ -753,7 +755,10 @@ pub fn frame(ev: &mut EvalCtx) -> FResult<()> {
                 k::extrude(&prof.shape, s.t0 * (s.length + plan.ext0 + plan.ext1))?
             } else {
                 let wire = k::make_wire(std::slice::from_ref(&s.edge))?;
-                k::sweep(&prof.shape, &wire, &k::SweepOptions::default()).map_err(|e| fe(format!("Frame sweep failed: {e}")))?
+                match k::sweep(&prof.shape, &wire, &k::SweepOptions::default()) {
+                    Ok(r) => r,
+                    Err(_) => return err_at(&["selections"], SWEEP_FAILED),
+                }
             };
             let names = sweep_names(ev, &prof, &res, true, true);
             let mut cur = NamedShape::new(res.shape, names);
