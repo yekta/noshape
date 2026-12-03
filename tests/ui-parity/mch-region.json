@@ -1,0 +1,108 @@
+{
+ "name": "mch-region",
+ "about": "psui REQUESTS 12:12: Sketch 10 open (right-click the sketch line, Edit Sketch 10, Escape); pick, then '[' (the Measure panel); the panel's selection field chips in order and its text, before and after '['. Pick: the sketch region (the ring between r 3 and r 6, after 30 wheel notches)",
+ "area": "part-studio",
+ "source": "live 12-03 (psui REQUESTS 12:12)",
+ "start": "measure-matrix",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "world": [
+     25,
+     -60,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Edit Sketch 10"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     93.182,
+     -63.818,
+     0
+    ]
+   },
+   "dy": -120,
+   "times": 30
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     93.182,
+     -63.818,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "region-q"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "region-p"
+  }
+ ]
+}
