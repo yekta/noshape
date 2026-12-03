@@ -63,7 +63,25 @@ fn a_sketch_line_lights_over_the_planes_behind_it_and_lets_go(cx: &mut TestAppCo
     assert!(wrong.is_empty(), "{} of 24 hovers wrong:\n{}", wrong.len(), wrong.join("\n"));
 }
 
-
+/// Live sketch-hover-over-d s96 and construction-states s20 (and each hover there in over-b and over-d): in a sketch on
+/// Top, an empty spot at (-40, -30) lights the Front plane behind it and a click adds the plane; the sketch's own plane
+/// takes no pick.
+#[gpui::test]
+fn the_plane_behind_the_sketchs_own_plane_lights_and_takes_a_click(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "sketch-hover-plane-behind", Tool::Select);
+    let at = cx.update(|cx| {
+        let v = view.read(cx);
+        v.viewport.read(cx).project(v.sketch.as_ref().unwrap().frame.to_world(DVec2::new(-0.04, -0.03))).unwrap()
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, at);
+    let front = Reference::Plane(DatumPlane::Front);
+    assert_eq!(hovered(cx, &view), Some(front.clone()), "lit");
+    pointer.click(cx, &view, at);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().model_selection.clone()), vec![front], "selected");
+}
 
 /// Live2's rows (behaviours "USER P0, 11-17 12:2x", hov10-clean; live "psui recheck 2" fc11d): in sketch mode a line
 /// reaches 7 px into its region and live's 5 px pick square outside it (6 px lit across a 16° line, 7 not), a point

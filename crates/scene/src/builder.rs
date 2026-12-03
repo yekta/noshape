@@ -601,6 +601,9 @@ pub struct SceneOptions {
     /// transparent geometry"); every other part is picked nearest-first even
     /// when translucent.
     pub pick_through_bodies: Vec<noshape_model::BodyId>,
+    /// The open sketch's own plane: its fill takes no pick, so what lies behind it does (live sketch-hover-over-d s96:
+    /// a click on an empty spot of a sketch on Top lights and takes the Front plane behind it).
+    pub sketch_plane: Option<Reference>,
     /// Isolate › Show internal geometry (live asm/isolate-1122): the isolated parts drawn again over the see-through
     /// ones (`front_bodies`), which show through them only as faint edges (`faint_through_bodies`).
     pub front_bodies: Vec<noshape_model::BodyId>,
@@ -1062,7 +1065,8 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             let outline = theme::lin(theme::pick(theme::viewport::PLANE_OUTLINE, theme::viewport_dark::PLANE_OUTLINE));
             let outline_alpha = theme::pick(theme::viewport::PLANE_OUTLINE_ALPHA, theme::viewport_dark::PLANE_OUTLINE_ALPHA) * if opts.faint_planes { FAINT_PLANE_ALPHA } else { 1.0 };
             if !opts.faint_planes {
-                scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color([fill[0], fill[1], fill[2], theme::pick(theme::viewport::PLANE_FILL_ALPHA, theme::viewport_dark::PLANE_FILL_ALPHA)]).ignore_clip().unlit().layer(5));
+                let fill = Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color([fill[0], fill[1], fill[2], theme::pick(theme::viewport::PLANE_FILL_ALPHA, theme::viewport_dark::PLANE_FILL_ALPHA)]).ignore_clip().unlit().layer(5);
+                scene.instances.push(if opts.sketch_plane.as_ref() == Some(&pl.reference) { fill.pick_through() } else { fill });
             }
             scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&border))).with_color([outline[0], outline[1], outline[2], outline_alpha]).ignore_clip().pick_behind().layer(5));
             // Its name in the plane at the top-left corner, inside: over the

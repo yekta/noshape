@@ -418,7 +418,7 @@ impl PartStudioView {
         let drop_editor = |this: &mut Self, cx: &mut Context<Self>| {
             if let Some(ed) = this.sketch.take() {
                 this.doc.update(cx, |d, _| d.sketch_fillet_radius = Some(ed.fillet_radius));
-                (this.opts.editing_sketch, this.opts.sketch_dragging) = (None, false);
+                (this.opts.editing_sketch, this.opts.sketch_plane, this.opts.sketch_dragging) = (None, None, false);
                 this.viewport.update(cx, |vp, _| vp.tool_captures_left = false);
             }
         };
@@ -497,7 +497,7 @@ impl PartStudioView {
         self.take_solved_draft(cx);
         self.place_sketch_frame(plane.as_ref(), cx);
         self.update_conflicts();
-        self.opts.editing_sketch = Some(id);
+        (self.opts.editing_sketch, self.opts.sketch_plane) = (Some(id), plane);
         self.viewport.update(cx, |vp, _| vp.tool_captures_left = true);
         // A sketch on the flat: drawn in the flat view (live 2468: it zooms to the flat).
         if let Some(fvp) = self.flat_sketch_vp(cx) {
@@ -518,7 +518,7 @@ impl PartStudioView {
             self.ui.sketch_hover_held_at = None;
             self.doc.update(cx, |d, _| d.sketch_fillet_radius = Some(ed.fillet_radius));
             self.dim_input = None;
-            (self.opts.editing_sketch, self.opts.sketch_dragging) = (None, false);
+            (self.opts.editing_sketch, self.opts.sketch_plane, self.opts.sketch_dragging) = (None, None, false);
             // Live: "Sketch could not be solved." goes when the sketch closes.
             if self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED) {
                 self.message = None;
