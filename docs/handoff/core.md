@@ -1,8 +1,9 @@
 # Core modelling (agent "core"): current state
-TOP (12-03 00:00 UTC). NOW impeller F29 (IMPELLER-HALTER-F29-MITRE), worktree core-f29 (off a4bc92514e, UNCOMMITTED,
-   TMPDBG probe blend_section::tests::tmpdbg_f29_balls + TMPDBG_DIR dumps; kernel tests/blend.rs tmpdbg_f29 to drop).
-   State + next steps: core-scratch/f29/NOTES.md (tail). Best: mitre corners by tangent-plane trims + free-end trim behind
-   face 16/13: unified 55 faces (live 39), +2.11 mm3 (live 2.48), sliver solid, one-shot fuse fails. Probe p2.sh on vibex9.
+TOP (12-03 00:50 UTC). NOW impeller F29 (IMPELLER-HALTER-F29-MITRE), worktree core-f29 (off a4bc92514e, UNCOMMITTED,
+   TMPDBG probe blend_section::tests::tmpdbg_f29_balls + TMPDBG_DIR/TMPDBG_UNION; kernel tests/blend.rs tmpdbg_f29 to
+   drop; diff copy core-scratch/f29/wip-p3m.diff). State + next: core-scratch/f29/NOTES.md (tail). Best p3m: 1 solid,
+   unified 51 faces (live 39), +2.01 mm3 (live 2.48). Live's edges show the V corner is a UNION (59 ends at the
+   trihedral-ball section, 60 runs off plane 29 onto face 30 ext), only the ridge is a mitre: build that next.
  Then P3 BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
