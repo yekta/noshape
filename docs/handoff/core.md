@@ -1,32 +1,29 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 ~10:45 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
- QUEUED 9568c8e0 (core-f29): F29 lens face (V corner cut leant 0.02, blend_section const LEAN). Lead reports the land.
-   Tell lead: their note says Delete-face costs are core's, the SPEED-FILLET-SPLIT-1203 row says skasm's.
- (11:0x) q4 run: modify fillet e2e failed only on "1.999999054142 mm": rolled_radius now rounds to 1e-8 m (rerun it).
-   Rest of q4 pending (waiter task; read q4.log by grep "^test |panicked|left:|right:" | head -20). Next q5: modify fillet
-   + features_b trim test. KERNEL-ELLIPSE-LENGTH-PROPS (P3, TICKETS f48a5abbc2, skasm): props_linear 0.13 % off on
-   ellipses; low priority, after the speed rows.
- ORDER: qa's 16 takes (TICKETS 1bed3bfd17; uipshow.py /root/qa-scratch/suites/uipdep107115-1203 <take> <step>), then
-   Chamfer rows, then speed rows.
- QA WORK IN core-ch (uncommitted, all coded; probe tmpdbg removed). RUNNING q4 (core-scratch/qa/q4.sh/q4.log): modify
-   fillet e2e, engine thin_loft_trim_ends, features_c form-origin, part-studio-ui ps_audit a_tags_sketch_profile. Then run
-   features_b::a_curve_trim_or_extension_missing_its_boundary_blames_the_curves (new, not yet run), clippy, commit, land.
-   - LOFT-THIN-MID-AND-TWO: solid_a.rs two_sided_loft_wall (one-face 2-profile loft, Trim ends: extend_face, thicken
-     a/b by outward normal, split by both planes). e2e thin_loft_of_circles_walls_both_sides_trimmed_as_live PASSES.
-     engine refuses test's two-sided case switched to live's square -> O16 (c). Note: one-sided frustum changes too.
-   - TAG-FRAME-PROFILE-FACE: behaviors.rs whole_sketch_field(); pick_kinds offers SketchRegion/Curve + Face (FEATURE)
-     for whole-sketch fields (the real cause: clicks never reached pick); Face -> Reference::Feature(creator). gpui test
-     a_tags_sketch_profile_takes_the_feature_of_a_clicked_face. Live also allows 2 items (MaxNumberOfPicks 1 ignored
-     for list row clicks, frame-face s14): not done.
-   - TAG-FORM-ORIGIN-FIELD-ERROR: EvalCtx.warning_faulty; custom run.rs WARNING keeps faulty; regen mod.rs sets
-     state.faulty; feature_dialog field_error accepts Warning. Test features_c a_form_tags_origin_outside_its_part_warns_on_its_field.
-   - MODIFY-FILLET-SPLINE-RADIUS (evaluate.rs rolled_radius), LOFT-GUIDES-EMPTY-INFO (passes), TRIM-CURVE-FAIL-FIELD
-     (curves.rs err_at wires; Blind-only help point).
-   - LOFT-PATH-SECTIONS-EDGE -> psui (tell lead): pick() returns early on the open feature's own preview
-     (behaviors.rs ~1670) instead of falling through to Sketch 4's line behind it.
- CHAMFER LENS (IMPELLER-CHAMFER-LENS-TOOL) probe result: chain = 2 splines 0.3117 mm + circle 53.61 mm, d 3.5 e 1.2739;
-   tool twin edges BSpline/Circle at x=1.5 (slab bottom) over the splines' span, 12 um apart: a sliver of the tool's
-   bottom face between the spline wedge's and the arc wedge's chamfer faces. Next: why the arc wedge reaches there.
+RESUME HERE (12-03 11:48 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ QUEUED 9568c8e0 (core-f29, F29 lens face) and 5235d0de (core-ch, qa takes 107-115: two-sided thin loft of circles,
+   Tag profile face/region picks, Form origin warning field, Trim curve failures blame wires incl. tc66-trim-face s21,
+   Loft guides info, Modify fillet radius to 10 nm). Lead reports lands. Delete face 2 is core's, parked until F29's
+   rest lands (TICKETS 8ae23425d0). LOFT-PATH-SECTIONS-EDGE passed to psui by the lead.
+ ORDER NOW: (1) thin loft e2e, (2) EXTRUDED-CIRCLE-FRAME, (3) back to the impeller chamfer lens, then
+   SPEED-CHAMFER-TANGENT-ARC (110 ms vs live 7), SPEED-FILLET-SPLIT-1203, KERNEL-ELLIPSE-LENGTH-PROPS (P3).
+ (1) core-ch UNCOMMITTED: e2e thin_loft_of_circles_walls_both_sides_trimmed_as_live gains live's one-sided cases
+   (live 12-03: T1 2/T2 0 19884.4883 mm3, box +-32.0276; T1 0/T2 2 18334.6359, box +-30; 4 faces). NOT YET RUN:
+   `cargo test -p noshape-ops --test all e2e::thin_loft_of_circles` via rb.sh (core-scratch/qa/q5.sh pattern). Fix
+   solid_a.rs two_sided_loft_wall if ours differs; then commit + land.sh from core-ch.
+ (2) EXTRUDED-CIRCLE-FRAME (TICKETS d473ab94d6, lead 12-03 11:3x): op_prism's seat_circles (crates/kernel/cpp/
+   features.cpp:352) restarts every extruded circle edge at gp_Ax2's default x for -d; live keeps the sketch circle's
+   frame (behaviours.md "Extruded cylinder (F)"; measure matrix circle#14, evCurveDefinition). Seat on the sketch frame
+   (fillets fail on a circle trimmed off its own frame: keep them working). Before landing: bool's gate (every corpus +
+   parity56 at 0 OCCT differences) and the fillet suites. Report only when it lands or blocks.
+ (3) IMPELLER-CHAMFER-LENS-TOOL found (kernel rim_chamfer.rs prism_rim_chamfer): chain = circle r 9.473 (324 deg,
+   centre (5,0,-34) mm, axis x) + 2 splines 0.31 mm at its ends (on r at their ends, 12 um out between), d 3.5 = plate
+   x 1.5..5. The stop face is the same cylinder (x 5..61, y +-2.61 strip), so stop_region's whole-cylinder Common trims
+   the spline wedges along r: 2 lens faces (2.5e-9 m2, 2 edges) on the tool at x 1.5. Tried, both WORSE (revert kept):
+   tangent-only run-on for short splines (26/48, chamfer 35 faces vs live 33); sector-only Cut between the ends
+   (core-scratch/ch/sector-probe.diff: tool 28 faces, the wedges' out margins stay; part 41 faces, 26/48). Baseline
+   matches live (29/48, chamfer 33 faces); the lens is speed only. Next idea: keep the whole-cylinder Common but give
+   the spline wedges' offsets the circle (12 um) or Common with inside-cyl UNION the two thin spline sectors.
+   Probe runner: core-scratch/ch/c6.sh (TMPDBG_RIM prints; parity c2-impeller-loft on vibex9, ~10 min per variant).
  vibex9 ~/agents/core-keep/c3: c3t.py + sig.py (SPEED-CHAMFER-TANGENT-ARC timing, crash957 ticket doc ~/qa/tickets).
  Background runs: use timeout 7200000 (the 30-min default kills rb.sh runs mid-build).
  Cleanup when idle: stale local worktrees core-tc, core-tc-bak, core-c3, core-rfs, core-hl, core-fc, core-fcb,
