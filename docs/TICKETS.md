@@ -62,6 +62,7 @@ ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1).
 - pk-occ-sk-front-top-edge repeats FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (live EDGE Part 1, ours Sketch 1's line);
   pk-sk-spline-z20 confirms FEEL-SKETCH-SPLINE-PICK-REACH (0.112 mm/px: live spline / spline / miss, ours spline / nothing /
   nothing).
+
 ## qa 12-03 11:3x: measure check tooling (lead 11:2x: independent real-click check of skasm's measure stack, 20 pairs; /root/qa-scratch/mm)
 - [x] P2 **UI-DUMP-SKETCH-MEASURE-PANEL (psui)** fixed (psui 12-03: panel rows in ui_state, a region's Area): with a sketch open, the ui_state "measure" is the sketch readout (ui_script.rs ui_sketch_measure: `"panel": null`) even when the Measure panel is open ("["), so a ui-parity take cannot read the panel's rows in a sketch (measure-matrix-live-* rows with "context": "sketch" record them). Wanted: with the panel open, "measure.panel.items" holds its rows in a sketch too (as in the Part Studio, where measure_panel_state's rows are dumped). qa's 8 sketch pairs (mm/scen mmq-13..20) check only the quick readout until then.
 - [x] fixed (skasm d74d925a68) P0 **FEEL-SKETCH-SPLINE-PICK-REACH (skasm; lead 12-03: from psui)**: with Sketch 10 open, a click 5.6 px off a sketch spline selects
