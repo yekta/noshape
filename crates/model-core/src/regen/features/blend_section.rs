@@ -3498,7 +3498,16 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 let (u, wu, own) = if t == a { (b, at[1], owns[1]) } else { (a, at[0], owns[0]) };
                 let (o, m) = walls[wu];
                 let (o, m) = edge_wall(faces, wall_face[wu], &ef[chain[u].index], q, own, &ends, scale).unwrap_or((o, m));
-                cuts.push((u, wu, (o, if (own - o).dot(m) < 0.0 { m } else { -m })));
+                let m = if (own - o).dot(m) < 0.0 { m } else { -m };
+                // (Leant a fiftieth toward the round's own side, off the plane its edge leaves: its contact there runs
+                // from V along that cut, and a cut through a contact line leaves a lens face. Live's Fillet 29 at x = 5.)
+                const LEAN: f64 = 0.02;
+                let side = ef[chain[u].index].iter().map(|f| *f as usize).find(|f| plane(*f));
+                let m = match side.and_then(|f| faces[f].normal_at_point(q).ok()) {
+                    Some(s) => (m - s.normalize() * LEAN).normalize(),
+                    None => m,
+                };
+                cuts.push((u, wu, (o, m)));
             } else {
                 let m = (owns[1] - owns[0]).normalize();
                 cuts.push((a, at[0], (q, m)));
