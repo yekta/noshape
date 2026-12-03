@@ -1,31 +1,25 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 09:41 UTC; lead queued a compaction). Read docs/DECISIONS.md tail, core-scratch/f29/NOTES.md tail.
- QUEUED 9568c8e0 (worktree core-f29, 2 commits on top of dff23a98, which landed): F29 lens face = V corner edge_wall
-   cut leant 0.02 off the plane its edge leaves (blend_section ~3501, const LEAN; tilt sweep r3: +-0.005..0.05 clean,
-   -0.1 slivers). Impeller #29 46 -> 45 faces, 1 solid; Fillet Bohrungssitz 19.6 -> 9.1 s dev (loads differ). Clippy
-   model-core clean; blend lib 7, model fillet 39, chamfer 31 ok. + TICKETS: SPEED-FILLET-SPLIT-1203 op_split -> bool
-   (lead 09:2x). The lead reports the land. Tell lead: their note says Delete-face costs are core's, the row says skasm's.
- ORDER (lead 09:4x): qa's 16 depth 107-115 takes (TICKETS 1bed3bfd17, suite /root/qa-scratch/suites/uipdep107115-1203,
-   python3 /root/qa-scratch/bin/uipshow.py <suite> <take> <step>) BEFORE the Chamfer rows, then speed rows.
- QA WORK IN core-ch (uncommitted, off origin/main 09:0x; rim probe saved as core-scratch/ch/rim-probe1.diff):
-   - MODIFY-FILLET-SPLINE-RADIUS: custom evaluate.rs ev_fillet_radius: BSpline -> rolled_radius (larger principal
-     curvature constant within 1% on a 5x5 grid). e2e test modify_fillet_takes_a_spline_fillets_radius (radius "2 mm":
-     check the exact string feature_get returns).
-   - LOFT-GUIDES-EMPTY-INFO: solid_a.rs info only when a guidesArray item has empty guideEntities (none yet = no info,
-     lf115-guides s14); engine.rs a_loft_with_guides_on_and_none_picked_builds_with_an_info updated (both cases).
-   - TRIM-CURVE-FAIL-FIELD: curves.rs: help point required only for Blind; both no-intersection errors err_at wires
-     (live tc114-trim-in-plane, -upto-crossed, tc66-trim-face). No test yet: add one (model tests near tc66 ones).
-   - LOFT-THIN-MID-AND-TWO: THIN uses wireProfilesArray (std loft.fs); probe test e2e::tmpdbg_qa_loft_thin (REMOVE
-     before commit) fixed to wire keys; first run used sheet keys (useless). Live: thin-two t1 2 t2 1 = 29245.5378 mm3,
-     thin-mid 5 = 47773.9052, 4 faces. RUNNING q2 (core-scratch/qa/q2.sh, log q2.log): probe + 2 tests.
-   - TAG-FRAME-PROFILE-FACE (6 takes): sketch_for_field (behaviors.rs, 59efb3c3, on main) + its gpui test pass, but the
-     real click on the sm-sketch region (30,20,0) still leaves Sketch profile empty (tg65 and tg110): the click path
-     differs from v.pick; needs an app replay: tools/ui-parity/run.py --app <bin> --display :NNN --out <dir> <take>
-     (Xvfb :NNN -screen 0 1920x1080x24 -nolisten tcp &, on vibex9 via ~/bin/slot). Also a face of Extrude 1 must give
-     the feature 'Extrude 1' (FEATURE filter: a click maps to its creating feature).
-   - LOFT-PATH-SECTIONS-EDGE: Sketch 4's line (0,0,0)-(0,0,60) is the frustum's axis, inside the loft preview: our
-     pick likely hits the preview -> psui's (tell lead) unless the replay shows otherwise.
-   - TAG-FORM-ORIGIN-FIELD-ERROR (3): not started (Form origin mate connector field red for the bounding-box error).
+RESUME HERE (12-03 ~10:45 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ QUEUED 9568c8e0 (core-f29): F29 lens face (V corner cut leant 0.02, blend_section const LEAN). Lead reports the land.
+   Tell lead: their note says Delete-face costs are core's, the SPEED-FILLET-SPLIT-1203 row says skasm's.
+ ORDER: qa's 16 takes (TICKETS 1bed3bfd17; uipshow.py /root/qa-scratch/suites/uipdep107115-1203 <take> <step>), then
+   Chamfer rows, then speed rows.
+ QA WORK IN core-ch (uncommitted, all coded; probe tmpdbg removed). RUNNING q4 (core-scratch/qa/q4.sh/q4.log): modify
+   fillet e2e, engine thin_loft_trim_ends, features_c form-origin, part-studio-ui ps_audit a_tags_sketch_profile. Then run
+   features_b::a_curve_trim_or_extension_missing_its_boundary_blames_the_curves (new, not yet run), clippy, commit, land.
+   - LOFT-THIN-MID-AND-TWO: solid_a.rs two_sided_loft_wall (one-face 2-profile loft, Trim ends: extend_face, thicken
+     a/b by outward normal, split by both planes). e2e thin_loft_of_circles_walls_both_sides_trimmed_as_live PASSES.
+     engine refuses test's two-sided case switched to live's square -> O16 (c). Note: one-sided frustum changes too.
+   - TAG-FRAME-PROFILE-FACE: behaviors.rs whole_sketch_field(); pick_kinds offers SketchRegion/Curve + Face (FEATURE)
+     for whole-sketch fields (the real cause: clicks never reached pick); Face -> Reference::Feature(creator). gpui test
+     a_tags_sketch_profile_takes_the_feature_of_a_clicked_face. Live also allows 2 items (MaxNumberOfPicks 1 ignored
+     for list row clicks, frame-face s14): not done.
+   - TAG-FORM-ORIGIN-FIELD-ERROR: EvalCtx.warning_faulty; custom run.rs WARNING keeps faulty; regen mod.rs sets
+     state.faulty; feature_dialog field_error accepts Warning. Test features_c a_form_tags_origin_outside_its_part_warns_on_its_field.
+   - MODIFY-FILLET-SPLINE-RADIUS (evaluate.rs rolled_radius), LOFT-GUIDES-EMPTY-INFO (passes), TRIM-CURVE-FAIL-FIELD
+     (curves.rs err_at wires; Blind-only help point).
+   - LOFT-PATH-SECTIONS-EDGE -> psui (tell lead): pick() returns early on the open feature's own preview
+     (behaviors.rs ~1670) instead of falling through to Sketch 4's line behind it.
  CHAMFER LENS (IMPELLER-CHAMFER-LENS-TOOL) probe result: chain = 2 splines 0.3117 mm + circle 53.61 mm, d 3.5 e 1.2739;
    tool twin edges BSpline/Circle at x=1.5 (slab bottom) over the splines' span, 12 um apart: a sliver of the tool's
    bottom face between the spline wedge's and the arc wedge's chamfer faces. Next: why the arc wedge reaches there.
