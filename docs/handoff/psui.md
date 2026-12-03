@@ -76,37 +76,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-27 (12-03 12:26; NOW-15..25 in docs/handoff/archive/psui.md)
+## RESUME HERE: NOW-28 (12-03 13:02; NOW-15..25 in docs/handoff/archive/psui.md)
 
-QUEUED: bc5c2e73 (4 commits: b791cdc49d added array item, 9bebe95269 TICKETS, 6d42243ffa qa 107-115 + q4 rows,
-da9ac2d6b7->bc5c2e73dc LOFT-PATH-SECTIONS-EDGE + Tag feature-list pick; borrow fix folded in). Full lib 930 green.
-Worktree psui, on top of it, committed NOT queued (wait for bc5c2e73 to land, then ONE stack with everything below):
-- c26e6db669 Configure suppression's inputs submenu `unread()` (app-core os_menu: state_of skips an unread submenu;
-  live cfg-submenu-1203: the recorder reads the root menu, highlighted 7). Tested: list matrix test green.
-- 877283a4b8 sketch keeps the Measure panel (qa P2 UI-DUMP-SKETCH-MEASURE-PANEL): menus.rs render_measure_panel no
-  early return in a sketch (not mass); rows from sketch.rs sketch_panel_measurement (sketch_measure_key split out of
-  mixed_key; cache ui.sketch_panel_measure); ui_script "measure" fills panel. Test a_sketchs_measure_panel_reads_its_rows.
-UNCOMMITTED in worktree psui:
-- region Area row: sketch_panel_measurement adds ed.selected_regions as Reference::SketchRegion; test extended (escape,
-  click (550,360) in the rect, panel == [Area w*h mm2]). Run t10 on vibex9 was waiting for a slot (log resp/t10.log).
-- P0 repro test (measure_matrix_tests.rs, end): a_sketchs_picks_take_the_edge_in_front_and_reach_a_spline (qa TICKETS
-  6d8df832ac: FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE mmq-17, FEEL-SKETCH-SPLINE-PICK-REACH mmq-14). t11 on vibex8
-  (cold build; /root/psui-scratch/t11.sh, log resp/t11.log, host ~/tmp/psui/t11-t.txt) runs it + the region test.
-  Cause not found yet. Notes: own sketch curves are PickClass::Other (5 px square), other sketches' Line (r^2<=29);
-  priority SketchCurve 7 > Edge 4 (scene builder.rs PickKind::priority); renderer.rs pick_reaching_exact; builder.rs
-  ~1110 sketches (ON_TOP only for through_sketches = dblclick sketches); display tol = bbox*2.5e-4.
+bc5c2e73 LANDED (afa0f47d27). Worktree psui rebased on origin/main (skasm's 03a0a746f0 had already landed a sketch
+Measure panel + regions in model_picks: my duplicate code dropped, kept the ui_state dump + tests). Committed, NOT
+queued, ONE stack (7 commits, 16 files, diff --stat checked):
+- 39d976e1ac Configure suppression submenu unread() (list matrix test green).
+- b79095d911 sketch Measure panel rows in ui_state (qa UI-DUMP-SKETCH-MEASURE-PANEL) + test.
+- e6462326be P0s (TICKETS 6d8df832ac): sketch crate eval.rs on_screen(): curve screen distance over chords (spline
+  6 px off taken); sketch.rs other_sketch_point_at skips points behind a part face (ray depth). Test
+  a_sketchs_picks_take_the_edge_in_front_and_reach_a_spline green; noshape-sketch tests green.
+- e4ed50d01c test: a picked region's Area in the panel (green on main's code).
+- fed487bc0e QueryFilter::NO_EDGE_POINT (std AllowEdgePoint.NO) on Frame Selections + Loft connections, custom FS
+  filters map it; field_takes_points false -> no midpoint snap. Test frames_selections_take_the_edge_at_its_midpoint.
+- 32faa342bc runner: app ui_script.rs wheels a {"feature"} row into view (RUNNER-ROW-SCROLL-INTO-VIEW; app cargo check
+  clean, NOT replayed); run.py: a shot keeps button_late (ip117-cyl s14), unnamed_at_open (il118 s3 "Isocline").
+- 06fc94cc09 TICKETS [x]: the two P0s, UI-DUMP-SKETCH-MEASURE-PANEL, FRAME-CHIP-EDGE-POINT.
+Tests: /root/psui-scratch/t18.sh (vibex8; last run t20 green). Replay r66a/r66b running on vibex9 (built from the
+pre-rebase tree; log /root/psui-scratch/resp/r66.log, outputs ~/tmp/psui/r63-r66a|b); list ~/tmp/psui/list-ip117.txt
+(ip117 x7, fr121 x3, il118) ready to replay after the stack (needs the new run.py synced).
 REQUESTS 12:12 (live): Measure panel chips for sketch picks -> live/psui/sketch-measure-chips-1203.
-Live answered: cfg submenu (done above); cv50 take fixed by live (458dd45d, batch 124).
 
 NEXT (lead order):
-1. The two P0 picks (feel test each, fix), then the region Area row commit.
-2. After bc5c2e73 lands: TICKETS [x] for qa's 1bed3bfd17 rows, TAG-PCB-HOLES-ITEM-MARK, PRESELECT-TRIM-CURVE,
-   UI-DUMP-SKETCH-MEASURE-PANEL, the two P0s; core row ec116 (Edit curve on circle/ellipse fails, ec116-circle s6; arc
-   Degree live 3 ours 2, ec116-arc-approx s8); tell qa lf115-surface-normal is a live race.
-3. Replays: lists on vibex9 ~/tmp/psui/list-r66a.txt (28) and list-r66b.txt (26) (cl100 x13, iso72 x6, ec67-override,
-   tc66 x12, qa's 19 takes, cfg45/46 x4): `bash -c "$(cat ~/tmp/psui/r65.sh)" r65 1 r66a r66b` via rb.sh (q4.sh
-   pattern, /root/psui-scratch/q4.sh); outputs ~/tmp/psui/r63-r66a|b. ADDED-ARRAY-ITEM-* [x] once matched.
-4. Queue ONE stack (land.sh from worktree psui; touch -c; diff --stat first).
-5. Open psui rows: der46 (Select Part Studio panel: select_item.rs ~2490 + ui_script.rs:306 chain),
-   COMPOSITE-PART-ROW-AND-EDGE-OWNER (member() None for a closed composite), FILLET-VARIABLE-AND-CONIC (fv51 x5).
-   cfg45-row-added s38 live timing: leave. TAG-FRAME-PROFILE-FACE stays core.
+1. qa's two new P0s (TICKETS 3a29faefa7), feel test each, fix: FEEL-PS-SKETCH-MIDPOINT-REACH (Part Studio: a sketch
+   line or arc's midpoint taken 7-11 px off; live's target is a 9 px square, pointer on the edge; see behaviors.rs
+   update_hover / in_midpoint_window) and FEEL-PS-HIDDEN-EDGE-MIDPOINT-THROUGH-BODY (a click on Part 1's face takes a
+   hidden edge's midpoint behind it: midpoint_armed/edge must be visible, not behind the face).
+2. Queue ONE stack from worktree psui (touch -c; diff --stat first) with those fixes.
+3. Read r66 replay; TICKETS [x] for qa's 1bed3bfd17 rows (FIELD-FOCUS-AFTER-PICK-AND-TAB, APPEARANCE-DIALOG-UNDO,
+   FACE-MENU-EDIT-APPEARANCE, CHIP-NAMES-CURVE-VERTEX, TAG-PCB-HOLES-ITEM-MARK, LOFT-APEX-VERTEX-PICK),
+   PRESELECT-TRIM-CURVE, LOFT-PATH-SECTIONS-EDGE, ADDED-ARRAY-ITEM-* where matched. ISOPARAM-FOCUS-AFTER-FACE likely
+   fixed by a6521d98f3 + the runner (replay list-ip117). Core row for ec116 (Edit curve on circle/ellipse fails,
+   ec116-circle s6; arc Degree live 3 ours 2); tell qa lf115-surface-normal is a live race.
+4. Open psui rows: der46 (select_item.rs ~2490 + ui_script.rs:306 chain), COMPOSITE-PART-ROW-AND-EDGE-OWNER,
+   FILLET-VARIABLE-AND-CONIC (fv51 x5). TAG-FRAME-PROFILE-FACE stays core.
