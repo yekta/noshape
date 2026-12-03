@@ -1,0 +1,38 @@
+{
+ "name": "mf132-peek2",
+ "about": "Move face opened: type, End type, Distance, Reapply fillet as remembered (DOM); Escape",
+ "area": "part-studio",
+ "source": "live batch 132 (standing approval: Move face)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Move face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-03 16:51-17:02 UTC, depth batch 132 (standing approval), starts block (40 x 30 x 10), boss-block (block centred on the origin with an R4 boss at (10, 0) z 10..20), two-blocks, overlap and pin-block-holes, lanes 2 and 4; volumes from the topology read",
+ "takes": {
+  "mf132-peek1": "Move face as it opens on block: Offset, End type Blind, Distance 5 mm, Reapply fillet ticked (the remembered-settings peek).",
+  "mf132-boss-offset": "boss-block: the boss's cylindrical face, Offset 2, ✓: OK, the boss becomes R6: Part 1 13130.9734 mm^3, 8 faces.",
+  "mf132-boss-offset-neg": "boss-block: the boss's cylindrical face, Distance typed -2: the Distance field turns red (state error) and stays red; ✓ commits Move face 1 with an error, row tooltip 'Move face 1 did not regenerate properly: A parameter value is not valid.'; Part 1 unchanged (12502.6548).",
+  "mf132-boss-collapse": "boss-block: the boss's cylindrical face, Offset 4 with the flip (icon flip-direction): OK, the boss offset to radius 0 disappears: Part 1 12000 mm^3, 6 faces, bbox z 0..10; row tooltip just 'Move face 1'.",
+  "mf132-boss-translate": "boss-block: the boss's cylindrical face, Translate, Direction the block's top front edge (along x), Distance 3: OK, Part 1 12502.6548 mm^3 unchanged, 8 faces, bbox unchanged (the boss stays inside the block's outline).",
+  "mf132-up-to-face": "two-blocks: Part 2's top face, End type Up to entity, Part 1's top face: OK, Part 2 grows to z 20: 8000 mm^3; Offset distance offered unticked.",
+  "mf132-up-to-face-offset": "two-blocks: as mf132-up-to-face with Offset distance ticked: the tick adds a distance field at 0 mm and a flip (flip-direction); the typed 3 did not reach the field, so the take commits at 0 mm: Part 2 8000 mm^3.",
+  "mf132-translate-inplane": "block: the top face translated along its own top front edge, Distance 5: OK, no change (Part 1 12000 mm^3, 6 faces); row tooltip just 'Move face 1'.",
+  "mf132-rotate-100": "block: the right face, Rotate about the top right edge, Rotation angle 100 deg: no field error; ✓ commits with an error, DIRECT_EDIT_MOVE_FACE_FAILED, 'Move face 1 did not regenerate properly: Could not transform selected faces as requested.'",
+  "mf132-two-parts": "overlap: Part 1's top face and Part 2's top face, Offset 2: OK, both parts move their own face: Part 1 14400 mm^3 (z 0..12), Part 2 3400 mm^3 (z 0..17); still two parts.",
+  "mf132-hole-wall": "pin-block-holes: the first hole's wall, Offset 1: OK, that hole shrinks to diameter 8 (offset along the face normal, into the hole): Part 1 59853.0977 mm^3 (64000 - 2 pi 25 20 - pi 16 20), 9 faces.",
+  "mf132-peek2": "Move face after the batch opens the same as mf132-peek1 (Offset, Blind, 5 mm, Reapply fillet ticked): Move face remembers nothing."
+ }
+}
