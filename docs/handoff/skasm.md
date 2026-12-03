@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-03 00:24 UTC. Read docs/DECISIONS.md
+Updated 2026-12-03 00:59 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-03 00:24 RESUME HERE (newest). Read this block only; older blocks are in the archive.
+- 12-03 00:59 RESUME HERE (newest). Read this block and the P1 block below it.
+  - HARNESS DONE, branch skasm-measure (worktree skasm), commit "skasm: measure matrix harness…" (not landed; land it
+    with the first rule fixes): crates/part-studio-ui/src/part_studio/measure_matrix_tests.rs (mod measure_matrix in
+    sketch_ui_tests.rs), test the_measure_matrix_matches_lives_files. Reads starts.json "measure-matrix" + every
+    docs/parity/measure-matrix-live-<kind>.json; Part Studio selections first, then each sketch's with it open; each
+    selection from an empty selection; quick = state measure.readout (panel closed), panel = ui.measure_panel_state
+    items (panel opened with "["). CHECKED (kinds enforced) and GAPS ("<kind>#<i>") consts start empty: a file is only
+    reported until listed. Env: MEASURE_MATRIX_OUT=<dir> dumps measure-matrix-ours-<kind>.json; MEASURE_SEL filters.
+    Also crates/ops ui_parity.rs: "Sketch 5 edge through [x,y,z]" (sketch_line_through) + T1
+    a_starts_revolve_axis_is_its_sketchs_line_through_a_point (ops ui_parity:: 14/14 green).
+  - LIVE'S FORMAT (adopted, live 12-03 00:4x): {"kind", "selections": [{"context": "part studio"|"sketch", "picks":
+    [...], "quick": [...], "panel": [...]}]}; extra pick kinds "whole part" {"part": "Part 1"} and "sketch region"
+    {"at", "sketch"}; planes Top/Front/Plane 1; "origin"; "Mate connector 1". Live's files land part by part (live
+    tells me); draft start /root/live2-scratch/l24/mm/start-mm.json.
+  - Test run: /root/tmp/skasm/x8-m2.sh on vibex8 (rb.sh), output vibex8 ~/tmp/skasm/m2p.txt, dump ~/tmp/skasm/mm-out/.
+    UNCOMMITTED test inputs in worktree skasm (NEVER commit): tests/ui-parity/starts.json = main's + the draft start
+    (restore: cp /root/tmp/skasm/starts-orig.json tests/ui-parity/starts.json, or git checkout it) and
+    docs/parity/measure-matrix-live-sample.json (my guesses, delete before committing).
+    x8-m1 findings (ours): whole part showed the previous selection's line (measure_last_line kept when
+    selection_measurement is None for a Body: likely bug, check live's "whole part" file); mate connector + face, and a
+    sketch region, read nothing; sketch-context panel was empty (fixed in the harness: x8-m2 checks it).
+  - NEXT: when live's files land: run the harness with the dump, fix rules in model-core measure.rs (measure_with /
+    measure_shapes / quick_line / row_type) row by row, list each fixed kind in CHECKED. Read live's files and sources
+    with python/grep printing only the needed fields (lead 12-03: context grew too fast).
+  - skasm-verro now has 2 commits: d3115dfe67 + "the read-only version test waits for each regeneration" (t77: the test
+    failed in the full psui run under load, passed alone in t78). Mac t79 (dialogs:: + clippy psui) was running:
+    log /root/tmp/skasm/mac-t79.log. Green -> land after skasm-mirror.
+- 12-03 00:24 (P1 block, still valid; its STEP 1 is done above).
 - P1 FROM THE USER (lead 12-03 00:0x), now my main task: MEASURE-MATRIX. The quick readout for two picks sometimes
   shows the wrong quantity (live a length, ours an angle). Make ours match live for every entity kind x kind, in the
   Part Studio and in a sketch, singles and some triples. Code: model-core regen/measure.rs (measure_with,
