@@ -173,6 +173,9 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   qa-dep107112 (bin/uipdep107112.sh, display 531, suites/uipdep107115-1203): batches 107-115 (108 takes; 107-111 on main 05:0x, 112-115
   queued as live's a4325021) once 'depth batch 115:' is on main + green.
   Waiter wait4.sh: qa-dep107112 + 'qa cut' alerts (re-arm after each fire). Batch 116 (ec116, live d7995f9b) goes into the next depth rerun.
+  qa-tabwatch (bin/tabwatch.sh, since 11-18; guard for the fixed P0 DOCK-TAB-SWITCH-TRAILING-FRAMES): lead 12-03 07:2x narrowed it to
+  psui commits touching tab_thumbs.rs, workspace.rs, app-core tab_thumbnail.rs / start_thumbnail.rs / ui.rs (paths, not subject words);
+  tabrel.sh A/B vs v0.4.53 on vibex7 unchanged. Last: 601dbed6 89-92.5 ms vs v0.4.53 93-93.5 (live tab switch 2.3-2.7 s).
   04:50 qa-cut-0450 verdict: GO e46739b2 vs 0.4.82 (all user/ticket/authored SAME, SPEED OK; compat/cut-1203-0450.txt); told the lead.
   03:45 check c814637e: corpus britatap 12/21/11 -> 14/25/13 = core's intended 0dbd7a4e26. ch3time/cptime now wait on core's commit
   subjects (not SHAs: a rebase changes them). NEXT: re-times, Add-button rerun, 107-112 as their commits reach main + green.
