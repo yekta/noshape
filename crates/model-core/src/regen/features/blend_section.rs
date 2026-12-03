@@ -4647,6 +4647,12 @@ pub fn rim_chamfer_cut(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::Ch
     Ok(true)
 }
 
+/// A face an arc chamfer's run-on stops at ([`arc_chamfer_run_on`]): a plane, or a cylinder's origin, axis and radius.
+enum Stop {
+    Wall(k::Plane),
+    Round(DVec3, DVec3, f64),
+}
+
 /// A chamfer of arcs where a plane square to a cylinder's axis meets it, where OCCT's fails (asm-isaac-ball's e54410
 /// Chamfer 1: 2 / 5 mm on an arch's R 10.5 rim, ending at z 0 beside 0.19 mm ledges): the chamfer's section revolved, run
 /// on round the axis past each end, as live's (one cone face, ending on the side planes and the ledges). The part less
@@ -4729,29 +4735,38 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         let near_box = |f: &Shape| {
             f.bounding_box(false).is_ok_and(|b| boxes.iter().any(|r| (b.min - r.max).max_element() <= tol && (r.min - b.max).max_element() <= tol))
         };
-        // (In parallel, by contact: a distance to each face took 38 of crash957's 180 ms.)
+        // A face its run-ons may stop at: a plane along the axis, or a cylinder round a parallel axis other than the
+        // arc's own.
+        let stop_of = |f: &Shape| -> Option<Stop> {
+            if let Ok(Some(pl)) = f.face_plane() {
+                return (pl.normal.dot(rim.axis).abs() < 1e-9).then_some(Stop::Wall(pl));
+            }
+            let Ok(k::Surface::Cylinder { origin, axis, radius, .. }) = f.face_surface() else { return None };
+            let axis = axis.normalize();
+            if axis.dot(rim.axis).abs() <= 1.0 - 1e-9 {
+                return None;
+            }
+            let off = origin - rim.origin;
+            let own = (off - rim.axis * off.dot(rim.axis)).length() <= tol && (radius - rim.rc).abs() <= tol;
+            (!own).then_some(Stop::Round(origin, axis, radius))
+        };
+        // (In parallel, by contact, only for such faces: a distance to each face took 38 of crash957's 180 ms.)
         let legacy = k::kernel_legacy();
-        let met: Vec<bool> = faces
+        let met: Vec<Option<Stop>> = faces
             .par_iter()
             .enumerate()
-            .map(|(i, f)| !pair.contains(&i) && near_box(f) && k::with_kernel_legacy(legacy.clone(), || [&run0, &run1].iter().any(|r| k::touching(r, f, tol).unwrap_or(false))))
+            .map(|(i, f)| {
+                if pair.contains(&i) || !near_box(f) {
+                    return None;
+                }
+                let stop = stop_of(f)?;
+                k::with_kernel_legacy(legacy.clone(), || [&run0, &run1].iter().any(|r| k::touching(r, f, tol).unwrap_or(false))).then_some(stop)
+            })
             .collect();
-        for (i, f) in faces.iter().enumerate() {
-            if !met[i] {
-                continue;
-            }
-            if let Some(pl) = f.face_plane()? {
-                if pl.normal.dot(rim.axis).abs() < 1e-9 {
-                    walls.push(pl);
-                }
-            } else if let k::Surface::Cylinder { origin, axis, radius, .. } = f.face_surface()?
-                && axis.normalize().dot(rim.axis).abs() > 1.0 - 1e-9
-            {
-                let off = origin - rim.origin;
-                let own = (off - rim.axis * off.dot(rim.axis)).length() <= tol && (radius - rim.rc).abs() <= tol;
-                if !own {
-                    rounds.push((origin, axis.normalize(), radius));
-                }
+        for stop in met.into_iter().flatten() {
+            match stop {
+                Stop::Wall(pl) => walls.push(pl),
+                Stop::Round(origin, axis, radius) => rounds.push((origin, axis, radius)),
             }
         }
         let corners = |c: &Shape| -> FResult<[DVec3; 8]> {
@@ -4819,14 +4834,13 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         let names = ev.name_result(&[&un.names, &t.names], &r.history, &r.shape, &BTreeMap::new(), None);
         un = NamedShape::new(r.shape, names);
     }
-    // (Material taken off, by the faces the cut changed: the whole part's two volumes took 24 ms here.)
-    if un.shape.count(ShapeType::Solid) != 1 || k::volume_change_estimate(shape, &un.shape)? >= 0.0 {
-        return Ok(false);
-    }
     // (Valid where the cut changed it: the faces it made or trimmed and their neighbours, as a draft's; the whole part
     // checked again was a tenth of crash957's chamfer.)
-    let changed: Vec<u32> = un.shape.faces().iter().enumerate().filter(|(_, f)| shape.index_of(f, ShapeType::Face).is_none()).map(|(i, _)| i as u32).collect();
-    if !(if changed.is_empty() { un.shape.is_valid() } else { un.shape.faces_valid(&changed) }) {
+    let new_faces = un.shape.faces();
+    let changed: Vec<u32> = new_faces.iter().enumerate().filter(|(_, f)| shape.index_of(f, ShapeType::Face).is_none()).map(|(i, _)| i as u32).collect();
+    // (Material taken off: one solid with a chamfer cone the part didn't have; the two volumes took 8-12 ms here.)
+    let cone = changed.iter().any(|&i| matches!(new_faces[i as usize].face_surface(), Ok(k::Surface::Cone { .. })));
+    if un.shape.count(ShapeType::Solid) != 1 || !cone || !un.shape.faces_valid(&changed) {
         return Ok(false);
     }
     ev.replace_body(bi, un.shape, un.names.faces);
