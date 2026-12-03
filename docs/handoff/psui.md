@@ -76,32 +76,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-31 (12-03 14:57; NOW-30 in docs/handoff/archive/psui.md)
-- QUEUED 30180fbd63 (worktree psui, agent/psui; folds f7e29253 and 2b412516): the 7-commit stack minus the dispute
-  commit f7e2925362 (lead ruling: FEEL-PS-SKETCH-MIDPOINT-REACH stands, fix it) plus a TICKETS commit dropping a
-  union-merge duplicate UI-DUMP-SKETCH-MEASURE-PANEL row. On land: rerun r66 with ~/tmp/psui/list-ip117.txt (vibex9).
-- UNCOMMITTED in worktree psui (also branch psui-wip-1203, one WIP commit on the old f7e2925362 base):
-  1. FEEL-PS-SKETCH-MIDPOINT-REACH fix: behaviors.rs SKETCH_MIDPOINT_WINDOW_PX 5 for Reference::SketchEntity in
-     update_hover (in_midpoint_window takes `half`; unit test extended). Test measure_matrix_tests.rs
-     a_shown_sketch_curves_midpoint_takes_a_smaller_square_than_an_edges FAILS at "the curve": no SketchCurve pick whose
-     edge_midpoint is (30,-60,0) / the arc's 45 deg point (65+12cos45, -70+12sin45) found: print the SketchCurve picks'
-     midpoints (Sketch 10 shown? built.picks?) and fix the lookup. hover_matrix sketch_linemid_* and sketch_hover reach stay green.
-     Spline: ours POINT x3 (midpoint or end point), live spline/spline/miss: check after the fix (qa pmhit.py).
-  2. FEEL-PICK-FACE-OVER-HIDDEN-EDGE fix: renderer.rs pick_reaching_exact's reach is (radius, far_radius, far_exact);
-     past `radius` an Edge over its face needs exact (projected polyline) <= far_exact; viewport.rs EDGE_OVER_FACE_EXACT
-     6.15 (live 6.0 lit, 6.31 not). Test feel_tests.rs a_click_6_3_px_below_an_ellipses_top_edge_takes_its_side_face
-     passes, as do a_click_beside_an_edge, boss_tops_middle, edge_ending_*, render tests. UNVERIFIED: whether the GPU
-     tests really ran on vibex9 (gpu_pointer prints "feel: GPU pointer tests skipped" if not: grep ~/tmp/psui/t25-t.txt
-     on vibex9) and whether the test fails without the fix.
-  3. Live Measure chip text (e8a472b5): test a_sketchs_measure_chips_name_the_sketch_as_live FAILS with chips [] for all
-     five takes: the chips are read from measure_panel_state.0["text"] after FIELD up to "Measure type:"; check what that
-     text holds in a sketch (maybe the panel state isn't built in sketch mode, or measured_names come from
-     self.selection only, not the sketch editor's picks: menus.rs ~2093). Live: "Edge of Sketch 10", "Vertex of Sketch
-     10", "Face of Sketch 10", line+circle two "Edge of Sketch 10", line+edge "... · Edge of Extrude 1".
-  Scripts: /root/psui-scratch/t25.sh (all the above tests), reach.py (live clicks' screen distance with live's camera).
-- FEEL-PS-SKETCH-CURVE-REACH-7PX: open, waits on live (REQUESTS psui 12-03 14:5x: arc reach outside vs inside, line
-  both sides). Live's own camera puts the hits at: line 6.02 px taken, arc 6.72 / 7.16 px missed (perpendicular on
-  screen), while hover-p0 had a line lit at 7: tessellation sagitta or slant. Don't change Line-class reach before.
+## RESUME HERE: NOW-32 (12-03 16:0x; NOW-31's items are all done, history in git)
+- QUEUED 79d5a80d (worktree psui, agent/psui; folds c89bc6e0 and 30180fbd63): TICKETS dup fix; an edge over its face
+  reaches 6.15 px from its line (feel test fails without it: Edge, not Face; GPU ran, no "skipped"); a shown sketch
+  curve's midpoint takes only the 5 px square, a sketch spline has none (live pk-ps-spline-z0: taken 2.7 px from our
+  middle); in a sketch the Measure chips name its picks (measured_refs, menus.rs); a TICKETS commit dropping the stale
+  12:5x section the landed f7e29253 (as 9e7c490f) brought back. On land: rerun r66 with ~/tmp/psui/list-ip117.txt (vibex9).
+- NEXT: FEEL-PS-SKETCH-CURVE-REACH-7PX: live answered (live/psui/arc-reach-1203/index.md): distance from the PIXEL
+  CENTRE (+0.5) to the curve's tessellation: line taken <=6.62, missed >=6.85; arc outside <=6.18 / >=6.59, inside
+  <=6.89 / >=7.38 (chord sag 0.2-0.5 px, r ~96 px at fit + 20 notches). Plan: renderer.rs Line class (now pixels within
+  sqrt(r^2+4) of the pointer pixel, plus the drawn band: ~7.9 px) gets an exact cap ~6.75 px against the shown curve's
+  polyline (SketchCurveDisplay.points), measured from the pointer pixel's centre; extend builder.rs edge_distance_fn to
+  SketchCurve ids. Check the ellipse cap's convention (it measures from `local`, not the pixel centre) and our arc
+  tessellation's sag against live's. Feel test at live's camera (index: fit + 20 notches at the arc's 25 deg point).
 - Composite owner (COMPOSITE-PART-ROW-AND-EDGE-OWNER): ~/tmp/psui/composite-owner-wip.patch, test passes without the
   fix: find qa's real path first. Never queue it unproven.
-- Next after these: FILLET-VARIABLE-AND-CONIC; qa-mmcheck2 reruns the 20 measure takes once the stack is green.
+- Then FILLET-VARIABLE-AND-CONIC; qa-mmcheck2 reruns the 20 measure takes once the stack is green.
+- Scripts: /root/psui-scratch/t25-t28.sh (rb.sh scripts; a "hover" filter runs 334 tests, 35 min), reach.py.
