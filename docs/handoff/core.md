@@ -1,15 +1,35 @@
 # Core modelling (agent "core"): current state
-TOP (12-03 08:05 UTC). QUEUED dff23a98 (core-f29, 2 commits): impeller #31 sketch imprint overlap fix (regions.rs
-   drop_overlap_crossings, IMPRINT_OVERLAP 1 um: #31 52 faces, live 59, was 108) + parity Move face 1 (parity.rs:
-   live's one-id queries naming pieces of one face of ours -> that face, faces_by_sum at the query-list level; #33
-   volume/area as live) + TICKETS SPEED-FILLET-SPLIT-1203. Full parity 140/189 docs, only impeller moved (29/48).
-   T1 green. vibex9 targets cleared (lead 07:5x: 20 GB cap; builds export CARGO_PROFILE_DEV_DEBUG=line-tables-only).
- NOW (lead order): F29 rest = remove the leftover lens face (object face 45, edges 62/126, 1.12 mm, x 5.9-7.0,
-   y -0.27, z -44.1, at #29's junction): it makes Fillet Bohrungssitz Ansaugflasch decline 7/9 cuts to OCCT (5.95 s Mac
-   vs live 246 ms). Probes: core-scratch/f29/step2-probes.diff (tmpdbg_f29_once), notes core-scratch/f29/NOTES.md.
- Then the Chamfer rows together (IMPELLER-CHAMFER-LENS-TOOL + SPEED-CHAMFER-TANGENT-ARC, crash957 110 ms vs live 7;
-   worktree core-ch has a TMPDBG_SLAB A/B, inconclusive), then SPEED-FILLET-SPLIT-1203, then qa's
-   ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS (suite suites/uipaddbtn-1202 on vibex9). skasm has Delete face 2.
+RESUME HERE (12-03 08:29 UTC; moved to a fresh thread by the lead). Read docs/DECISIONS.md tail, then
+   core-scratch/f29/NOTES.md tail ("LENS FACE" section).
+ QUEUED dff23a98 (worktree core-f29, 2 commits): impeller #31 sketch imprint overlap fix (regions.rs
+   drop_overlap_crossings, IMPRINT_OVERLAP 1 um: #31 52 faces, live 59, was 108) + parity Move face 1 (parity.rs
+   faces_by_sum at the query-list level + line_with: #33 volume/area as live) + TICKETS SPEED-FILLET-SPLIT-1203.
+   Full parity 140/189 docs, only impeller moved (29/48 as main). T1 green. The lead reports the land; don't poll.
+ vibex9: targets of core-f29/btr/fcb/hl/rail/ch deleted (lead 07:5x, 20 GB cap); every build script exports
+   CARGO_PROFILE_DEV_DEBUG=line-tables-only. Delete a worktree's vibex9 target once its work lands.
+ NOW: F29 rest = the lens face (lead: before the Chamfer rows). Worktree core-f29 holds UNCOMMITTED probes
+   (= core-scratch/f29/lens-probes.diff: step2-probes.diff + uface print for all y with edge lengths +
+   TMPDBG_EWSHIFT/TMPDBG_EWTILT on the V corner's round-B edge_wall cut, blend_section.rs ~3500). Script r2.sh.
+   LENS = uface 45 of the once-fuse (46/127/84, +2.438 mm3): B-spline, 2 edges of 1.119 mm, 0.0062 mm2, x 5.88..7,
+   y -0.279..-0.261, between tube 14 and plane 44 (round 56's edge_wall cut). Cause: the edge_wall plane through V
+   contains x (it stands on plane 29), and round B's tube contact runs from V along x too; they cross near x 5.88.
+   y<0 keeps a 0-11 um strip; on y>0 numeric noise merges it.
+   Tilting the cut (m + t * plane 29's normal, pivot at V) removes the lens on both sides: 45 faces, 1 solid, valid,
+   mirrored. Volumes: +2.256 (t 0.02), +2.358 (t -0.02), +2.337 (t 0.05); live +2.48. Shifting the plane
+   (0.01/0.02 r) only moves slivers; -0.01 fails the union.
+   RUNNING unit core-f29-r3 (log core-scratch/f29/r3.log; a local systemd unit, so just read the log when done):
+   tilts -0.005, 0.005, -0.01, 0.01, -0.05, -0.1.
+   NEXT: pick the tilt that removes the lens with a margin (DECISIONS 12-01) and whose volume is nearest +2.48;
+   hardcode it and strip TMPDBG (git diff must have no TMPDBG). Then: impeller parity (#29 45 faces, volume); time
+   Fillet Bohrungssitz Ansaugflasch (it should stop declining 7/9 cuts to OCCT; 5.95 s Mac vs live 246 ms); run
+   model fillet tests, blend lib, clippy model-core; commit "core: ..."; land.sh; update the handoff.
+ Then the Chamfer rows together (IMPELLER-CHAMFER-LENS-TOOL: impeller Chamfer Stevenrohr Halterung 287 ms Mac vs
+   live 15, a 12 um x 0.31 mm lens face on the tool; SPEED-CHAMFER-TANGENT-ARC: crash957 Chamfer 4 110 ms vs live 7;
+   4 Booleans per chamfer). Worktree core-ch: a TMPDBG_SLAB A/B of rim_chamfer's slab Common, inconclusive, never
+   commit it. Then SPEED-FILLET-SPLIT-1203 (TICKETS row), then qa's ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS (suite
+   suites/uipaddbtn-1202 on vibex9, uipshow.py). skasm has Delete face 2.
+ Cleanup when idle: stale local worktrees core-tc, core-tc-bak, core-c3, core-rfs, core-hl, core-fc, core-fcb,
+   core-bnd (check each is landed first).
  Then P3 BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
