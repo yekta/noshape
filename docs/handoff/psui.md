@@ -76,7 +76,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-41 (12-03 23:2x; NOW-39 / NOW-37 below still hold)
+## RESUME HERE: NOW-42 (12-03 23:5x; NOW-41 below, NOW-39 / NOW-37 still hold)
+- QUEUED a4891177 (19 commits, folds c17d054b): NOW-41's queued stack + its 3 unqueued commits. Mac: part-studio-ui
+  lib 955/955 (t44, with the Cut list change), list tests 11/11 (with the folder change).
+- REPLAYS still in flight (b2kfav03i; dies at a session end: check vibex9 ps, rerun if gone): r65 10 fv51 BUILT 23:38,
+  waiting for vibex9's slot -> /root/psui-scratch/r70.log; then r69 10 mm (mmq-07) -> r69.log. Read
+  ~/tmp/psui/r63-fv51/score.log and r63-mm/shard-0.log (step 5 ok). Report fv51 and mmq-07 to the lead / qa.
+- NEXT after those: `r65 10 x` (list-x.txt, 11 takes, NOW-41) on the a4891177 tree; tick or fix what it shows.
+
+## NOW-41 (12-03 23:2x)
 - QUEUED c17d054b (16 commits, worktree psui; folds 7971fbc7/ac912cb6/c1e6f9aa): NOW-39's stack, the mmq-07
   Parts-list row fix, the fv51 fixes (folded group's field never focused; editing logic's lengths "{m}*m"; no undo
   step for an out-of-range value; Add point on edge focuses Edge; array summary focused), the closed-composite fix
