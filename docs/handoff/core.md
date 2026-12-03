@@ -1,9 +1,24 @@
 # Core modelling (agent "core"): current state
-TOP (12-03 03:2x UTC). NOW impeller #31 Extrude impellerraum (lead 03:0x): volume/area/centroid match live, only the
-   counts differ (ours 108/302/195, main 96, live 59/158/100): faces left split. Running unit core-f29-f31a (saves the
-   regenerated doc, dumps #31's faces to vibex9 ~/tmp/core-f29/f31-ours.json); next: match against live.jsonl's
-   faces. State: core-scratch/f29/NOTES.md (tail). Worktree core-f29 clean at 46309fd3 (F29 step 1 QUEUED; the rest
-   PARKED in IMPELLER-HALTER-F29-MITRE).
+TOP (12-03 04:11 UTC). NOW impeller #31 Extrude impellerraum (lead 03:0x). CAUSE FOUND: Sketch Stroemungskanal 2 =
+   2 concentric circles r32.5/r29.5 on the body's x=0 face (that face's 11 edges = live's at #29). The r29.5 circle lies
+   ON the face's channel B-spline edges (probe: max gap 0.013 um, our crossing tol 0.015 um: on the tolerance edge),
+   so the imprint (sketch regions_with) splits it at 24-34 noise crossings per spline: ours ~60 inner pieces, live 15
+   at OTHER spots (noise both sides, live's can't be matched).
+   FIX 1 (uncommitted, worktree core-f29, diff core-scratch/f29/fix31-v1.diff): crates/sketch/src/regions.rs
+   drop_overlap_crossings: an own sketch curve x imprinted face edge crossing is dropped when both sides of it lie
+   within IMPRINT_OVERLAP 1 um (shared edge; only where the edge leaves the curve splits). Result: #31 108 -> 52/134/83
+   (live 59/158/100), #34-#36 volumes 4-5k mm3 closer to live; sketch tests 47+217 ok, model sketch_assoc 11 ok;
+   imprint parity docs (bearing-block-takumi, c2-duct-multipart, c2-sm-jog-panel, clamp-hms, motor-mount-jack) match
+   to the end, c2-fan-blade-sweep 48/53 = known baseline.
+   FIX 2 (same diff, crates/ops/src/parity.rs extrude_entity): #33 Move face 1 (4 SWEPT_FACE queries of Extrude 6 from
+   the OUTER circle) was translated to the INNER wall's faces before AND after fix 1 (nearest-centroid rule; a whole
+   cylinder's centroid is on its axis; pre-fix volume match was luck). Now: closed curve -> a cylinder face by
+   |distance from axis - radius|, ties by centroid. RUNNING unit core-f29-v3 (log core-scratch/f29/v3.log): clippy
+   sketch+ops, ops lib parity::, parity of impeller + imprint docs, parity_assemblies asm-isaac-ball/asm-robotic-arm.
+   WORKTREE ALSO HAS A TMPDBG probe (TMPDBG_SWEPT in parity.rs, = core-scratch/f29/probe-swept.diff): next run
+   core-scratch/f29/full.sh (full parity_models via ~/bin/slot, lists docs whose SWEPT_FACE pick changed), compare
+   those docs vs main, then REMOVE the probe (git apply -R probe-swept.diff), commit "core: ..." (sketch + ops), T1s,
+   land.sh. Notes: core-scratch/f29/NOTES.md tail. F29 step 1 46309fd3 queued; its rest PARKED in its ticket.
  Then P3 BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
@@ -28,7 +43,8 @@ TOP (12-03 03:2x UTC). NOW impeller #31 Extrude impellerraum (lead 03:0x): volum
    btr-probe.diff; vibex9 ~/tmp/core-rail/kbin): TMPPROBE_DIR=<rec dir> TMPPROBE_CASE=<hash> kbin ... --ignored:
    per tool edge, distance to the object faces. Recordings vibex9 ~/tmp/core-rail/rec-{knife,brit}{,2,3}; script
    core-scratch/rail/r9.sh (build, both docs, probe + brep replay of each cut).
- QUEUED 6fe59be1 (core-tc, 6 commits; core-tc-bak = old stack, rm after it lands): qa's 4 rows, FILL-LOOP-ERRORS,
+ LANDED 03:50 6fe59be1, 0bff3624, 53d59808 (rm core-tc, core-tc-bak, core-c3, core-rfs + their vibex dirs).
+ WAS QUEUED 6fe59be1 (core-tc, 6 commits; core-tc-bak = old stack, rm after it lands): qa's 4 rows, FILL-LOOP-ERRORS,
    FILL-SKEW-GUIDE-STALLS, FACE-BLEND-WALL-SENSE, RULED-SURFACE-NO-CHANGE-MESSAGE, REPLACE-FACE-WITH-EDGE, aligned Gusset
    err (a8f03d5f = gu78-aligned-flip s26 ONLY, not s7). Also queued: 1e2d54a7, core-fc 0c886b44, core-bnd 2d03bbc9 (rm
    their worktrees + vibex8/9 ~/agents dirs after they land).
