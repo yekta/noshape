@@ -2232,6 +2232,10 @@ fn op_create_bspline_curve(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             }
         }
     }
+    // A periodic curve written clamped (live's B-spline of a circle: end knots degree + 1 deep, the first pole
+    // repeated last) is that closed clamped curve.
+    let clamped = |m: Option<&u32>| m == Some(&(degree + 1));
+    let periodic = periodic && !(clamped(mults.first()) && clamped(mults.last()));
     run_op(i, &cx, &id, "BAD_BSPLINECURVE_DEFINITION", |ev| {
         if poles.len() < 2 || degree == 0 {
             return err("Invalid B-spline curve");

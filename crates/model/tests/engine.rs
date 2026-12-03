@@ -1230,6 +1230,36 @@ fn edit_curve_elevates_a_line() {
     assert!(d.poles.iter().all(|p| p.y.abs() < 1e-12 && p.z.abs() < 1e-12) && (wire.shape.length().unwrap() - 0.04).abs() < 1e-9, "{d:?}");
 }
 
+/// live ecb-*: Edit curve on a circle, an ellipse or an arc is the exact rational cubic from the input's start, a
+/// closed one as two halves (poles 2 r off), a 90° arc as one span (weights (1 + 2 cos 45°) / 3).
+#[test]
+fn edit_curve_of_a_conic_is_its_exact_rational_cubic() {
+    noshape_model::custom::register();
+    let c = DVec2::new(0.09, -0.067);
+    let cases: [(&str, fn(&mut noshape_sketch::Sketch, DVec2) -> u32, DVec3, f64, usize); 3] = [
+        ("circle", |sk, c| sk.add_circle(c, 0.006).0, DVec3::new(0.096, -0.067, 0.0), 2.0 * PI * 0.006, 7),
+        ("ellipse", |sk, c| sk.add_ellipse(c, DVec2::new(0.012, 0.0), 0.006).0, DVec3::new(0.102, -0.067, 0.0), 0.058130689, 7),
+        ("arc", |sk, c| sk.add_arc_angles(c, 0.012, 0.0, PI / 2.0).0, DVec3::new(0.102, -0.067, 0.0), PI / 2.0 * 0.012, 4),
+    ];
+    for (what, add, start, length, poles) in cases {
+        let mut t = T::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let id = add(&mut sk, c);
+        let s = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+        t.add("editCurve", &[("wire", q(vec![Reference::SketchEntity { sketch: s, entity: id }]))]);
+        let res = t.ok();
+        let wire = res.context.bodies.iter().find(|b| b.kind == BodyKind::Wire).unwrap();
+        let e = wire.shape.edges()[0].clone();
+        let d = e.edge_bspline().unwrap();
+        let w = d.weights.clone().unwrap_or_default();
+        assert_eq!((d.degree, d.poles.len()), (3, poles), "{what}: {d:?}");
+        assert!((e.length().unwrap() - length).abs() < 1e-6 * length.max(0.01), "{what}: length {}", e.length().unwrap());
+        assert!((e.edge_info().unwrap().start - start).length() < 1e-9, "{what}: start {:?}", e.edge_info().unwrap().start);
+        let mid = if poles == 4 { (1.0 + 2.0 * (PI / 4.0).cos()) / 3.0 } else { 1.0 / 3.0 };
+        assert!((w.get(1).copied().unwrap_or(0.0) - mid).abs() < 1e-9, "{what}: weights {w:?}");
+    }
+}
+
 /// A fit spline through vertices with no end directions is std's: centripetal parameters, natural ends (live's 5-point
 /// 3D fit spline to 4 digits); its length and start direction from an independent natural cubic at those parameters.
 #[test]

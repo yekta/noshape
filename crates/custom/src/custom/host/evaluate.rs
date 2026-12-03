@@ -659,12 +659,55 @@ fn bspline_value(b: &k::BSplineCurveData) -> Value {
 /// The edge as a B-spline: exact when possible; with `forceCubic` /
 /// `forceNonRational` that the exact form doesn't meet, a cubic
 /// non-rational interpolation through samples of the edge.
+/// Live's B-spline of a circle or an ellipse (or their arcs): the exact rational cubic, spans of at most 180° (a
+/// closed one two halves, periodic), from the edge's start in its direction.
+fn conic_cubic(s: &k::Shape) -> Option<k::BSplineCurveData> {
+    let info = s.edge_info().ok()?;
+    let (center, axis, x_dir, a, b) = match info.curve {
+        k::Curve::Circle { center, axis, x_dir, radius } => (center, axis, x_dir, radius, radius),
+        k::Curve::Ellipse { center, axis, x_dir, major_radius, minor_radius } => (center, axis, x_dir, major_radius, minor_radius),
+        _ => return None,
+    };
+    let u = x_dir * a;
+    let mut v = axis.cross(x_dir).normalize() * b;
+    let (mut t0, mut t1) = (info.first_param, info.last_param);
+    if s.orientation() == k::Orientation::Reversed {
+        v = -v;
+        (t0, t1) = (-t1, -t0);
+    }
+    let sweep = t1 - t0;
+    if sweep <= 1e-12 {
+        return None;
+    }
+    let at = |t: f64| center + u * t.cos() + v * t.sin();
+    let spans = (sweep / std::f64::consts::PI - 1e-9).ceil().max(1.0) as usize;
+    let psi = sweep / spans as f64;
+    let w = (psi / 2.0).cos();
+    let (mut poles, mut weights) = (vec![at(t0)], vec![1.0]);
+    for k in 0..spans {
+        let (ta, tb) = (t0 + psi * k as f64, t0 + psi * (k + 1) as f64);
+        let tm = (ta + tb) / 2.0;
+        // The quadratic's middle pole times its weight, finite at 180°.
+        let wp1 = center * w + u * tm.cos() + v * tm.sin();
+        poles.push((at(ta) + wp1 * 2.0) / (1.0 + 2.0 * w));
+        poles.push((at(tb) + wp1 * 2.0) / (1.0 + 2.0 * w));
+        poles.push(at(tb));
+        weights.extend([(1.0 + 2.0 * w) / 3.0, (1.0 + 2.0 * w) / 3.0, 1.0]);
+    }
+    let knots = (0..=spans).map(|k| k as f64 / spans as f64).collect();
+    let mults = (0..=spans).map(|k| if k == 0 || k == spans { 4 } else { 3 }).collect();
+    Some(k::BSplineCurveData { poles, weights: Some(weights), knots, mults, degree: 3, periodic: info.closed })
+}
+
 fn ev_approximate_bspline_curve(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let cx = context_arg(i, &a)?;
     let cubic = field(&a, "forceCubic").as_bool().unwrap_or(false);
     let non_rational = field(&a, "forceNonRational").as_bool().unwrap_or(false);
     on_first(i, &cx, &a, "edge", "INVALID_INPUT", |q, e| {
         let s = q.shape(e)?;
+        if !non_rational && let Some(conic) = conic_cubic(&s) {
+            return Some(bspline_value(&conic));
+        }
         let exact = s.edge_bspline().ok()?;
         if (!cubic || exact.degree == 3) && (!non_rational || exact.weights.is_none()) {
             return Some(bspline_value(&exact));
