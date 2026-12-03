@@ -2,17 +2,16 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History: docs/handoff/archive/bool.md (the logs of
-11-19 .. 12-01 are at its end). Rulings: docs/DECISIONS.md. Updated 12-02 21:55 UTC.
+11-19 .. 12-01 are at its end). Rulings: docs/DECISIONS.md. Updated 12-03 04:39 UTC.
 
 ## NOW
-- Tolerant-slab win-back (lead 12-02): bool-tolwin 147ad2654a (on P1 49cb39ed): P1's 50 um slab decline reverted, and
-  Shell's pocket drops a cavity piece thinner than a hundredth of the wall (2V/A < t/100, low < t^3). cli-shell-gpf's
-  +21 faces were such a piece: ours' cut order (a non-manifold cut waiting a round) left a 3 um film (0.16 mm3) between
-  a slab and a drafted face, cut out as a 22-face groove; with the filter Part 2 = OCCT's 91 faces, 53629.124797 mm3.
-  Gate chain /root/bool-hat-scratch/chain-147ad2654a18f6fc17ec8b4aee76474b7ae11dab.out; clean -> land (after P1 is on
-  main), tell lead. Also wins back ba29571089c4a8f5 (mirror fuse, live's 26 faces).
-- Shell 3 of cli-shell-gpf takes 17-21 s on a loaded vibex8 against the 30 s blend budget (probes or
-  NOSHAPE_RECORD_BOOLEANS push it over: Error). No live time for the private doc yet.
+- Shell 3 of cli-shell-gpf (lead 12-02 22:4x: well under the 30 s budget): QUEUED f2082ec5 (0a63d39c30 on the
+  win-back a3ec509e, gate clean: replay/shells 8 -> 8, suite 292 -> 279 s). Simple-offset slabs from a copy (the Mac's
+  Shell 3 failed: OCCT's offset set a part edge's tolerance to 1.77 m); a slab reaching several cavity pieces waits
+  whole when ours declines one as non-manifold; a declined cut goes to OCCT's alone; a piece is a sliver only by its
+  exact volume (OCCT's adaptive integral gave 0 for the 12540 mm3 cavity). Shell 3: vibex8 16 -> 10 s, Mac 2.9 s;
+  Part 2 91 faces, 53628.935 mm3 (OCCT's cut order 53629.125). After land: delete vibex8 ~/tmp/bool/s3 + cli-*,
+  agents/bool-s3probe; Mac ~/noshape-host/tmp/bool-s3, agents/bool-s3probe, bool-s3speed.
 - bool-btfix (worktree bool-khprobe, 4 commits 32a0089f31, 6864b6f9ec, 8ed78abfd5, 238fa471e6) HELD for core's
   FILLET-CUTTER-RAILS-OFF-BODY: britatap Fillet 1's cut 5715b3485f2de3d7 still declines on main 0dbd7a4e2 (also with
   the layers), 795a07e5 now "a face lost" (12-02 21:5x, core told).
