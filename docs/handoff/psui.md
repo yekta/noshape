@@ -76,36 +76,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-26 (12-03 10:40; NOW-15..25 in docs/handoff/archive/psui.md)
+## RESUME HERE: NOW-27 (12-03 12:26; NOW-15..25 in docs/handoff/archive/psui.md)
 
-P0 hover fix landed 5ad32d18 (10:14). Worktree psui (agent/psui), rebased on origin/main 10:22, 5 commits, NOT landed:
-- b791cdc49d (= old 45c9242bf1, added array item) + 9bebe95269 (TICKETS: seven q3 rows fixed).
-- 6d42243ffa qa 107-115 + q4 rows (all tested in t5 except below): CHIP-NAMES-CURVE-VERTEX, FACE-MENU-EDIT-APPEARANCE,
-  APPEARANCE-DIALOG-UNDO, FIELD-FOCUS-AFTER-PICK-AND-TAB (not lf115-surface-normal: live race, tell qa),
-  LOFT-APEX-VERTEX-PICK (sketch.rs takes_points), PRESELECT-TRIM-CURVE (qa TICKETS 9338f706a8: a preselected body
-  checks its type, body_type_fits), Cut list Overrides box (text kind + bare checkbox; every open item's title +
-  picks; title from applied_text; button:CLEAR marked; test cut_list_overrides_read_each_title_from_the_applied_text),
-  iso72-point message (ERROR_BUBBLES), iso72-location-out (item number out_of_range -> error, box too), ec67 reopen
-  (collapsing box items folded at open; opening_query prefers an INITIAL_FOCUS ALLOW_ARRAY_FOCUS array; model-data
-  curve.rs selectedIndices INITIAL_FOCUS as std).
-- da9ac2d6b7 UNTESTED: LOFT-PATH-SECTIONS-EDGE (lead 10:3x; before_sketch_curve_under in the Click fallback chain,
-  mod.rs) + Tag feature-list pick (add_list_picks: a FEATURE field takes a list click past its limit, sorted by
-  feature order incl. Sketch refs; test a_feature_list_click_adds_beside_a_one_pick_feature_fields_pick).
+QUEUED: bc5c2e73 (4 commits: b791cdc49d added array item, 9bebe95269 TICKETS, 6d42243ffa qa 107-115 + q4 rows,
+da9ac2d6b7->bc5c2e73dc LOFT-PATH-SECTIONS-EDGE + Tag feature-list pick; borrow fix folded in). Full lib 930 green.
+Worktree psui, on top of it, committed NOT queued (wait for bc5c2e73 to land, then ONE stack with everything below):
+- c26e6db669 Configure suppression's inputs submenu `unread()` (app-core os_menu: state_of skips an unread submenu;
+  live cfg-submenu-1203: the recorder reads the root menu, highlighted 7). Tested: list matrix test green.
+- 877283a4b8 sketch keeps the Measure panel (qa P2 UI-DUMP-SKETCH-MEASURE-PANEL): menus.rs render_measure_panel no
+  early return in a sketch (not mass); rows from sketch.rs sketch_panel_measurement (sketch_measure_key split out of
+  mixed_key; cache ui.sketch_panel_measure); ui_script "measure" fills panel. Test a_sketchs_measure_panel_reads_its_rows.
+UNCOMMITTED in worktree psui:
+- region Area row: sketch_panel_measurement adds ed.selected_regions as Reference::SketchRegion; test extended (escape,
+  click (550,360) in the rect, panel == [Area w*h mm2]). Run t10 on vibex9 was waiting for a slot (log resp/t10.log).
+- P0 repro test (measure_matrix_tests.rs, end): a_sketchs_picks_take_the_edge_in_front_and_reach_a_spline (qa TICKETS
+  6d8df832ac: FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE mmq-17, FEEL-SKETCH-SPLINE-PICK-REACH mmq-14). t11 on vibex8
+  (cold build; /root/psui-scratch/t11.sh, log resp/t11.log, host ~/tmp/psui/t11-t.txt) runs it + the region test.
+  Cause not found yet. Notes: own sketch curves are PickClass::Other (5 px square), other sketches' Line (r^2<=29);
+  priority SketchCurve 7 > Edge 4 (scene builder.rs PickKind::priority); renderer.rs pick_reaching_exact; builder.rs
+  ~1110 sketches (ON_TOP only for through_sketches = dblclick sketches); display tol = bbox*2.5e-4.
+REQUESTS 12:12 (live): Measure panel chips for sketch picks -> live/psui/sketch-measure-chips-1203.
+Live answered: cfg submenu (done above); cv50 take fixed by live (458dd45d, batch 124).
 
-NEXT:
-1. t6 (vibex9, bg; /root/psui-scratch/resp/t6.log, host ~/tmp/psui/t6-t.txt): clippy clean; full lib on 6d42243ffa
-   tree. Green (sketch_hover centre-and-region now has the P0) -> run t7 (/root/psui-scratch/t7.sh, same rb.sh line
-   as t6: `git diff --name-only origin/main | xargs -r touch -c; NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c
-   "$(cat /root/psui-scratch/t7.sh)"`). Both green -> diff --stat, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`.
-   A t7 failure: fix or drop da9ac2d6b7 (git reset --soft HEAD~1 + WIP) and land the rest.
-2. After land: TICKETS [x] for qa's 1bed3bfd17 rows above, TAG-PCB-HOLES-ITEM-MARK, PRESELECT-TRIM-CURVE,
-   ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS/-FOCUS once a replay matches. Add a core row: ec116 Edit curve on a circle /
-   ellipse fails (titleState error, ec116-circle s6), arc Degree live 3 ours 2 (ec116-arc-approx s8).
-3. Replay (r65 via q4.sh pattern, lists in ~/tmp/psui): cl100 x13, iso72 x6, ec67-override, lf115-apex,
-   lf115-path-sections, tg110-frame-face, tc66 x7, the qa 1bed3bfd17 takes.
-4. Open psui rows from q4: der46 (our Select Part Studio panel isn't read as live's: note_dialog for
-   ReferenceKind::PartStudio in select_item.rs ~2490 + dialog_state chain in ui_script.rs:306; focus none),
-   COMPOSITE-PART-ROW-AND-EDGE-OWNER (member() in ui_script selection_kind_owner gives None for a closed composite),
-   FILLET-VARIABLE-AND-CONIC (fv51 x5). cfg45-row-added s38: live timing (focus moves during a wait), leave.
-   TAG-FRAME-PROFILE-FACE stays core (face -> owning feature).
-5. Live answers pending in REQUESTS (cv50 editControlPoints, cfg45/46 submenu DOM).
+NEXT (lead order):
+1. The two P0 picks (feel test each, fix), then the region Area row commit.
+2. After bc5c2e73 lands: TICKETS [x] for qa's 1bed3bfd17 rows, TAG-PCB-HOLES-ITEM-MARK, PRESELECT-TRIM-CURVE,
+   UI-DUMP-SKETCH-MEASURE-PANEL, the two P0s; core row ec116 (Edit curve on circle/ellipse fails, ec116-circle s6; arc
+   Degree live 3 ours 2, ec116-arc-approx s8); tell qa lf115-surface-normal is a live race.
+3. Replays: lists on vibex9 ~/tmp/psui/list-r66a.txt (28) and list-r66b.txt (26) (cl100 x13, iso72 x6, ec67-override,
+   tc66 x12, qa's 19 takes, cfg45/46 x4): `bash -c "$(cat ~/tmp/psui/r65.sh)" r65 1 r66a r66b` via rb.sh (q4.sh
+   pattern, /root/psui-scratch/q4.sh); outputs ~/tmp/psui/r63-r66a|b. ADDED-ARRAY-ITEM-* [x] once matched.
+4. Queue ONE stack (land.sh from worktree psui; touch -c; diff --stat first).
+5. Open psui rows: der46 (Select Part Studio panel: select_item.rs ~2490 + ui_script.rs:306 chain),
+   COMPOSITE-PART-ROW-AND-EDGE-OWNER (member() None for a closed composite), FILLET-VARIABLE-AND-CONIC (fv51 x5).
+   cfg45-row-added s38 live timing: leave. TAG-FRAME-PROFILE-FACE stays core.
