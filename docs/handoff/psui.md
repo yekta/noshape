@@ -76,6 +76,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-22 (12-03 07:56, start here; NOW-21 below holds except where this says otherwise)
+- LEAD P0 (land ALONE first): worktree psui-p0 (main + uncommitted): Viewport::hover_refresh_pending() (app-core
+  viewport.rs) + feel_tests.rs Pointer::hover_back/settle wait for it. Cause of vibex8's
+  sketch_hover::a_shown_circles_centre_and_region_go_dark_with_the_move_away (:904 "the view key moved the centre..."):
+  schedule_hover_refresh's 60 ms quiet is wall-clock; helpers left before the re-pick was asked. Glyph-row test (CI
+  47028599414) already fixed on main by e80cafeb02.
+  vibex9 run (script psui-scratch/p0h.sh, outputs vibex9 ~/tmp/psui/p0h-*.txt): FULL LIB HAD FAILURES in
+  hover_matrix::sk_* (sk_line_none, sk_line_hovered, sk_construction_*...): read panics by grep in p0h-t.txt, check
+  whether main fails them too (likely: the new wait changes hover_matrix's timing, or hover_matrix uses its own pointer).
+  "run 1..4" lines were EMPTY: the single-test filter loop printed nothing, check p0h-1.txt. Fix, rerun, then land.sh.
+- Main stack committed ab4a65cbdf in psui (Add-item reads/focus, No selections, folder deselect, suppression box keeps
+  the keyboard + debug_selector cpv-<ci>-<key>). Full Mac lib: 919/920, the one failure was the new list row
+  "configuration / a suppression box keeps the keyboard on the table" not finding its cell (selector was a script mark
+  only); fixed with debug_selector, passed alone. Lead wants that row to wait on its condition (wait for the box's
+  bounds / the panel drawn) before landing. Then land.sh after P0, then replay q4 + cfg45 on vibex9.
+- CFG-TABLE-AUTOCOMPLETE already fixed (passed in q3 replay): mark [x] with the land. skasm: Cut list "Column cannot be
+  blank." + iso72 "Select point to create isoparametric curve." are core (skasm-core7); rc56 CompositeInfo 86b10127.
+- live: batch 116 Edit curve ec116-* queued d7995f9b: add to replays once on main.
+
 ## NOW-21 (12-03 06:26, start here; NOW-20 below holds except where this says otherwise)
 - CONTEXT RULE (lead 06:2x): read take JSONs, logs, sources ONLY via python/grep printing a few fields/lines.
 - Queued: f2a683f1 (agent/psui head), cd5cc8a6, 3bff7b9e. dg replay on f2a683f1 7/8 (pc104-ts-sketch1 s10 core's).
