@@ -671,6 +671,21 @@ fn a_part_row_the_field_refuses_takes_the_keyboard_off_it(cx: &mut TestAppContex
     assert_eq!(f["kind"], "none", "{f}");
 }
 
+/// Live mt102-plane s18: a default plane's row the field refuses takes the keyboard off it too.
+#[gpui::test]
+fn a_default_plane_row_the_field_refuses_takes_the_keyboard_off_it(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-plane-row-refused");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("constrainedSurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    d.update(cx, |d, _| d.keyboard_left = false);
+    assert_eq!(focus_kind(cx, window, &view)["kind"], "field");
+    click_row(cx, window, "feature:Top");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let f = focus_kind(cx, window, &view);
+    assert_eq!(f["kind"], "none", "{f}");
+}
+
 /// Live pc104-ts-sketch1 s10: with the keyboard out of the dialog, a sketch row the active field takes gives it back.
 #[gpui::test]
 fn a_feature_row_the_field_takes_gives_it_the_keyboard(cx: &mut TestAppContext) {

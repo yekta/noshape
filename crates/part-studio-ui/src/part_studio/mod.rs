@@ -4836,7 +4836,13 @@ impl PartStudioView {
                             return;
                         }
                         let t = this.list_target(&r3);
+                        let takes = this.field_takes(&t, cx);
                         this.pick(t, cx);
+                        // As a part row: a field that refuses the row loses the keyboard (live mt102-plane s18: Top
+                        // into Second set of surfaces), one that takes it gets it back.
+                        if let (Some(e), Some(takes)) = (&this.edit, takes) {
+                            e.dialog.update(cx, |d, _| d.keyboard_left = !takes);
+                        }
                     }))
                     .os_context_menu(move |menu, _, cx| {
                         let selected = view.read(cx).selection.contains(&r);
