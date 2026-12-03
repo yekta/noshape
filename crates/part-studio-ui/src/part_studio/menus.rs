@@ -1286,8 +1286,13 @@ impl PartStudioView {
         let mut out = self.selection.clone();
         let Some(ed) = &self.sketch else { return out };
         out.extend(ed.model_selection.iter().filter(|r| !self.selection.contains(r)).cloned());
-        // Its regions measure as faces (live measure-matrix s-region#2: a region alone reads its Area).
-        out.extend(ed.selected_regions.iter().map(|key| Reference::SketchRegion { sketch: ed.feature, key: key.clone() }));
+        // Its regions measure as faces (live measure-matrix s-region#2: a region alone reads its Area), in pick order
+        // (s-region#4: a region, then a model vertex, measures from the region).
+        let mut regions: Vec<Reference> = ed.selected_regions.iter().map(|key| Reference::SketchRegion { sketch: ed.feature, key: key.clone() }).collect();
+        if ed.first_pick() == crate::sketch_mode::PickList::Regions {
+            std::mem::swap(&mut out, &mut regions);
+        }
+        out.extend(regions);
         // The Origin beside one of the sketch's own picks measures nothing (live s-arc#20: Origin + an arc reads its
         // Radius); beside a model pick it counts (sketch-key-l-twice s12: with Front, "Min dist" 0).
         let own = ed.readout_entities().len() + ed.selected_regions.len();

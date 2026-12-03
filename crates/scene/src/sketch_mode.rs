@@ -669,6 +669,14 @@ pub enum ExternalSnap {
     Edge { position: DVec2, tangent: DVec2, reference: noshape_model::reference::Reference, midpoint: bool },
 }
 
+/// A list of the sketch's selection: its entities, the model picks, its regions.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PickList {
+    Entities,
+    Model,
+    Regions,
+}
+
 pub struct SketchEditor {
     pub feature: FeatureId,
     pub frame: PlaneFrame,
@@ -706,6 +714,9 @@ pub struct SketchEditor {
     pub hover_region: Option<Vec<u32>>,
     /// Selected sketch regions (clicking inside a closed profile).
     pub selected_regions: Vec<Vec<u32>>,
+    /// Which of the selection's lists got its first pick: a measure runs from it (live measure-matrix s-region#4: a
+    /// region, then a model vertex).
+    pub first_list: PickList,
     /// Model edges / vertices selected in the sketch (live sketch.md 8.11):
     /// they join the selection for a constraint, as linked external entities.
     pub model_selection: Vec<noshape_model::reference::Reference>,
@@ -1607,6 +1618,27 @@ pub struct DimensionSolve {
 }
 
 impl SketchEditor {
+    /// Notes a pick about to join `list`: the first of the selection decides [`Self::first_list`] (kept while its
+    /// list keeps picks).
+    pub fn note_pick(&mut self, list: PickList) {
+        let lists = [PickList::Entities, PickList::Model, PickList::Regions];
+        self.first_list = if lists.into_iter().all(|l| self.pick_list_empty(l)) { list } else { self.first_pick() };
+    }
+
+    /// The list a measure runs from: [`Self::first_list`] while it keeps picks, else the first with picks.
+    pub fn first_pick(&self) -> PickList {
+        let lists = [self.first_list, PickList::Entities, PickList::Model, PickList::Regions];
+        lists.into_iter().find(|l| !self.pick_list_empty(*l)).unwrap_or(PickList::Entities)
+    }
+
+    fn pick_list_empty(&self, list: PickList) -> bool {
+        match list {
+            PickList::Entities => self.selection.is_empty(),
+            PickList::Model => self.model_selection.is_empty(),
+            PickList::Regions => self.selected_regions.is_empty(),
+        }
+    }
+
     /// Whether a plane's face (not only its outline) can be picked: not by the Dimension tool once an ellipse is
     /// picked (live plane-behind-1121: Front's face then lights nowhere, the Right plane's outline still does).
     pub fn takes_plane_faces(&self, data: &SketchData) -> bool {
@@ -1638,6 +1670,7 @@ impl SketchEditor {
             use_preview: Vec::new(),
             hover_region: None,
             selected_regions: Vec::new(),
+            first_list: PickList::Entities,
             model_selection: Vec::new(),
             model_press: None,
             hover_constraint: None,
@@ -5881,6 +5914,7 @@ impl SketchEditor {
                     if let Some(i) = self.model_selection.iter().position(|x| *x == r) {
                         self.model_selection.remove(i);
                     } else {
+                        self.note_pick(PickList::Model);
                         self.model_selection.push(r);
                     }
                 } else if let Some(r) = self.hover_region.clone() {
@@ -5888,6 +5922,7 @@ impl SketchEditor {
                     if let Some(i) = self.selected_regions.iter().position(|x| *x == r) {
                         self.selected_regions.remove(i);
                     } else {
+                        self.note_pick(PickList::Regions);
                         self.selected_regions.push(r);
                     }
                 } else {

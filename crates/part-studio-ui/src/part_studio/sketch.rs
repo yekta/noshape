@@ -8,7 +8,7 @@ use super::PartStudioView;
 use crate::actions::*;
 use crate::assets::icon_path;
 use crate::os_menu::OsContextMenuExt as _;
-use crate::sketch_mode::{ConstraintTool, EditOutcome, ExternalSnap, SketchEditor, Tool};
+use crate::sketch_mode::{ConstraintTool, EditOutcome, ExternalSnap, PickList, SketchEditor, Tool};
 use crate::theme::{p, with_alpha};
 use crate::viewport::{Viewport, ViewportEvent};
 use glam::{DVec2, DVec3};
@@ -1929,6 +1929,7 @@ impl PartStudioView {
                                 if let Some(i) = ed.model_selection.iter().position(|x| *x == r) {
                                     ed.model_selection.remove(i);
                                 } else {
+                                    ed.note_pick(PickList::Model);
                                     ed.model_selection.push(r);
                                 }
                                 self.refresh_scene(false, cx);
@@ -5144,7 +5145,7 @@ impl PartStudioView {
             return None;
         }
         let geo = picks.iter().map(|e| (data.sketch.point(*e), data.sketch.curve(*e))).collect();
-        Some((model, geo, ed.frame))
+        Some((model, geo, ed.frame, ed.first_pick() != PickList::Entities))
     }
 
     /// In a sketch, its picks with model picks beside them (a line and the Front plane an empty click added) measured
@@ -5158,7 +5159,7 @@ impl PartStudioView {
         let Some(ctx) = self.measure_context(&key.0, cx) else { return self.ui.sketch_mixed_measure = None };
         let frame = key.2;
         let shapes: Vec<noshape_kernel::Shape> = key.1.iter().filter_map(|g| sketch_pick_shape(&frame, g)).collect();
-        let rows = noshape_model::regen::measure::measure_with(&ctx, &shapes, &key.0);
+        let rows = noshape_model::regen::measure::measure_picks(&ctx, &shapes, &key.0, key.3);
         let line = noshape_model::regen::measure::quick_line(&rows, key.0.len() + key.1.len());
         let text = line.into_iter().map(|(label, m)| { let t = self.mixed_text(&m, cx); (label, t) }).collect();
         self.ui.sketch_mixed_measure = Some((key, text));
@@ -5176,7 +5177,7 @@ impl PartStudioView {
         }
         let Some(ctx) = self.measure_context(&key.0, cx).or_else(|| self.context.clone()) else { return Vec::new() };
         let shapes: Vec<noshape_kernel::Shape> = key.1.iter().filter_map(|g| sketch_pick_shape(&key.2, g)).collect();
-        let rows = noshape_model::regen::measure::measure_with(&ctx, &shapes, &key.0);
+        let rows = noshape_model::regen::measure::measure_picks(&ctx, &shapes, &key.0, key.3);
         self.ui.sketch_panel_measure = Some((key, rows.clone()));
         rows
     }
@@ -7824,7 +7825,7 @@ fn otf_error_tip(text: &str, dim: noshape_units::Dim, units: &noshape_units::Uni
 }
 
 /// A sketch pick's point or curve and the measured key of it.
-pub(super) type MixedKey = (Vec<Reference>, Vec<(Option<DVec2>, Option<noshape_sketch::Curve2>)>, PlaneFrame);
+pub(super) type MixedKey = (Vec<Reference>, Vec<(Option<DVec2>, Option<noshape_sketch::Curve2>)>, PlaneFrame, bool);
 
 /// A sketch pick in the world, for measuring with model picks: a vertex, a line, a circle or an arc as itself, any
 /// other curve as a fine polyline.

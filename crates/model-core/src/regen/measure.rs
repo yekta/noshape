@@ -183,13 +183,22 @@ pub fn measure(ctx: &Context, refs: &[Reference]) -> Vec<(String, Measurement)> 
 /// An open sketch's picks (`sketch`, as shapes) measured with the model picks `refs` (live esc-sketch-click-empty s22:
 /// a sketch line and the Front plane read "Parallel dist").
 pub fn measure_with(ctx: &Context, sketch: &[Shape], refs: &[Reference]) -> Vec<(String, Measurement)> {
+    measure_picks(ctx, sketch, refs, false)
+}
+
+/// [`measure_with`] in pick order: `refs_first` when a model pick came before the sketch's own (live measure-matrix
+/// s-region#4: the distances' axis rows run from the first pick).
+pub fn measure_picks(ctx: &Context, sketch: &[Shape], refs: &[Reference], refs_first: bool) -> Vec<(String, Measurement)> {
     // A mate connector measures from the other pick to it (live measure-matrix mate-connector#3, sphere#6: the
     // distances' axis rows run toward the connector).
     let connector = |r: &Reference| ctx.connectors.iter().any(|c| &c.reference == r);
     let mut ordered = refs.to_vec();
     ordered.sort_by_key(connector);
     let refs = ordered.as_slice();
-    let shapes: Vec<Vec<Shape>> = sketch.iter().map(|s| vec![s.clone()]).chain(refs.iter().map(|r| resolve_shapes(ctx, r))).collect();
+    let ref_shapes: Vec<Vec<Shape>> = refs.iter().map(|r| resolve_shapes(ctx, r)).collect();
+    // Mate connectors stay last after the sketch's picks too (live s-arc#21: a connector, then an arc).
+    let lead = if refs_first { refs.iter().filter(|r| !connector(r)).count() } else { 0 };
+    let shapes: Vec<Vec<Shape>> = ref_shapes[..lead].iter().cloned().chain(sketch.iter().map(|s| vec![s.clone()])).chain(ref_shapes[lead..].iter().cloned()).collect();
     let rows = measure_shapes(&shapes);
     let is_plane = |r: &Reference| matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. });
     if !refs.iter().any(is_plane) {
@@ -202,7 +211,7 @@ pub fn measure_with(ctx: &Context, sketch: &[Shape], refs: &[Reference]) -> Vec<
     if shapes.len() == 1 {
         return Vec::new();
     }
-    let own: Vec<&Shape> = sketch.iter().chain(refs.iter().zip(&shapes[sketch.len()..]).filter(|(r, _)| !is_plane(r)).flat_map(|(_, s)| s.iter())).collect();
+    let own: Vec<&Shape> = sketch.iter().chain(refs.iter().zip(&ref_shapes).filter(|(r, _)| !is_plane(r)).flat_map(|(_, s)| s.iter())).collect();
     let faces: Vec<&&Shape> = own.iter().filter(|s| s.shape_type() == ShapeType::Face).collect();
     let edges: Vec<&&Shape> = own.iter().filter(|s| s.shape_type() == ShapeType::Edge).collect();
     let area: f64 = faces.iter().filter_map(|s| s.area().ok()).sum();
@@ -340,20 +349,38 @@ fn lies_in(edge: &Shape, face: &Shape) -> bool {
 /// The maximum distance between two shapes (over points sampled on both),
 /// as a row.
 fn max_row(a: &Shape, b: &Shape) -> Option<(String, Measurement)> {
+    // Of equal pairs, the one whose (dz, dy, dx) is least (live measure-matrix s-line#1, cylinder#17).
+    let lower = |u: DVec3, v: DVec3| [(u.z, v.z), (u.y, v.y), (u.x, v.x)].into_iter().find(|(s, t)| (s - t).abs() > 1e-9).is_some_and(|(s, t)| s < t);
+    let better = |d: f64, p: DVec3, q: DVec3, b: &(f64, DVec3, DVec3)| d > b.0 + 1e-9 || (d > b.0 - 1e-9 && lower(q - p, b.2 - b.1));
     let (pa, pb) = (sample_points(std::slice::from_ref(a)), sample_points(std::slice::from_ref(b)));
-    let mut best: Option<(f64, DVec3, DVec3)> = None;
-    for p in &pa {
-        for q in &pb {
-            let d = q.distance(*p);
-            if best.is_none_or(|b| d > b.0) {
-                best = Some((d, *p, *q));
-            }
+    // The farthest pair of each sampled point of `b`; the best few far apart within 1 % are refined, as the best
+    // sampled pair can climb to a lower peak (live measure-matrix ellipse#2: 332.307 at the block's other corner).
+    let mut pairs: Vec<(f64, DVec3, DVec3)> = pb
+        .iter()
+        .filter_map(|q| pa.iter().fold(None, |best: Option<(f64, DVec3, DVec3)>, p| match best {
+            Some(b) if !better(q.distance(*p), *p, *q, &b) => Some(b),
+            _ => Some((q.distance(*p), *p, *q)),
+        }))
+        .collect();
+    pairs.sort_by(|x, y| y.0.total_cmp(&x.0));
+    let mut starts: Vec<(f64, DVec3, DVec3)> = Vec::new();
+    let top = pairs.first().map_or(0.0, |p| p.0);
+    for c in pairs {
+        if starts.len() == 4 || c.0 < top * 0.99 {
+            break;
+        }
+        if starts.iter().all(|s| s.1.distance(c.1) + s.2.distance(c.2) > 1e-3 * c.0) {
+            starts.push(c);
         }
     }
-    best.map(|(_, p, q)| {
+    let mut best: Option<(f64, DVec3, DVec3)> = None;
+    for (_, p, q) in starts {
         let (p, q) = refine_max(std::slice::from_ref(a), std::slice::from_ref(b), p, q);
-        dist_row("Max dist", p, q)
-    })
+        if best.as_ref().is_none_or(|b| better(p.distance(q), p, q, b)) {
+            best = Some((p.distance(q), p, q));
+        }
+    }
+    best.map(|(_, p, q)| dist_row("Max dist", p, q))
 }
 
 /// The farthest pair of two shapes from the farthest sampled pair `(p, q)` (vertices, mesh nodes), on the exact
@@ -766,8 +793,9 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
             out.push(("Perp axes angle".into(), Measurement::Angle(std::f64::consts::FRAC_PI_2)));
             out.extend(min());
             out.extend(face_area());
+            // From the axis to the edge in either pick order (live measure-matrix line#7, cylinder#12).
             let n = d1.cross(d2).normalize();
-            out.push(dist_row("Center axes dist", DVec3::ZERO, n * (o2 - o1).dot(n)));
+            out.push(dist_row("Center axes dist", DVec3::ZERO, n * (o1 - o2).dot(n)));
             out.extend(max());
             out.extend(edge_length());
         }
@@ -878,6 +906,20 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
         // (8) a vertex and a circle.
         (Geo::Center(c), Geo::Other) | (Geo::Other, Geo::Center(c)) if point(a).or(point(b)).is_some() => {
             let p = point(a).or(point(b)).unwrap_or_default();
+            let full = [a, b].into_iter().find(|s| s.shape_type() == ShapeType::Edge).and_then(|e| e.edge_info().ok()).and_then(|i| match i.curve {
+                k::Curve::Circle { axis, x_dir, radius, .. } if i.closed => Some((axis.normalize(), x_dir.normalize(), radius)),
+                _ => None,
+            });
+            // A point on a full circle's axis: every rim point ties; live measures to the circle's start, whichever was
+            // picked first (live measure-matrix circle#14: a connector at the centre, "Min dist" X 10).
+            if let Some((_, x, r)) = full.filter(|(n, _, _)| ((p - c) - *n * (p - c).dot(*n)).length() < 1e-9) {
+                let rim = c + x * r;
+                out.push(dist_row("Min dist", p, rim));
+                out.push(dist_row("Max dist", p, rim));
+                out.push(dist_row("Center dist", c, p));
+                out.extend(edge_length());
+                return out;
+            }
             out.extend(min());
             // A sphere: Min | Area | Center dist | Max (live measure-matrix vertex#10, sphere#8).
             if [a.shape_type(), b.shape_type()].contains(&ShapeType::Face) {
@@ -887,11 +929,7 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
                 return out;
             }
             // A full circle's farthest point is across the centre from the point (live s-point#4: 86.306).
-            let full = [a, b].into_iter().find(|s| s.shape_type() == ShapeType::Edge).and_then(|e| e.edge_info().ok()).and_then(|i| match i.curve {
-                k::Curve::Circle { axis, radius, .. } if i.closed => Some((axis.normalize(), radius)),
-                _ => None,
-            });
-            let radial = full.map(|(n, r)| ((p - c) - n * (p - c).dot(n)).try_normalize().map(|d| c - d * r));
+            let radial = full.map(|(n, _, r)| ((p - c) - n * (p - c).dot(n)).try_normalize().map(|d| c - d * r));
             match radial.flatten() {
                 Some(q) if point(a).is_some() => out.push(dist_row("Max dist", p, q)),
                 Some(q) => out.push(dist_row("Max dist", q, p)),
@@ -1599,6 +1637,28 @@ mod tests {
         let r = rows(&edge, &wall);
         assert_eq!(labels(&r), ["Perp axes angle", "Min dist", "Area", "Center axes dist", "Max dist", "Length"]);
         assert!((dist(&r, "Center axes dist") - 0.015).abs() < 1e-9);
+        // From the axis to the edge in either pick order.
+        let dy = |r: &[(String, Measurement)]| r.iter().find_map(|(l, m)| match m {
+            Measurement::Distance { dy, .. } if l == "Center axes dist" => Some(*dy),
+            _ => None,
+        });
+        assert!((dy(&r).unwrap() + 0.015).abs() < 1e-9 && (dy(&rows(&wall, &edge)).unwrap() + 0.015).abs() < 1e-9);
+        // Two parallel edges' far ends tie; live's pair has the least (dz, dy, dx) (live measure-matrix s-line#1).
+        let low = block.edges().into_iter().find(|e| matches!(e.edge_curve(), Ok(k::Curve::Line { origin, direction }) if direction.x.abs() > 0.9 && (origin.y - 0.03).abs() < 1e-9 && origin.z.abs() < 1e-9)).unwrap();
+        let far = rows(&edge, &low).into_iter().find_map(|(l, m)| match m {
+            Measurement::Distance { dx, dy, dz, .. } if l == "Max dist" => Some(DVec3::new(dx, dy, dz)),
+            _ => None,
+        });
+        assert!(far.unwrap().distance(DVec3::new(-0.04, 0.03, -0.02)) < 1e-9, "{far:?}");
+        // A point at a full circle's centre measures to the circle's start (live measure-matrix circle#14).
+        let centre = k::make_vertex(DVec3::new(0.07, 0.015, 0.025)).unwrap();
+        let r = rows(&centre, &rim);
+        assert_eq!(labels(&r), ["Min dist", "Max dist", "Center dist", "Length"]);
+        let to_rim = |l: &str| r.iter().find_map(|(n, m)| match m {
+            Measurement::Distance { dx, dy, dz, .. } if n == l => Some(DVec3::new(*dx, *dy, *dz)),
+            _ => None,
+        });
+        assert!(to_rim("Min dist").unwrap().distance(DVec3::new(0.008, 0.0, 0.0)) < 1e-9 && to_rim("Max dist") == to_rim("Min dist"));
         let r = rows(&edge, &rim);
         assert_eq!(labels(&r), ["Min dist", "Max dist", "Center dist", "Length"]);
         assert!((dist(&r, "Center dist") - 0.015811).abs() < 1e-6);
