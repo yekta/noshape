@@ -76,6 +76,35 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
+## NOW-21 (12-03 06:26, start here; NOW-20 below holds except where this says otherwise)
+- CONTEXT RULE (lead 06:2x): read take JSONs, logs, sources ONLY via python/grep printing a few fields/lines.
+- Queued: f2a683f1 (agent/psui head), cd5cc8a6, 3bff7b9e. dg replay on f2a683f1 7/8 (pc104-ts-sketch1 s10 core's).
+  Mac psui lib 917/0 1390 s. The ebf7f92de5 qa rows are all in those stacks (mark [x] in TICKETS once landed).
+- q3 replay (49 takes of the older open psui rows, vibex9 ~/tmp/psui/r63-q3a, r63-q3b; log resp/q3.log): 17 pass =
+  FIXED by the stack: mi54 (MIRROR-FEATURES-ORDER), cc87 x2, cp84, mc95-face-corner, sw93-none (SWEEP-TAB-CLICK-FOCUS),
+  app45, de49-offset-thicken, ft63-preselect, mf57-preselect3, iso72-one-curve/-undo. Mark them in TICKETS.
+- UNCOMMITTED in worktree psui (on f2a683f1), Mac run /root/psui-scratch/addf.sh (log addf.log) was on a partial tree:
+  RERUN it, then commit + land.sh:
+  (1) feature_dialog.rs: Add <item> button is a Tab stop `add:{path}` (focus reads the array label: iso72 "Position",
+      cl100 "Overrides"); no-template entry title = item name ("Curve", live iso72); empty Text in a template = "?"
+      ("? = ?", "[?] Face of"); CLEAR on any boxed array with items; a COLLAPSE_ARRAY_ITEMS boxed array's new item
+      folded (closed_items) and no active query (ec67-override).
+  (2) ui_state.rs: "add" tab stop label; item Text fields (Column/Value); boxed array number focused / query active
+      from its first field; folded boxed array reads "other": label CLEAR title × … Add <item>.
+  (3) fs_reference.rs: mark field:<label> (der46 {"field":"Part Studio"}). (4) mod.rs: a click on the folder selected
+      alone deselects it (fl47-folders s17); Parts section header marked feature:"Parts (n)" (pl47 s47).
+  Tests: dialogs_feel_tests add_item_button_keeps_the_keyboard_and_an_empty_override_reads_question_marks (iso, cutlist,
+  editCurve); list_feel_tests row "folders / a click on the selected folder deselects it".
+- Sent to skasm (core row): Cut list override with empty Column must fail FRAME_CUTLIST_COLUMN_EMPTY (std cutlist.fs:311);
+  cl100 x12 s11 titleState.
+- Not ours / parked: exp45-3mf-part-yup = live leftover (exp44-parasolid-33 set 33.0 + unticked latest, remembered);
+  cv50 s3 = take's `remembered` lacks editControlPoints:true (tell live); cfg45-list-checkbox/cfg46 x2 s32: after a
+  CLICK on Configure suppression live's recorder reads the parent menu (highlighted 7), after a HOVER (folder-menu-
+  collapse-all) the submenu: ask live which DOM; cfg46 notice twice (P3); fl47-reorder-above-input tooltip (runner:
+  pointer already on the row after the drop, P3); de49-moveface-rotate s42 import message; sw93-path-apart s18 (live
+  sweep fails, core); rb85 (skasm's); cfg45-row-added s38 focus "other" and CFG-TABLE-AUTOCOMPLETE: next.
+- Next after landing: replay iso72 x6, cl100 x3, ec67, der46, fl47-folders, pl47 on the new head (list q4).
+
 ## NOW-20 (12-03 04:10, start here; NOW-19 below holds except where this says otherwise)
 - QUEUED (lead watches): cd5cc8a6 (psui-land, the 47-commit rebuilt stack; the daemon folds 82faeeb1 into it when its
   split half starts) and 3bff7b9e (psui-px, same stack; its .carry folds ae14d4f3). db6dae47 still pending from psui.
