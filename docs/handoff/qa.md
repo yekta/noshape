@@ -172,6 +172,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   qa-addbtn now 24 takes (+ all 12 cl100, CUT-LIST-ADD-COLUMN-OVERRIDE), restarted 01:1x, still waits for psui 8f268fa4a9 on main + green.
   qa-dep107112 (bin/uipdep107112.sh, display 531, suites/uipdep107112-1203): batches 107-112 once 'depth batch 112:' is on main + green.
   Waiter wait4.sh: qa-dep107112 qa-addbtn qa-ch3time qa-cptime (re-arm after each fire).
+  NEXT (lead 03:0x 12-03): the 04:50 cut verdict for 05:00 (qa-cut-0345 check, qa-cut-0450 verdict: newest 3-platform green vs the
+  compat loop's 0.4.82; the waiter fires on its 'qa cut' alert line) -> one line to the lead; then re-times, Add-button rerun, 107-112.
   01:0x disk (lead): qa-scratch 15 -> 5.8 GB by exact name (suite app copies, uncited loose shots/docs > 12 h, rel/0.4.75-76, 3 uncited
   old suites, 2 uncited maker-flow outputs); kept all TICKETS/handoff-cited paths and suites/last (1201-2246-e7c0e9cb).
   19:2x accepted cli-delete-crash Shell 2 0.4.81 Error -> Warning (0039; compat/accepted.txt). v0.4.82: macOS re-run, not out at 20:0x. 36 cv50/ec67/tc66 takes as uipmcb (uipdiff 0 up/down).
