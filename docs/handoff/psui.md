@@ -76,7 +76,40 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-24 (12-03 09:08; NOW-23 below holds except where this says otherwise)
+## RESUME HERE: NOW-25 (12-03 09:42; NOW-24 below holds except where this says otherwise)
+- P0 62839297 still QUEUED #1 (no result yet). Stack (worktree psui, agent/psui, rebased 09:0x, = 45c9242bf1 as
+  8df049b668 + 1442af5329 TICKETS) clippy clean, dialogs+list 65/0: land.sh it once the P0 is on main. Do NOT include
+  the uncommitted qa work below in that land unless its tests pass (commit it on top as its own commit).
+- q4 replay RUNNING on vibex9 (local log psui-scratch/resp/q4.log; host ~/tmp/psui/r63-q4a, r63-q4b; full lib after:
+  q4-full.txt). NOTE: the t5 rb.sh sync (09:41) put the uncommitted qa work into ~/agents/psui/src, so q4's full lib
+  tests the new tree. Waiters of the old thread are gone: check those files by hand.
+- t5 RUNNING on vibex9 (script psui-scratch/t5.sh, log resp/t5.log; host ~/tmp/psui/t5-c.txt clippy, t5-t.txt tests):
+  clippy + the new tests. sketch.rs edit below was made AFTER t5's sync: rerun t5 + lf115-apex replay.
+- qa 12-03 (TICKETS 1bed3bfd17, 20 takes; details python3 /root/qa-scratch/bin/uipshow.py
+  /root/qa-scratch/suites/uipdep107115-1203 <take> <step>). UNCOMMITTED in worktree psui:
+  * CHIP-NAMES-CURVE-VERTEX: mod.rs labeler: Reference::Vertex(TopoName::Wire) -> "Vertex of <creator>". Test
+    sketch_ui_tests a_curve_features_vertex_reads_its_feature (expects "Vertex of Composite curve 1" x2; if the wire's
+    creator is the sketch, adjust).
+  * FACE-MENU-EDIT-APPEARANCE: appearance.rs face_appearance_of(); menus.rs both appearance rows read "Edit face
+    appearance…" (EditTarget::Faces(faces, Some(i))) for one face already in a face appearance. Test
+    a_face_with_an_appearance_offers_to_edit_it.
+  * APPEARANCE-DIALOG-UNDO: AppearanceEdit::changed(); mod.rs undo_redo_state: appearance open -> (changed, false)
+    (live fa113-alpha-half: off at open, on after a typed value). Test undo_in_the_appearance_dialog_follows_its_own_change.
+  * FIELD-FOCUS-AFTER-PICK-AND-TAB: (a) feature_dialog.rs: EVERY thread/hole table level pick blurs (was level 0 only;
+    live 22/22 table picks -> none). Test dialogs an_external_threads_size_picked_leaves_no_focus. (b) Appearance
+    faces field: AppearanceEdit.faces_left (FacesLeft::Graphics on a graphics press in mod.rs, ::Tab on Palette/Mixer
+    click; a click on the field clears it); ui_script.rs reports none / field-null; tabs got debug_selector ap-tab-*.
+    Test the_appearance_faces_field_gives_the_keyboard_to_a_tab_or_the_graphics. (c) lf115-surface-normal: NOT fixed:
+    live's Solid/Surface/Thin tab focus is a race (same dialog+click gives field or none: lf115-thin-two vs -thin-mid,
+    sw93-chain vs sw93-none): tell qa, no change.
+  * LOFT-APEX-VERTEX-PICK: sketch.rs shown_sketch_hover_id: takes_points now via kind_matches(SketchPoint) (VERTEX
+    fields take sketch points, as kind_matches already said); was SKETCH_POINT only, so the centre was refused and the
+    region picked. UNTESTED: replay lf115-apex + a hover/reach test run (hover_matrix, sketch_hover) before landing.
+  * TAG-PCB-HOLES-ITEM-MARK: already fixed by the stack (8df049b668 "?" for empty template text). Mark [x] on land.
+- Then: commit "psui: qa 107-115 rows …", land after the stack; mark the 5 rows + Tag PCB [x]; report to qa:
+  lf115-surface-normal live race. From q4 results: ADDED-ARRAY-ITEM-* / iso72 / cl100 / rc56 rows.
+
+## NOW-24 (12-03 09:08; NOW-23 below holds except where this says otherwise)
 - P0 62839297 QUEUED #1 (08:49). Stack in worktree psui REBASED on main 09:0x: 8df049b668 (= 45c9242bf1; conflict in
   dialogs_feel_tests.rs: main's skasm tests and ours, both kept) + 1442af5329 (TICKETS: 7 rows q3 matched marked [x]).
   vibex9: clippy clean, ui_tests::dialogs + ui_tests::list 65/0. Land it with land.sh once the P0 is on main.
