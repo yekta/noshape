@@ -170,7 +170,8 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   psui 7 rows incl. regression PRESELECT-FILLS-FRAME-GROUPS (639e2d6001), core 5 rows + ENCLOSE / CONSTRAINED-SURFACE sub-bullets;
   DEPTH-73-74-REMEMBERED-UNITLESS and BRIDGING-CURVE-REMEMBERED verified); psui, core and the lead told.
   qa-addbtn now 24 takes (+ all 12 cl100, CUT-LIST-ADD-COLUMN-OVERRIDE), restarted 01:1x, still waits for psui 8f268fa4a9 on main + green.
-  qa-dep107112 (bin/uipdep107112.sh, display 531, suites/uipdep107112-1203): batches 107-112 once 'depth batch 112:' is on main + green.
+  qa-dep107112 (bin/uipdep107112.sh, display 531, suites/uipdep107115-1203): batches 107-115 (108 takes; 107-111 on main 05:0x, 112-115
+  queued as live's a4325021) once 'depth batch 115:' is on main + green.
   Waiter wait4.sh: qa-dep107112 qa-addbtn qa-ch3time qa-cptime (re-arm after each fire).
   04:50 qa-cut-0450 verdict: GO e46739b2 vs 0.4.82 (all user/ticket/authored SAME, SPEED OK; compat/cut-1203-0450.txt); told the lead.
   03:45 check c814637e: corpus britatap 12/21/11 -> 14/25/13 = core's intended 0dbd7a4e26. ch3time/cptime now wait on core's commit
