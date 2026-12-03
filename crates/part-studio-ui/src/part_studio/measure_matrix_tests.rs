@@ -406,6 +406,35 @@ fn clicks_off_a_sketch_circle_and_arc_reach_as_live(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{wrong:?}");
 }
 
+/// Clicks 3, 5 and 7 px off Sketch 10's line at (25, -60) and Sketch 9's ellipse at (336, -4.804), each with its sketch
+/// open in the default view, take the curve at fit (0.357 mm/px) and 20 notches in (0.112), as live
+/// (live/qa/pick-matrix-1203 pk-sk-line-z0, -z20, pk-sk-ellipse-z0, -z20; qa FEEL-SKETCH-CIRCLE-REACH-7PX).
+#[gpui::test]
+fn clicks_7_px_off_a_sketch_line_and_ellipse_take_them_as_live(cx: &mut TestAppContext) {
+    let m = measure_matrix(cx);
+    let mut wrong = Vec::new();
+    let cases = [
+        ("Sketch 10", DVec3::new(25.0, -60.0, 0.0), [[(25.0, -58.381), (25.0, -57.301), (25.0, -56.221)], [(25.0, -59.49), (25.0, -59.15), (25.0, -58.81)]]),
+        ("Sketch 9", DVec3::new(336.0, -4.804, 0.0), [[(336.372, -3.517), (336.619, -2.659), (336.867, -1.801)], [(336.117, -4.398), (336.195, -4.128), (336.273, -3.858)]]),
+    ];
+    for (sketch, on, zooms) in cases {
+        m.view_default(cx, on, 0.357e-3);
+        m.enter(cx, Some(sketch));
+        let curve = m.sketch_entity(cx, sketch, on);
+        for (wpp, at) in [0.357e-3, 0.112e-3].into_iter().zip(zooms) {
+            m.view_default(cx, on, wpp);
+            for (px, at) in [3, 5, 7].into_iter().zip(at) {
+                let got = m.sketch_click(cx, DVec3::new(at.0, at.1, 0.0));
+                if got != vec![curve] {
+                    wrong.push(format!("{sketch} {px} px at {wpp}: {got:?}"));
+                }
+            }
+        }
+        m.enter(cx, None);
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
 /// With Sketch 10 open, a click on Part 1's left bottom edge's lit midpoint (the edge behind the part's front) selects
 /// the midpoint, as in the Part Studio (live/qa/pick-matrix-1203 pk-occ-sk-hidden-left-edge: POINT Part 1; qa
 /// FEEL-SKETCH-OPEN-PART-POINT-PICK).
