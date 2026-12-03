@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-03 14:26 UTC, depth batch 127 (standing approval), start block, lanes 2 and 4",
+ "takes": {
+  "ma127-peek1": "Assign material… opens on the Library tab, Onshape Material Library, '- None -' (No material assigned). The dropdown lists 190 materials plus '- None -', alphabetical, each with 'Density: x.xxxe-n lb/in3'. Typing 'alum' leaves 15 (substring match: Alumina Oxide, Aluminum…, Duralumin).",
+  "ma127-nomatch": "'zzz': no list at all (no 'no results' row); the dialog still reads 'No material assigned'.",
+  "ma127-density-text": "'2.8': no list. The filter matches names only, not densities.",
+  "ma127-6061-ok": "'6061' leaves Aluminum - 6061 only; Enter selects it, OK assigns it. The Parts list menu then offers 'Edit material…' (not 'Assign material…'), which opens on Aluminum - 6061.",
+  "ma127-reassign-cancel": "ABS assigned; Edit material…, Acrylic picked, Escape closes the dialog without a change: reopened on ABS.",
+  "ma127-none": "ABS assigned; Edit material…, '- None -' (typing 'None'), OK removes the material: the Parts list menu no longer offers 'Edit material…'.",
+  "ma127-arrows": "The dropdown opens with '- None -' highlighted; ArrowDown ×3, Enter picks A2 Stainless Steel (None → 300 Series → 400 Series → A2).",
+  "ma127-enter-first": "'steel' leaves 38 materials; Enter at once picks the first, 300 Series Stainless Steel; OK assigns it.",
+  "ma127-undo": "ABS assigned, Ctrl+Z: the material is undone (Assign material… is offered again and opens on '- None -').",
+  "ma127-ok-none": "OK with '- None -' on a part without a material: the dialog stays open, unchanged.",
+  "ma127-custom-tab": "Custom tab: Name (empty, marked invalid), Density (lb/in³) 1, Poisson's ratio, Young's modulus (Pa), Tensile yield strength (Pa), Ultimate tensile strength (Pa), Compressive yield strength (Pa), Ultimate compressive strength (Pa), all empty. Escape closes the dialog; the next one opens on Library.",
+  "ma127-peek2": "Opens on Library, Onshape Material Library, '- None -': the dialog remembers nothing (no restore needed)."
+ }
+}
