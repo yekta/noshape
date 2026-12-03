@@ -12,16 +12,15 @@ Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_backgr
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-dep116 / qa-dep123 / qa-mmcheck, or suites/loop.log's line count;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
 
-0. **Measure check (lead 11:2x)**: an independent real-click check of skasm's measure stack. bin/mmgen.py writes 20 two-pick
-   takes (12 Part Studio, 8 with Sketch 10 open via right-click its line > "Edit Sketch 10…") from live's matrix rows into
-   mm/scen (manifest.json); bin/mmrun.sh (unit qa-mmcheck) waits for "Measure follows pick order in a sketch" on main + green
-   (3 x 300 s), replays them on vibex9 (displays 561x, under uip.lock + qaslot) and bin/mmcmp.py scores quick + panel (icons
-   blind; sketch: quick only until psui's UI-DUMP-SKETCH-MEASURE-PANEL) -> mm/cmp.txt, MMRUN-DONE in mm/run.log. File each
-   mismatch to skasm with its row (file#index); report only failures. MM_NOWAIT=1 = a dry run now (qa-mmdry).
-   Dry run 2 (11:38, pre-skasm green b620eb70d): 6/20; all 8 sketch takes open Sketch 10. Filed 12:3x to psui as P0s (TICKETS
-   6d8df832ac): FEEL-SKETCH-SPLINE-PICK-REACH (mmq-14) and FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (mmq-17). mmq-09 was the take's:
-   live picks Origin / Mate connector 1 by list row and mod+clicks Part 1 ({feature: 'Part 1'}, mods mod), as mmgen now does
-   (scen.dry2 = the old takes). Live's own takes: /root/live2-scratch/l24/rt/sc (mx2.py, ent.py in l24/mm).
+0. **Measure check**: run 1 (14:49, green 38113fd84, skasm's stack in): 17/20, mm/cmp-1449.txt; the 3 DIFFs are known rows
+   (mmq-14 spline reach, mmq-17 hidden Sketch 1 line, mmq-07 runner row scroll); lead + skasm told. Rerun 2 (lead 14:5x, target 20/20):
+   unit qa-mmcheck2 (bin/mmrun2.sh) waits for skasm "a click just off a sketch spline selects it with its sketch open, as live"
+   (queue 5cd1de87) + psui "sketch-mode picks: another sketch's point behind a part isn't taken over the visible edge" + psui
+   "ui-parity: a feature row below the list's fold is wheeled into view" (both queue f7e29253) on main + green, 3 x 300 s;
+   then MMRUN-DONE in mm/run.log, cmp in mm/cmp.txt. Report the score to the lead; file any new DIFF to its owner.
+   The runner row-scroll fix is psui's (f7e29253); qa's own edit was dropped. psui's f7e29253 TICKETS edit disputes
+   FEEL-PS-SKETCH-MIDPOINT-REACH from the 12:59 text; live's pick-matrix backs the row (psui told 15:0x). Check for union-merge
+   duplicate rows in the pick matrix section when it lands.
 1. **Depth 116-122 DONE** 12:27: 43/84, filed dd46848ee1 (core 8 rows, psui 4), owners told. Batches 123 End cap + 124 Shell (23
    takes): unit qa-dep123 (bin/uipdep123.sh, suites/uipdep123-1203, displays 542x) waits for "depth batch 124:" on main + green; then
    the same: per-batch score (uip.log lines), first differences by owner (bin/uipshow.py), TICKETS section, tell owners + lead.
