@@ -391,6 +391,54 @@ fn sketch_profile(s: &crate::regen::context::SketchResult) -> FResult<(FrameProf
     Ok((prof, face))
 }
 
+/// A planar face's outer loop of lines and arcs grown by `d` with sharp corners (End cap's Offset: live keeps the
+/// lines' and arcs' own carriers, the slots' walls and grooves overgrown); `None` for other curves.
+fn grown_sharp(f: &Shape, plane: &k::Plane, d: f64) -> Option<Shape> {
+    use super::loop_offset::{Seg, offset_outward};
+    let mut segs: Vec<Seg> = Vec::new();
+    for e in outer_wire(f)?.edges() {
+        let info = e.edge_info().ok()?;
+        let (a, b) = (plane.to_local(info.start), plane.to_local(info.end));
+        segs.push(match info.curve {
+            k::Curve::Line { .. } => Seg::line(a, b),
+            k::Curve::Circle { center, radius, .. } => {
+                let c = plane.to_local(center);
+                let m = plane.to_local(e.point_at((info.first_param + info.last_param) * 0.5).ok()?);
+                let a0 = (a - c).to_angle();
+                let sweep = if info.closed {
+                    std::f64::consts::TAU
+                } else if (m - a).perp_dot(b - m) > 0.0 {
+                    ((b - c).to_angle() - a0).rem_euclid(std::f64::consts::TAU)
+                } else {
+                    ((b - c).to_angle() - a0).rem_euclid(std::f64::consts::TAU) - std::f64::consts::TAU
+                };
+                Seg::Arc { c, r: radius, a0, sweep }
+            }
+            _ => return None,
+        });
+    }
+    // The wire's edges chained end to start.
+    let mut lp: Vec<Seg> = vec![*segs.first()?];
+    let mut rest: Vec<Seg> = segs[1..].to_vec();
+    let close = |p: glam::DVec2, q: glam::DVec2| (p - q).length() < 1e-7;
+    while !rest.is_empty() {
+        let end = lp.last()?.end();
+        let i = rest.iter().position(|s| close(s.start(), end) || close(s.end(), end))?;
+        let s = rest.remove(i);
+        lp.push(if close(s.start(), end) { s } else { s.reversed() });
+    }
+    let segs = offset_outward(&lp, d)?;
+    let out: Vec<k::Segment2d> = segs
+        .iter()
+        .map(|s| match *s {
+            Seg::Line { a, b, .. } => k::Segment2d::Line { a, b },
+            Seg::Arc { c, r, .. } if segs.len() == 1 => k::Segment2d::Circle { center: c, radius: r },
+            Seg::Arc { .. } => k::Segment2d::Arc3 { a: s.start(), mid: s.mid(), b: s.end() },
+        })
+        .collect();
+    k::make_face_2d(plane, &out, &[]).ok()
+}
+
 fn outer_wire(f: &Shape) -> Option<Shape> {
     f.wires().into_iter().max_by(|a, b| {
         let d = |w: &Shape| w.bounding_box(false).map(|bb| bb.diagonal()).unwrap_or(0.0);
@@ -1135,7 +1183,9 @@ pub fn end_cap(ev: &mut EvalCtx) -> FResult<()> {
                         side = Some((if circled { q - out * grow } else { q }, out));
                     }
                 }
-                if grow != 0.0 && !circled {
+                if grow > 0.0 && !circled && let Some(grown) = grown_sharp(&fc, &frame_plane, grow) {
+                    fc = grown;
+                } else if grow != 0.0 && !circled {
                     let w = k::offset_wire_2d(&fc, grow, k::JoinType::Intersection, false)?;
                     fc = k::make_face_from_wire(&w, true)?;
                 }

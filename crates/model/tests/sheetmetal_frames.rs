@@ -1035,6 +1035,37 @@ fn an_aligned_gusset_needs_its_alignment_entity() {
     assert_eq!(st.faulty, vec!["edges".to_string(), "alignedReference".to_string()]);
 }
 
+/// End cap's Offset grows a slotted profile's outline with sharp corners where its pieces meet off-tangent, the slot's
+/// grooves and walls overgrown (live ec73-offset, end-cap-live-1201: 8020 1001, Offset 2 mm: 18 faces, 48 edges,
+/// 4072.051 mm³, box ±14.7 from x 95 to 100).
+#[test]
+fn end_cap_offset_grows_a_slotted_profile_as_live() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let ids = polyline(&mut sk, &[(0.0, 0.0), (100.0, 0.0)], false);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    frame_on(&mut s, sid, &ids, "frame-library:8020/1001", "MITER");
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let i = b.shape.faces().iter().position(|f| near(f.centroid().unwrap().x, mm(100.0), 1e-7)).expect("the end face");
+    let end = Reference::Face((*b.faces[i]).clone());
+    s.add("endcap", move |p| {
+        p.set("faces", ParamValue::Query(vec![end]));
+        p.set("thickness", expr("5 mm"));
+        p.set("offsetDistance", expr("2 mm"));
+    });
+    let r = s.ok();
+    let cap = &r.context.bodies[1].shape;
+    assert_eq!((cap.faces().len(), cap.edges().len()), (18, 48));
+    let v = cap.volume().unwrap() * 1e9;
+    assert!((v - 4072.051).abs() < 0.05, "{v} mm³ (live 4072.051)");
+    let b = cap.bounding_box(true).unwrap();
+    assert!(near(b.min.x, mm(95.0), 1e-7) && near(b.max.x, mm(100.0), 1e-7), "{b:?}");
+    for c in [b.min.y, b.min.z, -b.max.y, -b.max.z] {
+        assert!(near(c, mm(-14.7), 1e-6), "{b:?}");
+    }
+}
+
 /// End cap's manipulators as std's (audit-part-studio M15): a 5 mm cap on the free end at the origin of an SHS
 /// 40x40 member: the thickness arrow from the end face, its tip on the cap's far face (x = -5 mm), and the side's
 /// offset arrow; dragging the thickness to 8 mm runs std's change function (8 mm, the same side).

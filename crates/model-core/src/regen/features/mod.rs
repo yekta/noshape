@@ -32,6 +32,7 @@ pub mod surfaces;
 pub mod frames;
 pub mod frame_library;
 pub mod frames_profiles;
+pub mod loop_offset;
 pub mod sheetmetal_flange;
 pub mod sheetmetal_ops;
 pub mod sheetmetal_util;
