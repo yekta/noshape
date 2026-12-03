@@ -2138,12 +2138,15 @@ TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, Sourc
     }
     if (r.IsNull() && std::getenv("NOSHAPE_SHELL_DEBUG"))
       std::fprintf(stderr, "slabs: simple offset slab for a face of type %d\n", (int)s.GetType());
+    // (Of a copy: the simple offset sets the tolerances of the face's edges, which the part shares; 1.77 m on one of
+    // cli-shell-gpf's Shell 3 on the Mac, and every later cut of the part went wrong.)
+    const TopoDS_Face own = r.IsNull() ? TopoDS::Face(BRepBuilderAPI_Copy(f).Shape()) : f;
     for (double sg : {1.0, -1.0})
     {
       if (!r.IsNull())
         break;
       BRepOffsetAPI_MakeThickSolid mk;
-      mk.MakeThickSolidBySimple(f, sg * d);
+      mk.MakeThickSolidBySimple(own, sg * d);
       if (!mk.IsDone())
         continue;
       TopoDS_Shape c = solid_of(mk.Shape());
@@ -11246,10 +11249,17 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     // A slab whose cut ours declines as non-manifold (the cavity left touching itself along an edge, which every
     // later cut then shares: 69 of shell-hang Shell 5's cuts after our Shell 3, 7.5 s in OCCT's) waits for a later
     // round, the slabs after it cutting that edge away; OCCT's cuts what is left once a round frees none (three
-    // rounds at most).
+    // rounds at most). Ours cuts every piece the slab reaches before any is kept, so that it waits whole (30 of
+    // cli-shell-gpf's Shell 3 cuts reached two pieces, 3.2 s in OCCT's).
     std::vector<size_t> pending(by_volume.size());
     for (size_t k = 0; k < pending.size(); ++k)
       pending[k] = k;
+    struct Cut
+    {
+      TopoDS_Shape out;
+      HHist        oh;
+      bool         done = false;
+    };
     for (int round = 0; ok && !pending.empty(); ++round)
     {
       const bool          last = round >= 3;
@@ -11258,42 +11268,54 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       {
         if (!ok)
           break;
-        std::vector<Piece> next;
-        const size_t reached = (size_t)std::count_if(cavity.begin(), cavity.end(), [&](const Piece& pc) { return !boxes[k].IsOut(pc.box); });
-        for (Piece& pc : cavity)
+        const auto cut_args = [&](const Piece& pc, ShapeList& a1, ShapeList& a2) {
+          a1.Append(pc.shape);
+          a2.Append(by_volume[k].second);
+        };
+        std::vector<Cut> cuts(cavity.size());
+        bool             wait = false;
+        for (size_t q = 0; !last && !wait && q < cavity.size(); ++q)
         {
+          if (boxes[k].IsOut(cavity[q].box))
+            continue;
+          ShapeList a1, a2;
+          cut_args(cavity[q], a1, a2);
+          cuts[q].done = quick_boolean(1, a1, a2, false, cuts[q].out, cuts[q].oh, false, QuickWhich::Ours);
+          wait         = !cuts[q].done && rust_last_decline() == "a non-manifold result";
+        }
+        if (wait)
+        {
+          waiting.push_back(k);
+          continue;
+        }
+        std::vector<Piece> next;
+        for (size_t q = 0; q < cavity.size(); ++q)
+        {
+          Piece& pc = cavity[q];
           if (!ok || boxes[k].IsOut(pc.box))
           {
             next.push_back(std::move(pc));
             continue;
           }
-          ShapeList a1, a2;
-          a1.Append(pc.shape);
-          a2.Append(by_volume[k].second);
-          TopoDS_Shape out;
-          HHist        oh;
-          const bool   may_wait = !last && reached == 1;
-          ok = quick_boolean(1, a1, a2, false, out, oh, false, may_wait);
-          if (!ok && may_wait && rust_last_decline() == "a non-manifold result")
+          TopoDS_Shape out = cuts[q].out;
+          HHist        oh  = cuts[q].oh;
+          if (!cuts[q].done)
           {
-            ok = true;
-            waiting.push_back(k);
-            next.push_back(std::move(pc));
-            continue;
+            ShapeList a1, a2;
+            cut_args(pc, a1, a2);
+            ok = quick_boolean(1, a1, a2, false, out, oh, false, last ? QuickWhich::Either : QuickWhich::Occt);
           }
-          if (!ok && may_wait)
-            ok = quick_boolean(1, a1, a2, false, out, oh);
           if (!ok)
             break;
           followed = followed && !oh.IsNull();
           ShapeIMap next_open;
-          for (int q = 1; followed && q <= open_faces.Extent(); ++q)
+          for (int i = 1; followed && i <= open_faces.Extent(); ++i)
           {
-            if (oh->IsRemoved(open_faces(q)))
+            if (oh->IsRemoved(open_faces(i)))
               continue;
-            const ShapeList& m = oh->Modified(open_faces(q));
+            const ShapeList& m = oh->Modified(open_faces(i));
             if (m.IsEmpty())
-              next_open.Add(open_faces(q));
+              next_open.Add(open_faces(i));
             for (ShapeList::Iterator mi(m); mi.More(); mi.Next())
               next_open.Add(mi.Value());
           }
@@ -11313,7 +11335,11 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           const auto low_of = [&](const TopoDS_Shape& piece) {
             if (pieces == 1 && pc.low - by_volume[k].first >= sliver)
               return pc.low - by_volume[k].first;
-            return rough_volume_of(piece) * (1 - 1e-2);
+            // (OCCT's adaptive integral gave 0 for 12540 mm³ of cli-shell-gpf's Shell 3 cavity: a sliver only by the
+            // exact volume.)
+            if (const double rough = rough_volume_of(piece) * (1 - 1e-2); rough >= sliver)
+              return rough;
+            return volume_of(piece) * (1 - 1e-2);
           };
           const auto keep = [&](const TopoDS_Shape& piece, double low) {
             Piece kept{piece, Bnd_Box(), low};

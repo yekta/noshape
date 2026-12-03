@@ -8649,7 +8649,7 @@ void rust_boolean_keep(const OcShape& out)
 namespace noshape {
 
 bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bool parallel, TopoDS_Shape& out,
-                   occ::handle<BRepTools_History>& hist, bool slab_union, bool ours_only)
+                   occ::handle<BRepTools_History>& hist, bool slab_union, QuickWhich which)
 {
   const auto                t0 = std::chrono::steady_clock::now();
   std::vector<TopoDS_Shape> all;
@@ -8660,7 +8660,7 @@ bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bo
   const char* path = "direct";
   bool        done = false;
   // (Not in the replay's strict mode: that is for op_boolean's.)
-  if (args.Extent() == 1 && rust_boolean_on() && !brep_strict())
+  if (which != QuickWhich::Occt && args.Extent() == 1 && rust_boolean_on() && !brep_strict())
   {
     std::vector<const OcShape*>           srcs;
     std::vector<std::unique_ptr<OcShape>> own;
@@ -8681,7 +8681,7 @@ bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bo
     else if (std::getenv("NOSHAPE_SHELL_DEBUG"))
       std::fprintf(stderr, "quick_boolean: op %d of %d shapes: noshape's declined: %s\n", (int)op, (int)all.size(), rust_last_decline().c_str());
     // (NOSHAPE_BOOL_FALLBACK=0: a failed Boolean, as OCCT's failing; its caller goes on as it does then.)
-    if (!done && (brep_no_fallback() || ours_only))
+    if (!done && (brep_no_fallback() || which == QuickWhich::Ours))
       return false;
   }
   if (!done)
