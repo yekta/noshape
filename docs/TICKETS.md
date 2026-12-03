@@ -5,6 +5,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 12-03 18:xx: depth 123-124 first run (qa-dep123, 24 takes on green d6d196485; suites/uipdep123-1203)
+ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1). sh124 Shell 9/13 (525/709 states over both batches).
+- [ ] P2 **SHELL-FAIL-FIELD-NOT-RED (bool)** (sh124-cyl-side s6, -ellipse-out s6, -too-thick s14): when Shell 1 fails (a cylinder's or an ellipse's side face removed, or a thickness of 10 mm), live marks only the title red and Faces to remove stays ok; ours also marks Faces to remove red.
+- sh124-block-top s15 ("feature:Shell 1 is not shown") is the runner's row scroll, fixed by psui fce4b28c6b (not yet in d6d196485); it gets rerun with the next batch.
+
 ## qa 12-03 18:0x: core-fixes rerun (qa-rrcore: tg110, lf115, tc114, tc66, 48 takes on green 38113fd84; suites/uiprrcore-1203)
 38/48 takes, 1539/1608 states. Against the first runs, 21 takes are up and lf115-surface-normal is down 1 state (still FIELD-FOCUS-AFTER-PICK-AND-TAB s7). The rows fixed in the 107-115 and tc66 sections are marked [x]. New first diffs:
 - [ ] P2 **TAG-SKETCH-STAYS-SHOWN (psui)** (tg110-reedit-standard s13, -suppress s13, -two-columns s33): after OK on a Frame Tag, live keeps Sketch 1 (its Sketch profile) shown; ours hides it as a consumed sketch (ops studio.rs hide_used_sketches / used_sketches).
@@ -273,7 +278,7 @@ Owners: check on today's main first. The ahc68-*-below retakes (live bdf8b91d) r
 - [ ] P2 **CONSTRAINED-SURFACE-PRESELECT (psui)** (cs62-preselect s4): a vertex selected before Constrained surface: live's Vertices takes it, ours empty.
 - [ ] P2 **EDIT-CURVE-POINT-OVERRIDE (psui)** (12-03 06:3x: the click works since 1bac57294f; what it shows is in ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS) (ec67-override s10): Add point override adds a row "0: 0 mm;0 mm;0 mm" in live (focus Points overrides), ours no row (focus Control point indices).
 - [ ] P2 **ROUTING-CURVE (psui)** (rc68-curve-input s12, -derivative, -offset, -orthogonal s16, -poly-override s21, -polyline s19, -target-length s14, -target-short: 8 takes): after Process live's title is "Routing curve (60 mm)", ours "(0 mm)" (core 22:5x: Process works through the CLI, so the 0 mm is the UI click or the replay; rc68 end derivatives are in core 2314ebbf); -derivative 93.916 vs ours 94.536 mm; the target length field's text live "91.69259 mm", ours "0 mm"; Orthogonal path's button live "Previous", ours "Confirm"; the Bend radius rows are not shown (poly-override) and a re-edit focuses Vertices (live Bend radius).
-- [ ] P2 **FRAME-PROFILE-NAME (psui)** (ft63-groups-overlap s1, -overlap-swap s1): Frame opens with the profile chip "Rectangular tube" in live, ours "1001".
+- [ ] P1 **FRAME-PROFILE-NAME (psui; qa 12-03 18:xx: P2 -> P1, it stops all 11 ec123 takes at s3)** (ft63-groups-overlap s1, -overlap-swap s1; ec123 x11 s3): Frame opens with the profile chip "Rectangular tube" in live, ours "1001".
 - [ ] P2 **MUTUAL-TRIM-SECOND-FLIP (psui)** (mt64-flip2 s10, mt64-flip-both s12): the second Opposite direction: live's field[1] checked false / true, ours the other way.
 - [ ] P3 **CUT-LIST-SELECT-ALL-FOCUS (psui)** (cl69-reedit-pick s15): after Select all frames live's focus is "Frames", ours the checkbox.
 - [x] fixed (verified 12-03 18:00 qa-rrcore, green 38113fd84, core 499a87d55a) P2 **TRIM-CURVE-EXTEND-ERRORS (core, with TRIM-CURVE-ERRORS)** (tc66-extend-start, -extend-tangent, -extend-upto-plane, -extend-upto-vertex, -extend-zero, -reedit-tab s17, -trim-face s21, -trim-help-point s26, -preselect s12: 9 takes): the edge at (10,-35,0): live's Trim curve goes to error, ours ok; the help point chip live "Vertex of Composite curve 1", ours "Vertex".
