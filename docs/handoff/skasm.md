@@ -40,7 +40,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     keep CONSTRAINED-SURFACE-NORMAL-EDGE open (provisional).
   - Sketch family (lead 16:4x: lowest in qa's suite, feel first). r71a (14 sketch-hover/-used, worktree skasm, vibex8,
     ~/tmp/skasm/uip-r71a; local copies /root/tmp/skasm/ours-h*.json): 5/14, 636/841. r71b (16) was still running on
-    vibex8 at 18:4x, out /root/tmp/skasm/r71b.out, its states in ~/tmp/skasm/uip-r71b: read its result lines next.
+    vibex8 at 18:26, out /root/tmp/skasm/r71b.out, its states in ~/tmp/skasm/uip-r71b: read its result lines next.
     Live states: tests/ui-parity/live/<name>.json. Request filed: live REQUESTS "skasm 12-03 17:30" (items 1-6).
     - defined s55 / face s55 / plane s55 (live places no dimension; ours does): every such live take had a Text in
       the sketch (~150 placements without a Text never failed). LEAD RULING: keep ours; once live's capture confirms
