@@ -405,6 +405,7 @@ fn refine_max(a: &[Shape], b: &[Shape], mut p: DVec3, mut q: DVec3) -> (DVec3, D
 fn farthest_near(shapes: &[Shape], at: DVec3, from: DVec3) -> DVec3 {
     let tol = 1e-6 * (1.0 + at.distance(from));
     let (mut best, mut best_d) = (at, at.distance(from));
+    let mut face = (at, best_d);
     for s in shapes {
         for f in s.faces() {
             let Ok(pr) = f.project_point(at) else { continue };
@@ -431,9 +432,12 @@ fn farthest_near(shapes: &[Shape], at: DVec3, from: DVec3) -> DVec3 {
                     None => (su, sv) = (su * 0.5, sv * 0.5),
                 }
             }
-            if d > best_d
-                && let Ok(x) = f.point_at_uv(u, v)
-            {
+            let Ok(x) = f.point_at_uv(u, v) else { continue };
+            if matches!(f.face_surface(), Ok(k::Surface::Plane(_))) {
+                if d > face.1 {
+                    face = (x, d);
+                }
+            } else if d > best_d {
                 (best, best_d) = (x, d);
             }
         }
@@ -485,7 +489,10 @@ fn farthest_near(shapes: &[Shape], at: DVec3, from: DVec3) -> DVec3 {
             }
         }
     }
-    best
+    // OCCT keeps a point within its 1e-7 m tolerance outside a planar face's boundary on the face: there the face's
+    // search gains that much and stalls off the boundary's farthest point, which its edge finds exactly (live
+    // measure-matrix circle#21: 13.022 for our 13.029). (A curved face's search stays in its (u, v) box.)
+    if face.1 > best_d + 2e-7 { face.0 } else { best }
 }
 
 /// A circular edge's size: a full circle its Diameter, an arc short of one its Radius (live measure-matrix arc#0).
@@ -1364,6 +1371,21 @@ mod tests {
         assert!((faces - (90.0f64 * 90.0 + 30.0 * 30.0).sqrt()).abs() < 1e-6, "faces: {faces}");
         let circles = max(top(&a), top(&b)).expect("a Max dist row");
         assert!((circles - 90.0).abs() < 1e-6, "circles: {circles}");
+    }
+
+    /// A rim against a ring (live measure-matrix circle#21): the farthest pair is exact on the ring's outer circle, not
+    /// where the face's search stalls within OCCT's tolerance outside it (X 13.029 for live's 13.022).
+    #[test]
+    fn max_dist_to_a_ring_finds_its_outer_circle_exactly() {
+        let rim = k::make_circle(DVec3::new(0.08, -0.015, 0.02), DVec3::Z, 0.01).unwrap();
+        let disc = |r: f64| vec![k::Segment2d::Circle { center: glam::DVec2::new(0.09, -0.067), radius: r }];
+        let ring = k::make_face_2d(&k::Plane::xy(), &disc(0.006), &[disc(0.003)]).unwrap();
+        let (dx, dy) = measure_shapes(&[vec![rim], vec![ring]]).into_iter().find_map(|(l, m)| match m {
+            Measurement::Distance { dx, dy, .. } if l == "Max dist" => Some((dx, dy)),
+            _ => None,
+        }).expect("a Max dist row");
+        let u = glam::DVec2::new(0.01, -0.052).normalize();
+        assert!((dx - (0.01 + 0.016 * u.x)).abs() < 1e-7 && (dy - (-0.052 + 0.016 * u.y)).abs() < 1e-7, "({dx}, {dy})");
     }
 
     /// The Measure tool with nothing selected (or a selection that resolves

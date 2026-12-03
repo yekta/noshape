@@ -14,27 +14,12 @@ const CHECKED: &[&str] = &[];
 /// Selections of [`CHECKED`] files ours doesn't match yet ("<kind>#<index>"); the test fails when one's status moves.
 const GAPS: &[&str] = &[];
 
-/// Panel lines where live measures its tessellation and ours the exact geometry: ("<kind>#<index>", ours, live). Ours
-/// stands in for live's only while it is exactly the recorded value.
-const TESSELLATED: &[(&str, &str, &str)] = &[
-    ("ellipse#2", "svg-icon-YLinearLimitMax: -10.408 mm", "svg-icon-YLinearLimitMax: -10.407 mm"),
-    ("freeform#11", "svg-icon-YLinearLimitMax: -53.443 mm", "svg-icon-YLinearLimitMax: -53.442 mm"),
-    ("mate-connector#7", "svg-icon-XLinearLimitMax: -11.134 mm", "svg-icon-XLinearLimitMax: -11.133 mm"),
-    ("plane-face#1", "Max dist: 291.646 mm", "Max dist: 291.645 mm"),
-    ("plane-face#1", "svg-icon-YLinearLimitMax: 31.066 mm", "svg-icon-YLinearLimitMax: 31.065 mm"),
-    ("plane-face#18", "svg-icon-YLinearLimitMax: -17.096 mm", "svg-icon-YLinearLimitMax: -17.095 mm"),
-    ("s-arc#3", "svg-icon-YLinearLimitMax: -11.033 mm", "svg-icon-YLinearLimitMax: -11.032 mm"),
-    ("s-arc#7", "svg-icon-YLinearLimitMax: -11.033 mm", "svg-icon-YLinearLimitMax: -11.032 mm"),
-    ("s-line#5", "svg-icon-YLinearLimitMax: -7.598 mm", "svg-icon-YLinearLimitMax: -7.597 mm"),
-    ("s-line#19", "svg-icon-YLinearLimitMax: -7.598 mm", "svg-icon-YLinearLimitMax: -7.597 mm"),
-    ("s-point#6", "svg-icon-YLinearLimitMax: -7.524 mm", "svg-icon-YLinearLimitMax: -7.523 mm"),
-    ("s-point#19", "svg-icon-YLinearLimitMax: -7.524 mm", "svg-icon-YLinearLimitMax: -7.523 mm"),
-    ("s-region#8", "svg-icon-YLinearLimitMax: 53.443 mm", "svg-icon-YLinearLimitMax: 53.442 mm"),
-    ("s-region#13", "svg-icon-XLinearLimitMax: 113.267 mm", "svg-icon-XLinearLimitMax: 113.266 mm"),
-    ("s-region#13", "svg-icon-YLinearLimitMax: 75.888 mm", "svg-icon-YLinearLimitMax: 75.889 mm"),
-    ("s-region#15", "svg-icon-YLinearLimitMax: 53.443 mm", "svg-icon-YLinearLimitMax: 53.442 mm"),
-    ("s-region#17", "svg-icon-XLinearLimitMax: -11.134 mm", "svg-icon-XLinearLimitMax: -11.133 mm"),
-    ("spline#19", "svg-icon-YLinearLimitMax: -53.443 mm", "svg-icon-YLinearLimitMax: -53.442 mm"),
+/// Panel lines a kernel ticket owes: ("<kind>#<index>", ours, live); ours stands in for live's only while it is exactly
+/// the recorded value. Drop each when its ticket lands. EXTRUDED-CIRCLE-FRAME: our extruded circle edges start at the
+/// cylinder's seam (-X), live's at the sketch circle's x (+X).
+const KERNEL_TICKETS: &[(&str, &str, &str)] = &[
+    ("circle#14", "svg-icon-XLinearLimitMin: -10.000 mm", "svg-icon-XLinearLimitMin: 10.000 mm"),
+    ("circle#14", "svg-icon-XLinearLimitMax: -10.000 mm", "svg-icon-XLinearLimitMax: 10.000 mm"),
 ];
 
 /// Picks live took other than the file says: ("<kind>#<index>", pick, kind, at mm, what live took).
@@ -337,7 +322,7 @@ fn the_measure_matrix_matches_lives_files(cx: &mut TestAppContext) {
         let (ok, why) = match m.measure(cx, sel) {
             Ok((quick, panel)) => {
                 let (q, mut p) = (lines(&quick), lines(&panel));
-                for (_, ours, live) in TESSELLATED.iter().filter(|t| t.0 == id) {
+                for (_, ours, live) in KERNEL_TICKETS.iter().filter(|t| t.0 == id) {
                     if let Some(line) = p.iter_mut().find(|l| l == ours) {
                         *line = live.to_string();
                         allowed += 1;
@@ -364,6 +349,6 @@ fn the_measure_matrix_matches_lives_files(cx: &mut TestAppContext) {
         }
     }
     let matched = report.iter().filter(|l| l.starts_with('=')).count();
-    eprintln!("measure matrix: {matched} / {} selections match live ({allowed} tessellated lines allowed)\n{}", report.len(), report.join("\n"));
+    eprintln!("measure matrix: {matched} / {} selections match live ({allowed} lines allowed for kernel tickets)\n{}", report.len(), report.join("\n"));
     assert!(moved.is_empty(), "selections whose status moved (update GAPS): {moved:?}");
 }
