@@ -3597,6 +3597,25 @@ fn draft_parting_edge_parallel_to_pull() {
     let _ = x;
 }
 
+/// A one-sided parting line at the block's bottom edge with Switch face off has no face on its side: DRAFT_FAILED, the
+/// part unchanged (live dr99-pl-flip); on its pull side it drafts the front face.
+#[test]
+fn draft_parting_line_with_no_face_on_its_side_fails() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.04, 0.03, "10 mm");
+    let res = t.ok();
+    let whole = res.context.bodies[0].shape.volume().unwrap();
+    let edge = edge_near(&res.context.bodies[0], DVec3::new(0.02, 0.0, 0.0));
+    for along in [true, false] {
+        t.add("draft", &[("draftFeatureType", en("PARTING_LINE")), ("pullDirectionEntity", q(vec![Reference::Plane(DatumPlane::Top)])), ("partingEdges", q(vec![edge.clone()])), ("alongPull", ParamValue::Bool(along))]);
+        let r = t.regen();
+        let st = r.display.features.last().unwrap();
+        let changed = (r.context.bodies[0].shape.volume().unwrap() - whole).abs() > 1e-12;
+        assert_eq!((st.status == FeatureStatus::Error, changed), (!along, along), "{along}: {:?}", st.message);
+        t.ps.features.pop();
+    }
+}
+
 /// helix.fs: a start point must be level with the axis start (error on the
 /// field); an end point sets the revolutions and pitch shown read-only.
 #[test]

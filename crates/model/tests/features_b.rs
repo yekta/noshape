@@ -1056,6 +1056,33 @@ fn a_bridging_curve_of_positions_is_a_line() {
     assert!(near(info.length, 0.05, 1e-12));
 }
 
+/// Match tangent at a lone vertex takes the tangent of the one edge it ends (std's getDataForSideNoFace; live
+/// bc82-vertex-ends: the right ends of a Top line at y -20 and a Front line at z 20, both Match tangent: ok, a cubic of
+/// 4 control points, 44.8539 mm).
+#[test]
+fn a_bridging_curve_at_line_ends_matches_their_tangents() {
+    let mut s = Studio::new();
+    let mut top = noshape_sketch::Sketch::new();
+    let a = top.add_point(DVec2::new(-0.01, -0.02));
+    let b = top.add_point(DVec2::new(0.05, -0.02));
+    top.add_line_between(a, b).unwrap();
+    let s2 = s.sketch(Reference::Plane(DatumPlane::Top), top);
+    let mut front = noshape_sketch::Sketch::new();
+    let c = front.add_point(DVec2::new(-0.01, 0.02));
+    let d = front.add_point(DVec2::new(0.05, 0.02));
+    front.add_line_between(c, d).unwrap();
+    let s3 = s.sketch(Reference::Plane(DatumPlane::Front), front);
+    s.add("bridgingCurve", |p| {
+        p.set("side1", ParamValue::Query(vec![Reference::SketchEntity { sketch: s2, entity: b.0 }]));
+        p.set("side2", ParamValue::Query(vec![Reference::SketchEntity { sketch: s3, entity: d.0 }]));
+    });
+    let r = s.ok();
+    let edges = r.context.bodies[0].shape.edges();
+    assert_eq!(edges.len(), 1);
+    let info = edges[0].edge_info().unwrap();
+    assert!(near(info.length, 0.0448539, 1e-7), "{} mm", info.length * 1e3);
+}
+
 #[test]
 fn curves_from_sketch_and_edges() {
     let mut s = Studio::new();
@@ -1697,6 +1724,64 @@ fn a_curve_to_face_projection_asks_for_its_direction_before_its_targets() {
     assert_eq!(faulty, vec![(true, vec!["directionQuery".to_string()]), (true, vec!["targets".to_string()])]);
 }
 
+/// Projected curve as live's pc104 takes on a 40 × 30 × 10 block, a Top line at y -20 and a Front line at z 20 (both x
+/// -10 to 50): a curve off the targets gives nothing (ctf-two-edges: ok, one 40 mm wire); Targets Part 1 projects onto
+/// its top and bottom (ctf-part: two 40 mm wires); a sketch from the feature list is its edges, so an empty Second
+/// sketch is the one marked (ts-feature-list), then one 60 mm wire.
+#[test]
+fn projected_curves_as_lives_pc104() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+    let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    s.extrude_largest(id, "10 mm");
+    let mut top = noshape_sketch::Sketch::new();
+    let l2 = top.add_line(DVec2::new(-0.01, -0.02), DVec2::new(0.05, -0.02)).0;
+    let s2 = s.sketch(Reference::Plane(DatumPlane::Top), top);
+    let mut front = noshape_sketch::Sketch::new();
+    let l3 = front.add_line(DVec2::new(-0.01, 0.02), DVec2::new(0.05, 0.02)).0;
+    let s3 = s.sketch(Reference::Plane(DatumPlane::Front), front);
+    let r = s.ok();
+    let (top_face, part) = (top_face(&r), Reference::Body(r.context.bodies[0].id.clone()));
+    let wires = |s: &mut Studio, f: FeatureId| {
+        let r = s.ok();
+        let mut v: Vec<(f64, f64)> = r.context.bodies.iter().filter(|b| b.id.feature == f).map(|b| (b.shape.edges().iter().map(|e| e.edge_info().unwrap().length).sum::<f64>(), b.shape.bounding_box(true).unwrap().min.z)).collect();
+        v.sort_by(|a, b| a.1.total_cmp(&b.1));
+        s.ps.features.retain(|x| x.id != f);
+        v
+    };
+    let ctf = |s: &mut Studio, tools: Vec<Reference>, target: Reference| {
+        s.add("projectCurves", move |p| {
+            p.set("curveProjectionType", ParamValue::Enum("CURVE_TO_FACE".into()));
+            p.set("dropTools", ParamValue::Query(tools));
+            p.set("directionQuery", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+            p.set("targets", ParamValue::Query(vec![target]));
+        })
+    };
+    let (e2, e3) = (Reference::SketchEntity { sketch: s2, entity: l2 }, Reference::SketchEntity { sketch: s3, entity: l3 });
+    let f = ctf(&mut s, vec![e2, e3.clone()], top_face);
+    let got = wires(&mut s, f);
+    assert!(got.len() == 1 && near(got[0].0, 0.04, 1e-9) && near(got[0].1, 0.01, 1e-9), "{got:?}");
+    let f = ctf(&mut s, vec![e3], part);
+    let got = wires(&mut s, f);
+    assert!(got.len() == 2 && got.iter().all(|w| near(w.0, 0.04, 1e-9)) && near(got[0].1, 0.0, 1e-9) && near(got[1].1, 0.01, 1e-9), "{got:?}");
+    let two = |s: &mut Studio, second: Vec<Reference>| {
+        s.add("projectCurves", move |p| {
+            p.set("curveProjectionType", ParamValue::Enum("TWO_SKETCHES".into()));
+            p.set("sketchEdges1", ParamValue::Query(vec![Reference::Sketch(s2)]));
+            p.set("sketchEdges2", ParamValue::Query(second));
+        })
+    };
+    let f = two(&mut s, Vec::new());
+    let r = s.regen();
+    let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+    assert_eq!((st.status, st.faulty.clone()), (FeatureStatus::Error, vec!["sketchEdges2".to_string()]));
+    s.ps.features.retain(|x| x.id != f);
+    let f = two(&mut s, vec![Reference::Sketch(s3)]);
+    let got = wires(&mut s, f);
+    assert!(got.len() == 1 && near(got[0].0, 0.06, 1e-9), "{got:?}");
+}
+
 /// Projected curve, two sketches (c2-projected-curve-enclose): an ellipse on Top (50 × 30 mm radii, major along y)
 /// and an arc on Right ending at y ±50 on Top: live's curve is two edges of 135.5088 mm, split only where it meets the
 /// arc's prism's ends (OCCT's section came in four pieces).
@@ -1751,6 +1836,43 @@ fn a_fill_of_a_two_sketch_curve_is_the_cylinder_it_lies_on() {
     assert!((radius - 0.07154809704785862).abs() < 1e-7 && axis.x.abs() > 1.0 - 1e-9, "{radius} {axis:?}");
     let area = faces[0].area().unwrap() * 1e6;
     assert!((area - 5072.2167).abs() < 1e-3, "{area}");
+}
+
+/// Boundary surface's Match tangent meets the row's Faces (live bs101-match-faces: a 40 × 30 × 10 block's top back
+/// and bottom front edges, the first Match tangent to the top face: ok, 1272.7712 mm²), not ignored with a warning
+/// (a flat ruled surface, 1264.9 mm²).
+#[test]
+fn boundary_surface_match_tangent_meets_its_faces() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+    let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    s.extrude_largest(id, "10 mm");
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let edge = |y: f64, z: f64| {
+        let i = b.shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| (i.start.y - y).abs() < 1e-9 && (i.end.y - y).abs() < 1e-9 && (i.start.z - z).abs() < 1e-9 && (i.end.z - z).abs() < 1e-9)).expect("the edge");
+        Reference::Edge((*b.edges[i]).clone())
+    };
+    let (back, front, top) = (edge(0.03, 0.01), edge(0.0, 0.0), top_face(&r));
+    s.add("boundarySurface", move |p| {
+        let row = |e: Reference, faces: Option<Reference>| {
+            let mut v = ParamValues::default();
+            v.set("uProfileEntities", ParamValue::Query(vec![e]));
+            v.set("uCondition", ParamValue::Enum(if faces.is_some() { "MATCH_TANGENT" } else { "DEFAULT" }.into()));
+            v.set("uMagnitude", expr("1"));
+            v.set("uReference", ParamValue::Query(faces.into_iter().collect()));
+            v
+        };
+        p.set("uProfilesArray", ParamValue::Array(vec![row(back, Some(top)), row(front, None)]));
+    });
+    let r = s.ok();
+    let st = r.display.features.last().unwrap();
+    assert!(st.message.is_none(), "{:?}", st.message);
+    let sheet = r.context.bodies.iter().find(|b| b.kind == BodyKind::Surface).expect("the surface");
+    let area: f64 = sheet.shape.faces().iter().map(|f| f.area().unwrap()).sum::<f64>() * 1e6;
+    // (Ours 1276.65 mm²: the loft's tangent run differs from Parasolid's by 0.3%.)
+    assert!((area - 1272.7712).abs() < 5.0, "{area} mm²");
 }
 
 #[test]

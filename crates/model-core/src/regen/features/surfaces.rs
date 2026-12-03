@@ -1186,10 +1186,10 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
         let sections: Vec<Shape> = profiles.iter().map(|es| k::make_wire(&order_chain(es, 1e-6)?.into_iter().map(|(e, _)| e).collect::<Vec<_>>()).map_err(|_| FeatureError::new(BSURF_FAILED))).collect::<FResult<_>>()?;
         // The first and last rows' conditions are the loft's end conditions
         // (loft.fs createProfileConditions; live L28's planar-profile text).
-        let (array, ents, ids) = if u.is_empty() {
-            ("vProfilesArray", "vProfileEntities", ["vCondition", "vMagnitude", "vDirection"])
+        let (array, ents, ids, faces) = if u.is_empty() {
+            ("vProfilesArray", "vProfileEntities", ["vCondition", "vMagnitude", "vDirection"], "vReference")
         } else {
-            ("uProfilesArray", "uProfileEntities", ["uCondition", "uMagnitude", "uDirection"])
+            ("uProfilesArray", "uProfileEntities", ["uCondition", "uMagnitude", "uDirection"], "uReference")
         };
         let items: Vec<crate::params::ParamValues> = ev.params.array(array).iter().filter(|i| !i.query(ents).is_empty()).cloned().collect();
         let sketch_normal = |ev: &EvalCtx, item: &crate::params::ParamValues| {
@@ -1219,8 +1219,11 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
         }
         let mut opts = k::LoftOptions::default();
         if let ([first, last], [s0, s1]) = (items.as_slice(), sections.as_slice()) {
-            opts.start = super::solid_a::loft_end(ev, first, ids, None, s0, sketch_normal(ev, first), "start")?;
-            opts.end = super::solid_a::loft_end(ev, last, ids, None, s1, sketch_normal(ev, last), "end")?;
+            opts.start = super::solid_a::loft_end(ev, first, ids, Some(faces), s0, sketch_normal(ev, first), "start")?;
+            opts.end = super::solid_a::loft_end(ev, last, ids, Some(faces), s1, sketch_normal(ev, last), "end")?;
+            // Match tangent / curvature meets the row's Faces, or else the faces next to its edges (as Loft's).
+            opts.start_faces = super::solid_a::match_faces(ev, &mut opts.start, first.query(faces), first.query(ents))?;
+            opts.end_faces = super::solid_a::match_faces(ev, &mut opts.end, last.query(faces), last.query(ents))?;
         }
         k::loft(&sections, &opts).map_err(|_| FeatureError::new(BSURF_FAILED))?.shape
     };

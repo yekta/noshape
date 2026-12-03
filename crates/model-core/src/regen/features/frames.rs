@@ -803,6 +803,9 @@ pub fn frame_trim(ev: &mut EvalCtx) -> FResult<()> {
             let tool = tool_named(bx, |i| face(feature, Role::New(i)));
             let (sh, nm) = bool_named(ev, k::BooleanOp::Cut, &super::sheetmetal_util::body_named(&body), &[tool])?;
             let piece = largest_piece(&sh, &nm).ok_or_else(|| fe(TRIM_FAILED))?;
+            if cut_lengthwise(&piece)? {
+                return err("Trim produces start face adjacent to an end face.");
+            }
             // Nothing cut (live ft63-face-bounds: the face's boundary misses the part): OK with std's info.
             if (piece.shape.volume().unwrap_or(0.0) - body.shape.volume().unwrap_or(0.0)).abs() < 1e-15 {
                 push_trim_failed(ev);
@@ -849,6 +852,31 @@ pub fn frame_trim(ev: &mut EvalCtx) -> FResult<()> {
         }
     }
     Ok(())
+}
+
+/// std validateBeamAttributes' FRAME_LENGTHWISE_TRIM: a cut along the member leaves a new face between its start and
+/// end faces (live ft103-face-top: Part 1 trimmed to the Top plane through its axis).
+fn cut_lengthwise(piece: &NamedShape) -> FResult<bool> {
+    let role = |n: &TopoName| {
+        let mut cur = n;
+        while let TopoName::Split { parent, .. } = cur {
+            cur = parent;
+        }
+        match cur {
+            TopoName::Face { role, .. } => Some(role.clone()),
+            _ => None,
+        }
+    };
+    for (i, n) in piece.names.faces.iter().enumerate() {
+        if !matches!(role(n), Some(Role::New(_))) {
+            continue;
+        }
+        let around: Vec<Option<Role>> = piece.shape.adjacent_faces(i)?.into_iter().map(|a| piece.names.faces.get(a).and_then(|m| role(m))).collect();
+        if around.iter().any(|r| matches!(r, Some(Role::CapStart(_)))) && around.iter().any(|r| matches!(r, Some(Role::CapEnd(_)))) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 // ------------------------------------------------------------------ gusset

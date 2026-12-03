@@ -388,13 +388,13 @@ pub(super) fn loft_end(ev: &mut EvalCtx, vals: &ParamValues, ids: [&str; 3], adj
     })
 }
 
-/// The faces a Match tangent / curvature end meets: the adjacent faces chosen, or else (loft.fs) the faces next to the
-/// profile's (`profile`) edges. None: the end is left free (a warning).
-fn match_faces(ev: &mut EvalCtx, end: &mut k::LoftEnd, id: &str, profile: &[Reference]) -> FResult<Vec<Shape>> {
+/// The faces a Match tangent / curvature end meets: the adjacent faces chosen (`chosen`), or else (loft.fs) the faces
+/// next to the profile's (`profile`) edges. None: the end is left free (a warning).
+pub(super) fn match_faces(ev: &mut EvalCtx, end: &mut k::LoftEnd, chosen: &[Reference], profile: &[Reference]) -> FResult<Vec<Shape>> {
     if !matches!(end, k::LoftEnd::Match(..)) {
         return Ok(Vec::new());
     }
-    let mut faces: Vec<Shape> = ev.resolve_faces(ev.query(id)).iter().map(|&(bi, fi)| ev.face_shape(bi, fi)).collect::<FResult<_>>()?;
+    let mut faces: Vec<Shape> = ev.resolve_faces(chosen).iter().map(|&(bi, fi)| ev.face_shape(bi, fi)).collect::<FResult<_>>()?;
     if faces.is_empty() {
         for (bi, fi) in ev.resolve_faces(profile) {
             let shape = &ev.ctx.bodies[bi].shape;
@@ -1458,8 +1458,9 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
     let (items, profile_id) = if sheet.is_empty() { (wire, "wireProfileEntities") } else { (sheet, "sheetProfileEntities") };
     let profile_refs = |i: Option<&ParamValues>| i.map(|v| v.query(profile_id).to_vec()).unwrap_or_default();
     let (first_refs, last_refs) = (profile_refs(items.first()), profile_refs(items.last()));
-    opts.start_faces = match_faces(ev, &mut opts.start, "adjacentFacesStart", &first_refs)?;
-    opts.end_faces = match_faces(ev, &mut opts.end, "adjacentFacesEnd", &last_refs)?;
+    let (chosen_start, chosen_end) = (ev.query("adjacentFacesStart").to_vec(), ev.query("adjacentFacesEnd").to_vec());
+    opts.start_faces = match_faces(ev, &mut opts.start, &chosen_start, &first_refs)?;
+    opts.end_faces = match_faces(ev, &mut opts.end, &chosen_end, &last_refs)?;
     if sections.len() > 2 && [opts.start, opts.end].iter().any(|e| matches!(e, k::LoftEnd::Match(_, true))) {
         ev.warnings.push("Match curvature conditions across more than two profiles are applied as Match tangent".into());
     }

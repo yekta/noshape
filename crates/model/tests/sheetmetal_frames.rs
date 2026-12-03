@@ -1084,6 +1084,33 @@ fn partial_flange_bound_handles_as_std() {
     assert!(near(ev.length("firstBoundOffset").unwrap(), mm(28.9), 1e-9), "{changed:?}");
 }
 
+/// Frame trim to a plane through the member's axis cuts it lengthwise: std's FRAME_LENGTHWISE_TRIM, nothing trimmed
+/// (live ft103-face-top, -face-front); a plane across it still trims.
+#[test]
+fn a_frame_trim_along_the_member_fails_as_std() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let ids = polyline(&mut sk, &[(-100.0, 0.0), (100.0, 0.0)], false);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    frame_on(&mut s, sid, &ids, "SHS 40x40x3", "MITER");
+    let r = s.ok();
+    let (id0, whole) = (r.context.bodies[0].id.clone(), volume(&r, 0));
+    for (plane, fails) in [(DatumPlane::Top, true), (DatumPlane::Front, true), (DatumPlane::Right, false)] {
+        let id = id0.clone();
+        let f = s.add("frameTrim", move |p| {
+            p.set("trimType", en("FACE"));
+            p.set("targets", ParamValue::Query(vec![Reference::Body(id)]));
+            p.set("tool", ParamValue::Query(vec![Reference::Plane(plane)]));
+        });
+        let r = s.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        let failed = st.status == FeatureStatus::Error && st.message.as_deref() == Some("Trim produces start face adjacent to an end face.");
+        assert_eq!(failed, fails, "{plane:?}: {:?} {:?}", st.status, st.message);
+        assert!(fails || volume(&r, 0) < whole, "{plane:?} trims nothing");
+        s.ps.features.retain(|x| x.id != f);
+    }
+}
+
 #[test]
 #[ignore = "T2: sheet metal / frames (P3), long std regenerations"]
 fn frame_butt_endcap_gusset_and_trim() {

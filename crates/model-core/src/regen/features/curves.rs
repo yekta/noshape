@@ -417,10 +417,24 @@ pub fn project_curves(ev: &mut EvalCtx) -> FResult<()> {
         }
         let target = Shape::compound(&targets);
         let mut projected = Vec::new();
+        // A curve that misses the targets gives nothing, with no warning (live pc104-ctf-two-edges).
         for w in chain_wires(&tools)? {
-            let res = k::project_curves(&w, &target, dir)?;
-            projected.extend(res.edges());
+            if let Ok(res) = k::project_curves(&w, &target, dir) {
+                projected.extend(res.edges());
+            }
         }
+        // A target face holding the direction only meets the curve along it (live pc104-ctf-part: Targets Part 1 gives
+        // its top and bottom lines, not the front face's outline), and faces sharing an edge give it once.
+        let along = |e: &Shape| dir.is_some_and(|d| e.endpoints().is_ok_and(|(a, b)| matches!(e.edge_curve(), Ok(k::Curve::Line { .. })) && (b - a).normalize_or_zero().cross(d).length() < 1e-9));
+        let key = |e: &Shape| e.edge_info().ok().map(|i| (i.start, i.end, (i.start + i.end) * 0.5));
+        let mut kept: Vec<Shape> = Vec::new();
+        for e in projected.into_iter().filter(|e| !along(e)) {
+            let same = |o: &Shape| key(o).zip(key(&e)).is_some_and(|((a, b, m), (c, d, n))| m.distance(n) < 1e-9 && ((a.distance(c) < 1e-9 && b.distance(d) < 1e-9) || (a.distance(d) < 1e-9 && b.distance(c) < 1e-9)));
+            if !kept.iter().any(same) {
+                kept.push(e);
+            }
+        }
+        let projected = kept;
         let wires = chain_wires(&projected)?;
         if wires.is_empty() {
             return err("No projections found with current selections.");
@@ -434,13 +448,18 @@ pub fn project_curves(ev: &mut EvalCtx) -> FResult<()> {
         let mut sketch = None;
         let mut edges = Vec::new();
         for r in refs {
-            let Reference::SketchEntity { sketch: s, entity } = r else { continue };
-            if sketch.is_some_and(|x| x != *s) {
+            // A sketch picked in the feature list is its edges (live pc104-ts-feature-list: "Edges of Sketch 2").
+            let s = match r {
+                Reference::SketchEntity { sketch: s, .. } | Reference::Sketch(s) => *s,
+                _ => continue,
+            };
+            if sketch.is_some_and(|x| x != s) {
                 return crate::regen::eval::err_at(&[id], "The curves in each list must be from the same sketch.");
             }
-            sketch = Some(*s);
-            if let Some(e) = sketch_edge(ev, *s, *entity)? {
-                edges.push(e);
+            sketch = Some(s);
+            match r {
+                Reference::SketchEntity { entity, .. } => edges.extend(sketch_edge(ev, s, *entity)?),
+                _ => edges.extend(curve_edges(ev, std::slice::from_ref(r))?),
             }
         }
         let Some(s) = sketch else { return crate::regen::eval::err_at(&[id], "Cannot resolve entities.") };

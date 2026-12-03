@@ -1378,7 +1378,14 @@ impl<'a> QueryCx<'a> {
             let curves = || sk.sketch.entities().filter(|x| x.kind().is_curve()).map(|x| x.id.0).filter(|c| ends(*c).is_some_and(|v| v.iter().any(|p| verts.contains(p))));
             let mut out: Vec<Ent> = match t {
                 EType::Vertex => verts.iter().map(|v| Ent::SketchVertex(*s, *v)).collect(),
-                EType::Edge if by_vertex || matches!(e, Ent::SketchVertex(..)) => curves().map(|c| Ent::SketchEdge(*s, c)).collect(),
+                // An open curve's end point is next to its curve too (live bc82-vertex-ends: Match tangent at a line's end);
+                // a fit spline's end interpolation points are on no edge (live 2060).
+                EType::Edge if matches!(e, Ent::SketchVertex(..)) => {
+                    let fit = |c: u32| sk.sketch.entity(noshape_sketch::EntityId(c)).is_some_and(|x| matches!(x.geometry, noshape_sketch::Geometry::FitSpline { .. }));
+                    let open = sk.sketch.entities().map(|x| x.id.0).filter(|c| open_curve(&sk.sketch, *c) && !fit(*c) && sk.sketch.endpoints(noshape_sketch::EntityId(*c)).is_some_and(|(a, b)| verts.contains(&a.0) || verts.contains(&b.0)));
+                    curves().chain(open).map(|c| Ent::SketchEdge(*s, c)).collect()
+                }
+                EType::Edge if by_vertex => curves().map(|c| Ent::SketchEdge(*s, c)).collect(),
                 EType::Edge => Vec::new(),
                 // An entity's whole edge bounds no region (live 2059: the regions have edges of their own).
                 EType::Face => Vec::new(),
