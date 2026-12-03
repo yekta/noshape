@@ -1,9 +1,8 @@
 # Core modelling (agent "core"): current state
-TOP (12-03 00:50 UTC). NOW impeller F29 (IMPELLER-HALTER-F29-MITRE), worktree core-f29 (off a4bc92514e, UNCOMMITTED,
-   TMPDBG probe blend_section::tests::tmpdbg_f29_balls + TMPDBG_DIR/TMPDBG_UNION; kernel tests/blend.rs tmpdbg_f29 to
-   drop; diff copy core-scratch/f29/wip-p3m.diff). State + next: core-scratch/f29/NOTES.md (tail). Best p3m: 1 solid,
-   unified 51 faces (live 39), +2.01 mm3 (live 2.48). Live's edges show the V corner is a UNION (59 ends at the
-   trihedral-ball section, 60 runs off plane 29 onto face 30 ext), only the ridge is a mitre: build that next.
+TOP (12-03 02:46 UTC). NOW impeller F29 step 2 (IMPELLER-HALTER-F29-MITRE): step 1 QUEUED 46309fd3 (8f11696893,
+   worktree core-f29): Fillet 29 one valid solid 46/124/79 (live 39/107/69), +2.44 mm3 (live 2.48), was ERROR. Step 2:
+   remove 59's wedge cap, 60's edge cut and the tube island (46 -> 39). State + scripts: core-scratch/f29/NOTES.md
+   (tail; t1.sh, par2.sh = impeller parity with every differing feature; par3 = main baseline).
  Then P3 BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
@@ -51,10 +50,7 @@ TOP (12-03 00:50 UTC). NOW impeller F29 (IMPELLER-HALTER-F29-MITRE), worktree co
    NOSHAPE_PARITY_MODELS=$HOME/parity/models [NOSHAPE_KERNEL_PROFILE=1] <bin> parity::parity_models --exact --ignored
    --nocapture from crates/ops (scripts core-scratch/hl/cp1.sh, cpab.sh A/B, cpt.sh).
  LOCAL SCRATCH: core-scratch/hl (scripts go10/c958/full11/c3t), core-scratch/c957 (doc copies, mode 700).
- IMPELLER HALTER #29 PARKED (lead 12-02): state in TICKETS IMPELLER-HALTER-F29-MITRE. core-hl worktree UNCOMMITTED (TMPDBG;
-   kernel put_on_surfaces + merge flag; mitre wall on face plane), saved as core-scratch/hl/halter-wip2.diff. Dumps vibex9
-   ~/agents/core-keep/hl-dump (old, fuse after put-on), hl-dump-nd/-nd2 (in-doc NODEEP+mitre: cutter 59 invalid),
-   hl-ndnm.err (NOMITRE debug: 60/56 lofts inside out). Logs core-scratch/hl/hl6.log, hl7.log, kt3.log (TMPDBG_FIX probe).
+ OLD HALTER WIP (superseded by core-f29): core-hl worktree + core-scratch/hl/halter-wip2.diff, to delete.
  LIVE REQUESTS OPEN: surf-workshop-loft2-seams-1202.
  PARITY DOC COPIES: NOSHAPE_PARITY_ONLY=<doc> NOSHAPE_PARITY_SAVE=<dir> on a release test binary (copy .noshape + -wal +
    -shm); roll back by feature_rollback {after} in a CLI batch on the copy (vibex8 ~/tmp/core/th62, sv, lp, pe, swl).
