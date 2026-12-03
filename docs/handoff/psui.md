@@ -76,7 +76,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-34 (12-03 17:58; NOW-33 in git)
+## RESUME HERE: NOW-35 (12-03 17:58; NOW-33 in git)
 - QUEUED e204cd39 (worktree psui, agent/psui; folds 79d5a80d, which folded 30180fbd63; 30180fbd / 2b412516 FAILED
   16:43 on a sketch_ui_tests.rs conflict, none of e204cd39's commits touch it, merge-tree clean): TICKETS dup fix; an
   edge over its face reaches 6.15 px; a shown sketch curve's midpoint 5 px square, no spline midpoint; sketch Measure
@@ -91,6 +91,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
   fce4b28c6b on main, awaiting this rerun; FRAME-CHIP-EDGE-POINT already [x]: qa dd46848ee1's 4 psui rows are done).
 - FILLET-VARIABLE-AND-CONIC next: its array-item diffs were fixed by a6521d98f3 (ADDED-ARRAY-ITEM-*); the r66 fv51 part
   shows what's left (Width -> Radius focus "Measurement", Radius text "0.005*m", no undo after Enter).
+- HOVER x STATE AUDIT (lead 12-03 17:5x, done 18:03): every recorded cell (hover-matrix-1121/1123/1128/1129,
+  hover-combined-1125, part-sel-hover-1128) has a passing cell test (hover_matrix_tests, all green in t33/t34); no feel
+  mismatch open. Unrecorded states asked of live: REQUESTS "psui 12-03 18:0x" (a sketch entity picked into Sweep's
+  Path / an Extrude region hovered; a selection hovered with Line / Offset / Trim / Mirror active; a model edge
+  selected in a sketch with the Line tool) -> live/psui/hover-tool-state-1203/: test each cell when it lands.
+- PS-REGION-FIELD-PICKED-TINT (P2, the one open hover x state look row): probe (/root/psui-scratch/
+  zz_probe_preview_shade.rs, append to hover_matrix_tests.rs; t35.sh) vs live preview-shade-1129, r<=10 disc means:
+  iso cap ours #888989 / live #898a8b; Front side #b1b1b1 / #b8b8b8; Top #a29578 / #9d9584 (tan R-B 42 vs 25); Bottom
+  #9f9376 / #8b8271 (tan 41 vs 26, ours 20 lighter). Right / iso side not comparable (our matrix block is 20 tall,
+  live's 10: the block shows behind). So: the picked region tint (PICKED_REGION #cd9d3c at 0.34) must halve face-on
+  (live iso tan 52, face-on 25), and from Bottom the region seen through the coplanar preview cap reads darker in live.
 - Composite owner (COMPOSITE-PART-ROW-AND-EDGE-OWNER): ~/tmp/psui/composite-owner-wip.patch, test passes without the
   fix: find qa's real path first. Never queue it unproven.
 - qa-mmcheck2 reruns the 20 measure takes once the stack is green.
