@@ -76,7 +76,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-37 (12-03 19:24)
+## RESUME HERE: NOW-38 (12-03 19:56; NOW-37 below still holds)
 - QUEUED 70b4c328 (worktree psui, agent/psui, 10 commits; folds 54f6c8f9 which folded e204cd39's 6):
   - d66d6f69f7 FRAME-PROFILE-NAME: a scenario gap (11 ec123 + ft63-groups-overlap, -overlap-swap, -peek lacked the
     remembered `frame` profileSketch ISO/Rectangular tube). TICKETS row marked [x]; r66 verifies.
@@ -100,3 +100,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Composite owner (COMPOSITE-PART-ROW-AND-EDGE-OWNER): ~/tmp/psui/composite-owner-wip.patch, its test passes without
   the fix: find qa's real path first. Never queue it unproven. qa-mmcheck2 reruns the 20 measure takes once green.
 - Scripts: /root/psui-scratch/t37-t39.sh (rb.sh crate tests; grep -v noshape-kernel before matching ^warning).
+
+### NOW-38 additions
+- FRAME-PROFILE-NAME, the tint, the hover-tool-state-1203 cells and the 4 Tag P2s are all DONE in queued 70b4c328
+  (lead relay 19:4x asked for the cells: answered, done). Nothing more to code for them; wait for the land.
+- r66 fpn part DONE 19:34: 11/14, 485/520 states; every ec123 passes s3. Left: ec123-perp s20 (live End cap ERROR
+  INVALID_CAP_FACE_SELECTED_ERROR on faces of two tubes, ours OK) and ft63-groups-overlap / -overlap-swap s19 (live
+  Frame trim ERROR FRAME_LENGTHWISE_TRIM on overlapping members, ours OK): core's evaluation (model-core
+  regen/features/frames.rs, std endcap.fs / frameTrim.fs); asked the lead who takes them. r66 ip117 + fv51 parts still
+  in flight (bkgluwot5 -> /root/psui-scratch/r66.log; vibex9 ~/tmp/psui/r63-ip117, r63-fv51): read `score` lines.
+- RUNNER-ROW-SCROLL-SHELL (qa edb6384c0b, P2): sh124-block-top s14 dblclick {"feature": "Shell 1"} fails "is not
+  shown" on green e806557a2 despite fce4b28c6b (crates/app/src/ui_script.rs wheels feature rows into view: finds the
+  list clip via named("feature:") .find_map(clip_of), 12 wheels of 0.8 x its height down then up). NEXT: replay it
+  alone after r66 (vibex9 ~/tmp/psui/list-sh.txt = sh124-block-top; `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c
+  "$(cat /root/psui-scratch/resp/r65.sh)" r65 10 sh`, run_in_background) and read its shard log for why the row isn't
+  found (suspects: clip_of picks a clip that isn't the list's; the new row's name; wheel position off the list).
