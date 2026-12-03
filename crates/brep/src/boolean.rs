@@ -3330,10 +3330,16 @@ impl Ctx<'_> {
         // (Within it, so within its box (each grown by its own size's share); its inner samples first: a face meeting
         // `g` along an edge leaves its surface there.)
         let (a, b, t) = (&self.faces[f], &self.faces[g], DVec3::splat(self.tol));
-        if !(a.lo.cmpge(b.lo - t).all() && a.hi.cmple(b.hi + t).all()) {
+        let samples = self.face_samples(f);
+        // (A B-spline face's box is its control net's, past its surface: its samples' instead (a patterned
+        // instance's face cut from another's surface, c2-curve-pattern-composite).)
+        let (lo, hi) = match a.s {
+            Surf::Nurbs { .. } => samples.iter().fold((DVec3::INFINITY, DVec3::NEG_INFINITY), |(lo, hi), &p| (lo.min(p), hi.max(p))),
+            _ => (a.lo, a.hi),
+        };
+        if !(lo.cmpge(b.lo - t).all() && hi.cmple(b.hi + t).all()) {
             return false;
         }
-        let samples = self.face_samples(f);
         // (And their normals parallel there: a plane's samples are its edges' points, all on a B-spline wall
         // lofted up from its outline (c2-loft-paths-guides' boss on a slot's top).)
         samples.len() >= 8
