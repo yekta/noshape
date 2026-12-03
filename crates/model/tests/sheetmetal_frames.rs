@@ -1545,3 +1545,30 @@ fn convert_rips_and_bends_like_onshape() {
     }
 }
 
+
+/// live fr121-*: a 20 mm tube errors on a closed edge (an r 6 or r 10 circle, FRAME_CANDIDATE_FACES) and where the
+/// profile reaches past the path's centre of curvature (the 12 x 6 ellipse, the spline: FRAME_SWEEP_FAILED); an
+/// r 12 quarter arc sweeps.
+#[test]
+fn a_frame_on_a_closed_or_too_tight_curve_fails_as_live() {
+    let cases: [(&str, fn(&mut noshape_sketch::Sketch) -> u32, bool); 6] = [
+        ("circle r6", |sk| sk.add_circle(DVec2::new(mm(90.0), mm(-67.0)), mm(6.0)).0, false),
+        ("circle r10", |sk| sk.add_circle(DVec2::new(mm(80.0), mm(-15.0)), mm(10.0)).0, false),
+        ("ellipse 12x6", |sk| sk.add_ellipse(DVec2::new(mm(330.0), mm(-10.0)), DVec2::new(mm(12.0), 0.0), mm(6.0)).0, false),
+        ("spline", |sk| {
+            let pts = [(105.0, -75.0), (115.0, -60.0), (125.0, -72.0), (135.0, -58.0)].map(|(x, y)| DVec2::new(mm(x), mm(y)));
+            sk.add_fit_spline(&pts).unwrap().0
+        }, false),
+        ("arc r12", |sk| sk.add_arc_angles(DVec2::new(mm(65.0), mm(-70.0)), mm(12.0), 0.0, PI / 2.0).0, true),
+        ("arc r25", |sk| sk.add_arc_angles(DVec2::ZERO, mm(25.0), 0.0, PI / 2.0).0, true),
+    ];
+    for (what, add, ok) in cases {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let id = add(&mut sk);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        frame_on(&mut s, sid, &[id], "SHS 20x20x2", "MITER");
+        let (st, msg) = s.last_status();
+        assert_eq!(st == FeatureStatus::Ok, ok, "{what}: {st:?} {msg}");
+    }
+}

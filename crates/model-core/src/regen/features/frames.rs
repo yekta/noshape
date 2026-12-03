@@ -468,6 +468,64 @@ fn transport(x: DVec3, seg: &PathSeg) -> DVec3 {
     cur
 }
 
+/// std frame.fs sweepOneEdge: a profile reaching past the path's centre of curvature fails the sweep
+/// (FRAME_SWEEP_FAILED); a closed edge leaves no start or end cap (FRAME_CANDIDATE_FACES), checked first on a
+/// circle, which live sweeps whatever its radius.
+fn sweepable(seg: &PathSeg, profile: &Shape, x0: DVec3) -> FResult<()> {
+    const SWEEP_FAILED: &str = "Frame sweep failed. Check the profile size against the path's curvature.";
+    const NO_CAPS: &str = "Frame cannot sweep a closed path edge.";
+    let Ok(info) = seg.edge.edge_info() else { return Ok(()) };
+    if info.closed && matches!(info.curve, k::Curve::Circle { .. }) {
+        return err_at(&["selections"], NO_CAPS);
+    }
+    let y0 = seg.t0.cross(x0);
+    let mut offsets: Vec<(f64, f64)> = Vec::new();
+    for e in profile.edges() {
+        let Ok(ei) = e.edge_info() else { continue };
+        for j in 0..8 {
+            let Ok(p) = e.point_at(ei.first_param + (ei.last_param - ei.first_param) * j as f64 / 8.0) else { continue };
+            offsets.push(((p - seg.start).dot(x0), (p - seg.start).dot(y0)));
+        }
+    }
+    let n = 64;
+    let reversed = seg.edge.orientation() == k::Orientation::Reversed;
+    let mut samples: Vec<(DVec3, DVec3)> = Vec::with_capacity(n + 1);
+    for i in 0..=n {
+        let p = info.first_param + (info.last_param - info.first_param) * i as f64 / n as f64;
+        let (Ok(at), Ok(t)) = (seg.edge.point_at(p), seg.edge.tangent_at(p)) else { continue };
+        let t = if reversed { -t.normalize() } else { t.normalize() };
+        samples.push((at, t));
+    }
+    if reversed {
+        samples.reverse();
+    }
+    let mut x = x0;
+    let mut prev_t = seg.t0;
+    for i in 0..samples.len() {
+        let t = samples[i].1;
+        x = DQuat::from_rotation_arc(prev_t, t) * x;
+        prev_t = t;
+        if i == 0 || i + 1 == samples.len() {
+            continue;
+        }
+        let (pa, ta) = samples[i - 1];
+        let (pb, tb) = samples[i + 1];
+        let ds = pa.distance(pb);
+        if ds < 1e-12 {
+            continue;
+        }
+        let curvature = (tb - ta) / ds;
+        let y = t.cross(x);
+        if offsets.iter().any(|&(a, b)| (x * a + y * b).dot(curvature) >= 1.0 - 1e-9) {
+            return err_at(&["selections"], SWEEP_FAILED);
+        }
+    }
+    if info.closed {
+        return err_at(&["selections"], NO_CAPS);
+    }
+    Ok(())
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Corner {
     Miter,
@@ -688,6 +746,9 @@ pub fn frame(ev: &mut EvalCtx) -> FResult<()> {
             let edge_sources = (0..n_edges).map(|k| piece_source(&s.name, feature, k as u16)).collect();
             let frame = crate::display::PlaneFrame { origin: start, x: xs, y: s.t0.cross(xs), normal: s.t0 };
             let prof = Profile { shape: pf, frame, edge_sources, key: Source::Topo(s.name.clone()), from_face: false };
+            if !s.line {
+                sweepable(s, &prof.shape, xs)?;
+            }
             let res = if s.line {
                 k::extrude(&prof.shape, s.t0 * (s.length + plan.ext0 + plan.ext1))?
             } else {
