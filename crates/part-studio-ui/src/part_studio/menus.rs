@@ -1292,6 +1292,28 @@ impl PartStudioView {
         self.sketch.as_ref().is_some_and(|ed| ed.selection.is_empty()) && !self.model_picks().is_empty()
     }
 
+    /// What the Measure panel's field lists: the selection; in a sketch its picks as well, each list in pick order from
+    /// the one picked first (live sketch-measure-chips-1203: "Edge of Sketch 10", then a model edge "Edge of Extrude 1").
+    fn measured_refs(&self) -> Vec<noshape_model::reference::Reference> {
+        use crate::sketch_mode::PickList;
+        use noshape_model::reference::Reference;
+        let Some(ed) = &self.sketch else { return self.selection.clone() };
+        let mut out: Vec<Reference> = Vec::new();
+        for list in [ed.first_pick(), PickList::Entities, PickList::Model, PickList::Regions] {
+            let refs: Vec<Reference> = match list {
+                PickList::Entities => ed.selection.iter().map(|e| Reference::SketchEntity { sketch: ed.feature, entity: e.0 }).collect(),
+                PickList::Model => self.selection.iter().chain(&ed.model_selection).cloned().collect(),
+                PickList::Regions => ed.selected_regions.iter().map(|key| Reference::SketchRegion { sketch: ed.feature, key: key.clone() }).collect(),
+            };
+            for r in refs {
+                if !out.contains(&r) {
+                    out.push(r);
+                }
+            }
+        }
+        out
+    }
+
     /// The model entities picked: the selection, and in a sketch those picked into it (`model_selection`: the Origin, a
     /// plane, a part's face).
     pub(super) fn model_picks(&self) -> Vec<noshape_model::reference::Reference> {
@@ -2092,7 +2114,7 @@ impl PartStudioView {
         };
         let (selected_names, measured_names): (Vec<String>, Vec<String>) = {
             let label = self.labeler(cx);
-            let measured = self.selection.iter().filter(|r| !matches!(r, Reference::Body(_))).map(|r| label(r)).collect();
+            let measured = self.measured_refs().iter().filter(|r| !matches!(r, Reference::Body(_))).map(|r| label(r)).collect();
             (self.selection.iter().map(|r| label(r)).collect(), measured)
         };
         if self.show_mass {

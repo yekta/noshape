@@ -625,3 +625,38 @@ fn a_shown_sketch_curves_midpoint_takes_a_smaller_square_than_an_edges(cx: &mut 
     }
     assert!(got.iter().all(|(g, want)| g == want), "(target, live's): {got:?}");
 }
+
+/// Live sketch-measure-chips-1203 (mch-*): with Sketch 10 open, the Measure panel's field lists its picks' chips in pick
+/// order, "Edge / Vertex / Face of Sketch 10", a model edge "Edge of Extrude 1".
+#[gpui::test]
+fn a_sketchs_measure_chips_name_the_sketch_as_live(cx: &mut TestAppContext) {
+    let starts: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tests/ui-parity/starts.json")).unwrap()).unwrap();
+    let m = Matrix::open(cx, starts["measure-matrix"].clone());
+    m.enter(cx, Some("Sketch 10"));
+    let line = json!({ "kind": "line", "sketch": "Sketch 10", "at": [25, -60, 0] });
+    let takes = [
+        (json!([line]), vec!["Edge of Sketch 10"]),
+        (json!([{ "kind": "point", "sketch": "Sketch 10", "at": [10, -60, 0] }]), vec!["Vertex of Sketch 10"]),
+        (json!([{ "kind": "region", "sketch": "Sketch 10", "at": [94.5, -67, 0] }]), vec!["Face of Sketch 10"]),
+        (json!([line, { "kind": "circle", "sketch": "Sketch 10", "at": [96, -67, 0] }]), vec!["Edge of Sketch 10", "Edge of Sketch 10"]),
+        (json!([line, { "kind": "edge", "at": [28, -30, 20] }]), vec!["Edge of Sketch 10", "Edge of Extrude 1"]),
+    ];
+    let mut wrong = vec![];
+    for (picks, want) in takes {
+        let sel = json!({ "picks": picks });
+        if let Err(e) = m.measure(cx, &sel) {
+            wrong.push(format!("{picks}: {e}"));
+            continue;
+        }
+        m.panel(cx, true);
+        m.settle(cx);
+        let text = cx.update(|cx| m.view.read(cx).ui.measure_panel_state.as_ref().map(|s| s.0["text"].clone())).unwrap_or(Value::Null);
+        let words: Vec<&str> = text.as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+        let chips: Vec<&str> = words.iter().skip(1).take_while(|w| **w != "Measure type:").filter(|w| **w != "×").copied().collect();
+        m.panel(cx, false);
+        if chips != want {
+            wrong.push(format!("{picks}: chips {chips:?}, live {want:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
