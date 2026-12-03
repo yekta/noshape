@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-03 00:59 UTC. Read docs/DECISIONS.md
+Updated 2026-12-03 01:05 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -33,8 +33,15 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     measure_shapes / quick_line / row_type) row by row, list each fixed kind in CHECKED. Read live's files and sources
     with python/grep printing only the needed fields (lead 12-03: context grew too fast).
   - skasm-verro now has 2 commits: d3115dfe67 + "the read-only version test waits for each regeneration" (t77: the test
-    failed in the full psui run under load, passed alone in t78). Mac t79 (dialogs:: + clippy psui) was running:
-    log /root/tmp/skasm/mac-t79.log. Green -> land after skasm-mirror.
+    failed in the full psui run under load, passed alone in t78). Mac t79 GREEN (dialogs:: 47/47, clippy psui clean).
+  - LANDS (lead 12-03 01:0x): skasm-mirror (MIRROR-FEATURES-ORDER, t74 green) once skasm-fill 9533b8b4 is on main
+    (`git log --oneline origin/main -600 | grep "three-point arc's centre"`; background watch b1e7jkj1g was on it):
+    worktree skasm must first be clean: restore starts.json (git checkout tests/ui-parity/starts.json), move the
+    sample file out (mv docs/parity/measure-matrix-live-sample.json /root/tmp/skasm/), then git switch skasm-mirror,
+    rebase origin/main, TICKETS MIRROR-FEATURES-ORDER [x] own commit, fetch + touch -c, dup check, land.sh. Then
+    skasm-verro: rebase on origin/main (after mirror lands), TICKETS VER-FEATURE-DIALOG-READ-ONLY [x] own commit,
+    land.sh. Report each land (<=5 lines). Back to skasm-measure afterwards (re-copy the inputs to run the harness).
+  - x8-m2 (harness rerun with panel rows read directly) was running on vibex8 at 01:0x: log /root/tmp/skasm/x8-m2.log.
 - 12-03 00:24 (P1 block, still valid; its STEP 1 is done above).
 - P1 FROM THE USER (lead 12-03 00:0x), now my main task: MEASURE-MATRIX. The quick readout for two picks sometimes
   shows the wrong quantity (live a length, ours an angle). Make ours match live for every entity kind x kind, in the
