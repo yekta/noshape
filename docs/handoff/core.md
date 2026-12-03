@@ -1,37 +1,44 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 19:05 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-03 20:11 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
  QUEUED (lead reports lands): a4903fe3 (core-ch: Frame texts + chamfer 8c1fb739cc), 6262cf37 (core-fs 3f74c0048c:
    TRIM-CURVE-UPTO-PART-VERTEX, a vertex bound only on the extension line; features_b test). Once landed: tick rows
    (Frame texts; TRIM-CURVE-UPTO-PART-VERTEX; SPEED-CHAMFER row stays OPEN). vibex9 core-ch target removed (rebuild if
    a4903fe3 fails).
- FIRST AFTER COMPACTION (lead 19:0x): land FAILED 18:44 core-el 74552ec9 + 346f7295 (exact edge lengths): kernel
-   features::a_loft_guide_of_pieces_runs_at_the_geometric_mean_of_their_speeds (features.rs:470) and model
-   engine::a_fit_spline_without_end_directions_is_centripetal_with_natural_ends (engine.rs:1246). Log: vibe2
-   ~/land/results/1796306241097321762-core-el-346f7295.out. Fix forward in worktree core-el, land.sh from core-el.
-   (vibex9 core-el target was removed 18:0x: cold build.) THEN SPEED-FILLET-SPLIT, then f197.
- LEAD ORDER 18:5x: SPEED-FILLET-SPLIT before f197.
- IN FLIGHT 1 - SPEED-FILLET-SPLIT-1203, worktree /root/projects/noshape-wt/core-fs (HEAD 3f74c0048c, UNCOMMITTED change):
-   set_fillet_tools_only (features.cpp op_fillet_unbudgeted top: fillet_by_tools mode 3 only, finished as the fallback
-   path, else fail_op) + k::with_fillet_tools_only (ops.rs, None while recording) used in detail.rs `occt` when
-   supports are extended: tools on the body first. Finding in TICKETS row (2.9 of 3.2 s failed OCCT tries).
-   RUNNING 19:00: core-scratch/fs/b2.sh (impeller timing A/B ho vs fs + statuses/parts) -> core-scratch/fs/b2.log;
-   core-scratch/fs/ud-fs.sh (core-ho at 3f74c0048c vs core-fs: user docs, f197, tickets, qa compat, saved parity docs
-   with a Fillet) -> core-scratch/fs/ud-fs.txt. Clean + faster -> commit, g++-13 check, land.sh from core-fs.
- IN FLIGHT 2 - EXTRUDED-CIRCLE-FRAME, worktree core-fr (b01d3cfb11 + b62b673d31 + dd3c6addb9), NOT LANDABLE:
-   bool gate clean (gate-dd3c6addb.log), user-docs A/B (/root/core-fr-scratch/ud-dd3c6addb.txt) draft-hang and
-   suppress-stall SAME, but f197 Fillet 1 still 25 faces/23764 mm3 vs main 22/16122 (statuses equal, Mirror 3 ok; the
-   17:43 "matches" compared statuses only). Branch Fillet 1 calls op_fillet twice + 3 retries (main: first try ok):
-   profile vibex9 ~/tmp/core-f197/pf-ho.txt / pf-fr.txt. Also cli-chamfer-hang-pre 52 -> 43 faces per part (same
-   volumes; Shell 4 error text changes). walk.sh outputs ~/tmp/core-f197/walk-ho.txt / walk-fr.txt.
-   Tools: fr/f1.sh (release CLI -> vibex9 ~/tmp/core-ud/cli-core-fr + f197 status diff in ~/tmp/core-f197),
-   fr/at.py (parts above/after a feature), fr/walk.sh <cli> <doc> <body id|all> <first index> (a body's faces/edges/
-   volume after each feature; scp'd to vibex9 ~/tmp/core-f197).
+ QUEUED e56a57d9 (core-el, 20:0x): 11fe083f70 + 346f729575 + 68993444f8 fix forward (lengths per polynomial span =
+   GeomAbs_CN intervals: a fit spline's knots inside one Gauss part were 1.3e-6 off; loft test samples a step off the
+   joint knot, the loft is C1 at the mean there, probed). Kernel/model/model-core suites green, g++-13 ok. After land:
+   rm vibex9 ~/target-core-el.
+ LEAD ORDER 20:0x: (1) finish fillet overflow survey -> report; (2) OFFSET-CURVE-CURVED-EDGES-FAIL P1; (3) f197.
+   Then qa's P2s OFFSET-CURVE-LOOP-ONE-CURVE, GUSSET-CENTERED-NOT-CORNER-FIELD, GUSSET-OFFSET-5-FAILS (TICKETS edb6384c0b).
+ (1) SPEED-FILLET-SPLIT, worktree core-fs (HEAD 3f74c0048c; UNCOMMITTED: env-gated NOSHAPE_TMP_OVF instrumentation in
+   op_fillet_unbudgeted after the copy: TMPOVF pre=<fillet_overflows> ok|fail at <stage>; DROP before any commit).
+   CORRECTION: the impeller's "Ansaugflansch zum Gehaeuse" ENDS IN ERROR (Unfilleted edge overlapped, deferred overflow
+   check); mode 3 never succeeds, tools-first gave nothing (diff kept: core-scratch/fs/tools-only.diff, dropped).
+   Idea: fail fast on fillet_overflows (~0.1-5 ms) before OCCT's tries. Survey (core-scratch/fs/ovf.txt, ~80 docs):
+   192 fillets past the fast paths, 50 flagged: 43 fail, 7 OK (cli-delete-gpf, cli-draft-die, cli-fillet2-segv,
+   cli-suppress-segv, cli-suppress-stall x2, cf-snap-hook) -> unsafe as a plain fail-fast. RUNNING ovf2.sh
+   (-> core-scratch/fs/ovf2.txt): those 7 + impeller with the stage they succeed at. If all 7 succeed before "scaled",
+   fail fast just before scaled_blend when flagged (saves the impeller's ~2.9 s); gate = fillet suites + user-docs A/B
+   (ud-fs.sh, edit the variant). Else report "not a predictor" and leave the row open.
+ (2) OFFSET-CURVE P1: probe test tmp_offset_curve_probe appended to crates/model/tests/features_c.rs in core-fs (DROP or
+   turn into the real test): cylinder r10 h20 top circle 3 flip / 25 / 3, ellipse 12x6 h10 2 flip / 7 flip; RUNNING
+   core-scratch/oc-probe.sh -> core-scratch/oc-probe.log. Code: curves.rs offset_curve / offset_parallels (cylinder
+   circles move along the generator, fail past the face: 25 mm needs to walk over the bottom rim and offset the rest
+   5 mm on the bottom face = r5 circle, live 31.4146). Live takes: tests/ui-parity/oc125-*.json about texts
+   (cyl-top-flip r7 43.9807, two-parts, ell-flip-2 45.5659, ell-flip-7 ERROR OFFSET_CURVE_ON_FACE_FAILED, spl-targets
+   43.6631 3 mm down the side face, not a B-spline).
+ (3) EXTRUDED-CIRCLE-FRAME, worktree core-fr (b01d3cfb11 + b62b673d31 + dd3c6addb9), NOT LANDABLE: f197 Fillet 1 25
+   faces/23764 mm3 vs main 22/16122 (compat signature = main). Picked edges (R25, 2 lines) same geometry on both; fr's
+   2nd line reversed with param [0.0021, 0.0211]. Branch: both op_fillet calls fail, a detail.rs section/rolling-ball
+   fallback builds the bad result. Dumps vibex9 ~/tmp/core-f197/dump-{ho,fr}/fillet-*.{brep,txt} (dump.sh); replay
+   (core-scratch/fr/replay.sh) FAILS BOTH, main's too: the in-app success needs state the dump lacks (scale? the
+   extended-supports shape?). Raw OCCT (~/tmp/core-f197/fil, edges) fails both. Also cli-chamfer-hang-pre 52 -> 43 faces.
  - SPEED-CHAMFER-TANGENT-ARC stays OPEN (lead 17:5x): 8c1fb739cc gave 182 vs 197 ms (interleaved 15x A/B, vibex9);
    live 7. Remainder ~8 run-on Booleans in arc_chamfer_run_on (ticket row says so: candidate for bool's fast path).
    Revolving the ring cells directly saved nothing (reverted). (vibex9 cli-a|b removed.)
  - IMPELLER-CHAMFER-LENS-TOOL handed to bool (TICKETS row has the finding + core-scratch/lens diff).
- NEXT: land SPEED-FILLET-SPLIT (if its A/B is clean), then f197 Fillet 1 on core-fr, then land EXTRUDED-CIRCLE-FRAME.
+ NEXT: as LEAD ORDER 20:0x above.
  Background runs: timeout 7200000; tools/tiers/rb.sh bash -c "$(cat script)" (rb.sh is not on PATH). After lands:
    rm vibex9 targets of core-el/core-fr (<=3 worktrees per host).
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
