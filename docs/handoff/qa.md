@@ -166,23 +166,20 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   Part 1 41203.21 (75 faces); cli-shell-gpf Part 2 53628.96 (112 faces), Parts 1/3 56213.73; crash957 Part 1 12102.81 (54 faces).
   Baseline: vibex8 ~/qa-rel/0.4.82, qa-compat-loop = compat-loop3.sh 0.4.82 -> compat/loop3-0482.out.
   qa-ch3time / qa-cptime use the 0.4.82 CLI as A; report each re-time to the lead in one line (median vs live 7 / 318 ms).
-  Waiter wait4.sh: qa-dep96106 qa-addbtn qa-ch3time qa-cptime (re-arm after each fire).
-  21:0x DEPTH 96-106 + RESEEDED: qa-dep96106 (bin/uipdep96106.sh, display 531, suites/uipdep96106-1202, 240 takes: 96-106 +
-  df88 fb90 pl94 sw93 mt64 ft63 bc82 ec73 os74) replaces qa-dep96102 and qa-dep7374 (both stopped while waiting). Waits for live's
-  a46ae2d65d (Bridging curve seeds) and 7209b77c60 (73-74 seeds), both on main at 21:0x, to reach green (green was 55435b8cc3).
-  Next groups (live 21:0x): 107-111 queued (c1ae24f9), 112 External thread after it (per-take remembered Size/pitch).
+  01:0x 12-03 DEPTH 96-106 + RESEEDED DONE: 143/240 (5296/6773), suites/uipdep96106-1202; filed ebf7f92de5 (section qa 12-03 01:0x:
+  psui 7 rows incl. regression PRESELECT-FILLS-FRAME-GROUPS (639e2d6001), core 5 rows + ENCLOSE / CONSTRAINED-SURFACE sub-bullets;
+  DEPTH-73-74-REMEMBERED-UNITLESS and BRIDGING-CURVE-REMEMBERED verified); psui, core and the lead told.
+  qa-addbtn now 24 takes (+ all 12 cl100, CUT-LIST-ADD-COLUMN-OVERRIDE), restarted 01:1x, still waits for psui 8f268fa4a9 on main + green.
+  qa-dep107112 (bin/uipdep107112.sh, display 531, suites/uipdep107112-1203): batches 107-112 once 'depth batch 112:' is on main + green.
+  Waiter wait4.sh: qa-dep107112 qa-addbtn qa-ch3time qa-cptime (re-arm after each fire).
+  01:0x disk (lead): qa-scratch 15 -> 5.8 GB by exact name (suite app copies, uncited loose shots/docs > 12 h, rel/0.4.75-76, 3 uncited
+  old suites, 2 uncited maker-flow outputs); kept all TICKETS/handoff-cited paths and suites/last (1201-2246-e7c0e9cb).
   19:2x accepted cli-delete-crash Shell 2 0.4.81 Error -> Warning (0039; compat/accepted.txt). v0.4.82: macOS re-run, not out at 20:0x. 36 cv50/ec67/tc66 takes as uipmcb (uipdiff 0 up/down).
   16:50 qa-cut-1650 auto verdict: GO ee28fec4 vs 0.4.81, SPEED OK (compat/cut-1202-1650.txt). qa-compat-loop on 0.4.81.
   RELEASE-CLI-NOT-ITS-COMMIT closed not a bug (lead 16:4x: /opt/occt had 0039 ahead of its land; 52907b1b9e). v0.4.82 cut from
   ee28fec474: qa-relbase482 (rel-baseline.sh 0.4.82: CLI + compat loop baseline once published) and qa-rel482c (bin/rel482-confirm.sh:
   0.4.81 vs 0.4.82 on cli-delete-crash/cli-shell-gpf/crash957; expect Warning + 41203.21, 53628.96/112 faces, 12102.81/54 faces;
   compat/rel482-confirm.txt, REL482-DONE) -> confirm to the lead.
-  Waiter bin/wait4.sh watches qa-dep96106 qa-rel482c qa-relbase482 qa-addbtn qa-ch3time qa-cptime + cut-auto/qa-alerts lines (re-arm after each fire, 7200000 ms).
-  NEXT (lead 16:5x): v0.4.82 confirm when it publishes, then 96-103 (qa-dep96102) score/file/tell.
-  DEPTH 96-102 + RESEEDED (live 15:0x, e834fba44a "remembered values for the depth takes..." queued with the 96-102 chain):
-  qa-dep96102 (bin/uipdep96102.sh, display 531, suites/uipdep96102-1202, 156 takes: tr96 cp97 sp98 dr99 cl100 bs101 mt102 +
-  df88 fb90 pl94 sw93 mt64 ft63, + fr103 and bc82 since 16:0x: 180 takes) waits for live 11b7f021f0's subject (Bridging curve
-  remembered, top of the chain over e834fba44a and batch 103) on main and in green (6 x 300 s). qa-dep9697 stopped (replaced).
   Seeds reach any parameter (apply_remembered sets all saved values, hint or not). qa-bisect worktree users take flock qa-scratch/qa-bisect.lock.
 - DEPTH 50-60 DONE 22:24 (parts 1-3 green 37c1e7927, last 5 3-wide on e5f9e8215; suites/uipdep5060-1201, steps.txt): 90/125
   scenarios, 2776/3163 states; TICKETS 6f02d927d2 (8 psui + 3 core rows; dp59 x6 = ui_script opens two-blocks' asm tab). core:
