@@ -1236,7 +1236,8 @@ fn edit_curve_elevates_a_line() {
 fn edit_curve_of_a_conic_is_its_exact_rational_cubic() {
     noshape_model::custom::register();
     let c = DVec2::new(0.09, -0.067);
-    let cases: [(&str, fn(&mut noshape_sketch::Sketch, DVec2) -> u32, DVec3, f64, usize); 3] = [
+    type Add = fn(&mut noshape_sketch::Sketch, DVec2) -> u32;
+    let cases: [(&str, Add, DVec3, f64, usize); 3] = [
         ("circle", |sk, c| sk.add_circle(c, 0.006).0, DVec3::new(0.096, -0.067, 0.0), 2.0 * PI * 0.006, 7),
         ("ellipse", |sk, c| sk.add_ellipse(c, DVec2::new(0.012, 0.0), 0.006).0, DVec3::new(0.102, -0.067, 0.0), 0.058130689, 7),
         ("arc", |sk, c| sk.add_arc_angles(c, 0.012, 0.0, PI / 2.0).0, DVec3::new(0.102, -0.067, 0.0), PI / 2.0 * 0.012, 4),

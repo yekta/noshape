@@ -1551,7 +1551,8 @@ fn convert_rips_and_bends_like_onshape() {
 /// r 12 quarter arc sweeps.
 #[test]
 fn a_frame_on_a_closed_or_too_tight_curve_fails_as_live() {
-    let cases: [(&str, fn(&mut noshape_sketch::Sketch) -> u32, bool); 6] = [
+    type Add = fn(&mut noshape_sketch::Sketch) -> u32;
+    let cases: [(&str, Add, bool); 6] = [
         ("circle r6", |sk| sk.add_circle(DVec2::new(mm(90.0), mm(-67.0)), mm(6.0)).0, false),
         ("circle r10", |sk| sk.add_circle(DVec2::new(mm(80.0), mm(-15.0)), mm(10.0)).0, false),
         ("ellipse 12x6", |sk| sk.add_ellipse(DVec2::new(mm(330.0), mm(-10.0)), DVec2::new(mm(12.0), 0.0), mm(6.0)).0, false),
