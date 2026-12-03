@@ -35,7 +35,7 @@ ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1).
 - [x] fixed, to verify (core, landed 1e572fdefe) P2 **TRIM-CURVE-UPTO-PART-VERTEX (core)** (tc66-extend-upto-vertex s27): with Up to entity "Vertex of Extrude 1" and Help point set, live fails with Curves to adjust red; ours is ok.
 
 ## qa 12-03 12:5x: sketch pick matrix (lead 12:4x: reach and occlusion; 30 takes /root/qa-scratch/pm, green 3dabb3f07; live: live/qa/pick-matrix-1203/index.md, all 30 recorded (22 by 13:35; per-click hits: bin/pmhit.py)
-- [ ] P0 **FEEL-PS-SKETCH-MIDPOINT-REACH (psui)**: in the Part Studio (Sketch 10 shown, not edited), a click off a
+- [x] P0 **FEEL-PS-SKETCH-MIDPOINT-REACH (psui)** fixed (psui 12-03: a shown sketch curve's midpoint takes only the 5 px pick square, a spline has none): in the Part Studio (Sketch 10 shown, not edited), a click off a
   sketch line, arc or spline selects a point of it (POINT of SKETCH_ENTITY: the midpoint, 7-11 px away) where live
   selects the curve itself. Iso fit view (0.357 mm/px), clicks 3 / 5 / 7 px off along the in-plane normal:
   pk-ps-line-z0 (line (20,-60)-(40,-60) at x 25): live line / line / line, ours line / POINT / POINT (the midpoint (30,-60)

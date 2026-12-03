@@ -583,3 +583,45 @@ fn frames_selections_take_the_edge_at_its_midpoint(cx: &mut TestAppContext) {
     let in_frame = hover_at_mid(cx);
     assert_eq!((bare.as_str(), in_frame.as_str()), ("Some(Implicit ", "Some(Edge(Edge"), "(no dialog, Frame's Selections): the target at the edge's midpoint");
 }
+
+/// qa FEEL-PS-SKETCH-MIDPOINT-REACH (live pk-ps-line-z0, pk-ps-arc-z0, pk-ps-spline-z0): in the Part Studio, with Sketch 10
+/// shown, the pointer on its line, arc or spline that far from the curve's midpoint (px, as live's clicks) targets the
+/// curve, not the midpoint; on a line's or arc's midpoint it is the midpoint, a spline has none.
+#[gpui::test]
+fn a_shown_sketch_curves_midpoint_takes_a_smaller_square_than_an_edges(cx: &mut TestAppContext) {
+    let starts: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tests/ui-parity/starts.json")).unwrap()).unwrap();
+    let m = Matrix::open(cx, starts["measure-matrix"].clone());
+    let (window, view) = (m.window, m.view.clone());
+    keys(cx, window, &["f"]);
+    draw(cx, window);
+    let curve_at = |cx: &mut TestAppContext, mid: DVec3| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let picks = &v.built.as_ref().expect("built").picks;
+            let t = picks.ids_where(|t| t.kind == crate::scene_builder::PickKind::SketchCurve).filter_map(|id| picks.get(id)).find(|t| v.edge_midpoint(&t.reference).is_some_and(|p| p.distance(mid * 1e-3) < 1e-4)).expect("the curve").clone();
+            (t, v.viewport.read(cx).project(mid * 1e-3).unwrap())
+        })
+    };
+    let target = |cx: &mut TestAppContext, t: &crate::scene_builder::PickTarget, at: glam::DVec2| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(gpui_kit::px(at.x as f32), gpui_kit::px(at.y as f32)), None, Modifiers::default());
+        view.update(cx, |v, cx| {
+            v.ui.hover_pick = Some(t.clone());
+            v.ui.pointer = Some(at);
+            v.ui.midpoint_armed = None;
+            v.update_hover(cx);
+            format!("{:?}", v.hover).chars().take(14).collect::<String>()
+        })
+    };
+    let arc_mid = DVec3::new(65. + 12. * 45f64.to_radians().cos(), -70. + 12. * 45f64.to_radians().sin(), 0.);
+    let mut got = vec![];
+    // The spline's middle (119.78, -65.64): live's 3 px click on it (pk-ps-spline-z0) is (3.19, 2.46) px off.
+    let cases = [(DVec3::new(30., -60., 0.), true, vec![(-8.4, 6.8), (-6.8, 8.1)]), (arc_mid, true, vec![(4.0, -6.0), (8.0, -6.1)]), (DVec3::new(119.78, -65.64, 0.), false, vec![(3.19, 2.46)])];
+    for (mid, has_midpoint, offsets) in cases {
+        let (t, at) = curve_at(cx, mid);
+        got.push((target(cx, &t, at), if has_midpoint { "Some(Implicit " } else { "Some(SketchEnt" }));
+        for (dx, dy) in offsets {
+            got.push((target(cx, &t, at + glam::DVec2::new(dx, dy)), "Some(SketchEnt"));
+        }
+    }
+    assert!(got.iter().all(|(g, want)| g == want), "(target, live's): {got:?}");
+}

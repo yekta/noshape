@@ -4435,10 +4435,19 @@ impl PartStudioView {
         points
     }
 
+    /// Whether `r` is a spline of a sketch (a B-spline or a fit spline).
+    fn is_sketch_spline(&self, r: &Reference, cx: &App) -> bool {
+        let Reference::SketchEntity { sketch, entity } = r else { return false };
+        let Some(f) = self.studio(cx).and_then(|s| s.features.iter().find(|f| f.id == *sketch)) else { return false };
+        let Some(noshape_model::ParamValue::Sketch(data)) = f.params.get("sketch") else { return false };
+        matches!(data.sketch.kind(noshape_sketch::EntityId(*entity)), Some(noshape_sketch::EntityKind::BSpline | noshape_sketch::EntityKind::FitSpline))
+    }
+
     /// Sets the hover target from the pick under the pointer and returns
     /// whether it changed. Live (behaviours "icons2 midpoint radius", hover-matrix-1121 mid-paths): with the pointer
     /// on an edge in the 9 px square round its midpoint, the midpoint is the target from the first frame, whatever the
-    /// approach; it stays the target over the adjacent faces while the pointer stays in that square (the edge black).
+    /// approach (a shown sketch curve's: the 5 px pick square); it stays the target over the adjacent faces while the pointer
+    /// stays in that square (the edge black).
     /// In sketch mode only a part edge's, with no tool on (live psui walk 5 p1b); never with a field that takes no points.
     pub(super) fn update_hover(&mut self, cx: &App) -> bool {
         let raw = self.ui.hover_pick.as_ref().map(|t| t.reference.clone());
@@ -4453,7 +4462,11 @@ impl PartStudioView {
         let in_window = points_ok
             && self.viewport.read(cx).pointer_inside()
             && match (&edge, self.ui.pointer) {
-                (Some(e), Some(p)) => self.edge_midpoint(e).and_then(|m| self.viewport.read(cx).project(m)).is_some_and(|s| in_midpoint_window(s, p)),
+                // A shown sketch spline has none (live pk-ps-spline-z20: the spline taken 2.7 px from its middle).
+                (Some(e), Some(p)) if !self.is_sketch_spline(e, cx) => {
+                    let half = if matches!(e, Reference::SketchEntity { .. }) { SKETCH_MIDPOINT_WINDOW_PX } else { MIDPOINT_WINDOW_PX };
+                    self.edge_midpoint(e).and_then(|m| self.viewport.read(cx).project(m)).is_some_and(|s| in_midpoint_window(s, p, half))
+                }
                 _ => false,
             };
         let (snap, armed) = midpoint_hover_step(self.ui.midpoint_armed.is_some(), points_ok && raw_edge.is_some(), in_window);
@@ -5616,11 +5629,14 @@ pub(super) fn iso_look(t: f32) -> IsoLook {
 /// which the midpoint is the target (live: |dx|, |dy| ≤ 9 px; (9, −9) hits,
 /// (10, 0) and (0, −10) miss).
 pub(super) const MIDPOINT_WINDOW_PX: f64 = 9.0;
+/// A shown sketch curve's midpoint takes only the pick square (live pick-matrix-1203 pk-ps-line-z0 / pk-ps-arc-z0: the
+/// curve with its midpoint (-6.8, 8.1) and (4.0, -6.0) px off).
+pub(super) const SKETCH_MIDPOINT_WINDOW_PX: f64 = 5.0;
 
-/// Whether `pointer` is in the midpoint window around the marker at `mid`.
-pub(super) fn in_midpoint_window(mid: DVec2, pointer: DVec2) -> bool {
+/// Whether `pointer` is in the midpoint window, `half` px each way, around the marker at `mid`.
+pub(super) fn in_midpoint_window(mid: DVec2, pointer: DVec2, half: f64) -> bool {
     let d = (pointer - mid).abs();
-    d.x <= MIDPOINT_WINDOW_PX && d.y <= MIDPOINT_WINDOW_PX
+    d.x <= half && d.y <= half
 }
 
 /// One hover update near an edge midpoint: (the midpoint is the target, an edge stays armed). `armed`: an edge's
@@ -5645,18 +5661,20 @@ pub(super) fn field_takes_points(f: QueryFilter) -> bool {
 
 #[cfg(test)]
 mod midpoint_target_tests {
-    use super::{in_midpoint_window, midpoint_hover_step};
+    use super::{MIDPOINT_WINDOW_PX, SKETCH_MIDPOINT_WINDOW_PX, in_midpoint_window, midpoint_hover_step};
     use glam::DVec2;
 
     #[test]
     fn the_midpoint_window_is_a_9px_square() {
         let m = DVec2::new(300.0, 200.0);
         for d in [(0.0, 0.0), (9.0, -9.0), (8.0, 8.0), (-8.0, 8.0), (9.0, 0.0), (0.0, -9.0)] {
-            assert!(in_midpoint_window(m, m + DVec2::from(d)), "{d:?}");
+            assert!(in_midpoint_window(m, m + DVec2::from(d), MIDPOINT_WINDOW_PX), "{d:?}");
         }
         for d in [(10.0, 0.0), (0.0, -10.0), (10.0, -10.0)] {
-            assert!(!in_midpoint_window(m, m + DVec2::from(d)), "{d:?}");
+            assert!(!in_midpoint_window(m, m + DVec2::from(d), MIDPOINT_WINDOW_PX), "{d:?}");
         }
+        assert!(in_midpoint_window(m, m + DVec2::new(5.0, -5.0), SKETCH_MIDPOINT_WINDOW_PX));
+        assert!(!in_midpoint_window(m, m + DVec2::new(4.0, -6.0), SKETCH_MIDPOINT_WINDOW_PX));
     }
 
     #[test]
