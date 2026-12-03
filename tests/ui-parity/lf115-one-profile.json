@@ -1,0 +1,109 @@
+{
+ "name": "lf115-one-profile",
+ "about": "Loft, Sketch 1's region only (DOM), \u2713 clicked (DOM), Escape. Live: Sketch 1's region only: the title stays in error (one chip 'Face of Sketch 1'). \u2713: the dialog closes and Loft 1 is committed in ERROR, key LOFT_TWO_PROFILES, no part. Escape afterwards changes nothing.",
+ "area": "part-studio",
+ "source": "live batch 115 (standing approval: Loft)",
+ "start": "loft-guides",
+ "remembered": {
+  "loft": {
+   "": {
+    "bodyType": "SOLID"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Loft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10.6,
+     -10.6,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

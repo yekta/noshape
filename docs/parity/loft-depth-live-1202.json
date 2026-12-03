@@ -1,0 +1,2481 @@
+{
+ "source": "live batch 115 (standing approval: Loft)",
+ "start": "loft-guides: Sketch 1 on Top a circle r 30 at the origin; Plane 1 = Top offset 60 mm; Sketch 2 on Plane 1 a circle r 20 (z 60); Sketch 3 on Front two guide lines (30, 0)-(20, 60) and (-30, 0)-(-20, 60); Sketch 4 on Right the line (0, 0, 0)-(0, 0, 60). Regions picked at (10.6, -10.6, 0) and (7.1, -7.1, 60), circle edges at (21.213, -21.213, 0) and (14.142, -14.142, 60). Volumes, areas, faces and edges from b88/topo.js",
+ "note": "loft-guides: Sketch 1 on Top a circle r 30 at the origin; Plane 1 = Top offset 60 mm; Sketch 2 on Plane 1 a circle r 20 (z 60); Sketch 3 on Front two guide lines (30, 0)-(20, 60) and (-30, 0)-(-20, 60); Sketch 4 on Right the line (0, 0, 0)-(0, 0, 60). Regions picked at (10.6, -10.6, 0) and (7.1, -7.1, 60), circle edges at (21.213, -21.213, 0) and (14.142, -14.142, 60). Volumes, areas, faces and edges from b88/topo.js. Loft remembers its tab (Solid, Surface or Thin), not the thicknesses, end conditions, Path or Guides. The account opened on Solid, New, None and None before the batch and again after it (lf115-peek2, after the Solid takes).",
+ "takes": {
+  "lf115-thin-two": {
+   "about": "Loft, Thin tab, the two circle regions, Thickness 1 2, Thickness 2 1 (DOM), ✓. Live: Loft opened on Solid, New, Start and End profile condition None (the account's state). The Thin tab shows Mid plane off, Thickness 1 5 mm, the flip icon, Thickness 2 0 mm, Trim profiles off and Trim ends on. The two circle regions (chips 'Face of Sketch 1', 'Face of Sketch 2'), Thickness 1 2, Thickness 2 1, ✓: OK, Part 1 (4 faces, 4 edges), 29245.5378 mm³, box x and y ±32.0276, z 0 to 60.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 14,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 4,
+       "edges": 4,
+       "faceTypes": {
+        "CONE": 2,
+        "PLANE": 2
+       },
+       "volume": 29245.5378,
+       "bbox": [
+        -32.0276,
+        -32.0276,
+        0,
+        32.0276,
+        32.0276,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "THIN",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "2 mm",
+       "flipWall": false,
+       "thickness2": "1 mm",
+       "thickness": "5 mm",
+       "startCondition": "DEFAULT",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "lf115-thin-mid": {
+   "about": "Loft, Thin tab (the dialog as opened, DOM), the two regions, Thickness 1 4, Mid plane on (DOM), ✓. Live: Loft opened on the Thin tab (remembered from the take before) with Thickness 1 5 mm and Thickness 2 0 mm (the thicknesses are not remembered). The two regions, Thickness 1 4, Mid plane on: Thickness 1 and Thickness 2 give way to one Thickness field at 5 mm (its own parameter: thickness 5 mm next to thickness1 4 mm). ✓: OK, Part 1 (4 faces, 4 edges), 47773.9052 mm³, box x and y ±32.5345, z 0 to 60.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 4,
+       "edges": 4,
+       "faceTypes": {
+        "CONE": 2,
+        "PLANE": 2
+       },
+       "volume": 47773.9052,
+       "bbox": [
+        -32.5345,
+        -32.5345,
+        0,
+        32.5345,
+        32.5345,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "THIN",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": true,
+       "thickness1": "4 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "DEFAULT",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "lf115-surface-normal": {
+   "about": "Loft, Surface tab, the two circle edges (21.213, -21.213, 0) and (14.142, -14.142, 60), Start profile condition Normal to profile (DOM), ✓. Live: Loft opened on the Thin tab (remembered). The Surface tab keeps only New and Add (Remove and Intersect go) and shows Trim profiles. The two circle edges give chips 'Edge of Sketch 1' and 'Edge of Sketch 2'; Start profile condition Normal to profile adds Start magnitude 1. ✓: OK, Surface 1 (1 face, 2 edges), 10047.6684 mm².",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [],
+     "partsList": [
+      "Surfaces (1)"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Surface 1",
+       "solid": false,
+       "faces": 1,
+       "edges": 2,
+       "faceTypes": {
+        "SPLINE": 1
+       },
+       "area": 10047.6684,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SURFACE",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "NORMAL_TO_PROFILE",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "lf115-regions": {
+   "about": "Loft (the dialog as opened, DOM), Solid tab, Sketch 1's region then Sketch 2's (DOM), ✓. Live: Loft opened on the Surface tab (remembered) with New and Add only. The Solid tab brings back Remove and Intersect and drops Trim profiles. Sketch 1's region then Sketch 2's (chips 'Face of Sketch 1', 'Face of Sketch 2'), ✓: OK, Part 1 (3 faces, 2 edges), 119380.5208 mm³ (the frustum r 30 to r 20 over 60 mm), box x and y ±30, z 0 to 60.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 7,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 8,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CONE": 1,
+        "PLANE": 2
+       },
+       "volume": 119380.5208,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "DEFAULT",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "lf115-reverse": {
+   "about": "Loft, Sketch 2's region then Sketch 1's (the reverse order), Start profile condition Normal to profile (DOM), ✓. Live: Sketch 2's region first, then Sketch 1's: the chips keep the picking order ('Face of Sketch 2', 'Face of Sketch 1'). Start profile condition Normal to profile (the start is now the z 60 circle) adds Start magnitude 1. ✓: OK, Part 1 (3 faces, 2 edges), 108097.0709 mm³.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "PLANE": 2,
+        "SPLINE": 1
+       },
+       "volume": 108097.0709,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "NORMAL_TO_PROFILE",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "lf115-normal-mags": {
+   "about": "Loft, the two regions, Start Normal to profile, Start magnitude 2, End Normal to profile, End magnitude 0.5 (DOM), ✓. Live: the two regions, Start Normal to profile, Start magnitude 2, End Normal to profile, End magnitude 0.5 (all fields ok). ✓: OK, Part 1 (3 faces, 2 edges), 134433.5469 mm³ (startMagnitude 2, endMagnitude 0.5).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 35,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "PLANE": 2,
+        "SPLINE": 1
+       },
+       "volume": 134433.5469,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "NORMAL_TO_PROFILE",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "2",
+       "startDirection": "#0",
+       "endCondition": "NORMAL_TO_PROFILE",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "0.5",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "lf115-mag-zero": {
+   "about": "Loft, the two regions, Start Normal to profile, Start magnitude 0 (DOM), ✓ clicked (DOM), Escape. Live: the two regions, Start Normal to profile, Start magnitude 0: the field stays ok (not red). ✓: the dialog closes, Loft 1 OK, Part 1 (3 faces, 2 edges), 119380.5208 mm³ (the same as no start condition). Escape afterwards changes nothing.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 19,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 28,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CONE": 1,
+        "PLANE": 2
+       },
+       "volume": 119380.5208,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "NORMAL_TO_PROFILE",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "0",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CONE": 1,
+        "PLANE": 2
+       },
+       "volume": 119380.5208,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "NORMAL_TO_PROFILE",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "0",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "lf115-apex": {
+   "about": "Loft, Sketch 1's region, then the point at (0, 0, 60) (the apex, DOM), ✓. Live: Sketch 1's region, then a click at (0, 0, 60): chip 'Vertex of Sketch 2' (Sketch 2's circle centre). ✓: OK, Part 1 (2 faces, 1 edge), 56548.6678 mm³ (the cone r 30, height 60).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 2,
+       "edges": 1,
+       "faceTypes": {
+        "CONE": 1,
+        "PLANE": 1
+       },
+       "volume": 56548.6678,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "DEFAULT",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "lf115-path-sections": {
+   "about": "Loft, the two regions, Path on, Sketch 4's line, Section count 10 (DOM), ✓. Live: the two regions, Path on (shows Edges, curves and sketches and Section count 5), Sketch 4's line (chip 'Edge of Sketch 4'), Section count 10. ✓: OK, Part 1 (3 faces, 2 edges), 119370.1465 mm³ (10.37 mm³ under the unguided loft).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [
+      [
+       "Edge of Sketch 4"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "chips": [
+      [
+       "Edge of Sketch 4"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "chips": [
+      [
+       "Edge of Sketch 4"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 25,
+     "chips": [
+      [
+       "Edge of Sketch 4"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 30,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "PLANE": 2,
+        "SPLINE": 1
+       },
+       "volume": 119370.1465,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "DEFAULT",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": true,
+       "spine": "#1",
+       "sectionCount": "10",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "lf115-guides": {
+   "about": "Loft, the two regions, Guides and continuity on, Sketch 3's two guide lines (DOM), ✓. Live: the two regions, Guides and continuity on (a Guides field appears), the Guides box, Sketch 3's two lines (two chips 'Edge of Sketch 3'). ✓: OK, Part 1 (3 faces, 2 edges), 119380.5208 mm³ (straight guides on the frustum leave it unchanged).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 24,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 31,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CONE": 1,
+        "PLANE": 2
+       },
+       "volume": 119380.5208,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "DEFAULT",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": true,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "lf115-one-profile": {
+   "about": "Loft, Sketch 1's region only (DOM), ✓ clicked (DOM), Escape. Live: Sketch 1's region only: the title stays in error (one chip 'Face of Sketch 1'). ✓: the dialog closes and Loft 1 is committed in ERROR, key LOFT_TWO_PROFILES, no part. Escape afterwards changes nothing.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 15,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "DEFAULT",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Loft 1": [
+       "LOFT_TWO_PROFILES"
+      ]
+     }
+    },
+    {
+     "afterStep": 18,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "error"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "DEFAULT",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Loft 1": [
+       "LOFT_TWO_PROFILES"
+      ]
+     }
+    }
+   ]
+  },
+  "lf115-reedit-start": {
+   "about": "Loft, the two regions, ✓; re-edit (DOM), Start profile condition Normal to profile, Start magnitude 3 (DOM), ✓. Live: the two regions, ✓: Part 1 (3 faces, 2 edges), 119380.5208 mm³. The re-edit opens with both chips, None and None. Start profile condition Normal to profile, Start magnitude 3, ✓: OK, Part 1 (3 faces, 2 edges), 156318.9658 mm³, box z 0 to 60.0022 (the bulge passes the z 60 profile by 0.0022 mm).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Profiles"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [],
+     "partsList": []
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "CONE": 1,
+        "PLANE": 2
+       },
+       "volume": 119380.5208,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "DEFAULT",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "1",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 22,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 26,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 27,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 29,
+     "chips": [],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 34,
+     "bodies": [
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 2827.4334,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        0
+       ]
+      },
+      {
+       "solid": false,
+       "faces": 1,
+       "edges": 1,
+       "faceTypes": {
+        "PLANE": 1
+       },
+       "area": 1256.6371,
+       "bbox": [
+        -20,
+        -20,
+        60,
+        20,
+        20,
+        60
+       ]
+      },
+      {
+       "name": "Part 1",
+       "solid": true,
+       "faces": 3,
+       "edges": 2,
+       "faceTypes": {
+        "PLANE": 2,
+        "SPLINE": 1
+       },
+       "volume": 156318.9658,
+       "bbox": [
+        -30,
+        -30,
+        0,
+        30,
+        30,
+        60.0022
+       ]
+      }
+     ],
+     "featureRows": [
+      [
+       "Sketch 4",
+       "ok"
+      ],
+      [
+       "Loft 1",
+       "ok"
+      ]
+     ],
+     "params": {
+      "Loft 1": {
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "sheetProfilesArray": null,
+       "wireProfilesArray": null,
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "startCondition": "NORMAL_TO_PROFILE",
+       "adjacentFacesStart": "#0",
+       "startMagnitude": "3",
+       "startDirection": "#0",
+       "endCondition": "DEFAULT",
+       "adjacentFacesEnd": "#0",
+       "endMagnitude": "1",
+       "endDirection": "#0",
+       "trimProfiles": false,
+       "addGuides": false,
+       "guidesArray": null,
+       "trimGuidesByProfiles": true,
+       "addSections": false,
+       "spine": "#0",
+       "sectionCount": "5",
+       "matchConnections": false,
+       "connections": null,
+       "makePeriodic": false,
+       "showIsocurves": false,
+       "curveCount": "10",
+       "trimEnds": true,
+       "defaultScope": false,
+       "booleanScope": "#0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "#0",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
