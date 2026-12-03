@@ -156,6 +156,10 @@ Owners: check on today's main first. The ahc68-*-below retakes (live bdf8b91d) r
   the arc is the arc alone, though the 773 mm² face's arc continues it at (52.063,0,0). The saved Chamfer 3 resolves to two
   arcs (that one + the 23.75 mm arc (43.686,0,-11.314)-(26.653,0,0), no shared vertex): ours Ok, 1441 ms, 12100.564 mm³;
   live ERROR with both picked. Fix the propagation set first (likely most of the time), then the time.
+  - qa 12-03 07:0x re-time after e8df7eec (release CLI of 601dbed6c vs v0.4.82, qatime 5x A/B on vibex8, compat/ch3time.txt):
+    rolled back after Draft 2, the one-arc 2 mm tangent Chamfer 4: median 110 ms (0.4.82 203 ms; live 7 ms), 12121.459 mm³, Ok.
+    Still ~15x live. Same run: c2-curve-pattern-composite Curve pattern 1 (fcd18bfd) 852 ms vs 0.4.82 4418 vs live 318 ms;
+    Replace face 1 18.5 vs 223 ms (compat/cptime.txt).
 
 ## qa 11-29 19:4x: depth batch 22, used geometry through its whole life (e4cb33df, 31 takes + chk21-section-top on green 295071c38, suites/uipdep22-1129): 10/32 scenarios, 857/1100 states
 
