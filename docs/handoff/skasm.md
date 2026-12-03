@@ -1,49 +1,50 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-03 08:35 UTC. Read docs/DECISIONS.md
+Updated 2026-12-03 09:26 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-03 08:35 RESUME HERE (newest; the only current block; older blocks are in the archive).
-  - Moving thread (lead 08:3x): fresh thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
-  - LAND STATE: the stack + core6 are ON MAIN (rebased: d750934028.. -> 78d1e3632f, f5f3c39394, 245b5307f7).
-    core7 080e1173 (Cut list override with no Column; Isoparametric Select point) is QUEUED, not on main yet. On its
-    land: tell psui (rc56 CompositeInfo member names, cl100/iso72 engine side are on main).
-  - MEASURE MATRIX P1: commit 7347ec4eae on branch skasm-core7 (worktree /root/projects/noshape-wt/skasm, on top of
-    core7), NOT LANDED YET. "Measure reads live's axis rows and quick line, opens in a sketch, arcs read Radius, the
-    Origin measures nothing": measure.rs (quick_line = live's isDistanceMeasureInCircularContextType rule; cone/torus
-    axes; sphere Center dist; Line+Center "Intersection angle"; round_row Radius/Diameter by length; Origin filtered),
-    menus.rs (panel opens in a sketch via sketch_panel_measurement; Point/Center label + 3 rows; axis icon names
-    svg-icon-{X,Y,Z}LinearLimitMin/Max, XYZ-Icons-Along{X,Y,Z}), sketch.rs (regions in sketch_measure_key, mixed
-    fallback), features_a T1 an_arc_measures_its_radius_and_the_origin_measures_nothing, measure_feel "two circles"
-    gap (retake asked in live/REQUESTS.md 07:59).
-    - Count: 133/443 (vibex9 t98, ~/tmp/skasm/t98m.txt; JSONs ~/tmp/skasm/mm-ours, local copy /root/tmp/skasm/mm-ours).
-    - Pre-land run x9-t99 (log /root/tmp/skasm/x9-t99.log, vibex9 ~/tmp/skasm/t99s.txt): model measure 5/5, psui
-      measure 29/29 ok; psui sketch 856 ok, 4 FAILED: a_model_face_picked_in_a_sketch_lights_its_feature,
-      a_text_right_clicked_inside_a_letter_has_edit_text, model_picks_in_a_sketch_read_as_outside_it (likely mine:
-      sketch_measure_key / mixed fallback / panel in a sketch), sketch_hover::a_shown_circles_centre... (known Linux
-      fail, psui's). DO NOT LAND 7347ec4eae until the first 3 pass (check them on origin/main first). Then
-      `git fetch -q origin && git diff --name-only origin/main | xargs touch -c`, land.sh from worktree skasm.
-  - NEXT RULE GROUP (classifier /root/tmp/skasm/mmcmp.py, now icon-aware on both sides; `python3 mmcmp.py "<class>" N`):
-    443 = 133 match, 169 ours quick empty, 130 quick ok/panel differs, 7 quick names differ, 2 values, 2 order.
-    - 98 of the 169: EVERY selection in context "sketch" (Sketch 10 open) reads ours quick [] and a STALE panel
-      (s-arc#4 arc alone: panel "Min dist 87.115, X -65 Y 58..." for #4 and #9 alike; live Radius 12). So in the
-      harness the sketch picks don't reach ed.selection, or the readout/panel cache key doesn't change. Start: run
-      MEASURE_SEL="s-arc#4" with a temporary eprintln of ed.selection / model_selection / sketch_measure_key after
-      select() in measure_matrix_tests.rs measure() (drop before commit); check Matrix::sketch_pick and that
-      open_sketch's sketch == the pick's FeatureId (own()).
-    - 29 mate connector pairs (part studio) + 6 in sketch; 18 whole part pairs; 12+6 origin pairs: ours empty. Live
-      reads e.g. MC + arc -> Min/Max/Center dist; arc + whole part -> the arc's own rows (Radius, Center, Length).
-    - Then the 130 panel-only diffs (Max dist sub-row sign: live (10,-10,-20) vs ours (-10,10,-20); ellipse rows).
-  - Still open: END-CAP-OFFSET, cs105 parametric fit, sw93-scale-flip; Delete face 2 parked (IMPELLER-HALTER-F29-MITRE).
-  - RUNNING: only x9-t99 (rb.sh on vibex9, bg in the old thread; it ends by itself). No units, no waiters, no crons.
-  - Hosts: vibex9 for builds/matrix (49 GB free 07:xx); Mac slot ok; vibex8 held for qa timing: don't build there.
-    Scripts: /root/tmp/skasm/x9-t98.sh (full: core lib, model, clippy, matrix with MEASURE_MATRIX_OUT, psui measure).
-    Matrix test: part_studio::sketch::ui_tests::measure_matrix::the_measure_matrix_matches_lives_files (--exact,
-    --nocapture); env MEASURE_MATRIX_OUT, MEASURE_SEL. Live files: copy to /root/tmp/skasm/mm-live.
+- 12-03 09:26 RESUME HERE (newest; the only current block; older blocks are in the archive).
+  - Thread: fresh one pinned to Bbedward (lead 09:00). Ids only from /root/lead-scratch/roster.md. core7 LANDED
+    (b9dc1412); psui told.
+  - MEASURE MATRIX P1, worktree /root/projects/noshape-wt/skasm (branch skasm-core7): commit 7347ec4eae + UNCOMMITTED
+    edits on top, not landed. x9-t99 failed 3 psui sketch tests from 7347ec4eae (the 4th, hover-feel, was load; passes
+    alone). Uncommitted fixes:
+    - menus.rs: `measured_picks(sel, in_sketch)` (no whole parts; Origin only measured in a sketch, live
+      sketch-key-l-twice s12 "Point"); studio_measure(ctx, sel, in_sketch) uses it; MeasureCache has `in_sketch`;
+      selection_readout's count = measured picks; whole part + X measures X alone (early None only if ALL are parts);
+      no X/Y/Z sub-rows under a distance < 1e-7 (live: 61 rows of 0.000, none with sub-rows).
+    - sketch.rs mixed_key fallback skips a text (`sketch_text_readout(cx).is_none()`): fixes the text Area test.
+    - measure.rs: resolve_shapes `_` arm: a mate connector = vertex at its origin; generic `_` pair: edge+face ->
+      Min, Max, Area, Length (else Min, Area, Max); line+plane Parallel dist from line to plane; Center dist (line or
+      point + circle) always from the centre; circles + default plane keep Length / Curvature deviation (panel; the
+      old parity-open-1120 ms3 capture was the quick line; T1 updated with quick_line asserts).
+    - ops query.rs query_measure: whole parts dropped, the rest measured, note kept; e2e measure_takes_no_whole_part
+      updated (part + top face = the face's rows). Needs the ops e2e run before land.
+    - measure_matrix_tests.rs has TEMPORARY `DBG` eprintlns in measure() (drop before commit).
+  - TODO NEXT (not written yet): 3+ picks -> totals only (Area, then Length; live cylinder#19, vertex#24), and the
+    Origin counts as a pick there (origin+2 vertices -> nothing, vertex#25): measure_shapes `shapes.len() > 2` ->
+    face_area + edge_length; measured_picks keeps the Origin when sel.len() > 2 (same in model measure()).
+  - RUNNING: x9-t101 (rb.sh bg, log /root/tmp/skasm/x9-t101.log; script x9-t101.sh: core lib measure, model measure,
+    clippy, the 3 sketch tests, matrix + DBG, psui measure). Queued for a vibex9 slot at 09:2x (core parity + psui
+    release held both). If the thread restarted it is orphaned on vibex9: check ~/tmp/skasm/t101*.txt there.
+  - SKETCH CONTEXT (110 rows, all ours quick []): ui_state falls back to the stale measure_panel_state when
+    ui_sketch_measure returns None (its readout is always []). The DBG lines in t101m.txt show ed.selection / model
+    picks per selection: find why sketch_readout is empty (readout_entities filtered by sk.entity? sketch_data None?).
+  - Open: ellipse edges (12x6 at 330,-10): ours Length 58.207 vs live 58.131 (exact) and no ellipse rows (live:
+    Min radius, Ellipse center, Min rad pt, Max radius, Ellipse center, Max rad pt, Length); measure.rs has no
+    ellipse rows at all; check whether our extruded ellipse edge is a true Ellipse curve. Max dist sample points
+    (13.022 vs 13.029; equal-distance pair picked differently, arc#1).
+  - Tools: /root/tmp/skasm/mmcmp.py (classes), mmpanel.py (panel-only diffs by row names); print only the rows
+    being fixed. Live files /root/tmp/skasm/mm-live, ours mm-ours (copy from vibex9 ~/tmp/skasm/mm-ours after a run).
+    Count 133/443 before these fixes.
+  - Land: after t101 + ops e2e green: drop DBG, commit, `git fetch -q origin && git diff --name-only origin/main |
+    xargs touch -c`, land.sh from worktree skasm. Report count to the lead.
+  - Still open: END-CAP-OFFSET, cs105 parametric fit, sw93-scale-flip; Delete face 2 parked.
+  - Hosts: vibex9 builds/matrix; Mac slot used by lead-macwatch; vibex8 qa timing: don't build there.
 - Mac script: /root/tmp/skasm/mac-t77.sh (T dir falls back to ~/tmp/skasm off the Mac). vibex8 crate tests:
   /root/tmp/skasm/x8-g1.sh pattern. Replays: uipr2.sh on vibex8 (r67 last).
 - qa had filed no sketch rows from depth batches 98-111 by 00:00; the measure P1 comes first now.
