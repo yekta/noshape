@@ -1096,6 +1096,11 @@ impl Viewport {
         self.hover_id_stale = true;
     }
 
+    /// A camera or geometry change's hover re-pick waits for the view to settle (60 ms of quiet, wall-clock time).
+    pub fn hover_refresh_pending(&self) -> bool {
+        self.hover_refresh_pending
+    }
+
     /// What is lit is the pick under the pointer: no hover pick in flight, none waiting for a fast move to pause.
     pub fn hover_settled(&self) -> bool {
         !self.hover_query && self.paused_hover.is_none()
