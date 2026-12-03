@@ -430,13 +430,14 @@ fn helix_on_a_sketch_circle() {
     assert!(near(len, expected, expected * 1e-6), "length {len} vs {expected}");
 }
 
-/// An extruded circle's edges run from 0 round its cylinder's seam (qa's rust-zero-solid-f197: kept on the sketch
-/// circle's frame, trimmed to [a, a + 2π], they made Fillet 1 fail): a Ø25.8 circle on each datum plane extruded 10 mm
-/// either way, both its circular edges filleted R1.
+/// An extruded circle's cap edges keep the sketch circle's frame (live 12-03, docs/parity/extruded-circle-frame-live-
+/// 1203.json: z the sketch normal, x the sketch's x), their vertex on the cylinder's seam, and fillet (qa's
+/// rust-zero-solid-f197: OCCT's fillet failed on such a circle until re-seated): a Ø25.8 circle on each datum plane
+/// extruded 10 mm either way and symmetric, both its circular edges filleted R1.
 #[test]
-fn an_extruded_circles_edges_start_at_zero_and_fillet() {
+fn an_extruded_circles_edges_keep_the_sketch_frame_and_fillet() {
     for plane in [DatumPlane::Top, DatumPlane::Front, DatumPlane::Right] {
-        for opposite in [false, true] {
+        for (opposite, symmetric) in [(false, false), (true, false), (false, true)] {
             let mut s = Studio::new();
             let mut sk = noshape_sketch::Sketch::new();
             sk.add_circle(DVec2::new(0.003, 0.002), 0.0129);
@@ -447,14 +448,22 @@ fn an_extruded_circles_edges_start_at_zero_and_fillet() {
                 p.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch: sid, key }]));
                 p.set("depth", expr("10 mm"));
                 p.set("oppositeDirection", ParamValue::Bool(opposite));
+                p.set("symmetric", ParamValue::Bool(symmetric));
             });
             let r = s.ok();
             let b = r.context.bodies.iter().find(|b| b.kind == BodyKind::Solid).expect("the disc");
             let circles: Vec<usize> = b.shape.edges().iter().enumerate().filter(|(_, e)| e.edge_info().is_ok_and(|i| matches!(i.curve, noshape_kernel::Curve::Circle { .. }))).map(|(i, _)| i).collect();
             assert_eq!(circles.len(), 2);
+            let frame = match plane {
+                DatumPlane::Top => (DVec3::Z, DVec3::X),
+                DatumPlane::Front => (DVec3::NEG_Y, DVec3::X),
+                _ => (DVec3::X, DVec3::Y),
+            };
             for &i in &circles {
                 let info = b.shape.edges()[i].edge_info().unwrap();
-                assert!(info.first_param.abs() < 1e-12 && (info.last_param - 2.0 * PI).abs() < 1e-12, "{plane:?} {opposite}: {} .. {}", info.first_param, info.last_param);
+                let noshape_kernel::Curve::Circle { axis, x_dir, .. } = info.curve else { unreachable!() };
+                assert!(axis.dot(frame.0) > 1.0 - 1e-12 && x_dir.dot(frame.1) > 1.0 - 1e-12, "{plane:?} {opposite} {symmetric}: axis {axis:?} x {x_dir:?}");
+                assert!((info.last_param - info.first_param - 2.0 * PI).abs() < 1e-12, "{plane:?} {opposite} {symmetric}");
             }
             let edges: Vec<Reference> = circles.iter().map(|&i| Reference::Edge((*b.edges[i]).clone())).collect();
             s.add("fillet", move |p| {
@@ -466,7 +475,7 @@ fn an_extruded_circles_edges_start_at_zero_and_fillet() {
             // Each rounded rim takes (1 − π/4)·f² of the section, its centroid f(10 − 3π)/(12 − 3π) in from the rim.
             let (rr, h, f) = (12.9f64, 10.0f64, 1.0f64);
             let want = PI * rr * rr * h - 2.0 * 2.0 * PI * (rr - f * (10.0 - 3.0 * PI) / (12.0 - 3.0 * PI)) * (1.0 - PI / 4.0) * f * f;
-            assert!((v - want).abs() < 0.5, "{plane:?} {opposite}: {v} mm³, {want}");
+            assert!((v - want).abs() < 0.5, "{plane:?} {opposite} {symmetric}: {v} mm³, {want}");
         }
     }
 }

@@ -157,6 +157,12 @@ pub(super) fn edge_param(s: &k::Shape, info: &k::EdgeInfo, t: f64, arc_length: b
     // Parameters run along the edge's direction (its tangent is flipped for a
     // reversed edge, so its points must be too: std's flange relies on it).
     let t = if s.orientation() == k::Orientation::Reversed { 1.0 - t } else { t };
+    // A whole circle from its frame's x (live: an extruded circle's cap edge at the sketch circle's x, its vertex on
+    // the cylinder's seam elsewhere).
+    let tau = std::f64::consts::TAU;
+    if matches!(info.curve, k::Curve::Circle { .. }) && (info.last_param - info.first_param - tau).abs() < 1e-9 {
+        return info.first_param - info.first_param.rem_euclid(tau) + tau * t;
+    }
     let lin = info.first_param + (info.last_param - info.first_param) * t;
     if !arc_length || matches!(info.curve, k::Curve::Line { .. } | k::Curve::Circle { .. }) {
         return lin;

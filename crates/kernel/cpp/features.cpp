@@ -95,6 +95,7 @@
 #include <BRepBuilderAPI_MakeVertex.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <OSD_Parallel.hxx>
+#include <Geom2d_Circle.hxx>
 #include <Geom2d_Line.hxx>
 #include <Geom_ConicalSurface.hxx>
 #include <Geom_CylindricalSurface.hxx>
@@ -343,12 +344,11 @@ ShapeList single(const TopoDS_Shape& s)
   return l;
 }
 
-// The full circles of a profile restarted at gp_Ax2's default x for
-// `z_new` (the frame frame_cylinders_toward_sketch gives their cylinders):
-// the swept seam then sits at the new frame's u = 0, as an OCCT primitive's
-// (a seam left at u = pi made the booleans of a part with its mirror image
-// wrong). Same circle, same sense, starting at u = 0 (a circle trimmed to [a, a + 2π] off its frame made OCCT's
-// fillet fail on its seam: qa's rust-zero-solid-f197 Fillet 1); the old edges and vertices are recorded in `rs`.
+// The full circles of a profile restarted at gp_Ax2's default x for `z_new` (the frame frame_cylinders_toward_sketch
+// gives their cylinders): the swept seam then sits at the new frame's u = 0, as an OCCT primitive's (a seam left at
+// u = pi made the booleans of a part with its mirror image wrong). Each keeps its own (the sketch circle's) frame and
+// sense, trimmed to [a, a + 2pi] from there (live: the cap edges keep the sketch circle's frame, t = 0 at its x;
+// OCCT's blends take them re-seated, reseat_closed_circles); the old edges and vertices are recorded in `rs`.
 TopoDS_Shape seat_circles(const TopoDS_Shape& base, const gp_Dir& z_new, occ::handle<BRepTools_ReShape>& rs)
 {
   const gp_Dir x_new = gp_Ax2(gp_Pnt(0, 0, 0), z_new).XDirection();
@@ -371,7 +371,8 @@ TopoDS_Shape seat_circles(const TopoDS_Shape& base, const gp_Dir& z_new, occ::ha
     // Already starting there.
     if (gp_Vec(ci.Location(), BRep_Tool::Pnt(v0)).Normalized().IsEqual(gp_Vec(x_new), 1e-12, 1e-12))
       continue;
-    BRepBuilderAPI_MakeEdge mk(gp_Circ(gp_Ax2(ci.Location(), ci.Axis().Direction(), x_new), ci.Radius()));
+    const double            a = ElCLib::Parameter(ci, ci.Location().Translated(gp_Vec(x_new) * ci.Radius()));
+    BRepBuilderAPI_MakeEdge mk(ci, a, a + 2 * M_PI);
     if (!mk.IsDone())
       continue;
     TopoDS_Edge ne = mk.Edge();
@@ -381,6 +382,89 @@ TopoDS_Shape seat_circles(const TopoDS_Shape& base, const gp_Dir& z_new, occ::ha
     any = true;
   }
   return any ? rs->Apply(base) : base;
+}
+
+// `p` run on by `a`: q(t) = p(t + a) (a line or circle; null for others).
+static occ::handle<Geom2d_Curve> shift_pcurve(const occ::handle<Geom2d_Curve>& p, double a)
+{
+  occ::handle<Geom2d_Curve> b = p;
+  if (auto t = occ::down_cast<Geom2d_TrimmedCurve>(b); !t.IsNull())
+    b = t->BasisCurve();
+  if (auto l = occ::down_cast<Geom2d_Line>(b); !l.IsNull())
+    return new Geom2d_Line(l->Value(a), l->Direction());
+  if (auto c = occ::down_cast<Geom2d_Circle>(b); !c.IsNull())
+  {
+    gp_Circ2d ci = c->Circ2d();
+    ci.Rotate(ci.Location(), ci.IsDirect() ? a : -a);
+    return new Geom2d_Circle(ci);
+  }
+  return {};
+}
+
+// `shape` with its closed circle edges among `blended` that run [a, a + 2pi] off their frame (seat_circles') made over
+// as [0, 2pi] from a frame turned by a (the same points, vertex and sense; their line or circle pcurves run on by a):
+// OCCT's fillet failed on such a circle at its seam (qa's rust-zero-solid-f197 Fillet 1). `blended` mapped to the new
+// edges. The shape's sub-shape maps keep their order (one edge for one), so a history on the result is the input's.
+static TopoDS_Shape reseat_closed_circles(const TopoDS_Shape& shape, std::vector<TopoDS_Shape>& blended)
+{
+  ShapeAncMap faces_of;
+  TopExp::MapShapesAndAncestors(shape, TopAbs_EDGE, TopAbs_FACE, faces_of);
+  occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape;
+  bool                           any = false;
+  for (const TopoDS_Shape& b : blended)
+  {
+    const TopoDS_Edge e = TopoDS::Edge(b.Oriented(TopAbs_FORWARD));
+    TopoDS_Vertex     v0, v1;
+    TopExp::Vertices(e, v0, v1);
+    TopLoc_Location loc;
+    double          f, l;
+    if (v0.IsNull() || !v0.IsSame(v1) || BRep_Tool::Degenerated(e) || !e.Location().IsIdentity() || !faces_of.Contains(e))
+      continue;
+    const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(e, loc, f, l);
+    occ::handle<Geom_Curve>       base = c3;
+    if (auto t = occ::down_cast<Geom_TrimmedCurve>(base); !t.IsNull())
+      base = t->BasisCurve();
+    const occ::handle<Geom_Circle> circ = occ::down_cast<Geom_Circle>(base);
+    if (circ.IsNull() || std::abs(l - f - 2 * M_PI) > 1e-9 || std::abs(std::remainder(f, 2 * M_PI)) < 1e-12)
+      continue;
+    gp_Ax2 ax = circ->Position();
+    ax.Rotate(ax.Axis(), f);
+    const double tol = BRep_Tool::Tolerance(e);
+    BRep_Builder bb;
+    TopoDS_Edge  ne;
+    bb.MakeEdge(ne, new Geom_Circle(ax, circ->Radius()), loc, tol);
+    bool ok = true;
+    for (ShapeList::Iterator it(faces_of.FindFromKey(e)); ok && it.More(); it.Next())
+    {
+      const TopoDS_Face& face = TopoDS::Face(it.Value());
+      double             pf, pl;
+      if (BRep_Tool::IsClosed(e, face))
+        ok = false;
+      else if (const occ::handle<Geom2d_Curve> p = BRep_Tool::CurveOnSurface(e, face, pf, pl); p.IsNull() || std::abs(pf - f) > 1e-9)
+        ok = false;
+      else if (const occ::handle<Geom2d_Curve> q = shift_pcurve(p, f); q.IsNull())
+        ok = false;
+      else
+        bb.UpdateEdge(ne, q, face, tol);
+    }
+    if (!ok)
+      continue;
+    bb.Range(ne, 0, 2 * M_PI);
+    bb.Add(ne, v0.Oriented(TopAbs_FORWARD));
+    bb.Add(ne, v0.Oriented(TopAbs_REVERSED));
+    bb.SameRange(ne, true);
+    bb.SameParameter(ne, true);
+    ne.Closed(true);
+    rs->Replace(e, ne);
+    any = true;
+  }
+  if (!any)
+    return shape;
+  const TopoDS_Shape out = rs->Apply(shape);
+  for (TopoDS_Shape& b : blended)
+    if (const TopoDS_Shape v = rs->Value(b); !v.IsNull())
+      b = v;
+  return out;
 }
 
 // Parasolid's frame of an extruded cylinder (live "fs (10-26 b)"): on the
@@ -11716,6 +11800,22 @@ bool fillet_rust_accepts(const OcShape& s, const OcShapeList& edges, rust::Slice
   }
 }
 
+// `run` on `s` and `edges` with the blended closed circles re-seated (reseat_closed_circles; the history's indices are
+// the input's).
+template <class F>
+static OpOut with_reseated_circles(const OcShape& s, const OcShapeList& edges, F run)
+{
+  std::vector<TopoDS_Shape> es = edges.items;
+  const TopoDS_Shape        re = reseat_closed_circles(s.shape, es);
+  if (re.IsEqual(s.shape))
+    return run(s, edges);
+  const OcShape s2(re);
+  OcShapeList   e2;
+  e2.items = es;
+  e2.sources.assign(es.size(), nullptr);
+  return run(s2, e2);
+}
+
 OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii,
                 bool checked)
 {
@@ -11726,7 +11826,12 @@ OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const do
   // scope; robot-relations a4e419's Fillet 1 spent a third of its time remaking it). Out here: the budget's jump skips
   // destructors.
   const ChFi3d::SamplesScope samples;
-  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_fillet_unbudgeted(s, edges, radii, checked); });
+  int r = 0;
+  out   = with_reseated_circles(s, edges, [&](const OcShape& sa, const OcShapeList& ea) {
+    OpOut o;
+    r = run_budgeted(blend_budget_seconds(), [&] { o = op_fillet_unbudgeted(sa, ea, radii, checked); });
+    return o;
+  });
   if (r == 1)
     fail_op("fillet took too long");
   if (r == 2)
@@ -11778,7 +11883,16 @@ OpOut op_fillet_variable(const OcShape& s, const OcShape& edge, rust::Slice<cons
                          rust::Slice<const double> radii, bool checked)
 {
   OpOut out;
-  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_fillet_variable_unbudgeted(s, edge, params, radii, checked); });
+  OcShapeList one;
+  one.items   = {edge.shape};
+  one.sources = {&edge};
+  int r = 0;
+  out   = with_reseated_circles(s, one, [&](const OcShape& sa, const OcShapeList& ea) {
+    OpOut         o;
+    const OcShape e(ea.items[0]);
+    r = run_budgeted(blend_budget_seconds(), [&] { o = op_fillet_variable_unbudgeted(sa, e, params, radii, checked); });
+    return o;
+  });
   if (r == 1)
     fail_op("fillet variable took too long");
   if (r == 2)
@@ -11790,8 +11904,19 @@ OpOut op_fillet_variable(const OcShape& s, const OcShape& edge, rust::Slice<cons
 // last, in [0, 1]): each set on its edge of OCCT's contour, turned round where the contour runs the edge backwards. The
 // edges of a tangent chain are one contour (OCCT runs a fillet on along tangent edges): edge by edge, the later ones
 // were gone and the first's law the whole fillet's (c2-hunting-knife's Fillet 7).
+static OpOut op_fillet_variable_edges_seated(const OcShape& s, const OcShapeList& edges_in, rust::Slice<const uint32_t> counts,
+                                            rust::Slice<const double> params, rust::Slice<const double> radii, bool checked);
+
 OpOut op_fillet_variable_edges(const OcShape& s, const OcShapeList& edges_in, rust::Slice<const uint32_t> counts,
                                rust::Slice<const double> params, rust::Slice<const double> radii, bool checked)
+{
+  return with_reseated_circles(s, edges_in, [&](const OcShape& sa, const OcShapeList& ea) {
+    return op_fillet_variable_edges_seated(sa, ea, counts, params, radii, checked);
+  });
+}
+
+static OpOut op_fillet_variable_edges_seated(const OcShape& s, const OcShapeList& edges_in, rust::Slice<const uint32_t> counts,
+                                            rust::Slice<const double> params, rust::Slice<const double> radii, bool checked)
 {
   require_non_null(s.shape, "shape");
   const std::vector<TopoDS_Shape> edges = to_vec(edges_in);
@@ -12741,7 +12866,12 @@ OpOut op_chamfer(const OcShape& s, const OcShapeList& edges, const OcShapeList& 
 {
   OpOut out;
   const ChFi3d::SamplesScope samples; // (as op_fillet's)
-  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_chamfer_unbudgeted(s, edges, faces, mode, d1, d2, checked); });
+  int r = 0;
+  out   = with_reseated_circles(s, edges, [&](const OcShape& sa, const OcShapeList& ea) {
+    OpOut o;
+    r = run_budgeted(blend_budget_seconds(), [&] { o = op_chamfer_unbudgeted(sa, ea, faces, mode, d1, d2, checked); });
+    return o;
+  });
   if (r == 1)
     fail_op("chamfer took too long");
   if (r == 2)

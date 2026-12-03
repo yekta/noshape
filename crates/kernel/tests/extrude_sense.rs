@@ -84,6 +84,33 @@ fn an_extruded_cylinder_is_framed_toward_its_sketch() {
     }
 }
 
+/// An extruded circle's cap edges keep the sketch circle's frame while its cylinder takes the far end's (live behaviours
+/// "Extruded cylinder (F)": Ø20 on Top extruded 20 up, both edges z +Z, x +X, t = 0 at (10, 0, z) counterclockwise);
+/// each edge's vertex stays on the cylinder's seam at -X (DECISIONS 12-02).
+#[test]
+fn an_extruded_circles_edges_keep_the_sketch_frame() {
+    let mm = 1e-3;
+    let disc = make_face_from_wire(&make_wire(&[make_circle(DVec3::ZERO, DVec3::Z, 10.0 * mm).unwrap()]).unwrap(), true).unwrap();
+    let s = extrude(&disc, DVec3::new(0.0, 0.0, 20.0 * mm)).unwrap().shape;
+    let mut got = Vec::new();
+    for e in s.edges() {
+        let i = e.edge_info().unwrap();
+        let Curve::Circle { axis, x_dir, .. } = i.curve else { continue };
+        let at0 = e.point_at(0.0).unwrap() / mm;
+        let tangent = e.derivatives_at(0.0).unwrap()[1].normalize();
+        let vertex = e.point_at(i.first_param).unwrap() / mm;
+        got.push((
+            (at0.z * 1e6).round() / 1e6,
+            (axis - DVec3::Z).length() < 1e-9 && (x_dir - DVec3::X).length() < 1e-9,
+            (at0 - DVec3::new(10.0, 0.0, at0.z)).length() < 1e-6 && (tangent - DVec3::Y).length() < 1e-9,
+            (vertex - DVec3::new(-10.0, 0.0, at0.z)).length() < 1e-6,
+        ));
+    }
+    got.sort_by(|a, b| a.0.total_cmp(&b.0));
+    assert_eq!(got, vec![(0.0, true, true, true), (20.0, true, true, true)]);
+    assert!(s.is_valid());
+}
+
 /// Revolved and up-to cylinders as live (behaviours "core (2026-10-26)" (3),
 /// (5) and "fs (10-26 b)" (f)): a revolve's origin at mid-height, z against
 /// the axis as drawn; an Up to face extrude's origin 0.002 mm past the face's
