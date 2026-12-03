@@ -8,6 +8,37 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
+- 12-03 02:11 RESUME HERE (newest; supersedes the 00:59 block below where they differ).
+  - Queued: f8c716cf (measure-matrix harness + starts' "Sketch N edge through [x, y, z]"), carrying skasm-fill 9533b8b4
+    and gusset c426d375. Watch: `git log --oneline origin/main -600 | grep "measure matrix harness"`. When on main: land
+    skasm-mirror, then skasm-verro (steps in the 00:59 block; the worktree must be clean first).
+  - Worktree skasm is on branch skasm-core5 (from origin/main), UNCOMMITTED: core's 5 rows from qa's 96-106 rerun (TICKETS
+    rows 17-21) + the lead's 2 extra rows. Mac t81 was running (log /root/tmp/skasm/mac-t81.log: model --test all, custom,
+    clippy model-core/custom/model). If green: commit code ("skasm: ..."), then TICKETS as its own commit, land after
+    f8c716cf is on main.
+    - BRIDGING-CURVE-VERTEX-TANGENT: fixed in crates/custom host query.rs adjacent(): a SketchVertex that ends an open
+      curve is next to that curve. T1 features_b::a_bridging_curve_at_line_ends_matches_their_tangents (green on x8).
+    - BOUNDARY-SURFACE-MATCH-TANGENT (also the lead's extra row 1): surfaces.rs boundary two-profile loft passes the row's
+      uReference/vReference to solid_a::match_faces (now takes the chosen refs). T1
+      features_b::boundary_surface_match_tangent_meets_its_faces: ours 1276.65 mm² vs live 1272.7712 (asserted within
+      5 mm²; flat ruled = 1264.9). Curvature goes through the same path; batch 101 has no live numbers for it.
+    - PROJECTED-CURVE-TARGETS: curves.rs project_curves: a curve missing the targets gives nothing; projected edges along
+      the direction and duplicates dropped; Two sketches takes a feature-list sketch (Reference::Sketch). T1
+      features_b::projected_curves_as_lives_pc104 (first case green on x8; the rest untested before t81).
+    - LIVE-FAILS-OURS-OK: Frame trim: frames.rs cut_lengthwise = std's FRAME_LENGTHWISE_TRIM ("Trim produces start face
+      adjacent to an end face."); T1 sheetmetal_frames::a_frame_trim_along_the_member_fails_as_std (green on x8).
+      Draft dr99-pl-flip is psui's: live's "Opposite direction" click hits Switch face (alongPull), ours hits the angle's
+      flip (feature_dialog.rs ~3055 mark_first); our geometry fails like live with alongPull off
+      (T1 features_a::draft_parting_line_with_no_face_on_its_side_fails, green). Tell psui.
+    - END-CAP-OFFSET-ERROR: NOT fixed (attempt reverted). 8020 1001 outer wire: OCCT offset_wire_2d Intersection fails at
+      0.5-2 mm; Arc join works (2 mm: 753.4 mm², live 4072.051/5 = 814.4 mm², slots closed, 18 faces); offset_faces and
+      offset_shape on the extruded cap give a null shape. Needs a sharp-join offset with loop removal (kernel/bool).
+      Report to the lead as such.
+    - Lead's extra row 2, cs105-normal-edge s32 (Constrained surface, Normal = an edge along x at a top corner): NOT
+      fixed. kernel surfacing.rs fit_surface is a heightfield over the points' plane; thin_plate_grid errs "a point
+      normal is parallel to the fitted surface". Live: OK, 1360.625 mm², box x -0.41..40.06, y -0.15..30.05,
+      z -3.03..10.22. Needs a parametric fit with derivative constraints. Add a TICKETS row (core/skasm).
+  - Measure P1: live's matrix files still not on main (live records until ~04:30); the T1 rules table starts from them.
 - 12-03 00:59 RESUME HERE (newest). Read this block and the P1 block below it.
   - HARNESS DONE, branch skasm-measure (worktree skasm), commit "skasm: measure matrix harness…" (not landed; land it
     with the first rule fixes): crates/part-studio-ui/src/part_studio/measure_matrix_tests.rs (mod measure_matrix in
