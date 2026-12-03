@@ -1,0 +1,125 @@
+{
+ "name": "ip117-sphere-v-equal",
+ "about": "Isoparametric curve, Part 6's sphere, V direction, Equal spacing (Instance count 10, DOM), \u2713. Live: Part 6's sphere, V direction, Equal spacing (Instance count 10). \u2713: INFO ('Some curves could not be created.', no key) with 8 circles (the two poles are not made): lengths 21.4898, 40.3875, 54.414, 61.8773, 61.8773, 54.414, 40.3875, 21.4898 mm at z 19.3969, 17.6604, 15, 11.7365, 8.2635, 5, 2.3396, 0.6031 (20\u00b0 steps of latitude), each starting at y 0 on the -x side.",
+ "area": "part-studio",
+ "source": "live batch 117 (standing approval: Isoparametric curve)",
+ "start": "measure-matrix",
+ "remembered": {
+  "isoparametricCurve": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Isoparametric curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     194.33,
+     -7.5,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "U direction",
+    "pick": "V direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Equal spacing"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "v10"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "v10"
+  }
+ ]
+}

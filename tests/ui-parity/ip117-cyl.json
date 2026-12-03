@@ -1,0 +1,104 @@
+{
+ "name": "ip117-cyl",
+ "about": "Isoparametric curve, Part 2's r 10 cylinder at (85, -23.66, 10), Add Curve (Location 0.5, U direction, DOM), \u2713. Live: Isoparametric curve opens as before (Select face red, U direction, Equal spacing unticked, Position with only Add Curve). Part 2's r 10 cylinder (axis z at (80, -15), z 0..20): chip 'Face of Extrude 2'. Add Curve: one entry, Location 0.5. \u2713: Isoparametric curve 1 OK, one 20 mm line along the axis at (90, -15), from z 20 to z 0.",
+ "area": "part-studio",
+ "source": "live batch 117 (standing approval: Isoparametric curve)",
+ "start": "measure-matrix",
+ "remembered": {
+  "isoparametricCurve": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Isoparametric curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     85,
+     -23.660254,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add Curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "cyl"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "cyl"
+  }
+ ]
+}
