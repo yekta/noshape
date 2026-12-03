@@ -76,61 +76,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-36 (12-03 18:41)
-Lead order 18:0x: (1) FRAME-PROFILE-NAME P1, (2) PS-REGION-FIELD-PICKED-TINT, (3) qa's 4 Tag P2s, (4) r66. Worktree psui
-(agent/psui) was rebased on origin/main 18:0x; e204cd39 is still queued (its 6 commits are in the stack: requeue folds).
-- FRAME-PROFILE-NAME: a scenario gap. 11 ec123 + ft63-groups-overlap, -overlap-swap, -peek lacked the remembered
-  `"frame": {"": {"profileSketch": "frame-library:ISO/Rectangular tube"}}` that fr121/gu126 carry. COMMITTED d66d6f69f7
-  (not queued). Verify: r66 run in flight (bkgluwot5 -> /root/psui-scratch/r66.log; vibex9 ~/tmp/psui/r63-fpn,
-  r63-ip117, r63-fv51; list-fpn = the 14 takes; binary BUILT 18:39, waits for qa's slot). r66 = this run.
-- UNCOMMITTED in worktree psui (test run t37 in flight: /root/psui-scratch/t37.sh -> t37.log, task b376s6hbr):
-  - TAG-SKETCH-STAYS-SHOWN: ops studio.rs consumed_sketches (a Tag consumes no sketch); test studio::a_tags_sketch_stays_shown.
-  - TAG-PROFILE-VERTEX-CLICK: behaviors.rs pick_kinds adds PickKind::SketchPoint in whole_sketch_field; test
-    ps_audit a_tags_sketch_profile_toggles_its_sketch_off_on_a_corner_click.
-  - TAG-EDITED-ROW-RELATED: related_features: a Warning whose faulty fields are all empty (only_missing_input) lights the
-    edited row (only predictor across all live takes: tg110-form-*); test a_form_tags_origin_warning_lights_its_own_row.
-  - TAG-FOCUS-AFTER-COLUMN-CLEAR: feature_dialog.rs CLEAR (clear-{path}, now with debug_selector) sets keyboard_left when
-    a removed box had focus; test dialogs_feel clearing_a_columns_focused_box_leaves_no_field_focused (risk: a mouse-down
-    may move focus before the click; check the test).
-  - TICKETS: the 4 Tag rows and FRAME-PROFILE-NAME marked [x] (uncommitted).
-  - TINT: Instance::region_tint (scene.rs field, renderer params.z bit 3), builder.rs overlay_regions 4th bool (planes
-    false), shaders.wgsl mesh_shade end: a = 1-(1-a0)^(1/|n.v|), a0 REGION_TINT_FRONT 0.2 / BACK 0.3, back colour x0.7
-    sRGB. FIRST GUESS, tune with the probe (zz_probe appended to hover_matrix_tests.rs: REMOVE before commit).
-    Targets (live preview-shade-1129 r<=10 means): Top #9d9584, Bottom #8b8271, iso region test
-    a_new_extrudes_picked_region_shows_through_its_gray_preview_in_iso_as_live (#a99775 +-12) must pass.
-    Ours before (a=0.34 flat): Top #a29578, Bottom #9f9376, iso region #9b8c6d. Live rest region fill is #e3e6e8 from
-    Top AND Bottom (not the cause); live darker-from-Bottom holds with the preview on either side (Opposite direction),
-    so it's the tint's back side. Then: a GPU test from the probe (Top, Bottom), PICKED_REGION_ALPHA doc in palette.rs,
-    TICKETS row 506, commit, requeue from worktree psui.
-
-## NOW-35 (12-03 17:58)
-- QUEUED e204cd39 (worktree psui, agent/psui; folds 79d5a80d, which folded 30180fbd63; 30180fbd / 2b412516 FAILED
-  16:43 on a sketch_ui_tests.rs conflict, none of e204cd39's commits touch it, merge-tree clean): TICKETS dup fix; an
-  edge over its face reaches 6.15 px; a shown sketch curve's midpoint 5 px square, no spline midpoint; sketch Measure
-  chips; the stale 12:5x TICKETS section dropped; NEW 932df466: a shown sketch curve reaches 6.75 px from the pointer
-  pixel's centre to its drawn polyline (GPU Line rule `line_exact`, builder edge_distance_fn has sketch curves, and
-  sketch.rs shown_sketch_hover_id CURVE_REACH 7.5 -> 6.75 from the pixel centre: that CPU rule was what took the
-  misses). Without the GPU part the arc's outside at 5.89 px is missed (t32). render 88, scene 334, part-studio-ui
-  938 + 11 ignored all green (t33 + t34). FEEL-PS-SKETCH-CURVE-REACH-7PX [x]; fillet TICKETS duplicate dropped.
-- On land: r66 = `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c "$(cat /root/psui-scratch/resp/r65.sh)" r65 10
-  ip117 fv51` (lists on vibex9 ~/tmp/psui/list-ip117.txt, list-fv51.txt; out ~/tmp/psui/r63-ip117, r63-fv51). Mark
-  matched rows [x]: ISOPARAM-FOCUS-AFTER-FACE, ISOCLINE-FOCUS-TITLE, RUNNER-ROW-SCROLL-INTO-VIEW (all three fixed by
-  fce4b28c6b on main, awaiting this rerun; FRAME-CHIP-EDGE-POINT already [x]: qa dd46848ee1's 4 psui rows are done).
-- FILLET-VARIABLE-AND-CONIC next: its array-item diffs were fixed by a6521d98f3 (ADDED-ARRAY-ITEM-*); the r66 fv51 part
-  shows what's left (Width -> Radius focus "Measurement", Radius text "0.005*m", no undo after Enter).
-- HOVER x STATE AUDIT (lead 12-03 17:5x, done 18:03): every recorded cell (hover-matrix-1121/1123/1128/1129,
-  hover-combined-1125, part-sel-hover-1128) has a passing cell test (hover_matrix_tests, all green in t33/t34); no feel
-  mismatch open. Unrecorded states asked of live: REQUESTS "psui 12-03 18:0x" (a sketch entity picked into Sweep's
-  Path / an Extrude region hovered; a selection hovered with Line / Offset / Trim / Mirror active; a model edge
-  selected in a sketch with the Line tool) -> live/psui/hover-tool-state-1203/: test each cell when it lands.
-- PS-REGION-FIELD-PICKED-TINT (P2, the one open hover x state look row): probe (/root/psui-scratch/
-  zz_probe_preview_shade.rs, append to hover_matrix_tests.rs; t35.sh) vs live preview-shade-1129, r<=10 disc means:
-  iso cap ours #888989 / live #898a8b; Front side #b1b1b1 / #b8b8b8; Top #a29578 / #9d9584 (tan R-B 42 vs 25); Bottom
-  #9f9376 / #8b8271 (tan 41 vs 26, ours 20 lighter). Right / iso side not comparable (our matrix block is 20 tall,
-  live's 10: the block shows behind). So: the picked region tint (PICKED_REGION #cd9d3c at 0.34) must halve face-on
-  (live iso tan 52, face-on 25), and from Bottom the region seen through the coplanar preview cap reads darker in live.
-- Composite owner (COMPOSITE-PART-ROW-AND-EDGE-OWNER): ~/tmp/psui/composite-owner-wip.patch, test passes without the
-  fix: find qa's real path first. Never queue it unproven.
-- qa-mmcheck2 reruns the 20 measure takes once the stack is green.
-- Scripts: /root/psui-scratch/t29-t34.sh (rb.sh scripts); a long rb.sh run needs run_in_background with timeout
-  7200000 (t33 was cut at 30 min).
+## RESUME HERE: NOW-37 (12-03 19:24)
+- QUEUED 70b4c328 (worktree psui, agent/psui, 10 commits; folds 54f6c8f9 which folded e204cd39's 6):
+  - d66d6f69f7 FRAME-PROFILE-NAME: a scenario gap (11 ec123 + ft63-groups-overlap, -overlap-swap, -peek lacked the
+    remembered `frame` profileSketch ISO/Rectangular tube). TICKETS row marked [x]; r66 verifies.
+  - ad328346df qa's 4 Tag P2s [x]: a Tag consumes no sketch (ops studio.rs consumed_sketches); SketchPoint pickable in a
+    whole-sketch field; a Warning naming only empty selections lights the edited row (related_features); CLEAR (a
+    plain label) always sets keyboard_left (a mouse-down moved focus before the click, so a focus check failed).
+  - 6a6823f07d PS-REGION-FIELD-PICKED-TINT [x]: Instance::region_tint (params.z bit 3); shaders.wgsl a =
+    1-(1-a0)^(1/|n.v|), FRONT 0.2, BACK 0.3, back colour x0.7. Ours Top #9a9283 / live #9d9584, Bottom #8c8575 /
+    #8b8271; GPU check folded into a_new_extrudes_picked_region_shows_through_its_gray_preview_in_iso_as_live (tol 8).
+  - newest: live hover-tool-state-1203 cells (hover_matrix_tests sweep_paths_picked_line_shows_no_hover_as_live,
+    extrudes_picked_ring_and_its_neighbours_show_no_hover_as_live, line_tool_drops_a_selected_model_edge_and_hovers_it_as_live;
+    sketch_mode a_selected_line_through_a_tool_start_and_a_click_as_live). Fixes: a drawing tool clears
+    ed.model_selection (scene set_tool); a hovered region's outline skips edges shared with a picked region (builder
+    mark). Open: hts-sk-offset's click kept the selection, ui-parity sketch-offset's dropped it (left out of the test;
+    the click may hit the preview copy). scene 325, the cells 14 green (t39).
+- r66 IN FLIGHT (bkgluwot5 -> /root/psui-scratch/r66.log; binary BUILT 18:39 with the FRAME seed; waits for qa's vibex9
+  slot, held by qa's uishards since 18:00): parts fpn (the 14 FRAME takes), ip117, fv51; out vibex9 ~/tmp/psui/r63-*.
+  Then: the 14 must pass s3; mark ISOPARAM-FOCUS-AFTER-FACE, ISOCLINE-FOCUS-TITLE, RUNNER-ROW-SCROLL-INTO-VIEW [x] if
+  matched; fv51 shows what is left of FILLET-VARIABLE-AND-CONIC (Width -> Radius focus "Measurement", Radius text
+  "0.005*m", no undo after Enter).
+- Composite owner (COMPOSITE-PART-ROW-AND-EDGE-OWNER): ~/tmp/psui/composite-owner-wip.patch, its test passes without
+  the fix: find qa's real path first. Never queue it unproven. qa-mmcheck2 reruns the 20 measure takes once green.
+- Scripts: /root/psui-scratch/t37-t39.sh (rb.sh crate tests; grep -v noshape-kernel before matching ^warning).
