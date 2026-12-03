@@ -2593,8 +2593,9 @@ impl PartStudioView {
         let added = self.with_sketch(cx, |ed, data| ed.constraint_command(data, c)) == Some(true);
         if added {
             self.regen_sync(window, cx);
-            // Live 2270: a constraint added takes the last refusal's banner away.
-            if self.message.as_ref().is_some_and(|(k, _)| *k == noshape_model::display::FeatureStatus::Warning) {
+            // Live 2270: a constraint added takes the last refusal's banner away; "Sketch could not be solved." stays
+            // while the sketch still doesn't solve (live sketch-hover-over-d s38: Fix in an over-defined sketch).
+            if self.message.as_ref().is_some_and(|(k, m)| *k == noshape_model::display::FeatureStatus::Warning && m != crate::sketch_mode::SKETCH_NOT_SOLVED) {
                 self.message = None;
             }
         }
