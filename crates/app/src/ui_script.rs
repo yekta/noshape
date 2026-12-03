@@ -445,8 +445,9 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
             return Ok(b.center());
         }
         // An assembly list row live's runner names as a feature (asm26-hinge-limits-edit s34 "Revolute 1", asm26-group-row-menu
-        // "Group 1"): ours names its mates, groups and patterns as mates, the rest as instances.
-        if let Some((row, b)) = name.strip_prefix("feature:").and_then(|f| ["mate:", "instance:"].into_iter().map(|k| format!("{k}{f}")).find_map(|r| noshape_app_core::ui_script::bounds_of(&r).map(|b| (r, b)))) {
+        // "Group 1"): ours names its mates, groups and patterns as mates, the rest as instances; a Parts list row
+        // (qa mmq-07 s5: "Part 1").
+        if let Some((row, b)) = name.strip_prefix("feature:").and_then(|f| ["mate:", "instance:", "part:"].into_iter().map(|k| format!("{k}{f}")).find_map(|r| noshape_app_core::ui_script::bounds_of(&r).map(|b| (r, b)))) {
             return Ok(visible_center(b, noshape_app_core::ui_script::clip_of(&row)));
         }
         // A list popup's row live's runner names as a list row that ours marks as a menu row (qa UIS-LIST-ROW-MENU-ROWS,
@@ -842,15 +843,16 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
             // The pointer's target, before the match (a click, double click, right click or hover).
             let found = if !already && matches!(what, "click" | "dblclick" | "rclick" | "hover") {
                 let mut found = cx.update(|_, cx| fsv.as_ref().and_then(|v| v.read(cx).ui_target_point(&target, cx)).unwrap_or_else(|| locate(&target, &ps, &asm, &drw, cx))).unwrap_or_else(|e| Err(e.to_string()));
-                // A feature-list row out of the list's drawn rows is wheeled into view, down then up, as live's
-                // runner scrolls to it (qa RUNNER-ROW-SCROLL-INTO-VIEW: the 27-row measure-matrix start).
+                // A row out of its list's drawn rows is wheeled into view, down then up, as live's runner scrolls to
+                // it (qa RUNNER-ROW-SCROLL-INTO-VIEW: the 27-row measure-matrix start); the feature list, then the Parts
+                // list (qa mmq-07: "Part 1" below 30 feature rows).
                 if target.get("feature").is_some() {
-                    for down in [true, false] {
+                    for (list, down) in ["feature:", "part:"].into_iter().flat_map(|l| [(l, true), (l, false)]) {
                         for _ in 0..12 {
                             if found.is_ok() {
                                 break;
                             }
-                            let Some(c) = noshape_app_core::ui_script::named("feature:").into_iter().find_map(|(k, _)| noshape_app_core::ui_script::clip_of(&k)) else { break };
+                            let Some(c) = noshape_app_core::ui_script::named(list).into_iter().find_map(|(k, _)| noshape_app_core::ui_script::clip_of(&k)) else { break };
                             let dy = c.size.height * if down { -0.8 } else { 0.8 };
                             let wheel = ScrollWheelEvent { position: c.center(), delta: ScrollDelta::Pixels(point(px(0.), dy)), ..Default::default() };
                             let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::ScrollWheel(wheel), cx));
