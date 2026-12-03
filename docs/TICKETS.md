@@ -5,6 +5,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 12-03 11:5x: measure check tooling (lead 11:2x: independent real-click check of skasm's measure stack, 20 pairs; /root/qa-scratch/mm)
+- [ ] P2 **UI-DUMP-SKETCH-MEASURE-PANEL (psui)**: with a sketch open, the ui_state "measure" is the sketch readout (ui_script.rs ui_sketch_measure: `"panel": null`) even when the Measure panel is open ("["), so a ui-parity take cannot read the panel's rows in a sketch (measure-matrix-live-* rows with "context": "sketch" record them). Wanted: with the panel open, "measure.panel.items" holds its rows in a sketch too (as in the Part Studio, where measure_panel_state's rows are dumped). qa's 8 sketch pairs (mm/scen mmq-13..20) check only the quick readout until then.
+
 ## skasm via lead 12-03 11:5x: extruded circle edges' frame
 - [ ] P1 **EXTRUDED-CIRCLE-FRAME (core; bool's gate before landing)**: an extruded circle edge must keep the sketch
   circle's frame (live: z along the sketch normal, x the sketch's x, t = 0 at +X, ccw; behaviours.md "Extruded
