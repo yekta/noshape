@@ -1,8 +1,9 @@
 # Core modelling (agent "core"): current state
-TOP (12-03 03:08 UTC). NOW impeller #31 Extrude impellerraum (108 faces ours, main 96, live 59; lead 03:0x), worktree
-   core-f29 (clean at 46309fd3). F29 step 1 QUEUED 46309fd3 (Fillet 29 valid, 46 faces vs live 39); the rest PARKED in
-   IMPELLER-HALTER-F29-MITRE (probes core-scratch/f29/step2-probes.diff). Notes: core-scratch/f29/NOTES.md (tail);
-   par2.sh = impeller parity listing every differing feature.
+TOP (12-03 03:2x UTC). NOW impeller #31 Extrude impellerraum (lead 03:0x): volume/area/centroid match live, only the
+   counts differ (ours 108/302/195, main 96, live 59/158/100): faces left split. Running unit core-f29-f31a (saves the
+   regenerated doc, dumps #31's faces to vibex9 ~/tmp/core-f29/f31-ours.json); next: match against live.jsonl's
+   faces. State: core-scratch/f29/NOTES.md (tail). Worktree core-f29 clean at 46309fd3 (F29 step 1 QUEUED; the rest
+   PARKED in IMPELLER-HALTER-F29-MITRE).
  Then P3 BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
