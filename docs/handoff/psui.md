@@ -76,28 +76,38 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-29 (12-03 13:27; NOW-15..25 in docs/handoff/archive/psui.md)
+## RESUME HERE: NOW-30 (12-03 13:46; NOW-15..25 in docs/handoff/archive/psui.md)
 
-QUEUED f7e29253 (8 commits, 15 files, from worktree psui; clippy precheck passed after hoisting ui_script.rs's click
-target out of the match scrutinee): Configure suppression submenu; sketch Measure panel rows in ui_state + region Area
-test; FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (other_sketch_point_at ray depth, test
-a_sketchs_pick_takes_the_edge_in_front); Frame/Loft NO_EDGE_POINT; runner (feature row wheel, shot keeps button_late,
-unnamed_at_open); TICKETS. Tests /root/psui-scratch/t22.sh (vibex8) green. A failed land is the next task.
-- Spline reach is skasm's (lead 12-03, 38113fd845): my eval.rs on_screen() fix taken OUT of the stack, kept as
-  /root/psui-scratch/spline-reach-eval.patch (curve screen distance over chords; green with the spline test).
-- FEEL-PS-HIDDEN-EDGE-MIDPOINT-THROUGH-BODY: not reproduced as filed. GPU probe (removed): at (10,-15,0) ours takes
-  the midpoint (20,-30,10) of the fillet's VISIBLE front tangent edge (first ray hit), ~3 px from the click at live's
-  scale. FEEL-PS-SKETCH-MIDPOINT-REACH: every click is on the curve (shown-sketch reach 7 px) and inside the 9 px
-  square, as the recorded spec. Both rows annotated; wait on live's pick-matrix-1203 (REQUESTS qa 12:51).
-Replay r66a/r66b on vibex9 still building at 13:25 (pre-rebase tree; log /root/psui-scratch/resp/r66.log, outputs
-~/tmp/psui/r63-r66a|b); list ~/tmp/psui/list-ip117.txt to replay after the stack lands (needs the new run.py).
+QUEUED f7e29253 (8 commits from worktree psui; tests t22.sh green): Configure suppression submenu; sketch Measure panel
+rows + region Area test; FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (other_sketch_point_at ray depth); Frame/Loft
+NO_EDGE_POINT; runner fixes (ui_script.rs click target hoisted for clippy); TICKETS. A failed land is the next task.
+On land: qa re-filed FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE open on main (row ~42): drop the duplicate (union merge).
+Spline reach is skasm's: my fix kept as /root/psui-scratch/spline-reach-eval.patch.
+UNCOMMITTED in worktree psui (COMPOSITE-PART-ROW-AND-EDGE-OWNER, second half): ui_script.rs selection_kind_owner uses
+skasm's BodyDisplay::composite_member_name (f5f3c39394) first; test measure_matrix a_closed_composites_edge_names_its_member
+GREEN with the fix (t23.sh). A no-fix check runs (bg, reverted ui_script.rs, re-applies ~/tmp/psui-owner.patch when
+done): if `git diff --stat` lacks ui_script.rs, `git apply ~/tmp/psui-owner.patch`. Then commit + queue alone.
+The row's first half (s17 click on the collapsed "Composite parts (1)" row) is a live-runner click on a hidden row.
+der46: fixed by a6521d98f3 (field mark); added to ~/tmp/psui/list-ip117.txt (vibex9) for the post-stack replay.
+Replay r66a/r66b on vibex9 (pre-rebase tree; log /root/psui-scratch/resp/r66.log) was still building at 13:24.
 
-NEXT:
-1. When live's pick-matrix-1203 lands: compare the two PS midpoint rows; fix only what live shows differently.
-2. Read r66 replay; TICKETS [x] for qa's 1bed3bfd17 rows (FIELD-FOCUS-AFTER-PICK-AND-TAB, APPEARANCE-DIALOG-UNDO,
+NEXT (lead 12-03 13:4x, qa TICKETS 2fd80bb58d; FEEL-PS-HIDDEN-EDGE-MIDPOINT-THROUGH-BODY WITHDRAWN, live does the same):
+1. FEEL-PS-SKETCH-MIDPOINT-REACH (confirmed vs live): a shown sketch curve's midpoint target in the Part Studio is
+   smaller than a part edge's 9 px square: live took the line at (-8.4, 6.8) / (-6.8, 8.1) px from the midpoint and
+   the arc at (4.0, -6.0) px -> half-side < 6 (likely the 5 px pick square). behaviors.rs update_hover /
+   in_midpoint_window: a SketchCurve raw pick gets the smaller window; keep hover_matrix sketch_linemid_* green.
+   Probe pattern: GPU test with super::feel::{gpu_pointer, Pointer} on Matrix::open (measure_matrix_tests.rs).
+2. FEEL-PS-SKETCH-CURVE-REACH-7PX: Part Studio, 20 notches (0.112 mm/px), an arc 7 px off: live misses (PLANE Front),
+   ours takes it; lines, circles, points match. (Arc reach vs line: check the arc's drawn pick width / reach.)
+3. FEEL-PICK-FACE-OVER-HIDDEN-EDGE: click at the pixel of (330, -4, 0), the extruded ellipse's hidden back bottom
+   edge: live FACE Part 9, ours EDGE Part 9 (PS and sketch open). GPU pick edge depth bias lets a hidden edge through.
+skasm has FEEL-SKETCH-CIRCLE-REACH-7PX and FEEL-SKETCH-OPEN-PART-POINT-PICK.
+
+THEN:
+4. Read r66 replay; TICKETS [x] for qa's 1bed3bfd17 rows (FIELD-FOCUS-AFTER-PICK-AND-TAB, APPEARANCE-DIALOG-UNDO,
    FACE-MENU-EDIT-APPEARANCE, CHIP-NAMES-CURVE-VERTEX, TAG-PCB-HOLES-ITEM-MARK, LOFT-APEX-VERTEX-PICK),
    PRESELECT-TRIM-CURVE, LOFT-PATH-SECTIONS-EDGE, ADDED-ARRAY-ITEM-* where matched. ISOPARAM-FOCUS-AFTER-FACE likely
    fixed by a6521d98f3 + the runner (replay list-ip117). Core row for ec116 (Edit curve on circle/ellipse fails,
    ec116-circle s6; arc Degree live 3 ours 2); tell qa lf115-surface-normal is a live race.
-3. Open psui rows: der46 (select_item.rs ~2490 + ui_script.rs:306 chain), COMPOSITE-PART-ROW-AND-EDGE-OWNER,
+5. Open psui rows: der46 (select_item.rs ~2490 + ui_script.rs:306 chain), COMPOSITE-PART-ROW-AND-EDGE-OWNER,
    FILLET-VARIABLE-AND-CONIC (fv51 x5). TAG-FRAME-PROFILE-FACE stays core.
