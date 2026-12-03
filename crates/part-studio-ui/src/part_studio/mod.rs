@@ -5676,7 +5676,7 @@ impl PartStudioView {
                 } else {
                     this.ui.part_anchor = Some(id1.clone());
                     this.ui.anchor = None;
-                    let takes = this.edit.as_ref().and_then(|e| e.dialog.read(cx).active_filter()).map(|(_, f, _)| f.intersects(QueryFilter::BODY));
+                    let takes = this.edit.as_ref().and_then(|e| e.dialog.read(cx).active_filter()).map(|(_, f, _)| this.takes_body(&id1, f));
                     this.pick_body(id1.clone(), cx);
                     // Live (ui-parity boolean-subtract): a part picked from the list into a dialog gives the keyboard
                     // back to its active selection field (a list row takes no focus, unlike the graphics); a field

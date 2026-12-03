@@ -702,3 +702,16 @@ fn the_origin_in_a_dialog_is_a_vertex_of_origin(cx: &mut TestAppContext) {
     let picked = st["selection"]["items"].clone();
     assert_eq!((chips, picked[0]["kind"].clone(), picked[0]["owner"].clone()), (serde_json::json!(["Vertex of Origin"]), serde_json::json!("VERTEX"), serde_json::json!("Origin")), "{st}");
 }
+
+/// Live os74-part s7: a solid from the parts list goes nowhere in Offset surface's faces, which take sheets.
+#[gpui::test]
+fn a_solid_part_row_stays_out_of_a_field_of_sheets(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-part-row-sheets");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("offsetSurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let part = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).map(|b| b.name.clone()).expect("the part"));
+    click_row(cx, window, &format!("part:{part}"));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| d.read(cx).feature.params.query("surfacesAndFaces").len()), 0, "picks in Faces, surfaces, and sketch regions");
+}

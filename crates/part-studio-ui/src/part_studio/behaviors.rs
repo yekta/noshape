@@ -1921,6 +1921,15 @@ impl PartStudioView {
         });
     }
 
+    /// Whether a field of `filter` takes part `b` of its kind (a solid, a sheet).
+    pub(super) fn takes_body(&self, b: &BodyId, filter: QueryFilter) -> bool {
+        match self.context.as_ref().and_then(|c| c.body(b)).map(|b| b.kind) {
+            Some(noshape_model::display::BodyKind::Solid) => filter.intersects(QueryFilter::SOLID_BODY),
+            Some(noshape_model::display::BodyKind::Surface) => filter.intersects(QueryFilter::SHEET_BODY),
+            _ => filter.intersects(QueryFilter::BODY),
+        }
+    }
+
     pub(super) fn part_for_field(&self, r: &Reference, filter: QueryFilter) -> Option<Reference> {
         // (A curve's edge gives its curve: Trim curve's Curves to adjust, live cv50-trim-curve-planes.)
         if !filter.intersects(QueryFilter::BODY | QueryFilter::WIRE_BODY) || !matches!(r, Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_)) {
@@ -1966,7 +1975,7 @@ impl PartStudioView {
 
     /// Parts list click: dialog field (parts only) or additive selection.
     pub(super) fn pick_body(&mut self, b: BodyId, cx: &mut Context<Self>) {
-        let r = Reference::Body(b);
+        let r = Reference::Body(b.clone());
         if self.insert_go_pick(&r, cx) {
             return;
         }
@@ -1978,8 +1987,8 @@ impl PartStudioView {
         if let Some(e) = &self.edit {
             let dialog = e.dialog.clone();
             let Some((_, filter, _)) = dialog.read(cx).active_filter() else { return };
-            // Live: a pick the field doesn't take does nothing.
-            if !filter.intersects(QueryFilter::BODY) {
+            // Live: a pick the field doesn't take does nothing (os74-part s7: a solid into Offset surface's sheets).
+            if !self.takes_body(&b, filter) {
                 return;
             }
             dialog.update(cx, |d, cx| {
