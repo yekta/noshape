@@ -11816,6 +11816,27 @@ static OpOut with_reseated_circles(const OcShape& s, const OcShapeList& edges, F
   return run(s2, e2);
 }
 
+// (as with_reseated_circles') `faces` too, each the re-seated shape's face at its index.
+template <class F>
+static OpOut with_reseated_circles(const OcShape& s, const OcShapeList& edges, const OcShapeList& faces, F run)
+{
+  return with_reseated_circles(s, edges, [&](const OcShape& sa, const OcShapeList& ea) {
+    if (sa.shape.IsEqual(s.shape))
+      return run(sa, ea, faces);
+    ShapeIMap before, after;
+    TopExp::MapShapes(s.shape, TopAbs_FACE, before);
+    TopExp::MapShapes(sa.shape, TopAbs_FACE, after);
+    OcShapeList fa;
+    for (const TopoDS_Shape& f : faces.items)
+    {
+      const int i = before.FindIndex(f);
+      fa.items.push_back(i > 0 && i <= after.Extent() ? after(i).Oriented(f.Orientation()) : f);
+    }
+    fa.sources.assign(fa.items.size(), nullptr);
+    return run(sa, ea, fa);
+  });
+}
+
 OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii,
                 bool checked)
 {
@@ -12867,9 +12888,9 @@ OpOut op_chamfer(const OcShape& s, const OcShapeList& edges, const OcShapeList& 
   OpOut out;
   const ChFi3d::SamplesScope samples; // (as op_fillet's)
   int r = 0;
-  out   = with_reseated_circles(s, edges, [&](const OcShape& sa, const OcShapeList& ea) {
+  out   = with_reseated_circles(s, edges, faces, [&](const OcShape& sa, const OcShapeList& ea, const OcShapeList& fa) {
     OpOut o;
-    r = run_budgeted(blend_budget_seconds(), [&] { o = op_chamfer_unbudgeted(sa, ea, faces, mode, d1, d2, checked); });
+    r = run_budgeted(blend_budget_seconds(), [&] { o = op_chamfer_unbudgeted(sa, ea, fa, mode, d1, d2, checked); });
     return o;
   });
   if (r == 1)
