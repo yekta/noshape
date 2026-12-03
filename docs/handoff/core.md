@@ -1,24 +1,15 @@
 # Core modelling (agent "core"): current state
-TOP (12-03 04:11 UTC). NOW impeller #31 Extrude impellerraum (lead 03:0x). CAUSE FOUND: Sketch Stroemungskanal 2 =
-   2 concentric circles r32.5/r29.5 on the body's x=0 face (that face's 11 edges = live's at #29). The r29.5 circle lies
-   ON the face's channel B-spline edges (probe: max gap 0.013 um, our crossing tol 0.015 um: on the tolerance edge),
-   so the imprint (sketch regions_with) splits it at 24-34 noise crossings per spline: ours ~60 inner pieces, live 15
-   at OTHER spots (noise both sides, live's can't be matched).
-   FIX 1 (uncommitted, worktree core-f29, diff core-scratch/f29/fix31-v1.diff): crates/sketch/src/regions.rs
-   drop_overlap_crossings: an own sketch curve x imprinted face edge crossing is dropped when both sides of it lie
-   within IMPRINT_OVERLAP 1 um (shared edge; only where the edge leaves the curve splits). Result: #31 108 -> 52/134/83
-   (live 59/158/100), #34-#36 volumes 4-5k mm3 closer to live; sketch tests 47+217 ok, model sketch_assoc 11 ok;
-   imprint parity docs (bearing-block-takumi, c2-duct-multipart, c2-sm-jog-panel, clamp-hms, motor-mount-jack) match
-   to the end, c2-fan-blade-sweep 48/53 = known baseline.
-   FIX 2 (same diff, crates/ops/src/parity.rs extrude_entity): #33 Move face 1 (4 SWEPT_FACE queries of Extrude 6 from
-   the OUTER circle) was translated to the INNER wall's faces before AND after fix 1 (nearest-centroid rule; a whole
-   cylinder's centroid is on its axis; pre-fix volume match was luck). Now: closed curve -> a cylinder face by
-   |distance from axis - radius|, ties by centroid. RUNNING unit core-f29-v3 (log core-scratch/f29/v3.log): clippy
-   sketch+ops, ops lib parity::, parity of impeller + imprint docs, parity_assemblies asm-isaac-ball/asm-robotic-arm.
-   WORKTREE ALSO HAS A TMPDBG probe (TMPDBG_SWEPT in parity.rs, = core-scratch/f29/probe-swept.diff): next run
-   core-scratch/f29/full.sh (full parity_models via ~/bin/slot, lists docs whose SWEPT_FACE pick changed), compare
-   those docs vs main, then REMOVE the probe (git apply -R probe-swept.diff), commit "core: ..." (sketch + ops), T1s,
-   land.sh. Notes: core-scratch/f29/NOTES.md tail. F29 step 1 46309fd3 queued; its rest PARKED in its ticket.
+TOP (12-03 08:05 UTC). QUEUED dff23a98 (core-f29, 2 commits): impeller #31 sketch imprint overlap fix (regions.rs
+   drop_overlap_crossings, IMPRINT_OVERLAP 1 um: #31 52 faces, live 59, was 108) + parity Move face 1 (parity.rs:
+   live's one-id queries naming pieces of one face of ours -> that face, faces_by_sum at the query-list level; #33
+   volume/area as live) + TICKETS SPEED-FILLET-SPLIT-1203. Full parity 140/189 docs, only impeller moved (29/48).
+   T1 green. vibex9 targets cleared (lead 07:5x: 20 GB cap; builds export CARGO_PROFILE_DEV_DEBUG=line-tables-only).
+ NOW (lead order): F29 rest = remove the leftover lens face (object face 45, edges 62/126, 1.12 mm, x 5.9-7.0,
+   y -0.27, z -44.1, at #29's junction): it makes Fillet Bohrungssitz Ansaugflasch decline 7/9 cuts to OCCT (5.95 s Mac
+   vs live 246 ms). Probes: core-scratch/f29/step2-probes.diff (tmpdbg_f29_once), notes core-scratch/f29/NOTES.md.
+ Then the Chamfer rows together (IMPELLER-CHAMFER-LENS-TOOL + SPEED-CHAMFER-TANGENT-ARC, crash957 110 ms vs live 7;
+   worktree core-ch has a TMPDBG_SLAB A/B, inconclusive), then SPEED-FILLET-SPLIT-1203, then qa's
+   ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS (suite suites/uipaddbtn-1202 on vibex9). skasm has Delete face 2.
  Then P3 BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
