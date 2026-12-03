@@ -7320,7 +7320,9 @@ impl PartStudioView {
                 })));
                 let vs = v.clone();
                 m = m.submenu("Select", window, cx, move |mut sm, _, _| {
-                    for how in noshape_sketch::RelatedSelection::ALL {
+                    // Only a selection with a curve gets the related rows: a point alone has "Create selection…" (live
+                    // sketch-used-select-submenu-arc s83, the used arc's midpoint; live/skasm/used-arc-select-1203).
+                    for how in noshape_sketch::RelatedSelection::ALL.into_iter().filter(|_| curves_selected) {
                         let v = vs.clone();
                         sm = sm.item(crate::os_menu::OsMenuItem::new(how.label()).on_click(move |_, _, cx| v.update(cx, |this, cx| {
                             this.close_context_menu(cx);

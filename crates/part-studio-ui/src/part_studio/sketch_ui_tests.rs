@@ -7746,6 +7746,50 @@ fn a_plane_behind_the_sketch_gets_its_menu(cx: &mut TestAppContext) {
     assert_eq!(own[2], "Hide Top plane", "{own:?}");
 }
 
+/// Live sketch-used-select-submenu-arc s83 (live/skasm/used-arc-select-1203: its "used arc" is the arc's midpoint used
+/// as a point): Select ▸ on a point alone has only "Create selection…"; with a line selected too, all four rows (live
+/// sketch-used-select-submenu-box).
+#[gpui::test]
+fn a_points_select_submenu_has_only_create_selection(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-point-select-submenu", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 360.));
+    keys(cx, window, &["escape"]);
+    let (line, end) = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let l = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+        (l, d.sketch.endpoints(l).unwrap().1)
+    });
+    let rows = |cx: &mut TestAppContext, selected: Vec<noshape_sketch::EntityId>| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.activate_tool(Tool::Select, w, cx);
+                v.sketch.as_mut().unwrap().selection = selected.clone();
+                v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), None, w, cx);
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+        let menu = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.clone())).expect("the menu");
+        let height = cx.update(|cx| menu.read(cx).content_height());
+        let mut got = Vec::new();
+        let mut y = 0.0;
+        while y < height && got.is_empty() {
+            cx.update(|cx| menu.update(cx, |m, _| m.hover_at(px(y))));
+            let state = cx.update(|cx| crate::os_menu::menu_state(&menu, cx)).unwrap_or_default();
+            let labels: Vec<String> = state["rows"].as_array().into_iter().flatten().filter_map(|r| r.as_str().map(String::from)).collect();
+            if labels.iter().any(|l| l == "Create selection…") {
+                got = labels;
+            }
+            y += 4.0;
+        }
+        cx.update(|cx| view.update(cx, |v, cx| v.close_context_menu(cx)));
+        got
+    };
+    assert_eq!(rows(cx, vec![end]), ["Create selection…"], "a point");
+    assert_eq!(rows(cx, vec![end, line]), ["Tangent connected edges", "Equal length/radius edges", "Parallel edges", "Create selection…"], "a point and a line");
+}
+
 /// Live 11-17 ctx-menus-1117 (menus-sk.json): the sketch's right-click menus on a line, on its end, on a line and its
 /// end selected, with Line drawing (Add comment, a cloud item, left out). The Part Studio's only sketch: no Hide other / all
 /// sketches (live behaviours "qa4 r5 s6b" (5); with another sketch, hover_matrix's sk_a_lines_menu_hides_other_sketches).
