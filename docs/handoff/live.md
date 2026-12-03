@@ -1,4 +1,4 @@
-# live handoff (2026-12-03 09:00 UTC): RESUME HERE
+# live handoff (2026-12-03 10:46 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json), docs/parity JSONs and
 sections of /root/onshape-research/live/behaviours.md. History: /root/onshape-research/live/HANDOFF-live.md (not a git repo; append a line per
@@ -6,16 +6,15 @@ batch). Standing approval (user): run depth batches yourself, thinnest Part Stud
 account's remembered settings after each, agents' REQUESTS first, report each batch to the lead in at most 5 lines. Sheet metal is parked.
 
 ## RESUME HERE
-1. Worktree /root/.local/share/motile/worktrees/noshape/776dfea9, branch live-takes3-1126. Batch 116 (d7995f9b) on main 08:46; psui, skasm
-   and qa told. Batches 117-119 (39836a82, 12e58288, 36c42ef6) QUEUED ae033298 at 08:47 (b145/land117.log). Batch 120 Delete part
-   (6a6ebd83) committed on top. If the lead reports a failed land, fix forward and land again.
-2. Land chain: unit live-land120 (/root/live2-scratch/l24/b148/land120.sh) waits until "depth batch 119: Offset surface" is on origin/main
-   (every 2 min, gives up after 18 h), logs "36C42EF6 ON MAIN", then runs `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from the
-   worktree (log b148/land120.log; "LAND120 rc=…" in /root/live2-scratch/l24/rt/run.log). It needs the tree clean of tracked changes: never
-   leave tracked edits in that worktree. Don't poll land.sh --status.
-3. When 117-119 and then 120 reach main: tell psui, skasm and qa (ids only from /root/lead-scratch/roster.md; agent_status first).
-4. Next batch 121: Frame / End cap on frame-l (batch 73 picks; 17 takes each at 08:32), then Thicken (18). Scratch l24/b149, unit b149m
-   (b145m..b148m used).
+1. Worktree /root/.local/share/motile/worktrees/noshape/776dfea9, branch live-takes3-1126. On main: batches 116-120 (120 Delete part at
+   10:15); psui, skasm and qa told up to 120. QUEUED 053b4138 at 10:15: 121 Frame (72cdbec7) + 122 Thicken (30ad95fc) (b149/land121.log).
+   Committed on top: 123 End cap (35bdaf33). If the lead reports a failed land, fix forward and land again.
+2. Land chain: unit live-land123 (/root/live2-scratch/l24/b151/land123.sh) waits until "depth batch 122: Thicken" is on origin/main (every
+   2 min, gives up after 18 h), logs "30AD95FC ON MAIN", then runs `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from the worktree
+   (log b151/land123.log; "LAND123 rc=…" in /root/live2-scratch/l24/rt/run.log). Needs the tree clean of tracked changes. Don't poll --status.
+3. When 121+122 and then 123 reach main: tell psui, skasm and qa (ids only from /root/lead-scratch/roster.md; agent_status first).
+4. Next: batch 124, the next-thinnest Part Studio area (count takes per tool in tests/ui-parity; Frame, End cap, Thicken, Delete part are
+   now ~29 each). Scratch l24/b152, unit b152m (b145m..b151m used).
 
 ## Lanes (lane 4 signed in, its batch ran until 08:31; lanes 1 and 2 were signed in at the 06:0x matrix retakes; on a 401 or sign-out: /root/live2-scratch/bin/relogin2.sh <lane>)
 - Runner: `bash /root/live2-scratch/l24/rt/lane.sh <lane> <list>` runs rt/sc/<n>.json into rt/out/<n>.json (Xvfb :12<lane>, CDP 934<lane>,
@@ -24,7 +23,7 @@ account's remembered settings after each, agents' REQUESTS first, report each ba
 - 08:0x: lane 4's page closed once mid-take (ip117-cone-v-equal, "Target page, context or browser has been closed"); the lane recovered by
   itself, a retake was clean. Check psum output for FAIL lines before writing up.
 
-## Batch pipeline (copy the previous batch dir, l24/b148 is the latest)
+## Batch pipeline (copy the previous batch dir, l24/b151 is the latest)
 head.py (helpers), genNNN.py + takesNNN.py (tk(n, about, steps)), l4m.txt (peek1, takes, [restore], peek2), run-m.sh (unit, marker "B1xx M2 DONE"),
 psum.py (summary; FEAT = the feature name), texts.py (liveNNN.json, names.txt, startNNN.txt, noteNNN.txt), skip.txt,
 `python3 /root/live2-scratch/l24/b62/conv49.py $(cat names.txt)`, `/root/live2-scratch/l24/rem/add.py write <prefix4>` (add the prefix to FEAT
@@ -38,7 +37,9 @@ ellipse (336, -15.196, 10); Part 8 spline (280, -12, 15). Sketch 10 entities nee
 
 ## Remembered settings
 Offset surface remembers Offset: restored to 3 mm unflipped by os119-restore and checked by os119-peek2. Edit curve, Isoparametric curve,
-Isocline and Delete part remember nothing.
+Isocline, Delete part and Thicken remember nothing. Frame remembers its profile
+(Rectangular tube, ISO 20 x 20 x 2, unchanged by 121/123). End cap remembers Offset and Treatment type: restored to 0 mm / None by
+ec123-restore, checked by ec123-peek2.
 
 ## Open REQUESTS
 None open for live at 08:30 (the last rows, psui corner-edge-pick-1202 and skasm's focus and dim-arc retakes, are done).
