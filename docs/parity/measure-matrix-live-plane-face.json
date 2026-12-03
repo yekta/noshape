@@ -1,0 +1,1871 @@
+{
+ "kind": "planar face",
+ "row": "plane-face",
+ "start": "measure-matrix (tests/ui-parity/starts.json)",
+ "source": "live Onshape, measure matrix (lead P1, 12-03), lanes 1, 2 and 4",
+ "note": "Per selection: picks in pick order, a plain click each unless 'click' says otherwise. Ctrl+click on a feature-list row (Top, Front, Plane 1, Origin, Mate connector 1) does not add it to a selection in live, so list rows are picked first; Origin + Top is Shift+click on Top with nothing selected, Top + Front is Top then Shift+click on Front (Shift+click on a list row selects the range from the last selected row); Plane 1 and Mate connector 1 are clicked on the canvas ('canvas_at') when the other pick is also a list row; parts after the first pick are Ctrl+clicked in the Parts list. 'zoom_notches': the pick was made after that many mouse-wheel notches in at the pick point (the fillet arcs, the sketch arc, spline and regions: at the fit view the click takes a nearby end, mid or centre point), then f. After the picks, 2.5 s: 'quick' = the bottom-right readout rows in order; then '[': 'panel' = the Measure panel rows in order. Row names as live's DOM gives them: icon rows keep their icon name (svg-icon-XYZ-Icons-AlongX/Y/Z = the X/Y/Z of a point or a delta, svg-icon-X/Y/ZLinearLimitMin/Max = the X/Y/Z components of Min/Max dist). 'selected' = live's selection items after the picks ([kind, owner]); 'check' marks a selection whose pick count or kinds differ from the picks. 'context': 'part studio', or 'sketch' = Sketch 10 open for editing. 'not_selectable_together': pairs live would not hold as one selection, with what was tried and what live kept.",
+ "selections": [
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "planar face",
+     "at": [
+      285,
+      0,
+      15
+     ],
+     "owner": "Part 8",
+     "note": "top, z 15",
+     "id": "plane-face-par"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "5.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "5.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-5.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "2014.893",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "220.057",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "220.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-5.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "291.645",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "289.943",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "31.065",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-5.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 8"
+    ]
+   ],
+   "take": "mm-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "2435.177",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "84.005",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "79.778",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-17.095",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 2"
+    ]
+   ],
+   "take": "mm-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "cone face",
+     "at": [
+      152.5,
+      -4.33,
+      10
+     ],
+     "owner": "Part 5",
+     "id": "cone"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "1881.021",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "152.844",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "149.767",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "23.041",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "92.195",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "90.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 5"
+    ]
+   ],
+   "take": "mm-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "130.357",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "191.448",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "130.357",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "130.025",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.288",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "2435.177",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "191.448",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "189.848",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "22.335",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.551",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 6"
+    ]
+   ],
+   "take": "mm-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "2757.677",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "235.167",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "233.888",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "22.275",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.173",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "166.294",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "166.007",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.765",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mm-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "free-form face",
+     "at": [
+      280,
+      -12,
+      3
+     ],
+     "owner": "Part 8",
+     "note": "the extruded spline side",
+     "id": "freeform"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "220.057",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "220.057",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "220.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-5.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1833.486",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "291.076",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "290.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 8"
+    ]
+   ],
+   "take": "mmf1-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "offset plane",
+     "plane": "Plane 1",
+     "note": "Top offset 10 mm",
+     "id": "offset-plane"
+    },
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     null
+    ],
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "origin",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "id": "origin"
+    },
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     null
+    ],
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "mate connector",
+     "at": [
+      80,
+      -15,
+      20
+     ],
+     "feature": "Mate connector 1",
+     "id": "mate-connector"
+    },
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "71.589",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     "Mate connector 1"
+    ],
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "whole part",
+     "part": "Part 1",
+     "id": "part"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "BODY",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "sketch point",
+     "at": [
+      10,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-point"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "37.086",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "37.086",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-7.575",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-30.299",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "74.833",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-60.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-plane-face-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "sketch line",
+     "at": [
+      25,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-60.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "36.056",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-plane-face-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "37.537",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "98.939",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "37.537",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-28.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "98.939",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "67.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "sketch circle",
+     "at": [
+      96,
+      -67,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "r 6",
+     "id": "s-circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "52.451",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "112.148",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "52.451",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "35.595",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-32.926",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "112.148",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "84.600",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-70.852",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "37.699",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-plane-face-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "sketch spline",
+     "at": [
+      116,
+      -60.13,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 30,
+     "id": "s-spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "71.641",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "71.641",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "59.755",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-34.084",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "139.679",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "120.741",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-67.319",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "53.193",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "sketch region",
+     "at": [
+      93.182,
+      -63.818,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "the ring between r 3 and r 6",
+     "zoom_notches": 30,
+     "id": "s-region"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1263.363",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "52.451",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "35.595",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-32.926",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "112.148",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "84.600",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-70.852",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "planar face",
+     "at": [
+      75,
+      -18,
+      20
+     ],
+     "owner": "Part 2",
+     "note": "top, z 20",
+     "zoom_notches": 20,
+     "id": "plane-face-coplanar"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1492.699",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "81.589",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "79.778",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-17.095",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 2"
+    ]
+   ],
+   "take": "mmf4-plane-face-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    },
+    {
+     "kind": "planar face",
+     "at": [
+      50,
+      -15,
+      10
+     ],
+     "owner": "Part 1",
+     "note": "right, x 50",
+     "id": "plane-face-perp"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp planes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp planes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "1778.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "53.852",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-plane-face-ps2"
+  }
+ ]
+}

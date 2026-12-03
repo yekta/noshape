@@ -1,0 +1,1411 @@
+{
+ "kind": "sphere face",
+ "row": "sphere",
+ "start": "measure-matrix (tests/ui-parity/starts.json)",
+ "source": "live Onshape, measure matrix (lead P1, 12-03), lanes 1, 2 and 4",
+ "note": "Per selection: picks in pick order, a plain click each unless 'click' says otherwise. Ctrl+click on a feature-list row (Top, Front, Plane 1, Origin, Mate connector 1) does not add it to a selection in live, so list rows are picked first; Origin + Top is Shift+click on Top with nothing selected, Top + Front is Top then Shift+click on Front (Shift+click on a list row selects the range from the last selected row); Plane 1 and Mate connector 1 are clicked on the canvas ('canvas_at') when the other pick is also a list row; parts after the first pick are Ctrl+clicked in the Parts list. 'zoom_notches': the pick was made after that many mouse-wheel notches in at the pick point (the fillet arcs, the sketch arc, spline and regions: at the fit view the click takes a nearby end, mid or centre point), then f. After the picks, 2.5 s: 'quick' = the bottom-right readout rows in order; then '[': 'panel' = the Measure panel rows in order. Row names as live's DOM gives them: icon rows keep their icon name (svg-icon-XYZ-Icons-AlongX/Y/Z = the X/Y/Z of a point or a delta, svg-icon-X/Y/ZLinearLimitMin/Max = the X/Y/Z components of Min/Max dist). 'selected' = live's selection items after the picks ([kind, owner]); 'check' marks a selection whose pick count or kinds differ from the picks. 'context': 'part studio', or 'sketch' = Sketch 10 open for editing. 'not_selectable_together': pairs live would not hold as one selection, with what was tried and what live kept.",
+ "selections": [
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Radius",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Radius",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Diameter",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "190.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 6"
+    ]
+   ],
+   "take": "mm-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    },
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "16.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "64.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "16.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "16.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "2835.774",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "64.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "64.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 6"
+    ],
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mm-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    },
+    {
+     "kind": "free-form face",
+     "at": [
+      280,
+      -12,
+      3
+     ],
+     "owner": "Part 8",
+     "note": "the extruded spline side",
+     "id": "freeform"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "72.462",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "72.462",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "70.299",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-17.575",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1911.583",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "121.467",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "119.868",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-16.346",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.897",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 6"
+    ],
+    [
+     "FACE",
+     "Part 8"
+    ]
+   ],
+   "take": "mmf2-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-10.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "FACE",
+     "Part 6"
+    ]
+   ],
+   "take": "mmf2-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "offset plane",
+     "plane": "Plane 1",
+     "note": "Top offset 10 mm",
+     "id": "offset-plane"
+    },
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     null
+    ],
+    [
+     "FACE",
+     "Part 6"
+    ]
+   ],
+   "take": "mmf2-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "origin",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "id": "origin"
+    },
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Radius",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Radius",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Diameter",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "190.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     null
+    ],
+    [
+     "FACE",
+     "Part 6"
+    ]
+   ],
+   "take": "mmf2-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "mate connector",
+     "at": [
+      80,
+      -15,
+      20
+     ],
+     "feature": "Mate connector 1",
+     "id": "mate-connector"
+    },
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "101.467",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "111.467",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "121.467",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "101.467",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-100.132",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-13.654",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "9.103",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "111.467",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "-110.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "121.467",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-119.868",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-16.346",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "10.897",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     "Mate connector 1"
+    ],
+    [
+     "FACE",
+     "Part 6"
+    ]
+   ],
+   "take": "mmf2-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    },
+    {
+     "kind": "whole part",
+     "part": "Part 1",
+     "id": "part"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Radius",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Radius",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Diameter",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "190.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 6"
+    ],
+    [
+     "BODY",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    },
+    {
+     "kind": "sketch point",
+     "at": [
+      10,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-point"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "180.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "190.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "200.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "180.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-170.526",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-56.842",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.474",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "190.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "-180.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-60.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "200.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-189.474",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-63.158",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.526",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 6"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    },
+    {
+     "kind": "sketch line",
+     "at": [
+      25,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "151.864",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "190.555",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "60.828",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "151.864",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-140.733",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-56.293",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.382",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "190.555",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-179.415",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-63.323",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.554",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "60.828",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-60.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 6"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    },
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Center dist",
+     "value": "143.614",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "148.163",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "121.646",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Center dist",
+     "value": "143.614",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "-125.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "148.163",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-134.047",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-62.198",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.724",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "121.646",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-105.830",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-59.265",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.240",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 6"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    },
+    {
+     "kind": "sketch circle",
+     "at": [
+      96,
+      -67,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "r 6",
+     "id": "s-circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Center dist",
+     "value": "120.785",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "136.765",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "104.807",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Center dist",
+     "value": "120.785",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "-100.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-67.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "136.765",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-113.266",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-75.889",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.789",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "104.807",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-86.739",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-58.115",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.129",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "37.699",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 6"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    },
+    {
+     "kind": "sketch spline",
+     "at": [
+      116,
+      -60.13,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 30,
+     "id": "s-spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "70.554",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "70.554",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-48.172",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-50.800",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-8.759",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "123.798",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-92.469",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-81.591",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.879",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "53.193",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 6"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-sphere-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    },
+    {
+     "kind": "sketch region",
+     "at": [
+      93.182,
+      -63.818,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "the ring between r 3 and r 6",
+     "zoom_notches": 30,
+     "id": "s-region"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "104.807",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "136.765",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "104.807",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-86.739",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-58.115",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.129",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1341.460",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "136.765",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-113.266",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-75.889",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.789",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 6"
+    ],
+    [
+     "FACE",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-sphere-ps1"
+  }
+ ]
+}

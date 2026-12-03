@@ -1,0 +1,2922 @@
+{
+ "kind": "line edge",
+ "row": "line",
+ "start": "measure-matrix (tests/ui-parity/starts.json)",
+ "source": "live Onshape, measure matrix (lead P1, 12-03), lanes 1, 2 and 4",
+ "note": "Per selection: picks in pick order, a plain click each unless 'click' says otherwise. Ctrl+click on a feature-list row (Top, Front, Plane 1, Origin, Mate connector 1) does not add it to a selection in live, so list rows are picked first; Origin + Top is Shift+click on Top with nothing selected, Top + Front is Top then Shift+click on Front (Shift+click on a list row selects the range from the last selected row); Plane 1 and Mate connector 1 are clicked on the canvas ('canvas_at') when the other pick is also a list row; parts after the first pick are Ctrl+clicked in the Parts list. 'zoom_notches': the pick was made after that many mouse-wheel notches in at the pick point (the fillet arcs, the sketch arc, spline and regions: at the fit view the click takes a nearby end, mid or centre point), then f. After the picks, 2.5 s: 'quick' = the bottom-right readout rows in order; then '[': 'panel' = the Measure panel rows in order. Row names as live's DOM gives them: icon rows keep their icon name (svg-icon-XYZ-Icons-AlongX/Y/Z = the X/Y/Z of a point or a delta, svg-icon-X/Y/ZLinearLimitMin/Max = the X/Y/Z components of Min/Max dist). 'selected' = live's selection items after the picks ([kind, owner]); 'check' marks a selection whose pick count or kinds differ from the picks. 'context': 'part studio', or 'sketch' = Sketch 10 open for editing. 'not_selectable_together': pairs live would not hold as one selection, with what was tried and what live kept.",
+ "selections": [
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      0
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 0 (parallel)",
+     "id": "line-par"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "36.056",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "60.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "full-circle edge",
+     "at": [
+      85,
+      -23.660254,
+      20
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15), z 20",
+     "id": "circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "23.541",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "71.847",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "15.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "23.541",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "21.056",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "10.528",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "71.847",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "69.701",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "17.425",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "92.832",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "EDGE",
+     "Part 2"
+    ]
+   ],
+   "take": "mm-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "arc edge",
+     "at": [
+      10.937,
+      -24.226,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "fillet r 10 about z at (20, -20), z 20",
+     "zoom_notches": 20,
+     "id": "arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Intersection angle",
+     "value": "0.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "41.231",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Intersection angle",
+     "value": "0.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "41.231",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "45.708",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "spline edge",
+     "at": [
+      280,
+      -12,
+      15
+     ],
+     "owner": "Part 8",
+     "id": "spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "220.284",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "220.284",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "220.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-5.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "280.446",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "280.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-5.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "73.663",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "EDGE",
+     "Part 8"
+    ]
+   ],
+   "take": "mm-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "268.923",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "268.923",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "268.008",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "19.779",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "322.781",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "321.994",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "20.188",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "88.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "EDGE",
+     "Part 9"
+    ]
+   ],
+   "take": "mm-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Curvature deviation",
+     "value": "0.00",
+     "units": "%"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "50.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "23.541",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "74.578",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "23.541",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "21.056",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "10.528",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "74.578",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "69.701",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "17.425",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 2"
+    ]
+   ],
+   "take": "mm-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "cone face",
+     "at": [
+      152.5,
+      -4.33,
+      10
+     ],
+     "owner": "Part 5",
+     "id": "cone"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "96.498",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "144.804",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "96.498",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "90.422",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "27.127",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "702.481",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "144.804",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "139.744",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "32.249",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 5"
+    ]
+   ],
+   "take": "mm-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "133.527",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "182.916",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "31.623",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "133.527",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "130.246",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "27.910",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.303",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "182.916",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "179.831",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "31.735",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.578",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center dist",
+     "value": "31.623",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 6"
+    ]
+   ],
+   "take": "mm-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "168.773",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "226.357",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "168.773",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "166.197",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "27.700",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.768",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "226.357",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "223.855",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "31.979",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.180",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mm-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "free-form face",
+     "at": [
+      280,
+      -12,
+      3
+     ],
+     "owner": "Part 8",
+     "note": "the extruded spline side",
+     "id": "freeform"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "220.284",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "220.284",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "220.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-5.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "281.114",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "280.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "654.946",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Part 8"
+    ]
+   ],
+   "take": "mmf1-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "offset plane",
+     "plane": "Plane 1",
+     "note": "Top offset 10 mm",
+     "id": "offset-plane"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     null
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "origin",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "id": "origin"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     null
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "mate connector",
+     "at": [
+      80,
+      -15,
+      20
+     ],
+     "feature": "Mate connector 1",
+     "id": "mate-connector"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "33.541",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "33.541",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "61.847",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "60.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     "Mate connector 1"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "whole part",
+     "part": "Part 1",
+     "id": "part"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "BODY",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-line-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "sketch point",
+     "at": [
+      10,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-point"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "37.417",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "37.417",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "53.852",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-line-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "sketch line",
+     "at": [
+      25,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "36.056",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "36.056",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "46.904",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "36.056",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "50.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-line-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "37.537",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "72.450",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "44.721",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "37.537",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-28.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "72.450",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "57.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "44.721",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "48.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "sketch circle",
+     "at": [
+      96,
+      -67,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "r 6",
+     "id": "s-circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "52.451",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "87.494",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "42.059",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "52.451",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "35.595",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-32.926",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "87.494",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "75.305",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-39.804",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center dist",
+     "value": "42.059",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "37.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "67.699",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-line-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "sketch spline",
+     "at": [
+      116,
+      -60.13,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 30,
+     "id": "s-spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "71.641",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "71.641",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "59.755",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-34.084",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "120.037",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "115.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-28.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "83.193",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "sketch region",
+     "at": [
+      93.182,
+      -63.818,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "the ring between r 3 and r 6",
+     "zoom_notches": 30,
+     "id": "s-region"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "87.494",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "75.305",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-39.804",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "84.823",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "52.451",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "35.595",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-32.926",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "FACE",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      50,
+      -22,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along y at x 50, z 20 (perpendicular, meets line at (50, -30, 20))",
+     "id": "line-perp"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp lines angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp lines angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "42.426",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "60.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-line-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      50,
+      -22,
+      0
+     ],
+     "owner": "Part 1",
+     "note": "along y at x 50, z 0 (perpendicular skew to line)",
+     "id": "line-skew"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp lines angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp lines angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Perp dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "46.904",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "60.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-line-ps3"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      50,
+      -30,
+      5
+     ],
+     "owner": "Part 1",
+     "note": "along z at (50, -30), crosses Plane 1",
+     "id": "line-vert"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp lines angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp lines angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "36.056",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "50.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-line-ps3"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Front",
+     "id": "front"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      20,
+      0,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y 0, z 20 (in the Front plane)",
+     "id": "line-front"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Curvature deviation",
+     "value": "0.00",
+     "units": "%"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "40.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Front"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "offset plane",
+     "plane": "Plane 1",
+     "note": "Top offset 10 mm",
+     "id": "offset-plane"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      50,
+      -30,
+      5
+     ],
+     "owner": "Part 1",
+     "note": "along z at (50, -30), crosses Plane 1",
+     "id": "line-vert"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp line and plane angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp line and plane angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Curvature deviation",
+     "value": "0.00",
+     "units": "%"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     null
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      50,
+      -30,
+      5
+     ],
+     "owner": "Part 1",
+     "note": "along z at (50, -30), crosses Plane 1",
+     "id": "line-vert"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp line and plane angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp line and plane angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Curvature deviation",
+     "value": "0.00",
+     "units": "%"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mmf1-line-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      50,
+      -22,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along y at x 50, z 20 (perpendicular, meets line at (50, -30, 20))",
+     "id": "line-perp"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      50,
+      -30,
+      5
+     ],
+     "owner": "Part 1",
+     "note": "along z at (50, -30), crosses Plane 1",
+     "id": "line-vert"
+    }
+   ],
+   "quick": [],
+   "panel": [
+    {
+     "name": "Length",
+     "value": "80.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-line-ps3"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    },
+    {
+     "kind": "model vertex",
+     "at": [
+      50,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "id": "vertex"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "30.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 1"
+    ],
+    [
+     "VERTEX",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-line-ps3"
+  }
+ ]
+}

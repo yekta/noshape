@@ -1,0 +1,1974 @@
+{
+ "kind": "cylinder face",
+ "row": "cylinder",
+ "start": "measure-matrix (tests/ui-parity/starts.json)",
+ "source": "live Onshape, measure matrix (lead P1, 12-03), lanes 1, 2 and 4",
+ "note": "Per selection: picks in pick order, a plain click each unless 'click' says otherwise. Ctrl+click on a feature-list row (Top, Front, Plane 1, Origin, Mate connector 1) does not add it to a selection in live, so list rows are picked first; Origin + Top is Shift+click on Top with nothing selected, Top + Front is Top then Shift+click on Front (Shift+click on a list row selects the range from the last selected row); Plane 1 and Mate connector 1 are clicked on the canvas ('canvas_at') when the other pick is also a list row; parts after the first pick are Ctrl+clicked in the Parts list. 'zoom_notches': the pick was made after that many mouse-wheel notches in at the pick point (the fillet arcs, the sketch arc, spline and regions: at the fit view the click takes a nearby end, mid or centre point), then f. After the picks, 2.5 s: 'quick' = the bottom-right readout rows in order; then '[': 'panel' = the Measure panel rows in order. Row names as live's DOM gives them: icon rows keep their icon name (svg-icon-XYZ-Icons-AlongX/Y/Z = the X/Y/Z of a point or a delta, svg-icon-X/Y/ZLinearLimitMin/Max = the X/Y/Z components of Min/Max dist). 'selected' = live's selection items after the picks ([kind, owner]); 'check' marks a selection whose pick count or kinds differ from the picks. 'context': 'part studio', or 'sketch' = Sketch 10 open for editing. 'not_selectable_together': pairs live would not hold as one selection, with what was tried and what live kept.",
+ "selections": [
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Diameter",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Diameter",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Radius",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ]
+   ],
+   "take": "mm-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      82,
+      -18.464,
+      -10
+     ],
+     "owner": "Part 3",
+     "note": "r 4 about z at (80, -15)",
+     "id": "cylinder-coax"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel axes dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "6.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "42.379",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel axes dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1759.292",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "6.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "6.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "42.379",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-9.899",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "9.899",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-40.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "FACE",
+     "Part 3"
+    ]
+   ],
+   "take": "mm-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "cone face",
+     "at": [
+      152.5,
+      -4.33,
+      10
+     ],
+     "owner": "Part 5",
+     "id": "cone"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel axes dist",
+     "value": "71.589",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "51.589",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "93.747",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel axes dist",
+     "value": "71.589",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1959.119",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "51.589",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "50.444",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "10.809",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "93.747",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "89.556",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "19.191",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "FACE",
+     "Part 5"
+    ]
+   ],
+   "take": "mm-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "91.018",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "111.018",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "131.430",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "91.018",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "90.183",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "12.298",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "2513.274",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "111.018",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "-110.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "131.430",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "129.783",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "17.698",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.824",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "FACE",
+     "Part 6"
+    ]
+   ],
+   "take": "mm-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel axes dist",
+     "value": "150.748",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "126.748",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "175.041",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel axes dist",
+     "value": "150.748",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "150.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "2835.774",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "126.748",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "126.119",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "12.612",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "175.041",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "173.874",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "17.387",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.234",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mm-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "free-form face",
+     "at": [
+      280,
+      -12,
+      3
+     ],
+     "owner": "Part 8",
+     "note": "the extruded spline side",
+     "id": "freeform"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "180.066",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "180.066",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "180.003",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-4.737",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1911.583",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "230.868",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "230.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "FACE",
+     "Part 8"
+    ]
+   ],
+   "take": "mmf1-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "FACE",
+     "Part 2"
+    ]
+   ],
+   "take": "mmf1-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "offset plane",
+     "plane": "Plane 1",
+     "note": "Top offset 10 mm",
+     "id": "offset-plane"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     null
+    ],
+    [
+     "FACE",
+     "Part 2"
+    ]
+   ],
+   "take": "mmf1-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "origin",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "id": "origin"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Diameter",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Diameter",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Radius",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     null
+    ],
+    [
+     "FACE",
+     "Part 2"
+    ]
+   ],
+   "take": "mmf1-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "mate connector",
+     "at": [
+      80,
+      -15,
+      20
+     ],
+     "feature": "Mate connector 1",
+     "id": "mate-connector"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "22.361",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "22.361",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "7.290",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "6.845",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     "Mate connector 1"
+    ],
+    [
+     "FACE",
+     "Part 2"
+    ]
+   ],
+   "take": "mmf1-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "whole part",
+     "part": "Part 1",
+     "id": "part"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Diameter",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Diameter",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Radius",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "BODY",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "sketch point",
+     "at": [
+      10,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-point"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "73.217",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "83.217",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "95.338",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "73.217",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-61.588",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-39.592",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "83.217",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "45.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "95.338",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-78.412",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-50.408",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "sketch line",
+     "at": [
+      25,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "50.208",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "45.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "87.321",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "50.208",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-33.356",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-37.526",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "45.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-45.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "87.321",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-68.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-51.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-cylinder-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "35.009",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "68.085",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "57.009",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "35.009",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-9.211",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-33.775",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "68.085",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-3.545",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-64.985",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "57.009",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "55.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "sketch circle",
+     "at": [
+      96,
+      -67,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "r 6",
+     "id": "s-circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "36.953",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "71.795",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "52.953",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "36.953",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "6.978",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-36.288",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "71.795",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "13.022",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-67.712",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "52.953",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "52.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "37.699",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-cylinder-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "sketch spline",
+     "at": [
+      116,
+      -60.13,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 30,
+     "id": "s-spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "45.952",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "45.952",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "26.800",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-37.327",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "86.202",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "54.283",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-63.907",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "53.193",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "sketch region",
+     "at": [
+      93.182,
+      -63.818,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "the ring between r 3 and r 6",
+     "zoom_notches": 30,
+     "id": "s-region"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "1341.460",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "71.795",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "13.022",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-67.712",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "36.953",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "6.978",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-36.288",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "FACE",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-cylinder-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      12.929,
+      -27.071,
+      10
+     ],
+     "owner": "Part 1",
+     "note": "fillet r 10 about z at (20, -20)",
+     "id": "cylinder-par"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel axes dist",
+     "value": "60.208",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "51.847",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "82.664",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel axes dist",
+     "value": "60.208",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "-60.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-5.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1570.796",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "51.847",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-50.299",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-12.575",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "82.664",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-79.931",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-6.661",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-cylinder-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      120,
+      -10,
+      16
+     ],
+     "owner": "Part 4",
+     "note": "r 6 about y at x 120, z 10",
+     "id": "cylinder-perp"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Perp axes dist",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "59.335",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "24.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "2010.619",
+     "units": "mm2"
+    },
+    {
+     "name": "Perp axes dist",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "40.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "59.335",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "55.386",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "18.107",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-11.188",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "24.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "24.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "FACE",
+     "Part 4"
+    ]
+   ],
+   "take": "mm-cylinder-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      82,
+      -18.464,
+      -10
+     ],
+     "owner": "Part 3",
+     "note": "r 4 about z at (80, -15)",
+     "id": "cylinder-coax"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      12.929,
+      -27.071,
+      10
+     ],
+     "owner": "Part 1",
+     "note": "fillet r 10 about z at (20, -20)",
+     "id": "cylinder-par"
+    }
+   ],
+   "quick": [],
+   "panel": [
+    {
+     "name": "Area",
+     "value": "2073.451",
+     "units": "mm2"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 2"
+    ],
+    [
+     "FACE",
+     "Part 3"
+    ],
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-cylinder-ps2"
+  }
+ ]
+}

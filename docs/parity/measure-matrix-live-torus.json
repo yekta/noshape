@@ -1,0 +1,1176 @@
+{
+ "kind": "torus face",
+ "row": "torus",
+ "start": "measure-matrix (tests/ui-parity/starts.json)",
+ "source": "live Onshape, measure matrix (lead P1, 12-03), lanes 1, 2 and 4",
+ "note": "Per selection: picks in pick order, a plain click each unless 'click' says otherwise. Ctrl+click on a feature-list row (Top, Front, Plane 1, Origin, Mate connector 1) does not add it to a selection in live, so list rows are picked first; Origin + Top is Shift+click on Top with nothing selected, Top + Front is Top then Shift+click on Front (Shift+click on a list row selects the range from the last selected row); Plane 1 and Mate connector 1 are clicked on the canvas ('canvas_at') when the other pick is also a list row; parts after the first pick are Ctrl+clicked in the Parts list. 'zoom_notches': the pick was made after that many mouse-wheel notches in at the pick point (the fillet arcs, the sketch arc, spline and regions: at the fit view the click takes a nearby end, mid or centre point), then f. After the picks, 2.5 s: 'quick' = the bottom-right readout rows in order; then '[': 'panel' = the Measure panel rows in order. Row names as live's DOM gives them: icon rows keep their icon name (svg-icon-XYZ-Icons-AlongX/Y/Z = the X/Y/Z of a point or a delta, svg-icon-X/Y/ZLinearLimitMin/Max = the X/Y/Z components of Min/Max dist). 'selected' = live's selection items after the picks ([kind, owner]); 'check' marks a selection whose pick count or kinds differ from the picks. 'context': 'part studio', or 'sketch' = Sketch 10 open for editing. 'not_selectable_together': pairs live would not hold as one selection, with what was tried and what live kept.",
+ "selections": [
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mm-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    },
+    {
+     "kind": "free-form face",
+     "at": [
+      280,
+      -12,
+      3
+     ],
+     "owner": "Part 8",
+     "note": "the extruded spline side",
+     "id": "freeform"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "30.721",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "30.721",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "27.478",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-13.739",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "2234.083",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "86.200",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "83.660",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-17.927",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.487",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 7"
+    ],
+    [
+     "FACE",
+     "Part 8"
+    ]
+   ],
+   "take": "mmf2-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "6.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "6.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mmf2-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "offset plane",
+     "plane": "Plane 1",
+     "note": "Top offset 10 mm",
+     "id": "offset-plane"
+    },
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     null
+    ],
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mmf2-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "origin",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "id": "origin"
+    },
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     null
+    ],
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mmf2-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "mate connector",
+     "at": [
+      80,
+      -15,
+      20
+     ],
+     "feature": "Mate connector 1",
+     "id": "mate-connector"
+    },
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "137.103",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "150.748",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "165.059",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "137.103",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-136.079",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-13.608",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "9.717",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "150.748",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "150.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "15.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "165.059",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-163.923",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-16.392",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "10.248",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     "Mate connector 1"
+    ],
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mmf2-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    },
+    {
+     "kind": "whole part",
+     "part": "Part 1",
+     "id": "part"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 7"
+    ],
+    [
+     "BODY",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    },
+    {
+     "kind": "sketch point",
+     "at": [
+      10,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-point"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "214.264",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "228.035",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "242.245",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "214.264",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-206.497",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-56.317",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.817",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "228.035",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "220.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "60.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "242.245",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-233.503",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-63.683",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.168",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 7"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    },
+    {
+     "kind": "sketch line",
+     "at": [
+      25,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "185.513",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "60.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "232.622",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Min dist",
+     "value": "185.513",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-176.655",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-55.786",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.789",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "60.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-60.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "232.622",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-223.458",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-63.845",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.175",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 7"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    },
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "153.552",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "189.167",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "179.234",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "153.552",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-141.072",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-59.849",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.746",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "189.167",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-178.202",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-62.641",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.216",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "179.234",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "165.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "70.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 7"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    },
+    {
+     "kind": "sketch circle",
+     "at": [
+      96,
+      -67,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "r 6",
+     "id": "s-circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "135.565",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "175.498",
+     "units": "mm"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "155.206",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "135.565",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-121.969",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-58.371",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.713",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "175.498",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-158.034",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-75.631",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.233",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Center axes dist",
+     "value": "155.206",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "140.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "67.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "37.699",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 7"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    },
+    {
+     "kind": "sketch spline",
+     "at": [
+      116,
+      -60.13,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 30,
+     "id": "s-spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "97.798",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "97.798",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-83.067",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-50.715",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.607",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "160.094",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-136.998",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-82.199",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.256",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "53.193",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 7"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-torus-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    },
+    {
+     "kind": "sketch region",
+     "at": [
+      93.182,
+      -63.818,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "the ring between r 3 and r 6",
+     "zoom_notches": 30,
+     "id": "s-region"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp axes angle",
+     "value": "90.000",
+     "units": "deg"
+    },
+    {
+     "name": "Area",
+     "value": "1663.960",
+     "units": "mm2"
+    },
+    {
+     "name": "Max dist",
+     "value": "175.498",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-158.034",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-75.631",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.233",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "135.565",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-121.969",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-58.371",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-9.713",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     "Part 7"
+    ],
+    [
+     "FACE",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-torus-ps1"
+  }
+ ]
+}

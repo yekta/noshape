@@ -1,0 +1,799 @@
+{
+ "kind": "default plane",
+ "row": "top",
+ "start": "measure-matrix (tests/ui-parity/starts.json)",
+ "source": "live Onshape, measure matrix (lead P1, 12-03), lanes 1, 2 and 4",
+ "note": "Per selection: picks in pick order, a plain click each unless 'click' says otherwise. Ctrl+click on a feature-list row (Top, Front, Plane 1, Origin, Mate connector 1) does not add it to a selection in live, so list rows are picked first; Origin + Top is Shift+click on Top with nothing selected, Top + Front is Top then Shift+click on Front (Shift+click on a list row selects the range from the last selected row); Plane 1 and Mate connector 1 are clicked on the canvas ('canvas_at') when the other pick is also a list row; parts after the first pick are Ctrl+clicked in the Parts list. 'zoom_notches': the pick was made after that many mouse-wheel notches in at the pick point (the fillet arcs, the sketch arc, spline and regions: at the fit view the click takes a nearby end, mid or centre point), then f. After the picks, 2.5 s: 'quick' = the bottom-right readout rows in order; then '[': 'panel' = the Measure panel rows in order. Row names as live's DOM gives them: icon rows keep their icon name (svg-icon-XYZ-Icons-AlongX/Y/Z = the X/Y/Z of a point or a delta, svg-icon-X/Y/ZLinearLimitMin/Max = the X/Y/Z components of Min/Max dist). 'selected' = live's selection items after the picks ([kind, owner]); 'check' marks a selection whose pick count or kinds differ from the picks. 'context': 'part studio', or 'sketch' = Sketch 10 open for editing. 'not_selectable_together': pairs live would not hold as one selection, with what was tried and what live kept.",
+ "selections": [
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    }
+   ],
+   "quick": [],
+   "panel": [],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ]
+   ],
+   "take": "mm-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "default plane",
+     "plane": "Front",
+     "id": "front",
+     "click": "Shift+click"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Perp planes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Perp planes angle",
+     "value": "90.000",
+     "units": "deg"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "PLANE",
+     "Front"
+    ]
+   ],
+   "take": "mmf1-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "offset plane",
+     "plane": "Plane 1",
+     "note": "Top offset 10 mm",
+     "id": "offset-plane",
+     "click": "canvas",
+     "canvas_at": [
+      5,
+      -45,
+      0
+     ]
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "FACE",
+     null
+    ]
+   ],
+   "take": "mmf1-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "origin",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "id": "origin",
+     "click": "Shift+click"
+    },
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    }
+   ],
+   "quick": [],
+   "panel": [],
+   "selected": [
+    [
+     "FEATURE",
+     null
+    ],
+    [
+     "PLANE",
+     "Top"
+    ]
+   ],
+   "take": "mmf1-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "mate connector",
+     "at": [
+      80,
+      -15,
+      20
+     ],
+     "feature": "Mate connector 1",
+     "id": "mate-connector",
+     "click": "canvas",
+     "canvas_at": [
+      85,
+      -23.660254,
+      23
+     ]
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "FEATURE",
+     "Mate connector 1"
+    ]
+   ],
+   "take": "mmf1-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "whole part",
+     "part": "Part 1",
+     "id": "part"
+    }
+   ],
+   "quick": [],
+   "panel": [],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "BODY",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "sketch point",
+     "at": [
+      10,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-point"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "sketch line",
+     "at": [
+      25,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Curvature deviation",
+     "value": "0.00",
+     "units": "%"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Face tangent angle",
+     "value": "0.000",
+     "units": "deg"
+    },
+    {
+     "name": "Center dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Face tangent angle",
+     "value": "0.000",
+     "units": "deg"
+    },
+    {
+     "name": "Curvature deviation",
+     "value": "0.00",
+     "units": "%"
+    },
+    {
+     "name": "Center dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "18.850",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "sketch circle",
+     "at": [
+      96,
+      -67,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "r 6",
+     "id": "s-circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Face tangent angle",
+     "value": "0.000",
+     "units": "deg"
+    },
+    {
+     "name": "Center dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Face tangent angle",
+     "value": "0.000",
+     "units": "deg"
+    },
+    {
+     "name": "Curvature deviation",
+     "value": "0.00",
+     "units": "%"
+    },
+    {
+     "name": "Center dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "37.699",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "sketch spline",
+     "at": [
+      116,
+      -60.13,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 30,
+     "id": "s-spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Face tangent angle",
+     "value": "0.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Face tangent angle",
+     "value": "0.000",
+     "units": "deg"
+    },
+    {
+     "name": "Curvature deviation",
+     "value": "0.00",
+     "units": "%"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "53.193",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "sketch region",
+     "at": [
+      93.182,
+      -63.818,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "the ring between r 3 and r 6",
+     "zoom_notches": 30,
+     "id": "s-region"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "84.823",
+     "units": "mm2"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "FACE",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-top-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "model vertex",
+     "at": [
+      50,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "id": "vertex"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "VERTEX",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-top-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "line edge",
+     "at": [
+      28,
+      -30,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "along x at y -30, z 20",
+     "id": "line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Parallel dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "-20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min dist",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "20.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "30.000",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "EDGE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-top-ps2"
+  }
+ ]
+}

@@ -1,0 +1,1839 @@
+{
+ "kind": "ellipse edge",
+ "row": "ellipse",
+ "start": "measure-matrix (tests/ui-parity/starts.json)",
+ "source": "live Onshape, measure matrix (lead P1, 12-03), lanes 1, 2 and 4",
+ "note": "Per selection: picks in pick order, a plain click each unless 'click' says otherwise. Ctrl+click on a feature-list row (Top, Front, Plane 1, Origin, Mate connector 1) does not add it to a selection in live, so list rows are picked first; Origin + Top is Shift+click on Top with nothing selected, Top + Front is Top then Shift+click on Front (Shift+click on a list row selects the range from the last selected row); Plane 1 and Mate connector 1 are clicked on the canvas ('canvas_at') when the other pick is also a list row; parts after the first pick are Ctrl+clicked in the Parts list. 'zoom_notches': the pick was made after that many mouse-wheel notches in at the pick point (the fillet arcs, the sketch arc, spline and regions: at the fit view the click takes a nearby end, mid or centre point), then f. After the picks, 2.5 s: 'quick' = the bottom-right readout rows in order; then '[': 'panel' = the Measure panel rows in order. Row names as live's DOM gives them: icon rows keep their icon name (svg-icon-XYZ-Icons-AlongX/Y/Z = the X/Y/Z of a point or a delta, svg-icon-X/Y/ZLinearLimitMin/Max = the X/Y/Z components of Min/Max dist). 'selected' = live's selection items after the picks ([kind, owner]); 'check' marks a selection whose pick count or kinds differ from the picks. 'context': 'part studio', or 'sketch' = Sketch 10 open for editing. 'not_selectable_together': pairs live would not hold as one selection, with what was tried and what live kept.",
+ "selections": [
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min radius",
+     "value": "6.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min radius",
+     "value": "6.000",
+     "units": "mm"
+    },
+    {
+     "name": "Ellipse center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "330.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min rad pt",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "330.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-4.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max radius",
+     "value": "12.000",
+     "units": "mm"
+    },
+    {
+     "name": "Ellipse center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "330.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max rad pt",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "342.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ]
+   ],
+   "take": "mm-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      0
+     ],
+     "owner": "Part 9",
+     "note": "bottom, z 0",
+     "id": "ellipse2"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "26.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-24.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "116.261",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "EDGE",
+     "Part 9"
+    ]
+   ],
+   "take": "mm-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "planar face",
+     "at": [
+      30,
+      -15,
+      20
+     ],
+     "owner": "Part 1",
+     "note": "top, z 20",
+     "id": "plane-face"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "268.187",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "268.187",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-268.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "332.307",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-331.994",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-10.407",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1178.540",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "FACE",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "cylinder face",
+     "at": [
+      85,
+      -23.660254,
+      10
+     ],
+     "owner": "Part 2",
+     "note": "r 10 about z at (80, -15)",
+     "id": "cylinder"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "228.052",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "228.052",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-228.003",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-4.730",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "272.232",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-271.998",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-5.251",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "FACE",
+     "Part 2"
+    ]
+   ],
+   "take": "mm-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "cone face",
+     "at": [
+      152.5,
+      -4.33,
+      10
+     ],
+     "owner": "Part 5",
+     "id": "cone"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "158.608",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "158.608",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-158.022",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "9.241",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "202.511",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-201.982",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "10.687",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "702.481",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "FACE",
+     "Part 5"
+    ]
+   ],
+   "take": "mm-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "sphere face",
+     "at": [
+      194.33,
+      -7.5,
+      15
+     ],
+     "owner": "Part 6",
+     "id": "sphere"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "118.381",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "118.381",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-118.038",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "9.010",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "162.335",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-161.971",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "10.871",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1256.637",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "FACE",
+     "Part 6"
+    ]
+   ],
+   "take": "mm-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "torus face",
+     "at": [
+      231.73,
+      -13,
+      12
+     ],
+     "owner": "Part 7",
+     "id": "torus"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "74.548",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "74.548",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-74.102",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "8.142",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "126.458",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-125.929",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "11.554",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "1579.137",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "FACE",
+     "Part 7"
+    ]
+   ],
+   "take": "mm-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "free-form face",
+     "at": [
+      280,
+      -12,
+      3
+     ],
+     "owner": "Part 8",
+     "note": "the extruded spline side",
+     "id": "freeform"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "18.586",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "18.586",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-18.084",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-4.293",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "73.405",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-71.969",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-10.434",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "654.946",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "FACE",
+     "Part 8"
+    ]
+   ],
+   "take": "mmf1-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "default plane",
+     "plane": "Top",
+     "id": "top"
+    },
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "10.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "PLANE",
+     "Top"
+    ],
+    [
+     "EDGE",
+     "Part 9"
+    ]
+   ],
+   "take": "mmf1-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "offset plane",
+     "plane": "Plane 1",
+     "note": "Top offset 10 mm",
+     "id": "offset-plane"
+    },
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Face tangent angle",
+     "value": "0.000",
+     "units": "deg"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Face tangent angle",
+     "value": "0.000",
+     "units": "deg"
+    },
+    {
+     "name": "Curvature deviation",
+     "value": "0.00",
+     "units": "%"
+    },
+    {
+     "name": "Min dist",
+     "value": "0.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FACE",
+     null
+    ],
+    [
+     "EDGE",
+     "Part 9"
+    ]
+   ],
+   "take": "mmf1-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "origin",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "id": "origin"
+    },
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min radius",
+     "value": "6.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min radius",
+     "value": "6.000",
+     "units": "mm"
+    },
+    {
+     "name": "Ellipse center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "330.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min rad pt",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "330.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-4.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max radius",
+     "value": "12.000",
+     "units": "mm"
+    },
+    {
+     "name": "Ellipse center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "330.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max rad pt",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "342.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     null
+    ],
+    [
+     "EDGE",
+     "Part 9"
+    ]
+   ],
+   "take": "mmf1-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "mate connector",
+     "at": [
+      80,
+      -15,
+      20
+     ],
+     "feature": "Mate connector 1",
+     "id": "mate-connector"
+    },
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "238.262",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "238.262",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-238.001",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-4.938",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "262.239",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-261.999",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-5.058",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "FEATURE",
+     "Mate connector 1"
+    ],
+    [
+     "EDGE",
+     "Part 9"
+    ]
+   ],
+   "take": "mmf1-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "whole part",
+     "part": "Part 1",
+     "id": "part"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min radius",
+     "value": "6.000",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min radius",
+     "value": "6.000",
+     "units": "mm"
+    },
+    {
+     "name": "Ellipse center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "330.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Min rad pt",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "330.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-4.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max radius",
+     "value": "12.000",
+     "units": "mm"
+    },
+    {
+     "name": "Ellipse center",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "330.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max rad pt",
+     "value": "",
+     "units": ""
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongX",
+     "value": "342.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongY",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XYZ-Icons-AlongZ",
+     "value": "10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "BODY",
+     "Part 1"
+    ]
+   ],
+   "take": "mm-ellipse-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "sketch point",
+     "at": [
+      10,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-point"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "312.154",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "312.154",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-308.039",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-49.519",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "335.927",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-331.965",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-50.455",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-ellipse-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "sketch line",
+     "at": [
+      25,
+      -60,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "id": "s-line"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "282.590",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "282.590",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-278.047",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-49.468",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "326.048",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-321.963",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-50.469",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "78.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-ellipse-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "sketch arc",
+     "at": [
+      75.392,
+      -64,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 20,
+     "id": "s-arc"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "248.138",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "248.138",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-241.398",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-56.564",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "281.351",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-276.954",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-48.524",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "76.980",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "sketch circle",
+     "at": [
+      96,
+      -67,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "r 6",
+     "id": "s-circle"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "229.146",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "229.146",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-222.265",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-54.829",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "264.631",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-257.771",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-59.022",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "95.830",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mm-ellipse-ps2"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "sketch spline",
+     "at": [
+      116,
+      -60.13,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "zoom_notches": 30,
+     "id": "s-spline"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "189.357",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "189.357",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-183.099",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-47.232",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "246.065",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-236.886",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-65.826",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Length",
+     "value": "111.324",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "SKETCH_ENTITY",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-ellipse-ps1"
+  },
+  {
+   "context": "part studio",
+   "picks": [
+    {
+     "kind": "ellipse edge",
+     "at": [
+      336,
+      -15.196,
+      10
+     ],
+     "owner": "Part 9",
+     "id": "ellipse"
+    },
+    {
+     "kind": "sketch region",
+     "at": [
+      93.182,
+      -63.818,
+      0
+     ],
+     "sketch": "Sketch 10",
+     "note": "the ring between r 3 and r 6",
+     "zoom_notches": 30,
+     "id": "s-region"
+    }
+   ],
+   "quick": [
+    {
+     "name": "Min dist",
+     "value": "229.146",
+     "units": "mm"
+    }
+   ],
+   "panel": [
+    {
+     "name": "Min dist",
+     "value": "229.146",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMin",
+     "value": "-222.265",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMin",
+     "value": "-54.829",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMin",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Max dist",
+     "value": "264.631",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-XLinearLimitMax",
+     "value": "-257.771",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-YLinearLimitMax",
+     "value": "-59.022",
+     "units": "mm"
+    },
+    {
+     "name": "svg-icon-ZLinearLimitMax",
+     "value": "-10.000",
+     "units": "mm"
+    },
+    {
+     "name": "Area",
+     "value": "84.823",
+     "units": "mm2"
+    },
+    {
+     "name": "Length",
+     "value": "58.131",
+     "units": "mm"
+    }
+   ],
+   "selected": [
+    [
+     "EDGE",
+     "Part 9"
+    ],
+    [
+     "FACE",
+     "Sketch 10"
+    ]
+   ],
+   "take": "mmf3-ellipse-ps1"
+  }
+ ]
+}
