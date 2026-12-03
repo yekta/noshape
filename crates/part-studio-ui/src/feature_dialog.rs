@@ -3964,7 +3964,8 @@ impl FeatureDialog {
                     // Live (LOFT-PROFILES-PINK): the array the error points at is pink like a query field, unless active.
                     let error = !(active || inner_active) && self.field_error(arr_id).is_some();
                     // A Tab stop as a selection list (live bs101-magnitude s26: Tab from U profiles' Magnitude goes to V
-                    // profiles); focused, it is the active field.
+                    // profiles); focused, it is the active field. Its title line holds it: a click on an entry inside
+                    // mustn't take the field from the entry (Loft's › opens the entry's own field).
                     let arr_focus = self.tab_stop(&format!("q:{path}"), cx);
                     if arr_focus.is_focused(window) && self.active_query.as_deref() != Some(path) {
                         self.user_focus_query(path);
@@ -3975,7 +3976,6 @@ impl FeatureDialog {
                         .id(SharedString::from(format!("q-{path}")))
                         // qa UIS-FIELD-NOT-SHOWN (wf12 step 23): Loft's Guides named for scripts as a plain query field.
                         .map(|d| crate::ui_script::mark(d, || self.script_field_name(s)))
-                        .track_focus(&arr_focus)
                         .flex_1()
                         .min_h(px({
                             let h = self.live_h(LIVE_EMPTY_FIELD);
@@ -3986,7 +3986,7 @@ impl FeatureDialog {
                         .border_color(if error { pal.error } else if active || inner_active { pal.accent } else { pal.border })
                         .bg(if active { pal.query_active } else if error { gpui_kit::rgb(0xf9ebec) } else { pal.panel })
                         .cursor_pointer()
-                        .child(div().debug_selector(|| format!("qh-{path}")).px(px(6.)).when(items == 0, |d| d.pt(px(6.)).pb(px(5.)).text_size(px(12.)).line_height(px(13.33))).when(items > 0, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
+                        .child(div().debug_selector(|| format!("qh-{path}")).track_focus(&arr_focus).px(px(6.)).when(items == 0, |d| d.pt(px(6.)).pb(px(5.)).text_size(px(12.)).line_height(px(13.33))).when(items > 0, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
                     // Arrays may be reordered (live: unless PREVENT_ARRAY_REORDER)
                     // once they have 2+ items: the reorder button and mode.
                     let can_reorder = items >= 2 && !s.hints.has(Hints::PREVENT_ARRAY_REORDER);
