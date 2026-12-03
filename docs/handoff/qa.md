@@ -25,12 +25,10 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
 1. **Depth 116-122 DONE** 12:27: 43/84, filed dd46848ee1 (core 8 rows, psui 4), owners told. Batches 123 End cap + 124 Shell (23
    takes): unit qa-dep123 (bin/uipdep123.sh, suites/uipdep123-1203, displays 542x) waits for "depth batch 124:" on main + green; then
    the same: per-batch score (uip.log lines), first differences by owner (bin/uipshow.py), TICKETS section, tell owners + lead.
-2. **Sketch pick matrix (lead 12:3x) vs live 13:36**: bin/pmgen.py -> pm/scen (30 takes), bin/pmrun.sh (unit qa-pm) -> pm/out,
-   bin/pmsum.py -> pm/sum.txt (ours: {empty} clicks clear). Live: live/qa/pick-matrix-1203/index.md, 22/30 recorded (pk-sk-line/
-   point/spline/ellipse still recording, lane 4); live's empty click does NOT always clear, so bin/pmhit.py infers each click's hit
-   from the selection change (toggle model). Filed 2fd80bb58d (5 P0 psui rows, the 12:59 through-body row withdrawn: live picks
-   that point too); lead told, psui NOT messaged (over 200k). Waiter on the missing 8 takes: when index.md has no "not recorded",
-   run `python3 bin/pmhit.py | grep pk-sk-` vs `grep pk-sk- pm/sum.txt`, add the mismatches to that TICKETS section, tell the lead.
+2. **Sketch pick matrix DONE 13:56** (30/30 vs live; bin/pmhit.py infers live's per-click hits, its empty click doesn't clear): TICKETS
+   2fd80bb58d + a6368a1279, section "qa 12-03 12:5x: sketch pick matrix" (psui: PS midpoint reach, PS arc 7 px, face over hidden
+   edge; skasm took CIRCLE-REACH-7PX, widened to ellipse + line, and OPEN-PART-POINT-PICK). Lead + skasm told. When an owner names
+   a fix: rerun qa-pm (bin/pmrun.sh) and compare pm/sum.txt with pmhit.py.
 2b. **Core fixes rerun**: unit qa-rrcore (bin/uiprrcore.sh, display 572) waits for "core: qa takes: thin loft" (b5b26e62cc) on
    main + green, then reruns tg110 / lf115 / tc114 / tc66 (48 takes) -> suites/uiprrcore-1203. Compare with bin/uipdiff.py
    against their first runs' uip.log; mark the fixed rows [x] b5b26e62cc (tc66: 499a87d55a). In wait4.sh's unit list.
