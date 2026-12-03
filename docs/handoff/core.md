@@ -1,41 +1,28 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 20:30 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-03 21:53 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
- QUEUED (lead reports lands): a4903fe3 (core-ch: Frame texts + chamfer 8c1fb739cc), 6262cf37 (core-fs
-   TRIM-CURVE-UPTO-PART-VERTEX; was CHECKING 19:51), e56a57d9 (core-el: edge lengths per polynomial span = GeomAbs_CN,
-   loft test off the joint knot). After lands: tick rows (Frame texts; TRIM-CURVE-UPTO-PART-VERTEX), rm vibex9
-   ~/target-core-el.
- LEAD ORDER (20:2x, after compaction): (a) read the rerun log, queue OFFSET-CURVE; (b) fillet-fallback skip (A/B);
-   (c) f197. Then P2s OFFSET-CURVE-LOOP-ONE-CURVE, GUSSET-OFFSET-5-FAILS.
- Survey REPORTED (20:1x): fillet_overflows not a fail-fast predictor (6 of 7 flagged-OK succeed inside scaled_blend,
-   1 in by_tools.first); flagged fillets never recover in the fallbacks (43/43). Impeller profile: fallbacks
-   by_groups ~0.8 s + split_closed ~0.8 s per pass (>= 100 ms) -> lead: do the skip.
- WORKTREE core-fs (HEAD 6262cf37e1, all UNCOMMITTED, instrumentation already dropped):
-  * OFFSET-CURVE (curves.rs): offset_curve groups edges per part (offset_edges each, wires added once: oc125-two-parts);
-    offset_parallels(body, ..): Surface::Extrusion side faces move sections along the extrusion (ellipse/spline,
-    ell-flip-2 unflipped, spl-targets); cylinder circles past the far rim walk over it (over_rim: rest offset on the
-    flat face, cyl-top-25 r5); planar path fold check (offset point nearer its edge than d -> OFFSET_FAILED,
-    ell-flip-7). const OFFSET_FAILED. REMOVE the 3 eprintln!("TMPRIM ...") lines before commit.
-    Test features_c::offset_curve_curved_edges (replaced the probe). RERUN LOG: /root/core-scratch/oc-test.log
-    (script core-scratch/oc-test.sh = offset_curve + gusset tests): all pass except the ellipse unflipped 2 mm =
-    58.207 vs 58.1307: the old edge-length bug fixed by e56a57d9 (not on this base) -> fine once e56a57d9 lands (or
-    rebase on it); cylinder 25 mm walk now passes (sign step = d*1e-3 fix).
-  * GUSSET-CENTERED-NOT-CORNER-FIELD (frames.rs): edge not on a frame cap face -> err_at edges SWEPT_EDGE_SELECTED
-    ("Only edges adjacent to frame segment start or end faces are allowed."); test
-    sheetmetal_frames::a_gusset_on_a_swept_edge_marks_its_edges PASSES, other gusset tests pass.
-  * Fillet fallback skip (features.cpp, op_fillet_unbudgeted catch): fillet_overflows computed once up front; flagged
-    -> no fallbacks, overflow error (deferred: t_overflow_pending bool replaces DeferredOverflow; no recompute). NOT
-    YET BUILT-TESTED beyond compile: needs g++-13 (core-scratch/g13-fs.sh), fillet suites, ud-fs.sh A/B (baseline
-    core-ho now detached at 6262cf37e1 = same base) and b2.sh impeller timing. Commit it SEPARATELY after OFFSET-CURVE
-    (offset + gusset = one commit with curves.rs, frames.rs, features_c.rs, sheetmetal_frames.rs).
- OFFSET-CURVE takes: in ours, cyl-top-flip and ell-flip-2 already committed OK; the diffs were the default 25 mm step
-   (red) and spl-targets / two-parts / ell-flip-7. Live records docs/parity/offset-curve-depth-live-1203.json.
- (3) EXTRUDED-CIRCLE-FRAME, worktree core-fr (b01d3cfb11 + b62b673d31 + dd3c6addb9), NOT LANDABLE: f197 Fillet 1 25
-   faces/23764 mm3 vs main 22/16122 (compat signature = main). Picked edges (R25, 2 lines) same geometry on both; fr's
-   2nd line reversed with param [0.0021, 0.0211]. Branch: both op_fillet calls fail, a detail.rs section/rolling-ball
-   fallback builds the bad result. Dumps vibex9 ~/tmp/core-f197/dump-{ho,fr}/fillet-*.{brep,txt} (dump.sh); replay
-   (core-scratch/fr/replay.sh) FAILS BOTH, main's too: the in-app success needs state the dump lacks (scale? the
-   extended-supports shape?). Raw OCCT (~/tmp/core-f197/fil, edges) fails both. Also cli-chamfer-hang-pre 52 -> 43 faces.
+ QUEUED (lead reports lands): a4903fe3 (core-ch), 6262cf37 (core-fs TRIM-CURVE-UPTO-PART-VERTEX, CHECKING since 19:51),
+   e56a57d9 (core-el edge lengths, QUEUED #1). After lands: tick rows, rm vibex9 ~/target-core-el.
+ READY, NOT QUEUED, worktree core-fs (stack on 6262cf37e1): 17ae78e0ef OFFSET-CURVE (P1 curved edges: over_rim,
+   Extrusion sides, per part, fold check; + P2 OFFSET-CURVE-LOOP-ONE-CURVE: offsets leaving their faces join where
+   they cross, join_lines/meet_lines; + GUSSET-CENTERED-NOT-CORNER-FIELD; tests offset_curve_curved_edges,
+   offset_curve_joins_offsets_crossing_past_the_rim, gusset swept/wider/over-a-block) and 295c9fe4f9 FILLET SKIP
+   (flagged overflow -> no OCCT fallbacks; g13 ok, fillet tests 39 ok, ud A/B ALL-SAME on 4 sets, impeller op_fillet
+   3017 -> 2625 ms, by_groups 790 ms gone). QUEUE BOTH with land.sh from core-fs ONLY AFTER 6262cf37 AND e56a57d9
+   are on main (requeue from core-fs would fold 6262's job; offset_curve_curved_edges' ellipse 58.1307 needs
+   e56a57d9: until then 58.207). A background git-fetch loop waits for both subjects on main.
+ GUSSET-OFFSET-5-FAILS (P2): NOT reproduced in tests (SHS frames, wide + long gusset, block under a mitred frame: OK).
+   qa's failing state: dialog opened with remembered Thickness 25 / Length 8, then the edge click -> title error
+   (gu126-thick-25 typed the same values and passed): likely the app's remembered-values path, not geometry. Parked.
+ f197 / EXTRUDED-CIRCLE-FRAME, worktree core-fr REBASED on main (063799604d, 9696f9deab, 07bb9e5619) + UNCOMMITTED
+   fix in blend_section.rs chain builder: `behind(&left, last)` starts a disconnected run at its free end nearer the
+   last run's end (orientation-free). ROOT CAUSE: section_blend (overflow, two disconnected lines) runs on only at the
+   chain's own ends (free_start/free_end); fr's re-seated part has line 35 reversed (z -20 -> -1), so the run-on went
+   up into the slot (walls coplanar with the supports -> "nothing of the round is inside") instead of below z -20 as
+   main/live; then OCCT retries + rolling balls built the bad 25-face solid. A/B running: core-scratch/fr/ud-fr8.sh ->
+   core-scratch/fr/ud-fr8.log (vibex8: build, f197 Fillet 1 signature hod vs fr, fillet/chamfer/blend tests, 4 doc
+   sets vs cli-core-hod = core-ho 6262cf37 build). Known older fr diff: cli-chamfer-hang-pre 52 -> 43 faces.
+   vibex8 has ~/agents/core-fr/target + ~/agents/core-ho/target (rm after), cli-core-{fr,hod} in ~/tmp/core-ud.
  - SPEED-CHAMFER-TANGENT-ARC stays OPEN (lead 17:5x): 8c1fb739cc gave 182 vs 197 ms (interleaved 15x A/B, vibex9);
    live 7. Remainder ~8 run-on Booleans in arc_chamfer_run_on (ticket row says so: candidate for bool's fast path).
    Revolving the ring cells directly saved nothing (reverted). (vibex9 cli-a|b removed.)
