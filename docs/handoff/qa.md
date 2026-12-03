@@ -8,6 +8,13 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
+**STATE 12-03 21:3x (before compaction)**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-cutfix /
+qa-mmcheck2 / cut lines. (a) qa-cutfix waits for bool's 9bed2cb07a in a checked 3-platform green -> compat/cutfix.txt CUTFIX-DONE
+-> v0.4.84 GO/NO-GO to lead (Draft 10 Part 1 must be 71803.6; Shell 3 back near 6.8 s; speedtab on compat/<sha>.txt). (b) mmq-07:
+rerun bin/mmrun2.sh when psui fixes RUNNER-ROW-SCROLL-SHELL (Parts list rows). (c) Depth 127-135 once on main + green: bin/uipdep125.sh
+with a new S= and regex (12[7-9]|13[0-5]). (d) psui asked (via lead) for a 3-wide rerun of sh124: run the 13 sh124 takes with
+bin/uipparts.sh (3 apps per slot) on the newest green, compare with suites/uipdep123-1203, tell psui.
+
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
