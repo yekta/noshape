@@ -198,7 +198,8 @@ fn rows() -> Vec<Row> {
         Row { id: "one face (the front: less the chamfer's and the fillet's corners)", live: &["Area: 398.642 mm2"], gap: false, check: |b, cx| b.readout(cx, &[FRONT], &[]) },
         Row { id: "two vertices", live: &["Min dist: 20.000 mm"], gap: false, check: |b, cx| b.readout(cx, &[V40, V60], &[]) },
         Row { id: "a vertex and a circle", live: &["Min dist: 39.990 mm", "Max dist: 47.778 mm", "Center dist: 43.875 mm"], gap: false, check: |b, cx| b.readout(cx, &[V60, HOLE_TOP], &[]) },
-        Row { id: "two circles", live: &["Min dist: 10.000 mm", "Max dist: 12.806 mm", "Center dist: 10.000 mm"], gap: false, check: |b, cx| b.readout(cx, &[HOLE_TOP, HOLE_BOTTOM], &[]) },
+        // (Live's measure matrix of 12-03, arc#1 and circle#1-2, reads two circles Center dist first: retake asked.)
+        Row { id: "two circles", live: &["Min dist: 10.000 mm", "Max dist: 12.806 mm", "Center dist: 10.000 mm"], gap: true, check: |b, cx| b.readout(cx, &[HOLE_TOP, HOLE_BOTTOM], &[]) },
         Row { id: "two parallel faces", live: &["Parallel dist: 5.000 mm"], gap: false, check: |b, cx| b.readout(cx, &[TOP, P2_TOP], &[]) },
         Row { id: "a face and a parallel line", live: &["Parallel dist: 10.000 mm"], gap: false, check: |b, cx| b.readout(cx, &[TOP, FRONT_EDGE], &[]) },
         Row { id: "two collinear edges", live: &["Parallel dist: 0.000 mm"], gap: false, check: |b, cx| b.readout(cx, &[FRONT_EDGE, P2_FRONT_EDGE], &[]) },

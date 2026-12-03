@@ -4689,6 +4689,29 @@ fn a_sketch_region_measures_its_area() {
     assert!(m.iter().any(|(l, x)| l == "Area" && matches!(x, noshape_model::regen::measure::Measurement::Area(a) if (a - 2e-4).abs() < 1e-12)), "{m:?}");
 }
 
+/// Live measure-matrix: an arc edge short of a full circle reads its Radius (arc#0, "Radius: 10.000 mm"), a full
+/// circle its Diameter; the Origin selected in the Part Studio measures nothing, so Origin + a vertex reads the
+/// vertex's Point (origin#0, #9).
+#[test]
+fn an_arc_measures_its_radius_and_the_origin_measures_nothing() {
+    use noshape_model::regen::measure::{Measurement, measure};
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.04, 0.04, "10 mm");
+    let r = t.ok();
+    let edge = edge_near(&r.context.bodies[0], DVec3::new(0.04, 0.04, 0.005));
+    t.add("fillet", &[("entities", q(vec![edge])), ("radius", e("5 mm"))]);
+    let r = t.ok();
+    let b = &r.context.bodies[0];
+    let arc = b.shape.edges().iter().position(|e| matches!(e.edge_curve(), Ok(noshape_kernel::Curve::Circle { .. }))).expect("the fillet's arc");
+    let m = measure(&r.context, &[Reference::Edge((*b.edges[arc]).clone())]);
+    assert!(matches!(m.first(), Some((l, Measurement::Radius(x))) if l == "Radius" && (x - 0.005).abs() < 1e-9), "{m:?}");
+    assert!(measure(&r.context, &[Reference::Origin]).is_empty());
+    let vertex = Reference::Vertex((*b.vertices[0]).clone());
+    let alone = measure(&r.context, std::slice::from_ref(&vertex));
+    assert!(matches!(alone.first(), Some((l, Measurement::Point(_))) if l == "Point"), "{alone:?}");
+    assert_eq!(format!("{:?}", measure(&r.context, &[Reference::Origin, vertex])), format!("{alone:?}"));
+}
+
 /// Subtract with Offset on and no faces picked fails as boolean.fs BOOLEAN_OFFSET_NO_FACES (live
 /// boolean-subtract-offset-ok s8); Offset all offsets every face instead.
 #[test]

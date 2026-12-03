@@ -5108,8 +5108,21 @@ impl PartStudioView {
 
     /// The geometry a mixed measurement is kept for: the model picks, the sketch picks' points and curves, the frame.
     fn mixed_key(&self, cx: &App) -> Option<MixedKey> {
+        // Picks the sketch's own readout has no rows for (a line and a spline, live measure-matrix s-line#18: Min dist)
+        // measure as outside a sketch too.
+        self.sketch_measure_key(true, cx).or_else(|| {
+            let (ed, data) = (self.sketch.as_ref()?, self.sketch_data(cx)?);
+            let units = self.doc.read(cx).session.doc.settings.units;
+            (ed.readout_entities().len() > 1 && ed.selection_readout(&data, &units).is_empty()).then(|| self.sketch_measure_key(false, cx)).flatten()
+        })
+    }
+
+    /// The open sketch's picks with the model picks beside them; `mixed`: only with both kinds of pick.
+    fn sketch_measure_key(&self, mixed: bool, cx: &App) -> Option<MixedKey> {
         let ed = self.sketch.as_ref()?;
         let (mut picks, mut model) = (ed.readout_entities(), self.model_picks());
+        // Its regions measure as faces (live measure-matrix s-line#19: a line and a region beside it, Parallel dist 0).
+        model.extend(ed.selected_regions.iter().map(|key| Reference::SketchRegion { sketch: ed.feature, key: key.clone() }));
         let data = self.sketch_data(cx)?;
         // A model edge or vertex a tool picked measures as itself, not its projection (live
         // sk36-use-edge-dim-line-then-resize s26: an edge 10 mm above the sketch and a line, "Parallel dist" 18.117).
@@ -5125,7 +5138,10 @@ impl PartStudioView {
             }
         }
         // (Two model picks alone, one of them taken in by a tool, measure together.)
-        if model.is_empty() || (picks.is_empty() && !(any_moved && model.len() > 1)) {
+        if mixed && (model.is_empty() || (picks.is_empty() && !(any_moved && model.len() > 1))) {
+            return None;
+        }
+        if model.is_empty() && picks.is_empty() {
             return None;
         }
         let geo = picks.iter().map(|e| (data.sketch.point(*e), data.sketch.curve(*e))).collect();
@@ -5147,6 +5163,23 @@ impl PartStudioView {
         let line = noshape_model::regen::measure::quick_line(&rows, key.0.len() + key.1.len());
         let text = line.into_iter().map(|(label, m)| { let t = self.mixed_text(&m, cx); (label, t) }).collect();
         self.ui.sketch_mixed_measure = Some((key, text));
+    }
+
+    /// In a sketch, the Measure panel's rows of its picks and the model picks beside them, as outside a sketch (live
+    /// measure-matrix s-line: two lines' Parallel dist, Max dist and Min dist with their X / Y / Z); kept until the
+    /// picks or their geometry change.
+    pub(super) fn sketch_panel_measurement(&mut self, cx: &App) -> Vec<(String, noshape_model::regen::measure::Measurement)> {
+        let Some(key) = self.sketch_measure_key(false, cx) else { return Vec::new() };
+        if let Some((k, rows)) = &self.ui.sketch_panel_measure
+            && *k == key
+        {
+            return rows.clone();
+        }
+        let Some(ctx) = self.measure_context(&key.0, cx).or_else(|| self.context.clone()) else { return Vec::new() };
+        let shapes: Vec<noshape_kernel::Shape> = key.1.iter().filter_map(|g| sketch_pick_shape(&key.2, g)).collect();
+        let rows = noshape_model::regen::measure::measure_with(&ctx, &shapes, &key.0);
+        self.ui.sketch_panel_measure = Some((key, rows.clone()));
+        rows
     }
 
     /// The mixed measurement while it is current (`update_sketch_mixed_measure`).

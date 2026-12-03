@@ -162,8 +162,14 @@ fn plane_face(f: &crate::display::PlaneFrame) -> Option<Shape> {
 
 /// Measurements for a selection (single entity properties, or pairwise
 /// distance/angle for two entities).
+/// The Origin selected in the Part Studio is its feature: it measures nothing, alone or with others (live
+/// measure-matrix origin#0-12: Origin + a vertex reads the vertex's Point).
 pub fn measure(ctx: &Context, refs: &[Reference]) -> Vec<(String, Measurement)> {
-    measure_with(ctx, &[], refs)
+    let kept: Vec<Reference> = refs.iter().filter(|r| **r != Reference::Origin).cloned().collect();
+    if kept.is_empty() {
+        return Vec::new();
+    }
+    measure_with(ctx, &[], &kept)
 }
 
 /// An open sketch's picks (`sketch`, as shapes) measured with the model picks `refs` (live esc-sketch-click-empty s22:
@@ -261,7 +267,8 @@ fn geo(s: &Shape) -> Geo {
     match s.shape_type() {
         ShapeType::Face => match s.face_surface() {
             Ok(k::Surface::Plane(p)) => Geo::Plane { origin: p.origin, normal: p.normal.normalize() },
-            Ok(k::Surface::Cylinder { origin, axis, .. }) => Geo::Axis { origin, dir: axis.normalize() },
+            Ok(k::Surface::Cylinder { origin, axis, .. }) | Ok(k::Surface::Cone { origin, axis, .. }) => Geo::Axis { origin, dir: axis.normalize() },
+            Ok(k::Surface::Torus { center, axis, .. }) => Geo::Axis { origin: center, dir: axis.normalize() },
             Ok(k::Surface::Sphere { center, .. }) => Geo::Center(center),
             _ => Geo::Other,
         },
@@ -417,6 +424,15 @@ fn farthest_near(shapes: &[Shape], at: DVec3, from: DVec3) -> DVec3 {
     best
 }
 
+/// A circular edge's size: a full circle its Diameter, an arc short of one its Radius (live measure-matrix arc#0).
+fn round_row(radius: f64, length: f64) -> (String, Measurement) {
+    if length > std::f64::consts::TAU * radius * (1.0 - 1e-9) {
+        ("Diameter".into(), Measurement::Diameter(radius * 2.0))
+    } else {
+        ("Radius".into(), Measurement::Radius(radius))
+    }
+}
+
 fn is_right_angle(t: f64) -> bool {
     (t - std::f64::consts::FRAC_PI_2).abs() < 1e-9
 }
@@ -425,8 +441,8 @@ fn is_right_angle(t: f64) -> bool {
 /// context (bundle `isDistanceQuickMeasureInCircularContextType`).
 const LINE_DISTANCES: [&str; 6] = ["Min dist", "Max dist", "Center dist", "Parallel axes dist", "Perp axes dist", "Center axes dist"];
 
-/// Rows that make a circular context (a cylinder, circle or sphere is measured).
-const CIRCULAR: [&str; 5] = ["Parallel axes dist", "Perp axes angle", "Center axes dist", "Center dist", "Diameter"];
+/// Rows that make a circular context (bundle `isDistanceMeasureInCircularContextType`).
+const CIRCULAR: [&str; 4] = ["Center dist", "Center axes dist", "Parallel axes dist", "Perp axes dist"];
 
 /// The status-bar quick readout of `rows` measured on `count` entities
 /// (bundle `getPrimaryMeasurements`): the first row that isn't secondary
@@ -443,17 +459,9 @@ pub fn quick_line(rows: &[(String, Measurement)], count: usize) -> Vec<(String, 
     let secondary = |l: &str| count > 1 && (l == "Area" || l == "Length");
     let Some(first) = rows.iter().position(|(l, _)| !secondary(l)) else { return Vec::new() };
     let mut out = vec![rows[first].clone()];
-    // (An angle between two directions stands alone: a cylinder and a face across it read "Perp axes angle: 90.000 deg"
-    // only; a circle and its own face join the distances after "Face tangent angle", live measure-mass-1118.)
-    let lone_angle = matches!(rows[first].1, Measurement::Angle(_)) && rows[first].0 != "Face tangent angle";
-    if rows.iter().any(|(l, _)| CIRCULAR.contains(&l.as_str())) && !lone_angle {
+    // (A plane across a cylinder reads "Perp axes angle: 90.000 deg" alone: its rows have no axis distance.)
+    if rows.iter().any(|(l, _)| CIRCULAR.contains(&l.as_str())) {
         out.extend(rows[first + 1..].iter().filter(|(l, _)| LINE_DISTANCES.contains(&l.as_str())).cloned());
-    }
-    // Live (measure.json "two circles / circle + edge"): Min dist | Max dist | Center dist, the centres' last.
-    if out.len() > 1 && out[0].0 == "Center dist" {
-        let rank = |l: &str| ["Min dist", "Max dist", "Center dist"].iter().position(|x| *x == l);
-        let point_distances = out.iter().take_while(|(l, _)| rank(l).is_some()).count();
-        out[..point_distances].sort_by_key(|(l, _)| rank(l));
     }
     out
 }
@@ -472,7 +480,7 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
     if shapes.len() == 1 && shapes[0].len() > 1 && shapes[0].iter().all(|s| s.shape_type() == ShapeType::Edge) {
         let total: f64 = shapes[0].iter().filter_map(|s| s.length().ok()).sum();
         if let Ok(k::Curve::Circle { center, radius, .. }) = shapes[0][0].edge_curve() {
-            out.push(("Diameter".into(), Measurement::Diameter(radius * 2.0)));
+            out.push(round_row(radius, total));
             out.push(("Center".into(), Measurement::Point(center)));
         }
         out.push(("Length".into(), Measurement::Length(total)));
@@ -491,9 +499,9 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
         for s in &shapes[0] {
             match s.shape_type() {
                 ShapeType::Edge => match s.edge_curve() {
-                    // Live: Diameter | Center | Length.
+                    // Live: Diameter | Center | Length; an arc short of a full circle its Radius (measure-matrix arc#0).
                     Ok(k::Curve::Circle { center, radius, .. }) => {
-                        out.push(("Diameter".into(), Measurement::Diameter(radius * 2.0)));
+                        out.push(round_row(radius, s.length().unwrap_or(0.0)));
                         out.push(("Center".into(), Measurement::Point(center)));
                         if let Ok(l) = s.length() {
                             out.push(("Length".into(), Measurement::Length(l)));
@@ -705,7 +713,7 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
             let p = point(a).or(point(b)).unwrap_or_default();
             out.extend(min());
             out.extend(face_area());
-            out.push(dist_row("Center axes dist", o + d * (p - o).dot(d), p));
+            out.push(dist_row("Center axes dist", p, o + d * (p - o).dot(d)));
             out.extend(max());
         }
         // Live 1709: a circle and a plane it is parallel to; on the face, its tangent angle and curvature deviation first.
@@ -736,11 +744,47 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
             out.extend(min());
             out.extend(edge_length());
         }
-        // Live 1709: a straight edge and a circle.
-        (Geo::Line { origin: o, dir: d }, Geo::Center(c)) | (Geo::Center(c), Geo::Line { origin: o, dir: d }) if circle_axis(a).or(circle_axis(b)).is_some() => {
+        // Live measure-matrix: a circle or sphere and a cylinder, cone or torus, from the centre to the axis.
+        (Geo::Center(c), Geo::Axis { origin: o, dir: d }) | (Geo::Axis { origin: o, dir: d }, Geo::Center(c)) => {
+            let axes = dist_row("Center axes dist", c, o + d * (c - o).dot(d));
             out.extend(min());
+            if circle_axis(a).or(circle_axis(b)).is_some() {
+                out.extend(max());
+                out.extend(face_area());
+                out.push(axes);
+                out.extend(edge_length());
+            } else {
+                out.extend(area());
+                out.push(axes);
+                out.extend(max());
+            }
+        }
+        // Live measure-matrix: a sphere and a plane.
+        (Geo::Center(c), Geo::Plane { origin: p, normal: n }) | (Geo::Plane { origin: p, normal: n }, Geo::Center(c)) if circle_axis(a).or(circle_axis(b)).is_none() => {
+            out.extend(min());
+            out.extend(area());
+            out.push(dist_row("Center dist", c, c + n * (p - c).dot(n)));
             out.extend(max());
-            out.push(dist_row("Center dist", o + d * (c - o).dot(d), c));
+        }
+        // Live 1709 / measure-matrix: a straight edge and a circle or sphere; meeting an arc's end, their angle first.
+        (Geo::Line { origin: o, dir: d }, Geo::Center(c)) | (Geo::Center(c), Geo::Line { origin: o, dir: d }) => {
+            let center = dist_row("Center dist", o + d * (c - o).dot(d), c);
+            let met = circle_axis(a).or(circle_axis(b)).zip(min_row(a, b)).filter(|_| !a.is_closed().unwrap_or(true) && !b.is_closed().unwrap_or(true));
+            match met {
+                Some((axis, (_, Measurement::Distance { distance, a: m, .. }))) if distance.abs() < 1e-9 => {
+                    let t = d.angle_between(axis.cross(m - c));
+                    out.push(("Intersection angle".into(), Measurement::Angle(t.min(std::f64::consts::PI - t))));
+                    out.extend(min());
+                    out.push(center);
+                    out.extend(max());
+                }
+                _ => {
+                    out.extend(min());
+                    out.extend(max());
+                    out.extend(face_area());
+                    out.push(center);
+                }
+            }
             out.extend(edge_length());
         }
         // A cylinder and a plane parallel to its axis: "Center axes dist".
@@ -754,9 +798,9 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
         (Geo::Center(c1), Geo::Center(c2)) => {
             out.push(dist_row("Center dist", c1, c2));
             out.extend(max());
+            out.extend(face_area());
             out.extend(min());
             out.extend(edge_length());
-            out.extend(area());
         }
         // (8) a vertex and a circle.
         (Geo::Center(c), Geo::Other) | (Geo::Other, Geo::Center(c)) if point(a).or(point(b)).is_some() => {
@@ -1362,11 +1406,11 @@ mod tests {
         assert!(matches!(rows[2].1, Measurement::Distance { distance, .. } if (distance - 0.022).abs() < 1e-9));
         let line: Vec<String> = quick_line(&rows, 2).into_iter().map(|(l, _)| l).collect();
         assert_eq!(line, ["Parallel axes dist", "Min dist", "Max dist"]);
-        // Two circles (live measure.json): the centres' distance after Min and Max.
+        // Two circles (live measure-matrix arc#1): the rows' own order, Center dist first.
         let d = |x: f64| Measurement::Distance { distance: x, a: DVec3::ZERO, b: DVec3::X * x, dx: x, dy: 0.0, dz: 0.0 };
-        let circles = [("Center dist".to_string(), d(1.0)), ("Max dist".to_string(), d(3.0)), ("Min dist".to_string(), d(2.0)), ("Diameter".to_string(), Measurement::Diameter(1.0))];
+        let circles = [("Center dist".to_string(), d(1.0)), ("Max dist".to_string(), d(3.0)), ("Min dist".to_string(), d(2.0)), ("Length".to_string(), Measurement::Length(1.0))];
         let line: Vec<String> = quick_line(&circles, 2).into_iter().map(|(l, _)| l).collect();
-        assert_eq!(line, ["Min dist", "Max dist", "Center dist"]);
+        assert_eq!(line, ["Center dist", "Max dist", "Min dist"]);
         let one = measure_shapes(&[vec![a]]);
         let labels: Vec<&str> = one.iter().map(|(l, _)| l.as_str()).collect();
         assert_eq!(labels, ["Diameter", "Area", "Radius"]);

@@ -1660,7 +1660,9 @@ impl PartStudioView {
     pub(super) fn render_measure_panel(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let pal = p();
         self.ui.measure_panel_state = None;
-        if self.edit.is_some() || self.context.is_none() {
+        // In a sketch only the Measure panel opens (live measure-matrix: its rows with Sketch 10 open).
+        let in_sketch = self.sketch.is_some() && !self.show_mass;
+        if (self.edit.is_some() && !in_sketch) || self.context.is_none() {
             return Vec::new();
         }
         // Versions and history › Compare: a selection gets no readout (live ver-compare-hover-part 5, retake 24af0f0f2).
@@ -1899,7 +1901,7 @@ impl PartStudioView {
             let sel = self.selection.clone();
             let ctx = self.measure_context(&sel, cx).unwrap_or(ctx);
             // The rows fill in when the measurement arrives.
-            let results = self.selection_measurement(&sel, ctx, cx).unwrap_or_default();
+            let results = if in_sketch { self.sketch_panel_measurement(cx) } else { self.selection_measurement(&sel, ctx, cx).unwrap_or_default() };
             let filter = self.ui.measure_type;
             let units = self.measure_units(cx);
             let f = |q: Quantity| measure_fmt_in(q, &units);
@@ -1917,8 +1919,8 @@ impl PartStudioView {
                     Measurement::Volume(x) => f(Quantity::new(x, Dim { length: 3, angle: 0 })),
                     Measurement::Angle(x) => f(Quantity::new(x, Dim::ANGLE)),
                     Measurement::Percent(x) => format!("{} %", noshape_units::to_fixed(x, 2)),
-                    // Live: "Point: 0.000 in 0.197 in 0.787 in".
-                    Measurement::Point(p) => format!("{} {} {}", l(p.x), l(p.y), l(p.z)),
+                    // Live measure-matrix: "Point" alone, its X / Y / Z rows under it.
+                    Measurement::Point(_) => String::new(),
                     Measurement::Distance { distance, .. } => l(distance),
                 };
                 // (x) on distance-type rows only: angles, areas and
@@ -1940,11 +1942,19 @@ impl PartStudioView {
                     Measurement::Percent(_) | Measurement::Point(_) => None,
                 };
                 mrows.push((label, v, None, var, precise));
-                // Live: signed X / Y / Z sub-rows under a distance.
-                if let Measurement::Distance { dx, dy, dz, .. } = m {
-                    for (i, d) in [dx, dy, dz].into_iter().enumerate() {
-                        mrows.push((String::new(), l(d), Some(i), var, five(d, Dim::LENGTH)));
+                // Live: signed X / Y / Z sub-rows under a distance, a point's coordinates under it.
+                match m {
+                    Measurement::Distance { dx, dy, dz, .. } => {
+                        for (i, d) in [dx, dy, dz].into_iter().enumerate() {
+                            mrows.push((String::new(), l(d), Some(i), var, five(d, Dim::LENGTH)));
+                        }
                     }
+                    Measurement::Point(p) => {
+                        for (i, d) in [p.x, p.y, p.z].into_iter().enumerate() {
+                            mrows.push((String::new(), l(d), Some(i), None, five(d, Dim::LENGTH)));
+                        }
+                    }
+                    _ => {}
                 }
             }
         }
@@ -2713,12 +2723,16 @@ fn measure_panel_ui_state(names: &[String], rows: &[MeasureRow], kind: &str, len
     }
     text.extend(["Measure type:", "Length unit:", "Angle unit:", "[ ] Reference coordinate system", "Reference coordinate system"].map(String::from));
     let mut items = Vec::new();
+    let mut parent: &str = "";
     for (label, value, axis, ..) in rows {
         let (num, unit) = value.rsplit_once(' ').unwrap_or((value.as_str(), ""));
         if axis.is_none() {
             text.push(format!("{label}:"));
+            parent = label.as_str();
         }
-        text.push(num.to_string());
+        if !num.is_empty() {
+            text.push(num.to_string());
+        }
         let shown = match unit.chars().last() {
             Some('²') => "2",
             Some('³') => "3",
@@ -2727,7 +2741,19 @@ fn measure_panel_ui_state(names: &[String], rows: &[MeasureRow], kind: &str, len
         if !shown.is_empty() {
             text.push(shown.to_string());
         }
-        items.push(json!({ "name": label, "value": num, "units": unit.replace('²', "2").replace('³', "3") }));
+        // Live names an axis row by its icon: limits under Min / Max dist, arrows elsewhere.
+        let name = match axis {
+            Some(i) => {
+                let xyz = ["X", "Y", "Z"][*i];
+                match parent {
+                    "Min dist" => format!("svg-icon-{xyz}LinearLimitMin"),
+                    "Max dist" => format!("svg-icon-{xyz}LinearLimitMax"),
+                    _ => format!("svg-icon-XYZ-Icons-Along{xyz}"),
+                }
+            }
+            None => label.clone(),
+        };
+        items.push(json!({ "name": name, "value": num, "units": unit.replace('²', "2").replace('³', "3") }));
     }
     text.truncate(30);
     let select = |value: &str| json!({ "label": FIELD, "kind": "select", "value": value });
