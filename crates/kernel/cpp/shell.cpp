@@ -109,6 +109,8 @@
 #include <gp_Lin2d.hxx>
 #include <BRepTools.hxx>
 #include <BRepTools_WireExplorer.hxx>
+#include <BRep_TEdge.hxx>
+#include <BRep_TVertex.hxx>
 #include <BRep_Tool.hxx>
 #include <Bnd_Box.hxx>
 #include <GProp_GProps.hxx>
@@ -2139,29 +2141,58 @@ TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, Sourc
     }
     if (r.IsNull() && std::getenv("NOSHAPE_SHELL_DEBUG"))
       std::fprintf(stderr, "slabs: simple offset slab for a face of type %d\n", (int)s.GetType());
-    // (Of a copy: the simple offset sets the tolerances of the face's edges, which the part shares; 1.77 m on one of
-    // cli-shell-gpf's Shell 3 on the Mac, and every later cut of the part went wrong.)
-    const TopoDS_Face own = r.IsNull() ? TopoDS::Face(BRepBuilderAPI_Copy(f).Shape()) : f;
-    for (double sg : {1.0, -1.0})
-    {
-      if (!r.IsNull())
-        break;
-      BRepOffsetAPI_MakeThickSolid mk;
-      mk.MakeThickSolidBySimple(own, sg * d);
-      if (!mk.IsDone())
-        continue;
-      TopoDS_Shape c = solid_of(mk.Shape());
-      if (c.IsNull())
-        continue;
-      BRepClass3d_SolidClassifier cl(c, q, 1e-7);
-      if (cl.State() == TopAbs_IN)
+    // (The simple offset sets the tolerances of the face's edges, which the part shares: where it widens one past
+    // 10 cm (1.77 m on one of cli-shell-gpf's Shell 3 on the Mac, every later cut of the part wrong) they are put
+    // back and a copy offset instead; else the part's own, widened by up to 2.5 mm as 0.4.83 (a copy's slabs:
+    // bop-pairs-cli-segv-152's Shell 3 6.8 -> 30 s).)
+    std::vector<std::pair<TopoDS_Shape, double>> tols;
+    for (TopExp_Explorer e(f, TopAbs_EDGE); e.More(); e.Next())
+      tols.emplace_back(e.Current(), BRep_Tool::Tolerance(TopoDS::Edge(e.Current())));
+    for (TopExp_Explorer v(f, TopAbs_VERTEX); v.More(); v.Next())
+      tols.emplace_back(v.Current(), BRep_Tool::Tolerance(TopoDS::Vertex(v.Current())));
+    const auto widened = [&] {
+      bool w = false;
+      for (const auto& [x, t] : tols)
+        w = w || (x.ShapeType() == TopAbs_EDGE ? BRep_Tool::Tolerance(TopoDS::Edge(x)) : BRep_Tool::Tolerance(TopoDS::Vertex(x))) > t + 0.1;
+      if (!w)
+        return false;
+      for (const auto& [x, t] : tols)
       {
-        // (OCCT's simple offset gives its offset face its 1e-4 working tolerance; the face's real one, so the slab
-        // fuse needn't take it as tolerant.)
-        BRepLib::UpdateTolerances(c, true);
-        r = c;
-        break;
+        if (x.ShapeType() == TopAbs_EDGE)
+          occ::down_cast<BRep_TEdge>(x.TShape())->Tolerance(t);
+        else
+          occ::down_cast<BRep_TVertex>(x.TShape())->Tolerance(t);
       }
+      return true;
+    };
+    const TopoDS_Shape found = r;
+    for (const bool copy : {false, true})
+    {
+      const TopoDS_Face own = copy ? TopoDS::Face(BRepBuilderAPI_Copy(f).Shape()) : f;
+      r = found;
+      for (double sg : {1.0, -1.0})
+      {
+        if (!r.IsNull())
+          break;
+        BRepOffsetAPI_MakeThickSolid mk;
+        mk.MakeThickSolidBySimple(own, sg * d);
+        if (!mk.IsDone())
+          continue;
+        TopoDS_Shape c = solid_of(mk.Shape());
+        if (c.IsNull())
+          continue;
+        BRepClass3d_SolidClassifier cl(c, q, 1e-7);
+        if (cl.State() == TopAbs_IN)
+        {
+          // (OCCT's simple offset gives its offset face its 1e-4 working tolerance; the face's real one, so the slab
+          // fuse needn't take it as tolerant.)
+          BRepLib::UpdateTolerances(c, true);
+          r = c;
+          break;
+        }
+      }
+      if (copy || !found.IsNull() || !widened())
+        break;
     }
     if (r.IsNull() || !BRepCheck_Analyzer(r).IsValid())
       return TopoDS_Shape();
