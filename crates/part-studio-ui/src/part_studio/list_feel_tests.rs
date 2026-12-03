@@ -621,6 +621,36 @@ fn rows() -> Vec<Row> {
             draw(cx, l.window);
             expect(column(l, cx), (serde_json::json!(["Extrude 2 › Unsuppressed"]), serde_json::json!([[false]])), "suppressed in Default")
         } },
+        Row { id: "configuration / a suppression box keeps the keyboard on the table", live: "a click on Extrude 2's Unsuppressed box in the table leaves a focused div (live cfg45-row-added s34)", gap: false, check: |l, cx| {
+            l.view.update(cx, |v, cx| {
+                let fid = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 2").map(|f| f.id)).expect("Extrude 2");
+                v.edit_config("configure", cx, |ps| {
+                    let input = noshape_ops::config::add_input(ps, "List");
+                    noshape_ops::config::configure_parameter(ps, fid, noshape_model::configuration::SUPPRESSED_PARAM, &input);
+                });
+                v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations);
+            });
+            // The table and the edit settle on their own time: wait for each (up to 2 s) rather than one frame.
+            let mut at = None;
+            for _ in 0..200 {
+                at = l.bounds(cx, "cpv-0-Default");
+                if at.is_some() { break; }
+                l.wait(cx, 10);
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            l.press(cx, at.ok_or("no Default × Extrude 2 box")?.center(), MouseButton::Left, NONE, 1);
+            let want = (serde_json::json!("other"), serde_json::json!([[false]]));
+            let mut got = (serde_json::Value::Null, serde_json::Value::Null);
+            for _ in 0..200 {
+                draw(cx, l.window);
+                let s = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)).unwrap();
+                got = (s["focus"]["kind"].clone(), s["variables"]["configuration"][0]["values"].clone());
+                if got == want { break; }
+                l.wait(cx, 10);
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            expect(got, want, "(the focus, the box)")
+        } },
         Row { id: "menu / rolled back under Sketch 1", live: "Sketch 1 › Roll to here: Sketch 1 keeps its full menu (no Section view…), Hide | Hide other sketches | Hide all sketches and Roll to end in place of Roll to here; every row below the bar: Rename | Add selection to folder… | Section view… (a sketch: Hide other sketches | Hide all sketches) | Suppress | Dynamic suppression | (Un)configure suppression | Roll to here | Roll to end | Delete (live rollback-menus 11-21; Add comment: cloud)", gap: false, check: |l, cx| {
             l.view.update(cx, |v, cx| {
                 let fid = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 2").map(|f| f.id)).expect("Extrude 2");
@@ -1573,6 +1603,17 @@ fn rows() -> Vec<Row> {
             let first: Vec<String> = l.menu(cx).into_iter().take(1).collect();
             l.keys(cx, "escape");
             expect((selected, first), ((true, Vec::new()), names(&["Rename"])), "((folder selected, features selected), menu's first row)")
+        } },
+        Row { id: "folders / a click on the selected folder deselects it", live: "Sketch 1 + Extrude 1, New folder, \"Boss\" typed, Enter: the folder selected alone; a click on its row: nothing selected (live fl47-folders s17, count 0)", gap: false, check: |l, cx| {
+            l.click(cx, "feature:Sketch 1", NONE);
+            l.click(cx, "feature:Extrude 1", SHIFT);
+            l.new_folder(cx, false);
+            gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("Boss");
+            l.keys(cx, "enter");
+            let before = cx.update(|cx| l.view.read(cx).ui.selected_folder.is_some());
+            l.click(cx, "folder:Boss", NONE);
+            let after = cx.update(|cx| l.view.read(cx).ui.selected_folder.is_some());
+            expect((before, after, l.selected(cx)), (true, false, Vec::new()), "(folder selected after Enter, after the click, features selected)")
         } },
         Row { id: "folders / selected features and a part", live: "the features only (Extrude 1 + Part 2: Extrude 1), collapsed", gap: false, check: |l, cx| {
             l.click(cx, "feature:Extrude 1", NONE);

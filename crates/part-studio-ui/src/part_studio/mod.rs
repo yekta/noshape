@@ -5069,6 +5069,8 @@ impl PartStudioView {
                 .child(
                     crate::ui::tree_row(SharedString::from(format!("{key}-folder")), false)
                         .debug_selector(move || format!("section:{key}"))
+                        // Scripts find it by its text, as a list row (live pl47-hide-show-isolate s47: "Parts (2)").
+                        .map(|d| crate::ui_script::mark(d, move || format!("feature:{title} ({n})")))
                         .group("section-head")
                         .child(crate::ui::caret(!collapsed))
                         .child(div().flex_1().child(format!("{title} ({n})")))
@@ -6464,7 +6466,7 @@ impl PartStudioView {
         .into_any_element()
     }
 
-    /// A click on a folder row selects it alone (live ui 10-25 b (4)).
+    /// A click on a folder row selects it alone (live ui 10-25 b (4)); on the folder selected alone, deselects it.
     fn select_folder(&mut self, id: u32, cx: &mut Context<Self>) {
         // A new folder still holding its features: selected with them, so its menu stays the selection's (live
         // list-1119 p6: with Hide other / all sketches first, Clear selection; no Rename).
@@ -6476,6 +6478,13 @@ impl PartStudioView {
             return;
         }
         self.ui.fresh_folder = None;
+        // Selected alone, a click takes it off as a feature row's (live fl47-folders s17: Boss, count 0).
+        if self.ui.selected_folder == Some(id) && self.selected_features.is_empty() {
+            self.ui.selected_folder = None;
+            self.refresh_scene(false, cx);
+            cx.notify();
+            return;
+        }
         if self.ui.selected_folder != Some(id) || !self.selected_features.is_empty() {
             self.ui.selected_folder = Some(id);
             self.selected_features.clear();

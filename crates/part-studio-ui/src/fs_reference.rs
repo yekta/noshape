@@ -226,6 +226,8 @@ impl FeatureDialog {
                         let path = path.to_string();
                         move || format!("ref-{path}")
                     })
+                    // Scripts click it by its label (live der46-derived-edit-source s9: {"field": "Part Studio"}).
+                    .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
                     .h(px(27.))
                     .p(px(2.))
                     .gap(px(4.))

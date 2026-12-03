@@ -1614,6 +1614,60 @@ fn a_feature_opened_in_a_version_is_read_only(cx: &mut TestAppContext) {
     assert_eq!(after, (false, false, picks));
 }
 
+/// Live iso72-equal-off s7 and cl100-clear s10: the clicked Add <item> button keeps the keyboard and reads as its array
+/// ("Position", "Overrides"); an override with nothing typed reads "? = ?" and shows its Column and Value boxes.
+#[gpui::test]
+fn add_item_button_keeps_the_keyboard_and_an_empty_override_reads_question_marks(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-add-item-focus");
+    let focus_label = |cx: &mut TestAppContext, d: &Entity<crate::feature_dialog::FeatureDialog>| cx.update_window(window, |_, w, cx| d.read(cx).ui_focus(w, cx)).unwrap().map(|f| f["label"].clone());
+    for (ty, arr, button, label) in [("isoparametricCurve", "uvParamList", "add-uvParamList", "Position"), ("cutlist", "columnOverrides", "add-columnOverrides", "Overrides")] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(ty, w, cx))).unwrap();
+        let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        draw(cx, window);
+        let add = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(button).expect("the Add button");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(add.center(), Modifiers::default());
+        draw(cx, window);
+        let control = cx.update_window(window, |_, w, cx| dialog.read(cx).focused_control(w, cx)).unwrap();
+        assert_eq!(control, Some(format!("add:{arr}")), "{ty}: the Add button has the keyboard");
+        assert_eq!(focus_label(cx, &dialog), Some(serde_json::json!(label)), "{ty}: focus reads the array's name");
+        if ty == "cutlist" {
+            let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
+            let fields = state["fields"].as_array().unwrap();
+            let overrides = fields.iter().find(|f| f["label"] == "Overrides").expect("Overrides");
+            assert_eq!(overrides["items"][0], "? = ?", "{overrides}");
+            let texts: Vec<&str> = fields.iter().filter(|f| f["kind"] == "text").filter_map(|f| f["label"].as_str()).collect();
+            assert_eq!(texts, ["Column", "Value"], "the override's boxes");
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        draw(cx, window);
+    }
+    // Live ec67-override s10: Edit curve's new point override comes folded (its Reference not active), under CLEAR.
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("editCurve", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Edit curve dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("editControlPoints", noshape_model::params::ParamValue::Bool(true), cx)));
+    draw(cx, window);
+    let add = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("add-controlPointEdits").expect("Add point override");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(add.center(), Modifiers::default());
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
+    let row = state["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Points overrides").cloned().expect("Points overrides");
+    let active = cx.update(|cx| dialog.read(cx).active_query.clone());
+    assert_eq!((row["text"].clone(), active.is_some_and(|a| a.starts_with("controlPointEdits"))), (serde_json::json!("Points overrides CLEAR 0: 0 mm;0 mm;0 mm × Add point override"), false), "{row}");
+    assert_eq!(focus_label(cx, &dialog), Some(serde_json::json!("Points overrides")), "the Add button keeps the keyboard");
+    // Live fv51-variable-point-on-edge s17: Fillet's new point on an edge reads "[3 mm] No selections".
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Fillet dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("isVariable", noshape_model::params::ParamValue::Bool(true), cx)));
+    draw(cx, window);
+    let add = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("add-pointOnEdgeSettings").expect("Add point on edge");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(add.center(), Modifiers::default());
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
+    let points = state["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Points on edges").cloned().expect("Points on edges");
+    assert!(points["items"][0].as_str().is_some_and(|i| i.starts_with('[') && i.ends_with("] No selections")), "{points}");
+}
+
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge
 /// filleted, Variable fillet on, a click on the edge's end corner adds that vertex of the model before the fillet to
 /// Vertices.

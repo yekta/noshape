@@ -36,7 +36,7 @@ impl FeatureDialog {
         // (The Sketch dialog's plane field holds a Tab stop but live never shows it focused.)
         if let Some((key, _)) = self.tab_stops.iter().find(|(k, h)| h.is_focused(window) && !(self.feature.type_id == "sketch" && k.starts_with("q:"))) {
             let label = match key.split_once(':') {
-                Some(("q" | "cb", path)) => self.spec_for_path(path).map(|s| crate::i18n::spec(s.label)),
+                Some(("q" | "cb" | "add", path)) => self.spec_for_path(path).map(|s| crate::i18n::spec(s.label)),
                 // A tolerance (±) button reads its box's label, none beside an icon (live ch53-restore s8: "Distance").
                 Some(("tol", path)) => self.spec_for_path(path).filter(|s| param_icon(self.ty.id, s.id).is_none()).map(|s| crate::i18n::spec(s.label)),
                 _ => None,
@@ -335,7 +335,8 @@ impl FeatureDialog {
                     // field with its first input's text, then each shown item's fields.
                     let boxed = !(s.hints.has(Hints::DRIVEN_QUERY) || s.hints.has(Hints::ALLOW_ARRAY_FOCUS));
                     let shown = self.shown_items(s.id, values.array(s.id).len());
-                    if boxed && !shown.is_empty() {
+                    let unfolded = shown.iter().any(|k| !self.closed_items.contains(&format!("{}.{k}", s.id)));
+                    if boxed && unfolded {
                         let inner: Vec<Value> = shown.iter().filter(|k| !self.closed_items.contains(&format!("{}.{k}", s.id))).flat_map(|k| self.item_fields(s.id, *k, specs, window, cx)).collect();
                         let state = if self.field_error(s.id).is_some() { "error" } else { "ok" };
                         // Its first field a selection (a point on a vertex, live routing-curve-new-edit-reedit): a
@@ -344,13 +345,14 @@ impl FeatureDialog {
                             Some(f) if f["kind"] == "query" => {
                                 let title = match (s.item_template, values.array(s.id).get(shown[0])) {
                                     (Some(t), Some(it)) => self.item_label(t, it, specs, s.id, shown[0]),
-                                    _ => format!("{} {}", capitalize(item_label), shown[0] + 1),
+                                    _ => capitalize(item_label),
                                 };
                                 let mut items = vec![Value::from(title)];
                                 items.extend(f["items"].as_array().cloned().unwrap_or_default());
-                                fields.push(json!({ "label": label, "kind": "query", "items": items, "active": false, "state": state }));
+                                // Active and focused as that field (live iso72-point s9: "Curve" active with its Select point).
+                                fields.push(json!({ "label": label, "kind": "query", "items": items, "active": f["active"].clone(), "state": state }));
                             }
-                            f => fields.push(json!({ "label": label, "kind": "number", "text": f.map_or(Value::Null, |f| f["text"].clone()), "focused": false, "state": state })),
+                            f => fields.push(json!({ "label": label, "kind": "number", "text": f.map_or(Value::Null, |f| f["text"].clone()), "focused": f.map_or(Value::Bool(false), |f| f["focused"].clone()), "state": state })),
                         }
                         fields.extend(inner);
                         continue;
@@ -412,12 +414,14 @@ impl FeatureDialog {
                     }
                     let picked = s.hints.has(Hints::DRIVEN_QUERY) || s.hints.has(Hints::ALLOW_ARRAY_FOCUS);
                     let mut text = vec![crate::i18n::spec(s.label).to_string()];
+                    // A box of folded items: CLEAR, then each item's title and × (live ec67-override s10).
+                    if !picked && !values.array(s.id).is_empty() {
+                        text.push("CLEAR".into());
+                    }
                     for (k, it) in values.array(s.id).iter().enumerate() {
                         text.push(self.entry_label(s, specs, it, k));
                         // A picked list's rows each end in their × (live ui-parity loft-new-edit-reedit).
-                        if picked {
-                            text.push("×".into());
-                        }
+                        text.push("×".into());
                     }
                     if !picked {
                         text.push(format!("Add {item_label}"));
@@ -474,6 +478,12 @@ impl FeatureDialog {
                 ParamKind::Query { .. } => {
                     let items: Vec<String> = values.query(s.id).iter().map(|r| self.chip_name(r)).collect();
                     out.push(json!({ "label": label, "kind": "query", "items": items, "active": self.active_query.as_deref() == Some(item_path(arr, k, s.id).as_str()), "state": "ok" }));
+                }
+                // Cut list's Column and Value (live cl100-clear s10).
+                ParamKind::Text { .. } => {
+                    let path = item_path(arr, k, s.id);
+                    let (focused, text) = self.input_of(&path, window, cx).map(|(f, t, _)| (f, t)).unwrap_or_else(|| (false, values.text(s.id).to_string()));
+                    out.push(json!({ "label": label, "kind": "text", "text": text, "focused": focused, "state": "ok" }));
                 }
                 _ => {}
             }

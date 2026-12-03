@@ -1566,12 +1566,14 @@ impl FeatureDialog {
                 // (Routing curve's "Point 0").
                 ("index", Some(spec)) if spec.hints.has(Hints::ALWAYS_HIDDEN) => index.to_string(),
                 (_, Some(spec)) => match (&spec.kind, item.get(name)) {
-                    (ParamKind::Query { filter, .. }, _) => self.picks_label(item, name, *filter),
+                    // Nothing picked reads "No selections" (live fv51-variable-point-on-edge "[3 mm] No selections").
+                    (ParamKind::Query { filter, .. }, _) => Some(self.picks_label(item, name, *filter)).filter(|l| !l.is_empty()).unwrap_or_else(|| "No selections".into()),
                     (ParamKind::Enum { options, default }, _) => options.iter().find(|(id, _)| item.is(name, id)).or_else(|| options.iter().find(|(id, _)| id == default)).map(|(_, l)| l.to_string()).unwrap_or_default(),
                     (_, Some(ParamValue::Expr(e))) => e.text.clone(),
+                    // Nothing typed reads "?" (live cl100-empty-column "? = ?", tg110-pcb-plated "[?] Face of …").
                     (ParamKind::Text { .. }, v) => match v {
                         Some(ParamValue::Text(t)) if !t.is_empty() => t.clone(),
-                        _ => self.computed.get(&format!("{arr}.{index}.{name}")).cloned().unwrap_or_default(),
+                        _ => self.computed.get(&format!("{arr}.{index}.{name}")).filter(|c| !c.is_empty()).cloned().unwrap_or_else(|| "?".into()),
                     },
                     (_, Some(ParamValue::Bool(b))) => b.to_string(),
                     _ => String::new(),
@@ -4236,8 +4238,9 @@ impl FeatureDialog {
                         h_flex()
                             .justify_between()
                             .child(div().px(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x555555)).child(crate::ui::spec_text(s.label)))
-                            // Live 1722: Routing curve's Points has CLEAR ("Clear all items").
-                            .when(self.ty.id == "routingCurve" && arr_id == "points" && items > 0, |d| {
+                            // CLEAR ("Clear all items") once it holds an item (live 1722: Routing curve's Points; ec67-override s10:
+                            // Edit curve's Points overrides).
+                            .when(items > 0, |d| {
                                 d.child(
                                     div()
                                         .id(SharedString::from(format!("clear-{path}")))
@@ -4264,7 +4267,8 @@ impl FeatureDialog {
                     let inner = if closed { Vec::new() } else { self.render_params(item_specs, Some((arr_id, k)), window, cx) };
                     let title = match (s.item_template, values.array(arr_id).get(k)) {
                         (Some(t), Some(it)) => self.item_label(t, it, item_specs, arr_id, k),
-                        _ => format!("{} {}", capitalize(item_label), k + 1),
+                        // No label template: the item's name alone (live iso72-two-curves: two "Curve" entries).
+                        _ => capitalize(item_label),
                     };
                     col = col.child(
                         v_flex()
@@ -4304,7 +4308,11 @@ impl FeatureDialog {
                             .children(inner),
                     );
                 }
-                col = col.child(
+                // A button: a click leaves the keyboard on it (live iso72-equal-off s7, cl100 s10: focus "Position" /
+                // "Overrides", the array's name).
+                let add_focus = self.tab_stop(&format!("add:{path}"), cx);
+                let collapse = s.hints.has(Hints::COLLAPSE_ARRAY_ITEMS);
+                col = col.child(Self::tab_stop_element(
                     div()
                         .id(SharedString::from(format!("add-{path}")))
                         .debug_selector(|| format!("add-{path}"))
@@ -4336,17 +4344,22 @@ impl FeatureDialog {
                                     }
                                 }
                                 // New items take focus on their first shown selection field; with none shown the active field
-                                // stays (live iso72-one-curve s8: Add Curve keeps Select face, its Select point is off).
+                                // stays (live iso72-one-curve s8: Add Curve keeps Select face, its Select point is off). A
+                                // collapsing array's new item comes folded, its fields hidden (live ec67-override s10).
                                 let shown = item_specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. }) && p.is_visible(&v)).map(|p| p.id);
                                 a.push(v);
-                                if let Some(q) = shown {
+                                if collapse {
+                                    this.closed_items.insert(format!("{arr_id}.{}", a.len() - 1));
+                                } else if let Some(q) = shown {
                                     this.active_query = Some(item_path(arr_id, a.len() - 1, q));
                                 }
                             }
                             this.changed(cx);
                             cx.notify();
                         })),
-                );
+                    &add_focus,
+                    Focus::Box,
+                ));
                 col.into_any_element()
             }
             // Reference parameters (TableData, ImageData, PartStudioData, …):

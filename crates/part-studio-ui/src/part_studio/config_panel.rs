@@ -2161,12 +2161,14 @@ impl PartStudioView {
         }
         if let Some(ParamValue::Bool(b)) = val {
             // A suppression column is live's "Unsuppressed": ticked while the feature is on (config-suppression-list).
+            // Its click leaves the keyboard on the table (live cfg45-row-added: a focused div).
             let shown = b != (c.param == noshape_model::configuration::SUPPRESSED_PARAM);
             return div()
                 .flex_1()
                 .flex()
                 .justify_center()
-                .child(crate::ui::os_checkbox(SharedString::from(format!("cpv-{ci}-{key}")), "", shown).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(crate::ui::os_checkbox(SharedString::from(format!("cpv-{ci}-{key}")), "", shown).debug_selector(|| format!("cpv-{ci}-{key}")).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                    window.focus(&this.panel_row_focus, cx);
                     let kk = kk.clone();
                     this.edit_config(noshape_ops::config::EDIT_CONFIGURED_VALUE, cx, |ps| noshape_ops::config::set_configured_value(ps, ci, &kk, ParamValue::Bool(!b)));
                 })))
