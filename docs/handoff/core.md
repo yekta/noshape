@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 15:20 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-03 16:0x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  QUEUED (lead reports lands): 346f7295 (core-el: KERNEL-ELLIPSE-LENGTH-PROPS + ISO-CURVE-COUNT iso part, OFFSET-
    SURFACE-TORUS-ERROR, THICKEN-FLIP-10-ERROR), 3b21991e (core-ch, 4 commits: FRAME-SINGLE-CURVE-ERROR (frames.rs
    sweepable: closed circle -> CANDIDATE_FACES; profile past the centre of curvature -> sweep failed; other closed ->
@@ -10,14 +10,23 @@ RESUME HERE (12-03 15:20 UTC). Read docs/DECISIONS.md tail. Reads capped: grep |
  IN FLIGHT:
  - core-fr EXTRUDED-CIRCLE-FRAME: b01d3cfb11 + b62b673d31 (op_chamfer's distance faces mapped by index into the
    re-seated shape, features.cpp with_reseated_circles(s, edges, faces, run): the 2 chamfer tests + untitled-
-   document-chris Chamfer 1 fixed; g++-13 kernel build OK). Re-gate running (core-scratch/fr/gate-b62b.out, vibex8);
-   user-docs A/B rerunning (core-scratch/ch/ud-fr2.out). Both green -> land.sh from core-fr, then tell skasm (via
-   lead) to drop circle#14's allowance; rm vibex9 targets of core-fr.
- - SPEED-CHAMFER-TANGENT-ARC (P1): 110 ms vs live 7. Path (detail.rs ~1876): OCCT chamfer_checked + retries fails,
-   convex corners, section_blend, planar_chamfer_cut, rim_chamfer_cut all fail, arc_chamfer_run_on (blend_section.rs
-   ~4655) builds it: ring split in 3 cells, drum Booleans, wall splits, parallel touching, per-piece Cut + unify.
-   perf is barred on vibex9 (paranoid 4): NOSHAPE_KERNEL_PROFILE=1 + kernel_profile_mark. TMPDBG timing marks
-   uncommitted in core-ch detail.rs (revert before any land); runner core-scratch/ct/b1.sh, batch ~/tmp/core-perf.
+   document-chris Chamfer 1 fixed; g++-13 kernel OK). Re-gate running since 14:56 (core-scratch/fr/gate-b62b.out,
+   vibex8, built 15:29). User-docs A/B (core-scratch/ch/ud-fr2.out): user docs, f197, Hole docs ALL SAME; ticket +
+   qa docs were still running. Both green -> land.sh from core-fr; tell skasm (via lead) to drop circle#14's
+   allowance; rm vibex9 target of core-fr.
+ - core-ch, UNCOMMITTED, on top of queued 3b21991e (revert the TMPDBG lines before committing!):
+   (a) FRAME TEXTS from live (behaviours "Frame error texts"): frames.rs module consts SWEEP_FAILED "Failed to sweep
+   along specified path." / NO_CAPS "Cannot identify frame segment start and end faces." (the app adds "Frame 1 did
+   not regenerate properly: "); OCCT sweep failure now err_at(selections, SWEEP_FAILED); sheetmetal_frames test checks
+   each text. (b) SPEED-CHAMFER-TANGENT-ARC in blend_section.rs arc_chamfer_run_on: enum Stop + stop_of: only planes
+   along the axis / parallel non-own cylinders get the touching test; volume_change_estimate replaced by "a changed
+   face is a cone" (with faces_valid). TMPDBG eprintln timing marks in blend_section.rs (arc_chamfer_run_on) and
+   detail.rs (~1876) to REMOVE. Running: b3mvoyvh1 = release timing (core-scratch/ct/b1.sh, batch ~/tmp/core-perf on
+   vibex9) then features_c:: + sheetmetal_frames:: tests (ct/t1.sh -> vibex9 ~/tmp/core-ch/t1.log).
+   Baseline wall per stage (ms, vibex9): occt chamfer try 12, ring+cells 5, met 12, rounds 15, walls+joined 19-25,
+   cuts+unify+vol 34-40, valid 7 (~105 in arc_chamfer_run_on; qa's vibex8 total 110, live 7). Next ideas: joined
+   touching vs arc_cell's two half-plane faces only; fewer per-piece Cuts. perf barred on vibex9 (paranoid 4).
+   Then: tests green -> commit (a) and (b) separately, clippy, land.sh; ask qa re-time (qa-scratch/bin/ch3time601.sh).
  - IMPELLER-CHAMFER-LENS-TOOL handed to bool (lead 15:0x; TICKETS row has the finding + core-scratch/lens diff).
  NEXT: SPEED-CHAMFER-TANGENT-ARC, SPEED-FILLET-SPLIT-1203. Tick the qa rows once 346f7295/3b21991e land.
  Background runs: timeout 7200000; tools/tiers/rb.sh bash -c "$(cat script)" (rb.sh is not on PATH). After lands:
