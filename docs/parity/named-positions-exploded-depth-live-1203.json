@@ -1,0 +1,16 @@
+{
+ "source": "live 2026-12-03 20:13-20:24 UTC, depth batch 135 (Named positions / Exploded views); starts two-blocks and pin-block",
+ "takes": {
+  "ex135-negative": "Explode step of Part 2 (triad's Z shaft dragged: Distance 6 mm), Distance -15, Enter: accepted (no red field); Part 2 moves 15 DOWN (z -15, into Part 1); ✓ closes; row Explode step 1 stays.",
+  "ex135-specify-direction": "Specify direction checked: a Direction field appears (red while empty) with a flip icon after it. Picking Part 1's +X face (40,20,10): Direction 'Face of Part 1 <1>', Part 2 moves at once from +6 Z to +6 X (Distance kept); Distance 25: +25 X; ✓.",
+  "ex135-rotation": "Type set to Rotation: fields become Instances, Specify axis (off), Rotation angle 0 deg; Part 2 returns to its start (the 6 mm translation dropped). Clicking Part 2's edge (80,0,10) EMPTIES Instances (no axis picked). ✓ still closes and keeps the step row.",
+  "ex135-fixed-part": "The FIXED Part 1 picked and its triad's Z shaft dragged: the step opens with Instances Part 1 <1>, 6 mm; Distance 30: Part 1 moves to z 30. A fixed part explodes.",
+  "ex135-two-instances": "With the step open (Instances: Part 2), clicking Part 1's top (20,20,20) does not add it: Instances stays Part 2 <1> only; Distance 30 moves Part 2 alone.",
+  "ex135-leave-toggle": "After ✓, Escape leaves editing: banner gone, Explode 1 and its step inactive, Part 2 drawn back at its assembled position (z 0). Clicking Explode 1's row activates it (row active); a second click deactivates it. The recorder's transforms stay at z 0 after activation.",
+  "np135-add-drag-escape": "Named positions › Add: row Named position 1, banner 'Editing Named position 1', panel text 'Capture variants of the assembly as named positions / Position instances in the graphics area and define driving mates.' The pin dragged 80 px sideways while editing turns about its Revolute (~53°). Escape ends editing (pin stays). Apply named position 1: row active, the pin stays turned (the drag made while editing is stored).",
+  "np135-drag-then-add": "The pin turned (~53°) before Add; Add then Escape; the pin dragged back (-80 px: ~12°); Apply named position 1: the pin returns to the ~53° turn stored at Add; row active.",
+  "np135-update": "Add, Escape (Named position 1 = start); pin turned ~53°; row menu › Update named position; pin dragged back (~12°); Apply named position 1: the pin returns to ~53° (Update stored the turned position).",
+  "np135-dblclick-row": "Add, Escape (stored at start); pin turned ~53°; double-click on Named position 1's row: row becomes active but the pin does NOT move (a double-click does not apply).",
+  "np135-delete": "Two named positions (pin turned between them); Delete Named position 1: one row left, still named 'Named position 2' (no renumbering)."
+ }
+}

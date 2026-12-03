@@ -1,0 +1,77 @@
+{
+ "name": "np135-dblclick-row",
+ "about": "pin-block: Add Named position 1, Escape; pin dragged 80 px; Named position 1's row double-clicked (applies? edits?)",
+ "area": "asm",
+ "source": "live: depth batch 135 (Named positions / Exploded views), 2026-12-03",
+ "start": "pin-block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Named positions"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add a new named position for this assembly"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     63.54,
+     -3.54,
+     28
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     80,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Named position 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "dblclicked"
+  }
+ ]
+}
