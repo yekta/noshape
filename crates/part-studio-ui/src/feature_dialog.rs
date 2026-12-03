@@ -1810,9 +1810,9 @@ impl FeatureDialog {
         if self.feature.type_id == "sketch" {
             return None;
         }
-        let (FeatureStatus::Error, msg) = self.status.as_ref()? else { return None };
-        // Onshape marks the fields its error names (std's faultyParameters), and no other (live tag-tool,
-        // finish-flex-pcb-model-tool: an error naming none marks none).
+        let (FeatureStatus::Error | FeatureStatus::Warning, msg) = self.status.as_ref()? else { return None };
+        // Onshape marks the fields its error or warning names (std's faultyParameters), and no other (live tag-tool,
+        // finish-flex-pcb-model-tool: an error naming none marks none; tg110-form-add: Form origin's warning).
         self.faulty.iter().any(|f| f == id).then(|| msg.clone())
     }
 

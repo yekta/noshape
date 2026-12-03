@@ -12972,3 +12972,44 @@ fn a_round_on_a_spline_edge_runs_on_along_its_tangents_as_live() {
     assert!((round - 125.449).abs() < 1e-3, "round {round}");
     assert!((top - 1337.915).abs() < 1e-3, "top {top}");
 }
+
+/// A thin loft between two circles is walled normal to its cone, one or both sides, and trimmed to the profiles'
+/// planes (live lf115-thin-two: 2 out and 1 in, 29245.5378 mm³; lf115-thin-mid: 5 mid plane, 47773.9052 mm³; 4 faces).
+#[test]
+fn thin_loft_of_circles_walls_both_sides_trimmed_as_live() {
+    let starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
+    for (params, live) in [(json!({ "thickness1": "2 mm", "thickness2": "1 mm" }), 29245.5378), (json!({ "midplane": true, "thickness": "5 mm", "thickness1": "4 mm" }), 47773.9052)] {
+        let mut ctx = Ctx::new();
+        let path = scratch("thin-loft-circles.noshape");
+        noshape_ops::ui_parity::build_start(&mut ctx, &path, &starts["loft-guides"]).unwrap();
+        call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+        let r1 = call(&mut ctx, "sketch_get", json!({ "sketch": "Sketch 1" }))["regions"][0]["id"].clone();
+        let r2 = call(&mut ctx, "sketch_get", json!({ "sketch": "Sketch 2" }))["regions"][0]["id"].clone();
+        let mut p = params.clone();
+        p["bodyType"] = json!("THIN");
+        p["wireProfilesArray"] = json!([{ "wireProfileEntities": [r1] }, { "wireProfileEntities": [r2] }]);
+        let f = call(&mut ctx, "feature_add", json!({ "type": "loft", "params": p }));
+        assert_eq!(f["feature_status"]["status"], "Ok", "{params}: {f}");
+        let parts = call(&mut ctx, "query_parts", json!({}));
+        let part = &parts["parts"][0];
+        assert_eq!(parts["parts"].as_array().map(Vec::len), Some(1), "{params}: {parts}");
+        assert_eq!(part["faces"], 4, "{params}: {part}");
+        let v = part["volume"].as_f64().unwrap();
+        assert!((v - live).abs() < 1e-4 * live, "{params}: {v} vs live {live}");
+    }
+}
+
+/// Modify fillet's Fillet radius takes a picked rolling-ball B-spline face's own radius, as a cylinder's (live
+/// mf109-sp-spline-r1: Fillet 2's R2 face along the spline's top edge fills 2 mm).
+#[test]
+fn modify_fillet_takes_a_spline_fillets_radius() {
+    let starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
+    let mut ctx = Ctx::new();
+    let path = scratch("modify-fillet-spline-radius.noshape");
+    noshape_ops::ui_parity::build_start(&mut ctx, &path, &starts["spline-fillet-asm"]).unwrap();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    let face = call(&mut ctx, "query_entities", json!({ "kind": "faces", "at": [[50.586, 15, 19.414]] }))["faces"][0]["id"].clone();
+    let f = call(&mut ctx, "feature_add", json!({ "type": "modifyFillet", "params": { "faces": [face] } }));
+    let got = call(&mut ctx, "feature_get", json!({ "feature": f["feature"].clone() }));
+    assert_eq!(got["params"]["radius"], "2 mm", "{got}");
+}

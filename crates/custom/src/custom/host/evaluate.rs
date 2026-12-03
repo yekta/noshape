@@ -822,12 +822,28 @@ fn ev_planar_edges(i: &mut Interp, a: Vec<Value>) -> R<Value> {
 
 fn ev_fillet_radius(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let cx = context_arg(i, &a)?;
-    let r = on_first(i, &cx, &a, "face", "INVALID_INPUT", |q, e| match q.shape(e)?.face_surface().ok()? {
-        k::Surface::Cylinder { radius, .. } | k::Surface::Sphere { radius, .. } => Some(radius),
-        k::Surface::Torus { minor_radius, .. } => Some(minor_radius),
-        _ => None,
+    let r = on_first(i, &cx, &a, "face", "INVALID_INPUT", |q, e| {
+        let s = q.shape(e)?;
+        match s.face_surface().ok()? {
+            k::Surface::Cylinder { radius, .. } | k::Surface::Sphere { radius, .. } => Some(radius),
+            k::Surface::Torus { minor_radius, .. } => Some(minor_radius),
+            // A rolling ball's B-spline (a fillet along a spline, live mf109-sp-spline-r1's 2 mm): the same curvature
+            // across it everywhere.
+            k::Surface::BSpline { .. } => rolled_radius(&s),
+            _ => None,
+        }
     })?;
     Ok(length_value(r))
+}
+
+/// The radius of a face curving the same everywhere one way across it (its larger principal curvature within a
+/// hundredth on a 5 × 5 grid of its parameters).
+fn rolled_radius(s: &k::Shape) -> Option<f64> {
+    let grid: Vec<DVec2> = (0..25).map(|k| DVec2::new(0.1 + 0.2 * (k / 5) as f64, 0.1 + 0.2 * (k % 5) as f64)).collect();
+    let ks: Vec<f64> = s.d2_at_uvs(&face_uvs(s, &grid)?).ok()?.iter().map(|d| principal_curvatures(d).map(|(a, b, ..)| a.abs().max(b.abs()))).collect::<Option<_>>()?;
+    let (lo, hi) = ks.iter().fold((f64::INFINITY, 0.0f64), |(lo, hi), k| (lo.min(*k), hi.max(*k)));
+    // (To 10 nm: the sampled curvature reads a 2 mm ball 1.999999 mm.)
+    (lo > 0.0 && hi - lo <= 0.01 * hi).then(|| (2.0 / (lo + hi) * 1e8).round() / 1e8)
 }
 
 fn ev_edge_curvatures(i: &mut Interp, a: Vec<Value>) -> R<Value> {

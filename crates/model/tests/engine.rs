@@ -442,7 +442,8 @@ fn surface_loft_between_coplanar_open_curves() {
     assert!(near(area, 0.02 * 0.01, 1e-6), "{area}");
 }
 
-/// Live errors-1123 loft guides-empty: Guides on with no guide picked builds the loft, with an info.
+/// Live errors-1123 loft guides-empty: Guides on with a guide whose box is empty builds the loft, with an info; with no
+/// guide yet (lf115-guides s14: Guides just ticked) it builds with none.
 #[test]
 fn a_loft_with_guides_on_and_none_picked_builds_with_an_info() {
     let mut t = T::new();
@@ -455,8 +456,13 @@ fn a_loft_with_guides_on_and_none_picked_builds_with_an_info() {
         v
     };
     let (a, c) = (item(0.0), item(0.02));
-    let loft = t.add("loft", &[("bodyType", en("SURFACE")), ("wireProfilesArray", ParamValue::Array(vec![a, c])), ("addGuides", b(true))]);
+    let none = t.add("loft", &[("bodyType", en("SURFACE")), ("wireProfilesArray", ParamValue::Array(vec![a.clone(), c.clone()])), ("addGuides", b(true))]);
+    let mut guide = ParamValues::default();
+    guide.set("guideEntities", q(vec![]));
+    let loft = t.add("loft", &[("bodyType", en("SURFACE")), ("wireProfilesArray", ParamValue::Array(vec![a, c])), ("addGuides", b(true)), ("guidesArray", ParamValue::Array(vec![guide]))]);
     let r = t.regen();
+    let st = r.display.features.iter().find(|x| x.id == none).unwrap();
+    assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Ok, None));
     let st = r.display.features.iter().find(|x| x.id == loft).unwrap();
     assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Info, Some("Some selections could not be used as guides, check that selections are not construction entities.")));
     assert!(r.context.bodies.iter().any(|b| b.id.feature == loft));
@@ -888,8 +894,9 @@ fn thin_loft_of_open_l_chains_walls_them() {
 
 /// Live (behaviours "skasm (2026-10-31, P2 feature-sweep Loft 8)"): a thin
 /// loft's Trim ends fails ("Failed to trim result body, try deselecting
-/// "Trim ends" option.") with a wall on both sides or through three profiles;
-/// without Trim ends both build.
+/// "Trim ends" option.") with a wall on both sides of a square → Ø16 loft (c) or
+/// through three profiles (d); without Trim ends both build. (Between two circles
+/// a two-sided wall trims: live lf115-thin-two, ops e2e.)
 #[test]
 fn thin_loft_trim_ends_refuses_two_sided_walls_and_three_profiles() {
     let failed = |t: &mut T| {
@@ -903,7 +910,8 @@ fn thin_loft_trim_ends_refuses_two_sided_walls_and_three_profiles() {
     };
     for (three, t2) in [(false, "0.5 mm"), (true, "0 mm")] {
         let mut t = T::new();
-        let mut profiles = vec![t.sketch(Reference::Plane(DatumPlane::Top), circle(DVec2::ZERO, 0.01))];
+        let base = if three { circle(DVec2::ZERO, 0.01) } else { rect(-0.01, -0.01, 0.01, 0.01) };
+        let mut profiles = vec![t.sketch(Reference::Plane(DatumPlane::Top), base)];
         let p30 = t.top_plane("30 mm");
         profiles.push(t.sketch(Reference::FeaturePlane(p30), circle(DVec2::ZERO, 0.008)));
         if three {

@@ -340,6 +340,29 @@ fn form_studio_with(tag: bool, flat: bool) -> std::sync::Arc<noshape_model::rege
     s.ok().context
 }
 
+/// Live tg110-form-add: a Form tag whose origin (made at the Origin) lies outside its part warns, naming Form origin
+/// mate connector (std tag.fs's faultyParameters), the field the dialog then draws red.
+#[test]
+fn a_form_tags_origin_outside_its_part_warns_on_its_field() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::new(mm(70.0), mm(10.0)), mm(5.0));
+    let c = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let rc = s.region(c);
+    s.add("extrude", move |p| {
+        p.set("entities", q(rc));
+        p.set("depth", expr("10 mm"));
+    });
+    let part = s.ok().context.bodies[0].id.clone();
+    s.add("tag", move |p| {
+        p.set("tagPurpose", en("FORM"));
+        p.set("positivePart", q(Reference::Body(part)));
+    });
+    let r = s.ok();
+    let st = r.display.features.last().expect("the tag");
+    assert_eq!((st.status, st.message.as_deref(), st.faulty.clone()), (FeatureStatus::Warning, Some("Form origin mate connector is outside the bounding box of parts to add and remove."), vec!["cSysMateConnector".to_string()]));
+}
+
 /// A form studio's own flat sketch (the Tag's "Sketch for flat view"): the
 /// flat shows only it, its geometry a tear, its construction an outline,
 /// centred on the form's point (live 1623's rule, on a user's studio).

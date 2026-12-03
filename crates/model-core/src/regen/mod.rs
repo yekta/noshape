@@ -712,6 +712,7 @@ impl Regenerator {
                                     state.drawn_failed = ev.warnings.iter().any(|w| w == features::sheetmetal_ops::CANNOT_UNFOLD);
                                     state.status = FeatureStatus::Warning;
                                     state.message = Some(ev.warnings.join("\n"));
+                                    state.faulty = ev.warning_faulty.iter().map(|s| s.to_string()).collect();
                                 } else if !ev.infos.is_empty() {
                                     state.status = FeatureStatus::Info;
                                     state.message = Some(ev.infos.join("\n"));

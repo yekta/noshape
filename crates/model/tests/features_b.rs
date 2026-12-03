@@ -1161,6 +1161,39 @@ fn a_curve_extension_asks_for_its_boundary_then_its_help_point() {
     assert_eq!(got, vec![none.clone(), none, row(&["wires", "helpPoint"], "Select help point to choose end of curve to extend from."), row(&["extendTo"], "Select a boundary to extend to.")]);
 }
 
+/// Live tc114-trim-in-plane / tc114-upto-crossed (qa TRIM-CURVE-FAIL-FIELD): a trim to the plane the curve lies in,
+/// an extension up to a plane it already crosses (no help point), and (tc66-trim-face s21) a trim to a block's side
+/// face whose plane the line crosses outside it, fail on Curves to adjust alone.
+#[test]
+fn a_curve_trim_or_extension_missing_its_boundary_blames_the_curves() {
+    let mut s = block();
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let fi = b.shape.faces().iter().position(|f| f.centroid().unwrap().x.abs() < 1e-9).expect("x = 0 face");
+    let side = Reference::Face((*b.faces[fi]).clone());
+    let mut sk = noshape_sketch::Sketch::new();
+    let l = sk.add_line(DVec2::new(-0.01, -0.02), DVec2::new(0.05, -0.02)).0;
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let comp = s.add("compositeCurve", move |p| p.set("edges", ParamValue::Query(vec![Reference::SketchEntity { sketch: sid, entity: l }])));
+    s.ok();
+    let mut got = Vec::new();
+    let cases = [("TRIM", Reference::Plane(DatumPlane::Top)), ("EXTEND", Reference::Plane(DatumPlane::Right)), ("TRIM", side)];
+    for (kind, to) in cases {
+        let f = s.add("trimCurve", move |p| {
+            p.set("moveBoundaryType", ParamValue::Enum(kind.into()));
+            p.set("endCondition", ParamValue::Enum("UP_TO_ENTITY".into()));
+            p.set("wires", ParamValue::Query(vec![Reference::Body(BodyId { feature: comp, index: 0 })]));
+            p.set(if kind == "TRIM" { "trimTo" } else { "extendTo" }, ParamValue::Query(vec![to]));
+        });
+        let r = s.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        got.push((kind, st.status == FeatureStatus::Error, st.faulty.clone()));
+        s.ps.features.retain(|x| x.id != f);
+    }
+    let wires = vec!["wires".to_string()];
+    assert_eq!(got, vec![("TRIM", true, wires.clone()), ("EXTEND", true, wires.clone()), ("TRIM", true, wires)]);
+}
+
 /// Live tc66-undo / tc66-trim-flip: Trim curve up to the Right plane with no help point keeps the curve's end side
 /// (a line from x -10 to 50 mm: 50 mm), and with the flip its start side (10 mm).
 #[test]

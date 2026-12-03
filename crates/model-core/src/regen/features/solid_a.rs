@@ -1345,6 +1345,28 @@ fn loft_names(ev: &EvalCtx, sections: &[Section], res: &k::OpResult, caps: bool)
     ev.name_result(&[&empty], &res.history, &res.shape, &roles, None)
 }
 
+/// A thin loft's wall `t_out` outward and `t_in` inward of a one-face loft sheet between two planar profiles, along
+/// the face's normals, cut to the profiles' planes; None when the sheet isn't one face or the cut leaves no one solid.
+fn two_sided_loft_wall(sheet: &Shape, profiles: &[Shape], t_out: f64, t_in: f64) -> Option<Shape> {
+    let [face] = sheet.faces().try_into().ok()?;
+    let (p0, p1) = (profiles[0].find_plane(1e-6).ok()??, profiles[1].find_plane(1e-6).ok()??);
+    let q = profiles[0].vertices().first()?.vertex_point().ok()?;
+    let out = q - profiles[0].centroid().ok()?;
+    let (a, b) = if face.normal_at_point(q).ok()?.dot(out) > 0.0 { (t_out, t_in) } else { (t_in, t_out) };
+    let ext = k::extend_face(&face, 10.0 * (t_out + t_in) + 1e-3).ok()?;
+    let mut body = k::thicken(&ext, a, b).ok()?.shape;
+    let up = p0.normal * p0.normal.dot(p1.origin - p0.origin).signum();
+    let tol = 1e-7 * (1.0 + (p1.origin - p0.origin).length());
+    for (o, keep_above) in [(p0.origin, true), (p1.origin, false)] {
+        let x = if up.cross(DVec3::X).length() > 0.1 { DVec3::X } else { DVec3::Y };
+        let pieces = k::split_by_plane(&body, &k::Plane::new(o, up, up.cross(x).normalize())).ok()?.shape.solids();
+        let kept: Vec<Shape> = pieces.into_iter().filter(|s| s.centroid().is_ok_and(|c| ((c - o).dot(up) > tol) == keep_above)).collect();
+        let [one] = kept.try_into().ok()?;
+        body = one;
+    }
+    body.is_valid().then_some(body)
+}
+
 pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
     let body_type = ev.enum_("bodyType").to_string();
     let solid = body_type == "SOLID";
@@ -1367,8 +1389,9 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
     let shapes: Vec<Shape> = sections.iter().map(|s| s.shape.clone()).collect();
     // loft.fs guides (live "psb (10-24 f)").
     let guide_refs: Vec<Reference> = if ev.bool("addGuides") { ev.params.array("guidesArray").iter().flat_map(|g| g.query("guideEntities").to_vec()).collect() } else { Vec::new() };
-    if ev.bool("addGuides") && guide_refs.is_empty() {
-        // Live errors-1123 loft guides-empty: the loft builds, with this info.
+    if ev.bool("addGuides") && ev.params.array("guidesArray").iter().any(|g| g.query("guideEntities").is_empty()) {
+        // Live errors-1123 loft guides-empty (a guide with its box empty): the loft builds, with this info; none yet
+        // (Guides just ticked, lf115-guides) says nothing.
         ev.infos.push("Some selections could not be used as guides, check that selections are not construction entities.".into());
     }
     if !guide_refs.is_empty() {
@@ -1554,6 +1577,17 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
         // Live (behaviours "skasm (2026-10-31, P2 feature-sweep Loft 8)"):
         // Trim ends can't trim a wall on both sides of the loft surface, nor
         // a loft through more than two profiles.
+        // (One smooth face between two profiles: the wall normal to it, either or both sides, trimmed to the profiles'
+        // planes, live lf115-thin-two: circles r 30 and 20, 2 out and 1 in, 29245.5378 mm³, 4 faces.)
+        if ev.bool("trimEnds")
+            && shapes.len() == 2
+            && let Some(wall) = two_sided_loft_wall(&res.shape, &shapes, t1, t2)
+        {
+            let names = super::helpers_a::name_new(ev, &wall);
+            let op = ev.enum_("operationType").to_string();
+            let scope = super::extrude::scope(ev);
+            return ev.apply_operation(vec![NamedShape::new(wall, names)], &op, scope, BodyKind::Solid);
+        }
         if ev.bool("trimEnds") && ((t1 > 0.0 && t2 > 0.0) || shapes.len() > 2) {
             return err(THIN_TRIM_FAILED);
         }

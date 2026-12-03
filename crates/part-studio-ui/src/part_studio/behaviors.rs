@@ -1457,7 +1457,7 @@ impl PartStudioView {
         }
         // A sketch's region or curve under a whole-sketch field (Tag's Sketch profile) lights the sketch it picks.
         let filter = self.edit.as_ref().and_then(|e| e.dialog.read(cx).active_filter()).map(|(_, f, _)| f);
-        if let Some(Reference::Sketch(f)) = self.hover.as_ref().zip(filter).and_then(|(r, f)| sketch_for_field(r, f)) {
+        if let Some(Reference::Sketch(f) | Reference::Feature(f)) = self.hover.as_ref().zip(filter).and_then(|(r, f)| sketch_for_field(r, f)) {
             return self.feature_geometry(f);
         }
         match &self.hover {
@@ -1813,6 +1813,8 @@ impl PartStudioView {
                         kind_matches(*k, &dummy, f)
                             // A curve picks the region it bounds; part geometry picks its part.
                             || (*k == PickKind::SketchCurve && f.intersects(QueryFilter::SKETCH_REGION))
+                            || (matches!(k, PickKind::SketchRegion | PickKind::SketchCurve) && whole_sketch_field(f))
+                            || (*k == PickKind::Face && whole_sketch_field(f) && f.intersects(QueryFilter::FEATURE))
                             || (*k == PickKind::Face && f.intersects(QueryFilter::BODY))
                             || (matches!(k, PickKind::Edge | PickKind::Vertex) && f.intersects(QueryFilter::SOLID_BODY | QueryFilter::WIRE_BODY))
                     })
@@ -5958,11 +5960,18 @@ fn length_group(units: &noshape_units::UnitPrefs) -> String {
 /// The sketch a region or curve of it stands for in a field that takes whole sketches only (std tag.fs: Tag's Sketch
 /// profile is a FeatureList; live tg65-basic: the region clicked reads "Sketch 1").
 fn sketch_for_field(r: &Reference, filter: QueryFilter) -> Option<Reference> {
-    if !filter.intersects(QueryFilter::SKETCH) || filter.intersects(QueryFilter::SKETCH_REGION | QueryFilter::SKETCH_EDGE | QueryFilter::SKETCH_POINT) {
+    if !whole_sketch_field(filter) {
         return None;
     }
     match r {
         Reference::SketchRegion { sketch, .. } | Reference::SketchEntity { sketch, .. } => Some(Reference::Sketch(*sketch)),
+        Reference::Face(n) if filter.intersects(QueryFilter::FEATURE) => n.creator().map(Reference::Feature),
         _ => None,
     }
+}
+
+/// A field taking whole sketches (or features) only, none of their parts: a click on geometry picks its feature
+/// (live tg110-frame-face: a face of Extrude 1 puts "Extrude 1" in Tag's Sketch profile).
+pub(super) fn whole_sketch_field(filter: QueryFilter) -> bool {
+    filter.intersects(QueryFilter::SKETCH) && !filter.intersects(QueryFilter::SKETCH_REGION | QueryFilter::SKETCH_EDGE | QueryFilter::SKETCH_POINT)
 }

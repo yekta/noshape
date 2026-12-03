@@ -406,7 +406,10 @@ pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[Pa
         };
         match &*kind {
             "ERROR" => return Err(FeatureError { faulty, ..FeatureError::new(text) }),
-            "WARNING" => ev.warnings.push(text),
+            "WARNING" => {
+                ev.warnings.push(text);
+                ev.warning_faulty.extend(faulty);
+            }
             // reportFeatureInfo (std Finish sheet metal model): an Info status.
             "INFO" => ev.infos.push(text),
             _ => {}

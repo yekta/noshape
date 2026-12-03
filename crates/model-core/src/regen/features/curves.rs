@@ -878,7 +878,9 @@ pub fn trim_curve(ev: &mut EvalCtx) -> FResult<()> {
         if ev.is("endCondition", "UP_TO_ENTITY") && ev.query("extendTo").is_empty() {
             return crate::regen::eval::err_at(&["extendTo"], "Select a boundary to extend to.");
         }
-        if ev.query("helpPoint").is_empty() {
+        // (Up to entity extends the chain's end without one: live tc114-upto-crossed, the Right plane its curve crosses,
+        // fails on the curves alone.)
+        if ev.is("endCondition", "BLIND") && ev.query("helpPoint").is_empty() {
             return crate::regen::eval::err_at(&["wires", "helpPoint"], "Select help point to choose end of curve to extend from.");
         }
     }
@@ -903,7 +905,7 @@ pub fn move_curve_boundary(ev: &mut EvalCtx) -> FResult<()> {
                     }
                 }
                 if !best.is_finite() {
-                    return err("Curve extension does not intersect boundary.");
+                    return crate::regen::eval::err_at(&["wires"], "Curve extension does not intersect boundary.");
                 }
                 best
             } else {
@@ -963,7 +965,13 @@ pub fn move_curve_boundary(ev: &mut EvalCtx) -> FResult<()> {
         if tools.is_empty() {
             return crate::regen::eval::err_at(&["trimTo"], "Select a boundary to trim to.");
         }
-        trim_wire_at(ev, bi, &tools, help, flip)?;
+        // A failed trim blames the curves (live tc66-trim-face s21: a face the line never reaches).
+        trim_wire_at(ev, bi, &tools, help, flip).map_err(|mut e| {
+            if e.faulty.is_empty() {
+                e.faulty = vec!["wires"];
+            }
+            e
+        })?;
     }
     Ok(())
 }
@@ -976,7 +984,7 @@ pub fn trim_wire_at(ev: &mut EvalCtx, bi: usize, tools: &[Shape], help: Option<D
     let res = k::split(std::slice::from_ref(&shape), tools, &k::BooleanOptions::default())?;
     let pieces = chain_split_pieces(&res.shape, tools)?;
     if pieces.len() < 2 {
-        return err("Curve does not intersect boundary.");
+        return crate::regen::eval::err_at(&["wires"], "Curve does not intersect boundary.");
     }
     let anchor = match help {
         Some(h) => h,

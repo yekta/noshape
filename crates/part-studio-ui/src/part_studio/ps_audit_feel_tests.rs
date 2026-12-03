@@ -624,6 +624,33 @@ fn a_tags_sketch_profile_takes_the_sketch_of_a_clicked_region_or_line(cx: &mut T
     assert_eq!(got, vec![want.clone(), want], "(the sketch picked, Sketch profile's chips, title state) for a region, a line");
 }
 
+/// Live tg110-frame-face / tg110-align-point (qa TAG-FRAME-PROFILE-FACE): with Tag's Sketch profile active, a sketch's
+/// regions and a part's faces are pickable, and a face of Extrude 1 puts "Extrude 1" in the field.
+#[gpui::test]
+fn a_tags_sketch_profile_takes_the_feature_of_a_clicked_face(cx: &mut TestAppContext) {
+    use noshape_scene::builder::{PickKind, PickTarget};
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 40]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-tag-face", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let kinds = cx.update(|cx| view.read(cx).pick_kinds(cx)).unwrap_or_default();
+    assert!(kinds.contains(&PickKind::SketchRegion) && kinds.contains(&PickKind::Face), "{kinds:?}");
+    let (d, face, extrude) = cx.update(|cx| {
+        let v = view.read(cx);
+        let extrude = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id)).expect("Extrude 1");
+        (v.edit.as_ref().expect("the dialog").dialog.clone(), v.display.bodies[0].face_refs[0].clone(), extrude)
+    });
+    cx.update(|cx| view.update(cx, |v, cx| v.pick(PickTarget { reference: face, kind: PickKind::Face, anchor: None }, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let picked = cx.update(|cx| d.read(cx).feature.params.query("sketch").to_vec());
+    let state = cx.update_window(window, |_, w, cx| d.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!((picked, state["fields"][1]["items"].clone()), (vec![Reference::Feature(extrude)], serde_json::json!(["Extrude 1"])));
+}
+
 /// Live cs62-mesh-face (qa CONSTRAINED-SURFACE-MESH-FACE): Constrained surface's Mesh bodies or faces takes meshes
 /// only (std's `!AllowMeshGeometry.NO`): a block's face is neither taken nor stands for its part there; a face field
 /// without the mesh flag takes it.
