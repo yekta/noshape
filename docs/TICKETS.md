@@ -5,20 +5,30 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
-## qa 12-03 12:5x: sketch pick matrix (lead 12:4x: reach and occlusion; 30 takes /root/qa-scratch/pm, green 3dabb3f07; live asked: REQUESTS "qa 12-03 12:51 UTC: sketch pick matrix")
+## qa 12-03 12:5x: sketch pick matrix (lead 12:4x: reach and occlusion; 30 takes /root/qa-scratch/pm, green 3dabb3f07; live: live/qa/pick-matrix-1203/index.md, 22 of 30 recorded by 13:35; per-click hits: bin/pmhit.py)
 - [ ] P0 **FEEL-PS-SKETCH-MIDPOINT-REACH (psui)**: in the Part Studio (Sketch 10 shown, not edited), a click off a
-  sketch line or arc selects the curve's midpoint (POINT of SKETCH_ENTITY) from 7-11 px away. Live's edge midpoint
-  target is a 9 px square round the midpoint, and only once the pointer is on the edge (interaction-feel.md "Edge
-  midpoint target"; a sketch midpoint snaps at ~±7 px, row "onto a midpoint"). Iso fit view (0.357 mm/px):
-  pk-ps-line-z0 clicks 5 / 7 px off the line (20,-60)-(40,-60) at x 25 take the midpoint (30,-60) at screen (-8.4, 6.8) /
-  (-6.8, 8.1) px; pk-ps-arc-z0 clicks 3 / 5 / 7 px off the arc (centre (65,-70), r 12) at 25 deg all take its 45 deg
-  midpoint, at (4.0, -6.0) to (8.0, -6.1) px. pk-ps-spline-z0 and -z20 take a POINT for every click too.
-- [ ] P0 **FEEL-PS-HIDDEN-EDGE-MIDPOINT-THROUGH-BODY (psui)**: in the Part Studio, a click at the pixel of (10, -15, 0),
-  the midpoint of Part 1's left bottom edge, selects that midpoint (POINT Part 1) through the part: the edge is on
-  the far side of the block, behind Part 1's faces (the ray to the camera runs inside the solid), and no visible edge,
-  vertex or midpoint is within 19 px. Live picks what is seen. Take pk-occ-ps-hidden-left-edge. (pk-occ-sk-front-top-edge
-  repeats FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE below; pk-sk-spline-z20 repeats FEEL-SKETCH-SPLINE-PICK-REACH: at
-  0.112 mm/px a click 5 px off the spline selects nothing, while the line takes 5 px.)
+  sketch line, arc or spline selects a point of it (POINT of SKETCH_ENTITY: the midpoint, 7-11 px away) where live
+  selects the curve itself. Iso fit view (0.357 mm/px), clicks 3 / 5 / 7 px off along the in-plane normal:
+  pk-ps-line-z0 (line (20,-60)-(40,-60) at x 25): live line / line / line, ours line / POINT / POINT (the midpoint (30,-60)
+  at screen (-8.4, 6.8) / (-6.8, 8.1) px); pk-ps-arc-z0 (arc centre (65,-70) r 12 at 25 deg): live arc / arc / miss
+  (PLANE Top), ours POINT x3 (its 45 deg midpoint, (4.0, -6.0) to (8.0, -6.1) px); pk-ps-spline-z0 and -z20: live spline
+  / spline / miss, ours POINT x3.
+- [ ] P0 **FEEL-PS-SKETCH-CURVE-REACH-7PX (psui)**: in the Part Studio a click 7 px off a sketch arc takes it in ours;
+  live misses it (takes the plane behind): pk-ps-arc-z20 (20 notches, 0.112 mm/px): live arc / arc / PLANE Front, ours
+  arc x3. Lines, circles and points match live there (pk-ps-line-z20, pk-ps-circle-*, pk-ps-point-*).
+- [ ] P0 **FEEL-SKETCH-CIRCLE-REACH-7PX (psui)**: with Sketch 10 open, a click 7 px outside the circle (90,-67) r 6
+  at its top takes the Front plane behind in ours; live takes the circle (pk-sk-circle-z0 and -z20: live circle x3, ours
+  circle / circle / PLANE Front). Arcs match live there (pk-sk-arc-*: 7 px -> PLANE Front in both).
+- [ ] P0 **FEEL-PICK-FACE-OVER-HIDDEN-EDGE (psui)**: a click at the pixel of (330, -4, 0), the back of the extruded
+  ellipse's bottom edge, hidden behind Extrude 6's side face, selects EDGE Part 9 in ours; live selects the FACE Part 9
+  (pk-occ-ps-ellipse-back and pk-occ-sk-ellipse-back, Part Studio and with Sketch 10 open). The nearest visible edge
+  (the top front ellipse) is 6.3 px away.
+- [ ] P0 **FEEL-SKETCH-OPEN-PART-POINT-PICK (psui)**: with Sketch 10 open, a click at the pixel of (10, -15, 0), the
+  midpoint of Part 1's left bottom edge, selects nothing in ours; live selects POINT Part 1, as both do in the Part Studio
+  (pk-occ-sk-hidden-left-edge vs pk-occ-ps-hidden-left-edge). (12:59's FEEL-PS-HIDDEN-EDGE-MIDPOINT-THROUGH-BODY is
+  withdrawn: live picks that point too.)
+- Not yet recorded in live: pk-sk-line/point/spline/ellipse (8 takes). pk-occ-sk-front-top-edge repeats
+  FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (live EDGE Part 1, ours Sketch 1's line).
 
 ## qa 12-03 11:3x: measure check tooling (lead 11:2x: independent real-click check of skasm's measure stack, 20 pairs; /root/qa-scratch/mm)
 - [ ] P2 **UI-DUMP-SKETCH-MEASURE-PANEL (psui)**: with a sketch open, the ui_state "measure" is the sketch readout (ui_script.rs ui_sketch_measure: `"panel": null`) even when the Measure panel is open ("["), so a ui-parity take cannot read the panel's rows in a sketch (measure-matrix-live-* rows with "context": "sketch" record them). Wanted: with the panel open, "measure.panel.items" holds its rows in a sketch too (as in the Part Studio, where measure_panel_state's rows are dumped). qa's 8 sketch pairs (mm/scen mmq-13..20) check only the quick readout until then.
