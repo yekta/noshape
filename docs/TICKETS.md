@@ -16,6 +16,8 @@ oc125 Offset curve 5/13, gu126 Gusset 13/15 (1129/1270 states).
 - [x] fixed, to verify (core 12-03, queued 155a999b: offsets crossing past a rim join; T1 features_c::offset_curve_joins_offsets_crossing_past_the_rim) P2 **OFFSET-CURVE-LOOP-ONE-CURVE (core)** (oc125-p1-loop-flip, -p1-loop-round-out s10): two edges of Part 1's loop at 25 mm give one curve in live ("Curves (1)"); ours gives two ("Curves (2)").
 - [x] fixed, to verify (core 12-03, queued 155a999b: SWEPT_EDGE_SELECTED marks Edges; T1 sheetmetal_frames::a_gusset_on_a_swept_edge_marks_its_edges) P2 **GUSSET-CENTERED-NOT-CORNER-FIELD (core)** (gu126-not-corner s25: Gusset position Centered on an edge that isn't at a corner): both fail; live marks Edges red, ours leaves it ok.
 - [x] matches, to verify (core 12-03 22:5x: gu126-offset-5 58/58 twice on green 22:30 (/root/green/noshape); ours fails nowhere in tests (T1 a_gusset_wider_than_its_tubes_and_past_a_short_one): the 19:38 s23 error turned ok by s24 with nothing changed, a loaded run) P2 **GUSSET-OFFSET-5-FAILS (core; see GUSSET-FRAME-CORNER-ERRORS)** (gu126-offset-5 s23: after a click on edge (20, -10, 26), Thickness 25 mm): live keeps Gusset 1 ok; ours fails.
+- [ ] P3 **SHELL-MIRRORED-WALL-BANDS (core)** (ticket document cli-chamfer-hang-pre, Shell 3, after EXTRUDED-CIRCLE-FRAME): the R11 offset wall of the hole at x -20 comes out one face, the mirrored one at x +20 ten bands (same volume). Live (live/core/shell-mirrored-1203, the part before Shell 3 imported as STEP): ONE full-cylinder face each, (-20, 20) and (20, 20) alike, z -15..15, 2073.451 mm².
+- [ ] P2 **SHELL-OPEN-END-STEP (core)** (live/core/shell-mirrored-1203: hang-pre-before-shell3.step, Shell with the +x end face at (60, 20, 11.5) removed, 5 mm inward): live OK, 31 faces, 65 edges, 34 vertices, 106127.199 mm³; ours (main and core-fr alike) 104327.199 mm³ (1800 = 30 x 60 mm² less), 43 faces (34 with the bands merged): our cavity runs past x 55 under the opening in a step (x 55 wall z -15..0, z 0 floor x 55..57, x 57 wall z 0..5, z 5 floor x 57..60). Live's plane faces asked (REQUESTS 12-03 23:5x).
 - [ ] P2 **RUNNER-ROW-SCROLL-SHELL (psui)** (sh124-block-top s15): the double click on "Shell 1" still fails with "feature:Shell 1 is not shown" on green e806557a2, which has fce4b28c6b.
 
 ## qa 12-03 18:xx: depth 123-124 first run (qa-dep123, 24 takes on green d6d196485; suites/uipdep123-1203)
@@ -77,7 +79,7 @@ ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1).
   take mmq-17 (selected [SKETCH_ENTITY Sketch 10], [SKETCH_ENTITY Sketch 1]; Min dist 98.350). Green b620eb70d.
 
 ## skasm via lead 12-03 11:2x: extruded circle edges' frame
-- [ ] P1 **EXTRUDED-CIRCLE-FRAME (core; bool's gate before landing)**: an extruded circle's cap EDGES must keep the
+- [x] fixed, to verify (core 12-03: cap edges in the sketch circle's frame, blends re-seat all closed circles; gate + A/B below; skasm: drop circle#14's allowance) P1 **EXTRUDED-CIRCLE-FRAME (core; bool's gate before landing)**: an extruded circle's cap EDGES must keep the
   sketch circle's frame while the cylinder FACE keeps Parasolid's; today `seat_circles` (crates/kernel/cpp/features.cpp:352)
   gives both the face's. Exact condition (behaviours.md "Extruded cylinder (F)", Ø20 on Top, Extrude 20 up):
   - FACE, unchanged (DECISIONS 12-02 line 240, text23-pin-use-face s17): CYL origin at the far end (0,0,20), z toward the
@@ -94,6 +96,7 @@ ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1).
     extrudes; ask live for one row before generalising). seat_circles exists because OCCT fillets fail on a circle
     trimmed off its own frame (rust-zero-solid-f197). When it lands, skasm drops circle#14's allowance in
     measure_matrix_tests.rs.
+  - A/B vs main (core 12-03 23:0x, vibex8: user docs, f197, ticket, qa and saved parity fillet documents): one explained difference (lead 23:0x: accepted): cli-chamfer-hang-pre from Shell 3 on, same volumes, 52 -> 43 faces per part: the re-seated hole circles give the x -20 wall's pieces one cylinder frame, so the shell's final cut merges its 10 bands into one face (Parasolid-like); Shell 4 (an error on both) loses its band pick: "Could not shell part with selections." -> "Select faces to remove.". Follow-up SHELL-MIRRORED-WALL-BANDS.
 
 ## skasm via lead 12-03 10:5x: a kernel row (low priority)
 - [ ] P3 **KERNEL-ELLIPSE-LENGTH-PROPS (core)**: OCCT BRepGProp::LinearProperties (kernel props_linear) reads a 12 x 6
