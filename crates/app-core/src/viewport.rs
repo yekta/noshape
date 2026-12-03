@@ -78,7 +78,7 @@ struct PickRules {
     size: DVec2,
     radius: f64,
     scale: f64,
-    reach: (i32, f64),
+    reach: (i32, f64, f64),
 }
 
 impl PickRules {
@@ -196,6 +196,10 @@ pub const MANIP_REACH_ACROSS_PX: f64 = 14.0;
 /// lights it 6 px straight across over its face, not 7 (a Ø8 boss's rim 7.26 px from the top's middle: the face, depth
 /// batch 1); from 5 over the background ([`pick_radius_px`]).
 const EDGE_OVER_FACE_REACH: f64 = 6.0;
+
+/// How far an edge's projected line reaches over its face past the pick square, CSS px: live pk-occ-ps-ellipse-back
+/// takes the face with the top ellipse's line 6.31 px off.
+const EDGE_OVER_FACE_EXACT: f64 = 6.15;
 
 /// [`EDGE_OVER_FACE_REACH`] in device px to the edge's drawn pixels' centres, half a pixel further (not 7 at any ratio).
 fn edge_reach_px(scale: f32) -> f64 {
@@ -1561,7 +1565,7 @@ impl Viewport {
             size: self.size(),
             radius: self.scene_radius(),
             scale: f64::from(self.scale),
-            reach: (pick_radius_px(self.scale), edge_reach_px(self.scale)),
+            reach: (pick_radius_px(self.scale), edge_reach_px(self.scale), EDGE_OVER_FACE_EXACT),
         }
     }
 

@@ -1387,6 +1387,43 @@ fn a_click_on_a_boss_tops_middle_picks_the_face(cx: &mut TestAppContext) {
     assert!(matches!(selection.as_slice(), [Reference::Face(_)]), "the boss's top face, got {selection:?}");
 }
 
+/// qa FEEL-PICK-FACE-OVER-HIDDEN-EDGE (live pick-matrix-1203 pk-occ-ps-ellipse-back, 0.357 mm a px): a click at (330, -4,
+/// 0), the extruded ellipse's bottom edge hidden behind its side face, takes that face; the top ellipse's line is 6.31 px
+/// off, out of an edge's reach over its face.
+#[gpui::test]
+fn a_click_6_3_px_below_an_ellipses_top_edge_takes_its_side_face(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "ellipse-back-pick", Some(starts["measure-matrix"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.name == "Part 9") && !view.read(cx).ui_busy());
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let h = vp.size().y;
+        vp.camera.target = glam::DVec3::new(0.330, -0.010, 0.005);
+        vp.camera.distance = 0.357036e-3 * h * 0.5 / (vp.camera.fov_y * 0.5).tan();
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let (at, top) = cx.update(|cx| {
+        let vp = view.read(cx).viewport.read(cx);
+        let at = vp.project(glam::DVec3::new(0.330, -0.004, 0.0)).unwrap();
+        let top = (0..3600).filter_map(|k| {
+            let t = f64::from(k).to_radians() / 10.0;
+            vp.project(glam::DVec3::new(0.330 + 0.012 * t.cos(), -0.010 + 0.006 * t.sin(), 0.010))
+        });
+        (at, top.map(|p| p.distance(at)).fold(f64::MAX, f64::min))
+    });
+    assert!((top - 6.31).abs() < 0.2, "live's view: the top ellipse {top:.2} px from the click");
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, at);
+    pointer.click(cx, &view, at);
+    let picked = cx.update(|cx| {
+        let v = view.read(cx);
+        v.selection.iter().map(|r| (format!("{r:?}").chars().take(5).collect::<String>(), v.display.bodies.iter().find(|b| Some(&b.id) == v.body_of(r).as_ref()).map(|b| b.name.clone()))).collect::<Vec<_>>()
+    });
+    assert_eq!(picked, vec![("Face(".to_string(), Some("Part 9".to_string()))], "Part 9's side face");
+}
+
 /// live depth batch 3 split-face-ok step 7 (start overlap, 0.275 mm a px): at (40, 10, 12) on Part 2's front face, Part
 /// 1's top edge x 40 ends where it goes into Part 2, 6.3 px off: out of reach, the face lights.
 #[gpui::test]

@@ -51,7 +51,7 @@ ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1).
   ours circle / circle / PLANE Front; pk-sk-ellipse-z0 / -z20 (Sketch 9's ellipse at 60 deg): live ellipse x3, ours
   ellipse / ellipse / nothing; pk-sk-line-z20 (20 notches): live line x3, ours line / line / nothing. Arcs match live
   there (pk-sk-arc-*: 7 px -> PLANE Front in both); lines at the fit view and points match.
-- [ ] P0 **FEEL-PICK-FACE-OVER-HIDDEN-EDGE (psui)**: a click at the pixel of (330, -4, 0), the back of the extruded
+- [x] P0 **FEEL-PICK-FACE-OVER-HIDDEN-EDGE (psui)** fixed (psui 12-03: past the 5 px pick square an edge over its face reaches 6.15 px from its line, with or without a sketch open): a click at the pixel of (330, -4, 0), the back of the extruded
   ellipse's bottom edge, hidden behind Extrude 6's side face, selects EDGE Part 9 in ours; live selects the FACE Part 9
   (pk-occ-ps-ellipse-back and pk-occ-sk-ellipse-back, Part Studio and with Sketch 10 open). The nearest visible edge
   (the top front ellipse) is 6.3 px away.
