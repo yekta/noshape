@@ -1,0 +1,16 @@
+{
+ "source": "live 2026-12-03 23:14-23:27 UTC, depth batch 137 (Configurations); start block",
+ "takes": {
+  "cf137-cell-negative": "List input (Default, Large), Extrude 1 Depth configured; Large:Depth typed -5: accepted (no invalid style). Large picked: Extrude 1 OK, the part 5 mm thick (6000 mm\u00b3): the negative depth extrudes the other way.",
+  "cf137-cell-zero": "Large:Depth typed 0: the cell is not marked invalid. Large picked: Extrude 1 errors and Part 1 is gone (the Mass properties part click finds nothing).",
+  "cf137-cell-expression": "Large:Depth typed 10+5: Large picked gives 15 mm (18000 mm\u00b3).",
+  "cf137-cell-text": "Large:Depth typed abc: once Large is picked the cell shows abc in the invalid style; Extrude 1 errors and Part 1 is gone.",
+  "cf137-cell-units": "Large:Depth typed 1 in: Large picked gives 25.4 mm (30480 mm\u00b3).",
+  "cf137-row-after-configure": "Depth configured with only Default, then a row Large added: its Depth is Default's 10 mm (Large picked: 12000 mm\u00b3).",
+  "cf137-unconfigure": "Large:Depth 20, Large picked, Extrude 1's Depth right-click Unconfigure, OK: the table says No features are configured; the part keeps 20 mm (24000 mm\u00b3).",
+  "cf137-undo-cell": "Large:Depth 20, Extrude 1 clicked, mod+z: Redo becomes available (the cell edit is undone).",
+  "cf137-switch-dialog-open": "Large:Depth 20, Extrude 1 open (Depth 10 mm), Large picked in the selector: the open dialog's Depth turns 20 mm; Escape; the part is 20 mm (24000 mm\u00b3).",
+  "cf137-row-name-empty": "Large's Name cell cleared, Enter: the name comes back as Large.",
+  "cf137-duplicate-row-values": "Large:Depth 20, row Large's Duplicate row: a row Copy of Large is added below it."
+ }
+}
