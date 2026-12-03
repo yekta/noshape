@@ -11443,28 +11443,14 @@ static bool blend_slivers(const TopoDS_Shape& input, const TopoDS_Shape& r, doub
   return false;
 }
 
-// A failed fillet's overflow check put off (set_fillet_overflow_deferred): the last fillet on this thread that failed
-// past its fallbacks, for fillet_deferred_overflows.
-struct DeferredOverflow
-{
-  TopoDS_Shape              in;
-  std::vector<TopoDS_Edge>  es;
-  std::vector<double>       rs;
-  bool                      pending = false;
-};
-static thread_local bool             t_overflow_deferred = false;
-static thread_local DeferredOverflow t_overflow;
+// A failed fillet's overflow error put off (set_fillet_overflow_deferred): whether the last fillet on this thread that
+// failed past its fallbacks overflowed, for fillet_deferred_overflows.
+static thread_local bool t_overflow_deferred = false;
+static thread_local bool t_overflow_pending  = false;
 
 void set_fillet_overflow_deferred(bool on) { t_overflow_deferred = on; }
 
-bool fillet_deferred_overflows()
-{
-  if (!t_overflow.pending)
-    return false;
-  const KernelTimer timer("blend.overflows");
-  const DeferredOverflow d = std::exchange(t_overflow, {});
-  return fillet_overflows(d.in, d.es, d.rs);
-}
+bool fillet_deferred_overflows() { return std::exchange(t_overflow_pending, false); }
 
 static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii,
                 bool checked)
@@ -11645,44 +11631,48 @@ static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, ru
   {
     if (!checked)
       throw;
+    // Blends overflowing an unfilleted edge: no fallback ever made such a fillet (none of 43 across the corpus; the
+    // impeller's flange spent 1.6 s in them), so it fails at once.
+    bool overflows = false;
+    {
+      const KernelTimer timer("blend.overflows");
+      overflows = fillet_overflows(in, es, rs);
+    }
     std::optional<std::pair<TopoDS_Shape, HHist>> past;
+    if (!overflows)
     {
       const KernelTimer timer("blend.fallback.split_closed");
       past = fillet_split_closed(in, es, rs, rmax);
     }
-    if (!past)
+    if (!past && !overflows)
     {
       const KernelTimer timer("blend.fallback.over_smaller");
       past = fillet_over_smaller_blends(in, es, rs);
     }
-    if (!past)
+    if (!past && !overflows)
     {
       const KernelTimer timer("blend.fallback.past_end_faces");
       past = fillet_past_end_faces(in, es, rs);
     }
-    if (!past)
+    if (!past && !overflows)
     {
       const KernelTimer timer("blend.fallback.by_groups");
       past = fillet_by_groups(in, es, rs);
     }
-    if (!past)
+    if (!past && !overflows)
     {
       const KernelTimer timer("blend.fallback.as_cut");
       past = fillet_as_cut(in, es, rs, false);
     }
-    if (!past)
+    if (!past && !overflows)
     {
       const KernelTimer timer("blend.fallback.chains");
       past = fillet_by_tools(in, es, rs, 3);
     }
     if (!past && t_overflow_deferred)
-      t_overflow = {in, es, rs, true};
-    else if (!past)
-    {
-      const KernelTimer timer("blend.overflows");
-      if (fillet_overflows(in, es, rs))
-        fail_op("fillet failed: unfilleted edge overlapped by fillet");
-    }
+      t_overflow_pending = overflows;
+    else if (!past && overflows)
+      fail_op("fillet failed: unfilleted edge overlapped by fillet");
     if (!past)
       throw;
     // A fallback's blends finish as the others do: approximated faces made analytic, then a full round's two faces
@@ -11731,7 +11721,7 @@ OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const do
 {
   OpOut out;
   if (t_overflow_deferred)
-    t_overflow = {};
+    t_overflow_pending = false;
   // Each face's tangency sample count made once for the whole fillet, not on every Add's extremity check (patch 0029's
   // scope; robot-relations a4e419's Fillet 1 spent a third of its time remaking it). Out here: the budget's jump skips
   // destructors.
