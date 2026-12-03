@@ -173,16 +173,34 @@ fn fit_surface_through_points() {
 
 #[test]
 fn fit_surface_turns_onto_a_normal_in_its_plane() {
-    // Live's cs105-normal-edge: the top corners of a 40 x 30 block, the first
-    // with a normal along the front edge (x), so the surface stands up there.
+    // Live's cs-bspline-1203 / -vary-1203 takes: the top corners of a 40 x 30
+    // block, the first (then the first two) with a normal along the front edge
+    // (x), so the surface stands up there. Areas 1360.625 / 1327.968 mm², row
+    // 1's box z -3.03..10.22; an 80 x 30 block 3436.731; the left edge's normal
+    // (y) 1269.75, bulging up. Within 2.5% while the fit's constants are provisional.
     let pts = [DVec3::new(0.0, 0.0, 10.0), DVec3::new(40.0, 0.0, 10.0), DVec3::new(40.0, 30.0, 10.0), DVec3::new(0.0, 30.0, 10.0)];
     let fit = fit_surface(&pts, &[(0, DVec3::X)], &SurfaceFitOptions::default()).unwrap();
     assert!(fit.max_deviation < 1e-6, "deviation {}", fit.max_deviation);
     let n = fit.face.normal_at_point(pts[0]).unwrap();
-    assert!(n.dot(DVec3::X) > 0.99, "normal at the corner {n}");
+    assert!(n.dot(DVec3::X).abs() > 0.99, "normal at the corner {n}");
     let b = fit.face.bounding_box(true).unwrap();
-    assert!(b.min.z < 9.0 && b.max.z < 10.5, "box {b:?}");
-    assert!(area(&fit.face) > 1200.0);
+    assert!((b.min.z + 3.03).abs() < 0.4 && (b.max.z - 10.22).abs() < 0.3, "box {b:?}");
+    let a = area(&fit.face);
+    assert!((a - 1360.625).abs() < 13.6, "area {a}");
+    let both = fit_surface(&pts, &[(0, DVec3::X), (1, DVec3::X)], &SurfaceFitOptions::default()).unwrap();
+    assert!(both.max_deviation < 1e-6, "deviation {}", both.max_deviation);
+    let a = area(&both.face);
+    assert!((a - 1327.968).abs() < 13.3, "area {a}");
+    let wide = [DVec3::new(0.0, 0.0, 10.0), DVec3::new(80.0, 0.0, 10.0), DVec3::new(80.0, 30.0, 10.0), DVec3::new(0.0, 30.0, 10.0)];
+    let a = area(&fit_surface(&wide, &[(0, DVec3::X)], &SurfaceFitOptions::default()).unwrap().face);
+    assert!((a - 3436.731).abs() < 52.0, "wide area {a}");
+    let yedge = fit_surface(&pts, &[(0, DVec3::NEG_Y)], &SurfaceFitOptions::default()).unwrap();
+    let n = yedge.face.normal_at_point(pts[0]).unwrap();
+    assert!(n.dot(DVec3::Y).abs() > 0.99, "normal at the corner {n}");
+    let b = yedge.face.bounding_box(true).unwrap();
+    assert!(b.min.z > 9.5 && b.max.z > 15.0, "y-edge box {b:?}");
+    let a = area(&yedge.face);
+    assert!((a - 1269.75).abs() < 31.7, "y-edge area {a}");
 }
 
 

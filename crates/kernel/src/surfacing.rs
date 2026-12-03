@@ -411,6 +411,15 @@ pub fn fit_surface(points: &[DVec3], normals: &[(usize, DVec3)], opts: &SurfaceF
     let (dx, dy) = (size.x / (nx - 3) as f64, size.y / (ny - 3) as f64);
     let lo = lo - DVec2::new(dx, dy);
     let in_plane = normals.iter().any(|(_, v)| v.normalize_or_zero().dot(z).abs() < 0.1);
+    if opts.interpolate
+        && in_plane
+        && points.len() + 2 * normals.len() <= 12
+        && let Some(face) = energy_patch(points, normals, &frame, DVec2::new(bounds[0], bounds[2]), DVec2::new(bounds[1], bounds[3]))
+    {
+        let face = face?;
+        let max_deviation = max_deviation(&face, points)?;
+        return Ok(SurfaceFit { face, max_deviation });
+    }
     if opts.interpolate && points.len() <= 800 && in_plane {
         let xyz = thin_plate_grid3(points, normals, &frame, lo, dx, dy, nx, ny)?;
         let (w, h) = (dx * (nx - 1) as f64, dy * (ny - 1) as f64);
@@ -517,6 +526,112 @@ fn thin_plate_grid3(points: &[DVec3], normals: &[(usize, DVec3)], frame: &Plane,
     let cols = [vals.iter().map(|v| v.x).collect(), vals.iter().map(|v| v.y).collect(), vals.iter().map(|v| v.z).collect()];
     let [x, y, z] = thin_plate(&pos, cols, extent, lo, dx, dy, nx, ny)?;
     Ok((0..x.len()).map(|k| frame.to_world(DVec2::new(x[k], y[k])) + ez * z[k]).flat_map(|p| [p.x, p.y, p.z]).collect())
+}
+
+/// PROVISIONAL (lead 12-03; live's rule unknown): (μ, |Su|, |Sv|) fitted to live's cs-bspline-1203 and
+/// cs-bspline-vary-1203 takes. With r the points' extent along the Normals over their extent across them, the
+/// bending weight is 1.5241 r^0.7596 and the tangent turned off the plane 2.1465 r^0.3575 long (the other 1.005);
+/// two or more Normals scale both by the two-Normal take. Within 2.2 % of live's area on all six takes.
+fn provisional_energy_fit(normals: &[DVec3], size: DVec2) -> (f64, f64, f64) {
+    let count = normals.len().max(1) as f64;
+    let (nx2, ny2) = normals.iter().fold((0.0, 0.0), |(x, y), n| (x + n.x * n.x / count, y + n.y * n.y / count));
+    let w = nx2 - ny2;
+    let r = (size.x.max(1e-9) / size.y.max(1e-9)).powf(w);
+    let several = normals.len() > 1;
+    let mu = 1.5241 * r.powf(0.7596) * if several { 0.78699 } else { 1.0 };
+    let turned = 2.1465 * r.powf(0.3575) * if several { 0.86212 } else { 1.0 };
+    (mu.powf(w), 1.005 + (turned - 1.005) * nx2, 1.005 + (turned - 1.005) * ny2)
+}
+
+/// Live's Constrained surface with a Normal in the points' plane: one bicubic 5 x 5 patch over the points' box
+/// (padded by 0.1% of its diagonal, 0.05 mm on live's 40 x 30), the minimiser of ∫|Suu|² + μ|Suv|² + μ²|Svv|²
+/// through the points, with Su and Sv fixed at each Normal's point (the frame turned onto the Normal).
+/// `None` when the system is singular.
+fn energy_patch(points: &[DVec3], normals: &[(usize, DVec3)], frame: &Plane, lo: DVec2, hi: DVec2) -> Option<Result<Shape>> {
+    const N: usize = 5;
+    let (ex, ey, ez) = (frame.unit_x(), frame.unit_y(), frame.unit_normal());
+    let in_plane_normals: Vec<DVec3> = normals.iter().map(|(_, n)| DVec3::new(n.dot(ex), n.dot(ey), n.dot(ez)).normalize_or_zero()).collect();
+    let (mu, su, sv) = provisional_energy_fit(&in_plane_normals, hi - lo);
+    let pad = (hi - lo).length() * 1e-3;
+    let (lo, hi) = (lo - DVec2::splat(pad), hi + DVec2::splat(pad));
+    let knots = |a: f64, b: f64| vec![a, a, a, a, (a + b) / 2.0, b, b, b, b];
+    let (ku, kv) = (knots(lo.x, hi.x), knots(lo.y, hi.y));
+    let row = |q: DVec2, du: usize, dv: usize| -> [f64; N * N] {
+        let (bu, bv) = (bspline_basis(&ku, q.x, du), bspline_basis(&kv, q.y, dv));
+        std::array::from_fn(|k| bu[k / N] * bv[k % N])
+    };
+    let mut cons: Vec<([f64; N * N], DVec3)> = Vec::new();
+    let local = |p: DVec3| frame.to_local(p);
+    for p in points {
+        cons.push((row(local(*p), 0, 0), local(*p).extend(frame.signed_distance(*p))));
+    }
+    for &(i, nrm) in normals {
+        let Some(p) = points.get(i) else { continue };
+        let n = DVec3::new(nrm.dot(ex), nrm.dot(ey), nrm.dot(ez)).normalize_or_zero();
+        let turn = if n.z < -1.0 + 1e-12 { DQuat::from_rotation_x(std::f64::consts::PI) } else { DQuat::from_rotation_arc(DVec3::Z, n) };
+        cons.push((row(local(*p), 1, 0), turn * DVec3::X * su));
+        cons.push((row(local(*p), 0, 1), turn * DVec3::Y * sv));
+    }
+    let gauss = [(-0.861_136_311_594_052_6, 0.347_854_845_137_453_9), (-0.339_981_043_584_856_3, 0.652_145_154_862_546_1), (0.339_981_043_584_856_3, 0.652_145_154_862_546_1), (0.861_136_311_594_052_6, 0.347_854_845_137_453_9)];
+    let spans = |a: f64, b: f64| [(a, (a + b) / 2.0), ((a + b) / 2.0, b)];
+    let size = N * N + cons.len();
+    let mut k = vec![0.0; size * size];
+    for (u0, u1) in spans(lo.x, hi.x) {
+        for (v0, v1) in spans(lo.y, hi.y) {
+            for (gu, wu) in gauss {
+                for (gv, wv) in gauss {
+                    let q = DVec2::new((u0 + u1) / 2.0 + (u1 - u0) / 2.0 * gu, (v0 + v1) / 2.0 + (v1 - v0) / 2.0 * gv);
+                    let w = wu * wv * (u1 - u0) * (v1 - v0) / 4.0;
+                    for (du, dv, c) in [(2, 0, 1.0), (1, 1, mu), (0, 2, mu * mu)] {
+                        let r = row(q, du, dv);
+                        for a in 0..N * N {
+                            for b in 0..N * N {
+                                k[a * size + b] += w * c * r[a] * r[b];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (m, (r, _)) in cons.iter().enumerate() {
+        for a in 0..N * N {
+            k[a * size + N * N + m] = r[a];
+            k[(N * N + m) * size + a] = r[a];
+        }
+    }
+    let coord = |f: fn(DVec3) -> f64| {
+        let mut b = vec![0.0; size];
+        for (m, (_, v)) in cons.iter().enumerate() {
+            b[N * N + m] = f(*v);
+        }
+        solve_dense(&mut k.clone(), &mut b, size)
+    };
+    let (x, y, h) = (coord(|v| v.x)?, coord(|v| v.y)?, coord(|v| v.z)?);
+    let poles = (0..N * N).map(|q| frame.to_world(DVec2::new(x[q], y[q])) + ez * h[q]).collect();
+    let surface = BSplineSurfaceData { poles, nu: N, nv: N, weights: None, u_knots: ku.clone(), v_knots: kv.clone(), u_degree: 3, v_degree: 3, u_periodic: false, v_periodic: false };
+    Some(make_bspline_surface(&surface, &[], false))
+}
+
+/// The `deriv`-th derivative of every basis function of an open knot vector (degree = knots - poles - 1 = 3 here) at `t`.
+fn bspline_basis(knots: &[f64], t: f64, deriv: usize) -> Vec<f64> {
+    fn n(k: &[f64], i: usize, p: usize, r: usize, t: f64) -> f64 {
+        if p == 0 {
+            if r > 0 {
+                return 0.0;
+            }
+            let last = k[i + 1] == k[k.len() - 1] && k[i] < k[i + 1] && t >= k[i + 1];
+            return if (k[i] <= t && t < k[i + 1]) || last { 1.0 } else { 0.0 };
+        }
+        let left = |a: f64, b: f64| if b - a > 0.0 { 1.0 / (b - a) } else { 0.0 };
+        if r == 0 {
+            let a = if k[i + p] > k[i] { (t - k[i]) / (k[i + p] - k[i]) } else { 0.0 };
+            let b = if k[i + p + 1] > k[i + 1] { (k[i + p + 1] - t) / (k[i + p + 1] - k[i + 1]) } else { 0.0 };
+            return a * n(k, i, p - 1, 0, t) + b * n(k, i + 1, p - 1, 0, t);
+        }
+        p as f64 * (left(k[i], k[i + p]) * n(k, i, p - 1, r - 1, t) - left(k[i + 1], k[i + p + 1]) * n(k, i + 1, p - 1, r - 1, t))
+    }
+    (0..knots.len() - 4).map(|i| n(knots, i, 3, deriv, t)).collect()
 }
 
 /// Thin-plate splines through `values` at the sites (coincident sites keep
