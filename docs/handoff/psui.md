@@ -76,19 +76,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-32 (12-03 16:0x; NOW-31's items are all done, history in git)
+## RESUME HERE: NOW-33 (12-03 16:2x; NOW-31's items are all done, history in git)
 - QUEUED 79d5a80d (worktree psui, agent/psui; folds c89bc6e0 and 30180fbd63): TICKETS dup fix; an edge over its face
   reaches 6.15 px from its line (feel test fails without it: Edge, not Face; GPU ran, no "skipped"); a shown sketch
   curve's midpoint takes only the 5 px square, a sketch spline has none (live pk-ps-spline-z0: taken 2.7 px from our
   middle); in a sketch the Measure chips name its picks (measured_refs, menus.rs); a TICKETS commit dropping the stale
   12:5x section the landed f7e29253 (as 9e7c490f) brought back. On land: rerun r66 with ~/tmp/psui/list-ip117.txt (vibex9).
-- NEXT: FEEL-PS-SKETCH-CURVE-REACH-7PX: live answered (live/psui/arc-reach-1203/index.md): distance from the PIXEL
-  CENTRE (+0.5) to the curve's tessellation: line taken <=6.62, missed >=6.85; arc outside <=6.18 / >=6.59, inside
-  <=6.89 / >=7.38 (chord sag 0.2-0.5 px, r ~96 px at fit + 20 notches). Plan: renderer.rs Line class (now pixels within
-  sqrt(r^2+4) of the pointer pixel, plus the drawn band: ~7.9 px) gets an exact cap ~6.75 px against the shown curve's
-  polyline (SketchCurveDisplay.points), measured from the pointer pixel's centre; extend builder.rs edge_distance_fn to
-  SketchCurve ids. Check the ellipse cap's convention (it measures from `local`, not the pixel centre) and our arc
-  tessellation's sag against live's. Feel test at live's camera (index: fit + 20 notches at the arc's 25 deg point).
+- IN FLIGHT: FEEL-PS-SKETCH-CURVE-REACH-7PX (uncommitted in worktree psui, on top of 79d5a80d). Live
+  (live/psui/arc-reach-1203/index.md, table.txt): from the CSS pixel centre, line taken <=6.62 / missed >=6.85; arc
+  outside <=6.18 / >=6.59, inside <=6.89 / >=7.38 (live measures to its tessellation). Changes so far:
+  renderer.rs pick_reaching_exact reach is 4-tuple (+line_exact); Line class kept iff exact <= line_exact when exact is
+  Some (cached exact_of), else the old pixel rule; unit test a_line_reaches_its_exact_cap passes. viewport.rs
+  LINE_EXACT 6.75, PickRules passes `local.floor() + 0.5` to `edge` for Line ids. builder.rs edge_distance_fn maps
+  SketchCurve pick ids (enumerate+1, as class_fn) to display.sketches curves' points. Feel test feel_tests.rs
+  a_shown_sketch_curve_reaches_6_75_px_to_its_polyline_as_live (camera 0.125 mm/px at line(0.25) / arc 25 deg, integer
+  pixels at pixel-centre distances; GPU ran) FAILS: rerun ~/tmp/psui/t29.out (vibex9 ~/tmp/psui/t29-a.txt): all four
+  "miss" cases (line 7.09 both sides, arc out 6.86, in 7.65) are taken (SketchEntity 3 / 13), so the cap isn't applied:
+  check whether exact is None for these ids (curves map empty? the hover/click path not PickRules::pick? the pick
+  filter's edge_distance not refreshed after the display?). Sketch tessellation tol = bbox diag * 2.5e-4 (Sketch 10:
+  ~0.03 mm, ~0.25 px at 8 px/mm), near live's sag. Script /root/psui-scratch/t29.sh.
 - Composite owner (COMPOSITE-PART-ROW-AND-EDGE-OWNER): ~/tmp/psui/composite-owner-wip.patch, test passes without the
   fix: find qa's real path first. Never queue it unproven.
 - Then FILLET-VARIABLE-AND-CONIC; qa-mmcheck2 reruns the 20 measure takes once the stack is green.
