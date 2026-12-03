@@ -1048,6 +1048,11 @@ pub fn gusset(ev: &mut EvalCtx) -> FResult<()> {
         let Some(&(bi, ei)) = ev.resolve_edges(std::slice::from_ref(r)).first() else { return crate::regen::eval::err_at(&["edges"], "Select linear edge on the frame segment cut face to create gusset.") };
         let body = ev.ctx.bodies[bi].clone();
         let edge = body.shape.sub_shape(ShapeType::Edge, ei)?;
+        // An edge along a tube, off its end faces (live gu126-not-corner).
+        let on_end = body.shape.edge_faces()?.get(ei).is_some_and(|fs| fs.iter().any(|&fi| body.faces.get(fi as usize).is_some_and(|n| is_cap(n))));
+        if !on_end {
+            return crate::regen::eval::err_at(&["edges"], crate::regen::custom_features::error_text("SWEPT_EDGE_SELECTED"));
+        }
         let Some((p, q)) = super::sheetmetal_util::line_of(&edge) else { return err("Cannot fit a gusset for the highlighted edge(s).") };
         let e = (q - p).normalize();
         let m = (p + q) * 0.5;

@@ -1066,6 +1066,87 @@ fn end_cap_offset_grows_a_slotted_profile_as_live() {
     }
 }
 
+/// Live gu126-not-corner: a gusset on a tube's edge along its length, off its end faces, fails with the Edges field
+/// at fault (SWEPT_EDGE_SELECTED).
+#[test]
+fn a_gusset_on_a_swept_edge_marks_its_edges() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let ids = polyline(&mut sk, &[(0.0, 0.0), (200.0, 0.0), (200.0, 100.0)], false);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    frame_on(&mut s, sid, &ids, "SHS 40x40x3", "BUTT");
+    let r = s.ok();
+    let b0 = &r.context.bodies[0];
+    let along_x = b0.shape.edges().iter().position(|e| e.endpoints().is_ok_and(|(a, c)| near(a.y, mm(-20.0), 1e-7) && near(c.y, mm(-20.0), 1e-7) && near(a.z, c.z, 1e-9) && (a.x - c.x).abs() > mm(50.0))).expect("an edge along x");
+    let swept = Reference::Edge((*b0.edges[along_x]).clone());
+    s.add("gusset", move |p| {
+        p.set("edges", ParamValue::Query(vec![swept]));
+    });
+    let r = s.regen();
+    let st = r.display.features.last().unwrap();
+    assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Only edges adjacent to frame segment start or end faces are allowed.")));
+    assert_eq!(st.faulty, vec!["edges".to_string()]);
+}
+
+/// A gusset wider than its tubes and longer than the short tube's inner face stays OK, sticking out (live gu126-thick-25,
+/// gu126-len-20 and gu126-offset-5 opened with Thickness 25 on 20 mm tubes, Length 20 past a 10 mm face).
+#[test]
+fn a_gusset_wider_than_its_tubes_and_past_a_short_one() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let ids = polyline(&mut sk, &[(0.0, 0.0), (100.0, 0.0), (100.0, 40.0)], false);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    frame_on(&mut s, sid, &ids, "SHS 40x40x3", "BUTT");
+    let r = s.ok();
+    let corner_edge = edge_at(&r, 1, DVec3::new(mm(80.0), mm(20.0), 0.0));
+    for (th, off) in [("50 mm", "0 mm"), ("50 mm", "10 mm")] {
+        let e = corner_edge.clone();
+        s.add("gusset", move |p| {
+            p.set("edges", ParamValue::Query(vec![e]));
+            p.set("length", expr("40 mm"));
+            p.set("thickness", expr(th));
+            p.set("offset", expr(off));
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap();
+        assert_eq!(st.status, FeatureStatus::Ok, "{th} {off}: {:?}", st.message);
+        let v = volume(&r, r.context.bodies.len() - 1);
+        assert!(near(v, mm(40.0).powi(2) * 0.5 * mm(50.0), 1e-13), "{th} {off}: gusset volume {v}");
+        s.ps.features.pop();
+    }
+}
+
+/// gu126-offset-5 at twice live's size: a mitred frame centred on a block's top edges, a gusset Length 16, Thickness 50
+/// (wider than the 40 mm tubes, into the block below): OK in live.
+#[test]
+fn a_gusset_over_a_block_wider_than_its_tubes() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(20.0, -60.0), (100.0, -60.0), (100.0, 0.0), (20.0, 0.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let key = s.regen().display.sketches[0].regions[0].key.clone();
+    s.add("extrude", move |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch: sid, key }]));
+        p.set("depth", expr("40 mm"));
+        p.set("oppositeDirection", ParamValue::Bool(true));
+    });
+    let mut sk = noshape_sketch::Sketch::new();
+    let ids = polyline(&mut sk, &[(20.0, -60.0), (20.0, 0.0), (100.0, 0.0)], false);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    frame_on(&mut s, sid, &ids, "SHS 40x40x3", "MITER");
+    let r = s.ok();
+    let bi = (1..r.context.bodies.len()).find(|&i| r.context.bodies[i].shape.edges().iter().any(|e| e.endpoints().is_ok_and(|(a, c)| near(a.x, mm(40.0), 1e-7) && near(a.y, mm(-20.0), 1e-7) && near(c.x, mm(40.0), 1e-7) && near(c.y, mm(-20.0), 1e-7)))).expect("a tube with the inner corner edge");
+    let corner_edge = edge_at(&r, bi, DVec3::new(mm(40.0), mm(-20.0), 0.0));
+    s.add("gusset", move |p| {
+        p.set("edges", ParamValue::Query(vec![corner_edge]));
+        p.set("length", expr("16 mm"));
+        p.set("thickness", expr("50 mm"));
+    });
+    let r = s.regen();
+    let st = r.display.features.last().unwrap();
+    assert_eq!(st.status, FeatureStatus::Ok, "{:?}", st.message);
+}
+
 /// End cap's manipulators as std's (audit-part-studio M15): a 5 mm cap on the free end at the origin of an SHS
 /// 40x40 member: the thickness arrow from the end face, its tip on the cap's far face (x = -5 mm), and the side's
 /// offset arrow; dragging the thickness to 8 mm runs std's change function (8 mm, the same side).

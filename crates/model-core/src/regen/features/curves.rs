@@ -1080,6 +1080,8 @@ fn sketch_x_of_edge(ev: &EvalCtx, r: &Reference, axis: DVec3) -> Option<DVec3> {
     (x.length() > 1e-9).then(|| x.normalize())
 }
 
+const OFFSET_FAILED: &str = "Could not compute offset with given parameters.";
+
 pub fn offset_curve(ev: &mut EvalCtx) -> FResult<()> {
     let split = ev.is("scope", "OFFSET_EXTEND_AND_SPLIT");
     let extend = split || ev.is("scope", "OFFSET_AND_EXTEND");
@@ -1097,6 +1099,28 @@ pub fn offset_curve(ev: &mut EvalCtx) -> FResult<()> {
     }
     let targets = face_shapes(ev, ev.query("targets"), false, "targets")?;
     let edges: Vec<Shape> = found.iter().map(|&(bi, ei)| ev.edge_shape(bi, ei)).collect::<FResult<_>>()?;
+    // Each part's edges offset on their own (live oc125-two-parts: a block's edge and a cylinder's circle, two wires).
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for (i, &(bi, _)) in found.iter().enumerate() {
+        match groups.iter_mut().find(|g| found[g[0]].0 == bi) {
+            Some(g) => g.push(i),
+            None => groups.push(vec![i]),
+        }
+    }
+    let mut wires = Vec::new();
+    for g in groups {
+        let found: Vec<(usize, usize)> = g.iter().map(|&i| found[i]).collect();
+        let edges: Vec<Shape> = g.iter().map(|&i| edges[i].clone()).collect();
+        wires.extend(offset_edges(ev, &found, &edges, &targets, d, extend, split)?);
+    }
+    if wires.is_empty() {
+        return Ok(());
+    }
+    add_wire_bodies(ev, wires)
+}
+
+/// One part's edges offset: the wires made (none when split onto the face or when they miss the targets).
+fn offset_edges(ev: &mut EvalCtx, found: &[(usize, usize)], edges: &[Shape], targets: &[Shape], d: f64, extend: bool, split: bool) -> FResult<Vec<Shape>> {
     // Candidate faces: targets, else the face the first edge runs onto.
     let flip = ev.bool("oppositeDirection");
     let face = if let Some(f) = targets.first() {
@@ -1108,7 +1132,7 @@ pub fn offset_curve(ev: &mut EvalCtx) -> FResult<()> {
     };
     if targets.is_empty() && !extend && ev.is("offsetType", "GEODESIC") && !ev.is("gapFill", "ROUND") {
         let mut picks = Vec::new();
-        for (&(bi, ei), e) in found.iter().zip(&edges) {
+        for (&(bi, ei), e) in found.iter().zip(edges) {
             let Some(f) = offset_face(&ev.ctx.bodies[bi].shape, ei, e, flip)? else { break };
             picks.push((e.clone(), f));
         }
@@ -1118,16 +1142,16 @@ pub fn offset_curve(ev: &mut EvalCtx) -> FResult<()> {
             && found.iter().all(|&(bi, _)| bi == found[0].0)
             && let Some(wires) = prismatic_offset(&ev.ctx.bodies[found[0].0].shape, &picks, d)?
         {
-            let wires = wires.iter().map(|es| k::make_wire(es)).collect::<Result<Vec<_>, _>>()?;
-            return add_wire_bodies(ev, wires);
+            return Ok(wires.iter().map(|es| k::make_wire(es)).collect::<Result<Vec<_>, _>>()?);
         }
     }
     let Some(pl) = face.face_plane()? else {
-        let new_edges = offset_parallels(&face, &edges, d, ev.is("offsetType", "EUCLIDEAN"))?;
+        let body = ev.ctx.bodies.iter().find(|b| b.shape.index_of(&face, ShapeType::Face).is_some()).map(|b| b.shape.clone());
+        let new_edges = offset_parallels(body.as_ref(), &face, edges, d, ev.is("offsetType", "EUCLIDEAN"))?;
         return finish_offset(ev, &face, new_edges, extend, split);
     };
     let n = pl.unit_normal();
-    let chain = order_chain(&edges, 1e-6)?;
+    let chain = order_chain(edges, 1e-6)?;
     let round = ev.is("gapFill", "ROUND");
     // Base samples of each edge in chain direction (2 points for lines).
     let mut bases: Vec<(Vec<DVec3>, bool)> = Vec::new();
@@ -1162,8 +1186,16 @@ pub fn offset_curve(ev: &mut EvalCtx) -> FResult<()> {
     let dist = if targets.is_empty() || ev.bool("oppositeDirection") { inward } else { -inward };
     let mut new_edges: Vec<Shape> = Vec::new();
     let mut prev_end: Option<(DVec3, DVec3)> = None;
-    for (base, linear) in &bases {
+    for ((base, linear), c) in bases.iter().zip(&chain) {
         let pts = offset_pts(base, dist);
+        // An offset past the curve's bend folds back nearer to it (live oc125-ell-flip-7: a 12 x 6 ellipse 7 mm in).
+        if !*linear {
+            for &p in &pts {
+                if k::make_vertex(p).and_then(|v| k::distance(&c.0, &v)).is_ok_and(|x| x.distance < d * (1.0 - 1e-3)) {
+                    return crate::regen::eval::err_at(&["edges"], OFFSET_FAILED);
+                }
+            }
+        }
         if let Some((pe, corner)) = prev_end
             && (pe - pts[0]).length() > 1e-9
         {
@@ -1190,7 +1222,7 @@ pub fn offset_curve(ev: &mut EvalCtx) -> FResult<()> {
         let inside: Vec<Shape> = inside.into_iter().filter(|e| e.length().is_ok_and(|l| l > tol)).collect();
         if inside.is_empty() {
             ev.warnings.push("The highlighted chains did not produce any offset with the given parameters.".into());
-            return Ok(());
+            return Ok(Vec::new());
         }
         let length = |es: &[Shape]| es.iter().map(|e| e.length()).sum::<Result<f64, _>>();
         if length(&inside)? < length(&new_edges)? - tol {
@@ -1233,7 +1265,7 @@ fn offset_face(body: &Shape, ei: usize, edge: &Shape, flip: bool) -> FResult<Opt
 /// their R5 fillets), each moved `d` along the part's cross-section through its middle (geodesic). While all stay on
 /// their own faces the offsets join with linear gap fill, each extended to where it meets the next as an edge of its
 /// own (cv50 3 mm: 30, 20 and eight 2.8232 mm pieces); else each is a curve of its own as long as its edge (12 mm: 30,
-/// 20, 30, 20). None where it doesn't apply.
+/// 20, 30, 20) unless it crosses its neighbour's. None where it doesn't apply.
 fn prismatic_offset(body: &Shape, picks: &[(Shape, Shape)], d: f64) -> FResult<Option<Vec<Vec<Shape>>>> {
     let chain = order_chain(&picks.iter().map(|(e, _)| e.clone()).collect::<Vec<_>>(), 1e-6)?;
     let boundary = Shape::compound(&body.faces());
@@ -1258,35 +1290,65 @@ fn prismatic_offset(body: &Shape, picks: &[(Shape, Shape)], d: f64) -> FResult<O
         stays &= stayed;
         lines.push((a + shift, b + shift));
     }
-    let separate = || -> FResult<Option<Vec<Vec<Shape>>>> { Ok(Some(lines.iter().map(|&(a, b)| Ok(vec![k::make_line(a, b)?])).collect::<FResult<_>>()?)) };
-    if !stays {
-        return separate();
-    }
+    let separate = |ls: &[(DVec3, DVec3)]| -> FResult<Vec<Vec<Shape>>> { ls.iter().map(|&(a, b)| Ok(vec![k::make_line(a, b)?])).collect() };
     let m = lines.len();
-    let first = chain[0].0.endpoints()?;
-    let last = chain[m - 1].0.endpoints()?;
-    let start = if chain[0].1 { first.1 } else { first.0 };
-    let end = if chain[m - 1].1 { last.0 } else { last.1 };
-    let closed = m > 1 && (start - end).length() < 1e-6;
-    // Where line i (a + s u) meets line j: (s on i, r on j, the point).
-    let meet = |(a, b): (DVec3, DVec3), (c, e): (DVec3, DVec3)| -> Option<(f64, f64, DVec3)> {
-        let (u, v) = ((b - a).normalize(), (e - c).normalize());
-        let w = a - c;
-        let (uv, uw, vw) = (u.dot(v), u.dot(w), v.dot(w));
-        let den = 1.0 - uv * uv;
-        if den < 1e-12 {
-            return None;
-        }
-        let (s, r) = ((uv * vw - uw) / den, (vw - uv * uw) / den);
-        let (p, q) = (a + u * s, c + v * r);
-        ((p - q).length() < 1e-7).then_some((s, r, p))
+    let mut ends = Vec::with_capacity(m);
+    for (e, rev) in &chain {
+        let (a, b) = e.endpoints()?;
+        ends.push(if *rev { (b, a) } else { (a, b) });
+    }
+    if stays {
+        let closed = m > 1 && (ends[0].0 - ends[m - 1].1).length() < 1e-6;
+        return Ok(Some(match join_lines(&lines, closed)? {
+            Some(edges) => vec![edges],
+            None => separate(&lines)?,
+        }));
+    }
+    // Off their faces, neighbours' offsets join only where they cross (live oc125-p1-loop 25 mm: one curve; cv50's
+    // apart ends, a curve each).
+    let crosses = |l: (DVec3, DVec3), n: (DVec3, DVec3)| {
+        meet_lines(l, n).is_some_and(|(s, r, _)| (-1e-9..=(l.1 - l.0).length() + 1e-9).contains(&s) && (-1e-9..=(n.1 - n.0).length() + 1e-9).contains(&r))
     };
-    let mut trimmed = lines.clone();
+    let mut out = Vec::new();
+    let mut from = 0;
+    for i in 1..=m {
+        if i < m && (ends[i - 1].1 - ends[i].0).length() < 1e-6 && crosses(lines[i - 1], lines[i]) {
+            continue;
+        }
+        let run = &lines[from..i];
+        match join_lines(run, false)? {
+            Some(edges) if run.len() > 1 => out.push(edges),
+            _ => out.extend(separate(run)?),
+        }
+        from = i;
+    }
+    Ok(Some(out))
+}
+
+/// Where line (a, b) (a + s u) meets line (c, e) (c + r v): (s, r, the point).
+fn meet_lines((a, b): (DVec3, DVec3), (c, e): (DVec3, DVec3)) -> Option<(f64, f64, DVec3)> {
+    let (u, v) = ((b - a).normalize(), (e - c).normalize());
+    let w = a - c;
+    let (uv, uw, vw) = (u.dot(v), u.dot(w), v.dot(w));
+    let den = 1.0 - uv * uv;
+    if den < 1e-12 {
+        return None;
+    }
+    let (s, r) = ((uv * vw - uw) / den, (vw - uv * uw) / den);
+    let (p, q) = (a + u * s, c + v * r);
+    ((p - q).length() < 1e-7).then_some((s, r, p))
+}
+
+/// Offset lines joined with linear gap fill: each trimmed or extended (as an edge of its own) to where it meets the next.
+/// None when two neighbours don't meet.
+fn join_lines(lines: &[(DVec3, DVec3)], closed: bool) -> FResult<Option<Vec<Shape>>> {
+    let m = lines.len();
+    let mut trimmed = lines.to_vec();
     let mut before: Vec<Option<Shape>> = vec![None; m];
     let mut after: Vec<Option<Shape>> = vec![None; m];
     for i in 0..if closed { m } else { m - 1 } {
         let j = (i + 1) % m;
-        let Some((s, r, c)) = meet(lines[i], lines[j]) else { return separate() };
+        let Some((s, r, c)) = meet_lines(lines[i], lines[j]) else { return Ok(None) };
         if s > (lines[i].1 - lines[i].0).length() + 1e-9 {
             after[i] = Some(k::make_line(lines[i].1, c)?);
         } else {
@@ -1304,7 +1366,7 @@ fn prismatic_offset(body: &Shape, picks: &[(Shape, Shape)], d: f64) -> FResult<O
         edges.push(k::make_line(trimmed[i].0, trimmed[i].1)?);
         edges.extend(after[i].take());
     }
-    Ok(Some(vec![edges]))
+    Ok(Some(edges))
 }
 
 /// The point `d` from `p` along the cross-section of `body` normal to `t`, setting off onto `face`, and whether it is
@@ -1359,23 +1421,22 @@ fn section_walk(body: &Shape, face: &Shape, p: DVec3, t: DVec3, d: f64) -> FResu
 }
 
 /// The offset's scope: extended to the face's boundary, imprinted on it, trimmed.
-fn finish_offset(ev: &mut EvalCtx, face: &Shape, mut new_edges: Vec<Shape>, extend: bool, split: bool) -> FResult<()> {
+fn finish_offset(ev: &mut EvalCtx, face: &Shape, mut new_edges: Vec<Shape>, extend: bool, split: bool) -> FResult<Vec<Shape>> {
     if extend {
         extend_to_face_boundary(&mut new_edges, face, ev.model_extent())?;
     }
     if split {
-        return split_by_offset(ev, face, &new_edges);
+        split_by_offset(ev, face, &new_edges)?;
+        return Ok(Vec::new());
     }
     let wire = k::make_wire(&new_edges)?;
-    let wire = if extend && ev.bool("trim") { trim_offset(ev, &wire, &new_edges)? } else { wire };
-    add_wire_bodies(ev, vec![wire])
+    Ok(vec![if extend && ev.bool("trim") { trim_offset(ev, &wire, &new_edges)? } else { wire }])
 }
 
 /// Circles around a cylinder's or cone's axis offset on its face (live 2538, start pin: the top edge 2 mm down the
 /// side is the circle at z 28): each point moved along the face's generator, the same for a geodesic and a Euclidean
 /// distance. A Euclidean offset as far as the edge's radius fails in live (its tube about the edge folds onto itself).
-fn offset_parallels(face: &Shape, edges: &[Shape], d: f64, euclidean: bool) -> FResult<Vec<Shape>> {
-    const FAILED: &str = "Could not compute offset with given parameters.";
+fn offset_parallels(body: Option<&Shape>, face: &Shape, edges: &[Shape], d: f64, euclidean: bool) -> FResult<Vec<Shape>> {
     let unsupported = || err("Offset curve supports planar faces, and circles around a cylinder's or cone's axis");
     // Lines along a cylinder (a fillet's edge, live oc76-euclidean): turned about its axis, by the arc (geodesic) or the
     // chord (Euclidean) of the distance.
@@ -1383,19 +1444,39 @@ fn offset_parallels(face: &Shape, edges: &[Shape], d: f64, euclidean: bool) -> F
         && edges.iter().all(|e| matches!(e.edge_curve(), Ok(k::Curve::Line { direction, .. }) if direction.normalize().cross(axis.normalize()).length() < 1e-9))
     {
         if euclidean && d >= 2.0 * radius - 1e-9 {
-            return crate::regen::eval::err_at(&["edges"], FAILED);
+            return crate::regen::eval::err_at(&["edges"], OFFSET_FAILED);
         }
         let angle = if euclidean { 2.0 * (d / (2.0 * radius)).asin() } else { d / radius };
         let turn = |p: DVec3, t: f64| origin + DQuat::from_axis_angle(axis.normalize(), t) * (p - origin);
         let (a, b) = edges[0].endpoints()?;
         let off_face = |t: f64| k::make_vertex(turn((a + b) * 0.5, t)).and_then(|v| k::distance(face, &v)).map(|x| x.distance).unwrap_or(f64::INFINITY);
         let Some(t) = [angle, -angle].into_iter().find(|&t| off_face(t) < 1e-7 * d.max(1e-3)) else {
-            return crate::regen::eval::err_at(&["edges"], FAILED);
+            return crate::regen::eval::err_at(&["edges"], OFFSET_FAILED);
         };
         return edges.iter().map(|e| {
             let (p, q) = e.endpoints()?;
-            k::make_line(turn(p, t), turn(q, t)).map_err(|e| FeatureError::at(&["edges"], format!("{FAILED} ({e})")))
+            k::make_line(turn(p, t), turn(q, t)).map_err(|e| FeatureError::at(&["edges"], format!("{OFFSET_FAILED} ({e})")))
         }).collect();
+    }
+    let tol = 1e-7 * d.max(1e-3);
+    let gap = |p: DVec3| k::make_vertex(p).and_then(|v| k::distance(face, &v)).map(|x| x.distance).unwrap_or(f64::INFINITY);
+    // Sections across an extruded side (an ellipse's or a spline's, live oc125-ell-flip-2, -spl-targets): moved along it.
+    if let k::Surface::Extrusion { direction } = face.face_surface()? {
+        let dir = direction.normalize();
+        let mut mid = None;
+        for e in edges {
+            let info = e.edge_info()?;
+            let pts: Vec<DVec3> = (0..=8).map(|i| e.point_at(info.first_param + (info.last_param - info.first_param) * i as f64 / 8.0)).collect::<Result<_, _>>()?;
+            if pts.iter().any(|p| (*p - pts[0]).dot(dir).abs() > 1e-9) {
+                return unsupported();
+            }
+            mid.get_or_insert(pts[4]);
+        }
+        let Some(mid) = mid else { return unsupported() };
+        let Some(s) = [d, -d].into_iter().find(|&s| gap(mid + dir * s) < tol) else {
+            return crate::regen::eval::err_at(&["edges"], OFFSET_FAILED);
+        };
+        return edges.iter().map(|e| e.translated(dir * s).map_err(|e| FeatureError::at(&["edges"], format!("{OFFSET_FAILED} ({e})")))).collect();
     }
     let (axis, apex) = match face.face_surface()? {
         k::Surface::Cylinder { axis, .. } => (axis.normalize(), None),
@@ -1411,7 +1492,7 @@ fn offset_parallels(face: &Shape, edges: &[Shape], d: f64, euclidean: bool) -> F
         }
         // (Live marks the Edges field: psui's offset-curve-euclidean-round.)
         if euclidean && d >= radius - 1e-9 {
-            return crate::regen::eval::err_at(&["edges"], FAILED);
+            return crate::regen::eval::err_at(&["edges"], OFFSET_FAILED);
         }
         let info = e.edge_info()?;
         let pts: Vec<DVec3> = [0.0, 0.5, 1.0].iter().map(|t| e.point_at(info.first_param + (info.last_param - info.first_param) * t)).collect::<Result<_, _>>()?;
@@ -1423,9 +1504,13 @@ fn offset_parallels(face: &Shape, edges: &[Shape], d: f64, euclidean: bool) -> F
         let q = at(&moved[0].0, s)[1];
         k::make_vertex(q).and_then(|v| k::distance(face, &v)).map(|x| x.distance).unwrap_or(f64::INFINITY)
     };
-    let tol = 1e-7 * d.max(1e-3);
     let s = [d, -d].into_iter().map(|s| (off_face(s), s)).filter(|(g, _)| *g < tol).map(|(_, s)| s).next();
-    let Some(s) = s else { return crate::regen::eval::err_at(&["edges"], FAILED) };
+    let Some(s) = s else {
+        return match body {
+            Some(body) if apex.is_none() && !euclidean => over_rim(body, face, &moved, axis, d, tol),
+            _ => crate::regen::eval::err_at(&["edges"], OFFSET_FAILED),
+        };
+    };
     moved.iter().map(|(pts, closed)| {
         let q = at(pts, s);
         let shape = if *closed {
@@ -1435,7 +1520,43 @@ fn offset_parallels(face: &Shape, edges: &[Shape], d: f64, euclidean: bool) -> F
         } else {
             k::make_arc_3pts(q[0], q[1], q[2])
         };
-        shape.map_err(|e| FeatureError::at(&["edges"], format!("{FAILED} ({e})")))
+        shape.map_err(|e| FeatureError::at(&["edges"], format!("{OFFSET_FAILED} ({e})")))
+    }).collect()
+}
+
+/// Full circles round a cylinder whose offset runs past the side's far rim: the rest goes on across the flat face there
+/// (live oc125-cyl-top-25: the r 10 cylinder's top circle 25 mm down its 20 mm side is an r 5 circle on the bottom).
+fn over_rim(body: &Shape, side: &Shape, circles: &[(Vec<DVec3>, bool)], axis: DVec3, d: f64, tol: f64) -> FResult<Vec<Shape>> {
+    fn failed<T>() -> FResult<T> {
+        crate::regen::eval::err_at(&["edges"], OFFSET_FAILED)
+    }
+    let gap = |f: &Shape, p: DVec3| k::make_vertex(p).and_then(|v| k::distance(f, &v)).map(|x| x.distance).unwrap_or(f64::INFINITY);
+    let start = circles[0].0[1];
+    let step = d * 1e-3;
+    let Some(sign) = [1.0, -1.0].into_iter().find(|s| gap(side, start + axis * (s * step)) < step * 0.1) else { return failed() };
+    let mut h = 0.0f64;
+    for e in side.edges() {
+        let (a, b) = e.endpoints()?;
+        h = h.max((a - start).dot(axis) * sign).max((b - start).dot(axis) * sign);
+    }
+    let rest = d - h;
+    if rest <= tol {
+        return failed();
+    }
+    let rim = start + axis * (sign * h);
+    let across = body.faces().into_iter().find(|f| {
+        !f.is_same(side) && gap(f, rim) < tol && f.face_plane().ok().flatten().is_some_and(|p| p.unit_normal().cross(axis).length() < 1e-9)
+    });
+    let Some(across) = across else { return failed() };
+    circles.iter().map(|(pts, closed)| {
+        if !closed {
+            return failed();
+        }
+        let center = pts[1] - (pts[1] - pts[0]) * 0.5 + axis * (sign * h);
+        let out = (pts[1] + axis * (sign * h) - center).normalize_or(DVec3::X);
+        let r = (pts[1] - pts[0]).length() * 0.5;
+        let Some(r) = [r - rest, r + rest].into_iter().find(|&q| q > tol && gap(&across, center + out * q) < tol) else { return failed() };
+        k::make_circle(center, axis, r).map_err(|e| FeatureError::at(&["edges"], format!("{OFFSET_FAILED} ({e})")))
     }).collect()
 }
 

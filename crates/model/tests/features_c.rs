@@ -7129,6 +7129,33 @@ fn offset_curve_runs_down_the_fillets_round_a_top_face() {
     assert_eq!((curves(1, "25 mm").len(), curves(2, "25 mm").len(), curves(4, "25 mm").len()), (1, 2, 4), "live at 25 mm: a curve per edge");
 }
 
+/// Two sharp top edges of a block meeting at a corner, offset 25 mm down its 20 mm sides: both run over the bottom rim
+/// and cross there, one curve (live oc125-p1-loop "Curves (1)"; cv50's filleted loop at 25 mm, whose ends don't cross,
+/// a curve each).
+#[test]
+fn offset_curve_joins_offsets_crossing_past_the_rim() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(10.0, -30.0), (50.0, -30.0), (50.0, 0.0), (10.0, 0.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("20 mm"));
+    });
+    let r = s.ok();
+    let edges: Vec<Reference> = [(28.0, -30.0), (50.0, -15.0)].iter().map(|&(x, y)| edge_near(&r, 0, DVec3::new(mm(x), mm(y), mm(20.0)))).collect();
+    s.add("offsetCurveOnFace", move |p| {
+        p.set("edges", ParamValue::Query(edges));
+        p.set("distance", expr("25 mm"));
+    });
+    let r = s.ok();
+    let wires: Vec<Vec<f64>> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).map(|b| b.shape.edges().iter().map(|e| e.length().unwrap() * 1e3).collect()).collect();
+    // Ours: each trimmed where they cross at (45, -25, 0).
+    let total: f64 = wires.iter().flatten().sum();
+    assert!(wires.len() == 1 && wires[0].len() == 2 && (total - 60.0).abs() < 1e-6, "{wires:?}");
+}
+
 /// A conic round (R 3.5, rho 0.35) of an L step's three edges at a mixed corner (the step's inside edge concave, the
 /// tread's and riser's top edges convex) and on round the riser's back edge, as live rounds c2-genesis-trunk-hanger's six
 /// such corners in "3.7" (live conic-fillet-corners-1201): the concave round runs out to the side, and the convex rounds
@@ -7162,4 +7189,68 @@ fn a_conic_round_of_a_mixed_corner_runs_the_convex_rounds_round_the_concave_one(
     let corner: Vec<f64> = areas.iter().filter(|(p, a)| !p && (a - 40.115).abs() < 0.5).map(|(_, a)| *a).collect();
     assert!(corner.len() == 1 && (corner[0] - 40.115128).abs() < 0.01, "the corner face (live 40.115128 mm²): {areas:?}");
     assert!(!areas.iter().any(|(p, a)| *p && ((a - 12.25).abs() < 1e-3 || (a - 3.1019).abs() < 1e-3)), "caps left: {areas:?}");
+}
+
+/// Geodesic Offset curve on curved edges (live oc125): a cylinder's top circle 25 mm runs down its 20 mm side and 5 mm
+/// across the bottom; an ellipse's edge 2 mm onto its top or down its side; 7 mm in folds past the 6 mm minor radius
+/// (OFFSET_CURVE_ON_FACE_FAILED); two parts' circles give a wire each.
+#[test]
+fn offset_curve_curved_edges() {
+    let extrude = |s: &mut Studio, center: DVec2, ellipse: bool, depth: &'static str| {
+        let mut sk = noshape_sketch::Sketch::new();
+        if ellipse {
+            sk.add_ellipse(center, DVec2::new(mm(12.0), 0.0), mm(6.0));
+        } else {
+            sk.add_circle(center, mm(10.0));
+        }
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr(depth));
+        });
+    };
+    let offset = |s: &mut Studio, edges: Vec<Reference>, d: &'static str, flip: bool| {
+        s.add("offsetCurveOnFace", move |p| {
+            p.set("edges", ParamValue::Query(edges));
+            p.set("distance", expr(d));
+            p.set("oppositeDirection", ParamValue::Bool(flip));
+        });
+        let (status, msg) = s.last_status();
+        let r = s.regen();
+        let wires: Vec<f64> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).map(|b| b.shape.edges().iter().map(|e| e.length().unwrap() / mm(1.0)).sum()).collect();
+        (status, msg, wires)
+    };
+    let cylinder = |d: &'static str, flip: bool| {
+        let mut s = Studio::new();
+        extrude(&mut s, DVec2::ZERO, false, "20 mm");
+        let e = edge_near(&s.ok(), 0, DVec3::new(0.0, mm(10.0), mm(20.0)));
+        offset(&mut s, vec![e], d, flip)
+    };
+    let (status, msg, wires) = cylinder("25 mm", false);
+    assert!(status == FeatureStatus::Ok && wires.len() == 1 && near(wires[0], 31.4146, 0.01), "{status:?} {msg} {wires:?}");
+    let (status, msg, wires) = cylinder("3 mm", true);
+    assert!(status == FeatureStatus::Ok && wires.len() == 1 && near(wires[0], 43.9807, 0.01), "{status:?} {msg} {wires:?}");
+
+    let ellipse = |d: &'static str, flip: bool| {
+        let mut s = Studio::new();
+        extrude(&mut s, DVec2::ZERO, true, "10 mm");
+        let e = edge_near(&s.ok(), 0, DVec3::new(0.0, mm(6.0), mm(10.0)));
+        offset(&mut s, vec![e], d, flip)
+    };
+    let (status, msg, wires) = ellipse("2 mm", true);
+    assert!(status == FeatureStatus::Ok && wires.len() == 1 && near(wires[0], 45.5659, 0.01), "{status:?} {msg} {wires:?}");
+    // Down the side: the edge itself 2 mm lower.
+    let (status, msg, wires) = ellipse("2 mm", false);
+    assert!(status == FeatureStatus::Ok && wires.len() == 1 && near(wires[0], 58.1307, 0.01), "{status:?} {msg} {wires:?}");
+    let (status, msg, wires) = ellipse("7 mm", true);
+    assert!(status == FeatureStatus::Error && msg == "Could not compute offset with given parameters." && wires.is_empty(), "{status:?} {msg} {wires:?}");
+
+    let mut s = Studio::new();
+    extrude(&mut s, DVec2::ZERO, false, "20 mm");
+    extrude(&mut s, DVec2::new(mm(40.0), 0.0), false, "20 mm");
+    let r = s.ok();
+    let edges = vec![edge_near(&r, 0, DVec3::new(0.0, mm(10.0), mm(20.0))), edge_near(&r, 1, DVec3::new(mm(40.0), mm(10.0), mm(20.0)))];
+    let (status, msg, wires) = offset(&mut s, edges, "3 mm", true);
+    assert!(status == FeatureStatus::Ok && wires.len() == 2 && wires.iter().all(|&w| near(w, 43.9823, 0.01)), "{status:?} {msg} {wires:?}");
 }
