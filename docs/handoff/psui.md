@@ -76,7 +76,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NOW-22 (12-03 07:56, start here; NOW-21 below holds except where this says otherwise)
+## RESUME HERE: NOW-23 (12-03 08:49; NOW-22 and below hold except where this says otherwise)
+- QUEUED 08:48: P0 hover fix ALONE = 62839297 (worktree psui-p0, local 59a9cdec54 "psui: the hover test helpers wait
+  for the view's settle re-pick"): Viewport::hover_refresh_pending() + feel_tests Pointer hover_back/settle wait on it.
+  Fixes main's red watcher (08:10, a79750049) on sketch_hover::a_shown_circles_centre_and_region_go_dark_with_the_move_away.
+  vibex9: clippy clean, full psui lib 922/0, the test 4/4 alone. The NOW-22 hover_matrix failures did NOT recur (that
+  run was during vibex9's full disk). If it fails in the queue: fix forward in psui-p0, land.sh again.
+- NEXT: once 62839297 is on main, land the stack from worktree psui (branch agent/psui): 45c9242bf1 (= ab4a65cbdf
+  amended: the config list row "configuration / a suppression box keeps the keyboard on the table" now waits up to 2 s
+  for cpv-0-Default's bounds and for (focus "other", values [[false]])). Mac full lib on it: 920/0, 1392 s. Read
+  diff --stat, then NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh (it rebases onto the P0).
+- Running units / waiters: NONE (all background runs finished; no slot tickets held).
+- Then: replay list q4 (iso72 x6, cl100 x3, ec67-override, der46, fl47-folders, pl47) + cfg45-row-added + fv51 on
+  vibex9 with r65.sh; add live's ec116-* (d7995f9b, on main 08:46); 117-119 (ae033298, Isoparametric curve, Isocline,
+  Offset surface on measure-matrix) once landed. Mark TICKETS rows fixed (CFG-TABLE-AUTOCOMPLETE [x], NOW-21 q3 list).
+- Still open: skasm-core7 (Cut list Column red from faulty path) check; rc56 chip names after 86b10127; tell live: cv50
+  `remembered` needs editControlPoints:true + the Configure-suppression submenu recorder question.
+
+## NOW-22 (12-03 07:56; superseded by NOW-23 for the P0 and the stack)
 - LEAD P0 (land ALONE first): worktree psui-p0 (main + uncommitted): Viewport::hover_refresh_pending() (app-core
   viewport.rs) + feel_tests.rs Pointer::hover_back/settle wait for it. Cause of vibex8's
   sketch_hover::a_shown_circles_centre_and_region_go_dark_with_the_move_away (:904 "the view key moved the centre..."):
