@@ -5,8 +5,20 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
-## qa 12-03 11:5x: measure check tooling (lead 11:2x: independent real-click check of skasm's measure stack, 20 pairs; /root/qa-scratch/mm)
+## qa 12-03 11:3x: measure check tooling (lead 11:2x: independent real-click check of skasm's measure stack, 20 pairs; /root/qa-scratch/mm)
 - [ ] P2 **UI-DUMP-SKETCH-MEASURE-PANEL (psui)**: with a sketch open, the ui_state "measure" is the sketch readout (ui_script.rs ui_sketch_measure: `"panel": null`) even when the Measure panel is open ("["), so a ui-parity take cannot read the panel's rows in a sketch (measure-matrix-live-* rows with "context": "sketch" record them). Wanted: with the panel open, "measure.panel.items" holds its rows in a sketch too (as in the Part Studio, where measure_panel_state's rows are dumped). qa's 8 sketch pairs (mm/scen mmq-13..20) check only the quick readout until then.
+- [ ] P0 **FEEL-SKETCH-SPLINE-PICK-REACH (psui)**: with Sketch 10 open, a click 5.6 px off a sketch spline selects
+  nothing and clears the selection; in the Part Studio the same click at the same zoom selects the spline, and live
+  selects it in both. measure-matrix start, iso view, 30 wheel notches in at (116, -60.13, 0) (0.063 mm/px), click
+  there: the start's spline (fit points (105,-75) (115,-60) (125,-72) (135,-58), 53.193 mm like live's) passes
+  0.377 mm away, at (115.777, -60.434). Live: measure-matrix-live-s-line.json#18 (take mmf3-s-line-sk1, selected
+  [SKETCH_ENTITY Sketch 10] x2, Min dist 66.708). Ours: /root/qa-scratch/mm take mmq-14 (selection 0 after the
+  click); Part Studio: mmq-11 (selected). Green b620eb70d.
+- [ ] P0 **FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (psui)**: with Sketch 10 open, a click on Part 1's front top
+  edge at (28, -30, 20) selects Sketch 1's line (10,0)-(50,0) at z 0, which lies behind the part and projects onto
+  the same pixel in the iso fit view (0.357 mm/px); live selects the visible EDGE Part 1. Live:
+  measure-matrix-live-s-circle.json#9 (selected [SKETCH_ENTITY Sketch 10], [EDGE Part 1]; Min dist 52.451). Ours:
+  take mmq-17 (selected [SKETCH_ENTITY Sketch 10], [SKETCH_ENTITY Sketch 1]; Min dist 98.350). Green b620eb70d.
 
 ## skasm via lead 12-03 11:2x: extruded circle edges' frame
 - [ ] P1 **EXTRUDED-CIRCLE-FRAME (core; bool's gate before landing)**: an extruded circle edge must keep the sketch
