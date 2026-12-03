@@ -76,30 +76,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-38 (12-03 19:56; NOW-37 below still holds)
-- QUEUED 70b4c328 (worktree psui, agent/psui, 10 commits; folds 54f6c8f9 which folded e204cd39's 6):
-  - d66d6f69f7 FRAME-PROFILE-NAME: a scenario gap (11 ec123 + ft63-groups-overlap, -overlap-swap, -peek lacked the
-    remembered `frame` profileSketch ISO/Rectangular tube). TICKETS row marked [x]; r66 verifies.
-  - ad328346df qa's 4 Tag P2s [x]: a Tag consumes no sketch (ops studio.rs consumed_sketches); SketchPoint pickable in a
-    whole-sketch field; a Warning naming only empty selections lights the edited row (related_features); CLEAR (a
-    plain label) always sets keyboard_left (a mouse-down moved focus before the click, so a focus check failed).
-  - 6a6823f07d PS-REGION-FIELD-PICKED-TINT [x]: Instance::region_tint (params.z bit 3); shaders.wgsl a =
-    1-(1-a0)^(1/|n.v|), FRONT 0.2, BACK 0.3, back colour x0.7. Ours Top #9a9283 / live #9d9584, Bottom #8c8575 /
-    #8b8271; GPU check folded into a_new_extrudes_picked_region_shows_through_its_gray_preview_in_iso_as_live (tol 8).
-  - newest: live hover-tool-state-1203 cells (hover_matrix_tests sweep_paths_picked_line_shows_no_hover_as_live,
-    extrudes_picked_ring_and_its_neighbours_show_no_hover_as_live, line_tool_drops_a_selected_model_edge_and_hovers_it_as_live;
-    sketch_mode a_selected_line_through_a_tool_start_and_a_click_as_live). Fixes: a drawing tool clears
-    ed.model_selection (scene set_tool); a hovered region's outline skips edges shared with a picked region (builder
-    mark). Open: hts-sk-offset's click kept the selection, ui-parity sketch-offset's dropped it (left out of the test;
-    the click may hit the preview copy). scene 325, the cells 14 green (t39).
-- r66 IN FLIGHT (bkgluwot5 -> /root/psui-scratch/r66.log; binary BUILT 18:39 with the FRAME seed; waits for qa's vibex9
-  slot, held by qa's uishards since 18:00): parts fpn (the 14 FRAME takes), ip117, fv51; out vibex9 ~/tmp/psui/r63-*.
-  Then: the 14 must pass s3; mark ISOPARAM-FOCUS-AFTER-FACE, ISOCLINE-FOCUS-TITLE, RUNNER-ROW-SCROLL-INTO-VIEW [x] if
-  matched; fv51 shows what is left of FILLET-VARIABLE-AND-CONIC (Width -> Radius focus "Measurement", Radius text
-  "0.005*m", no undo after Enter).
-- Composite owner (COMPOSITE-PART-ROW-AND-EDGE-OWNER): ~/tmp/psui/composite-owner-wip.patch, its test passes without
-  the fix: find qa's real path first. Never queue it unproven. qa-mmcheck2 reruns the 20 measure takes once green.
-- Scripts: /root/psui-scratch/t37-t39.sh (rb.sh crate tests; grep -v noshape-kernel before matching ^warning).
+## RESUME HERE: NOW-39 (12-03 21:20; NOW-37 below still holds)
+- QUEUED a0a8d3e7 (worktree psui, agent/psui, 11 commits; folds 70b4c328): FRAME seed, 4 Tag P2s, region tint,
+  hover-tool-state-1203 cells (all as NOW-38 described), plus 78c0ae3759 der46 DERIVED-EDIT-SOURCE-FIELD [x]: Derived's
+  Select Part Studio notes itself as state.dialog (select_item.rs studio_rows_noted: search box, studio rows, every
+  part as a child row, folded or not, as live's DOM recorder) and a reference field's click sets keyboard_left (focus
+  none). Unqueued on top: d430edd9a7 (TICKETS note only); goes with the next requeue.
+- r66 DONE: fpn 11/14 (the 3 left are evaluation: skasm owns them, lead sent them 21:2x); ip117 8/12: all 7 ip117
+  takes pass (ISOPARAM-FOCUS-AFTER-FACE [x]); ISOCLINE-FOCUS-TITLE [x] no change (live's pre-regen frame in 1 of 12
+  il118 takes); fr121-top-loop(-merge-off) s18 "Composite parts (1)" = composite-owner work; der46 fixed above.
+  RUNNER-ROW-SCROLL-INTO-VIEW stays open (no r66 take clicks a feature row).
+- RUNNER-ROW-SCROLL-SHELL: sh124-block-top alone passes 21/21 (r67, 21:13); TICKETS asks qa for a 3-wide rerun.
+- r68 IN FLIGHT (b9fqrx7vu -> /root/psui-scratch/r68.log): fv51 part (r66's never got a slot). Read `score`, then
+  what is left of FILLET-VARIABLE-AND-CONIC (Width -> Radius focus "Measurement", Radius text "0.005*m", no undo
+  after Enter).
+- Composite owner: ~/tmp/psui/composite-owner-wip.patch, never queue unproven; qa-mmcheck2 reruns measure takes.
 
 ### NOW-38 additions
 - FRAME-PROFILE-NAME, the tint, the hover-tool-state-1203 cells and the 4 Tag P2s are all DONE in queued 70b4c328
