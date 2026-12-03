@@ -5,6 +5,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## skasm via lead 12-03 10:5x: a kernel row (low priority)
+- [ ] P3 **KERNEL-ELLIPSE-LENGTH-PROPS (core)**: OCCT BRepGProp::LinearProperties (kernel props_linear) reads a 12 x 6
+  ellipse 58.207 mm against the exact 58.131 (0.13 %). Measure integrates ellipses itself (skasm); mass properties still
+  take the kernel value. Fix in props_linear (exact ellipse arc length) so every caller agrees.
+
 ## qa 12-03 09:3x: depth batches 107-115, first run (108 takes, tree and app green 96bd52e65; suites/uipdep107115-1203): 72/108 scenarios, 2680/3042 states
 fs107 3D fit spline 12/12, ic108 Intersection curve 12/12, hx111 Helix 12/12, mf109 Modify fillet 11/12, et112 External thread 10/12, lf115 Loft 6/12, tc114 Trim curve 5/12, fa113 Face appearance 4/12, tg110 Tag 0/12. psui 20 takes, core 16.
 - [ ] P2 **FIELD-FOCUS-AFTER-PICK-AND-TAB (psui; with FIELD-FOCUS-AND-TAB)** (et112-size-list, -tpi-list s16: a Size / Threads/inch picked from its list; fa113-face-toggled, -two-faces s8: a face clicked with Appearance open; fa113-mixer s8: the Mixer tab; lf115-surface-normal s7: Loft's Surface tab): live's focus is none afterwards, ours stays on a field (fa113-mixer: "Faces or features").
