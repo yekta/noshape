@@ -1,0 +1,87 @@
+{
+ "name": "fr121-circle",
+ "about": "Frame, Sketch 10's r 6 circle at (96, -67, 0) (a closed path) (DOM), \u2713. Live: Sketch 10's r 6 circle clicked: the chip 'Edge of Sketch 10' but Selections turns red in the preview. \u2713: Frame 1 in ERROR FRAME_CANDIDATE_FACES, no new part.",
+ "area": "part-studio",
+ "source": "live batch 121 (standing approval: Frame)",
+ "start": "measure-matrix",
+ "remembered": {
+  "frame": {
+   "": {
+    "profileSketch": "frame-library:ISO/Rectangular tube"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     96,
+     -67,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "c"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "c"
+  }
+ ]
+}

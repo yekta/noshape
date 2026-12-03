@@ -1,0 +1,113 @@
+{
+ "name": "fr121-spline",
+ "about": "Frame, Sketch 10's spline at (116, -60.13, 0) after a 30-notch wheel zoom (DOM), \u2713. Live: a 30-notch wheel zoom and Sketch 10's spline clicked: the chip 'Edge of Sketch 10', Selections red in the preview. \u2713: ERROR FRAME_SWEEP_FAILED, no new part.",
+ "area": "part-studio",
+ "source": "live batch 121 (standing approval: Frame)",
+ "start": "measure-matrix",
+ "remembered": {
+  "frame": {
+   "": {
+    "profileSketch": "frame-library:ISO/Rectangular tube"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "edge": [
+     116,
+     -60.13,
+     0
+    ]
+   },
+   "dy": -120,
+   "times": 30
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     116,
+     -60.13,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "s"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "s"
+  }
+ ]
+}

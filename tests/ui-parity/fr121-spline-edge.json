@@ -1,0 +1,87 @@
+{
+ "name": "fr121-spline-edge",
+ "about": "Frame, Part 8's top spline edge at (280, -12, 15) (DOM), \u2713. Live: Part 8's top spline edge clicked: the chip 'Edge of Extrude 5', Selections red in the preview. \u2713: ERROR FRAME_SWEEP_FAILED, no new part.",
+ "area": "part-studio",
+ "source": "live batch 121 (standing approval: Frame)",
+ "start": "measure-matrix",
+ "remembered": {
+  "frame": {
+   "": {
+    "profileSketch": "frame-library:ISO/Rectangular tube"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     280,
+     -12,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "se"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "se"
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "name": "fr121-arc",
+ "about": "Frame, Sketch 10's arc at (75.392, -64, 0) after a 20-notch wheel zoom (DOM), \u2713. Live: a 20-notch wheel zoom and Sketch 10's r 12 quarter arc clicked: the chip 'Edge of Sketch 10'. \u2713: OK; Part 10: 10 faces (4 cylinders, 6 planes), 24 edges, 2714.3361 mm\u00b3 (18.85 mm of path), box (65, -70, -10)..(87, -48, 10).",
+ "area": "part-studio",
+ "source": "live batch 121 (standing approval: Frame)",
+ "start": "measure-matrix",
+ "remembered": {
+  "frame": {
+   "": {
+    "profileSketch": "frame-library:ISO/Rectangular tube"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Frame"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "edge": [
+     75.392,
+     -64,
+     0
+    ]
+   },
+   "dy": -120,
+   "times": 20
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     75.392,
+     -64,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "a"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "a"
+  }
+ ]
+}
