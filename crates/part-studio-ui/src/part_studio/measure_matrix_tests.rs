@@ -202,6 +202,7 @@ impl Matrix {
                         ed.selected_regions = regions;
                         ed.selected_constraints.clear();
                         ed.model_selection = model;
+                        v.selection.clear();
                     }
                     None => {
                         v.selection = model;

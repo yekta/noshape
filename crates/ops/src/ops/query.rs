@@ -734,13 +734,22 @@ fn measure(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let units = od.doc().settings.units;
     let k = len_scale(&units);
     let sel = parse_refs(a, "entities")?;
-    // Onshape measures no whole part (live 2463): nothing at all with one among the entities.
-    if sel.iter().any(|r| matches!(r, noshape_model::reference::Reference::Body(_))) {
-        return Ok(json!({ "units": units_json(&units), "measurements": [], "note": "Onshape measures no whole part: pick its faces, edges or vertices (or query_mass for its volume)." }).into());
+    // Onshape measures no whole part (live 2463); the other entities measure without it (live measure-matrix part#4: a
+    // part and a sketch arc read the arc's Radius).
+    let is_part = |r: &Reference| matches!(r, Reference::Body(_));
+    let note = sel.iter().any(is_part).then_some("Onshape measures no whole part: pick its faces, edges or vertices (or query_mass for its volume).");
+    let sel: Vec<Reference> = sel.into_iter().filter(|r| !is_part(r)).collect();
+    let out: Vec<Value> = if sel.is_empty() {
+        Vec::new()
+    } else {
+        let r = od.regenerate(tab, None)?;
+        measure(&r.context, &sel).into_iter().map(|(label, m)| measurement_json(label, m, k)).collect()
+    };
+    let mut res = json!({ "units": units_json(&units), "measurements": out });
+    if let Some(n) = note {
+        res["note"] = json!(n);
     }
-    let r = od.regenerate(tab, None)?;
-    let out: Vec<Value> = measure(&r.context, &sel).into_iter().map(|(label, m)| measurement_json(label, m, k)).collect();
-    Ok(json!({ "units": units_json(&units), "measurements": out }).into())
+    Ok(res.into())
 }
 
 /// A Measure tool reading in workspace units (`k`: length unit per meter).

@@ -400,6 +400,7 @@ fn only_hidden_added(a: &Feature, b: &Feature) -> bool {
 /// replaces it; a stale result is ignored).
 pub(super) struct MeasureCache {
     pub(super) selection: Vec<Reference>,
+    pub(super) in_sketch: bool,
     pub(super) results: Option<Vec<(String, noshape_model::regen::measure::Measurement)>>,
     _task: Task<()>,
 }

@@ -149,7 +149,14 @@ pub fn resolve_shapes(ctx: &Context, r: &Reference) -> Vec<Shape> {
                 }
             }
         }
-        _ => {}
+        // A mate connector measures as its origin (live measure-matrix mate-connector#2: with a sketch point, "Min dist").
+        _ => {
+            if let Some(c) = ctx.connectors.iter().find(|c| &c.reference == r)
+                && let Ok(v) = k::make_vertex(c.origin)
+            {
+                out.push(v);
+            }
+        }
     }
     out.retain(|s| !s.is_null());
     out
@@ -165,7 +172,8 @@ fn plane_face(f: &crate::display::PlaneFrame) -> Option<Shape> {
 /// The Origin selected in the Part Studio is its feature: it measures nothing, alone or with others (live
 /// measure-matrix origin#0-12: Origin + a vertex reads the vertex's Point).
 pub fn measure(ctx: &Context, refs: &[Reference]) -> Vec<(String, Measurement)> {
-    let kept: Vec<Reference> = refs.iter().filter(|r| **r != Reference::Origin).cloned().collect();
+    // Among three or more picks it counts as one (Origin + two vertices: nothing, vertex#25).
+    let kept: Vec<Reference> = refs.iter().filter(|r| refs.len() > 2 || **r != Reference::Origin).cloned().collect();
     if kept.is_empty() {
         return Vec::new();
     }
@@ -192,15 +200,11 @@ pub fn measure_with(ctx: &Context, sketch: &[Shape], refs: &[Reference]) -> Vec<
     let faces: Vec<&&Shape> = own.iter().filter(|s| s.shape_type() == ShapeType::Face).collect();
     let edges: Vec<&&Shape> = own.iter().filter(|s| s.shape_type() == ShapeType::Edge).collect();
     let area: f64 = faces.iter().filter_map(|s| s.area().ok()).sum();
-    let length: f64 = edges.iter().filter_map(|s| s.length().ok()).sum();
+    let length: f64 = edges.iter().filter_map(|s| curve_length(s)).sum();
     let crossing_planes = sketch.is_empty() && refs.iter().all(is_plane) && !rows.iter().any(|(l, _)| l == "Parallel dist");
-    // Live (parity-open-1120 ms3): a circle with a default plane reads Min dist and Center dist (on the plane, Face
-    // tangent angle first): no Length, no Curvature deviation.
-    let circles = !edges.is_empty() && faces.is_empty() && edges.iter().all(|e| matches!(e.edge_curve(), Ok(k::Curve::Circle { .. })));
     rows.into_iter()
         .filter_map(|(l, m)| match l.as_str() {
             "Max dist" | "Position" | "Center position" => None,
-            "Length" | "Curvature deviation" if circles => None,
             "Area" => (!faces.is_empty()).then_some((l, Measurement::Area(area))),
             "Length" => (!edges.is_empty()).then_some((l, Measurement::Length(length))),
             "Min dist" if crossing_planes => None,
@@ -303,6 +307,28 @@ fn dist_row(label: &str, a: DVec3, b: DVec3) -> (String, Measurement) {
 fn min_row(a: &Shape, b: &Shape) -> Option<(String, Measurement)> {
     let d = k::part_distance(a, b).ok()?;
     Some(dist_row("Min dist", d.point_a, d.point_b))
+}
+
+/// An edge's length; an ellipse's integrated exactly (OCCT's fixed-order integration reads a 12 x 6 ellipse as
+/// 58.207 for live's 58.131, measure-matrix ellipse#0).
+fn curve_length(s: &Shape) -> Option<f64> {
+    let Ok(k::EdgeInfo { curve: k::Curve::Ellipse { major_radius: a, minor_radius: b, .. }, first_param: t0, last_param: t1, .. }) = s.edge_info() else {
+        return s.length().ok();
+    };
+    // Simpson's rule over 1024 steps of the ellipse's speed.
+    let n = 1024;
+    let h = (t1 - t0) / n as f64;
+    let speed = |t: f64| (a * a * t.sin().powi(2) + b * b * t.cos().powi(2)).sqrt();
+    let sum: f64 = (0..=n).map(|i| speed(t0 + h * i as f64) * if i == 0 || i == n { 1.0 } else if i % 2 == 1 { 4.0 } else { 2.0 }).sum();
+    Some((sum * h / 3.0).abs())
+}
+
+/// `edge` lies in `face`: points along it (at most 9) all on the face.
+fn lies_in(edge: &Shape, face: &Shape) -> bool {
+    let pts = sample_points(std::slice::from_ref(edge));
+    let step = pts.len().div_ceil(9).max(1);
+    !pts.is_empty()
+        && pts.iter().step_by(step).all(|p| k::make_vertex(*p).ok().and_then(|v| k::part_distance(&v, face).ok()).is_some_and(|d| d.distance < 1e-6))
 }
 
 /// The maximum distance between two shapes (over points sampled on both),
@@ -469,16 +495,15 @@ pub fn quick_line(rows: &[(String, Measurement)], count: usize) -> Vec<(String, 
 /// Measurements of resolved shapes, one list per selected entity, in the
 /// order of Onshape's Measure panel (live psb 10-20 m,
 /// dom/measure-readouts-final.txt); [`quick_line`] picks the status-bar
-/// readout from them. Pairs use the first shape of each entity; with more
-/// entities the first two give the pair rows and faces / edges add the
-/// "Area" / "Length" totals.
+/// readout from them. Pairs use the first shape of each entity; three or
+/// more entities give only the "Area" / "Length" totals.
 pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
     let mut out: Vec<(String, Measurement)> = Vec::new();
     let flat: Vec<&Shape> = shapes.iter().flatten().collect();
     // Single entity. An edge in pieces (one shown edge OCCT split for a seam: their reference is one): one edge, its
     // length theirs together.
     if shapes.len() == 1 && shapes[0].len() > 1 && shapes[0].iter().all(|s| s.shape_type() == ShapeType::Edge) {
-        let total: f64 = shapes[0].iter().filter_map(|s| s.length().ok()).sum();
+        let total: f64 = shapes[0].iter().filter_map(curve_length).sum();
         if let Ok(k::Curve::Circle { center, radius, .. }) = shapes[0][0].edge_curve() {
             out.push(round_row(radius, total));
             out.push(("Center".into(), Measurement::Point(center)));
@@ -507,19 +532,39 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
                             out.push(("Length".into(), Measurement::Length(l)));
                         }
                     }
+                    // Live measure-matrix ellipse#0: each radius with the centre and its end, then the Length.
+                    Ok(k::Curve::Ellipse { center, axis, x_dir, major_radius, minor_radius }) => {
+                        let ends = [("Min", minor_radius, axis.cross(x_dir).normalize()), ("Max", major_radius, x_dir.normalize())];
+                        for (which, r, dir) in ends {
+                            out.push((format!("{which} radius"), Measurement::Radius(r)));
+                            out.push(("Ellipse center".into(), Measurement::Point(center)));
+                            out.push((format!("{which} rad pt"), Measurement::Point(center + dir * r)));
+                        }
+                        if let Some(l) = curve_length(s) {
+                            out.push(("Length".into(), Measurement::Length(l)));
+                        }
+                    }
                     _ => {
-                        if let Ok(l) = s.length() {
+                        if let Some(l) = curve_length(s) {
                             out.push(("Length".into(), Measurement::Length(l)));
                         }
                     }
                 },
                 ShapeType::Face => {
+                    // Live measure-matrix sphere#0: Radius | Area | Diameter | Center.
+                    if let Ok(k::Surface::Sphere { center, radius, .. }) = s.face_surface() {
+                        out.push(("Radius".into(), Measurement::Radius(radius)));
+                        out.extend(s.area().ok().map(|a| ("Area".to_string(), Measurement::Area(a))));
+                        out.push(("Diameter".into(), Measurement::Diameter(radius * 2.0)));
+                        out.push(("Center".into(), Measurement::Point(center)));
+                        continue;
+                    }
                     // Live: Diameter | Area | Radius (cylinder); Area. A
                     // partial cylinder (a sheet metal bend's quarter) reads
                     // its Radius first (live request 1622 b-9: "Radius:
                     // 2.000 mm"; MEASURE-PARTIAL-CYL-RADIUS).
                     let round = match s.face_surface() {
-                        Ok(k::Surface::Cylinder { radius, .. }) | Ok(k::Surface::Sphere { radius, .. }) => Some(radius),
+                        Ok(k::Surface::Cylinder { radius, .. }) => Some(radius),
                         _ => None,
                     };
                     let partial = matches!(s.face_surface(), Ok(k::Surface::Cylinder { .. })) && s.uv_bounds().is_ok_and(|[u0, u1, _, _]| u1 - u0 < std::f64::consts::TAU - 1e-6);
@@ -551,7 +596,6 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
         }
         return out;
     }
-    let all_edges = flat.len() >= 2 && flat.iter().all(|s| s.shape_type() == ShapeType::Edge);
     let all_faces = flat.len() >= 2 && flat.iter().all(|s| s.shape_type() == ShapeType::Face);
     let area = || all_faces.then(|| ("Area".to_string(), Measurement::Area(flat.iter().filter_map(|s| s.area().ok()).sum()))).into_iter();
     // Totals over the faces / edges of mixed pairs (an edge + a face lists both).
@@ -561,10 +605,11 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
     };
     let edge_length = || {
         let edges: Vec<&&Shape> = flat.iter().filter(|s| s.shape_type() == ShapeType::Edge).collect();
-        (!edges.is_empty()).then(|| ("Length".to_string(), Measurement::Length(edges.iter().filter_map(|s| s.length().ok()).sum()))).into_iter()
+        (!edges.is_empty()).then(|| ("Length".to_string(), Measurement::Length(edges.iter().filter_map(|s| curve_length(s)).sum()))).into_iter()
     };
-    // Live: three or more edges list only their total length.
-    if shapes.len() > 2 && all_edges {
+    // Live: three or more picks list only their totals, Area then Length (measure-matrix cylinder#19, vertex#24).
+    if shapes.len() > 2 {
+        out.extend(face_area());
         out.extend(edge_length());
         return out;
     }
@@ -576,6 +621,21 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
     let point = |s: &Shape| (s.shape_type() == ShapeType::Vertex).then(|| s.vertex_point().ok()).flatten();
     let touching = || min_row(a, b).is_some_and(|(_, m)| matches!(m, Measurement::Distance { distance, .. } if distance.abs() < 1e-9));
     let on_face = || [("Face tangent angle".to_string(), Measurement::Angle(0.0)), ("Curvature deviation".to_string(), Measurement::Percent(0.0))];
+    // A curve lying in a face (an ellipse on its plane, a spline edge on the face it bounds): the face's tangent
+    // angle and curvature deviation first (live measure-matrix ellipse#9, spline#8, top#10).
+    let curve_face = match (a.shape_type(), b.shape_type()) {
+        (ShapeType::Edge, ShapeType::Face) => Some((a, b)),
+        (ShapeType::Face, ShapeType::Edge) => Some((b, a)),
+        _ => None,
+    };
+    if curve_face.is_some_and(|(e, f)| matches!(geo(e), Geo::Other) && touching() && lies_in(e, f)) {
+        out.extend(on_face());
+        out.extend(face_area());
+        out.extend(max());
+        out.extend(min());
+        out.extend(edge_length());
+        return out;
+    }
     match (geo(a), geo(b)) {
         // (1) / (2) planes.
         (Geo::Plane { origin: o1, normal: n1 }, Geo::Plane { origin: o2, normal: n2 }) => {
@@ -625,7 +685,8 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
         (Geo::Line { origin: o, dir: d }, Geo::Plane { origin: p, normal: n }) | (Geo::Plane { origin: p, normal: n }, Geo::Line { origin: o, dir: d }) => {
             if d.dot(n).abs() < 1e-9 {
                 // Live 1709: their distance first; in the face's plane, its curvature deviation next.
-                out.push(dist_row("Parallel dist", DVec3::ZERO, n * (o - p).dot(n)));
+                // From the line to the plane, whichever was picked first (live measure-matrix line#12, #22).
+                out.push(dist_row("Parallel dist", DVec3::ZERO, n * (p - o).dot(n)));
                 if touching() {
                     out.push(("Curvature deviation".into(), Measurement::Percent(0.0)));
                     out.extend(face_area());
@@ -768,7 +829,8 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
         }
         // Live 1709 / measure-matrix: a straight edge and a circle or sphere; meeting an arc's end, their angle first.
         (Geo::Line { origin: o, dir: d }, Geo::Center(c)) | (Geo::Center(c), Geo::Line { origin: o, dir: d }) => {
-            let center = dist_row("Center dist", o + d * (c - o).dot(d), c);
+            // From the centre to the line, whichever was picked first (live measure-matrix arc#16, line#19).
+            let center = dist_row("Center dist", c, o + d * (c - o).dot(d));
             let met = circle_axis(a).or(circle_axis(b)).zip(min_row(a, b)).filter(|_| !a.is_closed().unwrap_or(true) && !b.is_closed().unwrap_or(true));
             match met {
                 Some((axis, (_, Measurement::Distance { distance, a: m, .. }))) if distance.abs() < 1e-9 => {
@@ -806,18 +868,44 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
         (Geo::Center(c), Geo::Other) | (Geo::Other, Geo::Center(c)) if point(a).or(point(b)).is_some() => {
             let p = point(a).or(point(b)).unwrap_or_default();
             out.extend(min());
-            out.extend(max());
-            out.push(if point(a).is_some() { dist_row("Center dist", p, c) } else { dist_row("Center dist", c, p) });
+            // A sphere: Min | Area | Center dist | Max (live measure-matrix vertex#10, sphere#8).
+            if [a.shape_type(), b.shape_type()].contains(&ShapeType::Face) {
+                out.extend(face_area());
+                out.push(dist_row("Center dist", c, p));
+                out.extend(max());
+                return out;
+            }
+            // A full circle's farthest point is across the centre from the point (live s-point#4: 86.306).
+            let full = [a, b].into_iter().find(|s| s.shape_type() == ShapeType::Edge).and_then(|e| e.edge_info().ok()).and_then(|i| match i.curve {
+                k::Curve::Circle { axis, radius, .. } if i.closed => Some((axis.normalize(), radius)),
+                _ => None,
+            });
+            let radial = full.map(|(n, r)| ((p - c) - n * (p - c).dot(n)).try_normalize().map(|d| c - d * r));
+            match radial.flatten() {
+                Some(q) if point(a).is_some() => out.push(dist_row("Max dist", p, q)),
+                Some(q) => out.push(dist_row("Max dist", q, p)),
+                None => out.extend(max()),
+            }
+            // From the centre to the point, whichever was picked first (live measure-matrix arc#15, s-point#23).
+            out.push(dist_row("Center dist", c, p));
             out.extend(edge_length());
             out.extend(face_area());
         }
         // Anything else (vertex + face / edge / vertex, curved faces):
         // Min dist | Area | Max dist | Length; two vertices only Min dist.
+        // An edge with a face lists its Max dist before the Area (live measure-matrix spline#3: a spline edge and a
+        // planar face); a point or a face with a face, after it.
         _ => {
             out.extend(min());
             if !(point(a).is_some() && point(b).is_some()) {
-                out.extend(face_area());
-                out.extend(max());
+                let edge_face = [a.shape_type(), b.shape_type()].contains(&ShapeType::Edge) && [a.shape_type(), b.shape_type()].contains(&ShapeType::Face);
+                if edge_face {
+                    out.extend(max());
+                    out.extend(face_area());
+                } else {
+                    out.extend(face_area());
+                    out.extend(max());
+                }
                 out.extend(edge_length());
             }
         }
@@ -1109,7 +1197,7 @@ fn sample_points(shapes: &[Shape]) -> Vec<glam::DVec3> {
 
 /// Total length of the edges (and wire bodies) of `refs`.
 pub fn total_length(ctx: &Context, refs: &[Reference]) -> f64 {
-    refs.iter().flat_map(|r| resolve_shapes(ctx, r)).flat_map(|s| if s.shape_type() == ShapeType::Edge { vec![s] } else { s.sub_shapes(ShapeType::Edge) }).filter_map(|e| e.length().ok()).sum()
+    refs.iter().flat_map(|r| resolve_shapes(ctx, r)).flat_map(|s| if s.shape_type() == ShapeType::Edge { vec![s] } else { s.sub_shapes(ShapeType::Edge) }).filter_map(|e| curve_length(&e)).sum()
 }
 
 /// Diameter of a circular edge, cylinder or sphere.
@@ -1301,14 +1389,18 @@ mod tests {
         let rows = measure(&ctx, &[c, top.clone()]);
         let d = min_dist(&rows).expect("circle + Top: a Min dist");
         assert!((d - 0.003).abs() < 1e-9, "{d}");
-        // Live parity-open-1120 ms3: apart, Min dist · Center dist; lying on Top, Face tangent angle · Center dist ·
-        // Min dist; never Length or Curvature deviation.
+        // Live measure-matrix circle#11, top#9: the panel's apart, Min dist · Center dist · Length; lying on Top, Face
+        // tangent angle · Curvature deviation · Center dist · Min dist · Length; their quick lines without the Length
+        // and Curvature deviation (parity-open-1120 ms3).
         let labels = |rows: &[(String, Measurement)]| rows.iter().map(|(l, _)| l.clone()).collect::<Vec<_>>();
-        assert_eq!(labels(&rows), ["Min dist", "Center dist"]);
+        assert_eq!(labels(&rows), ["Min dist", "Center dist", "Length"]);
+        assert_eq!(labels(&quick_line(&rows, 2)), ["Min dist", "Center dist"]);
         let lying = k::make_circle(DVec3::ZERO, DVec3::Z, 0.005).unwrap();
         let ctx = Context { bodies: vec![body(1, lying)].into(), ..Default::default() };
         let c = Reference::Edge((*ctx.bodies[0].edges[0]).clone());
-        assert_eq!(labels(&measure(&ctx, &[c, top])), ["Face tangent angle", "Center dist", "Min dist"]);
+        let rows = measure(&ctx, &[c, top]);
+        assert_eq!(labels(&rows), ["Face tangent angle", "Curvature deviation", "Center dist", "Min dist", "Length"]);
+        assert_eq!(labels(&quick_line(&rows, 2)), ["Face tangent angle", "Center dist", "Min dist"]);
     }
 
     /// Live "psb measure" (5a): a vertical edge 10 mm below a perpendicular face it doesn't meet reads "Perp line and
@@ -1423,6 +1515,36 @@ mod tests {
 
     /// Live 1709 (11-02): a 40 x 30 x 20 block and a Ø16 cylinder 25 tall standing 30 off its right face and 15
     /// behind its front.
+    #[test]
+    fn ellipses_spheres_and_three_picks_measure_as_live() {
+        let labels = |r: &[(String, Measurement)]| r.iter().map(|(l, _)| l.clone()).collect::<Vec<_>>();
+        let value = |r: &[(String, Measurement)], l: &str| r.iter().find_map(|(n, m)| match m { Measurement::Length(v) | Measurement::Radius(v) if n == l => Some(*v), _ => None }).unwrap();
+        // Live measure-matrix ellipse#0, #2: a 12 x 6 ellipse, alone and with the face it bounds.
+        let seg = k::Segment2d::Ellipse { center: glam::DVec2::new(0.33, -0.01), major_radius: 0.012, minor_radius: 0.006, rotation: 0.0 };
+        let face = k::make_face_2d(&k::Plane::xy(), &[seg], &[]).unwrap();
+        let rim = face.edges().remove(0);
+        let r = measure_shapes(&[vec![rim.clone()]]);
+        assert_eq!(labels(&r), ["Min radius", "Ellipse center", "Min rad pt", "Max radius", "Ellipse center", "Max rad pt", "Length"]);
+        assert!((value(&r, "Length") - 0.058131).abs() < 1e-6, "{}", value(&r, "Length"));
+        assert!((value(&r, "Min radius") - 0.006).abs() < 1e-12);
+        let r = measure_shapes(&[vec![rim.clone()], vec![face.clone()]]);
+        assert_eq!(labels(&r), ["Face tangent angle", "Curvature deviation", "Area", "Max dist", "Min dist", "Length"]);
+        // Live sphere#0, vertex#10: a sphere alone, and a point with it.
+        let sphere = k::make_sphere(&k::Plane::xy(), 0.01, std::f64::consts::TAU).unwrap();
+        let ball = sphere.faces().into_iter().find(|f| matches!(f.face_surface(), Ok(k::Surface::Sphere { .. }))).unwrap();
+        assert_eq!(labels(&measure_shapes(&[vec![ball.clone()]])), ["Radius", "Area", "Diameter", "Center"]);
+        let point = k::make_vertex(DVec3::new(0.05, 0.0, 0.0)).unwrap();
+        assert_eq!(labels(&measure_shapes(&[vec![point.clone()], vec![ball.clone()]])), ["Min dist", "Area", "Center dist", "Max dist"]);
+        // Live s-point#4: a point and a full circle, Max dist across the centre exactly.
+        let circle = k::make_circle(DVec3::new(0.08, 0.0, 0.0), DVec3::Z, 0.006).unwrap();
+        let r = measure_shapes(&[vec![point.clone()], vec![circle]]);
+        let max = r.iter().find_map(|(n, m)| match m { Measurement::Distance { distance, .. } if n == "Max dist" => Some(*distance), _ => None }).unwrap();
+        assert!((max - 0.036).abs() < 1e-12, "{max}");
+        // Live cylinder#19, vertex#24, #25: three picks list only their totals.
+        assert_eq!(labels(&measure_shapes(&[vec![point.clone()], vec![rim], vec![face]])), ["Area", "Length"]);
+        assert!(measure_shapes(&[vec![point.clone()], vec![point.clone()], vec![point]]).is_empty());
+    }
+
     #[test]
     fn a_block_and_a_standing_cylinder_measure_as_live() {
         let block = k::make_box(&k::Plane::xy(), 0.04, 0.03, 0.02).unwrap();

@@ -5109,11 +5109,12 @@ impl PartStudioView {
     /// The geometry a mixed measurement is kept for: the model picks, the sketch picks' points and curves, the frame.
     fn mixed_key(&self, cx: &App) -> Option<MixedKey> {
         // Picks the sketch's own readout has no rows for (a line and a spline, live measure-matrix s-line#18: Min dist)
-        // measure as outside a sketch too.
+        // measure as outside a sketch too; a text keeps its Area.
         self.sketch_measure_key(true, cx).or_else(|| {
             let (ed, data) = (self.sketch.as_ref()?, self.sketch_data(cx)?);
             let units = self.doc.read(cx).session.doc.settings.units;
-            (ed.readout_entities().len() > 1 && ed.selection_readout(&data, &units).is_empty()).then(|| self.sketch_measure_key(false, cx)).flatten()
+            let fallback = ed.readout_entities().len() > 1 && ed.selection_readout(&data, &units).is_empty() && self.sketch_text_readout(cx).is_none();
+            fallback.then(|| self.sketch_measure_key(false, cx)).flatten()
         })
     }
 
@@ -5121,8 +5122,6 @@ impl PartStudioView {
     fn sketch_measure_key(&self, mixed: bool, cx: &App) -> Option<MixedKey> {
         let ed = self.sketch.as_ref()?;
         let (mut picks, mut model) = (ed.readout_entities(), self.model_picks());
-        // Its regions measure as faces (live measure-matrix s-line#19: a line and a region beside it, Parallel dist 0).
-        model.extend(ed.selected_regions.iter().map(|key| Reference::SketchRegion { sketch: ed.feature, key: key.clone() }));
         let data = self.sketch_data(cx)?;
         // A model edge or vertex a tool picked measures as itself, not its projection (live
         // sk36-use-edge-dim-line-then-resize s26: an edge 10 mm above the sketch and a line, "Parallel dist" 18.117).
@@ -7839,7 +7838,11 @@ fn sketch_pick_shape(frame: &PlaneFrame, (point, curve): &(Option<DVec2>, Option
         Curve2::Line { a, b } => noshape_kernel::make_line(w(*a), w(*b)),
         Curve2::Circle { center, radius } => noshape_kernel::make_circle(w(*center), frame.normal, *radius),
         Curve2::Arc { center, radius, start_angle, end_angle } => noshape_kernel::make_arc(w(*center), frame.normal, frame.x, *radius, *start_angle, *end_angle),
-        c => noshape_kernel::make_polyline(&c.tessellate(1e-7).into_iter().map(w).collect::<Vec<_>>(), false),
+        // A spline or an ellipse as its exact curve (a polyline is a wire: no Length, live s-arc#6 counts the spline).
+        c => {
+            let seg = noshape_model::regen::features::helpers_a::curve_segment(c)?;
+            noshape_kernel::make_edge_2d(&noshape_model::regen::eval::kernel_plane(frame), &seg)
+        }
     }
     .ok()
 }

@@ -1384,8 +1384,9 @@ fn export_of_an_empty_part_studio_says_there_is_no_geometry() {
     assert!(!file.exists());
 }
 
-/// The Measure tool (query_measure): a face's area; a whole part among the entities gives no measurement, as Onshape
-/// (live 2463: the readout and the Measure panel stay empty), with a note saying why.
+/// The Measure tool (query_measure): a face's area; a whole part measures nothing, as Onshape (live 2463: the readout
+/// and the Measure panel stay empty), and beside another entity that one measures alone (live measure-matrix
+/// plane-face#11: a planar face and a whole part read the face's Area), with a note saying why.
 #[test]
 fn measure_takes_no_whole_part() {
     let mut ctx = Ctx::new();
@@ -1395,9 +1396,10 @@ fn measure_takes_no_whole_part() {
     let area = m["measurements"].as_array().unwrap().iter().find_map(|x| x["value"]["area"].as_f64()).unwrap_or_else(|| panic!("{m}"));
     assert!((area - (80.0 * 40.0 - std::f64::consts::PI * 25.0)).abs() < 1e-3, "{m}");
     let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].as_str().unwrap().to_string();
-    for entities in [json!([part]), json!([part, top])] {
+    let alone = m["measurements"].clone();
+    for (entities, want) in [(json!([part]), json!([])), (json!([part, top]), alone)] {
         let m = call(&mut ctx, "query_measure", json!({ "entities": entities }));
-        assert_eq!(m["measurements"], json!([]), "{m}");
+        assert_eq!(m["measurements"], want, "{m}");
         assert!(m["note"].as_str().is_some_and(|n| n.contains("no whole part")), "{m}");
     }
 }
