@@ -604,13 +604,23 @@ fn a_face_double_clicked_draws_its_sketch_through_the_pointer(cx: &mut TestAppCo
         v.viewport.read(cx).project(c).unwrap()
     });
     pointer.move_to(cx, &view, at);
+    // The face lit first (the jump's hover waits for the pause), then the double-click's sketch shown.
+    let t = std::time::Instant::now();
+    while hovered(cx, &view).is_none() && t.elapsed() < HUNG {
+        pointer.frames(cx, &view);
+    }
     let win = pointer.window_point(cx, at);
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     for n in [1, 2] {
         vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: win, modifiers: Modifiers::default(), click_count: n, first_mouse: false });
         vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: win, modifiers: Modifiers::default(), click_count: n });
     }
-    pointer.frames(cx, &view);
+    pointer.settle(cx, &view);
+    let t = std::time::Instant::now();
+    while cx.update(|cx| view.read(cx).sketches_shown_for_now().is_empty()) && t.elapsed() < HUNG {
+        pointer.frames(cx, &view);
+    }
+    pointer.settle(cx, &view);
     pointer.move_to(cx, &view, at + DVec2::new(2.0, 0.0));
     let (related, shown, drawn) = cx.update(|cx| {
         let v = view.read(cx);
