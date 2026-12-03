@@ -1383,6 +1383,18 @@ impl PartStudioView {
 
     /// Whether `r` is on a mesh when the field takes meshes only (live cs62-mesh-face: Constrained surface's Mesh bodies
     /// or faces leaves a block's face out).
+    /// A body by its type: a solid, sheet, wire or point body (true for anything else).
+    pub(super) fn body_type_fits(&self, r: &Reference, filter: QueryFilter) -> bool {
+        let Reference::Body(b) = r else { return true };
+        let Some(body) = self.display.body(b) else { return true };
+        filter.intersects(match body.kind {
+            noshape_model::display::BodyKind::Solid => QueryFilter::SOLID_BODY,
+            noshape_model::display::BodyKind::Surface => QueryFilter::SHEET_BODY,
+            noshape_model::display::BodyKind::Wire => QueryFilter::WIRE_BODY,
+            noshape_model::display::BodyKind::Point => QueryFilter::POINT_BODY,
+        })
+    }
+
     fn mesh_fits(&self, r: &Reference, filter: QueryFilter) -> bool {
         if !filter.intersects(QueryFilter::MESH_ONLY) {
             return true;

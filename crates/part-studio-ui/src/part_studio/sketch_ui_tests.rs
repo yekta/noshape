@@ -5291,6 +5291,53 @@ fn frame_trim_flip_as_std(cx: &mut TestAppContext) {
     assert!(arrow(cx).is_some_and(|a| a.1.z < -0.999), "flipped");
 }
 
+/// Live tc114-extend-100 s25: a curve feature's end vertex reads "Vertex of Composite curve 1", as a chip and in the
+/// selection.
+#[gpui::test]
+fn a_curve_features_vertex_reads_its_feature(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "curve-vertex-name", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 360.));
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    draw(cx, window);
+    let line = cx.update(|cx| {
+        let sk = view.read(cx).display.sketches.first().expect("the sketch").clone();
+        Reference::SketchEntity { sketch: sk.feature, entity: sk.curves.first().expect("the line").entity }
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_feature("compositeCurve", w, cx);
+            let d = v.edit.as_ref().expect("the dialog").dialog.clone();
+            d.update(cx, |d, cx| d.set_value("edges", noshape_model::ParamValue::Query(vec![line.clone()]), cx));
+        })
+    })
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.as_ref().is_some_and(|e| e.dialog.read(cx).can_submit()));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Wire && !b.vertex_refs.is_empty()));
+    let names = cx.update(|cx| {
+        let v = view.read(cx);
+        let label = v.labeler(cx);
+        v.display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).flat_map(|b| b.vertex_refs.iter().map(|r| label(r))).collect::<Vec<_>>()
+    });
+    assert_eq!(names, ["Vertex of Composite curve 1", "Vertex of Composite curve 1"]);
+    // Live tc66-preselect s15: its edge preselected, Trim curve's Curves to adjust takes the curve.
+    let (edge, wire) = cx.update(|cx| {
+        let b = view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Wire).expect("the curve").clone();
+        (b.edge_refs.first().expect("its edge").clone(), Reference::Body(b.id.clone()))
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![edge];
+            v.start_feature("trimCurve", w, cx);
+        })
+    })
+    .unwrap();
+    let wires = cx.update(|cx| view.read(cx).edit.as_ref().expect("Trim curve").dialog.read(cx).feature.params.query("wires").to_vec());
+    assert_eq!(wires, [wire]);
+}
+
 /// Live 1714 (dom/psui-audit-rmb-graphics-curve.txt): a curve's graphics menu: Edit Composite curve 1… · Edit
 /// Sketch 1… · Show dimensions · Show dependencies… | Hide Curve 1 · Isolate… · Make transparent… | Create Drawing
 /// of Curve 1… | Select ▸ · Select other… | Zoom to fit | Delete Composite curve 1 (no Fillet / Chamfer, analysis,
@@ -5919,6 +5966,74 @@ fn a_sketch_lines_menu_and_its_midpoints(cx: &mut TestAppContext) {
     let select = |rows: &[String]| rows.iter().any(|r| r == "Select");
     assert_eq!((marks(&line), select(&line)), (vec![true; 7], false), "a quarter along: {line:?}");
     assert_eq!((marks(&mid), select(&mid)), (vec![false, false, false, false, true, true, true], true), "the midpoint: {mid:?}");
+}
+
+/// Live fa113-reopen-menus s18: a face already in a face appearance reads "Edit face appearance…" in its menu, and
+/// that row edits the appearance it is in; another face still reads "Add appearance to face…".
+#[gpui::test]
+fn a_face_with_an_appearance_offers_to_edit_it(cx: &mut TestAppContext) {
+    use noshape_model::partstudio::{AppearanceTarget, FaceAppearance};
+    let (window, view, top, bottom) = block_part(cx, "menu-face-appearance");
+    view.update(cx, |v, cx| {
+        let (tab, face) = (v.tab, top.clone());
+        v.doc.update(cx, |doc, cx| doc.edit_studio(tab, "Face appearance", cx, |ps| ps.appearances.push(FaceAppearance::new(AppearanceTarget::Faces(vec![face]), [1.0, 0.5, 0.0, 1.0]))));
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let menu = |cx: &mut TestAppContext, at: Reference| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_context_menu(Some(noshape_scene::builder::PickTarget { reference: at, kind: noshape_scene::builder::PickKind::Face, anchor: None }), gpui_kit::point(px(600.), px(400.)), w, cx))).unwrap();
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default())
+    };
+    let rows = menu(cx, top.clone());
+    let appearance_rows = |rows: &[String]| rows.iter().filter(|r| r.contains("ppearance to") || r.contains("face appearance")).cloned().collect::<Vec<_>>();
+    assert_eq!(appearance_rows(&rows), ["Edit face appearance…"], "{rows:?}");
+    view.update(cx, |v, cx| v.close_context_menu(cx));
+    let target = cx.update(|cx| view.read(cx).face_appearance_of(&top, cx));
+    assert_eq!(target, Some(super::super::appearance::EditTarget::Faces(vec![top.clone()], Some(0))));
+    let rows = menu(cx, bottom.clone());
+    assert_eq!(appearance_rows(&rows), ["Add appearance to face…"], "{rows:?}");
+}
+
+/// Live fa113-alpha-half s4-s22: with the Appearance dialog open Undo is off, whatever came before, until a value
+/// changes; closed, the document's Undo again.
+#[gpui::test]
+fn undo_in_the_appearance_dialog_follows_its_own_change(cx: &mut TestAppContext) {
+    let (window, view, top, _) = block_part(cx, "appearance-undo");
+    let state = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).undo_redo_state(cx));
+    assert_eq!(state(cx), (true, false), "the block to undo");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_appearance(super::super::appearance::EditTarget::Faces(vec![top.clone()], None), w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(state(cx), (false, false), "opened");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_edit_color([255, 128, 0], w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(state(cx), (true, false), "a colour typed");
+    keys(cx, window, &["escape"]);
+    assert_eq!((cx.update(|cx| view.read(cx).ui.appearance_edit.is_none()), state(cx)), (true, (true, false)), "(closed, undo/redo)");
+}
+
+/// Live fa113-mixer s8 and fa113-face-toggled s8: the Appearance dialog's "Faces or features" field has the keyboard
+/// till a click on the Mixer tab (the tab has it) or a press in the graphics (nothing has it).
+#[gpui::test]
+fn the_appearance_faces_field_gives_the_keyboard_to_a_tab_or_the_graphics(cx: &mut TestAppContext) {
+    let (window, view, top, _) = block_part(cx, "appearance-faces-focus");
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_appearance(super::super::appearance::EditTarget::Faces(vec![top.clone()], None), w, cx))).unwrap();
+        draw(cx, window);
+    };
+    let focus = |cx: &mut TestAppContext| {
+        let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+        (f["kind"].as_str().unwrap_or_default().to_string(), f["label"].as_str().map(str::to_string))
+    };
+    open(cx);
+    assert_eq!(focus(cx), ("field".into(), Some("Faces or features".into())), "opened");
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ap-tab-mixer").expect("the Mixer tab").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    assert_eq!(focus(cx), ("field".into(), None), "the Mixer tab clicked");
+    keys(cx, window, &["escape"]);
+    open(cx);
+    click(cx, window, &view, (575., 350.));
+    assert_eq!(focus(cx), ("none".into(), None), "a face clicked");
 }
 
 /// Live ctx-menus-1117 (face-selected, two-faces, face-and-edge; Add comment left out, cloud): with the face clicked

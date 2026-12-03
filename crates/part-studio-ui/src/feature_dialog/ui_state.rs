@@ -338,21 +338,34 @@ impl FeatureDialog {
                     let unfolded = shown.iter().any(|k| !self.closed_items.contains(&format!("{}.{k}", s.id)));
                     if boxed && unfolded {
                         let inner: Vec<Value> = shown.iter().filter(|k| !self.closed_items.contains(&format!("{}.{k}", s.id))).flat_map(|k| self.item_fields(s.id, *k, specs, window, cx)).collect();
-                        let state = if self.field_error(s.id).is_some() { "error" } else { "ok" };
+                        let state = if self.field_error(s.id).is_some() || inner.iter().any(|f| f["kind"] == "number" && f["state"] == "error") { "error" } else { "ok" };
                         // Its first field a selection (a point on a vertex, live routing-curve-new-edit-reedit): a
                         // selection of the shown item's title and that field's chips.
-                        match inner.iter().find(|f| f["kind"] == "number" || f["kind"] == "query") {
+                        match inner.iter().find(|f| f["kind"] == "number" || f["kind"] == "text" || f["kind"] == "query") {
                             Some(f) if f["kind"] == "query" => {
-                                let title = match (s.item_template, values.array(s.id).get(shown[0])) {
-                                    (Some(t), Some(it)) => self.item_label(t, it, specs, s.id, shown[0]),
-                                    _ => capitalize(item_label),
-                                };
-                                let mut items = vec![Value::from(title)];
-                                items.extend(f["items"].as_array().cloned().unwrap_or_default());
+                                // Each open item's title, then its first selection's chips (live cl100-clear s15: two
+                                // "? = ?"; cl100-col-frame: "Finish = ?", "Part 1").
+                                let mut items = Vec::new();
+                                for k in shown.iter().filter(|k| !self.closed_items.contains(&format!("{}.{k}", s.id))) {
+                                    items.push(Value::from(match (s.item_template, values.array(s.id).get(*k)) {
+                                        (Some(t), Some(it)) => self.item_label(t, it, specs, s.id, *k),
+                                        _ => capitalize(item_label),
+                                    }));
+                                    let own = self.item_fields(s.id, *k, specs, window, cx);
+                                    items.extend(own.iter().find(|f| f["kind"] == "query").and_then(|f| f["items"].as_array().cloned()).unwrap_or_default());
+                                }
                                 // Active and focused as that field (live iso72-point s9: "Curve" active with its Select point).
                                 fields.push(json!({ "label": label, "kind": "query", "items": items, "active": f["active"].clone(), "state": state }));
                             }
-                            f => fields.push(json!({ "label": label, "kind": "number", "text": f.map_or(Value::Null, |f| f["text"].clone()), "focused": f.map_or(Value::Bool(false), |f| f["focused"].clone()), "state": state })),
+                            f => {
+                                // A text field first reads as text, the checkboxes before it once more without a state
+                                // (live cl100-qty s15: "Overrides" text, "All frames" twice).
+                                let kind = if f.is_some_and(|f| f["kind"] == "text") { "text" } else { "number" };
+                                fields.push(json!({ "label": label, "kind": kind, "text": f.map_or(Value::Null, |f| f["text"].clone()), "focused": f.map_or(Value::Bool(false), |f| f["focused"].clone()), "state": state }));
+                                if kind == "text" {
+                                    fields.extend(inner.iter().take_while(|g| g["kind"] == "boolean").map(|g| json!({ "label": g["label"].clone(), "kind": "boolean", "checked": g["checked"].clone() })));
+                                }
+                            }
                         }
                         fields.extend(inner);
                         continue;
@@ -473,7 +486,9 @@ impl FeatureDialog {
                     let text = values.expr(s.id).map(|e| e.text.clone()).unwrap_or_default();
                     // Its box clicked has the keyboard (live bs101-magnitude s23: a U profile's Magnitude).
                     let focused = self.input_of(&item_path(arr, k, s.id), window, cx).is_some_and(|i| i.0);
-                    out.push(json!({ "label": label, "kind": "number", "text": text, "focused": focused, "state": "ok" }));
+                    // Out of its range it is red, and its box (live iso72-location-out s13: Location 1.5).
+                    let state = if self.out_of_range(&item_path(arr, k, s.id), &text) { "error" } else { "ok" };
+                    out.push(json!({ "label": label, "kind": "number", "text": text, "focused": focused, "state": state }));
                 }
                 ParamKind::Query { .. } => {
                     let items: Vec<String> = values.query(s.id).iter().map(|r| self.chip_name(r)).collect();

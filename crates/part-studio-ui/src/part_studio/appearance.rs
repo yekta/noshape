@@ -56,6 +56,12 @@ pub enum EditTarget {
     ConfiguredCell(BodyId, usize),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum FacesLeft {
+    Graphics,
+    Tab,
+}
+
 pub struct AppearanceEdit {
     pub target: EditTarget,
     /// sRGB.
@@ -81,6 +87,9 @@ pub struct AppearanceEdit {
     select_focus: FocusHandle,
     /// It adds a face appearance (✓ is on from the start).
     adds: bool,
+    /// Where the keyboard went from the "Faces or features" field: nowhere after a press in the graphics, the tab after
+    /// a Palette / Mixer click (live fa113-face-toggled s8, fa113-mixer s8).
+    pub(super) faces_left: Option<FacesLeft>,
     pub(super) hex: Entity<InputState>,
     /// R, G, B.
     pub(super) channels: [Entity<InputState>; 3],
@@ -104,7 +113,12 @@ impl AppearanceEdit {
     /// ✓ on: something changed or added; never a face appearance on no faces (live appearance-1123 q1: ✓ off).
     pub(super) fn acceptable(&self) -> bool {
         let no_faces = matches!(&self.target, EditTarget::Faces(f, None) if f.is_empty());
-        !no_faces && (self.adds || self.initial != (self.rgb, self.transparency, self.tessellation))
+        !no_faces && (self.adds || self.changed())
+    }
+
+    /// A value differs from the one it opened with: the toolbar's Undo is on (live fa113-alpha-half s9-s21).
+    pub(super) fn changed(&self) -> bool {
+        self.initial != (self.rgb, self.transparency, self.tessellation)
     }
 }
 
@@ -176,6 +190,19 @@ impl PartStudioView {
         let color = self.studio(cx).and_then(|s| s.appearances.iter().find(|a| a.target == target).map(|a| a.color));
         let hex = color.map_or(0x999999, |c| [0, 1, 2].iter().fold(0u32, |v, &i| (v << 8) | u32::from(lin_to_srgb(c[i]))));
         rgb(hex).into()
+    }
+
+    /// The face appearance a face shows (its index and faces), for the face menu's "Edit face appearance…" (live
+    /// fa113-reopen-menus s18).
+    pub(super) fn face_appearance_of(&self, face: &Reference, cx: &App) -> Option<EditTarget> {
+        let s = self.studio(cx)?;
+        let own: std::collections::HashSet<FeatureId> = s.features.iter().map(|f| f.id).collect();
+        let (b, fi) = self.display.bodies.iter().find_map(|b| b.face_refs.iter().position(|r| r == face).map(|fi| (b, fi)))?;
+        let i = noshape_ops::appearance::face_appearances_of(b, &s.appearances, &own).get(fi).copied().flatten()?;
+        match &s.appearances[i].target {
+            AppearanceTarget::Faces(f) => Some(EditTarget::Faces(f.clone(), Some(i))),
+            AppearanceTarget::Feature(_) => None,
+        }
     }
 
     /// Per-vertex colors for the scene: an active analysis map, otherwise
@@ -385,7 +412,7 @@ impl PartStudioView {
         }
         let adds = matches!(target, EditTarget::Faces(_, None));
         let shown = self.display.bodies.iter().map(|b| (b.id.clone(), b.color)).collect();
-        self.ui.appearance_edit = Some(AppearanceEdit { target, rgb, transparency, tessellation: tess, mixer: false, mix: crate::color_mixer::MixerState::from_rgb(rgb), alpha_drag: false, initial: (rgb, transparency, tess), before: None, applied: (rgb, transparency, tess), shown, select_focus: cx.focus_handle(), adds, hex, channels, alpha, _subs: subs });
+        self.ui.appearance_edit = Some(AppearanceEdit { target, rgb, transparency, tessellation: tess, mixer: false, mix: crate::color_mixer::MixerState::from_rgb(rgb), alpha_drag: false, initial: (rgb, transparency, tess), before: None, applied: (rgb, transparency, tess), shown, select_focus: cx.focus_handle(), adds, faces_left: None, hex, channels, alpha, _subs: subs });
         // Its parts outlined at once, untinted (live tools-1119 a1-appearance).
         self.refresh_scene(false, cx);
         cx.notify();
@@ -735,6 +762,7 @@ impl PartStudioView {
         };
         let tab = |id: &'static str, label: &'static str, on: bool, to_mixer: bool, w: f32, cx: &mut Context<Self>| {
             crate::ui_script::mark(div().id(id), move || format!("tab:{label}"))
+                .debug_selector(move || id.into())
                 .w(px(w))
                 .h(px(26.))
                 .relative()
@@ -749,6 +777,7 @@ impl PartStudioView {
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(e) = &mut this.ui.appearance_edit {
                         e.mixer = to_mixer;
+                        e.faces_left = Some(FacesLeft::Tab);
                     }
                     cx.notify();
                 }))
@@ -952,6 +981,9 @@ impl PartStudioView {
                                 }))
                                 // A click takes the selected faces.
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                    if let Some(e) = &mut this.ui.appearance_edit {
+                                        e.faces_left = None;
+                                    }
                                     let sel = this.selected_faces();
                                     if let Some(EditTarget::Faces(f, _)) = this.ui.appearance_edit.as_mut().map(|e| &mut e.target)
                                         && !sel.is_empty()

@@ -98,9 +98,14 @@ impl PartStudioView {
             let mut f = crate::feature_dialog::field_focus("Filter by name or type", st);
             f["kind"] = "filter".into();
             f
-        } else if self.ui.appearance_edit.as_ref().is_some_and(|e| self.appearance_heading(&e.target, cx).1.is_some()) && self.focus.is_focused(window) {
-            // The appearance editor's "Faces or features" field has the keyboard (live face-menu-add-appearance-to-face).
-            json!({ "kind": "field", "label": "Faces or features", "text": null, "selection": null, "all": false })
+        } else if let Some(e) = self.ui.appearance_edit.as_ref().filter(|e| self.appearance_heading(&e.target, cx).1.is_some() && self.focus.is_focused(window)) {
+            // The appearance editor's "Faces or features" field has the keyboard (live face-menu-add-appearance-to-face)
+            // till a press in the graphics (nothing has it) or on a tab (that tab, a div: live fa113-mixer s8).
+            match e.faces_left {
+                None => json!({ "kind": "field", "label": "Faces or features", "text": null, "selection": null, "all": false }),
+                Some(super::appearance::FacesLeft::Tab) => json!({ "kind": "field", "label": null, "text": null, "selection": null, "all": false }),
+                Some(super::appearance::FacesLeft::Graphics) => json!({ "kind": "none", "label": null, "text": null, "selection": null, "all": false }),
+            }
         } else if let Some(st) = crate::ui_script::open_dialog()
             .filter(|d| d["kind"] == "modal")
             .and(self.ui.cad_export_file.as_ref())

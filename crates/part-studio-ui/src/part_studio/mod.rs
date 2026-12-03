@@ -2150,6 +2150,8 @@ impl PartStudioView {
                     let latest = faces.iter().filter_map(|f| owner(f.creator())).max_by_key(|id| names.iter().position(|(i, _)| i == id));
                     latest.map(|id| format!("Vertex of {}", fname(id))).unwrap_or_else(|| "Vertex".into())
                 }
+                // A curve's end reads its feature (live tc114-extend-100 s25: "Vertex of Composite curve 1").
+                Reference::Vertex(n @ TopoName::Wire { .. }) => owner(n.creator()).map(|id| format!("Vertex of {}", fname(id))).unwrap_or_else(|| "Vertex".into()),
                 Reference::Vertex(_) | Reference::MeshPoint { .. } => "Vertex".into(),
                 Reference::Body(b) => bodies.iter().find(|(i, _)| i == b).map(|(_, n)| n.clone()).unwrap_or_else(|| "Part".into()),
                 // Live (qa5 P1-12, behaviours 208 / 2693): a sketch curve is
@@ -2473,6 +2475,9 @@ impl PartStudioView {
         if press && let Some(sd) = &mut self.ui.section_dialog {
             sd.keyboard_left = true;
         }
+        if press && let Some(a) = &mut self.ui.appearance_edit {
+            a.faces_left = Some(appearance::FacesLeft::Graphics);
+        }
         if let (ViewportEvent::ToolDown { .. } | ViewportEvent::ToolDrag { .. }, Some(e)) = (ev, &mut self.edit) {
             e.history.dragging = true;
         }
@@ -2730,6 +2735,10 @@ impl PartStudioView {
     pub(super) fn undo_redo_state(&self, cx: &App) -> (bool, bool) {
         if self.ui.dyn_suppression.is_some() {
             return (false, false);
+        }
+        // The Appearance dialog: its own change, as a feature dialog's (live fa113-alpha-half: off as it opens).
+        if let Some(a) = &self.ui.appearance_edit {
+            return (a.changed(), false);
         }
         if self.edit.is_some() {
             let (undo, redo) = self.draft_history_state();
@@ -3202,7 +3211,7 @@ impl PartStudioView {
                         parts.push(b);
                     }
                 }
-                preselect(ty, &mut feature, &sel, &parts, self.built.as_ref(), &|r, f| self.face_fits(r, f), std_init);
+                preselect(ty, &mut feature, &sel, &parts, self.built.as_ref(), &|r, f| self.face_fits(r, f) && self.body_type_fits(r, f), std_init);
                 // A flat sketch's region preselected: the flat's Extrude (live q-flat-ops-1119).
                 if type_id == "extrude"
                     && let Some(ctx) = self.context.as_ref()
@@ -7859,8 +7868,10 @@ type CachedView = Entity<crate::cached_slice::Slice<PartStudioView>>;
 const NO_SKETCH_PLANE_BUBBLE: &str = "Select a sketch plane";
 
 /// The feature errors live also shows in the message bar while the dialog is open.
-const ERROR_BUBBLES: [&str; 3] = [
+const ERROR_BUBBLES: [&str; 4] = [
     "No intersections found with current selections.",
+    // Live iso72-point s10: a Select point with nothing picked, no other curve.
+    "Select point to create isoparametric curve.",
     "The given faces do not have isoclines for the given direction and angle.",
     "Depth, tapped depth, tap clearance, and pitch are inconsistent.",
 ];
@@ -8052,7 +8063,9 @@ fn preselect(ty: &FeatureType, feature: &mut Feature, selection: &[Reference], p
             // entities its filter accepts, faces by their surface too (Extrude: the planar ones only).
             Some(k) => kind_matches(k, r, filter) && fits(r, filter),
             None => match r {
-                Reference::Body(_) => filter.intersects(QueryFilter::BODY),
+                // A curve's wire body too (live tc66-preselect s15: a composite curve's edge, Trim curve's Curves to adjust
+                // reads "Curve 1"); `fits` checks the body's type.
+                Reference::Body(_) => filter.intersects(QueryFilter(QueryFilter::BODY.0 | QueryFilter::WIRE_BODY.0)) && fits(r, filter),
                 Reference::Sketch(_) => filter.intersects(QueryFilter::SKETCH),
                 Reference::Feature(_) => filter.intersects(QueryFilter::FEATURE),
                 Reference::SketchRegion { .. } => filter.intersects(QueryFilter::SKETCH_REGION),

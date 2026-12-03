@@ -1614,6 +1614,34 @@ fn a_feature_opened_in_a_version_is_read_only(cx: &mut TestAppContext) {
     assert_eq!(after, (false, false, picks));
 }
 
+/// Live cl100-clear s15, cl100-col-frame s23-24: Cut list's Overrides box reads each override's title, its Column as
+/// applied ("?" while it is being typed, the text after Tab).
+#[gpui::test]
+fn cut_list_overrides_read_each_title_from_the_applied_text(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-cut-list-overrides");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("cutlist", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Cut list dialog").dialog.clone());
+    draw(cx, window);
+    for _ in 0..2 {
+        let add = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("add-columnOverrides").expect("Add Column Override");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(add.center(), Modifiers::default());
+        draw(cx, window);
+    }
+    let titles = |cx: &mut TestAppContext| {
+        let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
+        state["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Overrides").map(|f| f["items"].clone()).expect("Overrides")
+    };
+    assert_eq!(titles(cx), serde_json::json!(["? = ?", "? = ?"]), "both overrides");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("columnOverrides.0.column", w, cx))).unwrap();
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("q t y");
+    draw(cx, window);
+    assert_eq!(titles(cx)[0], "? = ?", "while it is typed");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("tab");
+    draw(cx, window);
+    assert_eq!(titles(cx)[0], "qty = ?", "after Tab");
+}
+
 /// Live iso72-equal-off s7 and cl100-clear s10: the clicked Add <item> button keeps the keyboard and reads as its array
 /// ("Position", "Overrides"); an override with nothing typed reads "? = ?" and shows its Column and Value boxes.
 #[gpui::test]
@@ -3398,6 +3426,31 @@ fn an_external_threads_standard_picked_leaves_no_focus(cx: &mut TestAppContext) 
     let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_ne!(after, before, "another Standard picked");
     assert_eq!(st["focus"]["kind"], "none", "{}", st["focus"]);
+}
+
+/// Live et112-size-list s10-s15: the Size list opened and closed with Esc keeps the keyboard; a size then picked from it
+/// leaves nothing with the keyboard, as the Standard.
+#[gpui::test]
+fn an_external_threads_size_picked_leaves_no_focus(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-thread-size-focus");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("externalThread", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the External thread dialog").dialog.clone());
+    let size = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).feature.params.lookup("branchOfStandard").get(1).cloned());
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"]["kind"].clone();
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("os-select:sel-branchOfStandard#1").expect("the Size dropdown").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    assert_eq!(focus(cx), "field", "the closed list keeps the keyboard");
+    let before = size(cx);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    keys(cx, window, &["down", "enter"]);
+    draw(cx, window);
+    assert_ne!(size(cx), before, "another size picked");
+    assert_eq!(focus(cx), "none");
 }
 
 /// Live hole-simple-blind-5-ok: a box drawn with an icon instead of its label reads no label when focused.

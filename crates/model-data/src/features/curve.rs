@@ -306,7 +306,7 @@ pub fn edit_curve() -> FeatureType {
             vec![ParamSpec::num("indexValue", "Control point index", NumSpec::integer(0, 0, 99))],
         )
         .item_template("Control point index #indexValue")
-        .hints(Hints::PREVENT_ARRAY_REORDER | Hints::ALLOW_ARRAY_FOCUS)
+        .hints(Hints::INITIAL_FOCUS | Hints::PREVENT_ARRAY_REORDER | Hints::ALLOW_ARRAY_FOCUS)
         .visible(move |v| cps(v) && v.is("editPointMode", "XYZ")),
         ParamSpec::num("selectedIndex", "Control point index", NumSpec::integer(0, 0, 99)).visible(move |v| cps(v) && !v.is("editPointMode", "XYZ")),
         ParamSpec::array(

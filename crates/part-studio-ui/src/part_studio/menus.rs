@@ -144,6 +144,11 @@ impl PartStudioView {
         {
             faces.push(r.clone());
         }
+        // A face already in a face appearance edits it (live fa113-reopen-menus s18: "Edit face appearance…").
+        let face_appearance = match faces.as_slice() {
+            [f] => self.face_appearance_of(f, cx),
+            _ => None,
+        };
         // Live multi-part-menu-1122: faces, edges or vertices of two or more parts selected (the right-clicked entity's
         // part joins them) give the menu for those parts; a selected part row counts too (live appearance-1123
         // q3-part-plus-face-menu: Part 1's row and a face of Part 2: Hide 2 parts).
@@ -601,8 +606,12 @@ impl PartStudioView {
                         })));
                     if !faces.is_empty() {
                         let fs = faces.clone();
-                        let label = if fs.len() > 1 { format!("Add appearance to {} faces…", fs.len()) } else { "Add appearance to face…".to_string() };
-                        m = m.item(icon_item(&label, "add-appearance", Box::new(move |this, w, cx| this.edit_appearance(super::appearance::EditTarget::Faces(fs.clone(), None), w, cx))));
+                        let (label, target) = match face_appearance.clone() {
+                            Some(t) => ("Edit face appearance…".to_string(), t),
+                            None if fs.len() > 1 => (format!("Add appearance to {} faces…", fs.len()), super::appearance::EditTarget::Faces(fs, None)),
+                            None => ("Add appearance to face…".to_string(), super::appearance::EditTarget::Faces(fs, None)),
+                        };
+                        m = m.item(icon_item(&label, "add-appearance", Box::new(move |this, w, cx| this.edit_appearance(target.clone(), w, cx))));
                     }
                 }
                 // Part faces, edges and vertices.
@@ -807,8 +816,12 @@ impl PartStudioView {
                     // A midpoint right-clicked with faces selected: their appearance too (live psui walk 5 p2d).
                     if body.is_some() && (if point { !faces.is_empty() } else { k == PickKind::Face }) {
                         let fs = faces.clone();
-                        let label = if fs.len() > 1 { format!("Add appearance to {} faces…", fs.len()) } else { "Add appearance to face…".to_string() };
-                        m = m.item(icon_item(&label, "add-appearance", Box::new(move |this, w, cx| this.edit_appearance(super::appearance::EditTarget::Faces(fs.clone(), None), w, cx))));
+                        let (label, target) = match face_appearance.clone() {
+                            Some(t) => ("Edit face appearance…".to_string(), t),
+                            None if fs.len() > 1 => (format!("Add appearance to {} faces…", fs.len()), super::appearance::EditTarget::Faces(fs, None)),
+                            None => ("Add appearance to face…".to_string(), super::appearance::EditTarget::Faces(fs, None)),
+                        };
+                        m = m.item(icon_item(&label, "add-appearance", Box::new(move |this, w, cx| this.edit_appearance(target.clone(), w, cx))));
                     }
                 }
                 // Empty space. Live 10-27 (behaviours "spec: psui

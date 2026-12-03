@@ -552,6 +552,10 @@ impl FeatureDialog {
             external_field: None,
             extra: None,
         };
+        // A collapsing box's items open folded (live ec67-override s17: Edit curve reopened, its override folded).
+        for s in d.ty.params.iter().filter(|s| s.hints.has(Hints::COLLAPSE_ARRAY_ITEMS) && !s.hints.has(Hints::DRIVEN_QUERY) && !s.hints.has(Hints::ALLOW_ARRAY_FOCUS)) {
+            d.closed_items.extend((0..d.feature.params.array(s.id).len()).map(|k| format!("{}.{k}", s.id)));
+        }
         d.active_query = d.opening_query();
         // A sketch opened on its plane lets the filled plane field go
         // (defocusFilledSketchPlaneQLV, live sketch/21: editing Sketch 1 the
@@ -577,7 +581,10 @@ impl FeatureDialog {
     /// (live cut-list-new-edit-reedit: Select all frames on, reopened, the Overrides array has the keyboard; ticking it
     /// in the open dialog leaves the keyboard on the checkbox).
     fn opening_query(&self) -> Option<String> {
-        self.first_visible_query().or_else(|| {
+        // A shown array of picks marked INITIAL_FOCUS comes first (live ec67-override s17: Edit curve reopened with its
+        // control points on, Control point indices).
+        let marked = self.ty.params.iter().find(|s| s.hints.has(Hints::INITIAL_FOCUS) && s.hints.has(Hints::ALLOW_ARRAY_FOCUS) && s.is_visible(&self.feature.params));
+        marked.map(|s| s.id.to_string()).or_else(|| self.first_visible_query()).or_else(|| {
             self.ty
                 .params
                 .iter()
@@ -1571,8 +1578,9 @@ impl FeatureDialog {
                     (ParamKind::Enum { options, default }, _) => options.iter().find(|(id, _)| item.is(name, id)).or_else(|| options.iter().find(|(id, _)| id == default)).map(|(_, l)| l.to_string()).unwrap_or_default(),
                     (_, Some(ParamValue::Expr(e))) => e.text.clone(),
                     // Nothing typed reads "?" (live cl100-empty-column "? = ?", tg110-pcb-plated "[?] Face of …").
-                    (ParamKind::Text { .. }, v) => match v {
-                        Some(ParamValue::Text(t)) if !t.is_empty() => t.clone(),
+                    // The applied text, not the one being typed (live cl100-col-frame s23: "? = ?" until Tab).
+                    (ParamKind::Text { .. }, v) => match v.map(|v| match v { ParamValue::Text(t) => self.applied_text(&format!("{arr}.{index}.{name}"), t), _ => String::new() }) {
+                        Some(t) if !t.is_empty() => t,
                         _ => self.computed.get(&format!("{arr}.{index}.{name}")).filter(|c| !c.is_empty()).cloned().unwrap_or_else(|| "?".into()),
                     },
                     (_, Some(ParamValue::Bool(b))) => b.to_string(),
@@ -4251,6 +4259,7 @@ impl FeatureDialog {
                                         .cursor_pointer()
                                         .tooltip(crate::ui::tooltip("Clear all items"))
                                         .child("CLEAR")
+                                        .map(|d| crate::ui_script::mark(d, || "button:CLEAR".to_string()))
                                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                             this.inputs.retain(|p, _| !p.starts_with(&format!("{arr_id}.")));
                                             this.set_value(arr_id, ParamValue::Array(Vec::new()), cx);
@@ -4398,12 +4407,10 @@ impl FeatureDialog {
                             let mut np = base_path.clone();
                             np.truncate(lvl);
                             np.push(id.to_string());
-                            // A table's first level picked redraws it: nothing has the keyboard (live hole-tapped-through-ok,
-                            // et52-iso-m10 s6: External thread's Standard).
-                            if lvl == 0 {
-                                this.keyboard_left = true;
-                                this.blur_pending = true;
-                            }
+                            // A table's level picked redraws it: nothing has the keyboard (live et52-iso-m10 s6: External
+                            // thread's Standard; et112-size-list s15, -tpi-list s15: Size, Threads/inch; hole17 M5 → M6).
+                            this.keyboard_left = true;
+                            this.blur_pending = true;
                             this.set_lookup(&ps2, np, cx);
                         },
                         cx,
