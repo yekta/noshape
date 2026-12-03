@@ -1,0 +1,111 @@
+{
+ "name": "sh124-block-top",
+ "about": "Shell, Part 1's top face (the filleted block, (30, -15, 20)), the defaults (DOM), \u2713, re-edit (DOM), Escape. Live: Shell opens with Hollow off, Faces to remove (red), Shell thickness 2.5 mm and its flip (the account's state; Shell remembers nothing). Part 1's top face (30, -15, 20): chip 'Face of Extrude 1'. \u2713: OK (isHollow false, thickness 2.5 mm, oppositeDirection false); Part 1 23570.7963 -> 8469.545 mm\u00b3, 13 faces (2 CYLINDER, 11 PLANE), 30 edges, box unchanged (10, -30, 0)..(50, 0, 20). The re-edit shows the same dialog.",
+ "area": "part-studio",
+ "source": "live batch 124 (standing approval: Shell)",
+ "start": "measure-matrix",
+ "remembered": {
+  "shell": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Shell"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     30,
+     -15,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "d"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "d"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Shell 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "re"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

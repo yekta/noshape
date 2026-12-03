@@ -1,0 +1,103 @@
+{
+ "name": "sh124-ellipse-out",
+ "about": "Shell, Part 9's elliptic side face (336, -15.196, 5) removed, the flip (outward, DOM), \u2713. Live: Shell opens with Hollow off, Faces to remove (red), Shell thickness 2.5 mm and its flip (the account's state; Shell remembers nothing). Part 9's elliptic side face (336, -15.196, 5): chip 'Face of Extrude 6'; the flip turns its icon to flip-direction (outward). \u2713: ERROR SHELL_FAILED (oppositeDirection true); Part 9 unchanged.",
+ "area": "part-studio",
+ "source": "live batch 124 (standing approval: Shell)",
+ "start": "measure-matrix",
+ "remembered": {
+  "shell": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Shell"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     336,
+     -15.196,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "d"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "d"
+  }
+ ]
+}

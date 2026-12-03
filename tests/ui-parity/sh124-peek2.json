@@ -1,0 +1,49 @@
+{
+ "name": "sh124-peek2",
+ "about": "probe (after the batch): Shell opened (Hollow, Shell thickness and the flip as remembered, DOM), Escape. Live (after the batch): Shell opens with Hollow off, Faces to remove, Shell thickness 2.5 mm, the flip off: nothing was remembered from the batch's takes.",
+ "area": "part-studio",
+ "source": "live batch 124 (standing approval: Shell)",
+ "start": "measure-matrix",
+ "remembered": {
+  "shell": {}
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Shell"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
