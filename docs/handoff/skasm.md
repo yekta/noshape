@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-03 05:26 UTC. Read docs/DECISIONS.md
+Updated 2026-12-03 07:32 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-03 05:26 RESUME HERE (newest; supersedes the blocks below where they differ).
+- 12-03 07:32 RESUME HERE (newest; supersedes the blocks below).
+  - Queued (each folds the one before, same worktree skasm): stack a90428a8 -> core6 86b10127 -> core7 080e1173 (16
+    commits on 7b3b1e637d): fill, mirror, verro, gusset row, core5, core6 (Constrained surface deviation field,
+    Transform Missing Edge point, Face blend too large, CompositeInfo member names), core7 (Cut list empty Column ->
+    "Column cannot be blank." faulty "columnOverrides.<i>.column" via new FeatureError.faulty_items; Isoparametric
+    Select point empty -> std text, Error when no position left). Mac green for stack + core6; core7 T1s + clippy ok.
+    On land: tell psui (rc56 lookup switch; cl100/iso72 UI).
+  - Delete face 2 speed: PARKED under IMPELLER-HALTER-F29-MITRE (b0476a445a): input differs (111 vs 65 faces).
+  - psui P0 hover test sketch_hover::a_shown_circles_centre... fails on Linux (vibex8 log ~/tmp/skasm/hover-1.txt),
+    passes on Mac; psui has it.
+  - MEASURE MATRIX P1 (live files on main 06:46): run 1 = 19/443 strict (vibex9 ~/tmp/skasm/t93m.txt, ours JSONs
+    ~/tmp/skasm/mm-ours). Local notes + classifier: /root/tmp/skasm/next.md, mmcmp.py (copy live files to
+    /root/tmp/skasm/mm-live first). Classes: sketch context 110/110 ours empty (harness/app; debug print
+    MEASURE_DEBUG in measure_matrix_tests.rs, run MEASURE_SEL="s-line#15"); 47 part-studio ours empty (mate
+    connector / whole part pairs); panel layout (Point/Center one row vs live label + 3 AlongX/Y/Z rows; Min/Max dist
+    sub-row icons X/Y/ZLinearLimitMin/Max: ours exports ""); measure.rs: revolved pairs lack Center axes dist /
+    Parallel axes dist / Perp axes angle (+Max dist); plane + cone/cyl -> Perp axes angle; ellipse edge rows (Min
+    radius, Ellipse center, Min rad pt, Max radius, Max rad pt, Length; our ellipse edge length 58.207 vs 58.131:
+    not an exact ellipse?).
+  - UNCOMMITTED in worktree skasm (branch skasm-core7, rebased on origin/main): measure.rs partial arc -> Radius,
+    measure() drops Reference::Origin (Part Studio only; behaviours.md:977 "Vertex of Origin" Min dist conflicts:
+    ask live), T1 features_a::an_arc_measures_its_radius_and_the_origin_measures_nothing (not run yet), harness
+    MEASURE_DEBUG print (drop before commit). Next: run T1 + model all + psui measure_feel on vibex9, commit, land.
+- 12-03 05:26 RESUME HERE (older).
   - Land queue 04:44: skasm-fill 9533b8b4 FAILED (rebase conflict, psui's db6dae47/d7aac46c); mirror 7968b058, verro
     ec950a11, core5 5ce1d153 superseded; f8c716cf (measure harness) LANDED 04:52. Lead: ONE land.sh with fill, gusset,
     core5, mirror, verro together, after a Mac test.
