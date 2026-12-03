@@ -76,30 +76,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## NOW-17 (12-02 22:5x, start here; NOW-16 below holds except where this says otherwise)
-GU78 REPLAY with the fix (agent/psui uncommitted: best-under-pointer rule + same_edge_fn): 10/12 pass (resp/gu3.log).
-Left: gu78-aligned-flip s26 / aligned-top s30 = Gusset, NOT the pick (skasm: std getAlignedOffset needs the infinite
-lines to meet; fix 8b191fa5b0 queued c426d375; r67 main aligned-flip 43/43). Once my pick fix + skasm's are on main
-(or on my stack with his), replay gu78-aligned-top (stops at s7 without my fix). Stack 82faeeb1 QUEUED.
-NEXT: Mac tw3 (resp/tw3-mac.log, task bigm3qa3d) green -> in psui worktree commit "psui: an edge drawn under the pointer
-is picked before the exact-distance and across ties; a part's edge on an earlier part's gives that one (live gu78-rect
-s7, 10 of 12 gu78 takes)", land.sh, tell lead. psui-px: glyph test now waits for the glyph row (PXDBG removed;
-resp/px6.log, task b62m6pu3g); green -> commit recalibration + land 76ddf8a399 93ba01f965 034f8bc8f6 f724427099.
-
-## NOW-16 (12-02 22:29, start here; NOW-15 below holds except where this says otherwise)
-LANDS: stack rebased (mod.rs: kept skasm drop_gone_selection + my set_suppressed doc), QUEUED 82faeeb1 (38 commits) 21:4x.
-GU78 DIAGNOSIS (pick-debug replay, vibex9 (814,447)): hits 154 = Part 1's upright (d2 0, best by live's score),
-662 = Part 2's KWhJ edge along -y at z 5.334 leaving the corner down-left (~41 deg), d2 1. Exact distances from the
-floored pointer: 662 0.108 px, 154 0.656 -> the exact tie rule took 662 (not Part 2's upright, which never shows).
-Live clicks floor too (1060,523; atExact 1060.656) and takes KSNE. FIX (agent/psui, uncommitted, on psui-land 82faeeb1;
-TWIN 8597c32261 dropped, kept as backup/psui-twin-8597): renderer pick_reaching_exact returns the best when its pixel is
-under the pointer (best.3 == 0) before the near/exact/across rules; unit case added. Plus scene PickMap::same_edge_fn
-(earlier_twins: an edge with the same polyline as an earlier body's within 10 um -> that id, lazy OnceLock) wired as
-viewport pick_same_edge (PickRules::pick maps the result when the twin isn't filtered); scene unit test. Live table of
-both corners: /root/onshape-research/live/psui/corner-edge-pick-1202/index.md.
-RUNS: vibex9 r65 1 gu (12 gu78 takes; resp/gu3.log; list ~/tmp/psui/list-gu.txt). Mac tw3.sh (clippy render/scene/
-app-core/psui, render + scene unit tests, 6 GPU feel tests ~35 min; resp/tw3-mac.log). Old tw2 (TWIN code): all ok.
-r65.sh now skips empty shards (an empty shard ran ALL takes). Green -> commit "psui: ...", land, tell core + lead.
+## NOW-18 (12-03 01:57, start here; NOW-15 below holds except where this says otherwise)
+QUEUED: db6dae47 (gu78 s7 pick: best-under-pointer + same_edge_fn; on 82faeeb1). gu78 replay on it + skasm 8b191fa5b0:
+12/12, 392/392 (resp/gu4.log). d7aac46c = psui-p0 (lead P0: hover waits + double-click test waits for the face's hover
+then the sketch shown; Mac sketch_hover 25/25).
+psui-px REBUILT on agent/psui (old base conflicted; old head kept as branch psui-px-old): 958a6c5f48 (Frame trim's Frame
+groups take no preselection: only driven arrays of query1 items, qa PRESELECT-FILLS-FRAME-GROUPS) + 1e9dc3936a half-pixel
+pointer + 243f430401 Use reach + 3e451511ad 1918-px window (run.py conflict: kept popup_buttons_as_live and
+recorded_canvas_width) + eecc48c17c glyph test hovers at 25 mm (27 mm was inside the end point's reach after the
+half-pixel shift). Mac px12 (sketch_hover + sketchtools; resp/px12.log) green -> cherry-pick 8596940fae (agent/psui:
+dqx "button:x:<array>:<k>", dqt "array_item:<title>", reader lists an open entry's every selection; replays chip 4/7 ->
+cs105-normal/-flip pass, resp/arr.log) and land.sh from psui-px; then reset agent/psui to it.
+qa 12-03 01:0x rows left: CUT-LIST-ADD-COLUMN-OVERRIDE (qa reruns with 8f268fa4a9), CHECKBOX-CLICK-TAKES-FOCUS,
+FIELD-FOCUS-AND-TAB, CHIP-NAMES-SKETCH-AND-ORIGIN, VERTEX-PICKS-CONSTRAINED-SURFACE, cs105-normal-edge s32 titleState
+error. UNLABELLED-DROPDOWN-AND-FLIP is fed27803da (in the db6dae47 stack). skasm owns the measure-readout P1 (review UI).
 
 ## NOW-15 (12-02 21:23, start here; NOW-14 below holds except where this says otherwise)
 P0 ORDER (lead 21:2x): (1) fdd06964 LANDED 21:06: rebase psui-land on origin/main (mod.rs: keep both functions), read

@@ -4444,3 +4444,28 @@ Live on main 12-01: batches 57-68, retakes 86336590aa, ahc68; batch 69 (Cut list
   whether our sketch-mode canvas sits 1 px off (e.g. the sketch toolbar), or where the sketch tool reads the pointer.
 - NEXT after the commits: rerun on vibex9 ec67-override, fv51-variable-*, rc56-cp-*, cv50-bridging-spline-to-corner,
   sk28-chamfer-corner-typed-drag, sk37-chamfer-*, sketch-line-started-on-line-off-midpoint-1mm.
+## NOW-17 (12-02 22:5x, start here; NOW-16 below holds except where this says otherwise)
+GU78 REPLAY with the fix (agent/psui uncommitted: best-under-pointer rule + same_edge_fn): 10/12 pass (resp/gu3.log).
+Left: gu78-aligned-flip s26 / aligned-top s30 = Gusset, NOT the pick (skasm: std getAlignedOffset needs the infinite
+lines to meet; fix 8b191fa5b0 queued c426d375; r67 main aligned-flip 43/43). Once my pick fix + skasm's are on main
+(or on my stack with his), replay gu78-aligned-top (stops at s7 without my fix). Stack 82faeeb1 QUEUED.
+NEXT: Mac tw3 (resp/tw3-mac.log, task bigm3qa3d) green -> in psui worktree commit "psui: an edge drawn under the pointer
+is picked before the exact-distance and across ties; a part's edge on an earlier part's gives that one (live gu78-rect
+s7, 10 of 12 gu78 takes)", land.sh, tell lead. psui-px: glyph test now waits for the glyph row (PXDBG removed;
+resp/px6.log, task b62m6pu3g); green -> commit recalibration + land 76ddf8a399 93ba01f965 034f8bc8f6 f724427099.
+
+## NOW-16 (12-02 22:29, start here; NOW-15 below holds except where this says otherwise)
+LANDS: stack rebased (mod.rs: kept skasm drop_gone_selection + my set_suppressed doc), QUEUED 82faeeb1 (38 commits) 21:4x.
+GU78 DIAGNOSIS (pick-debug replay, vibex9 (814,447)): hits 154 = Part 1's upright (d2 0, best by live's score),
+662 = Part 2's KWhJ edge along -y at z 5.334 leaving the corner down-left (~41 deg), d2 1. Exact distances from the
+floored pointer: 662 0.108 px, 154 0.656 -> the exact tie rule took 662 (not Part 2's upright, which never shows).
+Live clicks floor too (1060,523; atExact 1060.656) and takes KSNE. FIX (agent/psui, uncommitted, on psui-land 82faeeb1;
+TWIN 8597c32261 dropped, kept as backup/psui-twin-8597): renderer pick_reaching_exact returns the best when its pixel is
+under the pointer (best.3 == 0) before the near/exact/across rules; unit case added. Plus scene PickMap::same_edge_fn
+(earlier_twins: an edge with the same polyline as an earlier body's within 10 um -> that id, lazy OnceLock) wired as
+viewport pick_same_edge (PickRules::pick maps the result when the twin isn't filtered); scene unit test. Live table of
+both corners: /root/onshape-research/live/psui/corner-edge-pick-1202/index.md.
+RUNS: vibex9 r65 1 gu (12 gu78 takes; resp/gu3.log; list ~/tmp/psui/list-gu.txt). Mac tw3.sh (clippy render/scene/
+app-core/psui, render + scene unit tests, 6 GPU feel tests ~35 min; resp/tw3-mac.log). Old tw2 (TWIN code): all ok.
+r65.sh now skips empty shards (an empty shard ran ALL takes). Green -> commit "psui: ...", land, tell core + lead.
+
