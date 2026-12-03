@@ -1,6 +1,6 @@
 {
  "scenario": "sketch-dim-arc-angle",
- "recorded": "2026-11-27T12:16:52.207Z",
+ "recorded": "2026-12-03T23:30:17.002Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,12 +9,12 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-18.1"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "ee6475944201a5b73a7d491a",
+  "element": "3def16ec3ed79e6c9d809160",
   "start": "empty",
   "startElement": "2490137255f656eeab93562a",
   "runner": "live2 .nstate-uip-2.json"
@@ -83,12 +83,16 @@
     }
    },
    "ok": true,
-   "ti": 30304,
-   "tmove": 30439,
+   "ti": 23321,
+   "tmove": 23380,
    "moves": 2,
-   "tdown": 30765,
+   "tdown": 23675,
    "at": [
     155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
     58
    ],
    "state": {
@@ -207,8 +211,8 @@
     },
     "measure": null
    },
-   "t": 35314,
-   "te": 35315
+   "t": 26582,
+   "te": 26582
   },
   {
    "step": 2,
@@ -219,13 +223,17 @@
     }
    },
    "ok": true,
-   "ti": 35315,
-   "tmove": 35454,
-   "moves": 3,
-   "tdown": 36964,
+   "ti": 26582,
+   "tmove": 26629,
+   "moves": 2,
+   "tdown": 27440,
    "at": [
     1083,
     568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
    ],
    "state": {
     "focus": {
@@ -313,10 +321,10 @@
     "tooltip": null,
     "sketch": {
      "tool": null,
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
     },
     "drawing": null,
     "camera": {
@@ -347,8 +355,8 @@
     },
     "measure": null
    },
-   "t": 40197,
-   "te": 40197
+   "t": 29395,
+   "te": 29395
   },
   {
    "step": 3,
@@ -359,11 +367,15 @@
     }
    },
    "ok": true,
-   "ti": 40197,
-   "tmove": 40274,
-   "moves": 2,
-   "tdown": 40595,
+   "ti": 29395,
+   "tmove": 29427,
+   "moves": 1,
+   "tdown": 29722,
    "at": [
+    358,
+    58
+   ],
+   "atExact": [
     358,
     58
    ],
@@ -487,8 +499,8 @@
     },
     "measure": null
    },
-   "t": 43430,
-   "te": 43430
+   "t": 31701,
+   "te": 31702
   },
   {
    "step": 4,
@@ -502,15 +514,19 @@
     }
    },
    "ok": true,
-   "ti": 43430,
-   "tmove": 43569,
+   "ti": 31702,
+   "tmove": 31759,
    "moves": 2,
    "hover": [
     "IB"
    ],
-   "tdown": 48254,
-   "tup": 48395,
+   "tdown": 34759,
+   "tup": 34874,
    "at": [
+    1083,
+    519
+   ],
+   "atExact": [
     1083,
     519
    ],
@@ -634,8 +650,8 @@
     },
     "measure": null
    },
-   "t": 50616,
-   "te": 50616
+   "t": 36908,
+   "te": 36908
   },
   {
    "step": 5,
@@ -649,15 +665,19 @@
     }
    },
    "ok": true,
-   "ti": 50616,
-   "tmove": 50719,
+   "ti": 36908,
+   "tmove": 37003,
    "moves": 2,
    "hover": [
     "IB"
    ],
-   "tdown": 54467,
-   "tup": 54699,
+   "tdown": 39471,
+   "tup": 39580,
    "at": [
+    1145,
+    537
+   ],
+   "atExact": [
     1145,
     537
    ],
@@ -743,7 +763,7 @@
      "undo": true,
      "redo": false
     },
-    "message": null,
+    "message": "hang-pre-before-shell3.step has been imported. Open document \u00d7 Close",
     "tooltip": null,
     "sketch": {
      "tool": "3 point arc",
@@ -781,8 +801,8 @@
     },
     "measure": null
    },
-   "t": 57079,
-   "te": 57079
+   "t": 41493,
+   "te": 41493
   },
   {
    "step": 6,
@@ -791,20 +811,24 @@
     "on": {
      "sketch_point": [
       10,
-      6
+      4
      ]
     }
    },
    "ok": true,
-   "ti": 57079,
-   "tmove": 57168,
+   "ti": 41493,
+   "tmove": 41527,
    "moves": 2,
    "hover": [],
-   "tdown": 63017,
-   "tup": 63127,
+   "tdown": 46243,
+   "tup": 46341,
    "at": [
-    1125,
-    519
+    1121,
+    522
+   ],
+   "atExact": [
+    1121,
+    522
    ],
    "state": {
     "focus": {
@@ -906,7 +930,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -917,7 +941,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -950,8 +974,8 @@
     },
     "measure": null
    },
-   "t": 65874,
-   "te": 65874
+   "t": 48316,
+   "te": 48316
   },
   {
    "step": 7,
@@ -960,16 +984,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 65874,
+   "ti": 48316,
    "pointer": {
     "at": [
-     1125,
-     519
+     1121,
+     522
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 65882,
+   "tdown": 48324,
    "state": {
     "focus": {
      "kind": "none"
@@ -1070,7 +1094,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -1081,7 +1105,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -1114,8 +1138,8 @@
     },
     "measure": null
    },
-   "t": 69300,
-   "te": 69300
+   "t": 51689,
+   "te": 51689
   },
   {
    "step": 8,
@@ -1124,16 +1148,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 69300,
+   "ti": 51689,
    "pointer": {
     "at": [
-     1125,
-     519
+     1121,
+     522
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 69305,
+   "tdown": 51693,
    "state": {
     "focus": {
      "kind": "none"
@@ -1234,7 +1258,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -1245,7 +1269,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -1278,8 +1302,8 @@
     },
     "measure": null
    },
-   "t": 72722,
-   "te": 72722
+   "t": 55040,
+   "te": 55040
   },
   {
    "step": 9,
@@ -1288,16 +1312,16 @@
     "key": "d"
    },
    "ok": true,
-   "ti": 72722,
+   "ti": 55040,
    "pointer": {
     "at": [
-     1125,
-     519
+     1121,
+     522
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 72731,
+   "tdown": 55045,
    "state": {
     "focus": {
      "kind": "none"
@@ -1398,7 +1422,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -1409,7 +1433,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -1442,8 +1466,8 @@
     },
     "measure": null
    },
-   "t": 74816,
-   "te": 74816
+   "t": 56943,
+   "te": 56943
   },
   {
    "step": 10,
@@ -1451,22 +1475,26 @@
     "do": "click",
     "on": {
      "sketch_point": [
-      10,
-      6
+      5,
+      3.11
      ]
     }
    },
    "ok": true,
-   "ti": 74816,
-   "tmove": 74882,
+   "ti": 56943,
+   "tmove": 56984,
    "moves": 2,
    "hover": [
     "JFB"
    ],
-   "tdown": 76997,
-   "tup": 77095,
+   "tdown": 58781,
+   "tup": 58879,
    "at": [
-    1125,
+    1104,
+    519
+   ],
+   "atExact": [
+    1104,
     519
    ],
    "state": {
@@ -1575,7 +1603,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -1586,7 +1614,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -1621,15 +1649,15 @@
      "readout": [
       {
        "name": "Radius",
-       "value": "11.069",
+       "value": "13.870",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 79162,
-   "te": 79162
+   "t": 61093,
+   "te": 61093
   },
   {
    "step": 11,
@@ -1637,20 +1665,24 @@
     "do": "click",
     "on": {
      "sketch_point": [
-      10,
-      6
+      5,
+      3.11
      ]
     }
    },
    "ok": true,
-   "ti": 79162,
-   "tmove": 79212,
+   "ti": 61093,
+   "tmove": 61135,
    "moves": 2,
    "hover": [],
-   "tdown": 84418,
-   "tup": 84518,
+   "tdown": 65742,
+   "tup": 65839,
    "at": [
-    1125,
+    1104,
+    519
+   ],
+   "atExact": [
+    1104,
     519
    ],
    "state": {
@@ -1753,7 +1785,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -1764,7 +1796,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -1797,8 +1829,8 @@
     },
     "measure": null
    },
-   "t": 86529,
-   "te": 86529
+   "t": 67698,
+   "te": 67698
   },
   {
    "step": 12,
@@ -1808,7 +1840,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 86529,
+   "ti": 67698,
    "state": {
     "focus": {
      "kind": "none"
@@ -1909,7 +1941,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -1920,7 +1952,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -1953,8 +1985,8 @@
     },
     "measure": null
    },
-   "t": 88803,
-   "te": 88803
+   "t": 69930,
+   "te": 69930
   },
   {
    "step": 13,
@@ -1963,16 +1995,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 88803,
+   "ti": 69930,
    "pointer": {
     "at": [
-     1125,
+     1104,
      519
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 88807,
+   "tdown": 69934,
    "state": {
     "focus": {
      "kind": "none"
@@ -2073,7 +2105,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -2084,7 +2116,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -2117,8 +2149,8 @@
     },
     "measure": null
    },
-   "t": 92366,
-   "te": 92366
+   "t": 73285,
+   "te": 73285
   },
   {
    "step": 14,
@@ -2127,16 +2159,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 92366,
+   "ti": 73285,
    "pointer": {
     "at": [
-     1125,
+     1104,
      519
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 92381,
+   "tdown": 73289,
    "state": {
     "focus": {
      "kind": "none"
@@ -2237,7 +2269,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -2248,7 +2280,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -2281,8 +2313,8 @@
     },
     "measure": null
    },
-   "t": 95819,
-   "te": 95819
+   "t": 76675,
+   "te": 76675
   },
   {
    "step": 15,
@@ -2292,7 +2324,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 95819,
+   "ti": 76675,
    "state": {
     "focus": {
      "kind": "none"
@@ -2393,7 +2425,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -2404,7 +2436,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -2437,8 +2469,8 @@
     },
     "measure": null
    },
-   "t": 98540,
-   "te": 98540
+   "t": 79347,
+   "te": 79347
   },
   {
    "step": 16,
@@ -2447,8 +2479,8 @@
     "name": "end"
    },
    "ok": true,
-   "ti": 98540,
-   "shot": "/root/live-scratch/uipshots/sketch-dim-arc-angle-end.png",
+   "ti": 79347,
+   "shot": "/root/live-scratch/uipshots/sdaa-quarter-end.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -2549,7 +2581,7 @@
        "points": [
         [
          9.9213,
-         -4.9087
+         -9.6929
         ],
         [
          19.8427,
@@ -2560,7 +2592,7 @@
          0
         ]
        ],
-       "radius": 11.0693
+       "radius": 13.8703
       }
      ]
     },
@@ -2593,9 +2625,9 @@
     },
     "measure": null
    },
-   "t": 100758,
-   "te": 100758
+   "t": 81361,
+   "te": 81361
   }
  ],
- "t0_epoch_ms": 1795781789160
+ "t0_epoch_ms": 1796340593785
 }

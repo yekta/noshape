@@ -1,6 +1,6 @@
 {
  "name": "sketch-dim-arc-angle",
- "about": "Dimension tool on an arc: arc picked once then the same arc again (angle?)",
+ "about": "Dimension tool on an arc: arc picked once then the same arc again (angle?) Re-recorded 12-03 23:30 UTC: the arc's third point at (10,4) (off the semicircle snap band; the arc runs (0,0)-(19.84,0), centre (9.92,-9.69), r 13.87) and both Dimension picks a quarter along the arc at (5,3.11) (picks at (10,6) are now off the arc and select nothing).",
  "area": "psui",
  "source": "live depth batch 6: sketching (11-27)",
  "start": "empty",
@@ -46,7 +46,7 @@
    "on": {
     "sketch_point": [
      10,
-     6
+     4
     ]
    }
   },
@@ -66,8 +66,8 @@
    "do": "click",
    "on": {
     "sketch_point": [
-     10,
-     6
+     5,
+     3.11
     ]
    }
   },
@@ -75,8 +75,8 @@
    "do": "click",
    "on": {
     "sketch_point": [
-     10,
-     6
+     5,
+     3.11
     ]
    }
   },
