@@ -305,6 +305,49 @@ impl Matrix {
     }
 }
 
+/// A click 5.6 px off a sketch spline selects it with its sketch open, as in the Part Studio (live
+/// measure-matrix-live-s-line.json#18, take mmf3-s-line-sk1; qa mmq-14): the start in iso, 0.063 mm/px about
+/// (116, -60.13, 0) (30 notches in there), Sketch 10's spline 0.377 mm away at (115.777, -60.434).
+#[gpui::test]
+fn a_click_just_off_a_sketch_spline_selects_it_in_its_sketch(cx: &mut TestAppContext) {
+    let starts: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tests/ui-parity/starts.json")).unwrap()).unwrap();
+    let m = Matrix::open(cx, starts["measure-matrix"].clone());
+    let at = DVec3::new(0.116, -0.06013, 0.0);
+    let vp = cx.update(|cx| m.view.read(cx).viewport.clone());
+    cx.update(|cx| {
+        vp.update(cx, |vp, cx| {
+            let h = vp.size().y.max(1.0);
+            vp.camera.rotation = noshape_render::Camera::rotation_for(noshape_render::StandardView::Isometric);
+            vp.camera.target = at;
+            vp.camera.distance = 0.063e-3 * h * 0.5 / (vp.camera.fov_y * 0.5).tan();
+            cx.notify();
+        })
+    });
+    draw(cx, m.window);
+    m.enter(cx, Some("Sketch 10"));
+    draw(cx, m.window);
+    let Ok(Pick::SketchEntity { entity, .. }) = m.sketch_pick(cx, "Sketch 10", "edge", DVec3::new(115.777, -60.434, 0.0)) else { panic!("no spline") };
+    let (position, wpp) = cx.update(|cx| (vp.read(cx).project(at).expect("on screen"), m.view.read(cx).sketch.as_ref().unwrap().world_per_px));
+    assert!((wpp - 0.063e-3).abs() < 1e-9, "{wpp}");
+    cx.update_window(m.window, |_, w, cx| {
+        m.view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(position));
+            for ev in [
+                ViewportEvent::PointerMove { position, modifiers: Modifiers::default() },
+                ViewportEvent::ToolDown { position, modifiers: Modifiers::default(), click_count: 1 },
+                ViewportEvent::ToolUp { position, modifiers: Modifiers::default() },
+            ] {
+                v.on_viewport_event(&vp, &ev, w, cx);
+            }
+        })
+    })
+    .unwrap();
+    draw(cx, m.window);
+    let selected = cx.update(|cx| m.view.read(cx).sketch.as_ref().unwrap().selection.clone());
+    assert_eq!(selected, vec![noshape_sketch::EntityId(entity)]);
+}
+
 /// Every recorded selection against live's rows. Prints each one (= / ≠ with ours); fails when a [`CHECKED`] file's
 /// selection differs and isn't a gap, or a gap matches.
 #[gpui::test]

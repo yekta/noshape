@@ -1037,9 +1037,10 @@ impl PartStudioView {
             Tool::Trim => 6.5,
             _ => 7.5,
         };
-        // Live fc11d (11-21), no tool, outside the region: lit at 4 px, not 5, across a level line; 6 / 7 across a 16° iso one
-        // (the square's 4.9 there is 6.07 across).
-        const OUTSIDE_SQUARE: f64 = 4.9;
+        // Live's pick square: 5 px round the pointer's pixel (behaviours "MOUSE_PICK_RADIUS_PX"). fc11d (11-21, iso, no
+        // tool, outside the region) lit a 16° line at 6 px across, not 7 (a half side of 4.85 to 5.66); qa mmq-14 took
+        // a spline 5.9 px off.
+        const OUTSIDE_SQUARE: f64 = 5.5;
         let screen = ed.screen_metric();
         match (d.sketch.point(e), screen) {
             (Some(q), Some(m)) => m.len(q - p) <= r,

@@ -2877,7 +2877,7 @@ fn a_line_in_reach_lights_and_is_clicked_when_the_gpu_pick_misses_it(cx: &mut Te
         let Some(noshape_sketch::Curve2::Line { a, b }) = data.sketch.curve(line) else { panic!("a line") };
         let vp = v.viewport.read(cx);
         let (sa, sb) = (vp.project(ed.frame.to_world(a)).unwrap(), vp.project(ed.frame.to_world(b)).unwrap());
-        // (Within live's 5 px pick square round the pointer: fc11d lit at 4 px, not 5.)
+        // (Within live's 5 px pick square round the pointer's pixel.)
         (line, (sa + sb) * 0.5 + (sb - sa).perp().normalize() * 4.0)
     });
     cx.update_window(window, |_, w, cx| {

@@ -75,14 +75,19 @@ impl Sketch {
     }
 
     /// How far entity `id` is from `p` by live's pick, the smallest square round `p` on screen that reaches it (its
-    /// half side): points and lines exactly, other curves from their point nearest `p` in the sketch.
+    /// half side): points and lines exactly, other curves through a polyline within 1% of their distance (a spline
+    /// square-near but not nearest straight out: qa mmq-14's 5.9 px off is 5.5 px by the square).
     pub fn screen_box_distance_to(&self, id: EntityId, p: DVec2, screen: &ScreenMetric) -> Option<f64> {
         if let Some(q) = self.point(id) {
             return Some(screen.box_len(q - p));
         }
         match self.curve(id)? {
             Curve2::Line { a, b } => Some(screen.box_distance_to_segment(a, b, p)),
-            c => Some(screen.box_len(c.closest(p).1 - p)),
+            c => {
+                let (_, q, d) = c.closest(p);
+                let tol = (d * 0.01).max(c.size() * 1e-4);
+                Some(c.tessellate(tol).windows(2).fold(screen.box_len(q - p), |m, w| m.min(screen.box_distance_to_segment(w[0], w[1], p))))
+            }
         }
     }
 
