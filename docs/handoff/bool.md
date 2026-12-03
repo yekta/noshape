@@ -12,6 +12,11 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
   exact volume (OCCT's adaptive integral gave 0 for the 12540 mm3 cavity). Shell 3: vibex8 16 -> 10 s, Mac 2.9 s;
   Part 2 91 faces, 53628.935 mm3 (OCCT's cut order 53629.125). After land: delete vibex8 ~/tmp/bool/s3 + cli-*,
   agents/bool-s3probe; Mac ~/noshape-host/tmp/bool-s3, agents/bool-s3probe, bool-s3speed.
+- NEXT (lead 12-03): impeller Chamfer Stevenrohr Halterung (Mac 287 ms vs live 15; op_boolean 212 ms, OCCT 92 ms of it
+  on cut 4fc1f5b436e6ed7f). The tool has a 12 um lens (edges 82/91, 0.31 mm): on_free_surface's grey band puts both
+  on the part's face 2, identical in its parameters ("two edges leave a vertex in one direction"). Probe fix (a
+  grey-band edge isn't on a face its sibling edge is on) moves the decline to the lens face's point 8.4 um from face 3.
+  Then Fillet Bohrungssitz Ansaugflasch (3.45 s vs 246 ms) once core's F29 46309fd3 is on main.
 - bool-btfix (worktree bool-khprobe, 4 commits 32a0089f31, 6864b6f9ec, 8ed78abfd5, 238fa471e6) HELD for core's
   FILLET-CUTTER-RAILS-OFF-BODY: britatap Fillet 1's cut 5715b3485f2de3d7 still declines on main 0dbd7a4e2 (also with
   the layers), 795a07e5 now "a face lost" (12-02 21:5x, core told).
