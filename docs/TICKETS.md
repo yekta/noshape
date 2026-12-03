@@ -5,6 +5,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 12-03 19:5x: depth 125-126 first run (qa-dep125, 29 takes on green e806557a2; suites/uipdep125-1203)
+oc125 Offset curve 5/13, gu126 Gusset 13/15 (1129/1270 states).
+- [ ] P1 **OFFSET-CURVE-CURVED-EDGES-FAIL (core)** (oc125-cyl-top-25 s6, -cyl-top-flip s6, -two-parts s10: Edges takes the cylinder's top circle (85, -23.66, 20) at 25 mm; oc125-ell-flip-2, -ell-flip-7 s14: an ellipse edge, flipped; oc125-spl-targets s14: a spline edge at 3 mm). Geodesic Offset curve: live is ok with "Curves (1)" / "Curves (2)" in the parts list; ours fails (title red, Edges red on the circle takes) with no curve.
+- [ ] P2 **OFFSET-CURVE-LOOP-ONE-CURVE (core)** (oc125-p1-loop-flip, -p1-loop-round-out s10): two edges of Part 1's loop at 25 mm give one curve in live ("Curves (1)"); ours gives two ("Curves (2)").
+- [ ] P2 **GUSSET-CENTERED-NOT-CORNER-FIELD (core)** (gu126-not-corner s25: Gusset position Centered on an edge that isn't at a corner): both fail; live marks Edges red, ours leaves it ok.
+- [ ] P2 **GUSSET-OFFSET-5-FAILS (core; see GUSSET-FRAME-CORNER-ERRORS)** (gu126-offset-5 s23: after a click on edge (20, -10, 26), Thickness 25 mm): live keeps Gusset 1 ok; ours fails.
+- [ ] P2 **RUNNER-ROW-SCROLL-SHELL (psui)** (sh124-block-top s15): the double click on "Shell 1" still fails with "feature:Shell 1 is not shown" on green e806557a2, which has fce4b28c6b.
+
 ## qa 12-03 18:xx: depth 123-124 first run (qa-dep123, 24 takes on green d6d196485; suites/uipdep123-1203)
 ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1). sh124 Shell 9/13 (525/709 states over both batches).
 - [ ] P2 **SHELL-FAIL-FIELD-NOT-RED (bool)** (sh124-cyl-side s6, -ellipse-out s6, -too-thick s14): when Shell 1 fails (a cylinder's or an ellipse's side face removed, or a thickness of 10 mm), live marks only the title red and Faces to remove stays ok; ours also marks Faces to remove red.
