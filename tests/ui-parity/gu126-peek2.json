@@ -1,0 +1,85 @@
+{
+ "name": "gu126-peek2",
+ "about": "probe (after the restore): Gusset opened on measure-matrix (the account's remembered values, DOM), Rectangle (Chamfer shown, DOM), Escape. Live (after the restore): Triangle, Length 20, Thickness 10, Centered, Offset distance 0; under Rectangle, Chamfer off: the values before the batch. Live (after the restore): Triangle, Length 20, Thickness 10, Centered, Offset distance 0; under Rectangle, Chamfer off: the values before the batch.",
+ "area": "part-studio",
+ "source": "live batch 126 (standing approval: Gusset)",
+ "start": "measure-matrix",
+ "remembered": {
+  "gusset": {
+   "": {
+    "gussetType": "TRIANGLE",
+    "gussetPosition": "CENTERED",
+    "chamfer": false
+   },
+   "length:Millimeter": {
+    "length": "20 mm",
+    "thickness": "10 mm",
+    "offset": "0 mm"
+   }
+  }
+ },
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Gusset"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "peek"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Triangle",
+    "pick": "Rectangle"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "peek-rect"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
