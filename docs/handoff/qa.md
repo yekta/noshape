@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-03 10:2x)
+# QA handoff (agent qa; current state only, updated 2026-12-03 11:2x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,20 +7,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-03 10:2x)
+## RESUME HERE (12-03 11:2x)
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, or the state of units qa-tc66v / qa-dep116;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
 
-1. **Depth 116-120 rerun WAITING** (unit qa-dep116, bin/uipdep116.sh, suites/uipdep116-1203, displays 541x): waits for "depth batch
-   120:" on main and in green (6 x 300 s; 116 landed 08:46, 117-119 09:10), then all 11[6-9]|120 takes (60: ec116 Edit curve, ip117
-   Isoparametric, il118 Isocline, os119 Offset surface, dp120 Delete part). Then score per batch, file a TICKETS section, tell owners + lead.
-   Batches 121 Frame + 122 Thicken queue next: their own rerun (copy uipdep116.sh, unit qa-dep121) once on main.
+1. **Depth 116-122 rerun WAITING** (unit qa-dep116, bin/uipdep116.sh, suites/uipdep116-1203, displays 541x): waits for "depth batch
+   122:" on main and in green (6 x 300 s; 116 landed 08:46, 117-119 09:10), then all 11[6-9]|12[0-2] takes (84: ec116 Edit curve, ip117
+   Isoparametric, il118 Isocline, os119 Offset surface, dp120 Delete part, fr121 Frame, th122 Thicken). Then score per batch, file a TICKETS section, tell owners + lead.
+   /root/green lagged main by ~1 h at 10:4x (green 74d2d2ca1 09:57). Batch 123 End cap (queued): its own rerun (copy uipdep116.sh,
+   unit qa-dep123, suite uipdep123-1203) once on main.
 2. (spare)
-3. **Compat loop** (qa-compat-loop = bin/compat-loop3.sh 0.4.82, out compat/loop3-0482.out): every 5 min it picks the newest
+3. **Compat loop** (qa-compat-loop = bin/compat-loop3.sh 0.4.83 since 11:15, out compat/loop3-0483.out; v0.4.83 published 10:23): every 5 min it picks the newest
    main commit whose ci.yml run is T1-green on all 3 OSes, builds its release CLI on vibex8 (bin/compat-check.sh, qa-bisect
    worktree, ~/qa-speed/bin/noshape-compat-cli, under qa-scratch/qa-compat.lock) and checks user docs, hat15, ticket docs,
-   authored docs and the corpus against vibex8 ~/qa-rel/0.4.82/noshape-cli. Output compat/<sha8>.txt (COMPAT-DONE), last
+   authored docs and the corpus against vibex8 ~/qa-rel/0.4.83/noshape-cli. Output compat/<sha8>.txt (COMPAT-DONE), last
    compat/last-checked = e46739b2. CI 72fc9ceff (03:33) FAILED, so nothing newer is checked yet. Feature changes alert to
    /tmp/lead/qa-alerts unless listed in compat/accepted.txt. Its timing is ADVISORY: no speed alert without a qatime A/B.
    New release: bin/rel-baseline.sh <v> (downloads the CLI, SHA256, restarts the loop on it); confirm the release on the
