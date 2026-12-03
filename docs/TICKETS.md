@@ -93,10 +93,12 @@ df88 Delete face 0/12 (128/247 states), mf89 Move face 1/12 (239/307), fb90 Face
 
 ## psui 12-02 05:2x: q2 replay (r63-q2), a core row
 - [ ] P2 **CLOSED-COMPOSITE-MEMBER-FILLET (core)** (rc56-cp-then-fillet s17-s28): a Closed composite of Part 1 and Part 2, then Fillet R4 on Part 1's top front edge (20, 0, 10). Live: the edge's selection owner is the member ("Part 1"); after ✓ Part 1 is filleted inside the composite, which stays ("Composite parts (1)" alone in the list). Ours: the edge's owner is "Composite part 1", and after ✓ the list shows "Composite part 1" as a plain part (its `composite` gone) beside "Part 1". refgeom.rs `refresh_open_composites` remakes open composites only; a closed one needs its member edited the same way.
+  - skasm 12-03 (queued after a90428a8): CompositeInfo carries each face/edge/vertex's member and the member names (T1 qa_regressions::open_composite_keeps_its_members); psui switches the owner lookup. The member's fillet inside a closed composite is still open.
 
 ## psui 12-02 04:0x: q2 replay (r63-q2), a core row
 - [ ] P2 **CONSTRAINED-SURFACE-DEVIATION (core)** (cs62-tolerance s19-s21): Constrained surface on the take's block vertices, Tolerance 1 mm, Optimize Performance; checking Deviation: live stays ok with Maximum deviation "0.248 mm" (disabled field), ours turns the feature red with "0 mm". The Tab focus gap before it (live "Optimize", ours "Tolerance") is psui's, fixed on agent/psui.
   - qa 12-03 (cs105-limit s24): eight block vertices, Tolerance 0.01 mm, Deviation ticked: live ok, Maximum deviation 3.249e-4 mm (disabled field); ours red, "Maximum deviation: 0.028 mm".
+  - skasm 12-03 (queued after a90428a8): the title state is fixed: the deviation goes in its disabled field, no warning (T1 features_c::constrained_surface_from_points_and_mesh). The value still differs (cs105-tol-small ours 0 vs live 2.621e-4 mm; cs105-limit 0.028 vs 3.249e-4 mm): live's fit is parametric, see CONSTRAINED-SURFACE-NORMAL-EDGE.
 
 ## qa 12-01 21:3x: depth batches 45-49 (41 takes on green aa4cf0fb3 of 07:20: it waited all day for vibex9's slot; suites/uipdep4549-1201): 17/41 scenarios, 1335/1551 states
 Owners: check on today's main first, some may be fixed since 07:20.
