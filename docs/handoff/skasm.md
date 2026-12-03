@@ -1,41 +1,44 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-03 12:40 UTC. Read docs/DECISIONS.md
+Updated 2026-12-03 13:12 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-03 12:40 RESUME HERE (newest; the only current block; older blocks are in the archive).
+- 12-03 13:12 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread: fresh one pinned to Bbedward (lead 09:00). Ids only from /root/lead-scratch/roster.md.
-  - MEASURE MATRIX P1: 443/443 (22 lines allowed: KERNEL_TICKETS circle#14 x2, CONTINUOUS_TIE 7 rows, DISCRETE_TIE 4
-    rows; both tie allowances ACCEPTED by the lead 12:2x, in DECISIONS). Landed or in the queue with the next item.
-  - QUEUED b97b3981 from worktree skasm (3 commits; the last: "Measure takes the Origin clicked in the graphics as a
-    point"; t122 green: origin test, clippy, matrix 443, psui measure 30, psui plane 57). Lead wants a report when it
-    lands or fails. Design: ui.picked_in_graphics (was planes_picked_in_graphics) takes the canvas Origin;
-    PartStudioView::origin_is_point (sketch open or canvas Origin) feeds measured_picks / studio_measure /
-    MeasureCache.origin_point. Test measure_feel_tests the_origin_measures_as_a_point_only_when_clicked_in_the_graphics.
-  - EXTRUDED-CIRCLE-FRAME rewritten (6c8a9fd6b1): cap EDGES take the sketch frame; the FACE keeps its -X seam
-    (DECISIONS 12-02 line 240). Drop circle#14's allowance when core lands it.
-  - NOW: END-CAP-OFFSET-ERROR (TICKETS; frames are mine though the row says core). Live ec73-offset
-    (docs/parity/end-cap-live-1201.json): Offset 2 mm -> Part 3 18 faces, 48 edges, 4072.051 mm3 (814.41 mm2 x 5),
-    box +-14.7, slots gone. The cap is the OUTER loop only (offset 0: 46 faces = 44 sides + 2). Found with shapely
-    (/root/tmp/skasm/ecoff.py, venv /root/tmp/skasm/venv): the exact round offset of loop 0 is 814.05 mm2, box 14.7,
-    no holes (the slot closes); a full mitre 814.87 (box 14.724). Live = sharp joins only where the offset curves
-    meet off-tangent: each segment's carrier offset (line shifted, arc r +-2; the concave r 0.508 grooves vanish),
-    survivors extended to meet (the top line meets the corner arc's r 4.12 circle TANGENTLY at x -10.58: solve as the
-    foot point), self-overlap (the slot) dropped. Plan: own 2D offset in frames.rs (or kernel-free Rust): raw offsets,
-    drop inverted/vanished, intersect neighbours, then resolve global self-intersections by keeping winding >= 1
-    regions' outer boundary (or OCCT union of the bands + replacing radius-2 join arcs by extended neighbours). Check
-    against 814.41 mm2 and 16 side faces; T1 in frames tests; then ec73-offset replay.
-  - Tools: /root/tmp/skasm/mmrow.py <kind> (diff rows), ties.json (live's ties copy). Ours: rsync
-    mac:noshape-host/skasm-tmp/mm-ours/. Mac rounds: mac-t119.sh (full), mac-t121.sh (matrix only), mac-t122.sh
-    (origin + clippy + matrix + psui measure/plane): sed t1NN, run
-    `NOSHAPE_RB_HOST=mac tools/tiers/rb.sh bash -c "$(cat /root/tmp/skasm/mac-t1NN.sh)"`; touch -c edits. psui measure
-    takes 300 s (one compare test waits a timeout): not a regression.
-  - OCCT props_linear is 0.13% off on ellipses (KERNEL-ELLIPSE-LENGTH-PROPS); measure uses its own curve_length.
-  - Still open after END-CAP-OFFSET: cs105 parametric fit, sw93-scale-flip; Delete face 2 parked.
+  - MEASURE MATRIX P1 443/443 (22 lines allowed; ties accepted, DECISIONS). QUEUED b97b3981 (measure stack + canvas
+    Origin): lead reports lands; report a land/failure. live a5fcab8a (lands after it): EXTRUDED-CIRCLE-FRAME rows
+    (ecf-*, docs/parity/extruded-circle-frame-live-1203.json): cap circle EDGES always the sketch frame (+x, ccw; down,
+    Symmetric, Front, Right, part face); cylinder FACE Parasolid's. Drop circle#14's allowance when core lands it.
+  - UNCOMMITTED in worktree skasm (branch skasm-core7, on top of b97b3981): (a) End cap offset, (b) the P0 feel test.
+  - NOW 1: P0 FEEL-SKETCH-SPLINE-PICK-REACH (lead 12-03: taken from psui; TICKETS row marked skasm, 38113fd845).
+    Test measure_matrix_tests.rs a_click_just_off_a_sketch_spline_selects_it_in_its_sketch (iso camera set directly,
+    0.063 mm/px about (116,-60.13,0), Sketch 10, ViewportEvent::Click pick None) REPRODUCES (t125: selection [] vs
+    [EntityId(24)]). Screen offset to the spline (-5.92, +0.52) px = 5.94 px, nearly level: sketch.rs in_sketch_reach
+    outside-region path uses OUTSIDE_SQUARE 4.9 px (box distance), so 5.9 fails. Live clicks select at 5.9 (Part
+    Studio too). Live's 3D pick rect: MOUSE_PICK_RADIUS_PX 5 -> 11x11 device px (behaviours 42871) + the curve's drawn
+    width; hover data (fc11d 47026: iso 6 px out lit / 7 not; Top 4/5 with constraints on). Fix idea: click reach
+    (sketch_pick_at) as live's pick rect (box <= 5 + half the drawn width, ~6), keep hover's 4.9 only if hover data
+    needs it; check sketch hover tests (psui sketch feel) don't move. Remove the eprintln "spline pick" from the test.
+    Then: t1NN = the test + psui sketch reach/hover tests + clippy; land; report to the lead (5 lines).
+  - NOW 2: END-CAP-OFFSET-ERROR. New crates/model-core/src/regen/features/loop_offset.rs (offset_outward: carriers
+    moved, vanished arcs dropped, neighbours meet at carrier intersections nearest the old joint (same carrier: the
+    midpoint), turned-back pieces dropped, carriers that never meet bridged by a line, then outer_boundary trace
+    (split at crossings, rightmost turn from the leftmost piece), merged same-carrier pieces). frames.rs grown_sharp
+    (outer wire -> Seg loop chained, -> Segment2d, make_face_2d) used in end_cap for grow > 0 (else OCCT as before).
+    T1s: loop_offset tests (square; 1001 = 16 sides, 814.41 mm2, 14.7) + sheetmetal_frames
+    end_cap_offset_grows_a_slotted_profile_as_live (18 faces, 48 edges, 4072.051 mm3): t124 GREEN; clippy t123 clean.
+    TEMP test loop_offset::tests::dump_all (marked TEMP-DUMP) must be REMOVED before commit. Oracle: rsync'd dump
+    /root/tmp/skasm/lo-dump.json (t125, 256 samples per arc) -> `/root/tmp/skasm/venv/bin/python
+    /root/tmp/skasm/checkdump.py /root/tmp/skasm/lo-dump.json` (sharp must contain the round buffer and lie in the
+    mitre one; earlier 16-sample dump showed misses <= 2.8 mm2 on 40 Series, likely sampling: recheck). Then commit,
+    t-round (model-core lib loop_offset, model sheetmetal_frames, clippy), land, ec73-offset replay if cheap.
+  - Mac rounds: /root/tmp/skasm/mac-t12N.sh (t123 full End cap, t125 dump + spline test); run
+    `NOSHAPE_RB_HOST=mac tools/tiers/rb.sh bash -c "$(cat /root/tmp/skasm/mac-t1NN.sh)"`; touch -c edits first.
+  - Still open after: cs105 parametric fit, sw93-scale-flip; Delete face 2 parked.
   - Hosts: Mac slot for crate tests; vibex9 builds/matrix; vibex8 qa timing: don't build there.
 - Mac script: /root/tmp/skasm/mac-t77.sh (T dir falls back to ~/tmp/skasm off the Mac). vibex8 crate tests:
   /root/tmp/skasm/x8-g1.sh pattern. Replays: uipr2.sh on vibex8 (r67 last).
