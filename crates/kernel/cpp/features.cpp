@@ -413,14 +413,17 @@ static TopoDS_Shape reseat_closed_circles(const TopoDS_Shape& shape, std::vector
   bool                           any = false;
   for (const TopoDS_Shape& b : blended)
   {
-    const TopoDS_Edge e = TopoDS::Edge(b.Oriented(TopAbs_FORWARD));
-    TopoDS_Vertex     v0, v1;
-    TopExp::Vertices(e, v0, v1);
-    TopLoc_Location loc;
-    double          f, l;
-    if (v0.IsNull() || !v0.IsSame(v1) || BRep_Tool::Degenerated(e) || !e.Location().IsIdentity() || !faces_of.Contains(e))
+    // Built in the edge's own frame (a located copy's too), then placed as it was.
+    const TopoDS_Edge     e  = TopoDS::Edge(b.Oriented(TopAbs_FORWARD));
+    const TopLoc_Location el = e.Location();
+    const TopoDS_Edge     e0 = TopoDS::Edge(e.Located(TopLoc_Location()));
+    TopoDS_Vertex         v0, v1;
+    TopExp::Vertices(e0, v0, v1);
+    if (v0.IsNull() || !v0.IsSame(v1) || BRep_Tool::Degenerated(e) || !faces_of.Contains(e) || rs->IsRecorded(e))
       continue;
-    const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(e, loc, f, l);
+    TopLoc_Location               loc;
+    double                        f, l;
+    const occ::handle<Geom_Curve> c3   = BRep_Tool::Curve(e0, loc, f, l);
     occ::handle<Geom_Curve>       base = c3;
     if (auto t = occ::down_cast<Geom_TrimmedCurve>(base); !t.IsNull())
       base = t->BasisCurve();
@@ -436,16 +439,15 @@ static TopoDS_Shape reseat_closed_circles(const TopoDS_Shape& shape, std::vector
     bool ok = true;
     for (ShapeList::Iterator it(faces_of.FindFromKey(e)); ok && it.More(); it.Next())
     {
-      const TopoDS_Face& face = TopoDS::Face(it.Value());
-      double             pf, pl;
-      if (BRep_Tool::IsClosed(e, face))
-        ok = false;
-      else if (const occ::handle<Geom2d_Curve> p = BRep_Tool::CurveOnSurface(e, face, pf, pl); p.IsNull() || std::abs(pf - f) > 1e-9)
-        ok = false;
-      else if (const occ::handle<Geom2d_Curve> q = shift_pcurve(p, f); q.IsNull())
-        ok = false;
-      else
-        bb.UpdateEdge(ne, q, face, tol);
+      const TopoDS_Face&              face = TopoDS::Face(it.Value());
+      TopLoc_Location                 sl;
+      const occ::handle<Geom_Surface> surface = BRep_Tool::Surface(face, sl);
+      double                          pf, pl;
+      const occ::handle<Geom2d_Curve> p = BRep_Tool::IsClosed(e, face) ? nullptr : BRep_Tool::CurveOnSurface(e, face, pf, pl);
+      const occ::handle<Geom2d_Curve> q = p.IsNull() || std::abs(pf - f) > 1e-9 ? nullptr : shift_pcurve(p, f);
+      ok = !q.IsNull();
+      if (ok)
+        bb.UpdateEdge(ne, q, surface, sl.Predivided(el), tol);
     }
     if (!ok)
       continue;
@@ -455,7 +457,7 @@ static TopoDS_Shape reseat_closed_circles(const TopoDS_Shape& shape, std::vector
     bb.SameRange(ne, true);
     bb.SameParameter(ne, true);
     ne.Closed(true);
-    rs->Replace(e, ne);
+    rs->Replace(e, ne.Located(el));
     any = true;
   }
   if (!any)
@@ -11800,15 +11802,20 @@ bool fillet_rust_accepts(const OcShape& s, const OcShapeList& edges, rust::Slice
   }
 }
 
-// `run` on `s` and `edges` with the blended closed circles re-seated (reseat_closed_circles; the history's indices are
-// the input's).
+// `run` on `s` and `edges` with all the shape's closed circles re-seated, not only the blended ones (reseat_closed_circles;
+// the history's indices are the input's): the circles next to f197's Fillet 1 left off their frame changed its result.
 template <class F>
 static OpOut with_reseated_circles(const OcShape& s, const OcShapeList& edges, F run)
 {
   std::vector<TopoDS_Shape> es = edges.items;
-  const TopoDS_Shape        re = reseat_closed_circles(s.shape, es);
+  ShapeIMap                 all;
+  TopExp::MapShapes(s.shape, TopAbs_EDGE, all);
+  for (int i = 1; i <= all.Extent(); ++i)
+    es.push_back(all(i));
+  const TopoDS_Shape re = reseat_closed_circles(s.shape, es);
   if (re.IsEqual(s.shape))
     return run(s, edges);
+  es.resize(edges.items.size());
   const OcShape s2(re);
   OcShapeList   e2;
   e2.items = es;
