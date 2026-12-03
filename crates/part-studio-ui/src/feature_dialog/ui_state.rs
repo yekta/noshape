@@ -327,7 +327,7 @@ impl FeatureDialog {
                     let boxed = !(s.hints.has(Hints::DRIVEN_QUERY) || s.hints.has(Hints::ALLOW_ARRAY_FOCUS));
                     let shown = self.shown_items(s.id, values.array(s.id).len());
                     if boxed && !shown.is_empty() {
-                        let inner: Vec<Value> = shown.iter().filter(|k| !self.closed_items.contains(&format!("{}.{k}", s.id))).flat_map(|k| self.item_fields(s.id, *k, specs)).collect();
+                        let inner: Vec<Value> = shown.iter().filter(|k| !self.closed_items.contains(&format!("{}.{k}", s.id))).flat_map(|k| self.item_fields(s.id, *k, specs, window, cx)).collect();
                         let state = if self.field_error(s.id).is_some() { "error" } else { "ok" };
                         // Its first field a selection (a point on a vertex, live routing-curve-new-edit-reedit): a
                         // selection of the shown item's title and that field's chips.
@@ -355,7 +355,7 @@ impl FeatureDialog {
                         // The array itself reads as its first entry's first input (live: one edge gives "Edges"
                         // Position, then "Continuity" Position; two edges add another "Continuity"; a variable fillet's
                         // vertex gives "Vertices" 5 mm, then "Radius" 5 mm, live fillet-variable-two-vertices-ok).
-                        let entries: Vec<Value> = (0..n).filter(|k| !self.closed_items.contains(&format!("{}.{k}", s.id))).flat_map(|k| self.item_fields(s.id, k, specs)).collect();
+                        let entries: Vec<Value> = (0..n).filter(|k| !self.closed_items.contains(&format!("{}.{k}", s.id))).flat_map(|k| self.item_fields(s.id, k, specs, window, cx)).collect();
                         // An entry with a selection of its own (Fill's Tangency: Adjacent faces): a selection of the
                         // entries' titles, each followed by its open selections' picks (live fb55-fill-tangent s16:
                         // "[Tangency] Edge of Extrude 1", …; fl91-tangent-two s31: "Face of Extrude 1" after the first).
@@ -366,7 +366,7 @@ impl FeatureDialog {
                                 .enumerate()
                                 .flat_map(|(k, it)| {
                                     let open = !self.closed_items.contains(&format!("{}.{k}", s.id));
-                                    let picks: Vec<Value> = if open { self.item_fields(s.id, k, specs).into_iter().filter(|f| f["kind"] == "query").flat_map(|f| f["items"].as_array().cloned().unwrap_or_default()).collect() } else { Vec::new() };
+                                    let picks: Vec<Value> = if open { self.item_fields(s.id, k, specs, window, cx).into_iter().filter(|f| f["kind"] == "query").flat_map(|f| f["items"].as_array().cloned().unwrap_or_default()).collect() } else { Vec::new() };
                                     std::iter::once(Value::from(self.entry_label(s, specs, it, k))).chain(picks)
                                 })
                                 .collect();
@@ -388,7 +388,7 @@ impl FeatureDialog {
                     // the open entries' fields.
                     let open: Vec<usize> = (0..values.array(s.id).len()).filter(|k| self.open_items.contains(&format!("{}.{k}", s.id))).collect();
                     if s.hints.has(Hints::COLLAPSE_ARRAY_ITEMS) && !open.is_empty() {
-                        let inner: Vec<Vec<Value>> = open.iter().map(|k| self.item_fields(s.id, *k, specs)).collect();
+                        let inner: Vec<Vec<Value>> = open.iter().map(|k| self.item_fields(s.id, *k, specs, window, cx)).collect();
                         let mut items = Vec::new();
                         for (k, it) in values.array(s.id).iter().enumerate() {
                             items.push(Value::from(self.entry_label(s, specs, it, k)));
@@ -437,7 +437,7 @@ impl FeatureDialog {
 
     /// An array item's shown fields as the parity suite records them (selects, numbers with their icon rows unlabelled,
     /// checkboxes, flips, selections).
-    fn item_fields(&self, arr: &str, k: usize, specs: &'static [ParamSpec]) -> Vec<Value> {
+    fn item_fields(&self, arr: &str, k: usize, specs: &'static [ParamSpec], window: &Window, cx: &App) -> Vec<Value> {
         let mut values = self.feature.params.clone();
         values.0.shift_remove(arr);
         for (key, x) in self.feature.params.array(arr).get(k).map(|it| it.0.clone()).unwrap_or_default() {
@@ -458,7 +458,9 @@ impl FeatureDialog {
                 ParamKind::Bool { .. } => out.push(json!({ "label": label, "kind": "boolean", "checked": values.bool(s.id), "state": "ok" })),
                 ParamKind::Num(_) => {
                     let text = values.expr(s.id).map(|e| e.text.clone()).unwrap_or_default();
-                    out.push(json!({ "label": label, "kind": "number", "text": text, "focused": false, "state": "ok" }));
+                    // Its box clicked has the keyboard (live bs101-magnitude s23: a U profile's Magnitude).
+                    let focused = self.input_of(&item_path(arr, k, s.id), window, cx).is_some_and(|i| i.0);
+                    out.push(json!({ "label": label, "kind": "number", "text": text, "focused": focused, "state": "ok" }));
                 }
                 ParamKind::Query { .. } => {
                     let items: Vec<String> = values.query(s.id).iter().map(|r| (self.labeler)(r)).collect();
