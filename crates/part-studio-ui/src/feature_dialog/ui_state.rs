@@ -463,7 +463,7 @@ impl FeatureDialog {
                     out.push(json!({ "label": label, "kind": "number", "text": text, "focused": focused, "state": "ok" }));
                 }
                 ParamKind::Query { .. } => {
-                    let items: Vec<String> = values.query(s.id).iter().map(|r| (self.labeler)(r)).collect();
+                    let items: Vec<String> = values.query(s.id).iter().map(|r| self.chip_name(r)).collect();
                     out.push(json!({ "label": label, "kind": "query", "items": items, "active": self.active_query.as_deref() == Some(item_path(arr, k, s.id).as_str()), "state": "ok" }));
                 }
                 _ => {}

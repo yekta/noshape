@@ -1498,16 +1498,32 @@ impl FeatureDialog {
     fn entry_label(&self, arr: &ParamSpec, specs: &[ParamSpec], item: &ParamValues, index: usize) -> String {
         let label = match arr.item_template {
             Some(t) => self.item_label(t, item, specs, arr.id, index),
-            None => specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. })).map(|q| self.picks_label(item, q.id)).unwrap_or_default(),
+            None => specs
+                .iter()
+                .find_map(|p| match p.kind {
+                    ParamKind::Query { filter, .. } => Some(self.picks_label(item, p.id, filter)),
+                    _ => None,
+                })
+                .unwrap_or_default(),
         };
         if label.is_empty() { "No selections".to_string() } else { label }
     }
 
     /// An item's picks in its row's title: the pick's name, "2 selections" for more (live ahc68-bnd-u).
-    fn picks_label(&self, item: &ParamValues, query: &str) -> String {
+    /// A pick's chip text: the Origin is a vertex of the Origin feature in a dialog (live cs105-front-face s10).
+    pub(crate) fn chip_name(&self, r: &Reference) -> String {
+        match r {
+            Reference::Origin => "Vertex of Origin".to_string(),
+            r => (self.labeler)(r),
+        }
+    }
+
+    fn picks_label(&self, item: &ParamValues, query: &str, filter: QueryFilter) -> String {
         match item.query(query) {
             [] => String::new(),
-            [r] => (self.labeler)(r),
+            // A whole sketch in a curve field, as its chip (live bs101-sketches s7: "[None] Edges of Sketch 2").
+            [r @ Reference::Sketch(_)] if filter.intersects(QueryFilter::SKETCH_EDGE) && !filter.intersects(QueryFilter::SKETCH) => format!("Edges of {}", (self.labeler)(r)),
+            [r] => self.chip_name(r),
             picks => format!("{} selections", picks.len()),
         }
     }
@@ -1531,7 +1547,7 @@ impl FeatureDialog {
                 // (Routing curve's "Point 0").
                 ("index", Some(spec)) if spec.hints.has(Hints::ALWAYS_HIDDEN) => index.to_string(),
                 (_, Some(spec)) => match (&spec.kind, item.get(name)) {
-                    (ParamKind::Query { .. }, _) => self.picks_label(item, name),
+                    (ParamKind::Query { filter, .. }, _) => self.picks_label(item, name, *filter),
                     (ParamKind::Enum { options, default }, _) => options.iter().find(|(id, _)| item.is(name, id)).or_else(|| options.iter().find(|(id, _)| id == default)).map(|(_, l)| l.to_string()).unwrap_or_default(),
                     (_, Some(ParamValue::Expr(e))) => e.text.clone(),
                     (ParamKind::Text { .. }, v) => match v {
@@ -2070,7 +2086,7 @@ impl FeatureDialog {
             let label = match missing {
                 Some(_) if self.unresolved.contains(r) => format!("Missing {}", (self.labeler)(r)),
                 Some(m) => m.to_string(),
-                None => (self.labeler)(r),
+                None => self.chip_name(r),
             };
             rows.push((label, vec![k], r.clone()));
         }

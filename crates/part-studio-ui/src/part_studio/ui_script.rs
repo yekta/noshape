@@ -170,8 +170,9 @@ impl PartStudioView {
                 match r {
                     Reference::Implicit { .. } => json!({ "kind": "POINT", "owner": owner, "of": kind }),
                     // Outside a sketch the origin is the Origin feature (live esc-ps-face-and-row s2: FEATURE, no owner,
-                    // id "Origin"); a sketch's origin point stays a VERTEX of "Origin" (sketch-hover-over-c).
-                    Reference::Origin if self.sketch.is_none() => json!({ "kind": "FEATURE", "owner": Value::Null }),
+                    // id "Origin"); a sketch's origin point, or one picked into a dialog, stays a VERTEX of "Origin"
+                    // (sketch-hover-over-c, cs105-front-face s10).
+                    Reference::Origin if self.sketch.is_none() && self.edit.is_none() => json!({ "kind": "FEATURE", "owner": Value::Null }),
                     // A Plane feature's plane is a face no part owns (live de49-replaceface-follows-plane s34, import24-*-split-plane).
                     Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } => json!({ "kind": "FACE", "owner": Value::Null }),
                     _ => json!({ "kind": kind, "owner": if own { Value::Null } else { owner.into() } }),

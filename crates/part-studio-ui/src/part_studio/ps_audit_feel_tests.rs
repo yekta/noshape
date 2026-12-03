@@ -685,3 +685,20 @@ fn a_feature_row_the_field_takes_gives_it_the_keyboard(cx: &mut TestAppContext) 
     let f = focus_kind(cx, window, &view);
     assert_eq!((f["kind"].as_str(), cx.update(|cx| d.read(cx).feature.params.query("entities").is_empty())), (Some("field"), false), "{f}");
 }
+
+/// Live cs105-front-face s10: the Origin picked into a dialog reads "Vertex of Origin", a VERTEX of "Origin".
+#[gpui::test]
+fn the_origin_in_a_dialog_is_a_vertex_of_origin(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-origin-chip");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("constrainedSurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    d.update(cx, |d, cx| d.add_pick(Reference::Origin, cx));
+    view.update(cx, |v, _| v.selection = vec![Reference::Origin]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let chips = st["dialog"]["fields"][0]["items"].clone();
+    let picked = st["selection"]["items"].clone();
+    assert_eq!((chips, picked[0]["kind"].clone(), picked[0]["owner"].clone()), (serde_json::json!(["Vertex of Origin"]), serde_json::json!("VERTEX"), serde_json::json!("Origin")), "{st}");
+}
