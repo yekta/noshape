@@ -76,7 +76,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-35 (12-03 17:58; NOW-33 in git)
+## RESUME HERE: NOW-36 (12-03 18:41)
+Lead order 18:0x: (1) FRAME-PROFILE-NAME P1, (2) PS-REGION-FIELD-PICKED-TINT, (3) qa's 4 Tag P2s, (4) r66. Worktree psui
+(agent/psui) was rebased on origin/main 18:0x; e204cd39 is still queued (its 6 commits are in the stack: requeue folds).
+- FRAME-PROFILE-NAME: a scenario gap. 11 ec123 + ft63-groups-overlap, -overlap-swap, -peek lacked the remembered
+  `"frame": {"": {"profileSketch": "frame-library:ISO/Rectangular tube"}}` that fr121/gu126 carry. COMMITTED d66d6f69f7
+  (not queued). Verify: r66 run in flight (bkgluwot5 -> /root/psui-scratch/r66.log; vibex9 ~/tmp/psui/r63-fpn,
+  r63-ip117, r63-fv51; list-fpn = the 14 takes; binary BUILT 18:39, waits for qa's slot). r66 = this run.
+- UNCOMMITTED in worktree psui (test run t37 in flight: /root/psui-scratch/t37.sh -> t37.log, task b376s6hbr):
+  - TAG-SKETCH-STAYS-SHOWN: ops studio.rs consumed_sketches (a Tag consumes no sketch); test studio::a_tags_sketch_stays_shown.
+  - TAG-PROFILE-VERTEX-CLICK: behaviors.rs pick_kinds adds PickKind::SketchPoint in whole_sketch_field; test
+    ps_audit a_tags_sketch_profile_toggles_its_sketch_off_on_a_corner_click.
+  - TAG-EDITED-ROW-RELATED: related_features: a Warning whose faulty fields are all empty (only_missing_input) lights the
+    edited row (only predictor across all live takes: tg110-form-*); test a_form_tags_origin_warning_lights_its_own_row.
+  - TAG-FOCUS-AFTER-COLUMN-CLEAR: feature_dialog.rs CLEAR (clear-{path}, now with debug_selector) sets keyboard_left when
+    a removed box had focus; test dialogs_feel clearing_a_columns_focused_box_leaves_no_field_focused (risk: a mouse-down
+    may move focus before the click; check the test).
+  - TICKETS: the 4 Tag rows and FRAME-PROFILE-NAME marked [x] (uncommitted).
+  - TINT: Instance::region_tint (scene.rs field, renderer params.z bit 3), builder.rs overlay_regions 4th bool (planes
+    false), shaders.wgsl mesh_shade end: a = 1-(1-a0)^(1/|n.v|), a0 REGION_TINT_FRONT 0.2 / BACK 0.3, back colour x0.7
+    sRGB. FIRST GUESS, tune with the probe (zz_probe appended to hover_matrix_tests.rs: REMOVE before commit).
+    Targets (live preview-shade-1129 r<=10 means): Top #9d9584, Bottom #8b8271, iso region test
+    a_new_extrudes_picked_region_shows_through_its_gray_preview_in_iso_as_live (#a99775 +-12) must pass.
+    Ours before (a=0.34 flat): Top #a29578, Bottom #9f9376, iso region #9b8c6d. Live rest region fill is #e3e6e8 from
+    Top AND Bottom (not the cause); live darker-from-Bottom holds with the preview on either side (Opposite direction),
+    so it's the tint's back side. Then: a GPU test from the probe (Top, Bottom), PICKED_REGION_ALPHA doc in palette.rs,
+    TICKETS row 506, commit, requeue from worktree psui.
+
+## NOW-35 (12-03 17:58)
 - QUEUED e204cd39 (worktree psui, agent/psui; folds 79d5a80d, which folded 30180fbd63; 30180fbd / 2b412516 FAILED
   16:43 on a sketch_ui_tests.rs conflict, none of e204cd39's commits touch it, merge-tree clean): TICKETS dup fix; an
   edge over its face reaches 6.15 px; a shown sketch curve's midpoint 5 px square, no spline midpoint; sketch Measure
