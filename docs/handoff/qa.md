@@ -25,17 +25,15 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
 1. **Depth 116-122 DONE** 12:27: 43/84, filed dd46848ee1 (core 8 rows, psui 4), owners told. Batches 123 End cap + 124 Shell (23
    takes): unit qa-dep123 (bin/uipdep123.sh, suites/uipdep123-1203, displays 542x) waits for "depth batch 124:" on main + green; then
    the same: per-batch score (uip.log lines), first differences by owner (bin/uipshow.py), TICKETS section, tell owners + lead.
-2. **Sketch pick matrix (lead 12:3x) RUN 2 DONE 13:00**: bin/pmgen.py -> pm/scen, 30 takes on measure-matrix (22 reach: 3/5/7 px off
-   point, line (25,-60), arc 25 deg, circle top, spline (120.742,-67.164), Sketch 9 ellipse 60 deg; fit + 20 notches; sk = sketch open
-   / ps = Part Studio; {empty} click between clicks; 8 occlusion). bin/pmrun.sh (unit qa-pm, displays 562x) -> pm/out, bin/pmsum.py
-   -> pm/sum.txt. Run 2 (12:57, green 3dabb3f07) valid. Filed 3a29faefa7: P0 FEEL-PS-SKETCH-MIDPOINT-REACH (ps line/arc take the
-   midpoint from 7-11 px), P0 FEEL-PS-HIDDEN-EDGE-MIDPOINT-THROUGH-BODY (pk-occ-ps-hidden-left-edge). Lead told; psui NOT messaged (239k).
-   Matches live's recorded iso sketch-mode values: sk arc/circle 3,5 take, 7 -> PLANE:Front; ellipse 3,5 take, 7 nothing; points all.
-   Open, for live's takes (REQUESTS "qa 12-03 12:51 UTC: sketch pick matrix", live messaged; out to live/qa/pick-matrix-1203/):
-   sk line z0 7 px takes something but z20 7 px nothing (which entity? sk items carry no "of"); ps 7 px takes on line/arc z20 and
-   circle (live's PS sketch reach?); occ ellipse-back EDGE Part 9 may be the visible top front edge 6.3 px away over its face (7 px
-   reach), not the hidden one; occ sk hidden-left-edge nothing (does live take the face with a sketch open?). Compare per click when
-   live's index.md lands; file mismatches to psui (P0 feel) and tell the lead.
+2. **Sketch pick matrix (lead 12:3x) vs live 13:36**: bin/pmgen.py -> pm/scen (30 takes), bin/pmrun.sh (unit qa-pm) -> pm/out,
+   bin/pmsum.py -> pm/sum.txt (ours: {empty} clicks clear). Live: live/qa/pick-matrix-1203/index.md, 22/30 recorded (pk-sk-line/
+   point/spline/ellipse still recording, lane 4); live's empty click does NOT always clear, so bin/pmhit.py infers each click's hit
+   from the selection change (toggle model). Filed 2fd80bb58d (5 P0 psui rows, the 12:59 through-body row withdrawn: live picks
+   that point too); lead told, psui NOT messaged (over 200k). Waiter on the missing 8 takes: when index.md has no "not recorded",
+   run `python3 bin/pmhit.py | grep pk-sk-` vs `grep pk-sk- pm/sum.txt`, add the mismatches to that TICKETS section, tell the lead.
+2b. **Core fixes rerun**: unit qa-rrcore (bin/uiprrcore.sh, display 572) waits for "core: qa takes: thin loft" (b5b26e62cc) on
+   main + green, then reruns tg110 / lf115 / tc114 / tc66 (48 takes) -> suites/uiprrcore-1203. Compare with bin/uipdiff.py
+   against their first runs' uip.log; mark the fixed rows [x] b5b26e62cc (tc66: 499a87d55a). In wait4.sh's unit list.
 2. (spare)
 3. **Compat loop** (qa-compat-loop = bin/compat-loop3.sh 0.4.83 since 11:15, out compat/loop3-0483.out; v0.4.83 published 10:23): every 5 min it picks the newest
    main commit whose ci.yml run is T1-green on all 3 OSes, builds its release CLI on vibex8 (bin/compat-check.sh, qa-bisect
