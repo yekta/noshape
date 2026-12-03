@@ -26,9 +26,10 @@ pub mod viewport {
     pub const SKETCH_HANDLE_LINE: u32 = 0x808080;
     /// Selection (`ENTITY_HIGHLIGHT_COLOR_BORDER`).
     pub const SELECTION: u32 = 0xffa90a;
-    /// The fill of a picked sketch region, flat at `PICKED_REGION_ALPHA`
-    /// over everything see-through, a feature preview included (live
-    /// part-studio/230: the region tints the preview from above): live's
+    /// The fill of a picked sketch region, over everything see-through, a
+    /// feature preview included; the renderer's region tint sets its alpha by
+    /// the view (fainter face-on, darker from below: live preview-shade-1129;
+    /// live part-studio/230: the region tints the preview from above): live's
     /// (156,150,124) / (176,177,154) where the region shows through the
     /// preview's front-left / right faces, over live's preview colours.
     pub const PICKED_REGION: u32 = 0xcd9d3c;

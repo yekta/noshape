@@ -442,8 +442,22 @@ fn mesh_shade(i: MeshOut, front: bool, st: u32) -> vec4<f32> {
     if ((inst.params.y & 128u) != 0u) { c = srgb_to_linear(mix(linear_to_srgb(c), vec3(1.0), inst.extra.y)); }
     var a = inst.color.a;
     if ((st & DIM) != 0u) { a = a * 0.25; }
+    // params.z bit 3 (Instance::region_tint): a picked sketch region's tint, a tinted layer seen through: its weight
+    // grows the more edge-on it is seen; from its back it reads darker (live psui/preview-shade-1129, region-tint-1129:
+    // the tan under the preview R-B 25 face-on, 52 in iso; from Bottom 20 darker).
+    if ((inst.params.z & 8u) != 0u) {
+        let persp = g.camera_pos.w > 0.5;
+        let ndv = dot(normalize(i.normal), select(-g.camera_fwd.xyz, normalize(g.camera_pos.xyz - i.world), persp));
+        let back = ndv < 0.0;
+        a = 1.0 - pow(1.0 - select(REGION_TINT_FRONT, REGION_TINT_BACK, back), 1.0 / max(abs(ndv), 0.25));
+        if (back) { c = srgb_to_linear(linear_to_srgb(c) * REGION_TINT_BACK_SHADE); }
+    }
     return vec4(c, a);
 }
+
+const REGION_TINT_FRONT: f32 = 0.2;
+const REGION_TINT_BACK: f32 = 0.3;
+const REGION_TINT_BACK_SHADE: f32 = 0.7;
 
 @fragment
 fn fs_mesh(i: MeshOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {

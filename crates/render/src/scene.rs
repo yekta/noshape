@@ -356,6 +356,8 @@ pub struct Instance {
     /// Interference detection. Translucent ones go after the other
     /// translucent meshes and previews (picked sketch regions).
     pub over_transparent: bool,
+    /// A picked sketch region's tint ([`Instance::region_tint`]).
+    pub region_tint: bool,
     /// Translucent meshes drawn after the lines and points (color pass): a
     /// drawing's release watermark lies over the ink. Lines: after the points, and points after those (a lit edge's band over its midpoint's ring, a fill over the band).
     pub over_lines: bool,
@@ -503,6 +505,7 @@ impl Instance {
             layer: 0,
             line_scale: 1.0,
             hidden_only: false,
+            region_tint: false,
             see_through_self: false,
             outline_through: false,
             over_transparent: false,
@@ -574,6 +577,12 @@ impl Instance {
     /// their ON_TOP style (with [`Instance::selected_only`]: only the selected ones).
     pub fn on_top(mut self) -> Self {
         self.on_top = true;
+        self
+    }
+    /// A picked sketch region's tint, its weight by view (live psui/preview-shade-1129): faint face-on, heavier the
+    /// more it is seen edge-on, darker from its back.
+    pub fn region_tint(mut self) -> Self {
+        self.region_tint = true;
         self
     }
     /// Draw only the parts hidden behind other geometry (lines and points).
@@ -1285,7 +1294,7 @@ impl Scene {
             f(&mut h, &i.pick_plane.map_or([0.0; 3], |n| n.to_array()));
             format!("{:?}{:?}", i.color_mode, i.zebra).hash(&mut h);
             (i.pickable, i.ignore_clip, i.no_bounds, i.back_silhouette, i.unlit, i.preview, i.preview_lit, i.selected_only, i.unlit_only, i.decal_selected, i.layer).hash(&mut h);
-            (i.hidden_only, i.over_transparent, i.over_lines, i.part_edges, i.backed, i.front_only, i.closed, i.on_top, i.pick_only, i.pick_behind, i.pick_solid).hash(&mut h);
+            (i.hidden_only, i.over_transparent, i.region_tint, i.over_lines, i.part_edges, i.backed, i.front_only, i.closed, i.on_top, i.pick_only, i.pick_behind, i.pick_solid).hash(&mut h);
             (i.pick_base, i.hatch_id, i.reflection.is_some(), i.compare, i.body, i.mesh_lod, i.line_lod, i.lod_box, i.see_through_self, i.outline_through).hash(&mut h);
         }
         self.states.hash(&mut h);

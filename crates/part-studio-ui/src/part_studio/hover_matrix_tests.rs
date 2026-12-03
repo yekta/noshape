@@ -2369,7 +2369,7 @@ fn an_edited_extrudes_region_shows_through_its_sides_as_live(cx: &mut TestAppCon
 /// The circle's region picked in a new Extrude's field, iso (live psui/region-tint-1129, the circle c(100,20) r6 beside
 /// the block): the preview is the new Part 2 in its own gray, lit as a part, mixed at 0.7 over the region's tint; the
 /// region seen through it (the median of the r <= 6 px disc #a99775) and the side over the background #949494 (ours was
-/// the blue-gray preview tone: (112,131,141), the side #94a8b3). From Top and Bottom: TICKETS PS-REGION-FIELD-PICKED-TINT.
+/// the blue-gray preview tone: (112,131,141), the side #94a8b3); from Top and Bottom as well.
 #[gpui::test]
 fn a_new_extrudes_picked_region_shows_through_its_gray_preview_in_iso_as_live(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -2395,6 +2395,24 @@ fn a_new_extrudes_picked_region_shows_through_its_gray_preview_in_iso_as_live(cx
     let (w, _, px) = m.frame(cx);
     let at = px[(side.y as u32 * w + side.x as u32) as usize];
     assert!(close(median, 0xa99775, 12) && close(at, 0x949494, 10), "the region's disc median {median:?} (live #a99775), the side {at:?} (live #949494)");
+    // Face-on the tint is fainter, and darker from below (live preview-shade-1129, r <= 10 px disc means: Top #9d9584,
+    // Bottom #8b8271; ours were #a29578 and #9f9376 with one flat alpha).
+    let mut wrong = Vec::new();
+    for (name, v, want) in [("Top", noshape_render::StandardView::Top, 0x9d9584), ("Bottom", noshape_render::StandardView::Bottom, 0x8b8271)] {
+        cx.update(|cx| m.view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+            vp.camera.set_view(v);
+            vp.request_frame(cx);
+        });
+        m.pointer.frames(cx, &m.view);
+        let q = m.exact(cx, [100., 20., 0.]);
+        let c = m.crop(cx, q);
+        let disc: Vec<[u8; 3]> = near_centre(&c, 10.0).collect();
+        let mean = [0, 1, 2].map(|i| (disc.iter().map(|q| u32::from(q[i])).sum::<u32>() / disc.len() as u32) as u8);
+        if !close(mean, want, 8) {
+            wrong.push(format!("{name}: {mean:?} (live #{want:06x})"));
+        }
+    }
+    assert!(wrong.is_empty(), "the picked region's disc mean {}", wrong.join("; "));
 }
 
 /// An idle depth arrow's shaft is antialiased across, as live's (workflow 03 s16, the Corner break arrow: two pixels at
