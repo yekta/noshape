@@ -1162,8 +1162,9 @@ fn a_curve_extension_asks_for_its_boundary_then_its_help_point() {
 }
 
 /// Live tc114-trim-in-plane / tc114-upto-crossed (qa TRIM-CURVE-FAIL-FIELD): a trim to the plane the curve lies in,
-/// an extension up to a plane it already crosses (no help point), and (tc66-trim-face s21) a trim to a block's side
-/// face whose plane the line crosses outside it, fail on Curves to adjust alone.
+/// an extension up to a plane it already crosses (no help point), (tc66-trim-face s21) a trim to a block's side face
+/// whose plane the line crosses outside it, and (tc66-extend-upto-vertex s27) an extension up to a block's corner off
+/// its line, fail on Curves to adjust alone.
 #[test]
 fn a_curve_trim_or_extension_missing_its_boundary_blames_the_curves() {
     let mut s = block();
@@ -1171,13 +1172,15 @@ fn a_curve_trim_or_extension_missing_its_boundary_blames_the_curves() {
     let b = &r.context.bodies[0];
     let fi = b.shape.faces().iter().position(|f| f.centroid().unwrap().x.abs() < 1e-9).expect("x = 0 face");
     let side = Reference::Face((*b.faces[fi]).clone());
+    let vi = b.shape.vertices().iter().position(|v| (v.vertex_point().unwrap() - DVec3::new(0.1, 0.0, 0.0)).length() < 1e-9).expect("(100, 0, 0) corner");
+    let corner = Reference::Vertex((*b.vertices[vi]).clone());
     let mut sk = noshape_sketch::Sketch::new();
     let l = sk.add_line(DVec2::new(-0.01, -0.02), DVec2::new(0.05, -0.02)).0;
     let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
     let comp = s.add("compositeCurve", move |p| p.set("edges", ParamValue::Query(vec![Reference::SketchEntity { sketch: sid, entity: l }])));
     s.ok();
     let mut got = Vec::new();
-    let cases = [("TRIM", Reference::Plane(DatumPlane::Top)), ("EXTEND", Reference::Plane(DatumPlane::Right)), ("TRIM", side)];
+    let cases = [("TRIM", Reference::Plane(DatumPlane::Top)), ("EXTEND", Reference::Plane(DatumPlane::Right)), ("TRIM", side), ("EXTEND", corner)];
     for (kind, to) in cases {
         let f = s.add("trimCurve", move |p| {
             p.set("moveBoundaryType", ParamValue::Enum(kind.into()));
@@ -1191,7 +1194,7 @@ fn a_curve_trim_or_extension_missing_its_boundary_blames_the_curves() {
         s.ps.features.retain(|x| x.id != f);
     }
     let wires = vec!["wires".to_string()];
-    assert_eq!(got, vec![("TRIM", true, wires.clone()), ("EXTEND", true, wires.clone()), ("TRIM", true, wires)]);
+    assert_eq!(got, vec![("TRIM", true, wires.clone()), ("EXTEND", true, wires.clone()), ("TRIM", true, wires.clone()), ("EXTEND", true, wires)]);
 }
 
 /// Live tc66-undo / tc66-trim-flip: Trim curve up to the Right plane with no help point keeps the curve's end side

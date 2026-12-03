@@ -853,8 +853,9 @@ fn ray_hit(ev: &EvalCtx, r: &Reference, p: DVec3, t: DVec3) -> FResult<Option<f6
     if matches!(r, Reference::Vertex(_) | Reference::SketchEntity { .. } | Reference::Origin)
         && let Some(q) = ev.resolve_vertex_point(r)
     {
+        // Only a point the extension runs through (live tc66-extend-upto-vertex: a block's corner off it fails).
         let s = (q - p).dot(t);
-        return Ok((s > 1e-9).then_some(s));
+        return Ok((s > 1e-9 && (q - p - t * s).length() < 1e-7).then_some(s));
     }
     let shapes = match r {
         Reference::Edge(_) => curve_edges(ev, std::slice::from_ref(r))?,
